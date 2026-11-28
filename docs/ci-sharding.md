@@ -373,6 +373,40 @@ and passes. The job is a required check (`REQUIRED_CI`), runs on a pull request 
 `merge_pr.sh --github-ci`'s dispatched run, and has its cancel-on-red job (below).
 `tests/test_ci_shuffled_1051.py` runs its step with a planted pass.
 
+#### Replay of #988
+
+The job catches the order dependence that turned main red. On 2026-11-28 main's step (at
+4e964de1) ran as written, with only its two shas filled in. It ran in the synth-ci runner image
+(`--cpus 4 --memory 6g`) with agent-ops' pass (b16d88338) at `/opt/shuffled-pass/`:
+
+- At #988's head `391c047b3d0c`, base `73fb676d40e6`, the job failed at the first seed:
+  `shuffled pass: failure: shuffled order fails at seed 2927495 (1 test file; log has the
+  command)`, `2 failed, 15 passed`. `test_each_type_rows_and_drawings_are_deterministic[Granola]`
+  and `[Flour]` raised `KeyError: 'Goldfield Farms'` because no earlier test had filled the owner
+  table.
+- At #1041's fix `b656498af`, the job ran the same file and the same seeds and passed:
+  `shuffled pass: success: shuffled 1 test file, 8 seeds 2927495..2927502 ok (111s)`, `17
+  passed` on every seed. For this run the base was that tree without
+  `tests/test_retail_food_pantry_964.py`, and the key was #988's head sha.
+
+The pass's output from both runs is in `tests/data/shuffled_replay_988/`, with the runner's
+checkout path in its `rootdir:` lines replaced by `<checkout>`.
+`tests/test_ci_shuffled_1051.py` feeds each one through the step and checks the exit status and
+the summary. To run the replay again on a runner that has the pass (`391c047b3d0c` is not on
+main, so the first line fetches #988's head):
+
+```sh
+git fetch origin pull/988/head
+git switch --detach 391c047b3d0c && uv sync --locked
+python3 /opt/shuffled-pass/shuffled_pass.py --base 73fb676d40e6 --pytest "uv run -q --locked pytest"
+git switch --detach b656498af && uv sync --locked
+export GIT_INDEX_FILE="$(mktemp -u)"; git read-tree HEAD
+git rm -q --cached tests/test_retail_food_pantry_964.py
+base=$(git commit-tree "$(git write-tree)" -p HEAD -m "the fix without the #988 test file")
+unset GIT_INDEX_FILE
+python3 /opt/shuffled-pass/shuffled_pass.py --base "$base" --key 391c047b3d0c78ab1ee3f7bed24d98c9dafe2f38 --pytest "uv run -q --locked pytest"
+```
+
 ## No test file over 3 minutes (#1035)
 
 A module's tests stay on one worker (`--dist loadgroup`), so the heaviest file is the floor of

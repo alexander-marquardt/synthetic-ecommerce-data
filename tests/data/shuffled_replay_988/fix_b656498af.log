@@ -1,0 +1,136 @@
+== shuffled pass (agent-ops#1936), seed 2927495, 1 changed test file; reproduce:
+   PYTHONPATH=/opt/shuffled-pass/ci_shuffle uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py -p no:cacheprovider -p ci_shuffle_plugin --shuffle-seed=2927495 tests/test_retail_food_pantry_964.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0
+shuffle seed: 2927495 (agent-ops#1936)
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.8.0
+timeout: 300.0s
+timeout method: signal
+timeout func_only: False
+collected 17 items
+
+tests/test_retail_food_pantry_964.py .................                   [100%]
+
+======================== 17 passed in 105.07s (0:01:45) ========================
+
+== shuffled pass (agent-ops#1936), seed 2927496, 1 changed test file; reproduce:
+   PYTHONPATH=/opt/shuffled-pass/ci_shuffle uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py -p no:cacheprovider -p ci_shuffle_plugin --shuffle-seed=2927496 tests/test_retail_food_pantry_964.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0
+shuffle seed: 2927496 (agent-ops#1936)
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.8.0
+timeout: 300.0s
+timeout method: signal
+timeout func_only: False
+collected 17 items
+
+tests/test_retail_food_pantry_964.py .................                   [100%]
+
+======================== 17 passed in 106.09s (0:01:46) ========================
+
+== shuffled pass (agent-ops#1936), seed 2927497, 1 changed test file; reproduce:
+   PYTHONPATH=/opt/shuffled-pass/ci_shuffle uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py -p no:cacheprovider -p ci_shuffle_plugin --shuffle-seed=2927497 tests/test_retail_food_pantry_964.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0
+shuffle seed: 2927497 (agent-ops#1936)
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.8.0
+timeout: 300.0s
+timeout method: signal
+timeout func_only: False
+collected 17 items
+
+tests/test_retail_food_pantry_964.py .................                   [100%]
+
+======================== 17 passed in 103.89s (0:01:43) ========================
+
+== shuffled pass (agent-ops#1936), seed 2927498, 1 changed test file; reproduce:
+   PYTHONPATH=/opt/shuffled-pass/ci_shuffle uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py -p no:cacheprovider -p ci_shuffle_plugin --shuffle-seed=2927498 tests/test_retail_food_pantry_964.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0
+shuffle seed: 2927498 (agent-ops#1936)
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.8.0
+timeout: 300.0s
+timeout method: signal
+timeout func_only: False
+collected 17 items
+
+tests/test_retail_food_pantry_964.py .................                   [100%]
+
+======================== 17 passed in 109.97s (0:01:49) ========================
+
+== shuffled pass (agent-ops#1936), seed 2927499, 1 changed test file; reproduce:
+   PYTHONPATH=/opt/shuffled-pass/ci_shuffle uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py -p no:cacheprovider -p ci_shuffle_plugin --shuffle-seed=2927499 tests/test_retail_food_pantry_964.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0
+shuffle seed: 2927499 (agent-ops#1936)
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.8.0
+timeout: 300.0s
+timeout method: signal
+timeout func_only: False
+collected 17 items
+
+tests/test_retail_food_pantry_964.py .................                   [100%]
+
+======================== 17 passed in 106.11s (0:01:46) ========================
+
+== shuffled pass (agent-ops#1936), seed 2927500, 1 changed test file; reproduce:
+   PYTHONPATH=/opt/shuffled-pass/ci_shuffle uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py -p no:cacheprovider -p ci_shuffle_plugin --shuffle-seed=2927500 tests/test_retail_food_pantry_964.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0
+shuffle seed: 2927500 (agent-ops#1936)
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.8.0
+timeout: 300.0s
+timeout method: signal
+timeout func_only: False
+collected 17 items
+
+tests/test_retail_food_pantry_964.py .................                   [100%]
+
+======================== 17 passed in 106.20s (0:01:46) ========================
+
+== shuffled pass (agent-ops#1936), seed 2927501, 1 changed test file; reproduce:
+   PYTHONPATH=/opt/shuffled-pass/ci_shuffle uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py -p no:cacheprovider -p ci_shuffle_plugin --shuffle-seed=2927501 tests/test_retail_food_pantry_964.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0
+shuffle seed: 2927501 (agent-ops#1936)
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.8.0
+timeout: 300.0s
+timeout method: signal
+timeout func_only: False
+collected 17 items
+
+tests/test_retail_food_pantry_964.py .................                   [100%]
+
+======================== 17 passed in 103.81s (0:01:43) ========================
+
+== shuffled pass (agent-ops#1936), seed 2927502, 1 changed test file; reproduce:
+   PYTHONPATH=/opt/shuffled-pass/ci_shuffle uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py -p no:cacheprovider -p ci_shuffle_plugin --shuffle-seed=2927502 tests/test_retail_food_pantry_964.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0
+shuffle seed: 2927502 (agent-ops#1936)
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.8.0
+timeout: 300.0s
+timeout method: signal
+timeout func_only: False
+collected 17 items
+
+tests/test_retail_food_pantry_964.py .................                   [100%]
+
+======================== 17 passed in 107.10s (0:01:47) ========================
+shuffled pass: success: shuffled 1 test file, 8 seeds 2927495..2927502 ok (111s)

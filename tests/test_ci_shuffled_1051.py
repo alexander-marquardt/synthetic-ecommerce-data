@@ -10,6 +10,7 @@ it writes to the check's summary.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -45,16 +46,26 @@ sys.path.insert(0, str(REPO / "scripts"))
 import local_ci_jobs  # noqa: E402
 
 #: A stand-in for the image's pass: it records its argv and environment, prints a seed's log and
-#: then the pass's last line, and exits as told.
+#: then the pass's last line (or, given FAKE_LOG, a recorded run's whole output), and exits as told.
 FAKE_PASS = """\
 import json, os, sys
 with open(os.environ["FAKE_RECORD"], "w") as f:
     json.dump({"argv": sys.argv[1:], "addopts": os.environ.get("PYTEST_ADDOPTS")}, f)
+if os.environ.get("FAKE_LOG"):
+    sys.stdout.write(open(os.environ["FAKE_LOG"]).read())
+    sys.exit(int(os.environ["FAKE_RC"]))
 print("== shuffled pass (agent-ops#1936), seed 2927495, 1 changed test file; reproduce:")
 print("2 failed, 15 passed", file=sys.stderr)
 print(os.environ["FAKE_LAST"])
 sys.exit(int(os.environ["FAKE_RC"]))
 """
+#: The #988 replay as it ran: main's step in the synth-ci runner image with agent-ops' pass at
+#: /opt/shuffled-pass/ (docs/ci-sharding.md, "Replay of #988"); each file is the pass's output,
+#: with the runner's checkout path in its `rootdir:` line replaced by `<checkout>`.
+REPLAY = REPO / "tests" / "data" / "shuffled_replay_988"
+HEAD_SHA = "391c047b3d0c78ab1ee3f7bed24d98c9dafe2f38"
+SEEDS = [2927495 + i for i in range(8)]
+TEST_FILE = "tests/test_retail_food_pantry_964.py"
 
 
 def _job() -> dict:
@@ -63,7 +74,7 @@ def _job() -> dict:
     return jobs["shuffled"]
 
 
-def _run(tmp_path: Path, *, installed: bool, last: str = "", rc: int = 0):
+def _run(tmp_path: Path, *, installed: bool, last: str = "", rc: int = 0, log: Path | None = None):
     """-> (exit status, output, summary text, the pass's record or None)."""
     script = local_ci_jobs.emit("shuffled", _job(), BASE, HEAD)
     planted = tmp_path / "shuffled_pass.py"
@@ -85,6 +96,7 @@ def _run(tmp_path: Path, *, installed: bool, last: str = "", rc: int = 0):
         "FAKE_UV": str(tmp_path / "uv.log"),
         "FAKE_LAST": last,
         "FAKE_RC": str(rc),
+        "FAKE_LOG": str(log or ""),
     }
     done = subprocess.run(
         ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
@@ -142,6 +154,50 @@ def test_a_runner_without_the_pass_says_so_and_passes(tmp_path):
     assert "shuffled pass: not installed on this runner" in out
     assert summary.strip() == "shuffled pass: not installed on this runner"
     assert rec is None and not (tmp_path / "uv.log").exists()
+
+
+def _sections(log: str) -> dict[int, str]:
+    """-> each seed's part of a recorded pass's output, by seed."""
+    parts = re.split(r"^== shuffled pass \(agent-ops#1936\), seed (\d+), ", log, flags=re.MULTILINE)
+    return {int(seed): text for seed, text in zip(parts[1::2], parts[2::2], strict=True)}
+
+
+def test_the_988_replay_fails_the_job_at_its_printed_seed(tmp_path):
+    """#988's head against its base: the recorded pass fails seed 2927495, the first seed #988's
+    head sha gives, on #988's one test file, and the step fails with that seed in the summary."""
+    assert int(hashlib.sha256(HEAD_SHA.encode()).hexdigest()[:6], 16) == SEEDS[0]
+    log = REPLAY / "head_391c047b3d0c.log"
+    status, out, summary, _ = _run(tmp_path, installed=True, rc=1, log=log)
+    assert status == 1, out
+    assert summary.splitlines() == [
+        LEFT_OUT,
+        "shuffled pass: failure: shuffled order fails at seed 2927495 "
+        "(1 test file; log has the command)",
+    ]
+    seeds = _sections(log.read_text())
+    assert list(seeds) == [SEEDS[0]]
+    # The recording's own command, not today's deselect list: a later change to ci.yaml's
+    # over_budget list leaves this past run's output as it was.
+    plugin = "-p no:cacheprovider -p ci_shuffle_plugin"
+    assert f"{plugin} --shuffle-seed={SEEDS[0]} {TEST_FILE}" in seeds[SEEDS[0]]
+    assert "2 failed, 15 passed" in seeds[SEEDS[0]]
+
+
+def test_the_988_replay_passes_at_the_fix_on_the_same_seeds(tmp_path):
+    """The same file and seeds at #1041's fix (b656498af): every seed passes all 17 tests, and
+    the summary names the 8 seeds."""
+    log = REPLAY / "fix_b656498af.log"
+    status, out, summary, _ = _run(tmp_path, installed=True, rc=0, log=log)
+    assert status == 0, out
+    assert summary.splitlines() == [
+        LEFT_OUT,
+        "shuffled pass: success: shuffled 1 test file, 8 seeds 2927495..2927502 ok (111s)",
+    ]
+    seeds = _sections(log.read_text())
+    assert list(seeds) == SEEDS
+    for seed, text in seeds.items():
+        assert f"--shuffle-seed={seed} {TEST_FILE}" in text
+        assert re.search(r"^=+ 17 passed in ", text, re.MULTILINE), seed
 
 
 def test_the_over_budget_merge_script_files_are_deselected_and_the_summary_names_them(tmp_path):
