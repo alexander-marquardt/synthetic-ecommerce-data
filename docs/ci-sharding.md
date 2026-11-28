@@ -389,11 +389,14 @@ The job catches the order dependence that turned main red. On 2026-11-28 main's 
   passed` on every seed. For this run the base was that tree without
   `tests/test_retail_food_pantry_964.py`, and the key was #988's head sha.
 
-The pass's output from both runs is in `tests/data/shuffled_replay_988/`.
+The pass's output from both runs is in `tests/data/shuffled_replay_988/`, with the runner's
+checkout path in its `rootdir:` lines replaced by `<checkout>`.
 `tests/test_ci_shuffled_1051.py` feeds each one through the step and checks the exit status and
-the summary. To run the replay again on a runner that has the pass:
+the summary. To run the replay again on a runner that has the pass (`391c047b3d0c` is not on
+main, so the first line fetches #988's head):
 
 ```sh
+git fetch origin pull/988/head
 git switch --detach 391c047b3d0c && uv sync --locked
 python3 /opt/shuffled-pass/shuffled_pass.py --base 73fb676d40e6 --pytest "uv run -q --locked pytest"
 git switch --detach b656498af && uv sync --locked

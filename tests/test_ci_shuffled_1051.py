@@ -60,7 +60,8 @@ print(os.environ["FAKE_LAST"])
 sys.exit(int(os.environ["FAKE_RC"]))
 """
 #: The #988 replay as it ran: main's step in the synth-ci runner image with agent-ops' pass at
-#: /opt/shuffled-pass/ (docs/ci-sharding.md, "Replay of #988"); each file is the pass's output.
+#: /opt/shuffled-pass/ (docs/ci-sharding.md, "Replay of #988"); each file is the pass's output,
+#: with the runner's checkout path in its `rootdir:` line replaced by `<checkout>`.
 REPLAY = REPO / "tests" / "data" / "shuffled_replay_988"
 HEAD_SHA = "391c047b3d0c78ab1ee3f7bed24d98c9dafe2f38"
 SEEDS = [2927495 + i for i in range(8)]
@@ -175,9 +176,10 @@ def test_the_988_replay_fails_the_job_at_its_printed_seed(tmp_path):
     ]
     seeds = _sections(log.read_text())
     assert list(seeds) == [SEEDS[0]]
+    # The recording's own command, not today's deselect list: a later change to ci.yaml's
+    # over_budget list leaves this past run's output as it was.
     plugin = "-p no:cacheprovider -p ci_shuffle_plugin"
-    reproduce = f"{PYTEST} {plugin} --shuffle-seed={SEEDS[0]} {TEST_FILE}"
-    assert reproduce in seeds[SEEDS[0]]
+    assert f"{plugin} --shuffle-seed={SEEDS[0]} {TEST_FILE}" in seeds[SEEDS[0]]
     assert "2 failed, 15 passed" in seeds[SEEDS[0]]
 
 
