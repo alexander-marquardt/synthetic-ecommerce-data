@@ -359,14 +359,17 @@ shuffled pass: left out (over the seed budget): tests/test_merge_pr.py tests/tes
 A seed that runs out of time is red with no order dependence at all: the pass prints `shuffled
 pass: error: shuffled seed <n> timed out after 10 min`, and the job's red cancels the run's
 `tests` shards through `cancel-on-red-shuffled`. #1289 went red that way. It changed 42 test files,
-none on the list, that weigh 1427 s by `scripts/ci_shard_weights.json`, and the pass puts every
+none on the list, that weigh 1427 s by its merge's own `scripts/ci_shard_weights.json` (1357 s
+by a later main's), and the pass puts every
 changed file in each seed's one process. So `scripts/shuffled_groups.py` deals the changed files
 into groups, longest first, each file to the lightest group, in the fewest groups that keep each
 one within `GROUP_BUDGET_SECONDS` (450 s by the weights). The step runs the pass once per group,
 one group after another, with the other groups' files deselected. Every changed file stays in the
 order check, among the files of its own group. The budget comes from #790's measured round: 623.5 s
-of weights took 484 s a seed in the runner's caps (0.78 s a weight second), so a full group takes
-about 350 s a seed, well inside the 10 minutes. A file over the budget alone gets a group of its own;
+of weights took 484 s a seed in the runner's caps (0.78 s a weight second), so at that rate a full
+group would take about 350 s a seed, inside the 10 minutes. A group fits by the weights, not by a
+measured seed: #790's rate did not hold on #1289, whose 356 s group took 722 s for one serial seed
+and timed out with 8 side by side, the fixture rebuilds below (agent-ops#3586). A file over the budget alone gets a group of its own;
 the list above is for the files that do not fit even that way. On #1289's merge the 42 files come
 out as 4 groups of 356 to 357 s. With more than one group, the summary has a line for each group
 above that group's pass line:
@@ -378,8 +381,10 @@ shuffled pass: success: shuffled 42 test files, 8 seeds <n>..<n+7> ok (<s>s)
 
 The pass counts every changed file, because it reads them from the diff itself, while the group
 line counts the files the group actually ran. The groups run one after another, so the job's time
-grows with the change: about 0.78 s per weight second plus a minute to set up. The job's
-`timeout-minutes: 25` therefore covers changed files up to about 1700 s by the weights. A first
+grows with the change: at #790's rate, about 0.78 s per weight second plus a minute to set up, so
+the job's `timeout-minutes: 25` would cover changed files up to about 1700 s by the weights. The
+fixture rebuilds below (agent-ops#3586) roughly doubled that rate on #1289, so until they are fixed
+the job can reach its timeout with less. A first
 red group ends the job, and the groups after it do not run.
 
 The job needs `ceiling-catalogue`, as `tests` does, and downloads its two artifacts to

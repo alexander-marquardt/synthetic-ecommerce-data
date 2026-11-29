@@ -1,10 +1,12 @@
-"""The ``shuffled`` job deals a pull request's changed test files into groups that each fit a seed,
-and reads the change from the merge's first parent (#1051, the #1289 seed-cap finding).
+"""The ``shuffled`` job deals a pull request's changed test files into groups within a budget by
+the weights, and reads the change from the merge's first parent (#1051, the #1289 seed-cap
+finding).
 
-#1289 changed 42 test files that weigh 1427 s by ``scripts/ci_shard_weights.json``, 2.4 times the
-pass's 10 min seed cap, which stays (elastic/prism#15203): every seed of one process holding them
-all timed out with no order dependence. And the job diffed from the PR's recorded base sha while
-it checked out GitHub's merge with a newer main, so 10 of the 52 files it ran were main's.
+#1289 changed 42 test files that weigh 1427 s by its merge's ``scripts/ci_shard_weights.json``,
+2.4 times the pass's 10 min seed cap, which stays (elastic/prism#15203): every seed of one
+process holding them all timed out with no order dependence. And the job diffed from the PR's
+recorded base sha while it checked out GitHub's merge with a newer main, so 10 of the 52 files
+it ran were main's.
 ``scripts/shuffled_groups.py`` plans the groups and the base; the step runs agent-ops' pass once
 per group with the other groups' files deselected. These tests feed #1289's recorded files
 through the deal, build a merge in a throwaway repository for the base, and run the job's step
@@ -60,7 +62,7 @@ def _planner():
     return shuffled_groups
 
 
-def test_1289s_42_files_deal_into_groups_that_each_fit_a_seed():
+def test_1289s_42_files_deal_into_groups_that_each_fit_the_budget():
     shuffled_groups = _planner()
     weights = RECORDED_1289["weights"]
     files = sorted(weights)
@@ -165,10 +167,19 @@ def test_a_dispatched_runs_base_wins_and_a_checkout_with_no_merge_keeps_the_give
     assert shuffled_groups.choose_base(root, base) == base
 
 
-def _run_step(root: Path, tmp_path: Path, rc: int = 0):
-    """-> (exit status, output, summary lines, each pass call's argv)."""
+def _run_step(root: Path, tmp_path: Path, rc: int = 0, dispatched_base: str = ""):
+    """-> (exit status, output, summary lines, each pass call's argv).
+
+    With ``dispatched_base``, as merge_pr.sh's dispatched run: no pull request in the event, so
+    ``github.event.pull_request.base.sha || inputs.base`` and ``inputs.base`` are both that sha."""
     job = yaml.safe_load(CI.read_text())["jobs"]["shuffled"]
-    script = local_ci_jobs.emit("shuffled", job, "7c879826ecd3", "21d7d45e005c")
+    base = "7c879826ecd3"
+    if dispatched_base:
+        base = dispatched_base
+        for step in job["steps"]:
+            if "run" in step:
+                step["run"] = step["run"].replace("${{ inputs.base }}", dispatched_base)
+    script = local_ci_jobs.emit("shuffled", job, base, "21d7d45e005c")
     assert IMAGE_PASS in script and f"python3 {PLANNER} " in script
     planted = tmp_path / "shuffled_pass.py"
     planted.write_text(FAKE_PASS)
@@ -224,6 +235,58 @@ def test_the_step_runs_the_pass_once_a_group_from_the_first_parent_and_names_eac
     assert "tests/test_merge_pr.py" in _deselected(calls[0]), (
         "the over_budget list stays deselected"
     )
+    last = "shuffled pass: success: shuffled 2 test files, 8 seeds 1..8 ok (9s)"
+    assert lines[1:] == [
+        "shuffled pass: group 1 of 2, 1 test files (400 s by the weights; the other groups' files "
+        "deselected): tests/test_pr_one.py",
+        last,
+        "shuffled pass: group 2 of 2, 1 test files (400 s by the weights; the other groups' files "
+        "deselected): tests/test_pr_two.py",
+        last,
+    ]
+
+
+@pytest.fixture
+def dispatched_checkout(tmp_path: Path) -> dict[str, str | Path]:
+    """merge_pr.sh --github-ci's checkout: main merged into the head, so the first parent is the
+    head, and the run names the main it merged as inputs.base. The PR changes two test files and
+    tests/test_merge_pr.py, one of the step's over_budget files; main adds one of its own."""
+    root = tmp_path / "dispatched"
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    weights = {
+        "tests/test_pr_one.py": 400.0,
+        "tests/test_pr_two.py": 400.0,
+        "tests/test_main_new.py": 10.0,
+    }
+    _commit(
+        root,
+        {"tests/test_old.py": "", "scripts/ci_shard_weights.json": json.dumps(weights)},
+        "base",
+    )
+    _git(root, "switch", "-q", "-c", "pr")
+    files = {"tests/test_pr_one.py": "", "tests/test_pr_two.py": "", "tests/test_merge_pr.py": ""}
+    head = _commit(root, files, "pr")
+    _git(root, "switch", "-q", "main")
+    tip = _commit(root, {"tests/test_main_new.py": ""}, "main moves on")
+    _git(root, "switch", "-q", "pr")
+    _git(root, "merge", "-q", "--no-ff", "-m", "Merge main into pr", "main")
+    return {"root": root, "head": head, "tip": tip}
+
+
+def test_a_dispatched_run_reads_from_inputs_base_and_leaves_the_over_budget_files_out(
+    dispatched_checkout, tmp_path
+):
+    """The step's own planner arguments: without --dispatched-base the base would be the merge's
+    first parent, the head, and the run would check main's file alone; without --leave-out the
+    over_budget file would join a group and its line would name it."""
+    root, tip = dispatched_checkout["root"], dispatched_checkout["tip"]
+    status, out, lines, calls = _run_step(root, tmp_path, dispatched_base=tip)
+    assert status == 0, out
+    assert len(calls) == 2
+    for argv in calls:
+        assert argv[argv.index("--base") + 1] == tip
+        assert "tests/test_merge_pr.py" in _deselected(argv)
     last = "shuffled pass: success: shuffled 2 test files, 8 seeds 1..8 ok (9s)"
     assert lines[1:] == [
         "shuffled pass: group 1 of 2, 1 test files (400 s by the weights; the other groups' files "

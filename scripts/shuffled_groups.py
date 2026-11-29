@@ -6,10 +6,12 @@
 The job runs agent-ops' shuffled pass from the runner image (``/opt/shuffled-pass/``, never a
 copy here): one process per seed, the changed test files all in it, 10 minutes a seed
 (``SEED_TIMEOUT_S``, a cap that stays: elastic/prism#15203). #1289 changed 42 test files that
-weigh 1357 s by ``scripts/ci_shard_weights.json``, 2.26 times the cap, so every seed timed out
-with no order dependence at all. This script deals the changed files into groups that each fit
-a seed, and the step runs the pass once per group with the other groups' files deselected, so
-no file leaves the order check and no seed holds more than fits.
+weigh 1427 s by its merge's own ``scripts/ci_shard_weights.json``, 2.4 times the cap, so every
+seed timed out with no order dependence at all. This script deals the changed files into groups
+within ``GROUP_BUDGET_SECONDS`` by the weights, and the step runs the pass once per group with
+the other groups' files deselected, so no file leaves the order check. A group within the budget
+fits a seed only at #790's rate, which did not hold on #1289 (agent-ops#3586, the comment at
+``GROUP_BUDGET_SECONDS``).
 
 It prints the base on the first line, then one line a group, three tab-separated fields: the
 group's files, the other groups' files (to deselect), and the group's seconds by the weights.
@@ -43,8 +45,10 @@ from ci_shards import DEFAULT_SECONDS, load_weights  # noqa: E402
 
 #: Seconds of weight (``scripts/ci_shard_weights.json``) a group may hold. Measured: #790's 48
 #: changed test files, 623.5 s by the weights, took 484 s a seed with the pass's 8 seeds side by
-#: side in the runner's ``--cpus 4 --memory 6g`` (0.78 s a weight second), so a group at this
-#: budget takes about 350 s a seed, 250 s under the 600 s cap.
+#: side in the runner's ``--cpus 4 --memory 6g`` (0.78 s a weight second), so at that rate a
+#: group at this budget would take about 350 s a seed, 250 s under the 600 s cap. That rate did
+#: not hold on #1289: a 356 s group took 722 s for one serial seed and timed out with 8 side by
+#: side, from fixture rebuilds the weights cannot see (agent-ops#3586).
 GROUP_BUDGET_SECONDS = 450.0
 WEIGHTS = "scripts/ci_shard_weights.json"
 
