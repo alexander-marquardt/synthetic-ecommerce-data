@@ -444,6 +444,12 @@ jobs:
     # go in groups that each fit a seed, one run of the pass a group (scripts/shuffled_groups.py).
     # tests/test_ci_shuffled_1051.py and tests/test_shuffled_groups_1051.py run the step;
     # docs/ci-sharding.md.
+    #
+    # It needs ceiling-catalogue, as `tests` does: the ceiling build (RETAIL_FIGURES_CACHE) and
+    # the 100K builds (SHARED_BUILDS_DIR) come from that job's artifacts, and the weights in
+    # scripts/ci_shard_weights.json are measured with them. Without them every seed built them
+    # itself: #1289's first group, 356 s by the weights, timed out at its first seed (#1051).
+    needs: ceiling-catalogue
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.head != '')
     runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON((github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'ci/batch-')) || (github.event_name == 'pull_request' && (startsWith(github.event.pull_request.title, 'fix(main-red)') || contains(github.event.pull_request.labels.*.name, 'main-red-fix') || contains(github.event.pull_request.labels.*.name, 'ci-first')))) && vars.SYNTH_CI_MAIN_RUNNER == 'true' && '["self-hosted","synth-ci-main"]' || '["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 25
@@ -455,6 +461,14 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: ceiling-catalogue
+          path: build/ceiling
+      - uses: actions/download-artifact@v4
+        with:
+          name: hundred-k-builds
+          path: build/hundred_k
       - name: The changed test files pass in shuffled orders
         env:
           SHUFFLED_PASS: /opt/shuffled-pass/shuffled_pass.py
@@ -468,6 +482,9 @@ jobs:
           # One process per seed: the local run's exported worker count would turn xdist back on.
           unset PYTEST_ADDOPTS
           uv sync --locked
+          # The ceiling-catalogue job's builds, as the `tests` step points its workers at them.
+          if [ -f build/ceiling/figures.json ]; then export RETAIL_FIGURES_CACHE="$PWD/build/ceiling"; fi
+          if [ -d build/hundred_k ]; then export SHARED_BUILDS_DIR="$PWD/build/hundred_k"; fi
           # Left out of the pass: each of these takes over 1 min alone, serially. A seed gets 10
           # min (SEED_TIMEOUT_S in agent-ops vm/shuffled_pass.py) for every changed file at once,
           # with 8 seeds side by side, a cap that stays ("Do not raise the timeout to go green",

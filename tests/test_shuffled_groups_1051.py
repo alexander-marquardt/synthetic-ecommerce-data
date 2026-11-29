@@ -43,6 +43,9 @@ FAKE_PASS = """\
 import json, os, sys
 with open(os.environ["FAKE_RECORD"], "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\\n")
+with open(os.environ["FAKE_RECORD"] + ".env", "a") as f:
+    names = ("RETAIL_FIGURES_CACHE", "SHARED_BUILDS_DIR")
+    f.write(json.dumps({n: os.environ.get(n) for n in names}) + "\\n")
 print(os.environ["FAKE_LAST"])
 sys.exit(int(os.environ["FAKE_RC"]))
 """
@@ -178,7 +181,11 @@ def _run_step(root: Path, tmp_path: Path, rc: int = 0):
     (bin_dir / "uv").chmod(0o755)
     summary, record = tmp_path / "summary.md", tmp_path / "record.jsonl"
     env = {
-        **{k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"},
+        **{
+            k: v
+            for k, v in os.environ.items()
+            if k not in ("PYTEST_ADDOPTS", "RETAIL_FIGURES_CACHE", "SHARED_BUILDS_DIR")
+        },  # fmt: skip
         "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
         "GITHUB_STEP_SUMMARY": str(summary),
         "FAKE_RECORD": str(record),
@@ -233,3 +240,36 @@ def test_a_red_group_fails_the_job_and_runs_no_further_group(merge_checkout, tmp
     assert status == 1, out
     assert len(calls) == 1
     assert lines[1].startswith("shuffled pass: group 1 of 2,") and len(lines) == 3
+
+
+def test_the_job_downloads_the_ceiling_catalogue_jobs_builds_as_the_tests_job_does():
+    """The weights are measured with the ceiling and 100K builds read from the ceiling-catalogue
+    job's artifacts; a seed that builds them itself does not fit them: #1289's first group, 356 s
+    by the weights, timed out at its first seed in the runner's caps."""
+    job = yaml.safe_load(CI.read_text())["jobs"]["shuffled"]
+    assert job.get("needs") == "ceiling-catalogue"
+    downloads = {
+        s["with"]["name"]: s["with"]["path"]
+        for s in job["steps"]
+        if s.get("uses", "").startswith("actions/download-artifact")
+    }
+    assert downloads == {
+        "ceiling-catalogue": "build/ceiling",
+        "hundred-k-builds": "build/hundred_k",
+    }
+
+
+def test_each_run_of_the_pass_reads_the_downloaded_builds(merge_checkout, tmp_path):
+    root = merge_checkout["root"]
+    (root / "build/ceiling").mkdir(parents=True)
+    (root / "build/ceiling/figures.json").write_text("{}")
+    (root / "build/hundred_k").mkdir()
+    status, out, _, calls = _run_step(root, tmp_path)
+    assert status == 0, out
+    seen = [json.loads(line) for line in (tmp_path / "record.jsonl.env").read_text().splitlines()]
+    assert len(seen) == len(calls) == 2
+    assert all(
+        e == {"RETAIL_FIGURES_CACHE": str(root / "build/ceiling"),
+              "SHARED_BUILDS_DIR": str(root / "build/hundred_k")}
+        for e in seen
+    ), seen  # fmt: skip

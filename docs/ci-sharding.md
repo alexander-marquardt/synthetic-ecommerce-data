@@ -382,6 +382,23 @@ grows with the change: about 0.78 s per weight second plus a minute to set up. T
 `timeout-minutes: 25` therefore covers changed files up to about 1700 s by the weights. A first
 red group ends the job, and the groups after it do not run.
 
+The job needs `ceiling-catalogue`, as `tests` does, and downloads its two artifacts to
+`build/ceiling` and `build/hundred_k`; the step exports `RETAIL_FIGURES_CACHE` and
+`SHARED_BUILDS_DIR` at them before the first group runs. The weights are measured in shards that
+read those builds, so a seed that builds them itself does not fit the weights. Before the job
+read them, #1289's first group (356 s by the weights) ran 951 s for one serial seed in the
+runner's caps, and timed out at its first seed with 8 side by side. The job therefore starts after
+`ceiling-catalogue` ends, not with the run.
+
+The builds are not enough on their own. With them, that one serial seed took 722 s, and 8 side by
+side still timed out. The pass's plugin shuffles a file's tests across the params of a
+`scope="module"` parametrized fixture, so pytest builds that fixture again at every switch: about
+16 s for the `[generated]` catalogue of `tests/test_catalog_coverage.py`, test after test. 10 of
+#1289's 42 changed files have such a fixture. The weights are measured in the fixed order, where
+each param's fixture is built once, so they cannot see that cost. The fix is in agent-ops' plugin
+(agent-ops#3586). Until it lands, a change touching those files can time out in this job though
+its groups fit the budget.
+
 The base is the merge's first parent. On a pull request GitHub checks out its merge of the head
 into the base branch's tip, and that tip can be newer than the PR's recorded base sha
 (`github.event.pull_request.base.sha`). A diff from the recorded sha counts main's newer test files
