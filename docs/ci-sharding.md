@@ -324,8 +324,13 @@ image at `/opt/shuffled-pass/shuffled_pass.py`; this repository keeps no copy
 
 ```sh
 uv sync --locked
-python3 /opt/shuffled-pass/shuffled_pass.py --base <base sha> --key <head sha> --pytest "uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py"
+python3 scripts/shuffled_groups.py --base <PR base sha> --dispatched-base <inputs.base> --leave-out <over_budget>
+# then, once a group it prints:
+python3 /opt/shuffled-pass/shuffled_pass.py --base <the base it prints> --key <head sha> --pytest "uv run -q --locked pytest --deselect <over_budget...> --deselect <the other groups' files...>"
 ```
+
+With one group, the usual case, there is one run of the pass and no other group to deselect:
+`--pytest "uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py"`.
 
 The `--deselect`s come from `over_budget`, a named list in the step: the test files that take
 over 1 minute alone, serially. A seed gets 10 minutes (`SEED_TIMEOUT_S` in agent-ops
@@ -352,10 +357,63 @@ shuffled pass: left out (over the seed budget): tests/test_merge_pr.py tests/tes
 ```
 
 A seed that runs out of time is red with no order dependence at all: the pass prints `shuffled
-pass: error: shuffled seed <n> timed out after 10 min`. A pull request whose changed test files,
-none on the list, add up past the cap goes red the same way, and the job's red cancels the run's
-`tests` shards through `cancel-on-red-shuffled`, so the suite is unverified at that head until the
-list or the files change.
+pass: error: shuffled seed <n> timed out after 10 min`, and the job's red cancels the run's
+`tests` shards through `cancel-on-red-shuffled`. #1289 went red that way. It changed 42 test files,
+none on the list, that weigh 1427 s by its merge's own `scripts/ci_shard_weights.json` (1357 s
+by a later main's), and the pass puts every
+changed file in each seed's one process. So `scripts/shuffled_groups.py` deals the changed files
+into groups, longest first, each file to the lightest group, in the fewest groups that keep each
+one within `GROUP_BUDGET_SECONDS` (450 s by the weights). The step runs the pass once per group,
+one group after another, with the other groups' files deselected. Every changed file stays in the
+order check, among the files of its own group. The budget comes from #790's measured round: 623.5 s
+of weights took 484 s a seed in the runner's caps (0.78 s a weight second), so at that rate a full
+group would take about 350 s a seed, inside the 10 minutes. A group fits by the weights, not by a
+measured seed: #790's rate did not hold on #1289, whose 356 s group took 722 s for one serial seed
+and timed out with 8 side by side, the fixture rebuilds below (agent-ops#3586). A file over the budget alone gets a group of its own;
+the list above is for the files that do not fit even that way. On #1289's merge the 42 files come
+out as 4 groups of 356 to 357 s. With more than one group, the summary has a line for each group
+above that group's pass line:
+
+```
+shuffled pass: group 1 of 4, 10 test files (356 s by the weights; the other groups' files deselected): tests/test_catalog_brands_voice.py ...
+shuffled pass: success: shuffled 42 test files, 8 seeds <n>..<n+7> ok (<s>s)
+```
+
+The pass counts every changed file, because it reads them from the diff itself, while the group
+line counts the files the group actually ran. The groups run one after another, so the job's time
+grows with the change: at #790's rate, about 0.78 s per weight second plus a minute to set up, so
+the job's `timeout-minutes: 25` would cover changed files up to about 1700 s by the weights. The
+fixture rebuilds below (agent-ops#3586) roughly doubled that rate on #1289, so until they are fixed
+the job can reach its timeout with less. A first
+red group ends the job, and the groups after it do not run.
+
+The job needs `ceiling-catalogue`, as `tests` does, and downloads its two artifacts to
+`build/ceiling` and `build/hundred_k`; the step exports `RETAIL_FIGURES_CACHE` and
+`SHARED_BUILDS_DIR` at them before the first group runs. The weights are measured in shards that
+read those builds, so a seed that builds them itself does not fit the weights. Before the job
+read them, #1289's first group (356 s by the weights) ran 951 s for one serial seed in the
+runner's caps, and timed out at its first seed with 8 side by side. The job therefore starts after
+`ceiling-catalogue` ends, not with the run.
+
+The builds are not enough on their own. With them, that one serial seed took 722 s, and 8 side by
+side still timed out. The pass's plugin shuffles a file's tests across the params of a
+`scope="module"` parametrized fixture, so pytest builds that fixture again at every switch: about
+16 s for the `[generated]` catalogue of `tests/test_catalog_coverage.py`, test after test. 10 of
+#1289's 42 changed files have such a fixture. The weights are measured in the fixed order, where
+each param's fixture is built once, so they cannot see that cost. The fix is in agent-ops' plugin
+(agent-ops#3586). Until it lands, a change touching those files can time out in this job though
+its groups fit the budget.
+
+The base is the merge's first parent. On a pull request GitHub checks out its merge of the head
+into the base branch's tip, and that tip can be newer than the PR's recorded base sha
+(`github.event.pull_request.base.sha`). A diff from the recorded sha counts main's newer test files
+as the PR's own: 10 of the 52 files #1289's run held. When the checkout is a merge,
+`scripts/shuffled_groups.py` prints its first parent (`HEAD^1`), and the pass reads the same diff.
+`merge_pr.sh --github-ci`'s dispatched run merges main into the head, so there the first parent
+is the head. That run names the main it merged as `inputs.base`, and `inputs.base` wins. A
+checkout that is no merge keeps the recorded sha. `tests/test_shuffled_groups_1051.py` checks
+the deal on #1289's recorded files and weights (`tests/data/shuffled_1289/`), checks the base on a
+merge built in a throwaway repository, and runs the step there with a planted pass.
 
 The seeds follow from the head sha, so a rerun of one head tries the same orders. Each seed's
 output is in the log after the command that reproduces it, and the pass's last line (the state,
