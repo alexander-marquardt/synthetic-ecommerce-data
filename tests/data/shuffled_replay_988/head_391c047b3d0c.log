@@ -1,0 +1,99 @@
+== shuffled pass (agent-ops#1936), seed 2927495, 1 changed test file; reproduce:
+   PYTHONPATH=/opt/shuffled-pass/ci_shuffle uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py -p no:cacheprovider -p ci_shuffle_plugin --shuffle-seed=2927495 tests/test_retail_food_pantry_964.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0
+shuffle seed: 2927495 (agent-ops#1936)
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: timeout-2.4.0, xdist-3.8.0
+timeout: 300.0s
+timeout method: signal
+timeout func_only: False
+collected 17 items
+
+tests/test_retail_food_pantry_964.py FF...............                   [100%]
+
+=================================== FAILURES ===================================
+_________ test_each_type_rows_and_drawings_are_deterministic[Granola] __________
+
+ptype = 'Granola'
+
+    @pytest.mark.parametrize("ptype", TYPES)
+    def test_each_type_rows_and_drawings_are_deterministic(ptype) -> None:
+        spec = type_registry.specs()[KEYS[ptype]]
+>       assert [r.doc() for r in spec.rows] == [r.doc() for r in spec.rows]
+                ^^^^^^^
+
+tests/test_retail_food_pantry_964.py:77:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = Row(code='GRNCOH', title='Crunchy Oat Granola with Honey & Almond', brand='Goldfield Farms', department='Food & Drink'... audience='adult', colorless=True, params=(), size_key='net_weight_g', fixed_color='', product_line='', color_codes=())
+
+    def doc(self) -> dict:
+        check_departments([self.department], self.code)
+        h = zlib.crc32(self.code.encode())
+        skus = self.skus()
+        swatches = {c[0]: swatch(c) for c in self.colors}
+        return product(
+            f"BRD-{self.code}", skus, swatches,
+>           title=self.title, brand=self.brand, brand_owner=OWNERS[self.brand],
+                                                            ^^^^^^^^^^^^^^^^^^
+            department=[self.department], product_type=self.product_type,
+            category_path=list(self.path), category_leaf=self.path[-1],
+            description=self.description,
+            attributes=[attr(*a) for a in self.attrs],
+            drawing=drawing(self.shape, self.colors[0], self.label, **dict(self.params)),
+            collections=[], currency="GBP", audience=self.audience,
+            sold_last_5_days=5 + h % 90, rating=round(3.8 + (h >> 8) % 11 / 10, 1),
+            review_count=3 + (h >> 16) % 400,
+            price_min=min(s["price"] for s in skus), price_max=max(s["price"] for s in skus),
+            **({"product_line": self.product_line} if self.product_line else {}),
+        )  # fmt: skip
+E       KeyError: 'Goldfield Farms'
+
+src/synthetic_ecommerce_data/domains/retail/breadth_row.py:110: KeyError
+__________ test_each_type_rows_and_drawings_are_deterministic[Flour] ___________
+
+ptype = 'Flour'
+
+    @pytest.mark.parametrize("ptype", TYPES)
+    def test_each_type_rows_and_drawings_are_deterministic(ptype) -> None:
+        spec = type_registry.specs()[KEYS[ptype]]
+>       assert [r.doc() for r in spec.rows] == [r.doc() for r in spec.rows]
+                ^^^^^^^
+
+tests/test_retail_food_pantry_964.py:77:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = Row(code='FLRSBW', title='Stoneground Buckwheat Flour', brand='Goldfield Farms', department='Food & Drink', path=('Foo... audience='adult', colorless=True, params=(), size_key='net_weight_g', fixed_color='', product_line='', color_codes=())
+
+    def doc(self) -> dict:
+        check_departments([self.department], self.code)
+        h = zlib.crc32(self.code.encode())
+        skus = self.skus()
+        swatches = {c[0]: swatch(c) for c in self.colors}
+        return product(
+            f"BRD-{self.code}", skus, swatches,
+>           title=self.title, brand=self.brand, brand_owner=OWNERS[self.brand],
+                                                            ^^^^^^^^^^^^^^^^^^
+            department=[self.department], product_type=self.product_type,
+            category_path=list(self.path), category_leaf=self.path[-1],
+            description=self.description,
+            attributes=[attr(*a) for a in self.attrs],
+            drawing=drawing(self.shape, self.colors[0], self.label, **dict(self.params)),
+            collections=[], currency="GBP", audience=self.audience,
+            sold_last_5_days=5 + h % 90, rating=round(3.8 + (h >> 8) % 11 / 10, 1),
+            review_count=3 + (h >> 16) % 400,
+            price_min=min(s["price"] for s in skus), price_max=max(s["price"] for s in skus),
+            **({"product_line": self.product_line} if self.product_line else {}),
+        )  # fmt: skip
+E       KeyError: 'Goldfield Farms'
+
+src/synthetic_ecommerce_data/domains/retail/breadth_row.py:110: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_retail_food_pantry_964.py::test_each_type_rows_and_drawings_are_deterministic[Granola]
+FAILED tests/test_retail_food_pantry_964.py::test_each_type_rows_and_drawings_are_deterministic[Flour]
+=================== 2 failed, 15 passed in 88.78s (0:01:28) ====================
+
+== shuffled pass FAILED at seed 2927495: an order dependence among tests/test_retail_food_pantry_964.py
+shuffled pass: failure: shuffled order fails at seed 2927495 (1 test file; log has the command)
