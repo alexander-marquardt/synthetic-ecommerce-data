@@ -1,7 +1,7 @@
 """Each domain's release size is a named setting, recorded beside its build (gen#837, Done-when 3).
 
-The release (``.github/workflows/release.yaml``) builds the industrial catalog at
-``config.LARGE_BUILD_LINES`` lines and the retail catalog at ``config.RETAIL_RELEASE_SKUS``
+The release (``.github/workflows/release.yaml``) builds the industrial half at
+``config.LARGE_BUILD_LINES`` lines and the retail half at ``config.RETAIL_RELEASE_SKUS``
 (``ceiling``: every SKU its templates can make). ``measured_builds`` writes each setting into
 ``measured_builds.json``: the industrial one beside the ``lines`` and ``skus`` it measured on that
 build, the retail one alone. Retail's totals move with every retail pull request, so they stay
