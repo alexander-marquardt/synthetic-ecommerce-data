@@ -250,6 +250,7 @@ LARGE_BUILD_LINES = 39000
 #: The retired name of :data:`LARGE_BUILD_LINES`, kept for the callers an open
 #: pull request still imports it in; new code uses the new name.
 HUNDRED_K_LINES = LARGE_BUILD_LINES
+RETAIL_RELEASE_SKUS = "ceiling"
 
 
 def small() -> GeneratorConfig:

@@ -66,6 +66,10 @@ def figures(default: Catalog, hundred_k: dict[str, Any]) -> dict[str, Any]:
     return {"default": {"price_pins": _pins(default)}, "hundred_k": hundred_k}
 
 
+def setting_drift(recorded: dict[str, Any]) -> list[str]:
+    return []
+
+
 def render(built: dict[str, Any]) -> str:
     return json.dumps(built, indent=2, sort_keys=True) + "\n"
 
