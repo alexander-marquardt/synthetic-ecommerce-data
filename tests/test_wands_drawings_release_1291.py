@@ -159,6 +159,30 @@ def test_a_map_and_an_archive_that_do_not_match_one_to_one_are_refused(tmp_path,
     assert "product 10: wands/00aa00aa00aa00aa.svg is not in the archive" in capsys.readouterr().err
 
 
+def test_a_refusal_prints_the_first_fifty_problems_and_says_how_many_there_are(
+    tmp_path, capsys
+) -> None:
+    # Sixty products, none of whose files is in the archive: sixty problems.
+    id_map = {str(n): {"image_id": f"{n:016x}"} for n in range(60)}
+    archive, map_path = _inputs(tmp_path, id_map=id_map, image_ids=[])
+    assert _run(tmp_path, archive, map_path) == 1
+    lines = capsys.readouterr().err.splitlines()
+    assert lines[:-1] == [
+        f"product {n}: wands/{n:016x}.svg is not in the archive" for n in range(50)
+    ]
+    assert lines[-1] == "refused: 60 problem(s), the first 50 shown; nothing written"
+
+    # At or under fifty, every problem is printed and the last line says only the count.
+    few = {str(n): {"image_id": f"{n:016x}"} for n in range(2)}
+    archive, map_path = _inputs(tmp_path, id_map=few, image_ids=[])
+    assert _run(tmp_path, archive, map_path) == 1
+    assert capsys.readouterr().err.splitlines() == [
+        "product 0: wands/0000000000000000.svg is not in the archive",
+        "product 1: wands/0000000000000001.svg is not in the archive",
+        "refused: 2 problem(s); nothing written",
+    ]
+
+
 def test_an_id_that_is_not_an_identifier_is_refused_so_no_text_reaches_the_index() -> None:
     members = ["wands/00aa00aa00aa00aa.svg"]
     titled = {"Solid wood bed": {"image_id": "00aa00aa00aa00aa"}}
