@@ -442,42 +442,106 @@ jobs:
     # rebuilt, a --local-ci run) says so and passes: nothing goes red before the image is in
     # place. On a pull request and on merge_pr.sh's dispatched run, as red-commit-proof. The files
     # go in groups within a budget by the weights, one run of the pass a group
-    # (scripts/shuffled_groups.py); a group fits a seed only at #790's rate (agent-ops#3586).
-    # tests/test_ci_shuffled_1051.py and tests/test_shuffled_groups_1051.py run the step;
+    # (scripts/shuffled_groups.py).
+    #
+    # Each group runs in a leg of its own: group n in leg (n - 1) mod 4 + 1, so each changed file
+    # is in exactly one leg. The pass fits one seed at a time in the runner's 4 CPU / 6 GB
+    # (agent-ops#3610), and #1289's 4 groups took 403 + 386 + 342 + 372 s back to back in one job,
+    # past its 25 min; side by side, each leg holds one. A leg with no group checks out, plans and
+    # passes, and installs and downloads nothing. The check that waits for "shuffled" reads every
+    # `shuffled (N)` job (scripts/merge_pr/ci.sh), as for `tests`; the local run is the one leg
+    # `all`, every group back to back.
+    # tests/test_ci_shuffled_1051.py and tests/test_shuffled_groups_1051.py run the steps;
     # docs/ci-sharding.md.
     #
     # It needs ceiling-catalogue, as `tests` does: the ceiling build (RETAIL_FIGURES_CACHE) and
     # the 100K builds (SHARED_BUILDS_DIR) come from that job's artifacts, and the weights in
     # scripts/ci_shard_weights.json are measured with them. Without them every seed built them
     # itself: #1289's first group, 356 s by the weights, timed out at its first seed (#1051).
+    name: shuffled (${{ matrix.shard }})
     needs: ceiling-catalogue
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.head != '')
     runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON((github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'ci/batch-')) || (github.event_name == 'pull_request' && (startsWith(github.event.pull_request.title, 'fix(main-red)') || contains(github.event.pull_request.labels.*.name, 'main-red-fix') || contains(github.event.pull_request.labels.*.name, 'ci-first')))) && vars.SYNTH_CI_MAIN_RUNNER == 'true' && '["self-hosted","synth-ci-main"]' || '["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 25
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      SHUFFLED_PASS: /opt/shuffled-pass/shuffled_pass.py
+      # Left out of the pass: each of these takes over 1 min alone, serially. A seed gets 10 min
+      # (SEED_TIMEOUT_S in agent-ops vm/shuffled_pass.py) for every file of its group, a cap that
+      # stays ("Do not raise the timeout to go green", elastic/prism#15203): a seed holding the
+      # local-CI guard and red-log files (356 s and 121 s alone) timed out. tests/test_type_seam.py
+      # takes 254 s alone and tests/test_nails_751.py 131 s (#790); with nails in, 8 seeds of
+      # #790's other changed files peaked at 0.8-1 GB each and the 6g container killed one (exit
+      # 137). Order dependence in them goes unchecked until #1035 makes them fit; a file leaves
+      # this list when it does. docs/ci-sharding.md.
+      SHUFFLED_OVER_BUDGET: >-
+        tests/test_merge_pr.py
+        tests/test_merge_pr_github_ci_348.py
+        tests/test_merge_pr_local_ci_guard_366.py
+        tests/test_merge_pr_red_log_453.py
+        tests/test_type_seam.py
+        tests/test_nails_751.py
     steps:
       - uses: actions/checkout@v4
         with:
-          # The pass reads the change from the base sha, so the whole history.
+          # The plan and the pass read the change from the base sha, so the whole history.
           fetch-depth: 0
+      # This leg's groups, before the install and the downloads: a leg with none skips both.
+      - name: Plan this leg's groups
+        id: plan
+        run: |
+          set -o pipefail
+          mkdir -p build
+          : >build/shuffled-plan.txt
+          if [ ! -f "$SHUFFLED_PASS" ]; then
+            echo "shuffled pass: not installed on this runner"
+            echo "run=false" >>"${GITHUB_OUTPUT:-/dev/null}"
+            exit 0
+          fi
+          read -r -a over_budget <<<"$SHUFFLED_OVER_BUDGET"
+          # The base is the merge's first parent on a pull request (the main GitHub merged the head
+          # into, not the PR's recorded base sha, which counts main's newer test files as the
+          # PR's), inputs.base on merge_pr.sh's dispatched run. The changed files go in groups
+          # within GROUP_BUDGET_SECONDS by the weights, and each group runs in one leg with the
+          # other groups' files deselected: no file leaves the order check.
+          # scripts/shuffled_groups.py; docs/ci-sharding.md.
+          python3 scripts/shuffled_groups.py --base "${{ github.event.pull_request.base.sha || inputs.base }}" --dispatched-base "${{ inputs.base }}" --leg "${{ matrix.shard }}" --legs "${{ strategy.job-total }}" --leave-out "${over_budget[@]}" >build/shuffled-plan.txt
+          cat build/shuffled-plan.txt
+          if [ "$(wc -l <build/shuffled-plan.txt)" -gt 2 ]; then run=true; else run=false; fi
+          echo "run=$run" >>"${GITHUB_OUTPUT:-/dev/null}"
       - uses: astral-sh/setup-uv@v5
+        if: steps.plan.outputs.run == 'true'
         with:
           enable-cache: true
       - uses: actions/download-artifact@v4
+        if: steps.plan.outputs.run == 'true'
         with:
           name: ceiling-catalogue
           path: build/ceiling
       - uses: actions/download-artifact@v4
+        if: steps.plan.outputs.run == 'true'
         with:
           name: hundred-k-builds
           path: build/hundred_k
       - name: The changed test files pass in shuffled orders
-        env:
-          SHUFFLED_PASS: /opt/shuffled-pass/shuffled_pass.py
         run: |
           set -o pipefail
           summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
           if [ ! -f "$SHUFFLED_PASS" ]; then
             echo "shuffled pass: not installed on this runner" | tee -a "$summary"
+            exit 0
+          fi
+          plan=build/shuffled-plan.txt
+          [ -s "$plan" ] || { echo "shuffled pass: the plan step wrote no $plan"; exit 1; }
+          base="$(sed -n 1p "$plan")"
+          total="$(sed -n 2p "$plan")" total="${total#groups=}"
+          groups=()
+          while IFS= read -r line; do [ -n "$line" ] && groups+=("$line"); done < <(tail -n +3 "$plan")
+          if [ "${#groups[@]}" -eq 0 ]; then
+            echo "shuffled pass: leg ${{ matrix.shard }} of ${{ strategy.job-total }} has no group (the plan has $total)" | tee -a "$summary"
             exit 0
           fi
           # One process per seed: the local run's exported worker count would turn xdist back on.
@@ -486,52 +550,21 @@ jobs:
           # The ceiling-catalogue job's builds, as the `tests` step points its workers at them.
           if [ -f build/ceiling/figures.json ]; then export RETAIL_FIGURES_CACHE="$PWD/build/ceiling"; fi
           if [ -d build/hundred_k ]; then export SHARED_BUILDS_DIR="$PWD/build/hundred_k"; fi
-          # Left out of the pass: each of these takes over 1 min alone, serially. A seed gets 10
-          # min (SEED_TIMEOUT_S in agent-ops vm/shuffled_pass.py) for every changed file at once,
-          # with 8 seeds side by side, a cap that stays ("Do not raise the timeout to go green",
-          # elastic/prism#15203): a seed holding the local-CI guard and red-log files (356 s and
-          # 121 s alone) timed out. tests/test_type_seam.py takes 254 s alone and
-          # tests/test_nails_751.py 131 s (#790); with nails in, 8 seeds of #790's other changed
-          # files peaked at 0.8-1 GB each and the 6g container killed one (exit 137). Without
-          # both, 8 seeds took 484 s each in those caps. Order dependence in them goes
-          # unchecked until #1035 makes them fit; a file leaves this list when it does.
-          # docs/ci-sharding.md.
-          over_budget=(
-            tests/test_merge_pr.py
-            tests/test_merge_pr_github_ci_348.py
-            tests/test_merge_pr_local_ci_guard_366.py
-            tests/test_merge_pr_red_log_453.py
-            tests/test_type_seam.py
-            tests/test_nails_751.py
-          )
+          read -r -a over_budget <<<"$SHUFFLED_OVER_BUDGET"
           pytest="uv run -q --locked pytest"
           for f in "${over_budget[@]}"; do pytest="$pytest --deselect $f"; done
           echo "shuffled pass: left out (over the seed budget): ${over_budget[*]}" | tee -a "$summary"
-          # The base is the merge's first parent on a pull request (the main GitHub merged the head
-          # into, not the PR's recorded base sha, which counts main's newer test files as the
-          # PR's), inputs.base on merge_pr.sh's dispatched run. The changed files go in groups
-          # within GROUP_BUDGET_SECONDS by the weights (#1289's 42 weigh 1427 s by its merge's own
-          # table, 2.4 seed caps; a group fits a seed only at #790's rate, agent-ops#3586), and the
-          # pass runs once per group with the other groups' files deselected: no file leaves the
-          # order check.
-          # scripts/shuffled_groups.py; docs/ci-sharding.md.
-          plan="$(python3 scripts/shuffled_groups.py --base "${{ github.event.pull_request.base.sha || inputs.base }}" --dispatched-base "${{ inputs.base }}" --leave-out "${over_budget[@]}")"
-          base="$(head -n 1 <<<"$plan")"
-          groups=()
-          while IFS= read -r line; do [ -n "$line" ] && groups+=("$line"); done < <(tail -n +2 <<<"$plan")
-          [ "${#groups[@]}" -gt 0 ] || groups=($'\t\t0')
           log="$(mktemp)"
-          n=0
           for group in "${groups[@]}"; do
-            n=$((n + 1))
-            # Three tab-separated fields, either of the first two possibly empty: no read -r, whose
+            # Four tab-separated fields, the second and third possibly empty: no read -r, whose
             # tab IFS would merge two tabs into one.
-            files="${group%%$'\t'*}" rest="${group#*$'\t'}"
+            n="${group%%$'\t'*}" rest="${group#*$'\t'}"
+            files="${rest%%$'\t'*}" rest="${rest#*$'\t'}"
             others="${rest%%$'\t'*}" seconds="${rest#*$'\t'}"
             run_pytest="$pytest"
             for f in $others; do run_pytest="$run_pytest --deselect $f"; done
-            if [ "${#groups[@]}" -gt 1 ]; then
-              echo "shuffled pass: group $n of ${#groups[@]}, $(wc -w <<<"$files") test files (${seconds} s by the weights; the other groups' files deselected): $files" | tee -a "$summary"
+            if [ "$total" -gt 1 ]; then
+              echo "shuffled pass: group $n of $total, $(wc -w <<<"$files") test files (${seconds} s by the weights; the other groups' files deselected): $files" | tee -a "$summary"
             fi
             status=0
             python3 "$SHUFFLED_PASS" --base "$base" --key "${{ github.event.pull_request.head.sha || inputs.head }}" --pytest "$run_pytest" 2>&1 | tee "$log" || status=$?

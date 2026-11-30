@@ -320,19 +320,21 @@ another test filled, and main went red (#1040, fixed by #1041). The `shuffled` j
 files the pull request adds, changes or renames again, alone, in one process per seed, each seed
 a different random order. The pass is agent-ops' (agent-ops#1936), root-owned in the CI runner
 image at `/opt/shuffled-pass/shuffled_pass.py`; this repository keeps no copy
-(elastic/prism#15855). The job runs
+(elastic/prism#15855). The job is a matrix of 4 legs, `shuffled (1)` to `shuffled (4)`, and each
+leg runs
 
 ```sh
+python3 scripts/shuffled_groups.py --base <PR base sha> --dispatched-base <inputs.base> --leg <K> --legs 4 --leave-out <over_budget>
+# then, with a group to run:
 uv sync --locked
-python3 scripts/shuffled_groups.py --base <PR base sha> --dispatched-base <inputs.base> --leave-out <over_budget>
-# then, once a group it prints:
+# once for each group of this leg it prints:
 python3 /opt/shuffled-pass/shuffled_pass.py --base <the base it prints> --key <head sha> --pytest "uv run -q --locked pytest --deselect <over_budget...> --deselect <the other groups' files...>"
 ```
 
 With one group, the usual case, there is one run of the pass and no other group to deselect:
 `--pytest "uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py"`.
 
-The `--deselect`s come from `over_budget`, a named list in the step: the test files that take
+The `--deselect`s come from `over_budget`, the job's `SHUFFLED_OVER_BUDGET` list: the test files that take
 over 1 minute alone, serially. A seed gets 10 minutes (`SEED_TIMEOUT_S` in agent-ops
 `vm/shuffled_pass.py`) for every changed test file at once, and the runner runs up to 8 seeds
 side by side, so one file alone is the wrong measure: on #1288 a seed holding
@@ -363,8 +365,8 @@ none on the list, that weigh 1427 s by its merge's own `scripts/ci_shard_weights
 by a later main's), and the pass puts every
 changed file in each seed's one process. So `scripts/shuffled_groups.py` deals the changed files
 into groups, longest first, each file to the lightest group, in the fewest groups that keep each
-one within `GROUP_BUDGET_SECONDS` (450 s by the weights). The step runs the pass once per group,
-one group after another, with the other groups' files deselected. Every changed file stays in the
+one within `GROUP_BUDGET_SECONDS` (450 s by the weights). Each group runs the pass once, in a leg
+of its own, with the other groups' files deselected. Every changed file stays in the
 order check, among the files of its own group. The budget comes from #790's measured round: 623.5 s
 of weights took 484 s a seed in the runner's caps (0.78 s a weight second), so at that rate a full
 group would take about 350 s a seed, inside the 10 minutes. A group fits by the weights, not by a
@@ -380,12 +382,20 @@ shuffled pass: success: shuffled 42 test files, 8 seeds <n>..<n+7> ok (<s>s)
 ```
 
 The pass counts every changed file, because it reads them from the diff itself, while the group
-line counts the files the group actually ran. The groups run one after another, so the job's time
-grows with the change: at #790's rate, about 0.78 s per weight second plus a minute to set up, so
-the job's `timeout-minutes: 25` would cover changed files up to about 1700 s by the weights. The
-fixture rebuilds below (agent-ops#3586) roughly doubled that rate on #1289, so until they are fixed
-the job can reach its timeout with less. A first
-red group ends the job, and the groups after it do not run.
+line counts the files the group actually ran.
+
+Group n runs in leg (n - 1) mod 4 + 1, so each group, and each changed file, is in exactly one leg,
+and the legs run side by side on the runner's slots, each within the job's `timeout-minutes: 25`.
+They used to run one after another in one job. The pass fits one generator seed at a time in the
+runner's 4 CPU / 6 GB: 8 seeds, then 4, were killed for memory, and 2 peaked at 5.52 GiB
+(agent-ops#3610). So a group gets one seed, and #1289's 4 groups took 403 + 386 + 342 + 372 s back
+to back, 1506 s against the 25 minutes. A plan with more than 4 groups puts two in a leg, one
+after the other. A leg with no group checks out, plans, says so in its summary
+(`shuffled pass: leg 3 of 4 has no group (the plan has 2)`) and passes: its plan step's
+`run=false` skips the `uv` setup and the two downloads. The local run (`merge_pr.sh --local-ci`)
+is the one leg `all`, every group back to back. A red group ends its leg, and that leg's later
+group does not run. `tests/test_ci_shuffled_1051.py` runs each leg of the job with a planted pass
+and checks that each changed file runs in exactly one group.
 
 The job needs `ceiling-catalogue`, as `tests` does, and downloads its two artifacts to
 `build/ceiling` and `build/hundred_k`; the step exports `RETAIL_FIGURES_CACHE` and
@@ -401,8 +411,7 @@ side still timed out. The pass's plugin shuffles a file's tests across the param
 16 s for the `[generated]` catalogue of `tests/test_catalog_coverage.py`, test after test. 10 of
 #1289's 42 changed files have such a fixture. The weights are measured in the fixed order, where
 each param's fixture is built once, so they cannot see that cost. The fix is in agent-ops' plugin
-(agent-ops#3586). Until it lands, a change touching those files can time out in this job though
-its groups fit the budget.
+(agent-ops#3586, merged in agent-ops#3594): a seed now builds each param once.
 
 The base is the merge's first parent. On a pull request GitHub checks out its merge of the head
 into the base branch's tip, and that tip can be newer than the PR's recorded base sha
@@ -427,7 +436,8 @@ shuffled pass: success: shuffled 1 test file, 8 seeds 2927495..2927502 ok (14s)
 A red names the seed: run the reproduce line from the log to see the order fail. A runner without
 the pass (a GitHub-hosted runner, a VM whose image is not yet rebuilt from an agent-ops checkout
 with the pass, or `merge_pr.sh --local-ci`) prints `shuffled pass: not installed on this runner`
-and passes. The job is a required check (`REQUIRED_CI`), runs on a pull request and on
+and passes. The job is a required check (`REQUIRED_CI`; the check that waits for `shuffled`
+reads every `shuffled (N)` leg, as for `tests`), runs on a pull request and on
 `merge_pr.sh --github-ci`'s dispatched run, and has its cancel-on-red job (below).
 `tests/test_ci_shuffled_1051.py` runs its step with a planted pass.
 
