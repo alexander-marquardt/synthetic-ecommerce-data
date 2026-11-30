@@ -6,8 +6,9 @@ The release (``.github/workflows/release.yaml``) builds the industrial catalog a
 ``measured_builds.json``: the industrial one beside the ``lines`` and ``skus`` it measured on that
 build, the retail one alone. Retail's totals move with every retail pull request, so they stay
 uncommitted (gen#536) and are measured on each CI run (``retail_figures``). These tests make a
-setting that moves without the rebuild fail, naming the rebuild, and so a recorded build can only
-be the size the release makes.
+setting that moves without the rebuild fail, naming the rebuild, and a setting that differs from
+the size ``release.yaml`` builds fail, naming the step, so a recorded build can only be the size
+the release makes.
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RELEASE = yaml.safe_load((ROOT / ".github" / "workflows" / "release.yaml").read_text("utf-8"))
 #: The release steps that build the retail half at its size: the catalog and its image bundle.
 RETAIL_STEPS = ("Build the retail ceiling", "Build the image bundle")
+#: The release step that builds the industrial half at its size.
+INDUSTRIAL_STEP = "Build the industrial catalog"
 
 
 def _recorded() -> dict:
@@ -41,7 +44,17 @@ def _run_text(name: str) -> str:
 def test_the_retail_release_size_is_a_named_setting_the_retail_build_takes() -> None:
     assert config.RETAIL_RELEASE_SKUS == scale.CEILING
     for step in RETAIL_STEPS:
-        assert f'--skus "${{RELEASE_SKUS:-{config.RETAIL_RELEASE_SKUS}}}"' in _run_text(step), step
+        assert f'--skus "${{RELEASE_SKUS:-{config.RETAIL_RELEASE_SKUS}}}"' in _run_text(step), (
+            f"release.yaml's step {step!r} does not build at RETAIL_RELEASE_SKUS"
+        )
+
+
+def test_the_industrial_release_size_is_the_named_setting_the_industrial_build_takes() -> None:
+    step = INDUSTRIAL_STEP
+    flag = f'--lines "${{RELEASE_INDUSTRIAL_LINES:-{config.LARGE_BUILD_LINES}}}"'
+    assert flag in _run_text(step), (
+        f"release.yaml's step {step!r} does not build at LARGE_BUILD_LINES"
+    )
 
 
 def test_the_rebuild_records_each_release_setting(monkeypatch: pytest.MonkeyPatch) -> None:

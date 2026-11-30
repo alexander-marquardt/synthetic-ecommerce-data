@@ -334,8 +334,9 @@ and `RETAIL_RELEASE_SKUS` (retail, `--skus`, `ceiling`: every SKU the templates 
 `.github/workflows/release.yaml` builds each at its setting, and the rebuild above records
 each one in `measured_builds.json`: `hundred_k.release_lines` beside that build's `lines` and
 `skus`, and `retail.release_skus`. The retail totals stay uncommitted (gen#536, below).
-`tests/test_release_sizes_837.py` fails when a setting differs from its recorded value or
-from `release.yaml`'s, naming the rebuild.
+`tests/test_release_sizes_837.py` fails when a setting differs from its recorded value,
+naming the rebuild, or from the size `release.yaml`'s retail or industrial step builds,
+naming the step.
 
 The mix is not the one a proportional scale would give, and that is the
 uniqueness rule at work: a type whose spec space is small (ISO 7089 fixes a
