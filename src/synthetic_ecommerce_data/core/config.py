@@ -244,12 +244,19 @@ class GeneratorConfig:
 #: a total. It is measured, never typed: ``skus`` and
 #: ``lines`` in the ``stats.json`` of ``ecom-generate build --lines 39000``
 #: (README, "The 100K catalog"). A named value of the one knob, not a second
-#: knob; built on demand, not published while the spec is iterated at the
-#: default size.
+#: knob. It is the industrial half's release size: ``release.yaml`` builds it on
+#: a tag, and ``measured_builds.json`` records it as ``hundred_k.release_lines``
+#: beside the ``lines`` and ``skus`` measured on it (gen#837).
 LARGE_BUILD_LINES = 39000
 #: The retired name of :data:`LARGE_BUILD_LINES`, kept for the callers an open
 #: pull request still imports it in; new code uses the new name.
 HUNDRED_K_LINES = LARGE_BUILD_LINES
+#: The retail half's release size, the ``--skus`` of ``domains/retail/scale.py``:
+#: ``ceiling`` builds every SKU the templates can make, so the release never asks
+#: for more than the tree holds (gen#536). ``release.yaml`` builds it, and
+#: ``measured_builds.json`` records it as ``retail.release_skus`` (gen#837). The
+#: retail totals it gives move with every retail pull request, so they are not
+#: committed: CI measures them on each run (``retail_figures``).
 RETAIL_RELEASE_SKUS = "ceiling"
 
 
