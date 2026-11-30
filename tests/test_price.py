@@ -1424,8 +1424,10 @@ def test_the_measured_builds_file_is_committed():
     move them never meet on a typed line."""
     assert price.BUILDS_FILE.is_file(), f"{price.BUILDS_FILE} is missing; run {REBUILD_BUILDS}"
     figures = json.loads(price.BUILDS_FILE.read_text("utf-8"))
-    assert sorted(figures) == ["default", "hundred_k"]
-    assert sorted(figures["hundred_k"]) == ["lines", "price_pins", "skus", "skus_by_type"]
+    assert sorted(figures) == ["default", "hundred_k", "retail"]
+    assert sorted(figures["hundred_k"]) == [
+        "lines", "price_pins", "release_lines", "skus", "skus_by_type",
+    ]  # fmt: skip
 
 
 def test_the_pinned_figures_are_the_committed_files_not_typed_in_price_py():

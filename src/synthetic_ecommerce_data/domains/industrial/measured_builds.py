@@ -26,7 +26,7 @@ import json
 from collections import Counter
 from typing import Any
 
-from synthetic_ecommerce_data.core import price
+from synthetic_ecommerce_data.core import config, price
 from synthetic_ecommerce_data.core.config import LARGE_BUILD_LINES, GeneratorConfig
 from synthetic_ecommerce_data.core.model import Catalog
 from synthetic_ecommerce_data.domains.industrial import price_report
@@ -62,8 +62,28 @@ def hundred_k_figures(hundred_k: Catalog) -> dict[str, Any]:
 
 def figures(default: Catalog, hundred_k: dict[str, Any]) -> dict[str, Any]:
     """What the file holds: the default build measured here, the 100K build as
-    :func:`hundred_k_figures` measured it."""
-    return {"default": {"price_pins": _pins(default)}, "hundred_k": hundred_k}
+    :func:`hundred_k_figures` measured it, and each domain's release size (gen#837):
+    the industrial ``--lines`` beside that build's figures, the retail ``--skus`` alone."""
+    return {
+        "default": {"price_pins": _pins(default)},
+        "hundred_k": {**hundred_k, "release_lines": config.LARGE_BUILD_LINES},
+        "retail": {"release_skus": config.RETAIL_RELEASE_SKUS},
+    }
+
+
+def setting_drift(recorded: dict[str, Any]) -> list[str]:
+    """One line per release setting in ``core/config.py`` whose value is not the one
+    ``recorded`` (the committed file) holds, naming the rebuild; none when every one matches."""
+    pairs = (
+        ("LARGE_BUILD_LINES", config.LARGE_BUILD_LINES, ("hundred_k", "release_lines")),
+        ("RETAIL_RELEASE_SKUS", config.RETAIL_RELEASE_SKUS, ("retail", "release_skus")),
+    )
+    drift = []
+    for name, setting, (build, key) in pairs:
+        held = recorded.get(build, {}).get(key)
+        if held != setting:
+            drift.append(f"config.{name} is {setting!r}, the file records {held!r}; run {REBUILD}")
+    return drift
 
 
 def render(built: dict[str, Any]) -> str:
