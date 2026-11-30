@@ -146,9 +146,10 @@ def test_a_map_and_an_archive_that_do_not_match_one_to_one_are_refused(tmp_path,
     extra = release.problems(ID_MAP, [*members, "wands/1234567890abcdef.svg"])
     assert extra == ["wands/1234567890abcdef.svg: no product of the map names it"]
 
+    # The lower product id keeps the file; the later one is named.
     shared = {**ID_MAP, "7": {"image_id": ids[0]}}
     assert release.problems(shared, members) == [
-        "product 7: wands/00aa00aa00aa00aa.svg is also product 10's"
+        "product 10: wands/00aa00aa00aa00aa.svg is also product 7's"
     ]
 
     # Refused whole: nothing is written when a problem stands.

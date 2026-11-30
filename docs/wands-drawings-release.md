@@ -1,0 +1,64 @@
+# The public release of the WANDS drawings
+
+The WANDS persona (elastic/prism-wands) shows a drawing for each of the 42,994 products of the
+WANDS product search dataset. This repository's renderer drew them
+([render and finishes](retail-prototype/render-and-finishes-1022.md)); they are synthetic
+drawings of each product's type and attributes, not pictures of the real products. gen#1022's
+last step asks for them to be published as a release of this repository, keyed by WANDS
+`product_id`, so that anyone looking for WANDS images can download them (gen#1291).
+
+## What the release holds
+
+| Asset           | What it is                                                                  |
+| --------------- | --------------------------------------------------------------------------- |
+| `images.tar.gz` | the SVGs, each at `wands/<image id>.svg`, under a random image id           |
+| `index.csv`     | `product_id,file`: the WANDS `product_id` and the file's path in the archive |
+
+Its tag is `wands-drawings-<count>-<YYYYMMDD>`. That is neither a `v*` tag, which
+[the release workflow](releasing.md) builds a generator release from, nor the `images-*` tag of
+the demo catalog's image bundle, so no pin or workflow of this repository reads it.
+
+The release holds only our SVGs and the index. The index carries two identifiers a row and no
+WANDS title, description or other WANDS text. The notes label the drawings as synthetic, say how
+many show only the product's department, state this repository's MIT license, credit WANDS
+(Wayfair ANnotation DataSet, Chen et al., ECIR 2022, MIT), say the release is not affiliated with
+or endorsed by Wayfair, and show the join to WANDS `product.csv` on `product_id`.
+
+## How it is made
+
+No WANDS data is in this repository (the 2026-11-15 ruling of gen#1022): the map from WANDS
+`product_id` to image id is committed on the persona side, and the archive is the persona's
+image release. `scripts/wands_drawings_release.py` reads both by path and writes the other two
+files:
+
+```sh
+uv run python scripts/wands_drawings_release.py \
+    --archive images.tar.gz --map wands_pictures.json --out build/wands-drawings
+```
+
+It writes `build/wands-drawings/index.csv` and `build/wands-drawings/RELEASE_NOTES.md`, then
+prints the `gh release create` command that uploads the archive and the index under the notes.
+It publishes nothing itself.
+
+- From the map it reads each product's `image_id`, and counts the entries that name a `type`
+  (the drawings of a product's own type). No other field of the map is copied anywhere.
+- From the archive it reads the member names and the file's sha256. The archive is uploaded as
+  it is, byte for byte.
+- The index is in numeric `product_id` order, so the same inputs write the same bytes.
+
+## What it refuses
+
+A map and an archive that do not match one product to one file are refused whole: the script
+prints one line a problem, writes nothing and exits 1.
+
+| Refused                                         | The line                                             |
+| ----------------------------------------------- | ---------------------------------------------------- |
+| a product whose file is not in the archive      | `product 10: wands/<id>.svg is not in the archive`   |
+| an archive file no product names                | `wands/<id>.svg: no product of the map names it`     |
+| two products with one file                      | `product 10: wands/<id>.svg is also product 7's`     |
+| a product id that is not digits                 | `product '<id>': a WANDS product_id is digits only`  |
+| an image id that is not lowercase hex, or none  | `product 4: image id '<id>' is not lowercase hex`    |
+
+The last two keep any text out of the index: a title or a phrase in either column stops the
+release. `tests/test_wands_drawings_release_1291.py` holds each of these on an archive and a map
+of our own drawings.
