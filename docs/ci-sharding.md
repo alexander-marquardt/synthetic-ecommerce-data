@@ -572,7 +572,7 @@ cancel-on-red-lint:
   run is cancelled as `cancelled`, even though a step of it failed: in job 137725634488 the `Tests`
   step is `failure` and the job is `cancelled` (`tests/fixtures/cancelled_from_inside_1175.json`).
   Nothing then reads the pull request as red: v3 re-ran that head instead of starting a fix round.
-- The `tests` and `ceiling-catalogue` matrices have `fail-fast: ${{ github.event_name ==
+- The `tests`, `ceiling-catalogue` and `shuffled` matrices have `fail-fast: ${{ github.event_name ==
   'pull_request' }}`: a red leg keeps `failure`, GitHub cancels its sibling legs, so the matrix job
   ends and its cancel job starts. On a push or a dispatched run it is `false` and every leg ends.
 - Only a `pull_request` run cancels: a push to main, a merge-group run and a dispatched run
