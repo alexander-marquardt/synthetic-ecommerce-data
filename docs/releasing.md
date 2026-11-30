@@ -159,3 +159,9 @@ industrial loader. On the retail side, a `rating` entry carries its number as
 `value_canonical` with no unit (a score, `core/standard.py` `SCORE_KEYS`), and a
 shoe's fit is `fit_width`. Both are shapes the catalogue repo's Combined
 projection used to make (gen#125).
+
+## The WANDS drawings release
+
+The drawings of the WANDS products are a release of their own, tagged
+`wands-drawings-<count>-<YYYYMMDD>`, which this workflow neither builds nor reads:
+[the public release of the WANDS drawings](wands-drawings-release.md) (gen#1291).

@@ -440,8 +440,17 @@ jobs:
     # reproduces it. The last line it prints (the state, the seed or seeds, the file count) goes
     # in the check's summary. A runner without the pass (a hosted runner, an image not yet
     # rebuilt, a --local-ci run) says so and passes: nothing goes red before the image is in
-    # place. On a pull request and on merge_pr.sh's dispatched run, as red-commit-proof.
-    # tests/test_ci_shuffled_1051.py runs the step; docs/ci-sharding.md.
+    # place. On a pull request and on merge_pr.sh's dispatched run, as red-commit-proof. The files
+    # go in groups within a budget by the weights, one run of the pass a group
+    # (scripts/shuffled_groups.py); a group fits a seed only at #790's rate (agent-ops#3586).
+    # tests/test_ci_shuffled_1051.py and tests/test_shuffled_groups_1051.py run the step;
+    # docs/ci-sharding.md.
+    #
+    # It needs ceiling-catalogue, as `tests` does: the ceiling build (RETAIL_FIGURES_CACHE) and
+    # the 100K builds (SHARED_BUILDS_DIR) come from that job's artifacts, and the weights in
+    # scripts/ci_shard_weights.json are measured with them. Without them every seed built them
+    # itself: #1289's first group, 356 s by the weights, timed out at its first seed (#1051).
+    needs: ceiling-catalogue
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.head != '')
     runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON((github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'ci/batch-')) || (github.event_name == 'pull_request' && (startsWith(github.event.pull_request.title, 'fix(main-red)') || contains(github.event.pull_request.labels.*.name, 'main-red-fix') || contains(github.event.pull_request.labels.*.name, 'ci-first')))) && vars.SYNTH_CI_MAIN_RUNNER == 'true' && '["self-hosted","synth-ci-main"]' || '["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 25
@@ -453,6 +462,14 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: ceiling-catalogue
+          path: build/ceiling
+      - uses: actions/download-artifact@v4
+        with:
+          name: hundred-k-builds
+          path: build/hundred_k
       - name: The changed test files pass in shuffled orders
         env:
           SHUFFLED_PASS: /opt/shuffled-pass/shuffled_pass.py
@@ -466,6 +483,9 @@ jobs:
           # One process per seed: the local run's exported worker count would turn xdist back on.
           unset PYTEST_ADDOPTS
           uv sync --locked
+          # The ceiling-catalogue job's builds, as the `tests` step points its workers at them.
+          if [ -f build/ceiling/figures.json ]; then export RETAIL_FIGURES_CACHE="$PWD/build/ceiling"; fi
+          if [ -d build/hundred_k ]; then export SHARED_BUILDS_DIR="$PWD/build/hundred_k"; fi
           # Left out of the pass: each of these takes over 1 min alone, serially. A seed gets 10
           # min (SEED_TIMEOUT_S in agent-ops vm/shuffled_pass.py) for every changed file at once,
           # with 8 seeds side by side, a cap that stays ("Do not raise the timeout to go green",
@@ -487,11 +507,37 @@ jobs:
           pytest="uv run -q --locked pytest"
           for f in "${over_budget[@]}"; do pytest="$pytest --deselect $f"; done
           echo "shuffled pass: left out (over the seed budget): ${over_budget[*]}" | tee -a "$summary"
+          # The base is the merge's first parent on a pull request (the main GitHub merged the head
+          # into, not the PR's recorded base sha, which counts main's newer test files as the
+          # PR's), inputs.base on merge_pr.sh's dispatched run. The changed files go in groups
+          # within GROUP_BUDGET_SECONDS by the weights (#1289's 42 weigh 1427 s by its merge's own
+          # table, 2.4 seed caps; a group fits a seed only at #790's rate, agent-ops#3586), and the
+          # pass runs once per group with the other groups' files deselected: no file leaves the
+          # order check.
+          # scripts/shuffled_groups.py; docs/ci-sharding.md.
+          plan="$(python3 scripts/shuffled_groups.py --base "${{ github.event.pull_request.base.sha || inputs.base }}" --dispatched-base "${{ inputs.base }}" --leave-out "${over_budget[@]}")"
+          base="$(head -n 1 <<<"$plan")"
+          groups=()
+          while IFS= read -r line; do [ -n "$line" ] && groups+=("$line"); done < <(tail -n +2 <<<"$plan")
+          [ "${#groups[@]}" -gt 0 ] || groups=($'\t\t0')
           log="$(mktemp)"
-          status=0
-          python3 "$SHUFFLED_PASS" --base "${{ github.event.pull_request.base.sha || inputs.base }}" --key "${{ github.event.pull_request.head.sha || inputs.head }}" --pytest "$pytest" 2>&1 | tee "$log" || status=$?
-          tail -n 1 "$log" >>"$summary"
-          exit "$status"
+          n=0
+          for group in "${groups[@]}"; do
+            n=$((n + 1))
+            # Three tab-separated fields, either of the first two possibly empty: no read -r, whose
+            # tab IFS would merge two tabs into one.
+            files="${group%%$'\t'*}" rest="${group#*$'\t'}"
+            others="${rest%%$'\t'*}" seconds="${rest#*$'\t'}"
+            run_pytest="$pytest"
+            for f in $others; do run_pytest="$run_pytest --deselect $f"; done
+            if [ "${#groups[@]}" -gt 1 ]; then
+              echo "shuffled pass: group $n of ${#groups[@]}, $(wc -w <<<"$files") test files (${seconds} s by the weights; the other groups' files deselected): $files" | tee -a "$summary"
+            fi
+            status=0
+            python3 "$SHUFFLED_PASS" --base "$base" --key "${{ github.event.pull_request.head.sha || inputs.head }}" --pytest "$run_pytest" 2>&1 | tee "$log" || status=$?
+            tail -n 1 "$log" >>"$summary"
+            [ "$status" -eq 0 ] || exit "$status"
+          done
 
   customer-name-check:
     # NO CUSTOMER NAME COMES BACK (#393, the generator half of

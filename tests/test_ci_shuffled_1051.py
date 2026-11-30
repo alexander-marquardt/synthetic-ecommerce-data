@@ -81,7 +81,11 @@ def _run(tmp_path: Path, *, installed: bool, last: str = "", rc: int = 0, log: P
     if installed:
         planted.write_text(FAKE_PASS)
     assert IMAGE_PASS in script
-    script = script.replace(IMAGE_PASS, str(planted))
+    # The planner by its path in this checkout: the step runs here in tmp_path, no git checkout,
+    # so it prints the given base and no group, and the pass runs once as before.
+    script = script.replace(IMAGE_PASS, str(planted)).replace(
+        "python3 scripts/shuffled_groups.py ", f"python3 {REPO / 'scripts' / 'shuffled_groups.py'} "
+    )
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     uv = bin_dir / "uv"

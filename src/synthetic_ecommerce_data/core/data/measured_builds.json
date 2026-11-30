@@ -5,6 +5,7 @@
   "hundred_k": {
     "lines": 54139,
     "price_pins": {},
+    "release_lines": 39000,
     "skus": 186243,
     "skus_by_type": {
       "abrasive_flap_disc": 2398,
@@ -182,5 +183,8 @@
       "wrench_organizers": 2,
       "zerk_grease_fittings": 2
     }
+  },
+  "retail": {
+    "release_skus": "ceiling"
   }
 }
