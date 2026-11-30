@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The ``shuffled`` job's plan: the base it reads the change from, its groups of files (#1051).
 
-    shuffled_groups.py --base <PR base sha> [--dispatched-base <sha>] [--leave-out FILE...]
+    shuffled_groups.py --base <PR base sha> [--dispatched-base <sha>] [--leg K --legs N]
+        [--leave-out FILE...]
 
 The job runs agent-ops' shuffled pass from the runner image (``/opt/shuffled-pass/``, never a
 copy here): one process per seed, the changed test files all in it, 10 minutes a seed
@@ -13,10 +14,18 @@ the other groups' files deselected, so no file leaves the order check. A group w
 fits a seed only at #790's rate, which did not hold on #1289 (agent-ops#3586, the comment at
 ``GROUP_BUDGET_SECONDS``).
 
-It prints the base on the first line, then one line a group, three tab-separated fields: the
-group's files, the other groups' files (to deselect), and the group's seconds by the weights.
-No group line means no changed test file, or no history to read it from; the step then runs
-the pass once, as before, and the pass reports what it finds.
+Each group runs in a job of its own: the job is a matrix of ``--legs`` legs, and group n goes to
+leg (n - 1) mod N + 1, so each group, and so each changed file, is in exactly one leg. The pass
+fits one generator seed at a time in the runner's 4 CPU / 6 GB (agent-ops#3610), so #1289's 4
+groups took 403 + 386 + 342 + 372 s back to back in one job, past its 25 min; side by side, each
+leg holds one. A plan with more groups than legs puts two in a leg, back to back. A local run
+is ``--leg all``: every group, one after the other.
+
+It prints the base on the first line, ``groups=<the plan's count>`` on the second, then one line
+for each of this leg's groups, four tab-separated fields: the group's number, its files, the
+other groups' files (to deselect), and its seconds by the weights. With no changed test file,
+or no history to read it from, the plan is one group with no file, in leg 1: that leg runs the
+pass once, as before, and the pass reports what it finds. A leg with no line runs no test.
 
 The base: on a pull request GitHub checks out its merge of the head into the base branch's
 tip, which can be newer than the PR's recorded base sha, so a diff from that sha counts main's
@@ -128,6 +137,17 @@ def plan(
     ]
 
 
+def leg_groups(
+    groups: Sequence[tuple[list[str], list[str], float]], leg: str, legs: int
+) -> list[tuple[int, list[str], list[str], float]]:
+    """-> (number, files, other files, seconds) of each group of ``leg`` (``all``: every group);
+    no group at all is one group with no file, in leg 1."""
+    numbered = list(enumerate(groups or [([], [], 0.0)], 1))
+    if leg == "all":
+        return [(n, *g) for n, g in numbered]
+    return [(n, *g) for n, g in numbered if (n - 1) % legs + 1 == int(leg)]
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", default=".", help="the checkout (default: .)")
@@ -136,13 +156,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--dispatched-base", default="", help="a dispatched run's inputs.base (it wins)"
     )
     ap.add_argument("--leave-out", nargs="*", default=[], help="files the step deselects anyway")
+    ap.add_argument("--leg", default="all", help="this job's leg, 1 to --legs, or all (default)")
+    ap.add_argument("--legs", type=int, default=1, help="the matrix's leg count (default: 1)")
     args = ap.parse_args(argv)
+    if args.leg != "all" and not (args.leg.isdigit() and 1 <= int(args.leg) <= args.legs):
+        ap.error(f"--leg takes 1 to {args.legs} or all, not {args.leg!r}")
     base, groups = plan(Path(args.root).resolve(), args.base, args.dispatched_base, args.leave_out)
     print(base)
-    for files, others, seconds in groups:
+    print(f"groups={len(groups)}")
+    for number, files, others, seconds in leg_groups(groups, args.leg, args.legs):
         if any(c.isspace() for f in files for c in f):
             raise SystemExit(f"shuffled_groups.py: a test file name holds a space: {files}")
-        print(f"{' '.join(files)}\t{' '.join(others)}\t{seconds:.0f}")
+        print(f"{number}\t{' '.join(files)}\t{' '.join(others)}\t{seconds:.0f}")
     return 0
 
 

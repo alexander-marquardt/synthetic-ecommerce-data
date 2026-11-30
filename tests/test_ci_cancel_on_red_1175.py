@@ -127,7 +127,7 @@ def test_only_a_red_pull_request_run_is_cancelled(event, failed, runs):
     assert {_holds(job.get("if", "True"), event, failed) for job in jobs.values()} == {runs}
 
 
-@pytest.mark.parametrize("name", ["tests", "ceiling-catalogue"])
+@pytest.mark.parametrize("name", ["tests", "ceiling-catalogue", "shuffled"])
 def test_a_matrix_job_fails_fast_on_a_pull_request_and_on_nothing_else(name):
     """A red leg keeps ``failure`` and GitHub cancels its siblings, so the job ends and its cancel
     job starts; a push or a dispatched run runs every leg to its end."""
@@ -142,7 +142,7 @@ def test_a_matrix_job_fails_fast_on_a_pull_request_and_on_nothing_else(name):
 
 def test_every_matrix_job_of_the_workflow_fails_fast_on_a_pull_request():
     matrix = {name for name, job in _jobs().items() if "strategy" in job}
-    assert matrix == {"tests", "ceiling-catalogue"}
+    assert matrix == {"tests", "ceiling-catalogue", "shuffled"}
 
 
 def _local(*argv: str) -> subprocess.CompletedProcess[str]:
