@@ -43,6 +43,8 @@ def _write_build(out: Path, rows: int) -> None:
     out.mkdir(parents=True)
     flat = {
         "product_type": "widget",
+        # A registered type: the figures pass reads the key off the id (gen#125).
+        "image_id": "bolt_hex/P-1/S-1",
         "product_id": "P-1",
         "brand": "Acme",
         "facets": {},
