@@ -49,7 +49,8 @@ It publishes nothing itself.
 ## What it refuses
 
 A map and an archive that do not match one product to one file are refused whole: the script
-prints one line a problem, writes nothing and exits 1.
+prints one line a problem for the first 50 problems, then the total, writes nothing and exits 1.
+With 60 problems the last line is `refused: 60 problem(s), the first 50 shown; nothing written`.
 
 | Refused                                         | The line                                             |
 | ----------------------------------------------- | ---------------------------------------------------- |

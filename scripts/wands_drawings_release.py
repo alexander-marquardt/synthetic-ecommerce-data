@@ -1,21 +1,9 @@
 """The files a public release of the WANDS drawings adds to their archive (gen#1291).
 
-The drawings of the WANDS products were drawn by this repository's renderer for the WANDS
-persona (elastic/prism-wands), and its archive names each file by a random image id
-(``wands/<image id>.svg``, the ruling of gen#1022). The map from WANDS ``product_id`` to that
-image id is committed on the persona side and never in this repository. A public release needs
-the archive and one more file, the index a reader joins to WANDS ``product.csv``::
-
     uv run python scripts/wands_drawings_release.py \\
         --archive images.tar.gz --map wands_pictures.json --out build/wands-drawings
 
-writes ``index.csv`` (``product_id,file``) and ``RELEASE_NOTES.md`` into ``--out`` and prints the
-``gh release create`` command. It publishes nothing itself. Both inputs are read by path: the
-archive only for its member names and its sha256, the map only for each product's ``image_id``
-and for whether the entry names a ``type`` (counted, never copied). A map and an archive that do
-not match one to one are refused whole, with one line a problem, and nothing is written.
-
-How the release is made: ``docs/wands-drawings-release.md``.
+What it reads, writes and refuses: ``docs/wands-drawings-release.md``.
 """
 
 from __future__ import annotations
@@ -35,6 +23,8 @@ INDEX = "index.csv"
 NOTES = "RELEASE_NOTES.md"
 #: Where the archive keeps a drawing; the index names the member path as it is.
 MEMBER = "wands/{image_id}.svg"
+#: How many problems a refusal prints; its last line gives the total.
+PROBLEMS_SHOWN = 50
 
 _PRODUCT_ID = re.compile(r"[0-9]+")
 _IMAGE_ID = re.compile(r"[0-9a-f]+")
@@ -184,9 +174,10 @@ def main(argv: list[str] | None = None) -> int:
     id_map = json.loads(args.map.read_text("utf-8"))
     found = problems(id_map, archive_members(args.archive))
     if found:
-        for line in found[:50]:
+        for line in found[:PROBLEMS_SHOWN]:
             print(line, file=sys.stderr)
-        print(f"refused: {len(found)} problem(s); nothing written", file=sys.stderr)
+        shown = f", the first {PROBLEMS_SHOWN} shown" if len(found) > PROBLEMS_SHOWN else ""
+        print(f"refused: {len(found)} problem(s){shown}; nothing written", file=sys.stderr)
         return 1
 
     rows, _ = index_rows(id_map)
