@@ -19,6 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parent.parent
@@ -217,3 +218,137 @@ def test_the_over_budget_merge_script_files_are_deselected_and_the_summary_names
     assert deselected == OVER_BUDGET
     assert summary.splitlines()[0] == LEFT_OUT
     assert LEFT_OUT in out
+
+
+#: The job's legs: a `shard` matrix, as the `tests` job's (agent-ops#3610's follow-up on #1051). The
+#: pass fits one generator seed at a time in the runner's 4 CPU / 6 GB, so #1289's 4 groups took
+#: 403 + 386 + 342 + 372 s back to back in the one job, 1506 s against its 25 min.
+LEGS = [1, 2, 3, 4]
+#: Records every call's argv, one JSON line each, prints FAKE_LAST and exits 0.
+FAKE_PASS_CALLS = """\
+import json, os, sys
+with open(os.environ["FAKE_RECORD"], "a") as f:
+    f.write(json.dumps(sys.argv[1:]) + "\\n")
+print(os.environ["FAKE_LAST"])
+"""
+
+
+def _git(root: Path, *args: str) -> str:
+    done = subprocess.run(
+        ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+        capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    return done.stdout.strip()
+
+
+def _checkout(tmp_path: Path, count: int) -> tuple[Path, str, list[str]]:
+    """A pull request adding ``count`` test files of 400 s each by the weights: one group each."""
+    root = tmp_path / "checkout"
+    (root / "tests").mkdir(parents=True)
+    (root / "scripts").mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    files = [f"tests/test_pr_{i}.py" for i in range(1, count + 1)]
+    (root / "tests/test_old.py").write_text("")
+    (root / "scripts/ci_shard_weights.json").write_text(json.dumps({f: 400.0 for f in files}))
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "base")
+    base = _git(root, "rev-parse", "HEAD")
+    for f in files:
+        (root / f).write_text("")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "pr")
+    return root, base, files
+
+
+def _run_leg(root: Path, base: str, tmp_path: Path, leg: int):
+    """-> (exit status, output, summary lines, each pass call's argv, the plan step's outputs):
+    one leg of the matrix, as GitHub runs it, its `matrix.shard` and `strategy.job-total` set."""
+    job = _job()
+    for step in job["steps"]:
+        if "run" in step:
+            step["run"] = (
+                step["run"]
+                .replace("${{ matrix.shard }}", str(leg))
+                .replace("${{ strategy.job-total }}", str(len(LEGS)))
+            )
+    script = local_ci_jobs.emit("shuffled", job, base, HEAD)
+    here = tmp_path / f"leg{leg}"
+    (here / "bin").mkdir(parents=True)
+    planted = here / "shuffled_pass.py"
+    planted.write_text(FAKE_PASS_CALLS)
+    script = script.replace(IMAGE_PASS, str(planted)).replace(
+        "python3 scripts/shuffled_groups.py ", f"python3 {REPO / 'scripts' / 'shuffled_groups.py'} "
+    )
+    uv = here / "bin" / "uv"
+    uv.write_text('#!/bin/sh\necho "uv $*" >>"$FAKE_UV"\n')
+    uv.chmod(0o755)
+    summary, record, outputs = here / "summary.md", here / "record.jsonl", here / "outputs"
+    env = {
+        **{k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"},
+        "PATH": f"{here / 'bin'}{os.pathsep}{os.environ['PATH']}",
+        "GITHUB_STEP_SUMMARY": str(summary),
+        "GITHUB_OUTPUT": str(outputs),
+        "FAKE_RECORD": str(record),
+        "FAKE_UV": str(here / "uv.log"),
+        "FAKE_LAST": "shuffled pass: success: shuffled 1 test file, seed 1 ok (9s)",
+    }
+    done = subprocess.run(
+        ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
+        cwd=root, env=env, capture_output=True, text=True, timeout=60, check=False,
+    )  # fmt: skip
+    calls = [json.loads(x) for x in record.read_text().splitlines()] if record.exists() else []
+    lines = summary.read_text().splitlines() if summary.exists() else []
+    out = outputs.read_text().splitlines() if outputs.exists() else []
+    return done.returncode, done.stdout + done.stderr, lines, calls, out
+
+
+def test_the_job_is_a_matrix_of_legs_and_a_leg_downloads_and_installs_only_with_a_group():
+    """Each group runs in a job of its own, side by side on the runner's slots, each within
+    the 25 min; the setup and the two builds' downloads wait on the plan step's say."""
+    job = _job()
+    assert job.get("name") == "shuffled (${{ matrix.shard }})"
+    assert job.get("strategy", {}).get("matrix", {}).get("shard") == LEGS
+    assert job["timeout-minutes"] == 25
+    steps = job["steps"]
+    plan = [i for i, s in enumerate(steps) if s.get("id") == "plan"]
+    gated = [
+        i
+        for i, s in enumerate(steps)
+        if s.get("uses", "").startswith(("astral-sh/setup-uv", "actions/download-artifact"))
+    ]
+    assert plan and len(gated) == 3
+    assert all(steps[i].get("if") == "steps.plan.outputs.run == 'true'" for i in gated)
+    assert plan[0] < min(gated)
+
+
+@pytest.mark.parametrize("count", [2, 4, 6])
+def test_each_group_runs_in_its_own_leg_and_each_changed_file_in_exactly_one_group(
+    tmp_path, count
+):
+    """Group n goes to leg (n - 1) mod 4 + 1: #1289's 4 groups get a leg each; a leg past the
+    plan's groups installs nothing and runs no test; more groups than legs share a leg, back to
+    back, and still every changed file runs in exactly one group."""
+    root, base, files = _checkout(tmp_path, count)
+    ran: list[str] = []
+    for leg in LEGS:
+        status, out, lines, calls, outputs = _run_leg(root, base, tmp_path, leg)
+        assert status == 0, out
+        mine = [n for n in range(1, count + 1) if (n - 1) % len(LEGS) + 1 == leg]
+        assert len(calls) == len(mine), out
+        for argv in calls:
+            pytest_cmd = shlex.split(argv[argv.index("--pytest") + 1])
+            dropped = {pytest_cmd[i + 1] for i, a in enumerate(pytest_cmd) if a == "--deselect"}
+            group = [f for f in files if f not in dropped]
+            assert len(group) == 1, group
+            ran += group
+        assert outputs == [f"run={'true' if mine else 'false'}"], outputs
+        if not mine:
+            assert lines == [f"shuffled pass: leg {leg} of 4 has no group (the plan has {count})"]
+            assert not (tmp_path / f"leg{leg}" / "uv.log").exists()
+        else:
+            assert [x for x in lines if x.startswith("shuffled pass: group ")] == [
+                f"shuffled pass: group {n} of {count}, 1 test files (400 s by the weights; "
+                f"the other groups' files deselected): tests/test_pr_{n}.py"
+                for n in mine
+            ]
+    assert sorted(ran) == sorted(files), "each changed file runs in exactly one group"
