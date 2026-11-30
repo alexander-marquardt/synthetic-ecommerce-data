@@ -16,6 +16,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import sys
 import tarfile
 from pathlib import Path
@@ -195,3 +196,28 @@ def test_an_id_that_is_not_an_identifier_is_refused_so_no_text_reaches_the_index
         "product 4: image id 'a bed, drawn' is not lowercase hex"
     ]
     assert release.problems({"4": {"department": "bed"}}, []) == ["product 4: no image_id"]
+
+
+def test_the_docs_page_records_the_published_release_its_tag_and_each_assets_digest() -> None:
+    """The release is published by hand from the script's output, so the page is the record of
+    which one it is: a reader checks a download against the digest written here."""
+    page = (ROOT / "docs" / "wands-drawings-release.md").read_text("utf-8")
+    _, _, published = page.partition("## The published release")
+    assert published, "docs/wands-drawings-release.md has no `## The published release` section"
+    published = published.split("\n## ")[0]
+
+    tags = set(re.findall(r"wands-drawings-[0-9]+-[0-9]{8}", published))
+    assert len(tags) == 1, f"the section names one release tag, not {sorted(tags)}"
+    (tag,) = tags
+    _, _, count, date = tag.split("-")
+    assert tag == release.tag_for(int(count), date)
+    assert f"{int(count):,} rows" in published
+
+    rows = dict(
+        re.findall(r"^\| `([^`]+)` +\| +[0-9,]+ +\| `([0-9a-f]{64})` +\|$", published, re.M)
+    )
+    assert set(rows) == {"images.tar.gz", release.INDEX}
+    assert len(set(rows.values())) == 2
+    base = f"https://github.com/{release.REPOSITORY}/releases/download/{tag}"
+    for asset in rows:
+        assert f"curl -fLO {base}/{asset}" in published
