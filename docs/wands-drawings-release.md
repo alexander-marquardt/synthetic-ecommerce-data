@@ -24,6 +24,35 @@ many show only the product's department, state this repository's MIT license, cr
 (Wayfair ANnotation DataSet, Chen et al., ECIR 2022, MIT), say the release is not affiliated with
 or endorsed by Wayfair, and show the join to WANDS `product.csv` on `product_id`.
 
+## The published release
+
+The release is
+[`wands-drawings-42994-20261130`](https://github.com/alexander-marquardt/synthetic-ecommerce-data/releases/tag/wands-drawings-42994-20261130),
+published 2026-11-30. Its index has 42,994 rows, one for each drawing in the archive.
+
+| Asset           | Bytes     | sha256                                                             |
+| --------------- | --------- | ------------------------------------------------------------------ |
+| `images.tar.gz` | 8,901,330 | `411c576eb1bea86e2194b094c46d253121e1ce482bb9b9e82ed082cf30007f8f` |
+| `index.csv`     | 1,407,708 | `1da044eacf87e90cdf85a88b0a0429153fd7eb54a3056c701e1204b8cce64ea3` |
+
+Both download without an account, and `sha256sum` prints the digests above:
+
+```sh
+curl -fLO https://github.com/alexander-marquardt/synthetic-ecommerce-data/releases/download/wands-drawings-42994-20261130/images.tar.gz
+curl -fLO https://github.com/alexander-marquardt/synthetic-ecommerce-data/releases/download/wands-drawings-42994-20261130/index.csv
+sha256sum images.tar.gz index.csv
+```
+
+It was made from the archive of the persona's image release `images-42994-20261125`, uploaded
+byte for byte, and the persona's `data/wands/wands_pictures.json`, with the command under
+[How it is made](#how-it-is-made). 13,373 of the drawings show the product's own type and the
+other 29,621 its department. Before it was published the archive was read whole: every member is
+a `wands/<image id>.svg` file made only of `svg`, `g`, `path`, `rect`, `circle` and `ellipse`
+elements, with no text, title, link or comment.
+
+A later set of drawings is a new release under its own tag, and this section then names that
+one; a published release's assets are not replaced.
+
 ## How it is made
 
 No WANDS data is in this repository (the 2026-11-15 ruling of gen#1022): the map from WANDS

@@ -18,6 +18,10 @@ lanes:
 required_checks: .github/required-checks.json
 runner: self-hosted
 merge_method: optimistic-gate
+# pr_wait_h, the maintainer 2026-11-30 on the PR caps: "didn't we manually raise that to override the caps that were not working correctly?"
+# W = 4 h held this repo at 1 open PR on 2 merges in 24 h, with #1093 (priority 900) waiting; 36 h gives 2 x 36/24 = 3.
+# Interim: remove when alexander-marquardt/agentops#3773 deploys (it replaces the closed adaptive cap, agentops#3709).
+pr_wait_h: 36
 stable_branch: main
 deploys:
   - the generated catalogue at a CI-green main commit, read by the catalogue load
