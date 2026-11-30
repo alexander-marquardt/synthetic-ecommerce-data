@@ -389,7 +389,10 @@ and the legs run side by side on the runner's slots, each within the job's `time
 They used to run one after another in one job. The pass fits one generator seed at a time in the
 runner's 4 CPU / 6 GB: 8 seeds, then 4, were killed for memory, and 2 peaked at 5.52 GiB
 (agent-ops#3610). So a group gets one seed, and #1289's 4 groups took 403 + 386 + 342 + 372 s back
-to back, 1506 s against the 25 minutes. A plan with more than 4 groups puts two in a leg, one
+to back, 1506 s against the 25 minutes. Each in its own leg, in the runner image's caps with two
+legs side by side, #1289's head merged into a newer main (49 changed files, 4 groups of 375 to
+376 s by the weights) took 460, 446, 416 and 441 s a leg for the pass, with no leg killed for
+memory; checkout and the downloads add about 1 to 2 minutes. A plan with more than 4 groups puts two in a leg, one
 after the other. A leg with no group checks out, plans, says so in its summary
 (`shuffled pass: leg 3 of 4 has no group (the plan has 2)`) and passes: its plan step's
 `run=false` skips the `uv` setup and the two downloads. The local run (`merge_pr.sh --local-ci`)
