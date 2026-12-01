@@ -30,12 +30,12 @@ MEASURED = "## The measured catalogue (Done-when 4 and 5)"
 
 
 def _table(heading: str = "## The mix") -> tuple[list[dict[str, str]], dict[str, str]]:
-    """The rows of the table under *heading*, up to the next ``## `` heading, and its total row."""
+    """The rows of the first table under *heading*, and its total row."""
     lines = DOC.read_text(encoding="utf-8").splitlines()
     assert heading in lines, f"{DOC.name} has no {heading!r} section"
-    start = lines.index(heading) + 1
-    end = next((i for i in range(start, len(lines)) if lines[i].startswith("## ")), len(lines))
-    rows = [line for line in lines[start:end] if line.startswith("| ")]
+    start = next(i for i in range(lines.index(heading), len(lines)) if lines[i].startswith("| "))
+    end = next((i for i in range(start, len(lines)) if not lines[i].startswith("|")), len(lines))
+    rows = lines[start:end]
     header = [cell.strip() for cell in rows[0].strip("|").split("|")]
     parsed = [
         dict(zip(header, (cell.strip() for cell in row.strip("|").split("|")), strict=True))
