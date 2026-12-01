@@ -72,3 +72,20 @@ def test_the_docs_table_is_the_rows():
     text = (ROOT / "docs" / "retail-without-word-names.md").read_text()
     body = text.split(ww.DOCS_BEGIN, 1)[1].split(ww.DOCS_END, 1)[0].strip()
     assert body == ww.table()
+
+
+#: The net volumes (ml) each No Hammer Needed adhesive is sold in: a small tube, a tube and a
+#: cartridge, so the Grab Adhesive type's "Net volume" facet has three options (gen#347).
+HAMMER_VOLUMES = {40.0, 75.0, 290.0}
+
+
+def test_each_hammer_adhesive_comes_in_three_net_volumes(named):
+    """Claim: every No Hammer Needed adhesive offers the small tube, the tube and the cartridge,
+    so its type clears the catalogue's three-volume guard (tests/test_retail_net_volume_347.py)."""
+    mine = [r for r in named if r.get("product_line") == "No Hammer Needed"]
+    assert mine
+    for r in mine:
+        doc = export.standard_document(r)
+        entries = (e for v in doc["variants"] for e in v["attributes"])
+        held = {float(e["value"]) for e in entries if e["key"] == "net_volume"}
+        assert held == HAMMER_VOLUMES, (r["title"], sorted(held))
