@@ -3,7 +3,8 @@
 agent-ops' ``v3/repofile.py onboard`` reads this file from main; its schema is agent-ops'
 ``v3/docs/each-product-repo-describes-itself-in-agent-ops-yaml.md``. A lane weight moves by
 hand here and in agent-ops' copy, so this test pins only what the repo itself can vouch for:
-the file names this repo and the required-checks list it points at is a real file in the tree.
+the file names this repo and the required-checks list it points at is a real file in the tree,
+and the PR ceiling and p75 it sets by hand from ``python3 -m v3.flowmeasure`` (#1302).
 """
 
 from __future__ import annotations
@@ -30,3 +31,14 @@ def test_agent_ops_yaml_describes_this_repo_and_points_at_a_real_check_list() ->
     checks = ROOT / data["required_checks"]
     assert checks.is_file(), f"required_checks: {data['required_checks']} is not in the tree"
     assert json.loads(checks.read_text())["required"], "the required-checks list is empty"
+
+
+def test_agent_ops_yaml_sets_the_pr_ceiling_and_drops_the_retired_pr_wait_h() -> None:
+    """v3/prcap.py holds new starts only in a repo whose file sets ``pr_ceiling``, and
+    agentops#3824 retired ``pr_wait_h``: the file sets the measured ceiling and p75 and
+    no longer names the retired key, not even in a comment (#1302)."""
+    text = FILE.read_text()
+    data = yaml.safe_load(text)
+    assert data.get("pr_ceiling") == 27
+    assert data.get("pr_p75_h") == 16.7
+    assert "pr_wait_h" not in text
