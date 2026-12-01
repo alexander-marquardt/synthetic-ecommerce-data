@@ -15,7 +15,8 @@ needs real products to step aside for. These rows are them, in food, clothing an
 Every name is INVENTED, after real names given as inspiration only (gen#1293's comments; the
 2026-10-30 no-real-brands ruling), and each was web-searched on 2026-12-01 and found as no brand or
 product line (a few appear as marketing copy). Each line and brand sells at least three products,
-so a ranking among them shows; each product has two SKUs or more (colors times sizes, or sizes).
+so a ranking among them shows; each product has two SKUs or more (colors times sizes, or sizes). A food pack's size is its
+``net_weight_g``, a content :mod:`pack_scale` draws, never a ``size`` (gen#719's axes).
 
 The rows are ordinary rows of the types they join: each type's spec reads its own with
 :func:`rows_of` and the owners they need with :func:`owners_of`. They are templates only (the specs
@@ -70,23 +71,23 @@ def _a(key: str, name: str, value: str) -> tuple[str, str, str]:
 
 #: Every row, grouped by the name it carries.
 ROWS: tuple[Row, ...] = (
-    # ---- Without the Pig: plant-based meat, two pack sizes each
+    # ---- Without the Pig: plant-based meat, two pack weights each (net_weight_g, drawn by pack_scale)
     Row("WWPIG1", f"{PIG} Plant-Based Smoky Bacon Rashers", PIG, _FD, _MEAT_FREE, "Meat Alternative", 2.5,
         "tray", "Smoky plant-based rashers made from soya protein that crisp in the pan like bacon, without the pig.",
         (cw("Red", "#b04a3a", "solid", "#f4f1ea"),), (_a("protein", "Protein", "Soya"), _a("dietary", "Dietary", "Vegan")),
-        (("120g", 2.5), ("240g", 4.5)), label="Bacon", colorless=True),
+        ((120.0, 2.5), (240.0, 4.5)), label="Bacon", colorless=True, size_key="net_weight_g"),
     Row("WWPIG2", f"{PIG} Plant-Based Sausages", PIG, _FD, _MEAT_FREE, "Meat Alternative", 3.0,
         "tray", "Herby plant-based sausages made from pea protein, for the grill or the pan, without the pig.",
         (cw("Brown", "#a0623a", "solid", "#f4f1ea"),), (_a("protein", "Protein", "Pea"), _a("dietary", "Dietary", "Vegan")),
-        (("6 pack", 3.0), ("12 pack", 5.5)), label="Sausages", colorless=True),
+        ((300.0, 3.0), (600.0, 5.5)), label="Sausages", colorless=True, size_key="net_weight_g"),
     Row("WWPIG3", f"{PIG} Plant-Based Ham Slices", PIG, _FD, _MEAT_FREE, "Meat Alternative", 2.2,
         "tray", "Thin plant-based ham slices for sandwiches, made from wheat and soya protein, without the pig.",
         (cw("Pink", "#e9a0a0", "solid", "#f4f1ea"),), (_a("protein", "Protein", "Wheat and Soya"), _a("dietary", "Dietary", "Vegan")),
-        (("100g", 2.2), ("200g", 3.8)), label="Ham", colorless=True),
+        ((100.0, 2.2), (200.0, 3.8)), label="Ham", colorless=True, size_key="net_weight_g"),
     Row("WWPIG4", f"{PIG} Plant-Based Cocktail Sausages", PIG, _FD, _MEAT_FREE, "Meat Alternative", 2.8,
         "tray", "Bite-size plant-based sausages for parties and lunch boxes, without the pig.",
         (cw("Orange", "#c8783a", "solid", "#f4f1ea"),), (_a("protein", "Protein", "Pea"), _a("dietary", "Dietary", "Vegan")),
-        (("20 pack", 2.8), ("40 pack", 5.0)), label="Cocktail", colorless=True),
+        ((180.0, 2.8), (360.0, 5.0)), label="Cocktail", colorless=True, size_key="net_weight_g"),
     # ---- Without You: dresses and a blouse, colors times letter sizes
     Row("WWYOU1", f"{YOU} Tiered Midi Dress", YOU, _CL, (*_DRESSES, "Midi Dresses"), "Dress", 45.0,
         "dress", "A tiered midi dress in a soft crepe, with a V neck and a swishy hem.",
@@ -134,19 +135,19 @@ ROWS: tuple[Row, ...] = (
         "blouse", "A non-iron short sleeve shirt with a button down collar, smooth all day.",
         (cw("Navy", "#1f2f55"), cw("White", "#ffffff")), (_a("fit", "Fit", "Regular"), _a("fabric", "Fabric", "Non-Iron Cotton")),
         _sized(26.0, ("S", "M", "L", "XL")), product_line=CREASE),
-    # ---- Without the Buzz: decaf coffee of an existing roaster, two sizes each
+    # ---- Without the Buzz: decaf coffee of an existing roaster, two pack weights each
     Row("WWBUZ1", f"Brewhollow Roasters {BUZZ} Decaf Ground Coffee", "Brewhollow Roasters", _FD, _COFFEE, "Coffee", 4.5,
         "tin", "A medium roast decaf, ground for a filter or a cafetiere: all the taste, without the caffeine.",
         (cw("Teal", "#1c7c7d", "solid", "#efe8d8"),), (_a("origin", "Origin", "Colombian"), _a("caffeine", "Caffeine", "Decaffeinated")),
-        (("227g", 4.5), ("454g", 8.0)), label="Decaf", colorless=True, product_line=BUZZ),
+        ((227.0, 4.5), (454.0, 8.0)), label="Decaf", colorless=True, size_key="net_weight_g", product_line=BUZZ),
     Row("WWBUZ2", f"Brewhollow Roasters {BUZZ} Decaf Coffee Beans", "Brewhollow Roasters", _FD, _COFFEE, "Coffee", 7.0,
         "box", "Whole decaf beans, decaffeinated with water alone and roasted in small batches.",
         (cw("Plum", "#6a2f4a", "solid", "#efe8d8"),), (_a("origin", "Origin", "Brazilian"), _a("caffeine", "Caffeine", "Decaffeinated")),
-        (("500g", 7.0), ("1kg", 13.0)), label="Decaf Beans", colorless=True, product_line=BUZZ),
-    Row("WWBUZ3", f"Brewhollow Roasters {BUZZ} Decaf Coffee Pods", "Brewhollow Roasters", _FD, _COFFEE, "Coffee", 4.0,
-        "box_wide", "Compostable decaf pods for most pod machines, a smooth evening cup.",
+        ((500.0, 7.0), (1000.0, 13.0)), label="Decaf Beans", colorless=True, size_key="net_weight_g", product_line=BUZZ),
+    Row("WWBUZ3", f"Brewhollow Roasters {BUZZ} Decaf Instant Coffee", "Brewhollow Roasters", _FD, _COFFEE, "Coffee", 4.0,
+        "jar", "Freeze-dried decaf instant coffee, a smooth evening cup in seconds.",
         (cw("Orange", "#d9782e", "solid", "#2a2a2e"),), (_a("origin", "Origin", "Peruvian"), _a("caffeine", "Caffeine", "Decaffeinated")),
-        (("10 pods", 4.0), ("30 pods", 10.5)), label="Decaf Pods", colorless=True, product_line=BUZZ),
+        ((100.0, 4.0), (200.0, 7.0)), label="Decaf Instant", colorless=True, size_key="net_weight_g", product_line=BUZZ),
 )  # fmt: skip
 
 

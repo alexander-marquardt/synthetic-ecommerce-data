@@ -21,6 +21,7 @@ from synthetic_ecommerce_data.domains.retail import (
     grocery,
     line_grammar,
     scale,
+    without_word_rows,
 )
 from synthetic_ecommerce_data.domains.retail.grocery_rows import DECOY_ANCHORS, FAMILIES
 from synthetic_ecommerce_data.domains.retail.retail_figures import TIER_SKUS
@@ -45,8 +46,14 @@ KNOWN_ENDINGS = {
 
 
 def _food(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The Food & Drink styles the line grammar names, the decoy rows aside."""
-    skip = scale.source_ids("seasonal_rows") | scale.source_ids("color_word_brand_rows")
+    """The Food & Drink styles the line grammar names, the decoy rows aside: those of the shared
+    sources, and the authored lines of :mod:`without_word_rows` (gen#1293), whose name is the
+    point of the row, so no lead word of a family. A coined model is still held to the grammar."""
+    skip = (
+        scale.source_ids("seasonal_rows")
+        | scale.source_ids("color_word_brand_rows")
+        | {r.product_id for r in without_word_rows.ROWS}
+    )
     return [
         r
         for r in records

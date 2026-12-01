@@ -46,5 +46,5 @@ rewrites it, and `tests/test_without_word_names_1293.py` holds it equal to the r
 | Wrenfield Without a Crease Short Sleeve Shirt | Without a Crease | product_line (series) | Clothing |
 | Brewhollow Roasters Without the Buzz Decaf Ground Coffee | Without the Buzz | product_line (series) | Food & Drink |
 | Brewhollow Roasters Without the Buzz Decaf Coffee Beans | Without the Buzz | product_line (series) | Food & Drink |
-| Brewhollow Roasters Without the Buzz Decaf Coffee Pods | Without the Buzz | product_line (series) | Food & Drink |
+| Brewhollow Roasters Without the Buzz Decaf Instant Coffee | Without the Buzz | product_line (series) | Food & Drink |
 <!-- without-word-names:end -->
