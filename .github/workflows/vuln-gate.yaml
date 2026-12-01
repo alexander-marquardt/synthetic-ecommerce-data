@@ -9,11 +9,19 @@
 # `scripts/sister_vuln_gate.py write <this repository> --dir <a checkout of it>` in
 # elastic/prism and commit the result.
 #
-# Its job is the `vuln-gate` job of elastic/prism's `.github/workflows/reusable-vuln-gate.yaml`, with the
-# steps that reach elastic/prism dropped, so the two cannot differ. It fails on a high,
-# critical or unknown-severity advisory that no live entry of this repository's own
-# `.github/vuln-allowlist.json` covers, and on an entry past its expiry or whose issue
-# has closed: elastic/prism's contributing/vulnerability-gate.md.
+# Its jobs are the `vuln-gate` job of elastic/prism's `.github/workflows/reusable-vuln-gate.yaml`
+# and the `file-advisories` job of `.github/workflows/reusable-vuln-file-advisories.yaml`,
+# with the steps that reach elastic/prism dropped, so the copies cannot differ. The rules:
+#
+# (a) A high or critical advisory main already has fails nothing: job `file-advisories` files
+#     or updates one issue per advisory, labelled `priority:1000`, `sev:1-critical` and
+#     `lane:security`, in this repository.
+# (b) A pull request or a merge-queue entry fails on a package or version it brings in
+#     with a high, critical or unknown-severity advisory that no live entry of this
+#     repository's own `.github/vuln-allowlist.json` covers, naming the advisory.
+#
+# An entry past its expiry, or whose issue has closed, fails every run. In full:
+# elastic/prism's contributing/vulnerability-gate.md.
 name: vuln-gate
 'on':
   pull_request: null
@@ -31,7 +39,7 @@ jobs:
   vuln-gate:
     name: vuln-gate
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 37
     permissions:
       contents: read
       issues: read
@@ -39,11 +47,13 @@ jobs:
     - name: Check out the caller's repository
       timeout-minutes: 3
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        fetch-depth: 2
     - name: Check the vendored files against their pin
       timeout-minutes: 1
       run: python3 .github/vuln-gate/verify_pin.py
     - name: Set up uv
-      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
       with:
         version: latest
         enable-cache: false
@@ -79,13 +89,90 @@ jobs:
           python3 .github/vuln-gate/.github/scripts/npm_registry_advisories.py "$lock" --out "$out"
           echo "--npm=$ws=$out" >> "$RUNNER_TEMP/npm-args"
         done
+    - name: Read the merge base's lockfiles (#16471)
+      if: github.ref != 'refs/heads/main'
+      timeout-minutes: 7
+      env:
+        BASE_SHA: ${{ github.event.merge_group.base_sha }}
+      run: |
+        set -euo pipefail
+        base=${BASE_SHA:-$(git rev-parse HEAD^1)}
+        git cat-file -e "$base^{commit}" 2>/dev/null \
+          || bash $GITHUB_WORKSPACE/.github/vuln-gate/.github/scripts/retry.sh --timeout 120 git fetch --no-tags --depth=1 origin "$base"
+        mkdir -p "$RUNNER_TEMP/base"
+        # With no uv.lock at the base, every Python package is new.
+        : > "$RUNNER_TEMP/base/uv-0.lock"
+        echo "--base-uv-lock=$RUNNER_TEMP/base/uv-0.lock" > "$RUNNER_TEMP/base-args"
+        git ls-tree -r --name-only "$base" > "$RUNNER_TEMP/base/files"
+        n=0
+        while IFS= read -r lock; do
+          n=$((n + 1))
+          git show "$base:$lock" > "$RUNNER_TEMP/base/uv-$n.lock"
+          echo "--base-uv-lock=$RUNNER_TEMP/base/uv-$n.lock" >> "$RUNNER_TEMP/base-args"
+        done < <(grep 'uv\.lock$' "$RUNNER_TEMP/base/files")
+        for lock in $(git ls-files '*package-lock.json'); do
+          ws=$(dirname "$lock")
+          out="$RUNNER_TEMP/base/npm-$(echo "$ws" | tr '/' '_').json"
+          git show "$base:$lock" > "$out" 2>/dev/null || echo '{}' > "$out"
+          echo "--npm-lock=$ws=$lock" >> "$RUNNER_TEMP/base-args"
+          echo "--base-npm-lock=$ws=$out" >> "$RUNNER_TEMP/base-args"
+        done
     - name: Judge against the caller's allowlist
       env:
         GH_TOKEN: ${{ github.token }}
         ALLOWLIST: .github/vuln-allowlist.json
       run: |
         mapfile -t report_args < <(cat "$RUNNER_TEMP/pip-args" "$RUNNER_TEMP/npm-args")
+        # A stale or expiring entry fails the caller's scheduled run (#16875).
+        fail_expiring=()
+        if [ "${GITHUB_EVENT_NAME:-}" = schedule ]; then fail_expiring=(--fail-expiring); fi
+        # Main's own tree has no merge base: no finding fails there (#16471).
+        if [ "$GITHUB_REF" = refs/heads/main ]; then
+          mode_args=(--main --findings-out "$RUNNER_TEMP/findings/vuln-findings.json")
+        else
+          mapfile -t mode_args < "$RUNNER_TEMP/base-args"
+        fi
         python3 .github/vuln-gate/.github/scripts/vuln_gate.py judge \
           --allowlist "$ALLOWLIST" \
-          "${report_args[@]}" \
+          "${report_args[@]}" "${mode_args[@]}" "${fail_expiring[@]}" \
           --summary "$GITHUB_STEP_SUMMARY"
+    - name: Hand main's advisories to the filing job (#16471)
+      if: always() && github.ref == 'refs/heads/main'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: vuln-findings-vuln-gate
+        path: ${{ runner.temp }}/findings/vuln-findings.json
+        if-no-files-found: warn
+        retention-days: 7
+  file-advisories:
+    name: file-advisories
+    needs: vuln-gate
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+    - name: Check out the caller's repository
+      timeout-minutes: 3
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    - name: Check the vendored files against their pin
+      timeout-minutes: 1
+      run: python3 .github/vuln-gate/verify_pin.py
+    - name: Download this run's findings
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      with:
+        pattern: vuln-findings-*
+        path: ${{ runner.temp }}/findings
+    - name: File or update one issue per advisory
+      timeout-minutes: 8
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        mapfile -t files < <(find "$RUNNER_TEMP/findings" -name vuln-findings.json | sort)
+        bash $GITHUB_WORKSPACE/.github/vuln-gate/.github/scripts/retry.sh --timeout 120 \
+          python3 .github/vuln-gate/.github/scripts/vuln_gate.py file-advisories \
+          --repository "$GH_REPO" --run-url "$RUN_URL" "${files[@]}"
