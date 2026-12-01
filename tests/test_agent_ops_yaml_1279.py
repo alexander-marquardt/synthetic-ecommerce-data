@@ -3,7 +3,8 @@
 agent-ops' ``v3/repofile.py onboard`` reads this file from main; its schema is agent-ops'
 ``v3/docs/each-product-repo-describes-itself-in-agent-ops-yaml.md``. A lane weight moves by
 hand here and in agent-ops' copy, so this test pins only what the repo itself can vouch for:
-the file names this repo and the required-checks list it points at is a real file in the tree.
+the file names this repo and the required-checks list it points at is a real file in the tree,
+and the PR ceiling and p75 it sets by hand from ``python3 -m v3.flowmeasure`` (#1302).
 """
 
 from __future__ import annotations
