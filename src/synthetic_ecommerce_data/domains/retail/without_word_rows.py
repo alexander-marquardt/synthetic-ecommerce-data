@@ -29,6 +29,7 @@ carries it between two markers, and a test holds the file equal to :func:`table`
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail.breadth_row import Row
+from synthetic_ecommerce_data.domains.retail.dark_blues import NAVY
 from synthetic_ecommerce_data.domains.retail.variants import cw
 
 #: The food brand: plant-based meat, the pig left out.
@@ -95,7 +96,7 @@ ROWS: tuple[Row, ...] = (
         _sized(45.0), params=(("neckline", "v_neck"), ("features", "tiered"))),
     Row("WWYOU2", f"{YOU} Smocked Maxi Dress", YOU, _CL, (*_DRESSES, "Maxi Dresses"), "Dress", 55.0,
         "dress", "A smocked maxi dress with a square neck, light enough for summer evenings.",
-        (cw("Red", "#b8322e"), cw("Navy", "#1f2f55")), (_a("length", "Length", "Maxi"),),
+        (cw("Red", "#b8322e"), cw("Navy", NAVY)), (_a("length", "Length", "Maxi"),),
         _sized(55.0), params=(("neckline", "square"), ("features", "smocked"))),
     Row("WWYOU3", f"{YOU} Cowl Neck Slip Mini Dress", YOU, _CL, (*_DRESSES, "Mini Dresses"), "Dress", 39.0,
         "dress", "A satin slip mini dress with a draped cowl neck and thin straps.",
@@ -133,7 +134,7 @@ ROWS: tuple[Row, ...] = (
         _sized(32.0, ("S", "M", "L", "XL")), product_line=CREASE),
     Row("WWCRE3", f"Wrenfield {CREASE} Short Sleeve Shirt", "Wrenfield", _CL, _SHORT, "Shirt", 26.0,
         "blouse", "A non-iron short sleeve shirt with a button down collar, smooth all day.",
-        (cw("Navy", "#1f2f55"), cw("White", "#ffffff")), (_a("fit", "Fit", "Regular"), _a("fabric", "Fabric", "Non-Iron Cotton")),
+        (cw("Navy", NAVY), cw("White", "#ffffff")), (_a("fit", "Fit", "Regular"), _a("fabric", "Fabric", "Non-Iron Cotton")),
         _sized(26.0, ("S", "M", "L", "XL")), product_line=CREASE),
     # ---- Without the Buzz: decaf coffee of an existing roaster, two pack weights each
     Row("WWBUZ1", f"Brewhollow Roasters {BUZZ} Decaf Ground Coffee", "Brewhollow Roasters", _FD, _COFFEE, "Coffee", 4.5,
