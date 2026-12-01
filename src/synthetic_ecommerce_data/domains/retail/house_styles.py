@@ -736,4 +736,5 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     place_brand_styles,  # noqa: E402,F401 -- gen#663: 15 marks and styles of the class 6 place brands join the tables
     sewing_brand_styles,  # noqa: E402,F401 -- gen#1118: two marks and styles of the sewing and knitting brands join the tables
     sports_brand_styles,  # noqa: E402,F401 -- gen#959: the fishing and golf brands' two marks and styles join the tables
+    without_word_brand_styles,  # noqa: E402,F401 -- gen#1293: the two without-word brands' marks and styles join the tables
 )

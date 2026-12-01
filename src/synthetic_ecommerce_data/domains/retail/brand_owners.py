@@ -50,6 +50,7 @@ SOURCES = (
     "school_rows",
     "skin_rows",
     "swimwear_rows",
+    "without_word_rows",
     "womens_depth_rows",
 )
 
