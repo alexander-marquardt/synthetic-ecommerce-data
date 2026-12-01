@@ -25,10 +25,17 @@ def _count(cell: str) -> int:
     return int(cell.strip("* ").replace(",", ""))
 
 
-def _table() -> tuple[list[dict[str, str]], dict[str, str]]:
+#: The section that quotes the measured catalogue beside the survey (gen#837 Done-when 4).
+MEASURED = "## The measured catalogue (Done-when 4 and 5)"
+
+
+def _table(heading: str = "## The mix") -> tuple[list[dict[str, str]], dict[str, str]]:
+    """The rows of the table under *heading*, up to the next ``## `` heading, and its total row."""
     lines = DOC.read_text(encoding="utf-8").splitlines()
-    start = lines.index("## The mix")
-    rows = [line for line in lines[start:] if line.startswith("| ")]
+    assert heading in lines, f"{DOC.name} has no {heading!r} section"
+    start = lines.index(heading) + 1
+    end = next((i for i in range(start, len(lines)) if lines[i].startswith("## ")), len(lines))
+    rows = [line for line in lines[start:end] if line.startswith("| ")]
     header = [cell.strip() for cell in rows[0].strip("|").split("|")]
     parsed = [
         dict(zip(header, (cell.strip() for cell in row.strip("|").split("|")), strict=True))
@@ -76,3 +83,17 @@ def test_every_growing_row_names_its_own_family_issue() -> None:
 def test_every_listed_department_has_a_row() -> None:
     rows, _ = _table()
     assert {row["Department"] for row in rows} >= departments.DEPARTMENTS
+
+
+def test_the_measured_catalogue_adds_up_and_carries_the_survey_targets() -> None:
+    """gen#837 Done-when 4: the measured counts per department sit beside the survey's targets.
+
+    Each count column sums to its total row, every department of the mix has a row, and each
+    row's target is the mix's ``Target`` for that department, so the quote cannot drift from it.
+    """
+    rows, total = _table(MEASURED)
+    for column in ("Survey target", "Before", "Measured"):
+        assert sum(_count(row[column]) for row in rows) == _count(total[column]), column
+    targets = {row["Department"].lower(): _count(row["Target"]) for row in _table()[0]}
+    measured = {row["Department"].lower(): _count(row["Survey target"]) for row in rows}
+    assert measured == targets
