@@ -229,23 +229,29 @@ the same named sizes.
 
 ### The demo on the larger catalogue
 
-Each figure below compares the two indices on the same code. A read-only Engine and Studio of
-elastic/prism-retail-and-industrial de386f7, on prism bc634672, ran against the shared cluster
+Boot and search below compare the two indices on the same code. A read-only Engine and Studio
+of elastic/prism-retail-and-industrial de386f7, on prism bc634672, ran against the shared cluster
 from alex-prism-agents-downsized on 2026-12-01. Only the Combined persona's `index:` changed: it
-named each index directly. The runs on the two indices were interleaved.
+named each index directly. The runs on the two indices were interleaved. Smoke, perf and facet
+latency come from other runs, on other code, named in each bullet.
 
 - **Boot** did not change. The Engine took a median of 72 s from its first log line to
   `Application startup complete` on each index: 64.0, 69.0, 75.8 and 80.1 s on 394,664 SKUs, and
   67.7, 68.1, 72.7, 72.8 and 77.9 s on 528,801. Its reads of the catalogue take under 2 s of
   that.
-- **Smoke** passes. v3's demo check booted clean on both and passed all 8 smoke searches: on
-  394,664 SKUs on 2026-11-11 (record `20261111T110828`), and on 528,801 SKUs on 2026-12-01
-  (record `20261201T070742`, 0 failures).
-- **Perf** held. v3's perf records hold 480 policy-matched rows with 0 over budget, before and
-  after (gen#1297).
-- **Facet latency** grew. A five-facet aggregation over every document (terms on `department`,
-  `brand`, `product_type` and `category_leaf`, plus stats on `price`, with the request cache off)
-  had a median `took` of 99 ms before and 141 ms after (gen#1297).
+- **Smoke** passes, with slow searches after. v3's demo check booted clean and passed all 8
+  smoke searches each time. Before: record `20261111T110828`, prism 031b1b3a and
+  retail-and-industrial a341085, on 394,664 SKUs on 2026-11-11; its `slow` list is empty. After:
+  record `20261201T070742`, prism bc634672 and retail-and-industrial de386f7, on 528,801 SKUs on
+  2026-12-01, 0 failures. Its `slow` list holds three "1/2 end mill" searches: grouped page 1 at
+  614 ms and page 2 at 602 ms (budget 600), and ungrouped page 1 at 422 ms (budget 400).
+- **Perf** held. Each record holds 480 policy-matched rows with 0 over budget. Before: record
+  `20261114T192250`, prism 663f08a2, on `catalog_combined_2026-11-11-2028`, which is not the
+  394,664-SKU `-1012` index that boot and search use. After: record `20261130T040846`, prism
+  6a1814dc, on `catalog_combined_2026-11-27-0141` (gen#1297).
+- **Facet latency** grew. In gen#1297's separate run, a five-facet aggregation over every
+  document (terms on `department`, `brand`, `product_type` and `category_leaf`, plus stats on
+  `price`, with the request cache off) had a median `took` of 99 ms before and 141 ms after.
 - **Search `took`**, page 1, is the sum of `es_took_ms` over the page's requests, with debug on,
   as a median of 5 runs:
 
@@ -262,11 +268,15 @@ named each index directly. The runs on the two indices were interleaved.
 | set screws | grouped | 237 | 278 |
 | 1/2 end mill | ungrouped | 417 (1,775) | 396 (1,775) |
 
-Search got slower where the matches grew: grouped "green hoodie" and both modes of "garden".
-Every one is still within its budget (400 ms ungrouped, 600 ms grouped). Done-when 5 asks for a
-sev:2 issue when the demo gets worse, so the slowdown is filed as elastic/prism#17278 and the
-catalogue is not cut. "1/2 end mill" is over its 400 ms budget on both indices, with the same
-1,775 matches on each, so the growth does not cause it.
+Grouped "green hoodie" (359 to 517 ms), both modes of "garden" (48 to 133 ms and 77 to 210 ms)
+and grouped "set screws" (237 to 278 ms) got slower. Only "garden" was measured with more
+matches (827 to 10,000+); "green hoodie" matches 53 ungrouped on both indices, and the grouped
+rows carry no match count, so these runs do not show the cause of the others. Done-when 5 asks
+for a sev:2 issue when the demo gets worse, so the slowdown is filed as elastic/prism#17278 and
+the catalogue is not cut. "1/2 end mill" ungrouped is the one row over its budget (400 ms
+ungrouped, 600 ms grouped): 417 ms on 394,664 SKUs, and 396 ms, just under, on 528,801, in this
+median of 5. The smoke run above had it over budget on 528,801 in both modes. It matches the same
+1,775 documents on each index, so the growth does not cause it.
 
 ## Left out
 
