@@ -21,7 +21,8 @@ KINDS = (
     "Christmas Pudding", "Chutney", "Cookies", "Crisps", "Doughnut", "Easy Peelers",
     "Festive Bake", "Fish", "Free From Snack", "Flour", "Fresh Fruit", "Fresh Vegetables",
     "Frozen Vegetables", "Fruit", "Granola", "Hamper", "Honey", "Ice Cream", "Jam", "Lemons",
-    "Letterbox Gift", "Meat", "Nuts & Popcorn", "Olive Oil", "Oranges", "Panettone", "Pasta",
+    "Letterbox Gift", "Meat", "Meat Alternative", "Nuts & Popcorn", "Olive Oil", "Oranges",
+    "Panettone", "Pasta",
     "Pickle", "Pizza", "Porridge", "Potatoes", "Ready Meal", "Rice & Grains", "Sauce",
     "Seasoning", "Snack Bar", "Spread", "Sugar", "Sweets", "Tinned Food", "Vinegar",
     "World Food", "Yogurt",
@@ -174,6 +175,9 @@ STYLES = {
     "Meat": (
         "Butcher's Cut", "Hand Prepared", "Farm Assured", "Traditional", "Extra Tender",
         "Outdoor Reared", "Slow Reared", "Family Farmed", "Hand Selected",
+    ),
+    "Meat Alternative": (
+        "Plant Powered", "Smoky", "Herby", "Meat Free", "Protein Packed", "Chef's Recipe",
     ),
     "Nuts & Popcorn": (
         "Oven Baked", "Snacking", "Sharing", "Moreish", "Extra Crunchy", "Bar Style", "Pub Style",
