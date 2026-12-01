@@ -76,8 +76,11 @@ def rim_block(paint: str, fill: Fill, label: str | None, units: str = "1") -> li
     return _cage(200, 110, paint, label, 150, fill.base)
 
 
-def angled_bottle(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A bottle with a neck bent to one side, so the nozzle reaches under the bowl rim."""
+def angled_bottle(paint: str, fill: Fill, label: str | None, kind: str = "toilet") -> list[str]:
+    """A bottle with a neck bent to one side, so the nozzle reaches under the bowl rim.
+
+    ``kind`` is a stub of #1213's red commit: taken and not yet drawn."""
+    del kind
     body = "M120,366 L120,196 Q120,160 150,138 L206,96 Q214,60 232,48 L262,60 Q268,78 252,96 L238,126 Q282,152 282,196 L282,366 Q200,376 120,366 Z"
     return [
         _path(body, paint),
@@ -87,9 +90,12 @@ def angled_bottle(paint: str, fill: Fill, label: str | None) -> list[str]:
     ]
 
 
-def jug(paint: str, fill: Fill, label: str | None) -> list[str]:
+def jug(paint: str, fill: Fill, label: str | None, kind: str = "detergent") -> list[str]:
     """A laundry jug: a wide body, a grip hole cut through its upper right, a ribbed cap on the
-    neck at its upper left."""
+    neck at its upper left.
+
+    ``kind`` is a stub of #1213's red commit: taken and not yet drawn."""
+    del kind
     body = "M112,366 L112,172 Q112,138 142,126 L142,94 L198,94 L198,118 L264,118 Q292,122 292,152 L292,366 Q202,376 112,366 Z"
     cap = _shade(fill.accent, 0.0)
     return [
