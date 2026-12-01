@@ -69,7 +69,7 @@ import json, sys
 sys.path.insert(0, sys.argv[1])
 import synthetic_ecommerce_data as pkg
 import type_gates
-from synthetic_ecommerce_data.core import typespec
+from synthetic_ecommerce_data.core import emit, typespec
 from synthetic_ecommerce_data.domains.industrial.generate import generate
 
 key = sys.argv[2]
@@ -85,7 +85,7 @@ print(json.dumps({
     "module": typespec.discover()[key].module,
     "records": len(records),
     "skus": len({d["sku"] for d in docs}),
-    "in_whole_build": sum(1 for r in whole if json.loads(r)["product_type"] == key),
+    "in_whole_build": sum(1 for r in whole if emit.flat_type_key(json.loads(r)) == key),
     "hash_seeds": type_gates.difference(first, second),
     "others_moved": type_gates.others_moved_from_the_golden(key),
     "provenance_problems": problems[:5],

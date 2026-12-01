@@ -16,6 +16,7 @@ import xml.dom.minidom
 
 import pytest
 
+from sized import with_size
 from synthetic_ecommerce_data.core.standard import check_catalog
 from synthetic_ecommerce_data.domains.retail import (
     attribute_cleanup,
@@ -113,6 +114,7 @@ def test_every_key_attribute_is_a_structured_entry_in_the_export(key: str) -> No
         keys |= {e["key"] for v in doc["variants"] for e in v["attributes"]}
         keys |= attribute_cleanup.withheld(row.doc()["attributes"])
         want = {attribute_cleanup.published(k, row.product_type) for k in wanted}
+        keys = with_size(keys)
         if want - keys:
             missing[row.code] = sorted(want - keys)
     assert missing == {}

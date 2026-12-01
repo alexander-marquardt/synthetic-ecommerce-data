@@ -12,6 +12,7 @@ from __future__ import annotations
 import pytest
 
 from retail_ceiling import ceiling_build
+from sized import with_size
 from synthetic_ecommerce_data.domains.retail import (
     attribute_cleanup,
     export,
@@ -53,7 +54,7 @@ def _keys(row) -> set[str]:
     doc = export.standard_document(row.doc())
     keys = {e["key"] for e in doc["attributes"]}
     keys |= {e["key"] for v in doc["variants"] for e in v["attributes"]}
-    return keys | attribute_cleanup.withheld(row.doc()["attributes"])
+    return with_size(keys | attribute_cleanup.withheld(row.doc()["attributes"]))
 
 
 @pytest.fixture(scope="module")
@@ -95,7 +96,7 @@ def test_the_types_are_sold_in_the_sizes_a_shopper_filters_on() -> None:
             out |= {e["value"] for v in doc["variants"] for e in v["attributes"] if e["key"] == key}
         return out
 
-    assert values("Bike Helmet", "size") == {"S", "M", "L"}
+    assert values("Bike Helmet", "size_letter") == {"S", "M", "L"}
     assert {"50", "54", "58"} <= values("Bicycle", "frame_size")
     assert {"16", "20", "24"} <= values("Bicycle", "wheel_size")
     assert {"270", "370"} <= values("Kayak", "item_length")
