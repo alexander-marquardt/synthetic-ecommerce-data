@@ -16,6 +16,8 @@ _GLASS = ("Cleaning", "Kitchen & Surfaces", "Cleaners", "Glass Cleaners")
 _DISH = ("Cleaning", "Kitchen & Surfaces", "Dish Soap")
 _LAUND = ("Cleaning", "Laundry", "Laundry Detergent")
 _SOFTEN = ("Cleaning", "Laundry", "Fabric Softener")
+#: A softener is drawn as its own bottle under a dosing cap, not a detergent jug (gen#1213).
+_SOFTENER = (("kind", "softener"),)
 _LOO = ("Cleaning", "Bathroom", "Toilet Cleaners")
 _AIR = ("Cleaning", "Air Care", "Air Fresheners")
 _CJ = "Cleaning & Janitorial"
@@ -90,12 +92,14 @@ CLEANING = (
     Row("SFTLAV", "Lavender Fabric Softener, 50 Washes", "Pantry Mill", _CJ, _SOFTEN,
         "Fabric Softener", 3.5, "jug",
         "A softener that keeps towels fluffy and cuts creases. Scented with lavender.",
-        _spray("Lilac", "#ffffff"), _scent("Lavender"), label="Softener", colorless=True),
+        _spray("Lilac", "#ffffff"), _scent("Lavender"), label="Softener",
+        colorless=True, params=_SOFTENER),
     Row("SFTSEN", "Wild Jasmine Fabric Softener, 33 Washes", "Freshfold", _CJ, _SOFTEN,
         "Fabric Softener", 2.8, "jug",
         "A softener with plant-based ingredients, in a recycled bottle. "
         "Scented with wild jasmine.",
-        _spray("Pink", "#ffffff"), _scent("Wild Jasmine"), label="Softener", colorless=True),
+        _spray("Pink", "#ffffff"), _scent("Wild Jasmine"), label="Softener",
+        colorless=True, params=_SOFTENER),
     Row("LOOGEL", "Pine Thick Toilet Cleaner 750ml", "Pantry Mill", _CJ, _LOO, "Toilet Cleaner",
         1.8, "angled_bottle",
         "An angled-neck bottle of thick gel that clings under the rim. Scented with pine.",
@@ -144,13 +148,15 @@ CLEANING = (
     Row("SFTVAN", "Vanilla Musk Fabric Conditioner", "Freshfold", _CJ, _SOFTEN,
         "Fabric Softener", 3.0, "jug",
         "A thick conditioner for the drawer, enough for 40 loads. Scented with vanilla musk.",
-        _spray("Cream", "#2a2a2e"), _scent("Vanilla Musk"), label="Softener", colorless=True,
+        _spray("Cream", "#2a2a2e"), _scent("Vanilla Musk"), label="Softener",
+        colorless=True, params=_SOFTENER,
         sizes=((850.0, 2.4), (1200.0, 3.0), (2000.0, 4.6)), size_key="net_volume_ml"),
     Row("SFTBED", "Cotton Flower Scent Booster Beads", "Pantry Mill", _CJ, _SOFTEN,
         "Fabric Softener", 5.5, "jug",
         "Beads that go in the drum with the washing and last for weeks in the wardrobe. "
         "Scented with cotton flower.",
-        _spray("Purple", "#ffffff"), _scent("Cotton Flower"), label="Beads", colorless=True),
+        _spray("Purple", "#ffffff"), _scent("Cotton Flower"), label="Beads",
+        colorless=True, params=_SOFTENER),
     Row("LOOBLK", "Lemon Rim Block, Twin Pack", "Pantry Mill", _CJ, _LOO, "Toilet Cleaner",
         2.0, "rim_block",
         "Hang-on rim blocks that clean and freshen with every flush. Scented with lemon.",
@@ -196,7 +202,8 @@ CLEANING = (
         "Fabric Softener", 2.5, "jug",
         "A light conditioner that softens towels and cuts creasing, for 33 loads. "
         "Scented with jasmine.",
-        _spray("White", "#b9a3d0"), _scent("Jasmine"), label="Softener", colorless=True),
+        _spray("White", "#b9a3d0"), _scent("Jasmine"), label="Softener",
+        colorless=True, params=_SOFTENER),
     Row("LOOTGL", "Pine Thick Toilet Gel 500ml", "Freshfold", _CJ, _LOO, "Toilet Cleaner",
         1.3, "angled_bottle",
         "An angled-neck gel that clings under the rim and lifts limescale overnight. "

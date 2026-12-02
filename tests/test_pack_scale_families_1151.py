@@ -20,7 +20,7 @@ from synthetic_ecommerce_data.domains.retail import pack_scale
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src/synthetic_ecommerce_data/domains/retail/pack_scale_families"
 
-#: The tables on main before the split (d96084e3), plus the shapes added since (#1125):
+#: The tables on main before the split (d96084e3), plus the shapes added since (#1125, #1213):
 #: the move changes no shape and no floor.
 SELF_SIZED_BEFORE = frozenset(
     {
@@ -37,9 +37,11 @@ SELF_SIZED_BEFORE = frozenset(
         "chocolate_bag",
         "hot_chocolate",
         "chocolate_orange",
+        "squeeze_bottle",
+        "angled_bottle",
     }
 )
-SHAPE_FLOORS_BEFORE = {"loaf": 0.9}
+SHAPE_FLOORS_BEFORE = {"loaf": 0.9, "jug": 0.93, "rim_block": 0.89}
 
 REPORT = """
 import json
