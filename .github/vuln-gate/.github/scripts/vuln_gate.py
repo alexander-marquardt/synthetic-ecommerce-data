@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""The vulnerability gate: a known high or critical advisory fails the run (#16291).
+"""The vulnerability gate: a change that brings in a high or critical advisory fails.
 
-The rule: contributing/vulnerability-gate.md, "The vulnerability gate fails on a
-high or critical advisory (#16291)".
+The rule: contributing/vulnerability-gate.md, "The vulnerability gate fails a
+change that brings in a high or critical advisory, and files one already on
+main (#16291, #16471)".
 
-Two subcommands, both run by ``.github/workflows/vuln-gate.yaml``:
+Three subcommands, run by ``.github/workflows/vuln-gate.yaml``:
 
 ``pip-audit``
     Runs PyPA's ``pip-audit`` on an exported, hashed requirements file and exits
@@ -19,12 +20,27 @@ Two subcommands, both run by ``.github/workflows/vuln-gate.yaml``:
     each image's trivy report (``trivy image --format json``) against the
     checked-in allowlist ``.github/vuln-allowlist.json`` and exits:
 
-    * 0: every high, critical or unknown-severity finding is covered by an
-      allowlist entry, and every entry is live;
-    * 1: a high, critical or unknown-severity finding no entry covers, an entry
-      past its ``expires`` date, or an entry whose ``issue`` is no longer open;
-    * 2: the gate could not judge (a report or the allowlist unreadable, or an
-      OSV or GitHub lookup that failed three times). Never read as clean.
+    * 0: every high, critical or unknown-severity finding is covered by a live
+      allowlist entry or is on a package version main already has;
+    * 1: a high, critical or unknown-severity finding no entry covers that the
+      change brings in, or a stale entry (past its ``expires`` date, or its
+      ``issue`` no longer open) that covers one the change brings in. With
+      ``--fail-expiring``, and with neither ``--main`` nor a merge base, every
+      stale entry fails;
+    * 2: the gate could not judge (a report, a lockfile or the allowlist
+      unreadable, or an OSV or GitHub lookup that failed three times). Never
+      read as clean.
+
+    What a change brings in (#16471). ``--main`` judges main's own tree: every
+    finding there is already on main, so none fails, and ``--findings-out``
+    writes the blocking ones no entry covers for ``file-advisories``. A pull
+    request or a merge-queue entry passes the package set of its merge base:
+    ``--base-uv-lock``, ``--npm-lock`` and ``--base-npm-lock`` per workspace,
+    and per image ``--base-image`` (the merge base's image, scanned) or
+    ``--unchanged-image`` (the change leaves the image's inputs alone). A
+    finding fails only on a package version the merge base lacks; one the base
+    has goes to the summary and fails nothing. With none of these (a sister
+    repository's caller), every blocking finding no entry covers fails.
 
     Medium and low findings, and entries that match no finding, go to the job
     summary and fail nothing. An entry that expires within ``WARN_DAYS`` days
@@ -32,6 +48,12 @@ Two subcommands, both run by ``.github/workflows/vuln-gate.yaml``:
     section, each day until it expires; it fails nothing, unless
     ``--fail-expiring`` is given: the workflow's daily scheduled run on main
     passes it, so the red run reaches main-ci-alert.yaml a week ahead (#16501).
+
+``file-advisories``
+    Files, or rewrites in place, one ``lane:security``, ``priority:1000``,
+    ``sev:1-critical``, ``audience:prism-developer`` issue per advisory the
+    given findings files name (``durable_issue.py``). Never ``ci-failure``: no
+    run failed.
 
 Severity. npm advisories carry one. pip-audit's JSON does not, so each Python
 advisory's severity is the ``database_specific.severity`` of its GHSA record on
@@ -58,6 +80,7 @@ import re
 import subprocess  # noqa: S404  # runs pip-audit and gh, fixed argv, no shell
 import sys
 import time
+import tomllib
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable, Sequence
@@ -66,7 +89,9 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import durable_issue  # noqa: E402  # sibling in .github/scripts, on the sys.path insert above
 import npm_audit_advisories  # noqa: E402  # sibling in .github/scripts, on the sys.path insert above
+import npm_registry_advisories  # noqa: E402  # sibling in .github/scripts, on the sys.path insert above
 
 OSV_VULN_URL = "https://api.osv.dev/v1/vulns/{id}"
 BLOCKING = ("critical", "high", "unknown")
@@ -82,6 +107,21 @@ _SEVERITY_NAMES = {
 _ISSUE = re.compile(r"^(?P<repo>[\w.-]+/[\w.-]+)#(?P<number>[1-9]\d*)$")
 _ENTRY_KEYS = ("advisory", "package", "issue", "expires")
 ATTEMPTS = 3
+# The one issue per advisory already on main (#16471), never ci-failure: no run
+# failed. lane:security first: durable_issue finds the open issue under labels[0].
+# The audience is the label gate's third group: without it the issue-labels
+# workflow adds needs-triage, which the queue skips (#16950).
+ISSUE_LABELS = (
+    "lane:security",
+    "priority:1000",
+    "sev:1-critical",
+    "audience:prism-developer",
+)
+# The repository the rule lives in; another one's issue names it in full.
+CORE_REPO = "elastic/prism"
+_ISSUE_COLUMNS = ("severity", "ecosystem", "package", "version", "fix")
+# (ecosystem, PEP 503 package name, installed version): a package a report lists.
+type Package = tuple[str, str, str]
 # An entry this many days or fewer from its last day is warned about (#16501).
 WARN_DAYS = 7
 
@@ -100,6 +140,11 @@ def package_key(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
+def lookup_id(ids: Sequence[str]) -> str:
+    """The id a person looks up: the GHSA when there is one, else the first."""
+    return next((i for i in ids if i.startswith("GHSA-")), ids[0])
+
+
 @dataclass(frozen=True)
 class Finding:
     ecosystem: str
@@ -110,11 +155,13 @@ class Finding:
     fix: str
     # An image's OS package: the distribution source package it was built from.
     source: str = ""
+    # The image a trivy finding is in (its ``--image`` name); empty for a lockfile's.
+    image: str = ""
 
     @property
     def advisory(self) -> str:
         """The id a person looks up: the GHSA when there is one."""
-        return next((i for i in self.ids if i.startswith("GHSA-")), self.ids[0])
+        return lookup_id(self.ids)
 
     @property
     def blocking(self) -> bool:
@@ -135,14 +182,42 @@ class Entry:
         return package_key(self.package) in names and self.advisory in finding.ids
 
 
+@dataclass(frozen=True)
+class MergeBase:
+    """The package set at the merge base a PR or a queue entry is judged against (#16471)."""
+
+    packages: frozenset[Package] = frozenset()
+    # The npm packages the change's own lockfiles resolve: an npm finding names
+    # the vulnerable range, not the version installed.
+    npm_head: frozenset[Package] = frozenset()
+    # Images whose inputs (Dockerfiles, base-image pins, lockfiles) the change leaves alone.
+    unchanged_images: frozenset[str] = frozenset()
+
+    def brings_in(self, finding: Finding) -> bool:
+        """True when the merge base lacks the package version ``finding`` is on."""
+        if finding.image in self.unchanged_images:
+            return False
+        key = (finding.ecosystem, package_key(finding.package))
+        if finding.ecosystem.startswith("npm ("):
+            ours = {v for e, n, v in self.npm_head if (e, n) == key}
+            theirs = {v for e, n, v in self.packages if (e, n) == key}
+            return not ours or not ours <= theirs
+        return (*key, finding.version) not in self.packages
+
+
 @dataclass
 class Verdict:
     failures: list[str] = field(default_factory=list)
     allowlisted: list[tuple[Finding, Entry]] = field(default_factory=list)
     reported: list[Finding] = field(default_factory=list)
     unused: list[Entry] = field(default_factory=list)
+    failed: list[Finding] = field(default_factory=list)
+    # Blocking, no entry covers it, and on a package version main already has.
+    on_main: list[Finding] = field(default_factory=list)
     # Live entries whose last day is within WARN_DAYS of today (#16501).
     expiring: list[Entry] = field(default_factory=list)
+    # Expired or closed-issue entries that fail nothing on this run (#16875).
+    stale: list[Entry] = field(default_factory=list)
 
     @property
     def passed(self) -> bool:
@@ -227,6 +302,36 @@ def python_findings(
     return list(findings.values())
 
 
+def lock_packages(text: str, *, where: str) -> set[Package]:
+    """Every package a ``uv.lock`` pins; an empty file (no lockfile at the base) pins none."""
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        raise CannotJudge(f"{where}: {exc}") from exc
+    return {
+        ("python", package_key(str(p["name"])), str(p["version"]))
+        for p in data.get("package") or []
+        if isinstance(p, dict) and p.get("name") and p.get("version")
+    }
+
+
+def npm_packages(lockfile: Any, *, workspace: str) -> set[Package]:
+    """Every version a ``package-lock.json`` resolves; ``{}`` (no lockfile) resolves none."""
+    if not isinstance(lockfile, dict):
+        raise CannotJudge(f"{workspace}: the lockfile is not a JSON object")
+    if not lockfile:
+        return set()
+    try:
+        resolved = npm_registry_advisories.lockfile_dependencies(lockfile)
+    except ValueError as exc:
+        raise CannotJudge(f"{workspace}: {exc}") from exc
+    return {
+        (f"npm ({workspace})", package_key(name), version)
+        for name, versions in resolved.items()
+        for version in versions
+    }
+
+
 def npm_findings(report: Any, *, workspace: str) -> list[Finding]:
     """Every advisory in an npm report, by the parser the npm lanes share."""
     try:
@@ -248,14 +353,8 @@ def npm_findings(report: Any, *, workspace: str) -> list[Finding]:
     ]
 
 
-def image_findings(report: Any, *, image: str) -> list[Finding]:
-    """Every vulnerability in a trivy image report (``SchemaVersion`` 2).
-
-    An OS package's source package comes from the report's package list, which
-    trivy's JSON carries by default; a library has none. The ids are trivy's
-    ``VulnerabilityID`` and its ``VendorIDs`` (a CVE's GHSA), so a pip-audit
-    entry by GHSA covers the same advisory found in the image.
-    """
+def _trivy_results(report: Any, *, image: str) -> list[dict[str, Any]]:
+    """A trivy schema-2 report's ``Results``; anything else is a CannotJudge."""
     if not isinstance(report, dict) or report.get("SchemaVersion") != 2:
         raise CannotJudge(f"{image}: not a trivy JSON report of schema version 2")
     results = report.get("Results")
@@ -264,8 +363,19 @@ def image_findings(report: Any, *, image: str) -> list[Finding]:
             f"{image}: the trivy report has no 'Results' list, so it is not a "
             "readable result and is not read as a clean image"
         )
+    return results
+
+
+def image_findings(report: Any, *, image: str) -> list[Finding]:
+    """Every vulnerability in a trivy image report (``SchemaVersion`` 2).
+
+    An OS package's source package comes from the report's package list, which
+    trivy's JSON carries by default; a library has none. The ids are trivy's
+    ``VulnerabilityID`` and its ``VendorIDs`` (a CVE's GHSA), so a pip-audit
+    entry by GHSA covers the same advisory found in the image.
+    """
     findings: dict[tuple[str, str, str], Finding] = {}
-    for result in results:
+    for result in _trivy_results(report, image=image):
         sources = {
             (p.get("Identifier") or {}).get("UID"): p.get("SrcName") or ""
             for p in result.get("Packages") or []
@@ -281,10 +391,50 @@ def image_findings(report: Any, *, image: str) -> list[Finding]:
                 severity=normalise_severity(vuln.get("Severity")),
                 fix=vuln.get("FixedVersion") or f"no fix published ({status})",
                 source=sources.get(uid, ""),
+                image=image,
             )
             key = (finding.package, finding.version, vuln["VulnerabilityID"])
             findings.setdefault(key, finding)
     return list(findings.values())
+
+
+def _trivy_version(package: dict[str, Any]) -> str:
+    """A trivy package's version as its findings print it: ``epoch:version-release``."""
+    version = str(package.get("Version") or "")
+    if package.get("Epoch"):
+        version = f"{package['Epoch']}:{version}"
+    if package.get("Release"):
+        version = f"{version}-{package['Release']}"
+    return version
+
+
+def image_packages(report: Any, *, image: str) -> set[Package]:
+    """Every package of a trivy report: its package list and each finding's."""
+    packages: set[Package] = set()
+    for result in _trivy_results(report, image=image):
+        ecosystem = f"image {image} ({result.get('Type')})"
+        for package in result.get("Packages") or []:
+            name = package_key(str(package.get("Name")))
+            packages.add((ecosystem, name, _trivy_version(package)))
+        for vuln in result.get("Vulnerabilities") or []:
+            name = package_key(vuln["PkgName"])
+            packages.add((ecosystem, name, vuln.get("InstalledVersion", "")))
+    return packages
+
+
+def standing(verdict: Verdict) -> list[dict[str, Any]]:
+    """The blocking findings already on main that no entry covers, for ``file-advisories``."""
+    return [
+        {
+            "ecosystem": f.ecosystem,
+            "package": f.package,
+            "version": f.version,
+            "ids": list(f.ids),
+            "severity": f.severity,
+            "fix": f.fix,
+        }
+        for f in verdict.on_main
+    ]
 
 
 def load_allowlist(data: Any) -> list[Entry]:
@@ -337,15 +487,26 @@ def judge(
     *,
     today: dt.date,
     issue_state: Callable[[str], str] | None = None,
+    base: MergeBase | None = None,
+    on_main: bool = False,
     fail_expiring: bool = False,
 ) -> Verdict:
+    """The verdict on ``findings``; see the module docstring for what fails.
+
+    ``on_main``: the run judges main's own tree, so no finding fails. ``base``:
+    a finding fails only when the merge base lacks its package version. A stale
+    entry fails the same way: with a base, only over a blocking finding the
+    change brings in; on main, only with ``fail_expiring``, the scheduled run (#16875).
+    """
     issue_state = issue_state or github_issue_state
     verdict = Verdict()
+    findings = list(findings)
     states = {issue: issue_state(issue) for issue in sorted({e.issue for e in entries})}
     for entry in entries:
         name = f"allowlist entry {entry.advisory} ({entry.package}, {entry.issue})"
+        reasons: list[str] = []
         if entry.expires < today:
-            verdict.failures.append(
+            reasons.append(
                 f"{name} expired on {entry.expires}: fix it, or extend it naming why"
             )
         elif entry.expires <= today + dt.timedelta(days=WARN_DAYS):
@@ -356,10 +517,29 @@ def judge(
                     "fix it, or extend it naming why"
                 )
         if states[entry.issue] != "open":
-            verdict.failures.append(
+            reasons.append(
                 f"{name}: {entry.issue} is {states[entry.issue]}, so the entry no longer "
                 "names open work: remove it, or name the issue that still fixes it"
             )
+        if not reasons:
+            continue
+        if base is not None:
+            brought_in = sorted(
+                {
+                    f"{f.ecosystem} {f.package} {f.version}"
+                    for f in findings
+                    if f.blocking and entry.covers(f) and base.brings_in(f)
+                }
+            )
+            if brought_in:
+                what = f" (this change brings in {', '.join(brought_in)})"
+                verdict.failures += [reason + what for reason in reasons]
+            else:
+                verdict.stale.append(entry)
+        elif on_main and not fail_expiring:
+            verdict.stale.append(entry)
+        else:
+            verdict.failures += reasons
     used: set[Entry] = set()
     for finding in findings:
         cover = next((e for e in entries if e.covers(finding)), None)
@@ -369,11 +549,15 @@ def judge(
             verdict.reported.append(finding)
         elif cover is not None:
             verdict.allowlisted.append((finding, cover))
+        elif on_main or (base is not None and not base.brings_in(finding)):
+            verdict.on_main.append(finding)
         else:
+            brought = "this change brings it in: " if base is not None else ""
+            verdict.failed.append(finding)
             verdict.failures.append(
                 f"{finding.severity} {finding.advisory} in {finding.ecosystem} "
                 f"{finding.package} {finding.version} (fixed in {finding.fix}): "
-                "upgrade it, or allowlist it naming the issue that fixes it"
+                f"{brought}upgrade it, or allowlist it naming the issue that fixes it"
             )
     verdict.unused = [e for e in entries if e not in used]
     return verdict
@@ -401,7 +585,8 @@ def render(verdict: Verdict) -> str:
     if verdict.expiring:
         out.append(
             f"Allowlist entries that expire within {WARN_DAYS} days ({len(verdict.expiring)}): "
-            "each fails the run the day after its date, so fix it or extend it naming why:"
+            "from the day after its date each fails main's scheduled run and any change "
+            "that brings its finding in, so fix it or extend it naming why:"
         )
         out += _table(
             "| advisory | package | issue | expires |",
@@ -409,6 +594,16 @@ def render(verdict: Verdict) -> str:
                 (e.advisory, e.package, e.issue, str(e.expires))
                 for e in verdict.expiring
             ],
+        )
+    if verdict.stale:
+        out.append(
+            "Allowlist entries past their date or naming a closed issue, which "
+            f"fail nothing here ({len(verdict.stale)}): no finding each covers is "
+            "brought in by a change, and main's scheduled run fails on each (#16875):"
+        )
+        out += _table(
+            "| advisory | package | issue | expires |",
+            [(e.advisory, e.package, e.issue, str(e.expires)) for e in verdict.stale],
         )
     if verdict.allowlisted:
         out.append(
@@ -425,6 +620,19 @@ def render(verdict: Verdict) -> str:
                     str(e.expires),
                 )
                 for f, e in verdict.allowlisted
+            ],
+        )
+    if verdict.on_main:
+        out.append(
+            f"Already on main ({len(verdict.on_main)}): main already has each "
+            "package version, so none fails a run; main's run files one "
+            "priority:1000 issue per advisory (#16471):"
+        )
+        out += _table(
+            "| severity | advisory | package | fixed in |",
+            [
+                (f.severity, f.advisory, f"{f.package} {f.version}", f.fix)
+                for f in verdict.on_main
             ],
         )
     if verdict.reported:
@@ -451,6 +659,115 @@ def render(verdict: Verdict) -> str:
             "",
         ]
     return "\n".join(out)
+
+
+def _core_prefix(repository: str) -> str:
+    """What goes before ``#<n>`` in an issue of ``repository`` to name core's issue."""
+    return "" if repository == CORE_REPO else CORE_REPO
+
+
+def advisory_title(
+    advisory: str, packages: Iterable[str], repository: str = CORE_REPO
+) -> str:
+    """The title of the one issue that tracks ``advisory`` on ``repository``'s main."""
+    core = _core_prefix(repository)
+    return (
+        f"Vulnerability gate: {advisory} in {', '.join(sorted(set(packages)))} "
+        f"should be fixed; currently main carries it ({core}#16471)"
+    )
+
+
+def advisory_issues(
+    lists: Iterable[Any], *, run_url: str, repository: str = CORE_REPO
+) -> list[tuple[str, str]]:
+    """(title, body) of one issue per advisory in the findings files ``standing`` wrote.
+
+    A file that is not a list, or a finding without its keys, is a CannotJudge.
+    """
+    core = _core_prefix(repository)
+    rule = f"{core}'s contributing" if core else "contributing"
+    grouped: dict[str, set[tuple[str, ...]]] = {}
+    for data in lists:
+        if not isinstance(data, list):
+            raise CannotJudge("a findings file is not a list of findings")
+        for found in data:
+            try:
+                advisory = lookup_id(found["ids"])
+                row = tuple(str(found[k]) for k in _ISSUE_COLUMNS)
+            except (TypeError, KeyError, IndexError) as exc:
+                raise CannotJudge(f"a finding is malformed: {exc!r}") from exc
+            grouped.setdefault(advisory, set()).add(row)
+    issues = []
+    for advisory, rows in sorted(grouped.items()):
+        body = [
+            f"The vulnerability gate's run on main ({run_url}) finds {advisory} "
+            "on package versions main already has. It fails no run, since no "
+            f"change brought it in, so this issue is how it gets fixed ({core}#16471).",
+            "",
+            *_table(
+                "| severity | where | package | version | fixed in |", sorted(rows)
+            ),
+            "To close it: upgrade the package, or its base image, to a version "
+            f"without the advisory. The rule: {rule}/vulnerability-gate.md, "
+            '"The vulnerability gate fails a change that brings in a high or '
+            f'critical advisory, and files one already on main ({core}#16291, {core}#16471)".',
+            "",
+            "Each main run that still finds it rewrites this body.",
+        ]
+        title = advisory_title(advisory, (row[2] for row in rows), repository)
+        issues.append((title, "\n".join(body)))
+    return issues
+
+
+def file_advisories(
+    paths: Sequence[Path],
+    *,
+    run_url: str,
+    repository: str = CORE_REPO,
+    runner: durable_issue.Runner | None = None,
+) -> list[str]:
+    """File, or rewrite in place, one issue per advisory; reads every file first."""
+    issues = advisory_issues(
+        [_read_json(str(p)) for p in paths], run_url=run_url, repository=repository
+    )
+    return [
+        durable_issue.file_or_update_issue(
+            body, title=title, labels=ISSUE_LABELS, runner=runner
+        )
+        for title, body in issues
+    ]
+
+
+def _pair(spec: str, flag: str) -> tuple[str, str]:
+    """``NAME=PATH`` split; any other form is a CannotJudge."""
+    name, sep, path = spec.partition("=")
+    if not sep:
+        raise CannotJudge(f"{flag} {spec!r} is not NAME=PATH")
+    return name, path
+
+
+def merge_base(args: argparse.Namespace) -> MergeBase:
+    """The merge base's package set the judge arguments name (#16471)."""
+    packages: set[Package] = set()
+    for path in args.base_uv_lock:
+        try:
+            text = Path(path).read_text(encoding="utf-8")
+        except OSError as exc:
+            raise CannotJudge(f"{path}: {exc}") from exc
+        packages |= lock_packages(text, where=path)
+    for spec in args.base_npm_lock:
+        workspace, path = _pair(spec, "--base-npm-lock")
+        packages |= npm_packages(_read_json(path), workspace=workspace)
+    for spec in args.base_image:
+        image, path = _pair(spec, "--base-image")
+        packages |= image_packages(_read_json(path), image=image)
+    head: set[Package] = set()
+    for spec in args.npm_lock:
+        workspace, path = _pair(spec, "--npm-lock")
+        head |= npm_packages(_read_json(path), workspace=workspace)
+    return MergeBase(
+        frozenset(packages), frozenset(head), frozenset(args.unchanged_image)
+    )
 
 
 def _read_json(path: str) -> Any:
@@ -506,6 +823,43 @@ def main(argv: Sequence[str] | None = None) -> int:
     run.add_argument("--summary", help="append the markdown summary here")
     run.add_argument("--today", type=dt.date.fromisoformat, default=None)
     run.add_argument(
+        "--main",
+        action="store_true",
+        help="judge main's own tree: no finding fails (#16471)",
+    )
+    run.add_argument(
+        "--findings-out", type=Path, help="write the blocking findings already on main"
+    )
+    run.add_argument(
+        "--base-uv-lock",
+        action="append",
+        default=[],
+        metavar="LOCK",
+        help="the merge base's uv.lock (an empty file: it had none)",
+    )
+    run.add_argument(
+        "--npm-lock", action="append", default=[], metavar="WORKSPACE=LOCK"
+    )
+    run.add_argument(
+        "--base-npm-lock",
+        action="append",
+        default=[],
+        metavar="WORKSPACE=LOCK",
+        help="the merge base's package-lock.json ({}: it had none)",
+    )
+    run.add_argument(
+        "--base-image", action="append", default=[], metavar="IMAGE=REPORT"
+    )
+    run.add_argument("--unchanged-image", action="append", default=[], metavar="IMAGE")
+    filer = sub.add_parser(
+        "file-advisories", help="file or update one issue per advisory already on main"
+    )
+    filer.add_argument("--run-url", required=True)
+    filer.add_argument(
+        "--repository", default=CORE_REPO, help="the repository the issues are filed in"
+    )
+    filer.add_argument("findings", nargs="*", type=Path)
+    run.add_argument(
         "--fail-expiring",
         action="store_true",
         help="fail on an entry within the warning window (the daily scheduled run)",
@@ -517,11 +871,35 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not command:
             parser.error("pip-audit needs the command after --")
         return run_pip_audit(command, args.out)
+    if args.command == "file-advisories":
+        try:
+            outcomes = file_advisories(
+                args.findings, run_url=args.run_url, repository=args.repository
+            )
+        except CannotJudge as exc:
+            print(
+                f"::error::the findings could not be read, so nothing was filed: {exc}"
+            )
+            return 2
+        for outcome in outcomes:
+            print(outcome)
+        return 0
+    based = any(
+        (
+            args.base_uv_lock,
+            args.npm_lock,
+            args.base_npm_lock,
+            args.base_image,
+            args.unchanged_image,
+        )
+    )
+    if args.main and based:
+        parser.error("--main judges main's own tree, which has no merge base")
 
     try:
         findings: list[Finding] = []
-        for report in args.pip_audit_reports:
-            findings += python_findings(_read_json(report))
+        for path in args.pip_audit_reports:
+            findings += python_findings(_read_json(path))
         for spec in args.npm:
             workspace, sep, path = spec.partition("=")
             if not sep:
@@ -533,10 +911,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise CannotJudge(f"--image {spec!r} is not IMAGE=REPORT")
             findings += image_findings(_read_json(path), image=image)
         entries = load_allowlist(_read_json(args.allowlist))
+        base = merge_base(args) if based else None
         verdict = judge(
             findings,
             entries,
             today=args.today or dt.datetime.now(dt.UTC).date(),
+            base=base,
+            on_main=args.main,
             fail_expiring=args.fail_expiring,
         )
     except CannotJudge as exc:
@@ -544,6 +925,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"::error::vulnerability gate could not judge, so this run is NOT VALIDATED: {exc}"
         )
         return 2
+    if args.findings_out:
+        args.findings_out.parent.mkdir(parents=True, exist_ok=True)
+        args.findings_out.write_text(
+            json.dumps(standing(verdict), indent=1) + "\n", encoding="utf-8"
+        )
     summary = render(verdict)
     print(summary)
     if args.summary:
@@ -552,8 +938,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     for entry in verdict.expiring:
         print(
             f"::warning::allowlist entry {entry.advisory} ({entry.package}, {entry.issue}) "
-            f"expires on {entry.expires}, and the gate fails the day after: "
+            f"expires on {entry.expires}, and main's scheduled run fails the day after: "
             "fix it, or extend it naming why"
+        )
+    if verdict.stale:
+        print(
+            f"::warning::{len(verdict.stale)} allowlist entries are past their date or "
+            "name a closed issue, and fail nothing here: main's scheduled run fails "
+            "on each (#16875)"
         )
     for failure in verdict.failures:
         print(f"::error::{failure}")
