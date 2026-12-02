@@ -74,7 +74,14 @@ CORPUS_FIGURES = {
     "README.md": (
         "The corpus measures 10.89% of records",
         "parents (about 0.43%) matches the 87 in 20,000 documents",
-    )
+    ),
+    # A picture's painted share of the product area (picture_fill_1129.measure), not a build
+    # rate: the hangers' 0.0% and the coat stand's 0.4% before #1212 rounded to the grocery and
+    # non-grocery near-duplicate rates.
+    "docs/retail-prototype/goods-fill-1212.md": (
+        "| hangers | 12 | 0.0% |",
+        "| coat_stand | 6 | 0.4% |",
+    ),
 }
 
 
