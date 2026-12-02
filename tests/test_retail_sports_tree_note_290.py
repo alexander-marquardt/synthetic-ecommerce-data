@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 
+from sized import with_size
 from synthetic_ecommerce_data.domains.retail import sports_rows
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -120,7 +121,8 @@ def test_the_filters_named_for_a_leaf_are_keys_the_rows_export() -> None:
         by_leaf.setdefault(SEP.join(row.path), set()).update(keys)
     for leaf, cells in _leaf_rows().items():
         named = {attribute_cleanup.published(k.strip()) for k in cells[1].split(",")}
-        assert named <= by_leaf.get(leaf, set()), (leaf, named - by_leaf.get(leaf, set()))
+        exported = with_size(by_leaf.get(leaf, set()))
+        assert named <= exported, (leaf, named - exported)
 
 
 # Every type gen#265 lists that neither increment shipped (the second, gen#368, built seventeen;

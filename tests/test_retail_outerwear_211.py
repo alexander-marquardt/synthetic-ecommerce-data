@@ -16,6 +16,7 @@ import xml.dom.minidom
 
 import pytest
 
+from sized import with_size
 from synthetic_ecommerce_data.core import letter_case
 from synthetic_ecommerce_data.core.standard import check_catalog
 from synthetic_ecommerce_data.domains.retail import (
@@ -155,7 +156,7 @@ def test_the_type_is_named_and_filed_under_coats_and_jackets(ptype: str) -> None
 @pytest.mark.parametrize("ptype", sorted(TYPES))
 def test_each_key_attribute_is_a_structured_entry_not_a_word_in_the_title(ptype: str) -> None:
     want = {attribute_cleanup.published(k) for k in TYPES[ptype][2]}
-    missing = {r.code: want - _keys(r) for r in _rows(ptype)}
+    missing = {r.code: want - with_size(_keys(r)) for r in _rows(ptype)}
     assert {c: m for c, m in missing.items() if m} == {}
 
 
