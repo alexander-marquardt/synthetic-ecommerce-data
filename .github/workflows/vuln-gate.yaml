@@ -14,13 +14,16 @@
 # with the steps that reach elastic/prism dropped, so the copies cannot differ. The rules:
 #
 # (a) A high or critical advisory main already has fails nothing: job `file-advisories` files
-#     or updates one issue per advisory, labelled `priority:1000`, `sev:1-critical` and
-#     `lane:security`, in this repository.
+#     or updates one issue per advisory, labelled `priority:1000`, `sev:1-critical`,
+#     `lane:security` and `audience:prism-developer`, in this repository.
 # (b) A pull request or a merge-queue entry fails on a package or version it brings in
 #     with a high, critical or unknown-severity advisory that no live entry of this
 #     repository's own `.github/vuln-allowlist.json` covers, naming the advisory.
 #
-# An entry past its expiry, or whose issue has closed, fails every run. In full:
+# An entry past its expiry, or whose issue has closed, fails a pull request or a
+# merge-queue entry only when that change brings in a finding it covers. It fails
+# the daily scheduled run on main, as does an entry 7 days or fewer from its expiry:
+# that run says an entry needs its fix or a new date. In full:
 # elastic/prism's contributing/vulnerability-gate.md.
 name: vuln-gate
 'on':
@@ -29,6 +32,8 @@ name: vuln-gate
   push:
     branches:
     - main
+  schedule:
+  - cron: 41 5 * * *
 permissions:
   contents: read
 env:

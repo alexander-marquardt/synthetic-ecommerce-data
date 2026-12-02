@@ -51,8 +51,9 @@ Three subcommands, run by ``.github/workflows/vuln-gate.yaml``:
 
 ``file-advisories``
     Files, or rewrites in place, one ``lane:security``, ``priority:1000``,
-    ``sev:1-critical`` issue per advisory the given findings files name
-    (``durable_issue.py``). Never ``ci-failure``: no run failed.
+    ``sev:1-critical``, ``audience:prism-developer`` issue per advisory the
+    given findings files name (``durable_issue.py``). Never ``ci-failure``: no
+    run failed.
 
 Severity. npm advisories carry one. pip-audit's JSON does not, so each Python
 advisory's severity is the ``database_specific.severity`` of its GHSA record on
@@ -108,7 +109,14 @@ _ENTRY_KEYS = ("advisory", "package", "issue", "expires")
 ATTEMPTS = 3
 # The one issue per advisory already on main (#16471), never ci-failure: no run
 # failed. lane:security first: durable_issue finds the open issue under labels[0].
-ISSUE_LABELS = ("lane:security", "priority:1000", "sev:1-critical")
+# The audience is the label gate's third group: without it the issue-labels
+# workflow adds needs-triage, which the queue skips (#16950).
+ISSUE_LABELS = (
+    "lane:security",
+    "priority:1000",
+    "sev:1-critical",
+    "audience:prism-developer",
+)
 # The repository the rule lives in; another one's issue names it in full.
 CORE_REPO = "elastic/prism"
 _ISSUE_COLUMNS = ("severity", "ecosystem", "package", "version", "fix")
