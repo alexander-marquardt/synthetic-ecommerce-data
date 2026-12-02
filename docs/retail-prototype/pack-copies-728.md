@@ -97,9 +97,9 @@ reading, made by `uv run python -m synthetic_ecommerce_data.domains.retail.pack_
 | Bulbs | 25 | 25 | outer box | Apricot Lily-Flowered Tulip Bulbs, Pack of 25 |
 | Bulbs | 50 | 50 | outer box | Red Single Late Tulip Bulbs, Pack of 50 |
 | Chopping Board | 3 | 3 | copies | Plastic Chopping Board Set, 3 Piece |
-| Clothes Hangers | 4 | 4 | copies | White Skirt Hangers, 4 Pack |
-| Clothes Hangers | 6 | 6 | copies | Black Coat Hangers, 6 Pack |
-| Clothes Hangers | 10 | 10 | copies | Velvet Hangers, Pack of 10 |
+| Clothes Hangers | 4 | 4 | printed | White Skirt Hangers, 4 Pack |
+| Clothes Hangers | 6 | 6 | printed | Black Coat Hangers, 6 Pack |
+| Clothes Hangers | 10 | 10 | printed | Velvet Hangers, Pack of 10 |
 | Coffee | 30 | 30 | outer box | Brazilian Coffee Pods, Pack of 30 |
 | Coffee Table | 2 | 2 | own drawing | Round Oak Nesting Coffee Tables, Set of 2 |
 | Cushion | 2 | 2 | copies | Red Sofa Cushion Cover, Set of 2 |
