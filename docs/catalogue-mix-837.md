@@ -6,8 +6,8 @@ products except home hardware and DIY ("most people relate to retail more than i
 This page is the survey that gen#837 asks for first (its Done-when 1). It holds today's count
 per department, the categories the retailers carry that the catalogue lacks or has only thinly,
 and a target per department. Each family issue (gen#837 Done-when 2) grows one row, and the
-row's `Family issue` column names it. The sized release build (Done-when 3 to 5, which waits on
-gen#949 and gen#952) is measured against the `Target` column. `tests/test_catalogue_mix_837.py` checks the table: it sums to about 500K and
+row's `Family issue` column names it. The sized release build (Done-when 3 to 5) is measured
+against the `Target` column: see [The measured catalogue](#the-measured-catalogue-done-when-4-and-5). `tests/test_catalogue_mix_837.py` checks the table: it sums to about 500K and
 every department it names is on `core/departments.py`'s list or marked `new`, and every row that
 grows names its own family issue.
 
@@ -184,6 +184,99 @@ first in the table, as the issue orders, and then the departments the catalogue 
   Smartphone 265 to 653, Phone Case 89 to 637, Screen Protector 21 to 167, Charger 35 to 91,
   Cable 88 to 142, and Automotive's Phone Mount 52 to 64. See
   [retail-electronics.md](retail-electronics.md#the-phone-range-gen1117).
+
+## The measured catalogue (Done-when 4 and 5)
+
+`Measured` is the served Combined index `catalog_combined_2026-11-27-0141` (528,801 SKUs). The
+catalogue load built it from main at the release sizes, `LARGE_BUILD_LINES` and
+`RETAIL_RELEASE_SKUS` (gen#1297). `Before` is `catalog_combined_2026-11-11-1012` (394,664 SKUs),
+the index served before the growth. Both columns come from a `terms` aggregation on `department`,
+read on 2026-12-01. `Survey target` is the `Target` of [The mix](#the-mix).
+`tests/test_catalogue_mix_837.py` checks that each column adds up to its total row, and that each
+target is the mix's.
+
+| Department | Survey target | Before | Measured | vs target |
+|---|---:|---:|---:|---:|
+| Womens | 163,904 | 163,808 | 166,838 | +1.8% |
+| Hardware | 75,000 | 73,436 | 73,436 | -2.1% |
+| Tools | 59,500 | 58,147 | 58,147 | -2.3% |
+| Mens | 47,998 | 47,998 | 49,514 | +3.2% |
+| Home | 25,000 | 14,059 | 38,944 | +55.8% |
+| Kids | 19,000 | 15,567 | 20,113 | +5.9% |
+| Electronics | 14,000 | 1,166 | 16,767 | +19.8% |
+| Food & drink | 17,000 | 12,259 | 16,271 | -4.3% |
+| Beauty | 14,000 | 2,589 | 16,068 | +14.8% |
+| Sports & outdoors | 11,000 | 1,093 | 12,374 | +12.5% |
+| Toys | 11,000 | 1,464 | 12,283 | +11.7% |
+| Garden | 9,000 | 827 | 11,829 | +31.4% |
+| Cleaning | 9,000 | 835 | 9,186 | +2.1% |
+| Pets | 7,000 | 0 | 7,443 | +6.3% |
+| Office & school | 4,500 | 0 | 6,568 | +46.0% |
+| Health | 5,000 | 0 | 6,128 | +22.6% |
+| Gifts | 3,000 | 1,003 | 2,902 | -3.3% |
+| Automotive | 2,000 | 0 | 2,113 | +5.7% |
+| Books | 1,500 | 0 | 1,464 | -2.4% |
+| Workshop & safety | 413 | 413 | 413 | +0.0% |
+| **Total** | **498,815** | **394,664** | **528,801** | **+5.8% vs 500K** |
+
+The total is 528,801. That is 5.8% over 500K, and 3,801 SKUs past the top of the 5% band. The
+catalogue is not cut, because the growth past the band is ruled work: the maintainer's ruling of
+2026-11-21 filed the gap issues gen#1112 to gen#1120 when the catalogue already held 500,571
+SKUs. The catalogue reaches the demo through the catalogue load from main, not through a
+generator release. The 2026-11-25 ruling (agent-ops#3069) makes it a separate question whether
+the generator publishes versioned releases. On a `v*` tag, `release.yaml` builds both halves at
+the same named sizes.
+
+### The demo on the larger catalogue
+
+Boot and search below compare the two indices on the same code. A read-only Engine and Studio
+of elastic/prism-retail-and-industrial de386f7, on prism bc634672, ran against the shared cluster
+from alex-prism-agents-downsized on 2026-12-01. Only the Combined persona's `index:` changed: it
+named each index directly. The runs on the two indices were interleaved. Smoke, perf and facet
+latency come from other runs, on other code, named in each bullet.
+
+- **Boot** did not change. The Engine took a median of 72 s from its first log line to
+  `Application startup complete` on each index: 64.0, 69.0, 75.8 and 80.1 s on 394,664 SKUs, and
+  67.7, 68.1, 72.7, 72.8 and 77.9 s on 528,801. Its reads of the catalogue take under 2 s of
+  that.
+- **Smoke** passes, with slow searches after. v3's demo check booted clean and passed all 8
+  smoke searches each time. Before: record `20261111T110828`, prism 031b1b3a and
+  retail-and-industrial a341085, on 394,664 SKUs on 2026-11-11; its `slow` list is empty. After:
+  record `20261201T070742`, prism bc634672 and retail-and-industrial de386f7, on 528,801 SKUs on
+  2026-12-01, 0 failures. Its `slow` list holds three "1/2 end mill" searches: grouped page 1 at
+  614 ms and page 2 at 602 ms (budget 600), and ungrouped page 1 at 422 ms (budget 400).
+- **Perf** held. Each record holds 480 policy-matched rows with 0 over budget. Before: record
+  `20261114T192250`, prism 663f08a2, on `catalog_combined_2026-11-11-2028`, which is not the
+  394,664-SKU `-1012` index that boot and search use. After: record `20261130T040846`, prism
+  6a1814dc, on `catalog_combined_2026-11-27-0141` (gen#1297).
+- **Facet latency** grew. In gen#1297's separate run, a five-facet aggregation over every
+  document (terms on `department`, `brand`, `product_type` and `category_leaf`, plus stats on
+  `price`, with the request cache off) had a median `took` of 99 ms before and 141 ms after.
+- **Search `took`**, page 1, is the sum of `es_took_ms` over the page's requests, with debug on,
+  as a median of 5 runs:
+
+| Query | Mode | 394,664 SKUs: ms (matches) | 528,801 SKUs: ms (matches) |
+|---|---|---:|---:|
+| green hoodie | grouped | 359 | 517 |
+| green hoodie | ungrouped | 60 (53) | 64 (53) |
+| garden | grouped | 77 | 210 |
+| garden | ungrouped | 48 (827) | 133 (10,000+) |
+| blue running shoes | grouped | 356 | 297 |
+| black leather boots | grouped | 198 | 178 |
+| red dress | grouped | 128 | 129 |
+| dress | grouped | 177 | 160 |
+| set screws | grouped | 237 | 278 |
+| 1/2 end mill | ungrouped | 417 (1,775) | 396 (1,775) |
+
+Grouped "green hoodie" (359 to 517 ms), both modes of "garden" (48 to 133 ms and 77 to 210 ms)
+and grouped "set screws" (237 to 278 ms) got slower. Only "garden" was measured with more
+matches (827 to 10,000+); "green hoodie" matches 53 ungrouped on both indices, and the grouped
+rows carry no match count, so these runs do not show the cause of the others. Done-when 5 asks
+for a sev:2 issue when the demo gets worse, so the slowdown is filed as elastic/prism#17278 and
+the catalogue is not cut. "1/2 end mill" ungrouped is the one row over its budget (400 ms
+ungrouped, 600 ms grouped): 417 ms on 394,664 SKUs, and 396 ms, just under, on 528,801, in this
+median of 5. The smoke run above had it over budget on 528,801 in both modes. It matches the same
+1,775 documents on each index, so the growth does not cause it.
 
 ## Left out
 

@@ -444,6 +444,17 @@ type's pack and both new shapes, and checks that no brand draws two products ali
 leaf. `TUB_TYPES` in `tests/test_retail_supplement_bottle_1028.py` lists every type still drawn
 as a `tub`, so a new one shows in review.
 
+THE FILL (gen#1213, slice 1). Each `kit_cleaning` pack is drawn large, a little from its left so
+its side shows, lit across its front and standing on a ground shadow. `angled_bottle` and `jug`
+take a `kind` param: the washing machine cleaner draws `angled_bottle` `kind="machine"`, a squat
+bottle, and every fabric softener draws `jug` `kind="softener"`, a bottle under a dosing cap.
+A detergent jug paints 72% of the product area, a softener 59%, a machine cleaner 59% and a twin
+rim block 64%; `pack_scale_families/cleaning.py` floors the jug at 0.93 and the rim block at 0.89,
+so every pack size stays over half. A dish-soap squeeze bottle (34%) and a toilet cleaner's
+bottle (40%) are narrower than half the area at its full height, so they take no pack factor and
+`tests/test_fill_cleaning_1213.py` names each one's floor. Contact sheet:
+[cleaning-fill-1213.png](images/cleaning-fill-1213.png).
+
 ### `tub` is drawn as a real lidded tub (gen#1028)
 
 The maintainer: "that 'tub' drawing label feels a bit misleading if it looks like a cup". The

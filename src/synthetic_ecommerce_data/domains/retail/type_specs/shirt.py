@@ -7,13 +7,15 @@ type as its own spec file with its rows.
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import without_word_rows
 from synthetic_ecommerce_data.domains.retail.type_registry import Home, TypeSpec
 
 SPEC = TypeSpec(
     key="shirt",
     department="Clothing",
     product_type="Shirt",
-    rows=(),
+    owners=without_word_rows.owners_of("Shirt"),
+    rows=without_word_rows.rows_of("Shirt"),  # names that hold a without word (gen#1293)
     homes=(
         Home("decoy_rows", False),
         Home("decoy_product_words", False),

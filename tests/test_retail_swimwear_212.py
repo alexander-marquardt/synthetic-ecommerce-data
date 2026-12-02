@@ -15,6 +15,7 @@ import re
 
 import pytest
 
+from sized import with_size
 from synthetic_ecommerce_data.core.standard import check_catalog
 from synthetic_ecommerce_data.domains.retail import (
     attribute_cleanup,
@@ -151,6 +152,7 @@ def test_every_key_attribute_is_a_structured_entry_in_the_export(key: str) -> No
         keys |= {e["key"] for v in doc["variants"] for e in v["attributes"]}
         keys |= attribute_cleanup.withheld(row.doc()["attributes"])
         want = {attribute_cleanup.published(k, row.product_type) for k in TYPES[key][1]}
+        keys = with_size(keys)
         if want - keys:
             missing[row.code] = sorted(want - keys)
     assert missing == {}
@@ -161,7 +163,7 @@ def test_a_swimsuit_sku_states_its_size_color_and_cup() -> None:
     short = {}
     for row in _rows("swimsuit"):
         for v in export.standard_document(row.doc())["variants"]:
-            got = {e["key"] for e in v["attributes"]}
+            got = with_size({e["key"] for e in v["attributes"]})
             if VARIANT_KEYS["swimsuit"] - got:
                 short[row.code] = sorted(VARIANT_KEYS["swimsuit"] - got)
     assert short == {}
