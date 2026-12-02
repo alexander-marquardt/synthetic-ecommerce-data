@@ -186,7 +186,7 @@ def jumper_cables(paint: str, fill: Fill, label: str | None) -> list[str]:
         _dim(_crescent(cx, cy, 146), 0.2),
         _lit(_ring(cx - 40, cy - 40, 70, 82), 0.28),
         _highlight(
-            f"M{cx - 126:.1f},{cy - 30:.1f} A130,130 0 0 1 {cx - 30:.1f},{cy - 126:.1f}", 6, 0.55
+            f"M{cx - 126:.1f},{cy - 30:.1f} Q{cx - 99:.1f},{cy - 99:.1f} {cx - 30:.1f},{cy - 126:.1f}", 6, 0.55
         ),
     ]
     for x, y, a, grip in (
