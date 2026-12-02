@@ -33,7 +33,7 @@ TYPES = {
 FLOOR = 0.50
 #: The named exceptions, each at its measured floor: a coat stand is a pole on a foot, about
 #: 180 cm tall and 50 cm across, drawn to the product area's full height.
-FLOORS = {("Hallway Stands", "coat_stand"): 0.30}
+FLOORS = {("Hallway Stands", "coat_stand"): 0.31}
 
 
 @pytest.mark.parametrize("pair", TYPES, ids=lambda p: f"{p[0]}-{p[1]}")

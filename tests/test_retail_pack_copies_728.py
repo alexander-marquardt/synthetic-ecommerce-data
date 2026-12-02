@@ -449,7 +449,7 @@ def test_a_stack_measures_through_its_uses_on_the_size_ladder() -> None:
 @pytest.mark.parametrize(
     ("shape", "params", "mark", "single", "several"),
     [
-        ("hangers", None, 'stroke-width="7"', 1, 3),
+        ("hangers", None, 'class="hanger"', 1, 5),
         ("bath_towel", None, 'stroke-dasharray="1 5"', 1, 3),
         ("travel_organizer", {"kind": "packing cubes"}, 'class="cube"', 1, 3),
     ],
