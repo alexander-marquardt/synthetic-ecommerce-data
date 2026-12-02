@@ -1,38 +1,129 @@
 """Small goods whose names borrow a clothing noun (gen#326): shapes for the class-8 decoys.
 
 Shoe laces, a suit carrier, a coat stand, sofa cover and throw, a wash bag, cable ties, jumper
-cables, a bike pump: each is the real product, drawn as itself, so a decoy's tile never shows
-the garment its title names. Every shape takes the record's fill as its main color.
+cables, a bike pump and a foot pump: each is the real product, drawn as itself, so a decoy's
+tile never shows the garment its title names. Every shape takes the record's fill as its main
+color. The laces, jump leads, pumps, hook rail, coat stand and hangers are drawn filled, lit and
+shaded, to half the product area or more, the coat stand to its own floor (gen#1212):
+docs/retail-prototype/goods-fill-1212.md.
 """
 
 # ruff: noqa: E501 -- SVG path data, as the other kit files
 from __future__ import annotations
 
+import math
+
+from synthetic_ecommerce_data.domains.retail import ground_shadow
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
     LW_DETAIL,
     Fill,
+    _highlight,
     _line,
     _path,
     _shade,
     _tint,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
 
 METAL = "#c9ced3"
 
 
-def shoe_laces(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """Two pairs of flat laces, coiled, each with a metal tip."""
+def _dark(color: str) -> bool:
+    """A color too dark for iron fittings to show on it (a black lead, a black rail)."""
+    if not color.startswith("#") or len(color) != 7:
+        return False
+    r, g, b = (int(color[i : i + 2], 16) for i in (1, 3, 5))
+    return 0.299 * r + 0.587 * g + 0.114 * b < 80
+
+
+def _circle(cx: float, cy: float, r: float, sweep: int = 0) -> str:
+    """A circle as two arcs, drawn one way (``sweep`` 0) or the other (1)."""
+    return (
+        f"M{cx + r:.1f},{cy:.1f} A{r:.1f},{r:.1f} 0 1 {sweep} {cx - r:.1f},{cy:.1f} "
+        f"A{r:.1f},{r:.1f} 0 1 {sweep} {cx + r:.1f},{cy:.1f} Z"
+    )
+
+
+def _ring(cx: float, cy: float, inner: float, outer: float) -> str:
+    """An annulus: the outer circle one way and the hole the other, so the hole stays unpainted."""
+    return f"{_circle(cx, cy, outer)} {_circle(cx, cy, inner, 1)}"
+
+
+def _crescent(cx: float, cy: float, r: float) -> str:
+    """The lower right crescent of a disk, away from a light at the upper left: its shade."""
+    return f"{_circle(cx, cy, r)} {_circle(cx - 0.17 * r, cy - 0.17 * r, 0.72 * r, 1)}"
+
+
+def _curve(p0: tuple, c: tuple, p1: tuple, n: int = 12) -> list[tuple[float, float]]:
+    """The quadratic curve from ``p0`` to ``p1`` pulled toward ``c``, as ``n + 1`` points."""
     out = []
-    for dy in (0, 88):
-        d = f"M92,{140 + dy} C150,{96 + dy} 250,{190 + dy} 306,{140 + dy}"
-        out += [_line(d, 13), _line(d, 9, "", paint)]
-        out += [
-            _path(f"M306,{136 + dy} l22,-6 l0,18 l-22,-6 Z", METAL, LW_DETAIL),
-            _path(f"M92,{136 + dy} l-22,-6 l0,18 l22,-6 Z", METAL, LW_DETAIL),
-        ]
+    for i in range(n + 1):
+        t = i / n
+        a, b, d = (1 - t) ** 2, 2 * t * (1 - t), t * t
+        out.append((a * p0[0] + b * c[0] + d * p1[0], a * p0[1] + b * c[1] + d * p1[1]))
+    return out
+
+
+def _band(pts: list[tuple[float, float]], w0: float, w1: float | None = None) -> str:
+    """A filled band along the polyline ``pts``, ``w0`` wide at its start and ``w1`` at its end:
+    a cable, an arm or a leg as an outline, so it paints its area (a stroke paints none)."""
+    w1 = w0 if w1 is None else w1
+    left, right = [], []
+    for i, (x, y) in enumerate(pts):
+        (ax, ay), (bx, by) = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+        n = math.hypot(bx - ax, by - ay) or 1.0
+        w = (w0 + (w1 - w0) * i / max(len(pts) - 1, 1)) / 2
+        nx, ny = -(by - ay) / n * w, (bx - ax) / n * w
+        left.append((x + nx, y + ny))
+        right.append((x - nx, y - ny))
+    ring = left + right[::-1]
+    return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in ring) + " Z"
+
+
+def _coil(cx: float, cy: float, r: float, paint: str, fill: Fill, hole: float = 9.0) -> list[str]:
+    """A cord wound flat into a tight coil: its turns, a gloss to the upper left and a shade to
+    the lower right."""
+    turns = " ".join(
+        f"M{cx + k:.1f},{cy:.1f} A{k:.1f},{k:.1f} 0 1 0 {cx - k:.1f},{cy:.1f} "
+        f"A{k:.1f},{k:.1f} 0 1 0 {cx + k:.1f},{cy:.1f}"
+        for k in range(int(hole) + 12, int(r) - 4, 11)
+    )
+    k = r * 0.8
+    return [
+        _path(_ring(cx, cy, hole, r), paint),
+        _line(turns, 1.6, ' stroke-opacity=".7"', _shade(fill.base, 0.45)),
+        _dim(_crescent(cx, cy, r), 0.22),
+        _lit(_ring(cx, cy, 0.55 * r, 0.75 * r), 0.16),
+        _highlight(
+            f"M{cx - k:.1f},{cy - 0.25 * r:.1f} A{k:.1f},{k:.1f} 0 0 1 {cx - 0.25 * r:.1f},{cy - k:.1f}",
+            5,
+            0.55,
+        ),
+    ]
+
+
+def _aglet(x: float, y: float, angle: float) -> str:
+    """A lace's metal tip at ``(x, y)``, pointing ``angle`` degrees from the x axis."""
+    return (
+        f'<g transform="rotate({angle:g} {x:.1f} {y:.1f})">'
+        f"{_path(f'M{x:.1f},{y - 7:.1f} L{x + 30:.1f},{y - 5:.1f} L{x + 30:.1f},{y + 5:.1f} L{x:.1f},{y + 7:.1f} Z', METAL, LW_DETAIL)}"
+        f"</g>"
+    )
+
+
+def shoe_laces(paint: str, fill: Fill, label: str | None) -> list[str]:
+    """A pair of laces as sold, each wound flat into a coil, its free end out with a metal tip
+    (gen#1212: the coils fill the product area)."""
+    out = []
+    for (cx, cy), tail, tip in (
+        ((262, 240), [(346, 196), (368, 140), (352, 74)], ((352, 74), -100)),
+        ((138, 150), [(54, 196), (34, 262), (56, 318)], ((56, 318), 70)),
+    ):
+        out += [_path(_band(_curve(*tail), 13), paint, LW_DETAIL), *_coil(cx, cy, 104, paint, fill)]
+        out.append(_aglet(tip[0][0], tip[0][1], tip[1]))
     return out
 
 
@@ -51,80 +142,259 @@ def cable_ties(paint: str, fill: Fill, label: str | None) -> list[str]:
     return out
 
 
-def jumper_cables(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A pair of jump leads: two heavy cables, a red-and-black clamp at each end."""
-    out = [
-        _line("M104,150 C170,300 250,300 296,150", 10),
-        _line("M104,150 C170,300 250,300 296,150", 6, "", paint),
-        _line("M104,170 C170,330 250,330 296,170", 10),
-        _line("M104,170 C170,330 250,330 296,170", 6, "", _shade(fill.base, 0.3)),
+def _clamp(x: float, y: float, angle: float, grip: str) -> str:
+    """A crocodile clamp whose lead enters at ``(x, y)``, its jaws pointing ``angle`` degrees
+    from straight down: the colored grips, then the copper-toothed metal jaws."""
+    parts = [
+        _path(
+            f"M{x - 22:.1f},{y:.1f} L{x + 22:.1f},{y:.1f} L{x + 20:.1f},{y + 62:.1f} L{x - 20:.1f},{y + 62:.1f} Z",
+            grip,
+        ),
+        _lit(
+            f"M{x - 18:.1f},{y + 4:.1f} L{x - 8:.1f},{y + 4:.1f} L{x - 8:.1f},{y + 58:.1f} L{x - 16:.1f},{y + 58:.1f} Z",
+            0.35,
+        ),
+        _dim(
+            f"M{x + 8:.1f},{y + 4:.1f} L{x + 20:.1f},{y + 4:.1f} L{x + 18:.1f},{y + 58:.1f} L{x + 8:.1f},{y + 58:.1f} Z",
+            0.25,
+        ),
+        _path(
+            f"M{x - 18:.1f},{y + 62:.1f} L{x + 18:.1f},{y + 62:.1f} L{x + 7:.1f},{y + 112:.1f} L{x - 7:.1f},{y + 112:.1f} Z",
+            METAL,
+            LW_DETAIL,
+        ),
+        _line(
+            f"M{x - 12:.1f},{y + 76:.1f} L{x + 12:.1f},{y + 76:.1f} M{x - 10:.1f},{y + 90:.1f} L{x + 10:.1f},{y + 90:.1f}",
+            2,
+            "",
+            "#b87333",
+        ),
     ]
-    for x in (104, 296):
-        out += [
-            _path(f"M{x - 26},96 L{x + 26},96 L{x + 18},176 L{x - 18},176 Z", paint, LW),
-            _path(f"M{x - 20},82 L{x + 20},82 L{x + 22},98 L{x - 22},98 Z", METAL, LW_DETAIL),
-            _line(
-                f"M{x - 12},110 L{x + 12},110 M{x - 12},126 L{x + 12},126 M{x - 12},142 L{x + 12},142",
-                2,
-            ),
-        ]
+    return f'<g transform="rotate({angle:g} {x:.1f} {y:.1f})">{"".join(parts)}</g>'
+
+
+def jumper_cables(paint: str, fill: Fill, label: str | None) -> list[str]:
+    """A pair of jump leads as sold, the two heavy leads wound together into one coil, a red and a
+    black clamp at each end laid over its front (gen#1212: the coil fills the product area). One
+    lead is the record's color, the other red or black, whichever it is not."""
+    other = "#c8322b" if _dark(fill.base) else "#26262a"
+    cx, cy = 200, 168
+    out = [_path(_ring(cx, cy, 108, 146), paint)]
+    out += _coil(cx, cy, 146, paint, fill, hole=108)[1:2]
+    out += [_path(_ring(cx, cy, 62, 108), other, LW_DETAIL)]
+    out += [
+        _dim(_crescent(cx, cy, 146), 0.2),
+        _lit(_ring(cx - 40, cy - 40, 70, 82), 0.28),
+        _highlight(
+            f"M{cx - 126:.1f},{cy - 30:.1f} A130,130 0 0 1 {cx - 30:.1f},{cy - 126:.1f}", 6, 0.55
+        ),
+    ]
+    for x, y, a, grip in (
+        (112, 248, 32, "#c8322b"),
+        (150, 262, 12, "#26262a"),
+        (250, 262, -12, "#c8322b"),
+        (288, 248, -32, "#26262a"),
+    ):
+        out.append(_clamp(x, y, a, grip))
     return out
 
 
+#: The black plastic of a pump's handle, foot and pedal.
+PLASTIC = "#2f3237"
+
+
 def pump(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A hand pump: barrel, T handle, hose and foot-peg."""
+    """A bike floor pump: the barrel in the record's color between a T handle and a broad foot, a
+    pressure gauge at its side and the hose up to its head (gen#1212: drawn large, so it fills
+    the product area)."""
     return [
-        _path("M176,128 L224,128 L224,318 L176,318 Z", paint),
-        _path("M170,318 L230,318 L230,336 L170,336 Z", _shade(fill.base, 0.3)),
-        _line("M200,128 L200,64 M150,64 L250,64", 10),
-        _line("M200,128 L200,64 M150,64 L250,64", 6, "", _tint(fill.base, 0.3)),
-        _line("M224,300 C300,300 300,220 270,200", 6),
-        _path("M262,192 L284,206 L270,226 L250,212 Z", METAL, LW_DETAIL),
-        _line("M176,164 L224,164 M176,176 L224,176", 2),
+        ground_shadow.ellipse(200, 350, 170, 9),
+        _path("M36,330 Q36,314 58,312 L342,312 Q364,314 364,330 L364,344 L36,344 Z", PLASTIC),
+        _lit("M48,318 L352,318 L352,326 L48,326 Z", 0.3),
+        f'<rect x="134" y="96" width="132" height="222" fill="{paint}" stroke="{INK}" stroke-width="{LW}"/>',
+        _lit("M146,100 L176,100 L176,314 L146,314 Z", 0.32),
+        _dim("M228,100 L264,100 L264,314 L228,314 Z", 0.22),
+        f'<rect x="124" y="294" width="152" height="26" rx="6" fill="{PLASTIC}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+        f'<rect x="126" y="82" width="148" height="22" rx="6" fill="{PLASTIC}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+        f'<rect x="191" y="62" width="18" height="24" fill="{METAL}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+        f'<rect x="36" y="30" width="328" height="44" rx="22" fill="{PLASTIC}" stroke="{INK}" stroke-width="{LW}"/>',
+        _highlight("M62,40 L338,40", 5, 0.45),
+        _path(_band(_curve((134, 300), (70, 250), (92, 120)), 14), PLASTIC, LW_DETAIL),
+        f'<rect x="80" y="96" width="26" height="34" rx="5" fill="{METAL}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+        _path(_circle(282, 254, 62), METAL),
+        _path(_circle(282, 254, 50), "#f6f4ee", LW_DETAIL),
+        _line("M282,254 L314,228 M244,254 L252,254 M282,216 L282,224 M320,254 L312,254", 2.4),
+        _dim(_crescent(282, 254, 62), 0.18),
+    ]
+
+
+def foot_pump(paint: str, fill: Fill, label: str | None) -> list[str]:
+    """A foot pump seen from in front, above and to the right: a ribbed pedal on top of the
+    pleated bellows in the record's color, a base below, a gauge in the pedal and the hose
+    coiled at its side (gen#1212: a foot pump is not a bike pump)."""
+    side = _shade(fill.base, 0.25) if fill.base.startswith("#") else PLASTIC
+    pleats = (
+        "M40,196 "
+        + " ".join(f"L{52 if i % 2 else 40},{196 + 14 * i}" for i in range(1, 9))
+        + " L40,312"
+    )
+    right = " ".join(f"L{278 if i % 2 else 290},{312 - 14 * i}" for i in range(1, 9))
+    return [
+        ground_shadow.ellipse(214, 346, 176, 10),
+        _path("M40,312 L290,312 L364,252 L364,278 L290,338 L40,338 Z", PLASTIC),
+        _dim("M290,312 L364,252 L364,278 L290,338 Z", 0.3),
+        _path("M290,196 L364,136 L364,252 L290,312 Z", side),
+        _path(f"{pleats} L290,312 {right} Z", paint),
+        _line(
+            " ".join(f"M50,{210 + 14 * i} L282,{210 + 14 * i}" for i in range(0, 8, 2)),
+            1.4,
+            ' stroke-opacity=".6"',
+            INK,
+        ),
+        _line(
+            " ".join(f"M290,{210 + 14 * i} L364,{150 + 14 * i}" for i in range(0, 8, 2)),
+            1.4,
+            ' stroke-opacity=".6"',
+            INK,
+        ),
+        _lit("M54,200 L112,200 L112,308 L54,308 Z", 0.3),
+        _path("M36,178 L294,178 L294,198 L36,198 Z", PLASTIC),
+        _path("M294,178 L368,118 L368,138 L294,198 Z", PLASTIC),
+        _dim("M294,178 L368,118 L368,138 L294,198 Z", 0.3),
+        _path("M36,178 L110,118 L368,118 L294,178 Z", PLASTIC),
+        _lit("M36,178 L110,118 L200,118 L126,178 Z", 0.2),
+        _line(
+            " ".join(f"M{70 + 30 * i},178 L{144 + 30 * i},118" for i in range(5)),
+            2.2,
+            ' stroke-opacity=".7"',
+            "#55595f",
+        ),
+        f'<ellipse cx="264" cy="148" rx="32" ry="22" fill="{METAL}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+        f'<ellipse cx="264" cy="148" rx="24" ry="16" fill="#f6f4ee" stroke="{INK}" stroke-width="1"/>',
+        _line("M264,148 L280,140", 2),
+        _path(_band(_curve((330, 280), (380, 330), (300, 340)), 10), PLASTIC, LW_DETAIL),
+    ]
+
+
+def _iron(fill: Fill) -> str:
+    """Hooks on a dark rail are polished metal; on a light one, dark iron."""
+    return METAL if _dark(fill.base) else "#3a3d42"
+
+
+def _robe_hook(x: float, top: float, iron: str) -> list[str]:
+    """A robe hook screwed to the rail's front at ``top``: a plate, a long arm curling up to a
+    ball tip at the bottom, lit on its left."""
+    h = 150
+    arm = (
+        f"M{x - 13},{top} L{x - 13},{top + h} Q{x - 13},{top + h + 36} {x + 21},{top + h + 36} "
+        f"Q{x + 55},{top + h + 36} {x + 55},{top + h} L{x + 55},{top + h - 24} L{x + 31},{top + h - 24} "
+        f"L{x + 31},{top + h} Q{x + 31},{top + h + 12} {x + 21},{top + h + 12} "
+        f"Q{x + 13},{top + h + 12} {x + 13},{top + h} L{x + 13},{top} Z"
+    )
+    return [
+        _path(arm, iron),
+        _dim(
+            f"M{x + 2},{top + 6} L{x + 12},{top + 6} L{x + 12},{top + h} L{x + 2},{top + h} Z", 0.3
+        ),
+        _highlight(f"M{x - 6},{top + 30} L{x - 6},{top + h - 6}", 4, 0.5),
+        _path(_circle(x + 43, top + h - 30, 15), iron, LW_DETAIL),
+        _lit(_circle(x + 39, top + h - 34, 5), 0.5),
+        f'<rect x="{x - 22}" y="{top - 22}" width="44" height="44" rx="10" fill="{iron}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+        _path(_circle(x, top, 5), METAL, 1),
     ]
 
 
 def hook_rail(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A wall rail with four coat hooks."""
-    out = [_path("M70,130 L330,130 L330,166 L70,166 Z", paint)]
-    for x in (110, 170, 230, 290):
-        out += [
-            _line(f"M{x},166 L{x},214 Q{x},246 {x + 24},238", 9),
-            _line(f"M{x},166 L{x},214 Q{x},246 {x + 24},238", 5, "", _tint(fill.base, 0.35)),
-        ]
-    out.append(_line("M82,148 L90,148 M310,148 L318,148", 4))
+    """A wall rail of four robe hooks: a board with a bevelled top and bottom edge, screwed to the
+    wall at each end, the hooks hanging well below it (gen#1212: they fill the product area)."""
+    iron = _iron(fill)
+    out = [
+        f'<rect x="36" y="52" width="328" height="120" rx="8" fill="{paint}" stroke="{INK}" stroke-width="{LW}"/>',
+        _lit("M40,56 L360,56 L360,92 L40,92 Z", 0.3),
+        _path(
+            "M38,150 L362,150 L362,170 L38,170 Z",
+            _shade(fill.base, 0.25) if fill.base.startswith("#") else paint,
+            LW_DETAIL,
+        ),
+        _dim("M38,150 L362,150 L362,170 L38,170 Z", 0.2),
+        _path(_circle(56, 112, 6), METAL, 1),
+        _path(_circle(344, 112, 6), METAL, 1),
+    ]
+    for x in (92, 164, 236, 308):
+        out += _robe_hook(x - 12, 118, iron)
     return out
 
 
 def coat_stand(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A free-standing pole on a tripod foot, with arms and pegs near the top."""
-    out = [
-        _line("M200,70 L200,320", 11),
-        _line("M200,70 L200,320", 7, "", paint),
-        _line("M200,320 L130,356 M200,320 L270,356 M200,320 L200,358", 8),
-    ]
-    for dx in (-56, 56):
+    """A bentwood coat stand: a turned pole on three curved legs, four arms curling down to
+    knobbed tips near its top, lit on its left (gen#1212: drawn to the product area's height; a
+    pole cannot fill half of it, so its test names its own floor)."""
+    dark = _shade(fill.base, 0.25) if fill.base.startswith("#") else paint
+    out = [ground_shadow.ellipse(200, 352, 168, 9)]
+    for dx in (-1, 1):
+        foot = (200 + dx * 152, 346)
         out += [
-            _line(f"M200,96 Q{200 + dx},96 {200 + dx},128", 8),
-            _line(f"M200,150 Q{200 + dx},150 {200 + dx},182", 8),
+            _path(
+                _band(_curve((200 + dx * 8, 292), (200 + dx * 110, 280), foot), 28, 20),
+                dark,
+                LW_DETAIL,
+            ),
+            f'<ellipse cx="{foot[0]:.1f}" cy="{foot[1] + 2:.1f}" rx="18" ry="8" fill="{dark}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
         ]
-    out.append(
-        f'<circle cx="200" cy="62" r="11" fill="{_shade(fill.base, 0.2)}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
-    )
+    for dx, y, reach in ((-1, 92, 150), (1, 92, 150), (-1, 132, 116), (1, 132, 116)):
+        tip = (200 + dx * reach, y + 62)
+        out += [
+            _path(
+                _band(_curve((200, y), (200 + dx * reach, y - 18), tip), 26, 20), paint, LW_DETAIL
+            ),
+            _dim(
+                _band(
+                    _curve((200, y + 6), (200 + dx * reach, y - 10), (tip[0], tip[1] + 2)), 10, 8
+                ),
+                0.2,
+            ),
+            _path(_circle(tip[0], tip[1], 14), dark, LW_DETAIL),
+        ]
+    out += [
+        _path(_band([(200, 70), (200, 314)], 40, 44), paint),
+        _lit("M186,74 L196,74 L196,310 L186,312 Z", 0.35),
+        _dim("M206,74 L218,74 L220,312 L206,312 Z", 0.25),
+        _path(_band([(200, 296), (200, 344)], 30, 22), dark, LW_DETAIL),
+        f'<ellipse cx="200" cy="348" rx="16" ry="7" fill="{dark}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+        _path(_circle(200, 58, 24), paint),
+        _lit(_circle(192, 50, 8), 0.4),
+        f'<rect x="174" y="240" width="52" height="20" rx="6" fill="{dark}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+    ]
     return out
 
 
-def hangers(paint: str, fill: Fill, label: str | None, nested: str = "3") -> list[str]:
-    """Empty coat hangers, three nested unless told otherwise."""
+def hangers(paint: str, fill: Fill, label: str | None, nested: str = "5") -> list[str]:
+    """Coat hangers as a pack holds them, five nested unless told otherwise: each a pair of broad
+    shoulders sloping from a neck to rounded ends, over a bar, on a metal hook, its top lit and its
+    underside shaded (gen#1212: the stack fills the product area)."""
+    n = int(nested)
+    gap = 34
+    t0 = 196 - (124 + gap * (n - 1)) / 2 + 24
+    bar = _shade(fill.base, 0.12) if fill.base.startswith("#") else paint
     out = []
-    for dy, dx in ((0, 0), (22, 8), (44, 16))[: int(nested)]:
-        d = f"M{60 + dx},{214 + dy} L200,{138 + dy} L{340 - dx},{214 + dy} Z"
+    for k in range(n):
+        t = t0 + gap * k
+        top = f"M40,{t + 96:.1f} Q120,{t + 12:.1f} 200,{t:.1f} Q280,{t + 12:.1f} 360,{t + 96:.1f}"
+        under = f"Q280,{t + 50:.1f} 200,{t + 40:.1f} Q120,{t + 50:.1f} 52,{t + 128:.1f}"
+        arms = f"{top} Q374,{t + 112:.1f} 348,{t + 128:.1f} {under} Q26,{t + 112:.1f} 40,{t + 96:.1f} Z"
         out += [
-            _path(d, "none", 7, "", INK),
-            _path(d, "none", 4, "", paint),
-            _line(
-                f"M200,{138 + dy} L200,{116 + dy} C200,{92 + dy} 226,{92 + dy} 226,{108 + dy}", 5
+            _path(_band(_curve((200, t + 6), (200, t - 40), (228, t - 30)), 7), METAL, 1.2),
+            f'<rect x="52" y="{t + 116:.1f}" width="296" height="14" rx="4" fill="{bar}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+            f'<g class="hanger">{_path(arms, paint)}</g>',
+            _lit(
+                f"{top} L346,{t + 104:.1f} Q280,{t + 26:.1f} 200,{t + 16:.1f} Q120,{t + 26:.1f} 54,{t + 104:.1f} Z",
+                0.32,
             ),
+            _dim(
+                f"M348,{t + 128:.1f} {under} L60,{t + 116:.1f} Q120,{t + 40:.1f} 200,{t + 30:.1f} Q280,{t + 40:.1f} 340,{t + 116:.1f} Z",
+                0.28,
+            ),
+            f'<rect x="188" y="{t - 2:.1f}" width="24" height="18" rx="5" fill="{METAL}" stroke="{INK}" stroke-width="1"/>',
         ]
     return out
 
@@ -187,6 +457,7 @@ SHAPES = {
     "cable_ties": cable_ties,
     "jumper_cables": jumper_cables,
     "pump": pump,
+    "foot_pump": foot_pump,
     "hook_rail": hook_rail,
     "coat_stand": coat_stand,
     "hangers": hangers,
