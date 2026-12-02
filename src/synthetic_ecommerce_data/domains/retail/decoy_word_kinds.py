@@ -169,7 +169,7 @@ NEW_KINDS = {
         12.0,
     ),
     "foot_pump": Kind(
-        "Home", (*_DIY, "Foot Pumps"), "Foot Pumps", "pump", "Brackenmere Home", 10.0
+        "Home", (*_DIY, "Foot Pumps"), "Foot Pumps", "foot_pump", "Brackenmere Home", 10.0
     ),
     "pasta": Kind(
         "Food & Drink",

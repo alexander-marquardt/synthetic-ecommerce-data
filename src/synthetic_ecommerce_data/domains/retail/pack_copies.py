@@ -18,8 +18,9 @@ family uses: a new family needs no drawing of its own to show its pack.
 - ABOVE :data:`MOST_DRAWN` the outer box stands in for the items (:func:`outer_box`): the count
   large on its front, three loose items before it, and a box that grows a little with the count.
 - A DRAWING THAT ALREADY DRAWS ITS COUNT is left as it is (:func:`self_drawn`): a pile of fruit
-  (told the SKU's count by :func:`pile_count`), a nest of tables, a chocolate multipack's stack of
-  bars (gen#1125), a shape with its own ``count``, ``pieces`` or ``units`` of that number.
+  (told the SKU's count by :func:`pile_count`), a nest of tables, a stack of hangers (gen#1212),
+  a chocolate multipack's stack of bars (gen#1125), a shape with its own ``count``, ``pieces`` or
+  ``units`` of that number.
   ``tub`` drew its own pots and moved onto this layout, as did socks and the school shirt.
 - A PIECE SET (gen#728, the 11-04 scan) whose piece is one item (:data:`PIECE_COPIES`: a
   screwdriver set, a set of chopping boards, a dinosaur figure set) lays out its title's "N Piece"
@@ -102,12 +103,14 @@ FANS = {
 #: The params a shape draws its own count from, and the shapes that always draw their own.
 OWN_COUNT = ("count", "pieces", "units")
 #: A soft drink's multipack draws its own cans, in two rows under a card carrier, and a beer's
-#: 4-pack its own cans or bottles (gen#1127).
+#: 4-pack its own cans or bottles (gen#1127). A pack of hangers is its nested stack at full size,
+#: its count printed on it: six shrunken lone hangers filled a fifth of the area (gen#1212).
 SELF_DRAWN_SHAPES = frozenset(
     {
         "anti_vibration_mat",
         "beer",
         "chocolate_bar",
+        "hangers",
         "produce_pile",
         "side_table",
         "soft_drink",

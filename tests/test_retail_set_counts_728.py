@@ -56,9 +56,11 @@ def test_a_count_above_24_is_printed_or_boxed(rows):
 
 
 #: The types whose count is printed, the table's named mismatches (Done-when 3): their drawing
-#: shows the set's parts, or more than 24 items.
+#: shows the set's parts, or more than 24 items; a pack of clothes hangers draws its nested stack
+#: at full size with the count printed (gen#1212, ``pack_copies.SELF_DRAWN_SHAPES``).
 PRINTED = {
     "Arts and Crafts Kit",
+    "Clothes Hangers",
     "Cutlery Set",
     "Dinner Set",
     "Drill Bit Set",

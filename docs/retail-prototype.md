@@ -273,7 +273,8 @@ lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolat
 ball of segments in its opened foil;
 [chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
-([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)). The build makes
+([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do hangers, laces, jump leads,
+hook rails, pumps and coat stands ([goods-fill-1212](retail-prototype/goods-fill-1212.md)). The build makes
 one drawing per style, except the pizza: its `flavor` (the toppings) and
 `pack_size` (the inches, so the diameter) are per-SKU drawing params, so a pizza
 style draws one picture per flavour and size (`tests/test_pizza_drawn_604.py`;
