@@ -3,9 +3,9 @@
 Shoe laces, a suit carrier, a coat stand, sofa cover and throw, a wash bag, cable ties, jumper
 cables, a bike pump and a foot pump: each is the real product, drawn as itself, so a decoy's
 tile never shows the garment its title names. Every shape takes the record's fill as its main
-color. The laces, jump leads, pumps, hook rail, coat stand and hangers are drawn filled, lit and
-shaded, to half the product area or more, the coat stand to its own floor (gen#1212):
-docs/retail-prototype/goods-fill-1212.md.
+color. The laces, jump leads, pumps, hook rail, coat stand and hangers, and the wash bag, cable
+grip, sofa cover, garment bag and throw, are drawn filled, lit and shaded, to half the product
+area or more, the coat stand to its own floor (gen#1212): docs/retail-prototype/goods-fill-1212.md.
 """
 
 # ruff: noqa: E501 -- SVG path data, as the other kit files
@@ -399,55 +399,187 @@ def hangers(paint: str, fill: Fill, label: str | None, nested: str = "5") -> lis
     return out
 
 
+def _tube(pts: list[tuple[float, float]], widths: list[float]) -> str:
+    """A filled band along ``pts`` whose width at each point is the matching ``widths`` entry."""
+    left, right = [], []
+    for i, (x, y) in enumerate(pts):
+        (ax, ay), (bx, by) = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+        n = math.hypot(bx - ax, by - ay) or 1.0
+        nx, ny = -(by - ay) / n * widths[i] / 2, (bx - ax) / n * widths[i] / 2
+        left.append((x + nx, y + ny))
+        right.append((x - nx, y - ny))
+    ring = left + right[::-1]
+    return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in ring) + " Z"
+
+
+def _offset(pts: list[tuple[float, float]], d: float) -> list[tuple[float, float]]:
+    """The polyline ``pts`` moved ``d`` along its left normal (its right for a negative ``d``)."""
+    out = []
+    for i, (x, y) in enumerate(pts):
+        (ax, ay), (bx, by) = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+        n = math.hypot(bx - ax, by - ay) or 1.0
+        out.append((x - (by - ay) / n * d, y + (bx - ax) / n * d))
+    return out
+
+
+def _poly(pts: list[tuple[float, float]]) -> str:
+    return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+
+def _diamonds(x0: float, y0: float, x1: float, y1: float, step: float) -> str:
+    """A diamond weave of lines at 45 degrees, clipped to the box ``(x0, y0)``-``(x1, y1)``."""
+    out = []
+    for sign in (1, -1):
+        c = -(x1 - x0) - (y1 - y0)
+        while c < (x1 - x0) + (y1 - y0):
+            # The line y - y0 = sign * (x - x0) + c, clipped to the box.
+            pts = []
+            for x in (x0, x1):
+                y = y0 + sign * (x - x0) + c
+                if y0 <= y <= y1:
+                    pts.append((x, y))
+            for y in (y0, y1):
+                x = x0 + sign * (y - y0 - c)
+                if x0 <= x <= x1:
+                    pts.append((x, y))
+            pts = sorted(set(pts))
+            if len(pts) >= 2 and pts[0] != pts[-1]:
+                out.append(f"M{pts[0][0]:.1f},{pts[0][1]:.1f} L{pts[-1][0]:.1f},{pts[-1][1]:.1f}")
+            c += step
+    return " ".join(out)
+
+
 def garment_bag(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A long zipped suit carrier with a hanging hook and a clear window."""
+    """A long zipped suit carrier hanging from its hook: shoulders sloped over the hanger inside, a
+    gusset down its side for more than one suit, a clear window, a zip down its front and a name
+    tag (gen#1212: drawn to the product area's height, so it fills half of it)."""
+    side = _shade(fill.base, 0.22)
+    front = "M196,58 Q226,60 286,108 Q298,118 298,134 L300,354 L92,354 L94,134 Q94,118 106,108 Q166,60 196,58 Z"
     return [
-        _path("M110,96 Q200,76 290,96 L304,334 Q200,352 96,334 Z", paint),
-        _line("M200,84 L200,52 C200,30 228,30 228,46", 6),
-        _line("M200,96 L200,338", 3, ' stroke-dasharray="6 4"'),
-        f'<rect x="132" y="150" width="56" height="90" rx="6" fill="#eef3f6" fill-opacity=".8" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
-        f'<rect x="196" y="190" width="8" height="26" rx="3" fill="{METAL}" stroke="{INK}" stroke-width="1"/>',
+        _path(_band(_curve((196, 62), (196, 20), (230, 34)), 7), METAL, 1.2),
+        _path("M286,108 Q322,124 334,140 L340,338 L300,354 L298,134 Q298,118 286,108 Z", side),
+        _dim("M298,126 Q326,132 334,140 L340,338 L300,354 Z", 0.14),
+        _path(front, paint),
+        _lit("M106,108 Q136,82 160,70 L160,354 L92,354 L94,134 Q94,118 106,108 Z", 0.3),
+        _dim("M254,80 Q272,92 286,108 Q298,118 298,134 L300,354 L254,354 Z", 0.16),
+        _dim("M93,320 L299,320 L300,354 L92,354 Z", 0.14),
+        _line("M234,72 L240,348", 3, ' stroke-dasharray="6 4"'),
+        f'<rect x="230" y="104" width="12" height="28" rx="4" fill="{METAL}" stroke="{INK}" stroke-width="1"/>',
+        f'<rect x="122" y="102" width="92" height="120" rx="10" fill="#eef3f6" fill-opacity=".8" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+        _path("M150,106 L168,150 L186,106 Z", "#ffffff", LW_DETAIL),
+        _path("M136,106 L150,106 L168,150 L160,218 L136,218 Z M200,106 L186,106 L168,150 L176,218 L200,218 Z", "#3d4654", LW_DETAIL),
+        _highlight("M130,116 L130,210", 4, 0.6),
+        f'<rect x="120" y="284" width="60" height="22" rx="3" fill="#f4f1ea" stroke="{INK}" stroke-width="1"/>',
     ]
 
 
 def mesh_bag(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A zipped mesh wash bag, a diamond weave over its body."""
-    body = "M104,120 L296,120 L316,334 Q200,352 84,334 Z"
-    weave = " ".join(f"M{90 + 20 * i},{128} L{70 + 20 * i},{340}" for i in range(14))
-    weave += " " + " ".join(f"M{84},{150 + 24 * j} L{316},{150 + 24 * j}" for j in range(8))
+    """A zipped mesh wash bag standing filled: a soft square body of open diamond weave inside a
+    bound edge, a zip across its top (gen#1212: drawn large, lit and shaded, so it fills the
+    product area)."""
+    mesh = _tint(fill.base, 0.55) if fill.base.startswith("#") else paint
+    body = "M58,92 Q200,78 342,92 Q358,220 346,344 Q200,356 54,344 Q42,220 58,92 Z"
+    inner = "M74,122 Q200,112 326,122 Q338,224 330,330 Q200,340 70,330 Q62,224 74,122 Z"
     return [
-        _path(body, _tint(fill.base, 0.55) if fill.base.startswith("#") else paint),
-        _line(weave, 1.2, ' stroke-opacity=".5"', _shade(fill.base, 0.2)),
-        _path("M104,120 L296,120 L296,146 L104,146 Z", paint, LW_DETAIL),
-        f'<rect x="268" y="124" width="14" height="30" rx="4" fill="{METAL}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+        ground_shadow.ellipse(200, 348, 158, 9),
+        _path(body, paint),
+        _path(inner, mesh, LW_DETAIL),
+        _line(_diamonds(80, 128, 322, 326, 22), 1.2, ' stroke-opacity=".55"', _shade(fill.base, 0.3)),
+        _lit("M74,122 Q200,112 290,118 Q170,196 71,306 Q62,200 74,122 Z", 0.32),
+        _dim("M327,140 Q338,240 330,330 Q200,340 90,333 Q252,284 327,140 Z", 0.12),
+        _path("M58,92 Q200,78 342,92 L340,118 Q200,104 60,118 Z", _shade(fill.base, 0.18), LW_DETAIL),
+        _line("M70,105 Q200,92 330,105", 3, ' stroke-dasharray="3 3"'),
+        f'<rect x="290" y="96" width="16" height="36" rx="5" fill="{METAL}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+        _highlight("M80,98 Q160,88 236,88", 4, 0.5),
+    ]
+
+
+def cable_grip(paint: str, fill: Fill, label: str | None) -> list[str]:
+    """A cable pulling grip (a "cable sock"): a woven steel mesh tube, a pulling eye at its closed
+    end and its open mouth over a cable end, laid bent in a U (gen#1212: no longer the wash bag's
+    drawing; bent, its true outline fills half of the product area)."""
+    cx, cy, r = 200, 204, 110
+    left = [(cx - r, 74 + 8 * k) for k in range(17)]
+    arc = [
+        (cx - r * math.cos(math.pi * k / 24), cy + r * math.sin(math.pi * k / 24))
+        for k in range(1, 24)
+    ]
+    right = [(cx + r, cy - 8 * k) for k in range(15)]
+    pts = left + arc + right
+    widths = [min(30 + 8 * i, 96) for i in range(len(pts))]
+    widths[-4:] = [100, 104, 108, 112]
+    reach = [w / 2 - 6 for w in widths]
+    side = [_offset(pts, reach[i])[i] for i in range(len(pts))], [_offset(pts, -reach[i])[i] for i in range(len(pts))]
+    zig = [side[(i // 2) % 2][i] for i in range(0, len(pts), 2)]
+    zag = [side[1 - (i // 2) % 2][i] for i in range(0, len(pts), 2)]
+    tip = right[-1]
+    return [
+        ground_shadow.ellipse(200, 352, 168, 8),
+        _path(_ring(cx - r, 50, 13, 26), METAL, LW_DETAIL),
+        _path(f"M{tip[0] - 26:.1f},{tip[1] + 12:.1f} L{tip[0] - 26:.1f},32 L{tip[0] + 26:.1f},32 L{tip[0] + 26:.1f},{tip[1] + 12:.1f} Z", PLASTIC),
+        _lit(f"M{tip[0] - 20:.1f},36 L{tip[0] - 8:.1f},36 L{tip[0] - 8:.1f},{tip[1]:.1f} L{tip[0] - 20:.1f},{tip[1]:.1f} Z", 0.3),
+        f'<rect x="{tip[0] - 14:.1f}" y="30" width="28" height="10" fill="#b87333" stroke="{INK}" stroke-width="1"/>',
+        _path(_tube(pts, widths), paint),
+        _line(f"{_poly(zig)} {_poly(zag)}", 1.2, ' stroke-opacity=".5"', _shade(fill.base, 0.4)),
+        _lit(_tube(_offset(pts, 22)[5:], [30] * (len(pts) - 5)), 0.3),
+        _dim(_tube(_offset(pts, -24)[5:], [32] * (len(pts) - 5)), 0.24),
+        _highlight(_poly(_offset(pts, 30)[6:-6]), 4, 0.5),
+        f'<rect x="{tip[0] - 56:.1f}" y="{tip[1] - 8:.1f}" width="112" height="16" rx="5" fill="{METAL}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
     ]
 
 
 def sofa_cover(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A stretch cover fitted over a sofa: back, arms and a gathered skirt along the hem."""
-    skirt = "M70,272 Q86,300 102,272 Q118,300 134,272 Q150,300 166,272 Q182,300 198,272 Q214,300 230,272 Q246,300 262,272 Q278,300 294,272 Q310,300 326,272"
+    """A stretch cover fitted over a sofa, so the sofa is drawn wearing it: back cushions, arms and
+    seat under the one fabric, a gathered skirt along the hem (gen#1212: lit and shaded, drawn to
+    the product area's width)."""
+    hem = _shade(fill.base, 0.15)
+    waves = " ".join(f"Q{x + 12},342 {x},328" for x in range(344, 32, -24))
     return [
-        _path("M92,110 Q200,92 308,110 L314,226 L86,226 Z", paint),
-        _path("M52,176 Q52,150 78,150 L96,150 L96,282 L52,282 Z", _shade(fill.base, 0.12)),
-        _path("M348,176 Q348,150 322,150 L304,150 L304,282 L348,282 Z", _shade(fill.base, 0.12)),
-        _path("M96,226 L304,226 L304,282 L96,282 Z", paint),
-        _line(skirt, 3),
-        _line("M200,226 L200,282", 1.4, ' stroke-dasharray="4 3"'),
+        ground_shadow.ellipse(200, 346, 178, 9),
+        _path("M64,80 Q200,58 336,80 L342,216 L58,216 Z", paint),
+        _lit("M68,84 Q200,64 332,84 L334,120 Q200,100 66,120 Z", 0.3),
+        _dim("M60,190 L340,190 L342,216 L58,216 Z", 0.2),
+        _line("M200,72 L200,214", 1.4, ' stroke-dasharray="4 3"'),
+        _path("M28,182 Q28,146 66,146 L106,146 L106,306 L28,306 Z", paint),
+        _path("M372,182 Q372,146 334,146 L294,146 L294,306 L372,306 Z", paint),
+        _lit("M34,180 Q34,154 66,154 L100,154 L100,176 Z", 0.3),
+        _lit("M366,180 Q366,154 334,154 L300,154 L300,176 Z", 0.18),
+        _dim("M28,210 L58,210 L58,306 L28,306 Z", 0.12),
+        _dim("M342,182 L372,182 L372,306 L342,306 Z", 0.22),
+        _path("M106,216 L294,216 L294,306 L106,306 Z", paint),
+        _lit("M108,218 L292,218 L292,244 L108,244 Z", 0.24),
+        _dim("M106,262 L294,262 L294,306 L106,306 Z", 0.2),
+        _line("M200,216 L200,306", 1.4, ' stroke-dasharray="4 3"'),
+        _path(f"M28,302 L372,302 L368,328 {waves} L28,328 Z", hem),
+        _dim(f"M28,318 L372,318 L368,328 {waves} L28,328 Z", 0.18),
     ]
 
 
 def throw(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A woven throw laid flat, banded at each end, with a tassel fringe."""
-    out = [_path("M64,116 L336,116 L336,296 L64,296 Z", paint)]
-    for y in (140, 272):
-        out.append(
-            f'<rect x="64" y="{y}" width="272" height="12" fill="{_shade(fill.base, 0.25)}" stroke="{INK}" stroke-width="1"/>'
-        )
-    fringe = (
-        " ".join(f"M{x},296 L{x - 2},{322}" for x in range(72, 336, 12))
-        + " "
-        + " ".join(f"M{x},116 L{x - 2},{92}" for x in range(72, 336, 12))
-    )
+    """A woven throw as sold, folded into a stack of layers: the top fold lit, each layer's
+    rounded edge shaded under it, a woven stripe across it and its tassels hanging over the front
+    (gen#1212: drawn to the product area's width, so it fills it)."""
+    stripe = _shade(fill.base, 0.3)
+
+    def back(x: float) -> float:
+        return 84 + (x - 44) * 232 / 312
+
+    out = [ground_shadow.ellipse(200, 340, 176, 9)]
+    out.append(_path("M84,92 L316,92 L356,168 L44,168 Z", paint))
+    for i in range(4):
+        y = 168 + 40 * i
+        out += [
+            _path(f"M44,{y} L356,{y} Q364,{y + 20} 356,{y + 40} L44,{y + 40} Q36,{y + 20} 44,{y} Z", paint, LW_DETAIL),
+            _dim(f"M42,{y + 22} L358,{y + 22} Q362,{y + 32} 356,{y + 40} L44,{y + 40} Q38,{y + 32} 42,{y + 22} Z", 0.2),
+        ]
+    for x in (104, 122, 262, 280):
+        out += [
+            _path(f"M{back(x):.1f},92 L{back(x + 10):.1f},92 L{x + 10},168 L{x},168 Z", stripe, 1),
+            _path(f"M{x},168 L{x + 10},168 L{x + 10},328 L{x},328 Z", stripe, 1),
+        ]
+    out.append(_lit("M84,92 L316,92 L356,168 L44,168 Z", 0.3))
+    out.append(_highlight("M96,100 L304,100", 4, 0.5))
+    fringe = " ".join(f"M{x},170 L{x - 2},190" for x in range(52, 352, 12))
     out.append(_line(fringe, 2.4, "", _shade(fill.base, 0.1)))
     return out
 
@@ -463,6 +595,7 @@ SHAPES = {
     "hangers": hangers,
     "garment_bag": garment_bag,
     "mesh_bag": mesh_bag,
+    "cable_grip": cable_grip,
     "sofa_cover": sofa_cover,
     "throw": throw,
 }

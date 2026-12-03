@@ -33,7 +33,7 @@ KINDS = {
         "Toys", ("Toys", "Arts & Crafts", "Craft Kits"), "Arts and Crafts Kit", "craft_kit", "Little Fernby", 9.0,
         audience="kids", colorless=True, params=(("kind", "bead"), ("counts", "4,2,1")),
     ),
-    "sk_cable_grip": Kind("Electronics", ("Electronics", "Accessories", "Cables"), "Cable", "mesh_bag", "Wrenfield", 14.0),
+    "sk_cable_grip": Kind("Electronics", ("Electronics", "Accessories", "Cables"), "Cable", "cable_grip", "Wrenfield", 14.0),
 }  # fmt: skip
 
 #: Rows of (number, kind, title, description, color).

@@ -3,11 +3,13 @@
 Every SKU of every built template that draws one of these (type, shape) pairs is rendered as the
 plain sheet and measured with #1129's sweep (``picture_fill_1129.measure``): the share of the
 product area (``house_styles.TURN_AREA``) it paints, its highlight and its shadow. Every SKU of
-these types builds at one pack, so each SKU is each pack it sells. Slice 1 is ``kit_goods``'
-stroke-drawn shapes: hangers, a coat stand, shoe laces, jump leads, a hook rail and a pump, and a
-foot pump's own drawing apart from the bike pump's. Slice 3 is ``kit_plain_goods``' plant pot,
-battery and picture hook, and ``kit_sewing``'s thread and yarn; a pack of batteries or of picture
-hooks is drawn as the card it is sold on, its own count of items on it."""
+these types builds at one pack, so each SKU is each pack it sells (a pack of three wash bags
+included). Slice 1 is ``kit_goods``' stroke-drawn shapes: hangers, a coat stand, shoe laces, jump
+leads, a hook rail and a pump, and a foot pump's own drawing apart from the bike pump's. Slice 2
+is its four body shapes: a wash bag, a sofa cover, a garment bag and a throw, and a cable pulling
+grip's own drawing apart from the wash bag's. Slice 3 is ``kit_plain_goods``' plant pot, battery
+and picture hook, and ``kit_sewing``'s thread and yarn; a pack of batteries or of picture hooks is
+drawn as the card it is sold on, its own count of items on it."""
 
 from __future__ import annotations
 
@@ -31,6 +33,11 @@ TYPES = {
     ("Wall Hooks", "hook_rail"): 7,
     ("Bike Pump", "pump"): 1,
     ("Foot Pumps", "foot_pump"): 4,
+    ("Wash Bags", "mesh_bag"): 9,
+    ("Cable", "cable_grip"): 1,
+    ("Sofa Covers", "sofa_cover"): 4,
+    ("Garment Bags", "garment_bag"): 12,
+    ("Throws", "throw"): 5,
     ("Plant Pot", "plant_pot"): 5,
     ("Battery", "battery"): 2,
     ("Picture Hook", "picture_hook"): 2,
@@ -68,6 +75,15 @@ def test_a_foot_pump_is_not_drawn_as_a_bike_pump():
         and rec["drawing"]["shape"] != "bike_pump"
     }
     assert drawn == {"Foot Pumps": "foot_pump", "Bike Pump": "pump"}
+
+
+def test_a_cable_pulling_grip_is_not_drawn_as_a_wash_bag():
+    drawn = {
+        rec["product_type"]: rec["drawing"]["shape"]
+        for rec in scale.templates()
+        if rec["title"] in ("Cable Pulling Socks", "Mesh Wash Bag, Large")
+    }
+    assert drawn == {"Cable": "cable_grip", "Wash Bags": "mesh_bag"}
 
 
 def test_an_exception_names_a_type_the_catalogue_sells():

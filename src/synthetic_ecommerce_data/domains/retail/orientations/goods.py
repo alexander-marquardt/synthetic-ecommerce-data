@@ -9,8 +9,10 @@ UPRIGHT: tuple[str, ...] = (
     "pump",
 )
 #: A coat stand is furniture: level (#1095).
-#: Not held or worn, so drawn level (#1101): sofa_cover, throw; a foot pump stands on the floor.
+#: Not held or worn, so drawn level (#1101): sofa_cover, throw; a foot pump stands on the floor,
+#: and a cable grip lies bent on it.
 LEVEL: tuple[str, ...] = (
+    "cable_grip",
     "coat_stand",
     "foot_pump",
     "sofa_cover",
