@@ -7,10 +7,11 @@ toilet_roll        an upright roll of toilet paper: its top     roll_size (regul
                    face with the card core and the plies at     mega), ply (2-ply, 3-ply,
                    its edge, and a sheet hanging down the       4-ply), finish (quilted draws
                    front                                        quilting, recycled a leaf mark)
-paper_towel_roll   a tall upright roll of paper towels: its     roll_size (regular, double,
-                   perforations, closer for a half sheet, and   triple), sheet (full sheet, half
-                   its top face with the card core              sheet), finish (embossed draws
-                                                                dots, recycled a leaf mark)
+paper_towel_roll   a roll of paper towels lying on its side,    roll_size (regular, double,
+                   its end with the card core toward the left,  triple: the roll's girth), sheet
+                   and its first sheets unrolled toward the     (full sheet, half sheet: closer
+                   viewer, their perforations across them       perforations), finish (embossed
+                                                                draws dots, recycled a leaf mark)
 tissue_box         a box of facial tissues in the box's color,  box (cube, flat), ply (2-ply,
                    a tissue rising from its oval opening        3-ply)
 =================  ===========================================  ================================
@@ -19,6 +20,14 @@ Each param's values are the lower-cased attribute values of the spec rows, so a 
 that changes a roll's ``roll_size`` or a box's ``box`` draws what it states (gen#512). The paper
 of a roll is the SKU's color (the rows' white); a tissue box is painted in its color and the
 tissue is always white.
+
+THE FILL (gen#1213, slice 2). A tissue box and a roll of towels are drawn large: the box a little
+from its left, so its top and side show, lit across its front by ``kit_cleaning._lit``; the roll
+laid on its side, lit from above, its sheets unrolled before it. Each stands on a ground shadow
+(``class="ground"``), which the fill measure does not count, and paints over half the product area
+at every params value (``tests/test_fill_cleaning_1213.py``). An upright towel roll is about twice
+as tall as it is wide, so at full height it painted under half; lying down with a sheet pulled out,
+as a roll is shown in use, a regular roll paints 59%.
 """
 
 from __future__ import annotations
@@ -29,11 +38,14 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     Fill,
     _highlight,
     _line,
+    _panel,
     _path,
     _shade,
+    _tint,
     register,
 )
-from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
+from synthetic_ecommerce_data.domains.retail.kit_cleaning import BASE, _ground, _lit, _side
+from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label
 
 #: The brown card core of a roll.
 CARD = "#b98a5a"
@@ -44,7 +56,24 @@ TISSUE = "#ffffff"
 
 #: A roll's half width and its height by ``roll_size``: a bigger roll is wider and a little taller.
 TOILET_SIZES = {"regular": (62, 120), "double": (76, 128), "mega": (92, 136)}
-TOWEL_SIZES = {"regular": (54, 220), "double": (66, 232), "triple": (80, 244)}
+#: A towel roll lying down: its girth (the diameter) by ``roll_size``; its length is the sheet's.
+TOWEL_SIZES = {"regular": 150, "double": 172, "triple": 194}
+#: A towel roll's ends, its axis left to right; the roll lies with its underside on this line.
+TOWEL_LEFT, TOWEL_RIGHT, TOWEL_FLOOR = 100, 320, 240
+#: A roll's end seen a little from its left: the ellipse's width over its height.
+END_TILT = 0.36
+#: The light over a roll lying down (lit on top, shaded under it) and over the sheets unrolled
+#: before it (in the roll's shadow at the back, lit at the front).
+_TOWEL_DEFS = (
+    '<defs><linearGradient id="ppr-roll" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#ffffff" stop-opacity=".5"/>'
+    '<stop offset=".4" stop-color="#ffffff" stop-opacity="0"/>'
+    '<stop offset="1" stop-color="#000000" stop-opacity=".24"/></linearGradient>'
+    '<linearGradient id="ppr-sheet" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#000000" stop-opacity=".22"/>'
+    '<stop offset=".4" stop-color="#000000" stop-opacity="0"/>'
+    '<stop offset="1" stop-color="#ffffff" stop-opacity=".35"/></linearGradient></defs>'
+)
 #: How many plies each ``ply`` draws at a roll's or a tissue's edge.
 PLIES = {"2-ply": 2, "3-ply": 3, "4-ply": 4}
 
@@ -112,53 +141,86 @@ def toilet_roll(paint: str, fill: Fill, label: str | None, roll_size: str = "reg
 def paper_towel_roll(paint: str, fill: Fill, label: str | None, roll_size: str = "regular",
                      sheet: str = "full sheet",
                      finish: str = "extra absorbent") -> list[str]:  # fmt: skip
-    """A tall upright roll of paper towels: perforations down its face and the core at its top."""
-    half, height = TOWEL_SIZES[roll_size]
-    cx, top = 200, 200 - height // 2
-    x0, x1, bottom = cx - half, cx + half, top + height
-    out = [
-        _path(f"M{x0},{top} L{x0},{bottom} A{half},{half * 0.32} 0 0 0 {x1},{bottom} "
-              f"L{x1},{top} Z", paint),  # fmt: skip
-    ]
-    if finish == "embossed":
-        out += _emboss(x0, top + 10, x1, bottom)
+    """A roll of paper towels lying on its side, its first sheets unrolled toward the viewer:
+    the perforations across them, closer for a half sheet, and the card core in its left end."""
+    ry = TOWEL_SIZES[roll_size] / 2
+    rx = ry * END_TILT
+    xl, xr, bottom = TOWEL_LEFT, TOWEL_RIGHT, TOWEL_FLOOR
+    top, cy = bottom - 2 * ry, bottom - ry
+    # the sheets come off the roll's underside and lie flat, widening toward the viewer
+    sl, sr = xl - 36, xr + 30
+    sheets = f"M{xl},{bottom - 12} L{xr},{bottom - 12} L{sr},{BASE:g} L{sl},{BASE:g} Z"
+
+    def edge(y: float) -> tuple[float, float]:  # the sheets' left and right edge at height y
+        t = (y - bottom + 12) / (BASE - bottom + 12)
+        return xl + (sl - xl) * t, xr + (sr - xr) * t
+
     step = 28 if sheet == "half sheet" else 56
-    out += [_line(f"M{x0},{y} Q{cx},{y + half * 0.32} {x1},{y}", 1.0, ' stroke-dasharray="5 4"')
-            for y in range(top + step, bottom - 8, step)]  # fmt: skip
+    perforations = [y for y in range(int(BASE) - 12, bottom, -step)][:4]
+    body = f"M{xl},{top:g} L{xr},{top:g} A{rx:g},{ry:g} 0 0 1 {xr},{bottom} L{xl},{bottom} Z"
+    out = [_TOWEL_DEFS, _ground(sl + 8, sr - 8), _path(sheets, paint)]
+    if finish == "embossed":
+        out += [_ell(x, y, 2.2, 1.6, _shade(PAPER, 0.12), 0)
+                for y in range(bottom + 6, int(BASE) - 6, 12)
+                for x in range(int(edge(y)[0]) + 12, int(edge(y)[1]) - 8, 16)]  # fmt: skip
+    out.append(f'<path class="lit" d="{sheets}" fill="url(#ppr-sheet)"/>')
+    out.append(_line(" ".join(f"M{edge(y)[0]:.1f},{y} L{edge(y)[1]:.1f},{y}" for y in perforations),
+                     1.2, ' stroke-dasharray="5 4"'))  # fmt: skip
+    out.append(_path(body, paint))
+    if finish == "embossed":
+        out += _emboss(xl + 6, top + 8, xr, bottom)
+    out.append(f'<path class="lit" d="{body}" fill="url(#ppr-roll)"/>')
+    # the roll's last turn, where the sheets leave it
+    out.append(_line(f"M{xl},{bottom - 12} L{xr},{bottom - 12}", 1.0))
     if finish == "recycled":
-        out += _leaf(cx, top + height // 2)
-    out += _top(cx, top, half, 1, paint)
-    out.append(_highlight(f"M{x0 + 10},{top + 16} L{x0 + 10},{bottom - 8}", 5, 0.5))
-    return _label(out, label)
+        out += _leaf((xl + xr) / 2 + 40, cy)
+    # its left end: the paper wound round the card core
+    out += [
+        _ell(xl, cy, rx, ry, _shade(paint, 0.04) if paint.startswith("#") else paint),
+        *[_ell(xl, cy, rx * f, ry * f, "none", 0.8) for f in (0.8, 0.6)],
+        _ell(xl, cy, 24 * END_TILT + 3, 26, CARD, LW_DETAIL),
+        _ell(xl, cy, 16 * END_TILT + 2, 18, _shade(CARD, 0.45), LW_DETAIL),
+    ]
+    if label:
+        out += _panel(xl + 60, cy - 18, 140, 36, label, 22)
+    out.append(_highlight(f"M{xl + 20},{top + 12:g} L{xr - 10},{top + 12:g}", 6, 0.6))
+    return out
 
 
 def tissue_box(paint: str, fill: Fill, label: str | None, box: str = "cube",
                ply: str = "2-ply") -> list[str]:  # fmt: skip
-    """A box of tissues in the box's color: its front and top, the oval opening and a tissue."""
+    """A box of tissues in the box's color, a little from its left: its front, top and side,
+    the oval opening in its top and a tissue rising from it."""
     if box == "cube":
-        x0, x1, y0, y1, depth = 132, 268, 168, 328, 34
+        x0, x1, y0, dx, dy = 60, 276, 132, 56, 60
     else:
-        x0, x1, y0, y1, depth = 76, 324, 214, 312, 40
-    cx = (x0 + x1) / 2
+        x0, x1, y0, dx, dy = 40, 316, 212, 50, 80
+    y1 = BASE
+    front = f"M{x0},{y0} L{x1},{y0} L{x1},{y1:g} L{x0},{y1:g} Z"
     out = [
-        _path(f"M{x0},{y0} L{x0 + depth},{y0 - depth} L{x1 + depth},{y0 - depth} L{x1},{y0} Z",
-              _shade(fill.base, 0.12) if fill.pattern == "solid" else paint),
-        _path(f"M{x1},{y0} L{x1 + depth},{y0 - depth} L{x1 + depth},{y1 - depth} L{x1},{y1} Z",
-              _shade(fill.base, 0.28) if fill.pattern == "solid" else paint),
-        _rect(x0, y0, x1 - x0, y1 - y0, paint, 2),
-        _ell(cx + depth / 2, y0 - depth / 2, (x1 - x0) * 0.28, depth * 0.3, _shade(fill.base, 0.5),
-             LW_DETAIL),
+        _ground(x0, x1 + dx - 10),
+        _side(f"M{x1},{y0} L{x1 + dx},{y0 - dy} L{x1 + dx},{y1 - dy:g} L{x1},{y1:g} Z", fill),
+        _path(f"M{x0},{y0} L{x0 + dx},{y0 - dy} L{x1 + dx},{y0 - dy} L{x1},{y0} Z",
+              _tint(fill.base, 0.12) if fill.pattern == "solid" else paint),  # fmt: skip
+        _path(front, paint),
+        *_lit(front),
     ]
+    # the opening, centred in the top face, and the tissue rising from it
+    cx, cy = (x0 + x1 + dx) / 2, y0 - dy / 2
+    out.append(_ell(cx, cy, (x1 - x0) * 0.3, dy * 0.26, _shade(fill.base, 0.5), LW_DETAIL))
     plies = PLIES[ply]
-    tip = y0 - depth / 2 - 70
+    tip = cy - 68
     for i in range(plies - 1, -1, -1):
-        dx = 6 * i
+        d = 7 * i
         out.append(_path(
-            f"M{cx + depth / 2 - 30 + dx},{y0 - depth / 2} Q{cx - 10 + dx},{tip + 30} "
-            f"{cx + depth / 2 - 6 + dx},{tip} Q{cx + depth / 2 + 24 + dx},{tip + 26} "
-            f"{cx + depth / 2 + 30 + dx},{y0 - depth / 2} Z", TISSUE, LW_DETAIL))
-    out.append(_highlight(f"M{x0 + 12},{y0 + 14} L{x0 + 12},{y1 - 14}", 5, 0.45))
-    return _label(out, label)
+            f"M{cx - 34 + d},{cy} Q{cx - 34 + d},{tip + 34} {cx - 6 + d},{tip} "
+            f"Q{cx + 30 + d},{tip + 26} {cx + 34 + d},{cy} Z", TISSUE, LW_DETAIL))  # fmt: skip
+    out.append(_highlight(f"M{cx - 24},{cy - 10} Q{cx - 22},{tip + 30} {cx - 8},{tip + 10}", 3,
+                          0.0 + 0.5))  # fmt: skip
+    if label:
+        out += _panel(x0 + 24, y1 - 64, (x1 - x0) * 0.6, 36, label, 22)
+    out.append(_highlight(f"M{x0 + 10},{y1 - 12:g} L{x0 + 10},{y0 + 12}", 6, 0.55))
+    return out
 
 
 SHAPES = {
