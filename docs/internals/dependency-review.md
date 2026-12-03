@@ -18,6 +18,10 @@ uv run python .github/dependency-review/scripts/dependency_review.py --root . --
 
 The copy's `--check` prints core's `../prism` command; the line above is the same render. The copy is never edited here. To take a newer core, run `python3 .github/dependency-review/verify_pin.py --update <a core checkout>` (add `--commit <rev>` for one revision), rerun `--write` and commit both.
 
+### A table rendered on an older base
+
+The check runs on the PR's head, but the tree that lands is main plus that head. So a PR's committed table can still be stale when it merges: #1263's table counted 508 files importing pytest. Then #1260 landed a new test file that #1263's head lacked, and main went red (#1266, #1268). `.github/whole-tree-renders.json` lists the table as a render of the whole tree. agentops' optimistic merge gate reads that list on main (agentops#3189, the 2026-12-02 ruling). If a PR changes a listed file and main has changed a `.py` file, `pyproject.toml` or `uv.lock` since the PR's CI ran, the gate sends the PR back once. Main is then merged in, and this check runs again on the tree that lands. A new render of the whole tree goes on that list. `tests/test_whole_tree_renders_1268.py` holds the list. It also replays #1260's test file and a new script importing `yaml`: each makes the table stale, and each is a change the gate reads.
+
 ## Rerun it
 
 From this repository's root, with core checked out beside it as `../prism`:

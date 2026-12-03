@@ -551,7 +551,11 @@ jobs:
           if [ -f build/ceiling/figures.json ]; then export RETAIL_FIGURES_CACHE="$PWD/build/ceiling"; fi
           if [ -d build/hundred_k ]; then export SHARED_BUILDS_DIR="$PWD/build/hundred_k"; fi
           read -r -a over_budget <<<"$SHUFFLED_OVER_BUDGET"
-          pytest="uv run -q --locked pytest"
+          # tests/file_times.py tallies each test file's time and prints it 540 s into a seed, before
+          # the pass kills the seed at 600 s, and again at a seed's end: a killed pytest prints no
+          # --durations, so a timeout's log once named no file (#1289, #1051). It rides the --pytest
+          # command, so the image's pass is unchanged and its reproduce line carries it.
+          pytest="uv run -q --locked pytest -p file_times --file-times-at=540"
           for f in "${over_budget[@]}"; do pytest="$pytest --deselect $f"; done
           echo "shuffled pass: left out (over the seed budget): ${over_budget[*]}" | tee -a "$summary"
           log="$(mktemp)"
@@ -568,8 +572,14 @@ jobs:
             fi
             status=0
             python3 "$SHUFFLED_PASS" --base "$base" --key "${{ github.event.pull_request.head.sha || inputs.head }}" --pytest "$run_pytest" 2>&1 | tee "$log" || status=$?
-            tail -n 1 "$log" >>"$summary"
-            [ "$status" -eq 0 ] || exit "$status"
+            # A killed seed leaves pytest's row of dots unended, and the pass's last line follows it.
+            tail -n 1 "$log" | sed 's/^.*\(shuffled pass: \)/\1/' >>"$summary"
+            if [ "$status" -ne 0 ]; then
+              # The log's last tally (a timed-out seed's, printed before the kill) names the files
+              # that used the time.
+              awk 'index($0, "time per test file:") == 1 { if (index($0, "slowest first")) n = 0; b[n++] = $0 } END { for (i = 0; i < n; i++) print b[i] }' "$log" >>"$summary"
+              exit "$status"
+            fi
           done
 
   customer-name-check:
