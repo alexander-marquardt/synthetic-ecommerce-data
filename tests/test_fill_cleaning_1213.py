@@ -10,10 +10,16 @@ Two pairs keep a named floor under half. A dish-soap squeeze bottle stands about
 tall as it is wide, and a toilet cleaner's bottle is a narrow body with its bent neck open beside
 it: at the full height of the product area, each outline is narrower than half its width, so it
 cannot paint half of it. Each one's floor is its measure, less a point for panel marks.
+
+Slice 2 adds the five pairs of ``kit_cleaning_care`` and ``kit_paper``: a sponge or a cloth, a box
+of dishwasher tablets, a tub of laundry pods, a box of tissues and a roll of paper towels. Each
+fills half at every params value a row may sell (the cross of the shape's own params), in every
+main color, so no one holds a floor under half.
 """
 
 from __future__ import annotations
 
+import itertools
 import sys
 from pathlib import Path
 
@@ -25,6 +31,8 @@ import picture_fill_1129 as pf  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
     kit,
+    kit_cleaning_care,
+    kit_paper,
     scale,
 )
 from synthetic_ecommerce_data.domains.retail.main_color_hex import MAIN_COLORS  # noqa: E402
@@ -38,6 +46,12 @@ PAIRS: dict[tuple[str, str, str], float] = {
     ("Toilet Cleaner", "rim_block", "-"): FLOOR,
     ("Laundry Detergent", "jug", "-"): FLOOR,
     ("Fabric Softener", "jug", "softener"): FLOOR,
+    # slice 2: kit_cleaning_care and kit_paper
+    ("Sponges & Cloths", "sponge_cloth", "-"): FLOOR,
+    ("Dishwasher Tablets", "tablet_box", "-"): FLOOR,
+    ("Laundry Pods", "pod_tub", "-"): FLOOR,
+    ("Facial Tissues", "tissue_box", "-"): FLOOR,
+    ("Paper Towels", "paper_towel_roll", "-"): FLOOR,
 }
 #: The kinds each shape with a ``kind`` param draws.
 KINDS = {"angled_bottle": ("toilet", "machine"), "jug": ("detergent", "softener")}
@@ -50,6 +64,35 @@ SOLD: dict[tuple[str, tuple[tuple[str, str], ...]], float] = {
     ("jug", (("kind", "detergent"),)): FLOOR,
     ("jug", (("kind", "softener"),)): FLOOR,
 }
+#: Slice 2's shapes: each param a row may sell -> its values. Every combination is drawn.
+SLICE_2_PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
+    "sponge_cloth": {"kind": tuple(kit_cleaning_care.SPONGE_KINDS)},
+    "tablet_box": {
+        "formula": tuple(kit_cleaning_care.TABLET_LAYERS),
+        "scent": tuple(kit_cleaning_care.SCENTS),
+        "tablet_count": tuple(kit_cleaning_care.BOX_WIDTHS),
+    },
+    "pod_tub": {
+        "formula": tuple(kit_cleaning_care.POD_FORMULAS),
+        "scent": tuple(kit_cleaning_care.SCENTS),
+        "loads": tuple(kit_cleaning_care.TUB_HEIGHTS),
+    },
+    "tissue_box": {"box": ("cube", "flat"), "ply": ("2-ply", "3-ply")},
+    "paper_towel_roll": {
+        "roll_size": tuple(kit_paper.TOWEL_SIZES),
+        "sheet": ("full sheet", "half sheet"),
+        "finish": ("extra absorbent", "embossed", "recycled", "ultra strong"),
+    },
+}
+SOLD |= {
+    (shape, tuple(zip(params, values, strict=True))): FLOOR
+    for shape, params in SLICE_2_PARAMS.items()
+    for values in itertools.product(*params.values())
+}
+
+
+def _sold_id(sold: tuple[str, tuple[tuple[str, str], ...]]) -> str:
+    return (sold[0] + "".join(f"-{v}" for _, v in sold[1])).replace(" ", "_")
 
 
 def _bad(svg: str, floor: float) -> pf.Measure | None:
@@ -62,7 +105,9 @@ def _skus() -> dict[tuple[str, str, str], list[tuple[dict, dict]]]:
     out: dict[tuple[str, str, str], list[tuple[dict, dict]]] = {key: [] for key in PAIRS}
     for rec in scale.templates():
         drawing = rec["drawing"]
-        kind = dict(drawing.get("params") or {}).get("kind", "-")
+        kind = "-"
+        if drawing["shape"] in KINDS:
+            kind = dict(drawing.get("params") or {}).get("kind", "-")
         key = (rec["product_type"], drawing["shape"], kind)
         if key in out:
             out[key] += [(rec, sku) for sku in rec["skus"]]
@@ -85,7 +130,7 @@ def test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow(pair, skus):
     assert short == [], f"{len(short)} of {len(skus[pair])} {pair} SKUs: {short[:3]}"
 
 
-@pytest.mark.parametrize("sold", SOLD, ids=lambda s: s[0] + "".join(f"-{v}" for _, v in s[1]))
+@pytest.mark.parametrize("sold", SOLD, ids=_sold_id)
 def test_every_sold_param_and_main_color_fills_its_floor(sold):
     shape, params = sold
     short = []
@@ -96,7 +141,7 @@ def test_every_sold_param_and_main_color_fills_its_floor(sold):
     assert short == [], short[:3]
 
 
-@pytest.mark.parametrize("sold", SOLD, ids=lambda s: s[0] + "".join(f"-{v}" for _, v in s[1]))
+@pytest.mark.parametrize("sold", SOLD, ids=_sold_id)
 def test_the_pack_stands_on_a_ground_shadow_inside_the_product_area(sold):
     from synthetic_ecommerce_data.domains.retail import sheet_extent
 
