@@ -185,7 +185,8 @@ def punnet(
 ) -> list[str]:
     """A punnet heaped with ``produce`` (one of :data:`PRODUCE`): the fruit or vegetable it is
     named for, each item the product's own (``seed``, its product id: gen#1311)."""
-    body = item_body(produce, produce_variation.of(seed))
+    # no product id: the figure as drawn, its own berry red
+    body = item_body(produce, produce_variation.of(seed) if seed else produce_variation.PLAIN)
     k = _scale(produce)
     items = []
     for i, (x, y) in enumerate(HEAP):
