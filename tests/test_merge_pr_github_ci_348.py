@@ -64,6 +64,7 @@ verdict() {
   j() { printf '%s\t%s\tcompleted\t%s\t%s/job/%s\n' "$1" "$2" "$3" "$RUN_URL" "$1"; }
   j 1 lint success
   j 10 ceiling-catalogue success
+  j 13 test-plan success
   case "$mode" in
     red) j 2 "tests (1)" success; j 3 "tests (2)" failure ;;
     stale) j 2 "tests (1)" failure; j 3 "tests (2)" success ;;
