@@ -39,13 +39,13 @@ LIGHTS = (-0.06, -0.03, 0.0, 0.03, 0.06)
 SIZES = (0.92, 0.94, 0.96, 0.98, 1.0, 1.02, 1.04, 1.06, 1.08)
 SQUASHES = (0.92, 0.94, 0.96, 0.98, 1.0)
 AXES = ("x", "y")
-LEANS = (-4.0, 0.0, 4.0)
+LEANS = (-3.0, 0.0, 3.0)
 LEAVES = (0, 1, 2)
 #: A leaf droops toward the fruit by up to 24 degrees and is never larger than the motif's own,
 #: so it never reaches past the fruit's room and shrinks the pile (gen#1111).
 LEAF_TURNS = (0.0, 6.0, 12.0, 18.0, 24.0)
 LEAF_SIZES = (0.7, 0.8, 0.9, 1.0)
-STEM_LEANS = (-15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0)
+STEM_LEANS = (-10.0, -6.0, -3.0, 0.0, 3.0, 6.0, 10.0)
 #: The farthest a speck (a dimple, a seed, an eye) moves, and the highlight's places, in the
 #: units of a fruit drawn on the 400-unit sheet; a smaller drawing passes its ``unit``.
 SPECK_SHIFT = 9.0

@@ -14,6 +14,7 @@ import dataclasses
 import functools
 import itertools
 import re
+import xml.etree.ElementTree as ET
 
 import pytest
 
@@ -96,8 +97,8 @@ def test_every_lever_stays_within_its_natural_range() -> None:
         # the smallest size is the motif's figure; the largest 1.08 / 0.92 of it, then squashed
         assert min(a, d) >= 1 - 1e-3 and max(a, d) <= 1.08 / 0.92 / 0.92 + 1e-3, v
         assert min(a, d) / max(a, d) >= 0.92 - 1e-3, v  # a squash of 0.92 to 1.0 on one axis
-        assert abs(c / a) <= 0.07 + 1e-3, v  # a lean of at most 4 degrees
-        assert 0.7 <= v.leaf_size <= 1.0 and 0 <= v.leaf_turn <= 24 and abs(v.stem_lean) <= 15
+        assert abs(c / a) <= 0.053 + 1e-3, v  # a lean of at most 3 degrees
+        assert 0.7 <= v.leaf_size <= 1.0 and 0 <= v.leaf_turn <= 24 and abs(v.stem_lean) <= 10
         assert drawn.count('class="leaf"') == v.leaves
         leaves.add(v.leaves)
         assert all(abs(x) <= 12 for x in v.shine)
@@ -114,15 +115,21 @@ def _produce() -> tuple[tuple[dict, dict], ...]:
     )
 
 
-def _fruit(svg: str) -> str:
-    """The first fruit's own drawing: its varied body, without where the pile puts it."""
-    body = re.search(r'<g class="fruit"[^>]*>(<g transform="matrix.*?)</g>', svg)
-    assert body, svg[:200]
-    return re.sub(r"gloss-\w+", "gloss", body[1])
+def _fruit(svg: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The first fruit's shade and surface: the paints of its varied body and where its specks
+    and highlight moved. A hand, a bunch or a heap draws its fruit at the motif's own size, shape
+    and stem (``kit_produce.arranged``), so a Single banana and a 1kg hand differ there only."""
+    fruit = next(el for el in ET.fromstring(svg).iter() if el.get("class") == "fruit")
+    body = next(el for el in fruit.iter() if el.get("transform", "").startswith("matrix"))
+    paints = tuple(sorted({el.get("fill") for el in body.iter() if el.get("fill")} - {"none"}))
+    moves = tuple(
+        el.get("transform") for el in body.iter() if el.get("transform", "").startswith("translate")
+    )
+    return tuple(re.sub(r"gloss-\w+", "gloss", p) for p in paints), moves
 
 
 def test_every_sku_of_a_product_draws_the_products_own_fruit() -> None:
-    by_product: dict[str, set[str]] = {}
+    by_product: dict[str, set[tuple]] = {}
     for rec, sku in _produce():
         svg = image_release.render(rec, sku).decode()
         by_product.setdefault(rec["product_id"], set()).add(_fruit(svg))
