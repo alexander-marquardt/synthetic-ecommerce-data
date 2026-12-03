@@ -163,6 +163,8 @@ def _scale(produce: str) -> str:
 
 #: An item's size against a fruit drawn on the 400-unit sheet: how far its surface moves.
 ITEM_UNIT = 0.15
+#: How far inside the sheet's edge an item is kept (gen#1311: a wide, enlarged item of a product).
+SHEET_EDGE = 2.0
 
 
 def item_body(produce: str, v: Variation) -> str:
@@ -185,10 +187,13 @@ def punnet(
     named for, each item the product's own (``seed``, its product id: gen#1311)."""
     body = item_body(produce, produce_variation.of(seed))
     k = _scale(produce)
-    items = [
-        f'<g class="fruit" transform="translate({x} {y}) rotate({(i * 37) % 31 - 15}) {k}">{body}</g>'
-        for i, (x, y) in enumerate(HEAP)
-    ]
+    items = []
+    for i, (x, y) in enumerate(HEAP):
+        item = f'rotate({(i * 37) % 31 - 15}) {k}">{body}</g>'
+        box = sheet_extent.reach(_SVG.format(f'<g transform="translate({x} {y}) {item}'))
+        if box is not None:  # a larger or wider item of this product's is moved inside the sheet
+            x += max(0.0, SHEET_EDGE - box[0]) - max(0.0, box[2] - (400 - SHEET_EDGE))
+        items.append(f'<g class="fruit" transform="translate({x:.4g} {y}) {item}')
     slots = " ".join(f"M{x},196 L{x + (x - 200) * -0.1:.1f},344" for x in range(64, 346, 28))
     sx, sy, sw, sh = STICKER
     out = [
