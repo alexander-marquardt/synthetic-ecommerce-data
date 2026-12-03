@@ -18,6 +18,7 @@ a file with no entry weighs 20 s, so a new test file needs no edit anywhere. The
 | refresh the weights  | download the `junit-*` artifacts of a green run, then `python3 scripts/ci_shards.py --refresh junit-*.xml` |
 | run one shard here   | `python3 scripts/ci_shards.py --shard 3 --of 12` prints its files                                          |
 | refresh the peaks    | download the `module-peaks-*` artifacts of green runs, then `python3 scripts/ci_shards.py --refresh-peaks module-peaks-*.json` |
+| refresh the residue  | download the `module-residue-*` artifacts of green runs, then `python3 scripts/ci_shards.py --refresh-residue module-residue-*.json` |
 
 A file too heavy for one shard is split: `SPLIT_FILES` in `scripts/ci_shards.py` (now
 `tests/test_merge_pr.py` and `tests/test_merge_pr_github_ci_348.py`, about 75 minutes of
@@ -258,6 +259,22 @@ and a heavy module counts only where it is its shard's highest, so one run leave
 Commit the table in a pull request. A peak that grew on a change of yours is first a leak to look
 for (see "A lost xdist worker").
 
+### What a module leaves resident on its worker (#1318)
+
+A worker keeps what earlier modules left resident, so over a long shard it grows past any one
+module's peak. On #1315's `tests (8)` (run 47077738266: 62 modules, none recorded over 1,443 MB,
+three workers), the largest finished process reached 2,480 MB and the kernel OOM-killed workers
+at the 6,144 MB limit on both attempts. The per-module peaks `--workers` reads cannot show that
+growth, so each worker now also measures it: `tests/worker_peak.py` takes its `VmRSS` as a
+module starts and again as the next module starts (or the run ends), and the difference, summed
+over the module's stretches on that worker and never below 0, is the module's residue. Each
+shard writes every module's highest residue to `$MODULE_RESIDUE_OUT` and uploads it as
+`module-residue-<N>`. `--refresh-residue` writes `scripts/ci_module_residue.json`, keeping each
+module's highest figure; every figure counts, since no other module's leftovers are in it. The
+table changes no worker count yet: the check that three whole workers fit the container is
+#1318's next slice, once main's runs have recorded the table. `tests/test_ci_worker_residue_1318.py`
+holds the measurement, the upload and the refresh.
+
 ### What a shard's modules may peak at together (#1230)
 
 A shard that holds a heavy module runs two workers, each on one module at a time, so its two
@@ -443,6 +460,33 @@ and passes. The job is a required check (`REQUIRED_CI`; the check that waits for
 reads every `shuffled (N)` leg, as for `tests`), runs on a pull request and on
 `merge_pr.sh --github-ci`'s dispatched run, and has its cancel-on-red job (below).
 `tests/test_ci_shuffled_1051.py` runs its step with a planted pass.
+
+#### Which files used a timed-out seed's time
+
+The pass kills a seed at 10 min, and a killed pytest never prints its summary, so `--durations`
+shows nothing. #1289's log ended in a row of dots, then `shuffled seed 13591657 timed out after
+10 min`, and the slow files were found by running each one alone. The step's pytest command
+therefore loads `tests/file_times.py` (`-p file_times --file-times-at=540`). The plugin adds up the
+wall time of each test file's tests, fixture setup and teardown included. 540 s into the seed,
+before the kill, it prints that tally into the seed's output. A seed that ends prints the same
+tally at its end:
+
+```
+time per test file: seed 13591657, at 540 s, before the seed cap, 6 of 10 files started, 540 s since start, slowest first (#1051)
+time per test file:    231.4 s  4/4 tests  tests/test_catalog_brands_voice.py
+time per test file:     96.0 s  2/3 tests  tests/test_catalog_coverage.py
+time per test file: running now: tests/test_catalog_coverage.py::test_x[generated], 41.2 s so far
+```
+
+(The figures are an example.) The plugin's timer writes to a copy of the real stdout, so a
+test's output capture does not swallow the tally. On a red leg the step puts the log's last tally
+in the check's summary, under the pass's last line. It also strips the dots a killed pytest
+leaves on that line. The plugin travels in the `--pytest` command, so the image's pass stays as
+it is, and a seed's reproduce line loads the plugin too. `tests/test_ci_shuffled_1051.py`
+replays #1289's timeout through the step, scaled down. It plants #1289's changed files at their
+weights, each sleeping 0.03 s for each second of its weight, and a stand-in pass kills the seed
+at its cap. The test checks that the log and the summary name the started files of leg 1's group,
+slowest first, and the test that was running.
 
 #### Replay of #988
 
