@@ -461,6 +461,33 @@ reads every `shuffled (N)` leg, as for `tests`), runs on a pull request and on
 `merge_pr.sh --github-ci`'s dispatched run, and has its cancel-on-red job (below).
 `tests/test_ci_shuffled_1051.py` runs its step with a planted pass.
 
+#### Which files used a timed-out seed's time
+
+The pass kills a seed at 10 min, and a killed pytest never prints its summary, so `--durations`
+shows nothing. #1289's log ended in a row of dots, then `shuffled seed 13591657 timed out after
+10 min`, and the slow files were found by running each one alone. The step's pytest command
+therefore loads `tests/file_times.py` (`-p file_times --file-times-at=540`). The plugin adds up the
+wall time of each test file's tests, fixture setup and teardown included. 540 s into the seed,
+before the kill, it prints that tally into the seed's output. A seed that ends prints the same
+tally at its end:
+
+```
+time per test file: seed 13591657, at 540 s, before the seed cap, 6 of 10 files started, 540 s since start, slowest first (#1051)
+time per test file:    231.4 s  4/4 tests  tests/test_catalog_brands_voice.py
+time per test file:     96.0 s  2/3 tests  tests/test_catalog_coverage.py
+time per test file: running now: tests/test_catalog_coverage.py::test_x[generated], 41.2 s so far
+```
+
+(The figures are an example.) The plugin's timer writes to a copy of the real stdout, so a
+test's output capture does not swallow the tally. On a red leg the step puts the log's last tally
+in the check's summary, under the pass's last line. It also strips the dots a killed pytest
+leaves on that line. The plugin travels in the `--pytest` command, so the image's pass stays as
+it is, and a seed's reproduce line loads the plugin too. `tests/test_ci_shuffled_1051.py`
+replays #1289's timeout through the step, scaled down. It plants #1289's changed files at their
+weights, each sleeping 0.03 s for each second of its weight, and a stand-in pass kills the seed
+at its cap. The test checks that the log and the summary name the started files of leg 1's group,
+slowest first, and the test that was running.
+
 #### Replay of #988
 
 The job catches the order dependence that turned main red. On 2026-11-28 main's step (at
