@@ -2,7 +2,7 @@
 
 Breadth is not depth: **Home > DIY & Tools > Picture Hooks** holds two packs, and the plain word
 ``hook`` gains a category. Each hook is colorless, because its metal is what it is, and each pack
-is drawn as its count by :mod:`pack_copies`.
+is drawn as the card it hangs on, its ``count`` of hooks under a blister (gen#1212).
 """
 
 from __future__ import annotations
@@ -27,12 +27,12 @@ SPEC = TypeSpec(
             "with a small hammer, for a light frame or a mirror.",
             (BRASS,), (a("material", "Material", "Brass"), a("fixing", "Fixing", "Single pin"),
                        a("pack_size", "Pack size", "10 pack")),
-            colorless=True, params=(("pins", "1"),)),
+            colorless=True, params=(("pins", "1"), ("count", "10"))),
         Row("PHKNCK", "Double Pin Picture Hooks, 6 Pack", _BRAND, "Home", _PATH, "Picture Hook",
             4.0, "picture_hook", "Nickel plated picture hooks with two hardened pins that share "
             "the weight of a heavy frame on a plaster wall.",
             (NICKEL,), (a("material", "Material", "Nickel Plated Steel"),
                         a("fixing", "Fixing", "Double pin"), a("pack_size", "Pack size", "6 pack")),
-            colorless=True, params=(("pins", "2"),)),
+            colorless=True, params=(("pins", "2"), ("count", "6"))),
     ),
 )  # fmt: skip

@@ -64,7 +64,8 @@ wide. A straight run of four seats or more and a U-shaped sofa are seen from hig
 from the front (`LONG`, from `LONG_RUN` seats), a folded-out sofa bed, its mattress a bed's length
 in front of it, from lower down (`BED`). Each sofa stands on a ground shadow (`ground_shadow.ellipse`, which the
 picture's step redraws flat under it, gen#1182), not counted as fill. A sofa bed's size ladder
-runs from 0.84 to 0.90 (`size_ladder.BOTTOMS`), as a dining table's does.
+runs from 0.84 to 0.90 (`size_ladder.BOTTOMS`), as a dining table's does (and, since gen#1212,
+a plant pot's).
 
 | type | shape | before, smallest to largest | now, smallest to largest |
 |---|---|---|---|

@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import math
 
+from synthetic_ecommerce_data.domains.retail import ground_shadow
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW_DETAIL,
     PAPER,
@@ -36,6 +37,8 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _shade,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
+from synthetic_ecommerce_data.domains.retail.kit_goods import _circle, _crescent
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
 #: The pale plastic of a spool's flanges and a cone's base.
@@ -52,7 +55,7 @@ FUZZ = {"merino wool": 6, "alpaca": 11}
 
 def _spool_height(meters: int) -> float:
     """The wound height of a spool: a 100 m spool is short, a 500 m one tall."""
-    return 120 + 100 * min(meters, 500) / 500
+    return 224 + 70 * min(meters, 500) / 500
 
 
 def sewing_thread(
@@ -63,37 +66,46 @@ def sewing_thread(
     style: str = "all purpose",
     material: str = "polyester",
 ) -> list[str]:
-    """A spool of sewing thread between its flanges (a cone from 1000 m): the thread wound in its
-    color, the windings spaced by ``style``, a sheen by ``material`` and a loose end."""
+    """A spool of sewing thread between its flanges (a cone from 1000 m), drawn large on a ground
+    shadow: the thread wound in its color, lit down its left and shaded down its right, the
+    windings spaced by ``style``, a sheen by ``material`` and a loose end."""
     meters = int(float(spool_length))
     gap = THREAD_GAP.get(style, 8)
     wind = _shade(fill.base, 0.28)
-    out: list[str] = []
+    out: list[str] = [ground_shadow.ellipse(204, 350, 150, 8)]
     if meters >= 1000:
-        top, bottom = 76, 330
+        top, bottom = 62, 318
         out += [
-            _path(f"M126,{bottom} L274,{bottom} L234,{top} L166,{top} Z", paint),
-            _rect(112, bottom - 4, 176, 30, FLANGE, 6),
-            _rect(180, top - 22, 40, 26, FLANGE, 4),
+            _path(f"M64,{bottom} L336,{bottom} L284,{top} L116,{top} Z", paint),
+            _dim(f"M240,{top} L284,{top} L336,{bottom} L254,{bottom} Z", 0.22),
+            _lit(f"M124,{top + 4} L148,{top + 4} L114,{bottom - 4} L82,{bottom - 4} Z", 0.3),
+            _rect(48, bottom - 4, 304, 32, FLANGE, 6),
+            _dim(f"M300,{bottom} L348,{bottom} L348,{bottom + 24} L300,{bottom + 24} Z", 0.14),
+            _rect(176, top - 26, 48, 30, FLANGE, 4),
         ]
         for y in range(top + gap, bottom - 4, gap):
-            half = 34 + 40 * (y - top) / (bottom - top)
+            half = 84 + 52 * (y - top) / (bottom - top)
             out.append(_line(f"M{200 - half:.1f},{y} L{200 + half:.1f},{y}", 1.0, stroke=wind))
-        shine_x0, shine_y = 160, (top + 20, bottom - 20)
-        end = f"M262,{bottom - 60} C300,{bottom - 40} 296,{bottom + 10} 330,{bottom + 18}"
+        shine_x0, shine_y = 150, (top + 20, bottom - 20)
+        end = f"M318,{bottom - 60} C346,{bottom - 40} 342,{bottom + 6} 364,{bottom + 14}"
     else:
         height = _spool_height(meters)
-        top, bottom = 212 - height / 2, 212 + height / 2
+        bottom = 322
+        top = bottom - height
         out += [
-            _rect(122, top, 156, height, paint, 3),
-            _rect(100, top - 20, 200, 22, FLANGE, 8),
-            _rect(100, bottom - 2, 200, 22, FLANGE, 8),
-            _ell(200, top - 9, 16, 5, "#5a5a60", LW_DETAIL),
-        ]
+            _rect(82, top, 236, height, paint, 3),
+            _dim(f"M238,{top:.1f} L318,{top:.1f} L318,{bottom:.1f} L238,{bottom:.1f} Z", 0.22),
+            _lit(f"M90,{top:.1f} L130,{top:.1f} L130,{bottom:.1f} L90,{bottom:.1f} Z", 0.3),
+            _rect(62, top - 24, 276, 26, FLANGE, 8),
+            _rect(62, bottom - 2, 276, 26, FLANGE, 8),
+            _dim(f"M300,{bottom:.1f} L336,{bottom:.1f} L336,{bottom + 22:.1f} "
+                 f"L300,{bottom + 22:.1f} Z", 0.14),
+            _ell(200, top - 11, 20, 6, "#5a5a60", LW_DETAIL),
+        ]  # fmt: skip
         for y in range(int(top + gap), int(bottom - 2), gap):
-            out.append(_line(f"M124,{y} L276,{y}", 1.0, stroke=wind))
-        shine_x0, shine_y = 140, (top + 12, bottom - 12)
-        end = f"M276,{bottom - 30:.1f} C310,{bottom - 10:.1f} 300,{bottom + 30:.1f} 336,{bottom + 36:.1f}"  # noqa: E501
+            out.append(_line(f"M84,{y} L316,{y}", 1.0, stroke=wind))
+        shine_x0, shine_y = 108, (top + 12, bottom - 12)
+        end = f"M318,{bottom - 40:.1f} C346,{bottom - 20:.1f} 340,{bottom + 10:.1f} 366,{bottom + 16:.1f}"  # noqa: E501
     out.append(_line(end, 2.4, stroke=fill.base))
     sheen = SHEEN.get(material, 0.0)
     if sheen:
@@ -123,11 +135,12 @@ def yarn(
 ) -> list[str]:
     """A ball of yarn: the ball in the yarn's color, wound across itself in two directions with a
     strand as thick as ``yarn_weight``, a paper ball band round its middle, a fuzzy halo for a
-    wool, a sheen for an acrylic and a loose end trailing off."""
-    cx, cy, r = 200, 200, 128
+    wool, a sheen for an acrylic and a loose end trailing off, drawn large on a ground shadow and
+    shaded on its lower right."""
+    cx, cy, r = 196, 192, 154
     width, gap = STRAND.get(yarn_weight, STRAND["dk"])
     wrap = _shade(fill.base, 0.3)
-    out: list[str] = []
+    out: list[str] = [ground_shadow.ellipse(cx + 8, 352, 140, 8)]
     fuzz = FUZZ.get(material, 0)
     for i in range(48 if fuzz else 0):
         a = 2 * math.pi * i / 48
@@ -143,9 +156,18 @@ def yarn(
     while d < r * 0.2:
         out.append(_line(_chord(r - 3, d, 0.9, cx, cy, 1.1), width, stroke=wrap))
         d += gap
-    out.append(_rect(cx - 52, cy - r + 18, 104, 2 * r - 36, PAPER, 10, LW_DETAIL))
-    out.append(_rect(cx - 36, cy - 30, 72, 60, _shade(fill.base, 0.05), 6, LW_DETAIL))
-    out.append(_line(f"M{cx + 90},{cy + 92} C{cx + 130},{cy + 120} {cx + 120},{cy + 160} {cx + 160},{cy + 168}",  # noqa: E501
+    out.append(_dim(_crescent(cx, cy, r), 0.2))
+    out.append(_lit(_circle(cx - 0.42 * r, cy - 0.42 * r, 0.3 * r), 0.25))
+    out.append(_rect(cx - 60, cy - r + 22, 120, 2 * r - 44, PAPER, 10, LW_DETAIL))
+    out.append(
+        _dim(
+            f"M{cx + 36},{cy - r + 26} L{cx + 58},{cy - r + 26} L{cx + 58},{cy + r - 26} "
+            f"L{cx + 36},{cy + r - 26} Z",
+            0.1,
+        )
+    )
+    out.append(_rect(cx - 42, cy - 34, 84, 68, _shade(fill.base, 0.05), 6, LW_DETAIL))
+    out.append(_line(f"M{cx + 104},{cy + 108} C{cx + 140},{cy + 128} {cx + 140},{cy + 150} {cx + 168},{cy + 156}",  # noqa: E501
                      width + 0.6, stroke=fill.base))  # fmt: skip
     if material == "acrylic":
         out.append(
