@@ -26,8 +26,9 @@ Mossdown and Hollinsby, which already have their marks and house styles
 (`paper_brand_styles.py`), so this slice adds no brand. The derived styles draw from the
 department's brand pools.
 
-**Drawings.** `kit_cleaning_care.py` draws three shapes, each upright. `sponge_cloth` is a sponge
-block or a folded cloth in the SKU's color: `kind` draws a scrub sponge's dark green scourer, a
+**Drawings.** `kit_cleaning_care.py` draws three shapes, each a little from its left on a
+ground shadow (gen#1213). `sponge_cloth` is a sponge block seen from above or a cloth folded
+flat, in the SKU's color: `kind` draws a scrub sponge's dark green scourer, a
 non-scratch sponge's pale blue one, a cellulose sponge's pores, a microfiber cloth's fine weave, or
 a dish cloth's waffle grid and hanging loop. `tablet_box` is a box with one tablet stood before
 it: `formula` draws the tablet's layers and its red ball, `scent` colors the band on the box, and

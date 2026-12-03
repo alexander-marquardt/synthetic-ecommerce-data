@@ -26,6 +26,15 @@ Each param's values are the lower-cased attribute values of the spec rows, so a 
 that changes a sponge's ``kind`` or a box's ``formula`` draws what it states (gen#512). A sponge
 or a cloth is painted in the SKU's color. A box of tablets and a tub of pods are sold without a
 color: their own colors are the scent's and the formula's.
+
+THE FILL (gen#1213, slice 2). Each is drawn large, as it is sold, a little from its left so its
+top and side show. The light falls across its front (``kit_cleaning._lit``, the gradient slice 1
+lays over a cleaning pack), a white gloss stroke runs down its lit edge, and it stands on a ground
+shadow (``class="ground"``), which the fill measure does not count. A sponge is a block seen from
+above, its scourer the top layer; a cloth lies folded flat. At every params value each paints over
+half the product area (``tests/test_fill_cleaning_1213.py``): over every built SKU the least a
+sponge or cloth paints is 54%, a box of tablets 57% and a tub of pods 56%. The sponge's top is lit
+too, so the scourers of a six-pack's rear rows are not one solid color.
 """
 
 from __future__ import annotations
@@ -35,12 +44,14 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     Fill,
     _highlight,
     _line,
+    _panel,
     _path,
     _shade,
     _tint,
     register,
 )
-from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
+from synthetic_ecommerce_data.domains.retail.kit_cleaning import BASE, _ground, _lit, _side
+from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _rect
 
 #: Each sponge or cloth ``kind``: the color of a sponge's scourer layer, or None for no layer.
 SPONGE_KINDS = {
@@ -61,57 +72,101 @@ TABLET_LAYERS = {
 }
 #: The red ball pressed into a tablet's top.
 BALL = "#d6403a"
-#: A box's width by ``tablet_count``: a box of more tablets is wider.
-BOX_WIDTHS = {"30 count": 150, "50 count": 190, "80 count": 230}
+#: A box's front width by ``tablet_count``: a box of more tablets is wider.
+BOX_WIDTHS = {"30 count": 206, "50 count": 236, "80 count": 266}
 #: Each pod ``formula``: how many chambers its pod has, and whether bubbles rise from it.
 POD_FORMULAS = {"deep clean": (3, False), "sensitive skin": (1, False), "oxi boost": (3, True)}
 #: A tub's height by ``loads``: a tub of more pods is taller.
-TUB_HEIGHTS = {"24 loads": 130, "42 loads": 160, "64 loads": 190}
+TUB_HEIGHTS = {"24 loads": 214, "42 loads": 244, "64 loads": 274}
 #: The second and third chambers of a pod: a white and a deep blue swirl.
 POD_SWIRLS = ("#ffffff", "#2d4f9e")
 
 
-def _sponge(paint: str, layer: str | None, cellulose: bool) -> list[str]:
-    """A sponge block in its color, seen a little from above, its scourer layer on top."""
-    x0, y0, w, h, d = 110, 190, 180, 70, 30
-    top = layer if layer else _tint(paint, 0.2)
-    out = [
-        _path(f"M{x0},{y0} L{x0 + d},{y0 - d} L{x0 + w + d},{y0 - d} L{x0 + w},{y0} Z", top),
-        _path(f"M{x0 + w},{y0} L{x0 + w + d},{y0 - d} L{x0 + w + d},{y0 + h - d} "
-              f"L{x0 + w},{y0 + h} Z", _shade(paint, 0.2)),  # fmt: skip
-        _rect(x0, y0, w, h, paint, 3),
-    ]
-    if layer:
-        out.append(_rect(x0, y0, w, 18, layer, 2, LW_DETAIL))
-        out += [_ell(x0 + 30 + 34 * i, y0 - d / 2, 3, 2, _shade(layer, 0.3), 0.6)
-                for i in range(5)]  # fmt: skip
-    if cellulose:
-        out += [_ell(x0 + 22 + 30 * (i % 6), y0 + 18 + 22 * (i // 6), 6 + (i % 3) * 2, 4,
-                     _shade(paint, 0.3), 0.6) for i in range(12)]  # fmt: skip
-    out.append(_highlight(f"M{x0 + 10},{y0 + h - 12} L{x0 + w - 20},{y0 + h - 12}", 4, 0.35))
+def _tag(out: list[str], label: str | None, x: float, y: float, w: float, h: float) -> list[str]:
+    """The product word on a panel laid on the pack's front, when it carries one."""
+    if label:
+        out += _panel(x, y, w, h, label, h * 0.6)
     return out
 
 
-def _cloth(paint: str, waffle: bool) -> list[str]:
-    """A cloth folded in four, in its color: a microfiber cloth's fine weave, or a dish
-    cloth's waffle grid and the loop it hangs by."""
-    x0, y0, s = 120, 120, 170
+def _sponge(paint: str, fill: Fill, layer: str | None, cellulose: bool) -> list[str]:
+    """A sponge block in its color, seen a little from above and its left: its top, its front
+    and its right side, the scourer (when it has one) the top layer of the block."""
+    x0, x1, y0, dx, dy = 44, 314, 210, 50, 100
+    front = f"M{x0},{y0} L{x1},{y0} L{x1},{BASE:g} L{x0},{BASE:g} Z"
+    top = f"M{x0},{y0} L{x0 + dx},{y0 - dy} L{x1 + dx},{y0 - dy} L{x1},{y0} Z"
+    side = f"M{x1},{y0} L{x1 + dx},{y0 - dy} L{x1 + dx},{BASE - dy:g} L{x1},{BASE:g} Z"
     out = [
-        _path(f"M{x0},{y0} L{x0 + s},{y0} L{x0 + s},{y0 + s} L{x0},{y0 + s} Z", paint),
-        _path(f"M{x0 + s},{y0} L{x0 + s - 40},{y0 + 40} L{x0 + s},{y0 + 40} Z",
-              _shade(paint, 0.18), LW_DETAIL),  # fmt: skip
+        _ground(x0, x1 + dx - 20),
+        _side(side, fill),
+        _path(top, layer or _tint(fill.base, 0.2) if fill.pattern == "solid" else layer or paint),
+        _path(front, paint),
+    ]
+    if layer:
+        out += [
+            _path(f"M{x0},{y0} L{x1},{y0} L{x1},{y0 + 34} L{x0},{y0 + 34} Z", layer, LW_DETAIL),
+            _path(f"M{x1},{y0} L{x1 + dx},{y0 - dy} L{x1 + dx},{y0 - dy + 34} L{x1},{y0 + 34} Z",
+                  _shade(layer, 0.28), LW_DETAIL),  # fmt: skip
+        ]
+        # the scourer's fibres, short strokes over its top
+        grain = _shade(layer, 0.35) if layer != "#9cc3e0" else _tint(layer, 0.6)
+        out.append(_line(" ".join(
+            f"M{x0 + 40 + 22 * i + 0.5 * j * dx / 4:g},{y0 - 14 - j * 18} l10,-4"
+            for j in range(5) for i in range(11)), 1.4, "", grain))  # fmt: skip
+    out += _lit(front, top)
+    if cellulose:
+        pore = _shade(fill.base, 0.32)
+        out += [_ell(x0 + 26 + 40 * (i % 7), y0 + 22 + 26 * (i // 7) + 6 * (i % 2), 7 + (i % 3) * 3,
+                     5 + (i % 2) * 2, pore, 0.6) for i in range(28)]  # fmt: skip
+        out += [_ell(x0 + 40 + 44 * (i % 6) + 10 * (i // 6), y0 - 18 - 22 * (i // 6), 6, 3, pore,
+                     0.6) for i in range(24)]  # fmt: skip
+    out.append(_highlight(f"M{x0 + 8},{BASE - 12:g} L{x0 + 8},{y0 + 10}", 6, 0.55))
+    out.append(_highlight(f"M{x0 + 18},{y0 - 8} L{x1 - 30},{y0 - 8}", 4, 0.4))
+    return out
+
+
+def _cloth(paint: str, fill: Fill, waffle: bool) -> list[str]:
+    """A cloth folded in four, lying flat, seen from above and before it: its top fold in its
+    color with a corner turned back, the folded layers along its front edge, and a microfiber
+    cloth's fine weave or a dish cloth's waffle grid and the loop it hangs by."""
+    back, front, edge = 64, 322, 348
+    bl, br, fl, fr = 84, 316, 48, 352
+
+    def at(y: float) -> tuple[float, float]:  # the cloth's left and right edge at height y
+        t = (y - back) / (front - back)
+        return bl + (fl - bl) * t, br + (fr - br) * t
+
+    face = f"M{bl},{back} L{br},{back} L{fr},{front} L{fl},{front} Z"
+    out = [
+        _ground(fl, fr - 6),
+        _path(f"M{fl},{front} L{fr},{front} L{fr - 2},{edge} L{fl + 2},{edge} Z",
+              _shade(fill.base, 0.22) if fill.pattern == "solid" else paint),  # fmt: skip
+        _line(f"M{fl + 4},{front + 9} L{fr - 4},{front + 9} M{fl + 4},{front + 18} "
+              f"L{fr - 4},{front + 18}", 1.0),  # fmt: skip
+        _path(face, paint),
     ]
     if waffle:
-        out += [_line(f"M{x0 + 6},{y0 + 20 * i} L{x0 + s - 6},{y0 + 20 * i}", 0.8)
-                for i in range(2, 9)]  # fmt: skip
-        out += [_line(f"M{x0 + 20 * i},{y0 + 46} L{x0 + 20 * i},{y0 + s - 6}", 0.8)
-                for i in range(1, 9)]  # fmt: skip
-        out.append(_path(f"M{x0 + 10},{y0} Q{x0 + 22},{y0 - 34} {x0 + 34},{y0}", "none",
-                         LW_DETAIL))  # fmt: skip
+        rows = range(back + 22, front - 8, 20)
+        out.append(_line(" ".join(f"M{at(y)[0] + 8:.1f},{y} L{at(y)[1] - 8:.1f},{y}" for y in rows),
+                         0.9))  # fmt: skip
+        cols = [i / 12 for i in range(1, 12)]
+        out.append(_line(" ".join(
+            f"M{bl + (br - bl) * c:.1f},{back + 8} L{fl + (fr - fl) * c:.1f},{front - 8}"
+            for c in cols), 0.9))  # fmt: skip
+        out.append(_path(f"M{bl + 14},{back} Q{bl + 28},{back - 40} {bl + 44},{back}", "none",
+                         2.4))  # fmt: skip
     else:
-        out += [_line(f"M{x0 + 8},{y0 + 54 + 9 * i} L{x0 + s - 8},{y0 + 54 + 9 * i}", 0.5,
-                      ' stroke-opacity=".5"') for i in range(12)]  # fmt: skip
-    out.append(_highlight(f"M{x0 + 12},{y0 + 14} L{x0 + s - 52},{y0 + 14}", 4, 0.35))
+        out.append(_line(" ".join(
+            f"M{at(y)[0] + 10:.1f},{y} L{at(y)[1] - 10:.1f},{y}"
+            for y in range(back + 14, front - 6, 8)), 0.5, ' stroke-opacity=".5"'))  # fmt: skip
+    out += _lit(face)
+    # a hem stitched round the top fold
+    out.append(_line(f"M{bl + 12},{back + 10} L{br - 12},{back + 10} L{fr - 14},{front - 10} "
+                     f"L{fl + 14},{front - 10} Z", 1.0, ' stroke-dasharray="5 4"'))  # fmt: skip
+    # the front right corner turned back, its underside showing
+    out.append(_path(f"M{fr},{front} L{fr - 92},{front} L{fr - 16},{front - 96} Z",
+                     _tint(fill.base, 0.3) if fill.pattern == "solid" else paint))  # fmt: skip
+    out.append(_highlight(f"M{bl + 6},{back + 16} L{fl + 10},{front - 16}", 6, 0.55))
     return out
 
 
@@ -119,24 +174,28 @@ def sponge_cloth(paint: str, fill: Fill, label: str | None,
                  kind: str = "scrub sponge") -> list[str]:  # fmt: skip
     """A sponge or a cloth in its color, drawn as ``kind`` is made."""
     if kind.endswith("cloth"):
-        out = _cloth(paint, kind == "dish cloth")
-    else:
-        out = _sponge(paint, SPONGE_KINDS[kind], kind == "cellulose sponge")
-    return _label(out, label)
+        return _tag(_cloth(paint, fill, kind == "dish cloth"), label, 110, 200, 150, 40)
+    out = _sponge(paint, fill, SPONGE_KINDS[kind], kind == "cellulose sponge")
+    return _tag(out, label, 104, 284, 150, 40)
 
 
-def _tablet(cx: float, top: float, formula: str) -> list[str]:
-    """One tablet standing, its layers top to bottom, and its ball when it has one."""
+def _tablet(cx: float, bottom: float, formula: str) -> list[str]:
+    """One tablet standing before the box: its top face, then its layers top to bottom, and its
+    ball when it has one."""
     layers, ball = TABLET_LAYERS[formula]
-    w, h = 74, 54
+    w, h, d = 96, 66, 14
+    top = bottom - h
+    out = [_path(f"M{cx - w / 2},{top} L{cx - w / 2 + d},{top - d} L{cx + w / 2 + d},{top - d} "
+                 f"L{cx + w / 2},{top} Z", _tint(layers[0], 0.4), LW_DETAIL)]  # fmt: skip
     step = h / len(layers)
-    out = [_rect(cx - w / 2, top + step * i, w, step, color, 3, LW_DETAIL)
-           for i, color in enumerate(layers)]  # fmt: skip
+    out += [_rect(cx - w / 2, top + step * i, w, step, color, 3, LW_DETAIL)
+            for i, color in enumerate(layers)]  # fmt: skip
     if ball:
-        out.append(_ell(cx, top + step / 2, 12, 9, BALL, LW_DETAIL))
+        out.append(_ell(cx + d / 2, top - d / 2, 16, 6, BALL, LW_DETAIL))
     if formula == "classic":
-        out += [_ell(cx - 22 + 14 * i, top + 16 + 8 * (i % 2), 3, 3, "#3f74c4", 0.6)
+        out += [_ell(cx - 30 + 18 * i, top + 20 + 14 * (i % 2), 4, 4, "#3f74c4", 0.6)
                 for i in range(4)]  # fmt: skip
+    out.append(_highlight(f"M{cx - w / 2 + 6},{top + 8} L{cx - w / 2 + 6},{bottom - 8}", 3, 0.6))
     return out
 
 
@@ -144,26 +203,31 @@ def tablet_box(paint: str, fill: Fill, label: str | None, formula: str = "classi
                scent: str = "spring rain",
                tablet_count: str = "50 count") -> list[str]:  # fmt: skip
     """A box of dishwasher tablets: a band in the scent's color, one tablet stood before it."""
-    w, h = BOX_WIDTHS[tablet_count], 150
-    x0, y0 = 200 - w / 2 - 30, 100
-    band = SCENTS[scent]
+    w, h, dx, dy = BOX_WIDTHS[tablet_count], 236, 40, 36
+    x0, y0 = 44, BASE - h
+    front = f"M{x0},{y0:g} L{x0 + w},{y0:g} L{x0 + w},{BASE:g} L{x0},{BASE:g} Z"
     out = [
-        _path(f"M{x0},{y0} L{x0 + 24},{y0 - 24} L{x0 + w + 24},{y0 - 24} L{x0 + w},{y0} Z",
-              _shade(paint, 0.08)),  # fmt: skip
-        _path(f"M{x0 + w},{y0} L{x0 + w + 24},{y0 - 24} L{x0 + w + 24},{y0 + h - 24} "
-              f"L{x0 + w},{y0 + h} Z", _shade(paint, 0.2)),  # fmt: skip
-        _rect(x0, y0, w, h, paint, 3),
-        _rect(x0, y0 + 26, w, 34, band, 0, LW_DETAIL),
+        _ground(x0, x0 + w + dx - 10),
+        _side(f"M{x0 + w},{y0:g} L{x0 + w + dx},{y0 - dy:g} L{x0 + w + dx},{BASE - dy:g} "
+              f"L{x0 + w},{BASE:g} Z", fill),  # fmt: skip
+        _path(f"M{x0},{y0:g} L{x0 + dx},{y0 - dy:g} L{x0 + w + dx},{y0 - dy:g} L{x0 + w},{y0:g} Z",
+              _tint(fill.base, 0.12) if fill.pattern == "solid" else paint),  # fmt: skip
+        _path(front, paint),
+        _line(f"M{x0 + 30},{y0 - dy / 2:g} L{x0 + w - 10},{y0 - dy / 2:g}", 1.0,
+              ' stroke-dasharray="6 4"'),  # fmt: skip
+        *_lit(front),
+        _rect(x0, y0 + 30, w, 48, SCENTS[scent], 0, LW_DETAIL),
     ]
-    out += _tablet(x0 + w / 2 + 70, y0 + h - 20, formula)
-    out.append(_highlight(f"M{x0 + 10},{y0 + 10} L{x0 + w - 10},{y0 + 10}", 4, 0.4))
-    return _label(out, label)
+    out = _tag(out, label, x0 + 18, y0 + 96, w * 0.55, 40)
+    out += _tablet(x0 + w - 28, BASE, formula)
+    out.append(_highlight(f"M{x0 + 10},{BASE - 12:g} L{x0 + 10},{y0 + 12:g}", 6, 0.55))
+    return out
 
 
 def _pod(cx: float, cy: float, formula: str, liquid: str) -> list[str]:
     """One pod: a soft pillow of its scent's liquid, split into its chambers."""
     chambers, bubbles = POD_FORMULAS[formula]
-    out = [_ell(cx, cy, 44, 34, liquid, LW_DETAIL)]
+    out = [_ell(cx, cy, 46, 34, liquid, LW_DETAIL)]
     if chambers == 3:
         out += [
             _path(f"M{cx},{cy - 2} Q{cx - 26},{cy + 6} {cx - 30},{cy + 26} Q{cx - 4},{cy + 34} "
@@ -174,27 +238,34 @@ def _pod(cx: float, cy: float, formula: str, liquid: str) -> list[str]:
     out.append(_highlight(f"M{cx - 26},{cy - 16} Q{cx - 10},{cy - 28} {cx + 12},{cy - 24}",
                           4, 0.6))  # fmt: skip
     if bubbles:
-        out += [_ell(cx + dx, cy - 44 - dy, r, r, "#ffffff", 0.8)
+        out += [_ell(cx + dx, cy - 46 - dy, r, r, "#ffffff", 0.8)
                 for dx, dy, r in ((-18, 0, 6), (4, 12, 8), (24, 2, 5))]  # fmt: skip
     return out
 
 
 def pod_tub(paint: str, fill: Fill, label: str | None, formula: str = "deep clean",
             scent: str = "spring rain", loads: str = "42 loads") -> list[str]:  # fmt: skip
-    """A tub of laundry pods, its lid in the scent's color, one pod before it."""
+    """A tub of laundry pods, its hinged lid in the scent's color, one pod before it."""
     h = TUB_HEIGHTS[loads]
     liquid = SCENTS[scent]
-    x0, bottom = 100, 300
-    top = bottom - h
+    x0, x1, inset = 46, 314, 7
+    top = BASE - h
+    body = f"M{x0},{top:g} L{x1},{top:g} L{x1 - inset},{BASE:g} L{x0 + inset},{BASE:g} Z"
     out = [
-        _path(f"M{x0},{top} L{x0 + 160},{top} L{x0 + 150},{bottom} L{x0 + 10},{bottom} Z",
-              paint),  # fmt: skip
-        _rect(x0 - 8, top - 26, 176, 30, liquid, 6),
-        _rect(x0 + 30, top + h * 0.35, 100, h * 0.3, _tint(liquid, 0.5), 4, LW_DETAIL),
+        _ground(x0, x1 + 34),
+        _path(body, paint),
+        *_lit(body),
+        _rect(x0 - 8, top - 34, x1 - x0 + 16, 38, liquid, 8),
+        _line(f"M{x0 + 4},{top - 8:g} L{x1 - 4},{top - 8:g}", 1.2),
+        _path(f"M{x0 + 100},{top - 34:g} L{x0 + 100},{top - 44:g} L{x1 - 100},{top - 44:g} "
+              f"L{x1 - 100},{top - 34:g} Z", _shade(liquid, 0.2), LW_DETAIL),  # fmt: skip
+        _rect(x0 + 34, top + h * 0.3, x1 - x0 - 68, h * 0.34, _tint(liquid, 0.55), 6, LW_DETAIL),
     ]
-    out += _pod(x0 + 210, bottom - 34, formula, liquid)
-    out.append(_highlight(f"M{x0 + 18},{top + 12} L{x0 + 24},{bottom - 14}", 5, 0.4))
-    return _label(out, label)
+    out = _tag(out, label, x0 + 54, top + h * 0.38, x1 - x0 - 108, 40)
+    out += _pod(x1, BASE - 34, formula, liquid)
+    out.append(_highlight(f"M{x0 + 12},{top + 12:g} L{x0 + 18},{BASE - 14:g}", 6, 0.55))
+    out.append(_highlight(f"M{x0 + 4},{top - 26:g} L{x1 - 30},{top - 26:g}", 4, 0.5))
+    return out
 
 
 SHAPES = {
