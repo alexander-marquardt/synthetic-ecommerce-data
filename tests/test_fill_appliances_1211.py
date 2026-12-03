@@ -29,9 +29,10 @@ TYPES = {
     ("Pedestal Fan", "pedestal_fan"): 12,
 }
 FLOOR = 0.50
-#: The named exceptions, each at its measured floor (the reasons are in
-#: ``docs/retail-prototype/appliance-fill-1211.md``).
-FLOORS: dict[tuple[str, str], float] = {}
+#: The named exceptions, each at its measured floor: a three-bladed ceiling fan is three paddles
+#: across its span with open air between them, and a bladeless tower fan an open loop on a base,
+#: about a fifth as wide as it is tall (``docs/retail-prototype/appliance-fill-1211.md``).
+FLOORS = {("Ceiling Fan", "ceiling_fan"): 0.31, ("Tower Fan", "tower_fan"): 0.25}
 
 
 @pytest.mark.parametrize("pair", TYPES, ids=lambda p: f"{p[0]}-{p[1]}")
