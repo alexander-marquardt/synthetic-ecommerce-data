@@ -324,6 +324,11 @@ DISTINCT_SPEC_FLOOR = {
     # sells the same rows. Measured at 100K, 244 distinct specs of 636 SKUs (0.384), rounded
     # down to 0.05.
     "coupling_nuts": 0.35,
+    # #829: an eye bolt is a row of a maker's forged eye bolt chart (a thread at its standard
+    # shank, or an inch thread at a longer one) in a pattern and a stocked finish, and every
+    # maker sells the same rows. Measured at 100K, 228 distinct specs of 694 SKUs (0.329),
+    # rounded down to 0.05.
+    "eye_bolts": 0.30,
     # #958: a picture hanger is a style, a metal and a color on a stocked rating, and makers
     # sell the same ones. Measured at 100K, 260 distinct specs of 395 SKUs (0.658), rounded
     # down to 0.05.
