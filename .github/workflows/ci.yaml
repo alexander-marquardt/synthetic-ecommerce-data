@@ -298,11 +298,14 @@ jobs:
             if [ -n "$suffix" ] && [ -n "${RUNNER_TEMP:-}" ]; then export PYTEST_ADDOPTS="$PYTEST_ADDOPTS --junitxml=$RUNNER_TEMP/junit-${{ matrix.shard }}$suffix.xml"; fi
             # Three workers, not the runner's two, when no module of the session was measured over
             # 1500 MB (scripts/ci_module_peaks.json, #790); the line above the run says why.
+            if [ -n "${runner_cap+x}" ]; then export PYTEST_XDIST_AUTO_NUM_WORKERS="$runner_cap"; else unset PYTEST_XDIST_AUTO_NUM_WORKERS; fi
             workers=$(python3 scripts/ci_shards.py --workers "${files[@]}") || { echo "the worker count failed"; return 1; }
-            if [ -n "$workers" ]; then export PYTEST_XDIST_AUTO_NUM_WORKERS="$workers"; else unset PYTEST_XDIST_AUTO_NUM_WORKERS; fi
+            if [ -n "$workers" ]; then export PYTEST_XDIST_AUTO_NUM_WORKERS="$workers"; fi
             # A lost xdist worker is an infra failure, rerun once (#629): docs/ci-sharding.md.
             python3 scripts/ci_run_pytest.py -- uv run --locked pytest "${files[@]}"
           }
+          # The runner's own cap (a self-hosted container sets it), put back for a session that keeps it.
+          if [ -n "${PYTEST_XDIST_AUTO_NUM_WORKERS+x}" ]; then runner_cap="$PYTEST_XDIST_AUTO_NUM_WORKERS"; fi
           status=0
           if [ "${#free[@]}" -gt 0 ]; then session "" "${free[@]}" || status=$?; fi
           if [ "${#reads[@]}" -gt 0 ]; then
