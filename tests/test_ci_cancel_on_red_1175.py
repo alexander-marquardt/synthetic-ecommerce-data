@@ -76,7 +76,7 @@ def test_a_job_cancelled_from_inside_is_recorded_cancelled_though_its_step_faile
 def test_no_required_job_cancels_its_own_run_or_may(name):
     job = _jobs()[name]
     assert name not in _cancel_jobs(), "a job that cancels its own run ends cancelled, not red"
-    assert "actions" not in job.get("permissions", {})
+    assert job.get("permissions", {}).get("actions") != "write"
 
 
 @pytest.mark.parametrize("name", _required())
@@ -101,7 +101,10 @@ def test_only_the_cancel_jobs_cancel_and_the_workflow_stays_read_only():
     want = {_cancel_name(name) for name in _required()}
     assert set(_cancel_jobs()) == want
     assert not want & set(_required())
-    writing = {n for n, job in _jobs().items() if "actions" in job.get("permissions", {})}
+    # tests reads the run's artifacts (actions: read, #1035); only a cancel job writes.
+    writing = {
+        n for n, job in _jobs().items() if job.get("permissions", {}).get("actions") == "write"
+    }
     assert writing == want
     assert yaml.safe_load(CI.read_text())["permissions"] == {"contents": "read"}
 

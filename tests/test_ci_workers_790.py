@@ -31,7 +31,7 @@ CI = yaml.safe_load((REPO / ".github" / "workflows" / "ci.yaml").read_text(encod
 TESTS = CI["jobs"]["tests"]
 CAP = "PYTEST_XDIST_AUTO_NUM_WORKERS"
 #: Where a shard's run writes its module peaks, and the file its artifact uploads.
-PEAKS_OUT = "${{ runner.temp }}/module-peaks-${{ matrix.shard }}.json"
+PEAKS_OUT = "${{ runner.temp }}/module-peaks-${{ matrix.shard }}*.json"  # both sessions (#1035)
 
 
 def shards(*args: str, cap: str | None = "2") -> subprocess.CompletedProcess[str]:
@@ -126,10 +126,12 @@ def test_the_heavy_line_is_the_one_the_module_peak_line_names_modules_by() -> No
 def test_the_tests_step_exports_the_count_the_planner_gives() -> None:
     step = next(s for s in TESTS["steps"] if s.get("name") == "Tests")
     run = step["run"]
+    # Each session's own files (#1035): the free ones, then those that read a shared build.
     assert 'python3 scripts/ci_shards.py --workers "${files[@]}"' in run
     assert 'export PYTEST_XDIST_AUTO_NUM_WORKERS="$workers"' in run
     assert run.index("--workers") < run.index("ci_run_pytest.py")
-    assert 'export MODULE_PEAKS_OUT="$RUNNER_TEMP/module-peaks-${{ matrix.shard }}.json"' in run
+    peaks = "$RUNNER_TEMP/module-peaks-${{ matrix.shard }}$suffix.json"
+    assert f'export MODULE_PEAKS_OUT="{peaks}"' in run
     assert run.index("MODULE_PEAKS_OUT") < run.index("ci_run_pytest.py")
 
 
