@@ -10,7 +10,9 @@ duplicate lockup and a brand with no row). A row sets:
   paper read as a search signal (#849);
 * the product's outline: ``ink`` color, stroke ``weight``, ``dashed`` and
   ``joins`` (round or sharp). The product's own fill and pattern are never
-  touched: they belong to the product, not the brand;
+  touched: they belong to the product, not the brand. The dash is for
+  manufactured goods: a fruit or vegetable (:data:`NATURAL`) keeps the
+  brand's ink and weight but is never dashed (gen#1311);
 * the logo: a composite ``mark`` from :data:`MARKS` in the brand ``color``,
   set in a ``layout`` at ``place``. About half the brands use a full lockup
   (mark plus wordmark); the rest show the mark alone in a corner plus a small
@@ -407,16 +409,39 @@ def reach(style: HouseStyle, brand: str) -> tuple[float, float]:
 # --------------------------------------------------------------------------
 
 _WIDTH = re.compile(r'stroke-width="([0-9]*\.?[0-9]+)"')
+#: The class a natural object (a fruit or vegetable) is drawn under, as a group or a single shape
+#: (``kit_produce``, ``kit_punnet``, ``kit_dairy``): the dash never reaches it (gen#1311).
+NATURAL = 'class="fruit"'
+_RESTYLED = re.compile(
+    r"<g\b[^>]*?/>|<g\b[^>]*>|</g>|<(?:path|rect|circle|ellipse|polygon|polyline|line)\b[^>]*/>"
+)
 
 
 def restyle(fragment: str, style: HouseStyle) -> str:
     """The product drawing's ink strokes in ``style``'s color, weight, dash and joins.
 
     Only strokes in the kit's ink color change; fills, patterns and white
-    gloss strokes are the product's and stay as drawn.
+    gloss strokes are the product's and stay as drawn. The dash is a lever for
+    manufactured goods and their packaging: a stroke on or inside a :data:`NATURAL`
+    object (a fruit in a pile or a punnet) keeps its ink and weight but is never dashed,
+    since a dashed orange reads as artificial (gen#1311).
     """
+    natural: list[bool] = []  # one entry per open <g>: is it, or a group round it, natural
 
-    def one(el: str) -> str:
+    def tag(m: re.Match) -> str:
+        el = m.group(0)
+        if el == "</g>":
+            if natural:
+                natural.pop()
+            return el
+        inside = bool(natural) and natural[-1]
+        if el.startswith("<g"):
+            if not el.endswith("/>"):
+                natural.append(inside or NATURAL in el)
+            return el
+        return one(el, dash=not (inside or NATURAL in el))
+
+    def one(el: str, dash: bool) -> str:
         if f'stroke="{DEFAULT_INK}"' not in el:
             return el
         m = _WIDTH.search(el)
@@ -430,15 +455,11 @@ def restyle(fragment: str, style: HouseStyle) -> str:
             )
             if "stroke-linejoin" not in el:
                 el = el.replace("/>", ' stroke-linejoin="miter"/>', 1)
-        if style.dashed and width >= 2.5 and "stroke-dasharray" not in el:
+        if dash and style.dashed and width >= 2.5 and "stroke-dasharray" not in el:
             el = el.replace("/>", ' stroke-dasharray="9 4"/>', 1)
         return el
 
-    return re.sub(
-        r"<(?:path|rect|circle|ellipse|polygon|polyline|line)\b[^>]*/>",
-        lambda m: one(m.group(0)),
-        fragment,
-    )
+    return _RESTYLED.sub(tag, fragment)
 
 
 def drawn_rows(defs: str, *drawings: str) -> tuple[float, float] | None:
