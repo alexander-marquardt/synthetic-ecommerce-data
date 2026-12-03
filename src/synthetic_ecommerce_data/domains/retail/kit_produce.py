@@ -27,6 +27,7 @@ cherry pairs lie in a heap (:data:`ARRANGE`), each fitted to the room (gen#1111,
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import math
 import re
@@ -34,6 +35,7 @@ import zlib
 
 from synthetic_ecommerce_data.domains.retail import (
     kit_motifs,  # registers carrot and cherries, drawn in a pile
+    produce_variation,
     sheet_cover,
     sheet_extent,
 )
@@ -48,6 +50,12 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _path,
     _shade,
     register,
+)
+from synthetic_ecommerce_data.domains.retail.produce_variation import (
+    SHINE_MARK,
+    SPECK_MARK,
+    STEM_MARK,
+    Variation,
 )
 
 #: Fruit -> (the kit shape that draws one, its typical weight in grams).
@@ -126,8 +134,8 @@ def tomato(paint: str, fill: Fill, label: str | None) -> list[str]:
             "M96,216 C96,150 150,136 200,148 C250,136 304,150 304,216 C304,290 250,324 200,324 C150,324 96,290 96,216 Z",
             paint,
         ),
-        _path(calyx, "#5aa24a", 2),
-        _highlight("M122,192 Q130,166 160,154", 9, 0.45),
+        _path(calyx, "#5aa24a", 2, STEM_MARK),
+        _highlight("M122,192 Q130,166 160,154", 9, 0.45, SHINE_MARK),
     ]
 
 
@@ -138,7 +146,7 @@ def onion(paint: str, fill: Fill, label: str | None) -> list[str]:
         _path(bulb, paint),
         _line("M200,86 Q150,200 176,326 M200,86 Q250,200 224,326 M200,86 Q200,200 200,328", 1.6),
         _line("M178,330 L168,350 M200,330 L200,352 M222,330 L234,350", 2),
-        _highlight("M130,214 Q136,176 168,150", 8, 0.4),
+        _highlight("M130,214 Q136,176 168,150", 8, 0.4, SHINE_MARK),
     ]
 
 
@@ -149,10 +157,10 @@ def potato(paint: str, fill: Fill, label: str | None) -> list[str]:
     return [
         _path(body, paint),
         *[
-            f'<path d="M{x - 7},{y} Q{x},{y - 5} {x + 7},{y}" fill="none" stroke="{INK}" stroke-width="1.6"/>'
+            f'<path d="M{x - 7},{y} Q{x},{y - 5} {x + 7},{y}" fill="none" stroke="{INK}" stroke-width="1.6"{SPECK_MARK}/>'
             for x, y in eyes
         ],
-        _highlight("M124,196 Q136,170 172,160", 9, 0.4),
+        _highlight("M124,196 Q136,170 172,160", 9, 0.4, SHINE_MARK),
     ]
 
 
@@ -161,10 +169,10 @@ def banana(paint: str, fill: Fill, label: str | None) -> list[str]:
     body = "M92,150 Q112,296 252,326 Q304,334 326,290 Q250,300 190,244 Q146,196 140,124 Z"
     return [
         _path(body, paint),
-        _path("M92,150 L100,106 L138,100 L140,124 Z", "#8a8a4a", 2),
+        _path("M92,150 L100,106 L138,100 L140,124 Z", "#8a8a4a", 2, STEM_MARK),
         _path("M300,320 Q316,316 326,290 Q312,300 300,320 Z", "#3a3a2a", 2),
         _line("M130,150 Q160,270 270,312", 1.6),
-        _highlight("M120,170 Q140,250 210,292", 7, 0.4),
+        _highlight("M120,170 Q140,250 210,292", 7, 0.4, SHINE_MARK),
     ]
 
 
@@ -257,7 +265,6 @@ def produce_pile(
     centers, size, (widest, tallest) = PILES[count]
     if count == 2 and _is_wide(shape):
         centers, size, (widest, tallest) = PAIR_WIDE
-    one = Fill("solid", fill.base, _shade(fill.base, 0.3))
     uid = "".join(c for c in seed if c.isalnum())
     gloss = f"gloss-{uid}"
     out = [
@@ -266,10 +273,12 @@ def produce_pile(
     ]
     if pack == "bag":
         out.append(_path(BAG, "#eef6f8", LW_DETAIL, ' fill-opacity=".55"'))
-    body = "".join(_glossed(_drawn(shape)(fill.base, one, None), fill.base, gloss))
+    v = produce_variation.of(seed)
     if shape in ARRANGE and count >= MIN_FRUIT:
+        body = fruit_body(shape, fill.base, gloss, arranged(v))
         out += _arranged(shape, count, seed, body)
     else:
+        body = fruit_body(shape, fill.base, gloss, v)
         reach = REACH.get(shape, 1.0)
         box, k = _fit(shape, size, widest * reach, tallest * reach)
         fruits = _place(centers, seed, box, k, STRETCH.get(shape, 1.0), body)
@@ -303,6 +312,29 @@ def produce_pile(
 #: The clear bag and the net, each round the whole pile.
 BAG = "M50,92 Q200,72 350,92 Q368,220 362,336 Q200,364 38,336 Q32,220 50,92 Z"
 NET = "M44,108 Q200,52 356,108 Q386,224 350,344 Q200,372 50,344 Q14,224 44,108 Z"
+
+
+def arranged(v: Variation) -> Variation:
+    """``v`` as a hand, a bunch or a heap draws it (gen#1311). The arrangement is fitted whole
+    to its room (:func:`_arranged`), which undoes a size and turns a squash, a lean or a leaning
+    crown into a smaller heap, and its leaves are part of what fills it: its fruit keep the
+    motif's own size, shape and crown and at least one leaf, and vary in shade, leaf and surface."""
+    return dataclasses.replace(
+        v, size=produce_variation.SIZES[0], squash=1.0, lean=0.0, stem_lean=0.0,
+        leaves=max(1, v.leaves),
+    )  # fmt: skip
+
+
+def fruit_body(shape: str, base: str, gloss: str, v: Variation) -> str:
+    """One fruit of ``shape`` as a product with variation ``v`` draws it (gen#1311): painted
+    ``base`` moved by its shade, its marked parts varied, glossed, and drawn at its size and shape
+    about the middle of its box. A pile repeats it, so every fruit of a pack is the product's own."""
+    paint = produce_variation.shade(base, v)
+    one = Fill("solid", paint, _shade(paint, 0.3))
+    parts = produce_variation.vary(_drawn(shape)(paint, one, None), v)
+    x0, y0, x1, y1 = _shape_box(shape)[0]
+    m = produce_variation.body_matrix(v, (x0 + x1) / 2, (y0 + y1) / 2)
+    return f'<g transform="{m}">{"".join(_glossed(parts, paint, gloss))}</g>'
 
 
 def _drawn(shape: str):
