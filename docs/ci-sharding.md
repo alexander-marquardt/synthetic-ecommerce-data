@@ -791,7 +791,7 @@ runs two pytest sessions:
 Two sessions, not one that holds a test until the builds arrive: 7 modules call `figures()` at
 import (`test_retail_scale.py`, `test_grocery_154.py`, ...), so a hold would stop the collection,
 and a test's limit is 300 s. Each session has its own worker count (`ci_shards.py --workers`) and
-its own junit, module-peaks and type-reads file; the second's names end `-builds`, and each upload
+its own junit, module-peaks, module-residue and type-reads file; the second's names end `-builds`, and each upload
 takes both (`junit-K*.xml`). A file the rule misses still passes: with no cache it builds what it
 reads itself, as before #539. A local run has no `GITHUB_RUN_ID`, so it waits for nothing: its
 own `ceiling-catalogue` job made the builds in the tree. `tests/test_ci_shared_builds_1035.py`
