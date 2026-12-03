@@ -375,7 +375,7 @@ already a longer drawing, and a rank on top would shrink it twice.
 ### A breadth type drawn as its own product (#1216)
 
 A type named in `BREADTH_PRODUCTS` (`domains/industrial/drawing/breadth_products.py`) draws the
-product it is sold as, in place of its row's `shape`: a jaw puller, a grease tub, an eye bolt.
+product it is sold as, in place of its row's `shape`: a jaw puller, a grease tub, a C-clamp.
 The second slice's drawings (hand tools, hardware and storage) are in `breadth_hardware.py`, the
 third's (shop tools, fasteners and power transmission) in `breadth_shop.py`, and the light and the
 parts they share in `breadth_light.py`. The geometry is still fixed, but it has the product's own

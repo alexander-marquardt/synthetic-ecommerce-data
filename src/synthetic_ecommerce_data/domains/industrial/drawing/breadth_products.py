@@ -331,17 +331,6 @@ def thread_plug_gage(record: Record) -> Drawn:
     return done(laid(fig, LAID))
 
 
-def eye_bolt(record: Record) -> Drawn:
-    """A shoulder eye bolt: the forged eye, its shoulder and the threaded shank."""
-    del record
-    fig = new()
-    thread(fig, 0.46, 1.4, 1.18, 2.0)
-    slab(fig, [(0.3, 1.16), (1.34, 1.16), (1.46, 1.42), (0.18, 1.42)])
-    disc(fig, (0.82, 0.68), 0.68, bore=0.32)
-    fig.disc((0.82, 0.68), 0.3, "hole")
-    return done(fig)
-
-
 def magnetic_bit_holder(record: Record) -> Drawn:
     """A magnetic bit holder, corner to corner: a steel sleeve over the bit socket and its
     quarter-inch hex shank."""
@@ -545,7 +534,6 @@ BREADTH_PRODUCTS: dict[str, Callable[[Record], Drawn]] = {
     "cord_splicing_kits": splicing_kit,
     "drill_stop_collars": drill_stop_collar,
     "drive_guards": drive_guard,
-    "eye_bolts": eye_bolt,
     "fastener_dispensers": ring_dispenser,
     "gear_pullers": gear_puller,
     "grinder_guards": grinder_guard,

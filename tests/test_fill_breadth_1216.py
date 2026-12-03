@@ -31,7 +31,6 @@ FLOORS: dict[str, float] = {
     "chain_lubricants": 0.41,  # an aerosol is a narrow can
     "circle_cutters": 0.42,  # a beam with a shank, a pilot and an arm, open between them
     "compound_cutters": 0.39,  # its handles stand apart
-    "eye_bolts": 0.43,  # an open eye over a narrower shank
     "grub_screw_keys": 0.23,  # an L of hex bar, open between its arms
     "replacement_pins": 0.36,  # an eye, a collar and a narrower shank
     "spanner_wrenches": 0.31,  # an open hook over its handle

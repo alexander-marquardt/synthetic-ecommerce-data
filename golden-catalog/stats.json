@@ -1,6 +1,6 @@
 {
- "lines": 7730,
- "skus": 15281,
+ "lines": 7760,
+ "skus": 15332,
  "lines_by_type": {
   "abrasive_flap_disc": 129,
   "anaerobic_threadlockers": 1,
@@ -58,7 +58,7 @@
   "end_mill_ball": 309,
   "end_mill_square": 519,
   "er_collets": 39,
-  "eye_bolts": 1,
+  "eye_bolts": 31,
   "fastener_dispensers": 1,
   "fastener_extractors": 1,
   "flange_nuts": 31,
@@ -234,7 +234,7 @@
   "end_mill_ball": 910,
   "end_mill_square": 1414,
   "er_collets": 62,
-  "eye_bolts": 2,
+  "eye_bolts": 53,
   "fastener_dispensers": 2,
   "fastener_extractors": 2,
   "flange_nuts": 58,
@@ -912,11 +912,14 @@
    }
   },
   "eye_bolts": {
-   "products": 1,
-   "median": 2,
-   "max": 2,
+   "products": 31,
+   "median": 1,
+   "max": 4,
    "histogram": {
-    "2": 1
+    "1": 17,
+    "2": 8,
+    "3": 4,
+    "4": 2
    }
   },
   "fastener_dispensers": {
@@ -2481,8 +2484,16 @@
   ],
   "eye_bolts": [
    "Finish",
+   "Inside Dia.",
+   "Load Capacity",
    "Material",
-   "Thread Size"
+   "Measurement System",
+   "Outside Dia.",
+   "Overall Length",
+   "Shank Length",
+   "Style",
+   "Thread Size",
+   "Thread Type"
   ],
   "fastener_dispensers": [
    "Diameter",
@@ -3400,7 +3411,7 @@
    "Thread Size"
   ]
  },
- "total_attribute_entries": 156487,
+ "total_attribute_entries": 156985,
  "comparisons": [
   {
    "name": "shank == cutting diameter",
@@ -3434,16 +3445,16 @@
    "target": 0.0,
    "achieved": 0.0,
    "numerator": 0,
-   "denominator": 6206,
+   "denominator": 6222,
    "note": "deliberate: the corpus measures 0.0323",
    "band": null
   },
   {
    "name": "unit mixing within one record",
    "target": 0.0222,
-   "achieved": 0.0167546,
+   "achieved": 0.0166955,
    "numerator": 251,
-   "denominator": 14981,
+   "denominator": 15034,
    "note": "over records with a readable dimension",
    "band": null
   },
@@ -3459,18 +3470,18 @@
   {
    "name": "title dimension token unlabelled",
    "target": 0.4667,
-   "achieved": 0.359366,
+   "achieved": 0.358482,
    "numerator": 7726,
-   "denominator": 21499,
+   "denominator": 21552,
    "note": "over title dimension tokens",
    "band": null
   },
   {
    "name": "title dimension token is not the primary dimension",
    "target": 0.1714,
-   "achieved": 0.125448,
+   "achieved": 0.125139,
    "numerator": 2697,
-   "denominator": 21499,
+   "denominator": 21552,
    "note": "over title dimension tokens",
    "band": null
   },
@@ -3479,7 +3490,7 @@
    "target": 0.0,
    "achieved": 0.0,
    "numerator": 0,
-   "denominator": 15281,
+   "denominator": 15332,
    "note": "over titles",
    "band": null
   },
@@ -3488,7 +3499,7 @@
    "target": 0.0,
    "achieved": 0.0,
    "numerator": 0,
-   "denominator": 15281,
+   "denominator": 15332,
    "note": "deliberate: the corpus measures 0.1089",
    "band": null
   },
@@ -3497,16 +3508,16 @@
    "target": 0.0,
    "achieved": 0.0,
    "numerator": 0,
-   "denominator": 15281,
+   "denominator": 15332,
    "note": "deliberate: the corpus measures 0.7353",
    "band": null
   },
   {
    "name": "attributes per record (mean)",
    "target": 13.12,
-   "achieved": 10.2406,
-   "numerator": 156487,
-   "denominator": 15281,
+   "achieved": 10.239,
+   "numerator": 156985,
+   "denominator": 15332,
    "note": "count, not a rate",
    "band": null
   },
@@ -4123,6 +4134,30 @@
    ]
   },
   {
+   "name": "price p50 (USD): eye_bolts",
+   "target": 14.735,
+   "achieved": 14.72,
+   "numerator": 53,
+   "denominator": 142,
+   "note": "shown price; denom is the census n; band widened by the build's error",
+   "band": [
+    9.4304,
+    23.0234
+   ]
+  },
+  {
+   "name": "price p90/p10: eye_bolts",
+   "target": 17.9893,
+   "achieved": 19.5856,
+   "numerator": 53,
+   "denominator": 142,
+   "note": "shown price; denom is the census n; band widened by the build's error",
+   "band": [
+    10.7936,
+    29.9073
+   ]
+  },
+  {
    "name": "price p50 (USD): hex_pipe_nipples",
    "target": 5.2,
    "achieved": 4.92,
@@ -4520,65 +4555,65 @@
   },
   {
    "name": "price ending .99",
-   "target": 0.00563726,
-   "achieved": 0.00491153,
+   "target": 0.00563819,
+   "achieved": 0.00489407,
    "numerator": 73,
-   "denominator": 14863,
+   "denominator": 14916,
    "note": "over modelled SKUs; target is each type's census mix on the catalog's type mix",
    "band": [
-    0.00257113,
-    0.0087034
+    0.00258293,
+    0.00869345
    ]
   },
   {
    "name": "price ending .00",
-   "target": 0.0887537,
-   "achieved": 0.0848416,
-   "numerator": 1261,
-   "denominator": 14863,
+   "target": 0.0886686,
+   "achieved": 0.0848083,
+   "numerator": 1265,
+   "denominator": 14916,
    "note": "over modelled SKUs; target is each type's census mix on the catalog's type mix",
    "band": [
-    0.0713947,
-    0.106113
+    0.0713712,
+    0.105966
    ]
   },
   {
    "name": "price ending .50",
-   "target": 0.0600905,
-   "achieved": 0.0569871,
+   "target": 0.0600244,
+   "achieved": 0.0567847,
    "numerator": 847,
-   "denominator": 14863,
+   "denominator": 14916,
    "note": "over modelled SKUs; target is each type's census mix on the catalog's type mix",
    "band": [
-    0.0437238,
-    0.0764572
+    0.0437158,
+    0.076333
    ]
   },
   {
    "name": "price ending other .x5",
-   "target": 0.216897,
-   "achieved": 0.213685,
-   "numerator": 3176,
-   "denominator": 14863,
+   "target": 0.216923,
+   "achieved": 0.213864,
+   "numerator": 3190,
+   "denominator": 14916,
    "note": "over modelled SKUs; target is each type's census mix on the catalog's type mix",
    "band": [
-    0.19726,
-    0.236534
+    0.197356,
+    0.23649
    ]
   }
  ],
  "measurement_system_names": {
-  "Measurement System": 6206
+  "Measurement System": 6222
  },
  "measurement_system_values": {
-  "Fractional Inch": 3577,
+  "Fractional Inch": 3589,
   "Inch": 357,
   "Decimal Inch": 76,
-  "Metric": 2196
+  "Metric": 2200
  },
  "unit_suffix_distribution": {
-  "in": 30502,
-  "mm": 17195
+  "in": 30660,
+  "mm": 17217
  },
  "standards_present": 7804,
  "standards_multivalued": 1831,
@@ -4588,7 +4623,7 @@
   "Sizes Included": 59
  },
  "noncopy_audit": {
-  "n_skus_checked": 15281,
+  "n_skus_checked": 15332,
   "full_tuple_collisions": [],
   "sku_collisions": [],
   "verbatim_dimension_tuple_collisions": [
@@ -4757,24 +4792,24 @@
  },
  "figures": {
   "catalog": {
-   "modelled_types": 77,
-   "breadth_categories": 97,
+   "modelled_types": 78,
+   "breadth_categories": 96,
    "brands": 45
   },
   "drawings": {
-   "count": 15281,
-   "bytes": 41461432,
+   "count": 15332,
+   "bytes": 41576583,
    "geometry": {
-    "nominal": 187,
+    "nominal": 185,
     "partial": 2764,
-    "record": 12330
+    "record": 12383
    },
    "largest_bytes": 7650,
    "largest_product_type": "bearing_pullers"
   },
   "dispersion": {
-   "quantitative_attributes": 66,
-   "faceted_attributes": 59,
+   "quantitative_attributes": 67,
+   "faceted_attributes": 60,
    "faceted_low": 0.004,
    "faceted_high": 0.6944,
    "densest_faceted": "Dowel dia.",
@@ -4795,7 +4830,7 @@
    "identifier": "List number",
    "identifier_dispersion": 0.9575,
    "densest_terms_facet": "Style",
-   "densest_terms_facet_dispersion": 0.1484
+   "densest_terms_facet_dispersion": 0.1408
   },
   "flat_overmatch": {
    "attribute": "Shank dia.",

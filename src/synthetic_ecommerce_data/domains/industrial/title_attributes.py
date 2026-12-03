@@ -145,7 +145,7 @@ TITLE_ATTRIBUTES: dict[str, tuple[tuple[str, str | None], ...]] = {
         ("Type", None),
         ("Size", "Size"),
     ),
-    "eye_bolts": (("Thread Size", "Thread"),),
+    "eye_bolts": (("Thread Size", "Thread"), ("Shank Length", "Shank L")),
     "fastener_dispensers": (("Diameter", "Dia"),),
     "fastener_extractors": (("Piece Count", "Pc"),),
     "flange_nuts": (("Thread Size", "Thread"),),

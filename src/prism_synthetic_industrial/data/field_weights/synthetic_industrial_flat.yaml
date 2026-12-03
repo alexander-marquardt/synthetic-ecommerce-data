@@ -10,8 +10,8 @@
 # ``tests/test_prism_field_map_drift.py`` fails if this file and a fresh
 # derivation disagree. Editing this file alone reds that test; changing the
 # generator without rebuilding reds it too, which is the point -- the catalog
-# publishes 145 distinct attribute names and a hand-maintained list
-# of 145 declarations drifts from the data the first time either side moves.
+# publishes 146 distinct attribute names and a hand-maintained list
+# of 146 declarations drifts from the data the first time either side moves.
 #
 # WHICH ATTRIBUTES BECOME FACETS
 # -----------------------------------------------------------------------------
@@ -66,8 +66,8 @@
 #
 # MEASURED OUTCOME
 # -----------------------------------------------------------------------------
-#   attributes declared      145
-#   offered as facets        127  (1 numeric ranges, 126 terms)
+#   attributes declared      146
+#   offered as facets        128  (1 numeric ranges, 127 terms)
 #   declared, not faceted    18
 # =============================================================================
 
@@ -435,8 +435,8 @@ fields:
   - name: features
     type: terms
     source: facets.features
-  # Finish -- 23 distinct values over 4426 product-value pairs is 0.01 per product, below the 0.50 identifier threshold, so the values repeat
-  #   present on 9171 documents across 69 product type(s); 23 distinct values
+  # Finish -- 23 distinct values over 4456 product-value pairs is 0.01 per product, below the 0.50 identifier threshold, so the values repeat
+  #   present on 9222 documents across 69 product type(s); 23 distinct values
   - name: finish
     type: terms
     source: facets.finish
@@ -563,8 +563,8 @@ fields:
   - name: indicator
     type: terms
     source: facets.indicator
-  # Inside dia. -- a discrete list: the generator declares its values tabled, a standard's list of sizes, so they are offered as a list rather than an interval whatever the ratio; 65 distinct values over 373 product-value pairs is 0.17 per product
-  #   present on 373 documents across 3 product type(s); 65 distinct values
+  # Inside dia. -- a discrete list: the generator declares its values tabled, a standard's list of sizes, so they are offered as a list rather than an interval whatever the ratio; 83 distinct values over 423 product-value pairs is 0.20 per product
+  #   present on 426 documents across 4 product type(s); 83 distinct values
   - name: inside_dia
     type: terms
     source: facets.inside_dia
@@ -614,8 +614,8 @@ fields:
     type: terms
     source: facets.list_number
     facet: false
-  # Load capacity -- a discrete list: the generator declares its values tabled, a standard's list of sizes, so they are offered as a list rather than an interval whatever the ratio; 41 distinct values over 304 product-value pairs is 0.13 per product
-  #   present on 315 documents across 4 product type(s); 41 distinct values
+  # Load capacity -- a discrete list: the generator declares its values tabled, a standard's list of sizes, so they are offered as a list rather than an interval whatever the ratio; 53 distinct values over 354 product-value pairs is 0.15 per product
+  #   present on 368 documents across 5 product type(s); 53 distinct values
   - name: load_capacity
     type: terms
     source: facets.load_capacity
@@ -630,8 +630,8 @@ fields:
     type: terms
     source: facets.lubricant
     facet: false
-  # Material -- 64 distinct values over 6735 product-value pairs is 0.01 per product, below the 0.50 identifier threshold, so the values repeat
-  #   present on 13517 documents across 172 product type(s); 64 distinct values
+  # Material -- 64 distinct values over 6765 product-value pairs is 0.01 per product, below the 0.50 identifier threshold, so the values repeat
+  #   present on 13568 documents across 172 product type(s); 64 distinct values
   - name: material
     type: terms
     source: facets.material
@@ -662,7 +662,7 @@ fields:
     type: terms
     source: facets.maximum_workpiece_weight
   # Measurement system -- present on 42% of its product types' documents (floor 50%)
-  #   present on 6306 documents across 77 product type(s); 4 distinct values
+  #   present on 6322 documents across 78 product type(s); 4 distinct values
   - name: measurement_system
     type: terms
     source: facets.measurement_system
@@ -709,8 +709,8 @@ fields:
   - name: number_of_teeth
     type: terms
     source: facets.number_of_teeth
-  # Outside dia. -- a discrete list: the generator declares its values tabled, a standard's list of sizes, so they are offered as a list rather than an interval whatever the ratio; 124 distinct values over 1157 product-value pairs is 0.11 per product
-  #   present on 1742 documents across 8 product type(s); 124 distinct values
+  # Outside dia. -- a discrete list: the generator declares its values tabled, a standard's list of sizes, so they are offered as a list rather than an interval whatever the ratio; 132 distinct values over 1196 product-value pairs is 0.11 per product
+  #   present on 1784 documents across 9 product type(s); 132 distinct values
   - name: outside_dia
     type: terms
     source: facets.outside_dia
@@ -719,8 +719,8 @@ fields:
   - name: overall_height
     type: terms
     source: facets.overall_height
-  # Overall length -- a discrete list: the generator declares its values tabled, a standard's list of sizes, so they are offered as a list rather than an interval whatever the ratio; 264 distinct values over 3939 product-value pairs is 0.07 per product
-  #   present on 4547 documents across 19 product type(s); 264 distinct values
+  # Overall length -- a discrete list: the generator declares its values tabled, a standard's list of sizes, so they are offered as a list rather than an interval whatever the ratio; 268 distinct values over 3971 product-value pairs is 0.07 per product
+  #   present on 4579 documents across 20 product type(s); 268 distinct values
   - name: overall_length
     type: terms
     source: facets.overall_length
@@ -807,6 +807,11 @@ fields:
   - name: shank_diameter
     type: terms
     source: facets.shank_diameter
+  # Shank length -- a discrete list: the generator declares its values tabled, a standard's list of sizes, so they are offered as a list rather than an interval whatever the ratio; 20 distinct values over 53 product-value pairs is 0.38 per product
+  #   present on 53 documents across 1 product type(s); 20 distinct values
+  - name: shank_length
+    type: terms
+    source: facets.shank_length
   # Shank type -- 2 distinct values over 170 product-value pairs is 0.01 per product, below the 0.50 identifier threshold, so the values repeat
   #   present on 353 documents across 1 product type(s); 2 distinct values
   - name: shank_type
@@ -853,8 +858,8 @@ fields:
   - name: stock_fit
     type: terms
     source: facets.stock_fit
-  # Style -- 53 distinct values over 319 product-value pairs is 0.17 per product, below the 0.50 identifier threshold, so the values repeat
-  #   present on 574 documents across 23 product type(s); 53 distinct values
+  # Style -- 55 distinct values over 350 product-value pairs is 0.16 per product, below the 0.50 identifier threshold, so the values repeat
+  #   present on 627 documents across 24 product type(s); 55 distinct values
   - name: style
     type: terms
     source: facets.style
@@ -890,13 +895,13 @@ fields:
     type: terms
     source: facets.thread_pitch
     facet: false
-  # Thread size -- 67 distinct values over 2590 product-value pairs is 0.03 per product, below the 0.50 identifier threshold, so the values repeat
-  #   present on 2624 documents across 21 product type(s); 67 distinct values
+  # Thread size -- 67 distinct values over 2638 product-value pairs is 0.03 per product, below the 0.50 identifier threshold, so the values repeat
+  #   present on 2675 documents across 21 product type(s); 67 distinct values
   - name: thread_size
     type: terms
     source: facets.thread_size
-  # Thread type -- 5 distinct values over 1961 product-value pairs is 0.00 per product, below the 0.50 identifier threshold, so the values repeat
-  #   present on 3959 documents across 17 product type(s); 5 distinct values
+  # Thread type -- 5 distinct values over 1986 product-value pairs is 0.00 per product, below the 0.50 identifier threshold, so the values repeat
+  #   present on 4002 documents across 18 product type(s); 5 distinct values
   - name: thread_type
     type: terms
     source: facets.thread_type

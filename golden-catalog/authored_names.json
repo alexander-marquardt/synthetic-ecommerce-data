@@ -210,7 +210,14 @@
   "Overall length": "Overall Length"
  },
  "eye_bolts": {
-  "Thread size": "Thread Size"
+  "Inside dia.": "Inside Dia.",
+  "Load capacity": "Load Capacity",
+  "Measurement system": "Measurement System",
+  "Outside dia.": "Outside Dia.",
+  "Overall length": "Overall Length",
+  "Shank length": "Shank Length",
+  "Thread size": "Thread Size",
+  "Thread type": "Thread Type"
  },
  "fastener_extractors": {
   "Piece count": "Piece Count"
