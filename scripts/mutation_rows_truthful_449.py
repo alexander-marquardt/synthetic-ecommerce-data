@@ -25,8 +25,8 @@ ROWS: list[tuple[str, str, str, str, str | tuple[str, ...], str]] = [
     (
         "every vegetable punnet is asked for tomatoes",
         "grocery.py",
-        'marks["produce"] = PUNNET[flavor.name]',
-        'marks["produce"] = "tomato"',
+        '"produce": PUNNET[flavor.name]',
+        '"produce": "tomato"',
         f"{_T}::test_a_punnet_holds_what_the_title_says",
         "the grocery family passes the produce of its own variety",
     ),

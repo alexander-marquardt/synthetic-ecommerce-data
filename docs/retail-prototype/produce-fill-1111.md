@@ -23,6 +23,21 @@ for a round fruit once a house style frames it, so the contact sheets report bot
 `tests/test_produce_fill_1111.py` pins the floors over every `FRUIT` x pack form x count, the
 gloss on each fruit and the ground shadow.
 
+**Each product's fruit is its own (gen#1311).** Before it, every product of one fruit drew one
+fixed figure, so a search for "orange" showed the same orange in a few frames. `produce_variation.of`
+now hashes the product id into five levers, each within the fruit's natural range: shade (the hue
+turned up to 10 degrees, lightness up to 0.06), size (0.92 to 1.08), shape (one axis 0.92 to 1.0 of
+the other, a lean up to 3 degrees), leaf and stem (0, 1 or 2 leaves drooping up to 24 degrees, the
+stem leaning up to 10), and surface (each dimple, seed or eye and the highlight moved). A motif
+marks its parts `class="leaf|stem|speck|shine"` and `produce_variation.vary` acts on the marks, so
+no fruit is varied by its own code. The smallest size is the figure as drawn and the other axis of
+a squash is drawn longer, so a varied pile still holds its floor: over 40 product ids per fruit and
+count, the lowest fill is 0.97 of its floor, where the one fixed figure's was 0.93. A hand, a bunch
+or a heap keeps the motif's size, shape and stem (`kit_produce.arranged`), since it is fitted whole
+to its room. Every SKU of a product shares its fruit (`grocery` seeds a punnet by the product id
+too). `tests/test_produce_variation_1311.py` checks that two products of one type differ in at least
+3 of the 5 levers on 95% of pairs, measured on the drawn fruit, and that each lever stays in range.
+
 **A banana, carrot or cherry pile has its own arrangement (slice 3, first cut).** `PILES`' grid
 leaves a long or forked fruit's box mostly empty (0.38 to 0.57 before), so three or more of
 them are laid out by `kit_produce.ARRANGE` and the whole arrangement is scaled to fill `ROOM`:

@@ -134,9 +134,9 @@ def _line(d: str, width: float = LW_DETAIL, extra: str = "", stroke: str = INK) 
     return _path(d, "none", width, extra, stroke)
 
 
-def _highlight(d: str, width: float, opacity: float) -> str:
+def _highlight(d: str, width: float, opacity: float, extra: str = "") -> str:
     """A white gloss stroke (bottle shoulder, fruit skin)."""
-    return _line(d, width, f' stroke-opacity="{opacity:g}"', "#ffffff")
+    return _line(d, width, f' stroke-opacity="{opacity:g}"{extra}', "#ffffff")
 
 
 def _mirror(d: str) -> str:

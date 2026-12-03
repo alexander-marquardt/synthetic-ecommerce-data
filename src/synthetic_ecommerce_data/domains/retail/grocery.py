@@ -444,7 +444,7 @@ def _drawing(
         own = {"flavor": flavor.name, "pack_size": pack["pack_size"]}
         marks |= {k: own[k] for k in DAIRY_PARAMS[shape]}
     if shape == "punnet":
-        marks["produce"] = PUNNET[flavor.name]
+        marks |= {"produce": PUNNET[flavor.name], "seed": pid}  # its own produce (gen#1311)
     if shape == "loaf":  # a loaf is drawn by its crust and the form its line names (gen#1126)
         marks |= {"flavor": flavor.name, "form": kit_bread.form_of(head, flavor.name)}
     if shape == "wine_bottle":  # each SKU draws its own size against the line's largest (gen#1127)
