@@ -41,7 +41,9 @@ OVER_BUDGET = [
     "tests/test_nails_751.py",
 ]
 LEFT_OUT = "shuffled pass: left out (over the seed budget): " + " ".join(OVER_BUDGET)
-PYTEST = "uv run -q --locked pytest" + "".join(f" --deselect {f}" for f in OVER_BUDGET)
+PYTEST = "uv run -q --locked pytest -p file_times --file-times-at=540" + "".join(
+    f" --deselect {f}" for f in OVER_BUDGET
+)
 
 sys.path.insert(0, str(REPO / "scripts"))
 import local_ci_jobs  # noqa: E402
@@ -231,6 +233,7 @@ with open(os.environ["FAKE_RECORD"], "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\\n")
 print(os.environ["FAKE_LAST"])
 """
+UV_RECORD = '#!/bin/sh\necho "uv $*" >>"$FAKE_UV"\n'
 
 
 def _git(root: Path, *args: str) -> str:
@@ -260,9 +263,14 @@ def _checkout(tmp_path: Path, count: int) -> tuple[Path, str, list[str]]:
     return root, base, files
 
 
-def _run_leg(root: Path, base: str, tmp_path: Path, leg: int):
+def _run_leg(
+    root: Path, base: str, tmp_path: Path, leg: int, *, planted_pass: str = FAKE_PASS_CALLS,
+    uv_script: str = UV_RECORD, swaps: tuple[tuple[str, str], ...] = (),
+    env_extra: dict | None = None,
+):  # fmt: skip
     """-> (exit status, output, summary lines, each pass call's argv, the plan step's outputs):
-    one leg of the matrix, as GitHub runs it, its `matrix.shard` and `strategy.job-total` set."""
+    one leg of the matrix, as GitHub runs it, its `matrix.shard` and `strategy.job-total` set;
+    ``swaps`` are (old, new) replacements in the emitted script."""
     job = _job()
     for step in job["steps"]:
         if "run" in step:
@@ -275,12 +283,14 @@ def _run_leg(root: Path, base: str, tmp_path: Path, leg: int):
     here = tmp_path / f"leg{leg}"
     (here / "bin").mkdir(parents=True)
     planted = here / "shuffled_pass.py"
-    planted.write_text(FAKE_PASS_CALLS)
+    planted.write_text(planted_pass)
     script = script.replace(IMAGE_PASS, str(planted)).replace(
         "python3 scripts/shuffled_groups.py ", f"python3 {REPO / 'scripts' / 'shuffled_groups.py'} "
     )
+    for old, new in swaps:
+        script = script.replace(old, new)
     uv = here / "bin" / "uv"
-    uv.write_text('#!/bin/sh\necho "uv $*" >>"$FAKE_UV"\n')
+    uv.write_text(uv_script)
     uv.chmod(0o755)
     summary, record, outputs = here / "summary.md", here / "record.jsonl", here / "outputs"
     env = {
@@ -291,6 +301,7 @@ def _run_leg(root: Path, base: str, tmp_path: Path, leg: int):
         "FAKE_RECORD": str(record),
         "FAKE_UV": str(here / "uv.log"),
         "FAKE_LAST": "shuffled pass: success: shuffled 1 test file, seed 1 ok (9s)",
+        **(env_extra or {}),
     }
     done = subprocess.run(
         ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
@@ -352,3 +363,146 @@ def test_each_group_runs_in_its_own_leg_and_each_changed_file_in_exactly_one_gro
                 for n in mine
             ]
     assert sorted(ran) == sorted(files), "each changed file runs in exactly one group"
+
+
+#: A seed that hits the 10 min cap is killed, and a killed pytest prints no ``--durations``. On
+#: #1289 the log ended ``shuffled seed 13591657 timed out after 10 min`` after a row of dots, and
+#: no file was named (#1051's comment of 2026-11-28T00:27Z). ``tests/file_times.py`` tallies each
+#: file's time and prints it before the cap; the step loads it through the pass's ``--pytest``.
+TALLY = "time per test file:"
+REPLAY_1289 = REPO / "tests" / "data" / "shuffled_1289" / "changed_test_files.json"
+#: The replay, scaled down: a test file sleeps SCALE s for each of its weight's seconds, the
+#: stand-in pass kills the seed after CAP_S (the image's 600 s), and the tally prints AT_S into
+#: the run (the step's 540 s). #1289's first group (356 s by the weights) needs 10.7 s, its first
+#: file, test_catalog_brands_voice.py (170.6 s), 5.1 s: the tally comes after that file, and the
+#: kill comes over 1 s before the group's end, with 3.5 s to spare for pytest's start on a loaded
+#: shard.
+SCALE, CAP_S, AT_S = 0.03, 9.5, 6.0
+#: The image's pass on its timeout path, cut to what this replay needs: it reads the change from
+#: --base, runs the --pytest command on it once, kills it at FAKE_CAP_S, writes its output and
+#: ends as the pass does. ``ci_shuffle_plugin`` is a planted stand-in that only takes the seed.
+REPLAY_PASS = """\
+import os, shlex, subprocess, sys, tempfile
+args = sys.argv[1:]
+base, pytest = args[args.index("--base") + 1], shlex.split(args[args.index("--pytest") + 1])
+diff = ["git", "diff", "--name-only", "-M", "--diff-filter=AMR", base, "HEAD"]
+names = subprocess.run(diff, capture_output=True, text=True, check=True).stdout.split()
+files = sorted(f for f in names if f.startswith("tests/test_"))
+seed = 13591657
+plugin = ["-p", "no:cacheprovider", "-p", "ci_shuffle_plugin", f"--shuffle-seed={seed}"]
+argv = [*pytest, *plugin, *files]
+n = len(files)
+print(f"== shuffled pass (agent-ops#1936), seed {seed}, {n} changed test files; reproduce:")
+print("   " + shlex.join(argv), flush=True)
+with tempfile.TemporaryFile(mode="w+", errors="replace") as buf:
+    try:
+        cap = float(os.environ["FAKE_CAP_S"])
+        subprocess.run(argv, stdout=buf, stderr=subprocess.STDOUT, timeout=cap)
+    except subprocess.TimeoutExpired:
+        buf.seek(0)
+        sys.stdout.write(buf.read())
+        print(f"shuffled pass: error: shuffled seed {seed} timed out after 10 min")
+        sys.exit(2)
+    buf.seek(0)
+    sys.stdout.write(buf.read())
+print("shuffled pass: the replay's seed ended before its cap")
+sys.exit(3)
+"""
+#: ``uv sync`` is recorded; ``uv run -q --locked pytest ...`` becomes this interpreter's pytest,
+#: exec'd so the pass's kill reaches pytest itself.
+UV_PYTEST = (
+    '#!/bin/sh\necho "uv $*" >>"$FAKE_UV"\n[ "$1" = run ] || exit 0\nshift 3\n'
+    'exec "$FAKE_PYTHON" -m "$@"\n'
+)
+
+
+def test_a_tally_lists_the_started_files_slowest_first_and_the_running_test():
+    import file_times  # noqa: PLC0415  (tests/, on pythonpath)
+
+    seconds = {"tests/test_a.py": 12.0, "tests/test_b.py": 170.6, "tests/test_c.py": 40.25}
+    done = {"tests/test_a.py": 3, "tests/test_b.py": 1, "tests/test_c.py": 2}
+    total = {"tests/test_a.py": 3, "tests/test_b.py": 4, "tests/test_c.py": 5, "tests/test_d.py": 2}
+    lines = file_times.tally(
+        seconds, done, total, ("tests/test_b.py::test_x[2]", 31.0), 541.2,
+        label="at 540 s, before the seed cap", seed=13591657, top=2,
+    )  # fmt: skip
+    assert lines == [
+        f"{TALLY} seed 13591657, at 540 s, before the seed cap, 3 of 4 files started, "
+        "541 s since start, slowest first (#1051)",
+        f"{TALLY}    170.6 s  1/4 tests  tests/test_b.py",
+        f"{TALLY}     40.2 s  2/5 tests  tests/test_c.py",
+        f"{TALLY}     12.0 s  in 1 more files",
+        f"{TALLY} running now: tests/test_b.py::test_x[2], 31.0 s so far",
+    ]
+
+
+def _replay_checkout(tmp_path: Path) -> tuple[Path, str, dict[str, float]]:
+    """#1289's merge as a throwaway repository: its 42 changed test files at their weights
+    (``tests/data/shuffled_1289/``), each two tests that sleep in proportion to its weight."""
+    weights = json.loads(REPLAY_1289.read_text())["weights"]
+    root = tmp_path / "checkout"
+    (root / "tests").mkdir(parents=True)
+    (root / "scripts").mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    (root / "tests/test_old.py").write_text("")
+    (root / "scripts/ci_shard_weights.json").write_text(json.dumps(weights))
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "base")
+    base = _git(root, "rev-parse", "HEAD")
+    for f, w in weights.items():
+        (root / f).write_text(
+            "import time\n\nimport pytest\n\n\n@pytest.mark.parametrize('half', [1, 2])\n"
+            f"def test_half(half):\n    time.sleep({w * SCALE / 2:.3f})\n"
+        )
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "#1289's changed test files")
+    return root, base, weights
+
+
+def test_the_1289_timeout_replay_names_the_files_that_used_the_time(tmp_path):
+    """#1289's first leg, scaled down, through the job's step: the seed is killed at its cap
+    with no end of run, and the log and the check's summary still name each started file of
+    its group with its seconds, slowest first, and the test running at the tally."""
+    root, base, weights = _replay_checkout(tmp_path)
+    shims = tmp_path / "shims"
+    shims.mkdir()
+    (shims / "ci_shuffle_plugin.py").write_text(
+        "def pytest_addoption(parser):\n    parser.addoption('--shuffle-seed', type=int)\n"
+    )
+    status, out, lines, _, _ = _run_leg(
+        root, base, tmp_path, 1, planted_pass=REPLAY_PASS, uv_script=UV_PYTEST,
+        swaps=(("--file-times-at=540", f"--file-times-at={AT_S}"),),
+        env_extra={
+            "FAKE_CAP_S": str(CAP_S),
+            "FAKE_PYTHON": sys.executable,
+            "PYTHONPATH": os.pathsep.join([str(REPO / "tests"), str(shims)]),
+        },
+    )  # fmt: skip
+    assert status == 2, out
+    last = "shuffled pass: error: shuffled seed 13591657 timed out after 10 min"
+    group = next(x for x in lines if x.startswith("shuffled pass: group 1 of "))
+    mine = group.rsplit(": ", 1)[1].split()
+    assert mine and set(mine) <= set(weights)
+    # Killed, so pytest never printed its own end, nor the tally's whole-run copy.
+    assert "the whole run" not in out and not re.search(r"\d+ passed", out)
+    tally = [x for x in out.splitlines() if x.startswith(TALLY)]
+    assert tally, out
+    # The kill leaves pytest's row of dots unended, so the pass's last line follows them in the
+    # log; the summary has the line alone, then the log's last tally.
+    assert any(x.endswith(last) and x != last for x in out.splitlines()), out
+    assert lines[lines.index(last) + 1 :] == tally, "the summary carries the log's last tally"
+    head, *rows = tally
+    assert head.startswith(f"{TALLY} seed 13591657, at {AT_S:.0f} s, before the seed cap, ")
+    running = [x for x in rows if " running now: " in x]
+    files = [re.fullmatch(rf"{TALLY} +([\d.]+) s  (\d+)/2 tests  (\S+)", x) for x in rows]
+    files = [m for m in files if m]
+    assert len(files) + len(running) == len(rows), rows
+    assert files and {m.group(3) for m in files} <= set(mine)
+    started = re.search(r", (\d+) of (\d+) files started, ", head)
+    assert started and started.groups() == (str(len(files)), str(len(mine))), head
+    # #1289's largest file of the group ran whole before the tally and is named first.
+    assert len(files) >= 2 and files[0].group(2, 3) == ("2", "tests/test_catalog_brands_voice.py")
+    seconds = [float(m.group(1)) for m in files]
+    assert seconds == sorted(seconds, reverse=True)
+    assert sum(seconds) <= CAP_S
+    assert len(running) == 1 and running[0].split("running now: ")[1].split("::")[0] in mine
