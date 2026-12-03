@@ -35,7 +35,7 @@ NEWLY_LABELLED = (
 #: kit_cleaning's shapes that #1213 stands on a labelled shadow; the catalogue draws them turned.
 CLEANING_1213 = ("angled_bottle", "jug", "squeeze_bottle")
 #: kit_goods' shapes that #1212 redraws on a labelled shadow; the catalogue draws them turned.
-GOODS_1212 = ("pump",)
+GOODS_1212 = ("pump", "mesh_bag")
 #: Slice 1's shapes, which labelled their shadow already.
 SLICE_1 = (
     "produce_pile", "punnet", "loaf", "chocolate_box", "hot_chocolate", "milk_carton", "milk_jug",
