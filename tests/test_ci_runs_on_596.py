@@ -90,6 +90,7 @@ HOSTED = {
     "cancel-on-red-customer-name-check",
     "cancel-on-red-no-derived-files",
     "cancel-on-red-dependency-review",
+    "cancel-on-red-test-plan",
 }
 
 
