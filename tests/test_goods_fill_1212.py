@@ -5,7 +5,8 @@ plain sheet and measured with #1129's sweep (``picture_fill_1129.measure``): the
 product area (``house_styles.TURN_AREA``) it paints, its highlight and its shadow. Every SKU of
 these types builds at one pack, so each SKU is each pack it sells. Slice 1 is ``kit_goods``'
 stroke-drawn shapes: hangers, a coat stand, shoe laces, jump leads, a hook rail and a pump, and a
-foot pump's own drawing apart from the bike pump's."""
+foot pump's own drawing apart from the bike pump's. Slice 3 is ``kit_plain_goods`` (a plant pot at
+every diameter, a battery pack, a picture hook) and ``kit_sewing`` (sewing thread, yarn)."""
 
 from __future__ import annotations
 
@@ -29,6 +30,11 @@ TYPES = {
     ("Wall Hooks", "hook_rail"): 7,
     ("Bike Pump", "pump"): 1,
     ("Foot Pumps", "foot_pump"): 4,
+    ("Plant Pot", "plant_pot"): 5,
+    ("Battery", "battery"): 2,
+    ("Picture Hook", "picture_hook"): 2,
+    ("Sewing Thread", "sewing_thread"): 26,
+    ("Yarn", "yarn"): 78,
 }
 FLOOR = 0.50
 #: The named exceptions, each at its measured floor: a coat stand is a pole on a foot, about
