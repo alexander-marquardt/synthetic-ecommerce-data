@@ -455,6 +455,19 @@ bottle (40%) are narrower than half the area at its full height, so they take no
 `tests/test_fill_cleaning_1213.py` names each one's floor. Contact sheet:
 [cleaning-fill-1213.png](images/cleaning-fill-1213.png).
 
+THE FILL (gen#1213, slice 2). `kit_cleaning_care` and `kit_paper` are drawn the same way,
+with slice 1's ground shadow and its light (`kit_cleaning._ground`, `_lit`, `_side`). A sponge
+is a block seen from above, lit across its front and its top, so the scourer of a rear sponge
+in a six-pack is not one solid color; a cloth lies folded flat. A box of tablets and a tub of
+pods stand with one tablet or pod before them. A tissue box is seen a little from its left,
+its top and side showing, and the flat box is drawn tall enough that a four- and a twelve-pack
+still fill half. A roll of paper towels lies on its side, its first sheets unrolled before
+it, because an upright roll is twice as tall as it is wide and painted under half; `roll_size`
+(`TOWEL_SIZES`) is now the roll's girth. Over every built SKU the least each type paints is:
+sponges and cloths 54%, tablets 57%, pods 56%, tissues 52%, paper towels 59%
+(`tests/test_fill_cleaning_1213.py`, floor 0.50). Contact sheet, main above and this below:
+[cleaning-paper-fill-1213.png](images/cleaning-paper-fill-1213.png).
+
 ### `tub` is drawn as a real lidded tub (gen#1028)
 
 The maintainer: "that 'tub' drawing label feels a bit misleading if it looks like a cup". The

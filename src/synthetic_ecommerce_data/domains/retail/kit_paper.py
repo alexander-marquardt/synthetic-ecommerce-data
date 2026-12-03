@@ -27,7 +27,8 @@ laid on its side, lit from above, its sheets unrolled before it. Each stands on 
 (``class="ground"``), which the fill measure does not count, and paints over half the product area
 at every params value (``tests/test_fill_cleaning_1213.py``). An upright towel roll is about twice
 as tall as it is wide, so at full height it painted under half; lying down with a sheet pulled out,
-as a roll is shown in use, a regular roll paints 59%.
+as a roll is shown in use, a regular roll paints 59%. The flat tissue box is drawn tall enough
+that its four- and twelve-packs, two and three across, still paint 52%.
 """
 
 from __future__ import annotations
@@ -65,14 +66,14 @@ END_TILT = 0.36
 #: The light over a roll lying down (lit on top, shaded under it) and over the sheets unrolled
 #: before it (in the roll's shadow at the back, lit at the front).
 _TOWEL_DEFS = (
-    '<defs><linearGradient id="ppr-roll" x1="0" y1="0" x2="0" y2="1">'
+    '<linearGradient id="ppr-roll" x1="0" y1="0" x2="0" y2="1">'
     '<stop offset="0" stop-color="#ffffff" stop-opacity=".5"/>'
     '<stop offset=".4" stop-color="#ffffff" stop-opacity="0"/>'
     '<stop offset="1" stop-color="#000000" stop-opacity=".24"/></linearGradient>'
     '<linearGradient id="ppr-sheet" x1="0" y1="0" x2="0" y2="1">'
     '<stop offset="0" stop-color="#000000" stop-opacity=".22"/>'
     '<stop offset=".4" stop-color="#000000" stop-opacity="0"/>'
-    '<stop offset="1" stop-color="#ffffff" stop-opacity=".35"/></linearGradient></defs>'
+    '<stop offset="1" stop-color="#ffffff" stop-opacity=".35"/></linearGradient>'
 )
 #: How many plies each ``ply`` draws at a roll's or a tissue's edge.
 PLIES = {"2-ply": 2, "3-ply": 3, "4-ply": 4}
@@ -194,7 +195,7 @@ def tissue_box(paint: str, fill: Fill, label: str | None, box: str = "cube",
     if box == "cube":
         x0, x1, y0, dx, dy = 60, 276, 132, 56, 60
     else:
-        x0, x1, y0, dx, dy = 40, 316, 212, 50, 80
+        x0, x1, y0, dx, dy = 44, 318, 192, 48, 80
     y1 = BASE
     front = f"M{x0},{y0} L{x1},{y0} L{x1},{y1:g} L{x0},{y1:g} Z"
     out = [

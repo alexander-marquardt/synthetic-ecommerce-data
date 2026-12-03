@@ -32,8 +32,9 @@ top and side show. The light falls across its front (``kit_cleaning._lit``, the 
 lays over a cleaning pack), a white gloss stroke runs down its lit edge, and it stands on a ground
 shadow (``class="ground"``), which the fill measure does not count. A sponge is a block seen from
 above, its scourer the top layer; a cloth lies folded flat. At every params value each paints over
-half the product area (``tests/test_fill_cleaning_1213.py``): the smallest, a 30-count box and a
-24-load tub, paint 57% and 59%.
+half the product area (``tests/test_fill_cleaning_1213.py``): over every built SKU the least a
+sponge or cloth paints is 54%, a box of tablets 57% and a tub of pods 56%. The sponge's top is lit
+too, so the scourers of a six-pack's rear rows are not one solid color.
 """
 
 from __future__ import annotations
@@ -91,7 +92,7 @@ def _tag(out: list[str], label: str | None, x: float, y: float, w: float, h: flo
 def _sponge(paint: str, fill: Fill, layer: str | None, cellulose: bool) -> list[str]:
     """A sponge block in its color, seen a little from above and its left: its top, its front
     and its right side, the scourer (when it has one) the top layer of the block."""
-    x0, x1, y0, dx, dy = 44, 314, 222, 50, 100
+    x0, x1, y0, dx, dy = 44, 314, 210, 50, 100
     front = f"M{x0},{y0} L{x1},{y0} L{x1},{BASE:g} L{x0},{BASE:g} Z"
     top = f"M{x0},{y0} L{x0 + dx},{y0 - dy} L{x1 + dx},{y0 - dy} L{x1},{y0} Z"
     side = f"M{x1},{y0} L{x1 + dx},{y0 - dy} L{x1 + dx},{BASE - dy:g} L{x1},{BASE:g} Z"
@@ -112,7 +113,7 @@ def _sponge(paint: str, fill: Fill, layer: str | None, cellulose: bool) -> list[
         out.append(_line(" ".join(
             f"M{x0 + 40 + 22 * i + 0.5 * j * dx / 4:g},{y0 - 14 - j * 18} l10,-4"
             for j in range(5) for i in range(11)), 1.4, "", grain))  # fmt: skip
-    out += _lit(front)
+    out += _lit(front, top)
     if cellulose:
         pore = _shade(fill.base, 0.32)
         out += [_ell(x0 + 26 + 40 * (i % 7), y0 + 22 + 26 * (i // 7) + 6 * (i % 2), 7 + (i % 3) * 3,

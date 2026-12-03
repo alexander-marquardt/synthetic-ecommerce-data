@@ -52,11 +52,12 @@ from synthetic_ecommerce_data.domains.retail.kit import (
 #: The baseline every pack stands on.
 BASE = 352.0
 #: The light across a front face: lit at its left edge, clear in the middle, shaded at its right.
+#: Bare, not in a ``<defs>``: a pack copies the drawing into its own ``<defs>`` (gen#1213).
 _LIT_DEFS = (
-    '<defs><linearGradient id="cln-lit" x1="0" y1="0" x2="1" y2="0">'
+    '<linearGradient id="cln-lit" x1="0" y1="0" x2="1" y2="0">'
     '<stop offset="0" stop-color="#ffffff" stop-opacity=".38"/>'
     '<stop offset=".42" stop-color="#ffffff" stop-opacity="0"/>'
-    '<stop offset="1" stop-color="#000000" stop-opacity=".24"/></linearGradient></defs>'
+    '<stop offset="1" stop-color="#000000" stop-opacity=".24"/></linearGradient>'
 )
 #: The kinds each shape with a ``kind`` param draws.
 KINDS = {"angled_bottle": ("toilet", "machine"), "jug": ("detergent", "softener")}
