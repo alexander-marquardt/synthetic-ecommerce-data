@@ -16,7 +16,9 @@ union of their facets.
 - The three shapes are in `kit_plain_goods.py`. A battery reads the cell its row states
   (`battery_size`), so an AAA is the thinner cell; the proportions are the real cells' (IEC 60086).
 - Each product is colorless: its color is its material or its casing, not a choice a shopper makes.
-- A pack's count comes from its `pack_size` attribute, so `pack_copies` draws that many.
+- A pack's count comes from its `pack_size` attribute. A pack of batteries or of picture hooks is
+  drawn as the card it hangs on in the shop, the row's `count` of cells or hooks under a blister
+  (gen#1212), so `pack_copies` lays out no copies of it.
 
 `tests/test_retail_breadth_leaves_34.py` holds each leaf to one or two products, each title to its
 plain word, and each shape to a text-free drawing that its parameter changes.

@@ -48,11 +48,12 @@ __all__ = [
 #: fills the figure area at full size, and its smallest frame draws at 0.74 / 0.90 = 0.82 of that
 #: (the shared ladder: 0.61), so every frame size still spans most of the figure area. A dining
 #: table's, a bookcase's, a mirror's and a sofa bed's smallest size draws at 0.84 / 0.90 = 0.93 of
-#: its largest, so it too holds half of the product area (#1214); a desk fan's smallest blade size
-#: and a ceiling fan's smallest span draw at 0.86 / 0.90 = 0.96 of its largest (#1211).
+#: its largest, so it too holds half of the product area (#1214), and so does a plant pot's
+#: smallest diameter (#1212); a desk fan's smallest blade size and a ceiling fan's smallest span
+#: draw at 0.86 / 0.90 = 0.96 of its largest (#1211).
 BOTTOMS: dict[str, float] = {
     "bicycle": 0.74, "bookcase": 0.84, "ceiling_fan": 0.86, "desk_fan": 0.86, "dining_table": 0.84,
-    "mirror": 0.84, "sofa_bed": 0.84,
+    "mirror": 0.84, "plant_pot": 0.84, "sofa_bed": 0.84,
 }  # fmt: skip
 
 

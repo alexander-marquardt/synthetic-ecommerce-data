@@ -1,6 +1,6 @@
 """What a shard's plan costs, and the edges of an import by computed name (#1035).
 
-* A run plans once: the ``ceiling-catalogue`` job writes every shard's plan, and a shard reads its
+* A run plans once: the ``test-plan`` job writes every shard's plan, and a shard reads its
   own before it checks out, so a shard with no file costs seconds.
 * A selection searches each text once for a changed file.
 * A script imports by a computed name when its code does. A comment, a docstring or a pattern that
@@ -44,6 +44,10 @@ def _steps(tmp_path: Path, saved: str | None, shard: str, *steps: str) -> tuple[
     """Run the named steps of shard ``shard``, in order, on a runner whose plan artifact holds
     ``saved`` as shard 1's plan. The last step's exit status and what GITHUB_OUTPUT holds."""
     _write(tmp_path, {"scripts/ci_shards.py": PLANNER, "scripts/ci_run_pytest.py": RUNNER})
+    # The Tests step splits the plan's files by their text (scripts/ci_shared_builds.py, #1035).
+    split = (REPO / "scripts" / "ci_shared_builds.py").read_text(encoding="utf-8")
+    tests = {"tests/test_a.py": "", "tests/test_b.py": ""}
+    _write(tmp_path, {"scripts/ci_shared_builds.py": split, **tests})
     output = tmp_path / "output"
     output.write_text("")
     plans = tmp_path / "temp" / "test-plans"
@@ -108,8 +112,8 @@ def test_a_shard_reads_its_plan_before_it_checks_out_and_checks_out_only_with_a_
 
 
 def test_the_run_plans_every_shard_of_the_matrix_once_where_the_shards_read_it() -> None:
-    job = CI["jobs"]["ceiling-catalogue"]
-    assert CI["jobs"]["tests"]["needs"] == "ceiling-catalogue"
+    job = CI["jobs"]["test-plan"]
+    assert CI["jobs"]["tests"]["needs"] == "test-plan"
     planned = [s["run"] for s in job["steps"] if "--plans-out" in s.get("run", "")]
     assert len(planned) == 1, "the plan is not made in the job the shards wait for"
     assert re.search(r"--of (\d+)", planned[0])[1] == str(len(SHARDS)), "not the matrix's count"
@@ -119,7 +123,7 @@ def test_the_run_plans_every_shard_of_the_matrix_once_where_the_shards_read_it()
     assert upload["with"]["path"] == "${{ runner.temp }}/test-plans"
     assert upload["with"]["if-no-files-found"] == "error"
     checkout = next(s for s in job["steps"] if s.get("uses", "").startswith("actions/checkout"))
-    assert "'0'" in str(checkout.get("with", {}).get("fetch-depth")), "the base is not reachable"
+    assert checkout.get("with", {}).get("fetch-depth") == 0, "the base is not reachable"
 
 
 def _main(*args: str) -> int:

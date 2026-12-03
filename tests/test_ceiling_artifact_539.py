@@ -29,6 +29,8 @@ from synthetic_ecommerce_data.domains.retail import retail_figures, scale
 REPO = Path(__file__).resolve().parent.parent
 CI = yaml.safe_load((REPO / ".github" / "workflows" / "ci.yaml").read_text(encoding="utf-8"))
 TESTS = CI["jobs"]["tests"]
+#: The Tests step's second session: the files that read a shared build (#1035).
+READERS = 'session -builds "${reads[@]}"'
 SMALL = scale.Scaled(records=[{"product_id": "A", "sku_count": 1, "sizes": ("S", "M")}],
                      template_of={"A": "B"})  # fmt: skip
 ROOT_CONFTEST = "import worker_peak\n\n\ndef pytest_configure(config):\n" \
@@ -188,26 +190,36 @@ def test_a_real_build_survives_the_pickle() -> None:
     assert pickle.loads(pickle.dumps(built, pickle.HIGHEST_PROTOCOL)) == built
 
 
-def test_every_shard_with_a_file_to_run_downloads_the_catalogue() -> None:
-    assert TESTS.get("needs") == "ceiling-catalogue"
-    download = next(
-        s for s in TESTS["steps"]
-        if s.get("uses", "").startswith("actions/download-artifact")
-        and s["with"]["name"] == "ceiling-catalogue"
-    )  # fmt: skip
-    assert download.get("if") == "steps.select.outputs.run == 'true'"
+def _fetched() -> dict[str, str]:
+    """What a shard fetches itself (scripts/ci_shared_builds.py, #1035): each artifact's name and
+    the job leg that uploads it."""
+    path = REPO / "scripts" / "ci_shared_builds.py"
+    spec = importlib.util.spec_from_file_location("ci_shared_builds", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["ci_shared_builds"] = module
+    spec.loader.exec_module(module)
+    return module.LEGS
+
+
+def test_every_shard_with_a_reader_fetches_the_catalogue_the_ceiling_leg_uploads() -> None:
+    """A shard no longer waits for the job (#1035): it fetches the artifact once the leg has it."""
+    assert TESTS.get("needs") == "test-plan"
     upload = next(
         s for s in CI["jobs"]["ceiling-catalogue"]["steps"]
         if s.get("uses", "").startswith("actions/upload-artifact")
+        and s["with"]["name"] == "ceiling-catalogue"
     )  # fmt: skip
-    assert download["with"]["name"] == upload["with"]["name"]
-    assert download["with"]["path"] == upload["with"]["path"] == "build/ceiling"
+    assert upload["if"] == "matrix.shard == 'ceiling'"
+    assert upload["with"]["path"] == "build/ceiling"
+    assert _fetched()["ceiling-catalogue"] == "ceiling-catalogue (ceiling)"
+    run = next(s for s in TESTS["steps"] if s.get("name") == "Tests")["run"]
+    assert "--out-ceiling build/ceiling" in run
 
 
 def test_the_shards_point_the_workers_at_what_they_downloaded() -> None:
     run = next(s for s in TESTS["steps"] if s.get("name") == "Tests")["run"]
     assert 'export RETAIL_FIGURES_CACHE="$PWD/build/ceiling"' in run
-    assert run.index("RETAIL_FIGURES_CACHE") < run.index("ci_run_pytest.py")
+    assert run.index('wait "$waiter"') < run.index("RETAIL_FIGURES_CACHE") < run.index(READERS)
 
 
 def test_the_catalogue_job_runs_on_every_event_and_builds_where_it_uploads() -> None:
@@ -219,8 +231,8 @@ def test_the_catalogue_job_runs_on_every_event_and_builds_where_it_uploads() -> 
 
 def test_the_shared_100k_files_are_built_in_a_leg_of_the_job_and_named_to_the_workers() -> None:
     """The 100K files of tests/shared_builds.py are built once per run (#790): the job's
-    ``hundred_k`` leg builds and uploads them, and a shard downloads them where it names them
-    in ``SHARED_BUILDS_DIR`` before the tests run."""
+    ``hundred_k`` leg builds and uploads them, and a shard fetches them (#1035) where it names
+    them in ``SHARED_BUILDS_DIR`` before the tests that read them run."""
     job = CI["jobs"]["ceiling-catalogue"]
     legs = job.get("strategy", {}).get("matrix", {}).get("shard", [])
     assert sorted(legs) == ["ceiling", "hundred_k"]
@@ -233,16 +245,11 @@ def test_the_shared_100k_files_are_built_in_a_leg_of_the_job_and_named_to_the_wo
     )  # fmt: skip
     assert upload["if"] == "matrix.shard == 'hundred_k'"
     assert upload["with"]["path"] == "build/hundred_k"
-    download = next(
-        s for s in TESTS["steps"]
-        if s.get("uses", "").startswith("actions/download-artifact")
-        and s["with"]["name"] == "hundred-k-builds"
-    )  # fmt: skip
-    assert download.get("if") == "steps.select.outputs.run == 'true'"
-    assert download["with"]["path"] == "build/hundred_k"
+    assert _fetched()["hundred-k-builds"] == "ceiling-catalogue (hundred_k)"
     run = next(s for s in TESTS["steps"] if s.get("name") == "Tests")["run"]
+    assert "--out-hundred-k build/hundred_k" in run
     assert 'export SHARED_BUILDS_DIR="$PWD/build/hundred_k"' in run
-    assert run.index("SHARED_BUILDS_DIR") < run.index("ci_run_pytest.py")
+    assert run.index('wait "$waiter"') < run.index("SHARED_BUILDS_DIR") < run.index(READERS)
 
 
 def test_the_local_run_reaches_the_catalogue_job_before_the_tests() -> None:

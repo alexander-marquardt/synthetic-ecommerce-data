@@ -85,8 +85,8 @@ reading, made by `uv run python -m synthetic_ecommerce_data.domains.retail.pack_
 | Arts and Crafts Kit | 15 | 15 | own drawing | Watercolor Painting Set, 15 Piece |
 | Arts and Crafts Kit | 26 | 26 | printed | Pipwick Toys Moonmoth Rangers Coloring Set, 26 Piece |
 | Bath Toy | 3 | 3 | copies | Foam Cat Bath Floaters, Set of 3 |
-| Battery | 4 | 4 | copies | AA Alkaline Batteries, 4 Pack |
-| Battery | 8 | 8 | copies | AAA Alkaline Batteries, 8 Pack |
+| Battery | 4 | 4 | own drawing | AA Alkaline Batteries, 4 Pack |
+| Battery | 8 | 8 | own drawing | AAA Alkaline Batteries, 8 Pack |
 | Bit Set | 32 | 32 | outer box | Screwdriver Bit Set, 32 Piece |
 | Bit Set | 100 | 100 | outer box | Screwdriver Bit Set, 100 Piece |
 | Boot Socks | 3 | 3 | copies | Grey Boot Socks 3 Pack |
@@ -150,8 +150,8 @@ reading, made by `uv run python -m synthetic_ecommerce_data.domains.retail.pack_
 | Paper Cup | 50 | 50 | outer box | Double Wall Paper Cups for Hot Drinks, Pack of 50 |
 | Party Cup | 20 | 20 | copies | Sturdy Reusable Plastic Party Cups, Pack of 20 |
 | Party Cup | 50 | 50 | outer box | Stackable Plastic Party Cups with Rolled Rim, Pack of 50 |
-| Picture Hook | 6 | 6 | copies | Double Pin Picture Hooks, 6 Pack |
-| Picture Hook | 10 | 10 | copies | Brass Picture Hooks, 10 Pack |
+| Picture Hook | 6 | 6 | own drawing | Double Pin Picture Hooks, 6 Pack |
+| Picture Hook | 10 | 10 | own drawing | Brass Picture Hooks, 10 Pack |
 | Pillow | 2 | 2 | copies | Microfibre Pillow Pair |
 | Pillow Protector | 2 | 2 | copies | Pillow Protectors, Pair |
 | Pillowcase | 2 | 2 | copies | Percale Pillowcase Pair |

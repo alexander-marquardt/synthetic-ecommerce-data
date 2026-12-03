@@ -28,8 +28,9 @@ The cut is in `size_axes.NOT_SIZES`, because the picture shows the same folded f
 the cut.
 
 **Drawings.** `kit_sewing.py` draws three shapes. `sewing_thread` draws a spool between two
-flanges, or a cone from 1000 m up, as tall as its length. Its windings are spaced by `style`, and
-`material` adds a sheen. `yarn` is a ball under a paper ball band: the strand is as thick as its
+flanges, or a cone from 1000 m up, as tall as its length, large on a ground shadow and lit down its
+left (gen#1212). Its windings are spaced by `style`, and
+`material` adds a sheen. `yarn` is a ball under a paper ball band, shaded on its lower right: the strand is as thick as its
 `yarn_weight`, with a fuzzy halo for a wool and a sheen for an acrylic. `fabric` is three folded
 layers with the weave of `style` (poplin, canvas, jersey, crepe) on each face. Each param is the
 lower-cased attribute value, so a derived style that swaps it is drawn true (gen#512). The

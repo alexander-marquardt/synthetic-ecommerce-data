@@ -90,6 +90,7 @@ case "$1 $2" in
     esac
     printf 'lint\tcompleted\tsuccess\n'
     printf 'ceiling-catalogue\tcompleted\tsuccess\n'
+    printf 'test-plan\tcompleted\tsuccess\n'
     printf 'commit-messages\tcompleted\tsuccess\n'
     printf 'file-size\tcompleted\tsuccess\n'
     printf 'red-commit-proof\tcompleted\tsuccess\n'
@@ -583,8 +584,8 @@ def test_a_check_run_in_which_no_test_passed_is_not_green(world: dict) -> None:
         # CI ran on the PR head, never on the merge the script pushed.
         (
             "head-only",
-            "missing: lint ceiling-catalogue tests commit-messages file-size red-commit-proof"
-            " shuffled customer-name-check no-derived-files dependency-review",
+            "missing: lint ceiling-catalogue test-plan tests commit-messages file-size"
+            " red-commit-proof shuffled customer-name-check no-derived-files dependency-review",
         ),
     ],
     ids=["red", "skipped", "missing", "pending", "head-only"],
@@ -1122,6 +1123,7 @@ _ALL_GREEN = _workflow(
     lint="echo lint",
     **{
         "ceiling-catalogue": "echo ceiling",
+        "test-plan": "echo plan",
         "commit-messages": "echo msgs",
         "file-size": "echo size",
         "red-commit-proof": "echo red",
@@ -1161,6 +1163,7 @@ def test_a_failing_local_job_refuses_the_merge_but_the_others_still_run(world: d
         **{
             "lint": "true",
             "ceiling-catalogue": "true",
+            "test-plan": "true",
             "commit-messages": "echo bad >&2; exit 3",
             "file-size": "true",
             "red-commit-proof": "true",
@@ -1186,6 +1189,7 @@ def test_a_failing_local_job_fails_a_dry_run_too(world: dict) -> None:
         **{
             "lint": "true",
             "ceiling-catalogue": "true",
+            "test-plan": "true",
             "commit-messages": "true",
             "file-size": "true",
             "red-commit-proof": "true",
@@ -1203,7 +1207,9 @@ def test_a_failing_local_job_fails_a_dry_run_too(world: dict) -> None:
 
 
 def test_a_required_check_missing_from_the_workflows_refuses(world: dict) -> None:
-    plant = _workflow(tests="true", lint="true", **{"ceiling-catalogue": "true"})
+    plant = _workflow(
+        tests="true", lint="true", **{"ceiling-catalogue": "true", "test-plan": "true"}
+    )
     head = _open_pr(world, {**_GREEN, **plant})
     done = _run(world, head, _GREEN_CHECK, "--local-ci")
     assert done.returncode != 0
@@ -1260,6 +1266,7 @@ _STALE_UNLESS_MAINS = (
 _OTHER_JOBS = {
     "lint": "true",
     "ceiling-catalogue": "true",
+    "test-plan": "true",
     "commit-messages": "true",
     "file-size": "true",
     "red-commit-proof": "true",

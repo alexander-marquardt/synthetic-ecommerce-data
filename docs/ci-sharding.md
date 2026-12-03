@@ -84,10 +84,10 @@ a push to `main` runs every test file, so the whole suite still runs once after 
   strings are the modules a script imports: `golden_pins.py` depends on the test modules
   `tests/pinned.py` lists, not on every script. A retail change went from 363 files (138 min of the
   weights) to 356 (132 min), and a module of `pinned.MODULES` now selects the tests that measure it.
-- A run plans its shards once (#1035). The ceiling leg of `ceiling-catalogue`, which `tests` needs,
-  runs `ci_shards.py --plans-out DIR --of 12` before it builds anything, and uploads
-  `test-plan-K.txt` for every shard as the `test-plans` artifact: a planner that crashes is red
-  there and no shard starts. A shard downloads the artifact before it checks out, and its `select` and `Tests`
+- A run plans its shards once (#1035). The `test-plan` job, which is all `tests` needs, runs
+  `ci_shards.py --plans-out DIR --of 12` and uploads `test-plan-K.txt` for every shard as the
+  `test-plans` artifact: a planner that crashes is red there, and each shard finds no plan and is
+  red too (`tests` has `if: ${{ !cancelled() }}`). A shard downloads the artifact before it checks out, and its `select` and `Tests`
   steps read its own file; a file that is missing or does not start with `shards=N` is a red step,
   never an empty plan. A shard with no file checks out nothing. A local run is the shard `all` and
   plans for itself. The selector searches each text once per changed file, however many tests
@@ -179,9 +179,9 @@ The retail ceiling build (every template exhausted, seed 0) takes about a minute
 figures measured on it a minute or more. 45 test files built the ceiling for themselves and each
 shard measured the figures, so a full run did the same work dozens of times. The job
 `ceiling-catalogue` now does it once: `scripts/build_ceiling.py --out build/ceiling` writes
-`ceiling.pickle` and `figures.json`, and the job uploads them. `tests` needs that job; a shard
-with a file to run downloads the artifact to `build/ceiling` and names that directory in
-`RETAIL_FIGURES_CACHE`, and `retail_figures.ceiling()` and `figures()` read the two files. A
+`ceiling.pickle` and `figures.json`, and the job uploads them. A shard with a file that reads
+them fetches the artifact to `build/ceiling` once it is uploaded (below: "A shard starts before
+the shared builds are there") and names that directory in `RETAIL_FIGURES_CACHE`, and `retail_figures.ceiling()` and `figures()` read the two files. A
 worker loads the build in under a second.
 
 Outside CI nothing changes for the caller: `tests/conftest.py` makes the directory for a pytest
@@ -400,7 +400,7 @@ is the one leg `all`, every group back to back. A red group ends its leg, and th
 group does not run. `tests/test_ci_shuffled_1051.py` runs each leg of the job with a planted pass
 and checks that each changed file runs in exactly one group.
 
-The job needs `ceiling-catalogue`, as `tests` does, and downloads its two artifacts to
+The job needs `ceiling-catalogue`, as `tests` did until #1035, and downloads its two artifacts to
 `build/ceiling` and `build/hundred_k`; the step exports `RETAIL_FIGURES_CACHE` and
 `SHARED_BUILDS_DIR` at them before the first group runs. The weights are measured in shards that
 read those builds, so a seed that builds them itself does not fit the weights. Before the job
@@ -744,6 +744,46 @@ merges measure Done-when 2 again.
 
 The first one, 45828240017 on 50c2a8b8 (#1275's merge), took 14.8 min wall-clock and 140.8
 job-minutes, within the 15: its 12 shards started at +2.7 to +4.5 min and ran 8.6 to 12.0 min.
+
+## A shard starts before the shared builds are there (#1035)
+
+Of the 34 push runs after #1280, only a re-run attempt went under 15 min (46847052114, 13.4 min);
+the rest took 15.4 to 27.1 min, for example 46847005606 at 17.9 min and 46787902915 at 18.5. The
+12 shards started only when `ceiling-catalogue` ended, at +3.8 min (its ceiling build step is
+181 s), and then ran 10 to 14 min: until +3.8 most runners sat idle. Locally the ceiling build
+takes 96 s and the rest of `measure()` 66 s.
+
+`tests` now needs only the `test-plan` job, which plans every shard and uploads `test-plans` (see
+"A pull request runs the tests its change reaches"); the `ceiling-catalogue` legs check out one
+commit and build. `test-plan` is a required check (`REQUIRED_CI`) with a `cancel-on-red-test-plan` job: a plan that
+failed also leaves a shard with no plan, which is a red `tests`, not a skipped one. A shard's Tests step
+runs two pytest sessions:
+
+1. The files that read no shared build (`scripts/ci_shared_builds.py --free`) run at once, with
+   no build in the environment. A file reads one when its text names `retail_figures`,
+   `shared_builds`, `retail_ceiling`, `clash_queries`, `pack_counts`, `build_derived`,
+   `build_ceiling` or `build_shared_100k`, after a word boundary.
+2. Meanwhile `ci_shared_builds.py --wait` polls the run's artifacts with the job's token
+   (`actions: read`; the step's `ARTIFACTS_TOKEN`, unset before any test runs) and downloads
+   `ceiling-catalogue` and `hundred-k-builds` as each leg uploads it. The archive URL redirects to
+   storage, which is fetched without the token. The wait is red when a leg ended without success,
+   or after 900 s, and its line names each leg's state. Then the files that read a build
+   (`--reads`) run with `RETAIL_FIGURES_CACHE` and `SHARED_BUILDS_DIR` set, as before. A red wait
+   is a red step, and those files do not run.
+
+Two sessions, not one that holds a test until the builds arrive: 7 modules call `figures()` at
+import (`test_retail_scale.py`, `test_grocery_154.py`, ...), so a hold would stop the collection,
+and a test's limit is 300 s. Each session has its own worker count (`ci_shards.py --workers`) and
+its own junit, module-peaks and type-reads file; the second's names end `-builds`, and each upload
+takes both (`junit-K*.xml`). A file the rule misses still passes: with no cache it builds what it
+reads itself, as before #539. A local run has no `GITHUB_RUN_ID`, so it waits for nothing: its
+own `ceiling-catalogue` job made the builds in the tree. `tests/test_ci_shared_builds_1035.py`
+covers the split, the wait on a fake API (arrived, leg red, deadline), the step run and the
+workflow's shape.
+
+The `ceiling-catalogue` legs are queued when the run starts, the shards only once `test-plan` has
+ended, so on full self-hosted slots the legs are ahead of the shards. Done-when 2 is measured on
+the push runs after this merges.
 
 ## Where the jobs run (#596)
 

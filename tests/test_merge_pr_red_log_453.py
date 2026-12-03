@@ -32,17 +32,7 @@ XDIST_SPREAD = True
 world = test_merge_pr.world
 
 #: The other jobs are green: the one named red is the whole of the refusal.
-_OTHERS_GREEN = {
-    "lint": "true",
-    "ceiling-catalogue": "true",
-    "commit-messages": "true",
-    "file-size": "true",
-    "red-commit-proof": "true",
-    "shuffled": "true",
-    "customer-name-check": "true",
-    "no-derived-files": "true",
-    "dependency-review": "true",
-}
+_OTHERS_GREEN = test_merge_pr._OTHER_JOBS
 
 
 def _red_tests(world: dict, command: str):

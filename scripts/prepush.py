@@ -94,7 +94,7 @@ CI_COMMANDS: dict[str, tuple[str, str]] = {
 LEFT_TO_CI: dict[str, str] = {
     "main-merged-tree": "the merged-tree checks; scripts/merge_pr.sh --local-ci runs them",
     "tests/Does this shard have a test file to run": "it reads the shard's plan, which the"
-    " ceiling-catalogue job makes from the pull request's base and head, and a push has neither"
+    " test-plan job makes from the pull request's base and head, and a push has neither"
     " yet; tests/test_ci_select_495.py and tests/test_ci_plan_1035.py run the emitted step",
     "red-commit-proof": "it runs each declared red test in a worktree of its commit, and its"
     " range is the pull request's base and head, which a push does not have yet",
@@ -106,10 +106,11 @@ LEFT_TO_CI: dict[str, str] = {
     "dependency-review": "it installs the dev group and every extra the review lists, a sync of"
     " minutes, and runs core's pinned copy of the review; tests/test_dependency_review_copy_1180.py"
     " checks the copy against its pin",
-    "ceiling-catalogue": "it plans the test shards from the pull request's base and head, builds"
-    " the ceiling and measures its figures, and builds the shared 100K files, minutes of work;"
-    " tests/test_ci_plan_1035.py runs its plan and tests/test_ceiling_artifact_539.py its script"
-    " on a planted build",
+    "test-plan": "it plans the test shards from the pull request's base and head, which a push"
+    " does not have yet; tests/test_ci_plan_1035.py runs its plan",
+    "ceiling-catalogue": "it builds the ceiling and measures its figures, and builds the shared"
+    " 100K files, minutes of work; tests/test_ceiling_artifact_539.py runs its script on a planted"
+    " build",
 }
 
 
