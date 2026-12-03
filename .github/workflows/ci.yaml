@@ -82,8 +82,8 @@ jobs:
     # after a checkout of the whole history, the shards with nothing to run too. `--of` is the
     # length of the tests job's matrix (tests/test_ci_plan_1035.py pins it). A job of its own,
     # not a step of ceiling-catalogue's ceiling leg: the shards wait only for this, seconds, not
-    # for the builds, minutes (scripts/ci_shared_builds.py). Not a required check: `tests` runs
-    # though this failed (`!cancelled()`), finds no plan and is red. A local run has no
+    # for the builds, minutes (scripts/ci_shared_builds.py). A required check, with a
+    # cancel-on-red job: `tests` runs though this failed (`!cancelled()`), finds no plan and is red. A local run has no
     # RUNNER_TEMP and plans in the tests job; it comes before `tests` here for the file order.
     runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON((github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'ci/batch-')) || (github.event_name == 'pull_request' && (startsWith(github.event.pull_request.title, 'fix(main-red)') || contains(github.event.pull_request.labels.*.name, 'main-red-fix') || contains(github.event.pull_request.labels.*.name, 'ci-first')))) && vars.SYNTH_CI_MAIN_RUNNER == 'true' && '["self-hosted","synth-ci-main"]' || '["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 5
@@ -725,6 +725,24 @@ jobs:
 
   cancel-on-red-ceiling-catalogue:
     needs: [ceiling-catalogue]
+    if: failure() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/ci_cancel_run.py
+          sparse-checkout-cone-mode: false
+      - name: Cancel the rest of this pull request's run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci_cancel_run.py
+
+  cancel-on-red-test-plan:
+    needs: [test-plan]
     if: failure() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5

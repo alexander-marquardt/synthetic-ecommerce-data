@@ -728,8 +728,8 @@ takes 96 s and the rest of `measure()` 66 s.
 
 `tests` now needs only the `test-plan` job, which plans every shard and uploads `test-plans` (see
 "A pull request runs the tests its change reaches"); the `ceiling-catalogue` legs check out one
-commit and build. `test-plan` is no required check and has no `cancel-on-red-*` job: a plan that
-failed leaves a shard with no plan, which is a red `tests`, not a skipped one. A shard's Tests step
+commit and build. `test-plan` is a required check (`REQUIRED_CI`) with a `cancel-on-red-test-plan` job: a plan that
+failed also leaves a shard with no plan, which is a red `tests`, not a skipped one. A shard's Tests step
 runs two pytest sessions:
 
 1. The files that read no shared build (`scripts/ci_shared_builds.py --free`) run at once, with
