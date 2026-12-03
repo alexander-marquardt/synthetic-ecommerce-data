@@ -206,7 +206,7 @@ def tissue_box(paint: str, fill: Fill, label: str | None, box: str = "cube",
         _path(front, paint),
         *_lit(front),
     ]
-    # the opening, centred in the top face, and the tissue rising from it
+    # the opening, centered in the top face, and the tissue rising from it
     cx, cy = (x0 + x1 + dx) / 2, y0 - dy / 2
     out.append(_ell(cx, cy, (x1 - x0) * 0.3, dy * 0.26, _shade(fill.base, 0.5), LW_DETAIL))
     plies = PLIES[ply]
