@@ -56,6 +56,10 @@ def plant_shard_script(root: Path) -> None:
     (root / "scripts" / "ci_run_pytest.py").write_text(
         (REPO / "scripts" / "ci_run_pytest.py").read_text(encoding="utf-8"), encoding="utf-8"
     )
+    # The Tests step splits the files by their text first (#1035).
+    (root / "scripts" / "ci_shared_builds.py").write_text(
+        (REPO / "scripts" / "ci_shared_builds.py").read_text(encoding="utf-8"), encoding="utf-8"
+    )
 
 
 def pytest_invocations(job_id: str, workflows: Path, tmp_path: Path) -> list[list[str]]:

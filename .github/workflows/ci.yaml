@@ -77,21 +77,47 @@ jobs:
       - name: Lint
         run: uv run --locked python scripts/hooks.py run pre-commit --all-files
 
+  test-plan:
+    # Every shard's plan, made once for the run (#1035): each of the 20 shards made its own,
+    # after a checkout of the whole history, the shards with nothing to run too. `--of` is the
+    # length of the tests job's matrix (tests/test_ci_plan_1035.py pins it). A job of its own,
+    # not a step of ceiling-catalogue's ceiling leg: the shards wait only for this, seconds, not
+    # for the builds, minutes (scripts/ci_shared_builds.py). Not a required check: `tests` runs
+    # though this failed (`!cancelled()`), finds no plan and is red. A local run has no
+    # RUNNER_TEMP and plans in the tests job; it comes before `tests` here for the file order.
+    runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON((github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'ci/batch-')) || (github.event_name == 'pull_request' && (startsWith(github.event.pull_request.title, 'fix(main-red)') || contains(github.event.pull_request.labels.*.name, 'main-red-fix') || contains(github.event.pull_request.labels.*.name, 'ci-first')))) && vars.SYNTH_CI_MAIN_RUNNER == 'true' && '["self-hosted","synth-ci-main"]' || '["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The plan reads the change's base..head, so it has the history.
+          fetch-depth: 0
+      - name: Plan the test shards
+        run: |
+          if [ -n "${RUNNER_TEMP:-}" ]; then
+            python3 scripts/ci_shards.py --plans-out "$RUNNER_TEMP/test-plans" --of 12 --base "${{ github.event.pull_request.base.sha || inputs.base }}" --head "${{ github.event.pull_request.head.sha || inputs.head }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-plans
+          path: ${{ runner.temp }}/test-plans
+          if-no-files-found: error
+
   ceiling-catalogue:
     # The retail ceiling build and its figures, once per run (#539): 45 test files each built it
     # and a shard's every worker measured the figures, a minute each time. scripts/build_ceiling.py
-    # writes both, every shard with a file to run downloads them and points RETAIL_FIGURES_CACHE
+    # writes both, every shard with a file that reads them fetches them and points RETAIL_FIGURES_CACHE
     # at them, and a worker loads the build in under a second. No `if`: a run of any kind has
     # tests. It comes before `tests` here because the local run takes the jobs in file order.
     #
     # Its second leg builds the 100K files of tests/shared_builds.py, once per run (#790): each
     # shard whose modules asked built them itself, about two minutes a build, so a full run built
     # the same 100K catalogs in shard after shard. scripts/build_shared_100k.py makes them from
-    # two builds side by side, every shard with a file to run downloads them and names them in
+    # two builds side by side, every shard with a file that reads them fetches them and names them in
     # SHARED_BUILDS_DIR, and a test reads its file. A file is named by a digest of src/, uv.lock
     # and shared_builds.py, so a tree that differs misses it and builds, never reads it. A leg
-    # of this job, not a job of its own: the legs run on two runners side by side, `tests` needs
-    # both, and the checks a merge waits for (scripts/merge_pr/config.sh) are unchanged. The
+    # of this job, not a job of its own: the legs run on two runners side by side, a shard waits
+    # for both (scripts/ci_shared_builds.py, #1035), and the checks a merge waits for (scripts/merge_pr/config.sh) are unchanged. The
     # local run takes the matrix as the one `all` leg and builds both.
     runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON((github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'ci/batch-')) || (github.event_name == 'pull_request' && (startsWith(github.event.pull_request.title, 'fix(main-red)') || contains(github.event.pull_request.labels.*.name, 'main-red-fix') || contains(github.event.pull_request.labels.*.name, 'ci-first')))) && vars.SYNTH_CI_MAIN_RUNNER == 'true' && '["self-hosted","synth-ci-main"]' || '["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 15
@@ -102,18 +128,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The leg that plans the shards reads the change's base..head, so it has the history.
-          fetch-depth: ${{ matrix.shard == 'ceiling' && '0' || '1' }}
-      # Every shard's plan, made once for the run (#1035): each of the 20 shards made its own,
-      # after a checkout of the whole history, the shards with nothing to run too. `--of` is the
-      # length of the tests job's matrix (tests/test_ci_plan_1035.py pins it). A planner that
-      # crashes is a red step here, and `tests` never starts. A local run's leg is `all`:
-      # its tests job plans. Before the builds, so that a plan that cannot be made ends the job at once.
-      - name: Plan the test shards
-        run: |
-          if [ "${{ matrix.shard }}" = ceiling ]; then
-            python3 scripts/ci_shards.py --plans-out "$RUNNER_TEMP/test-plans" --of 12 --base "${{ github.event.pull_request.base.sha || inputs.base }}" --head "${{ github.event.pull_request.head.sha || inputs.head }}"
-          fi
+          # The builds read the tree only: the plan is the test-plan job's (#1035).
+          fetch-depth: 1
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
@@ -137,15 +153,17 @@ jobs:
           retention-days: 1
           # Pickles of a few hundred MB: the fastest zip level, which every shard then unzips.
           compression-level: 1
-      - uses: actions/upload-artifact@v4
-        if: matrix.shard == 'ceiling'
-        with:
-          name: test-plans
-          path: ${{ runner.temp }}/test-plans
-          if-no-files-found: error
 
   tests:
-    needs: ceiling-catalogue
+    # Only the plan (#1035): a shard runs its files that read no shared build at once, and
+    # fetches the ceiling-catalogue job's builds itself as they are uploaded (the Tests step).
+    # `!cancelled()`: a plan job that failed leaves no plan, and the shard is red, not skipped.
+    needs: test-plan
+    if: ${{ !cancelled() }}
+    # actions: read, for the run's artifacts (scripts/ci_shared_builds.py --wait).
+    permissions:
+      contents: read
+      actions: read
     # The suite is about 27 minutes of work on one core, and merges are serial
     # (#348), so it runs as SHARDS on separate runners: the matrix below is
     # the shard count, scripts/ci_shards.py deals the test files out (every file
@@ -189,7 +207,7 @@ jobs:
       - name: Does this shard have a test file to run
         id: select
         run: |
-          # A hosted shard reads the plan the ceiling-catalogue job made, and one that is not there
+          # A hosted shard reads the plan the test-plan job made, and one that is not there
           # is a red step, never an empty plan; a local run is the shard `all` and plans here. A
           # planner that crashes is red too: a process substitution would hide its exit status.
           saved="${RUNNER_TEMP:-}/test-plans/test-plan-${{ matrix.shard }}.txt"
@@ -213,16 +231,6 @@ jobs:
         if: steps.select.outputs.run == 'true'
         with:
           enable-cache: true
-      - uses: actions/download-artifact@v4
-        if: steps.select.outputs.run == 'true'
-        with:
-          name: ceiling-catalogue
-          path: build/ceiling
-      - uses: actions/download-artifact@v4
-        if: steps.select.outputs.run == 'true'
-        with:
-          name: hundred-k-builds
-          path: build/hundred_k
       # The golden comparison lives in here: tests/test_catalog_golden.py
       # rebuilds the catalog and compares every committed file by sha256, so a
       # generator change landed without its regeneration is red.
@@ -233,6 +241,9 @@ jobs:
           # replaced below by the number of shards the selection is dealt to.
           CI_SHARD: ${{ matrix.shard }}
           CI_SHARDS: ${{ strategy.job-total }}
+          # scripts/ci_shared_builds.py --wait lists the run's artifacts with it (actions: read);
+          # the step unsets it before any test runs.
+          ARTIFACTS_TOKEN: ${{ github.token }}
           # The junit path: `runner` is available in a step's env, not in the job's.
           # --durations=10 names the slowest tests in the log, so a shard that stalls is read, not guessed (#704).
           # A dispatched random_seed turns random order on (#539): docs/ci-sharding.md.
@@ -254,40 +265,81 @@ jobs:
             exit 0
           fi
           export CI_SHARDS="${plan[0]#shards=}"
-          # The ceiling-catalogue job's files (#539), there on any run that has that job.
-          if [ -f build/ceiling/figures.json ]; then export RETAIL_FIGURES_CACHE="$PWD/build/ceiling"; fi
-          # The 100K files of the ceiling-catalogue job's hundred_k leg (#790).
-          if [ -d build/hundred_k ]; then export SHARED_BUILDS_DIR="$PWD/build/hundred_k"; fi
-          # Every module's peak (tests/worker_peak.py), uploaded below for --refresh-peaks; a local run has no RUNNER_TEMP.
-          if [ -n "${RUNNER_TEMP:-}" ]; then export MODULE_PEAKS_OUT="$RUNNER_TEMP/module-peaks-${{ matrix.shard }}.json"; fi
-          # Which files read a type table (tests/type_reads.py), uploaded below for scripts/ci_type_free.py.
-          if [ -n "${RUNNER_TEMP:-}" ]; then export TYPE_READS_OUT="$RUNNER_TEMP/type-reads-${{ matrix.shard }}.json"; fi
-          # Three workers, not the runner's two, when no module of the plan was measured over
-          # 1500 MB (scripts/ci_module_peaks.json, #790); the line above the run says why.
-          workers=$(python3 scripts/ci_shards.py --workers "${files[@]}") || { echo "the worker count failed"; exit 1; }
-          if [ -n "$workers" ]; then export PYTEST_XDIST_AUTO_NUM_WORKERS="$workers"; fi
-          # A lost xdist worker is an infra failure, rerun once (#629): docs/ci-sharding.md.
-          python3 scripts/ci_run_pytest.py -- uv run --locked pytest "${files[@]}"
+          # Two sessions (#1035, scripts/ci_shared_builds.py): the files that read no shared build
+          # run first, while the ceiling-catalogue job's two builds are fetched in the background;
+          # then the files that read one. A test of either kind that is red makes the step red.
+          free_text=$(python3 scripts/ci_shared_builds.py --free "${files[@]}") || { echo "the split failed"; exit 1; }
+          reads_text=$(python3 scripts/ci_shared_builds.py --reads "${files[@]}") || { echo "the split failed"; exit 1; }
+          free=()
+          reads=()
+          if [ -n "$free_text" ]; then mapfile -t free <<< "$free_text"; fi
+          if [ -n "$reads_text" ]; then mapfile -t reads <<< "$reads_text"; fi
+          echo "shard ${{ matrix.shard }}: ${#free[@]} files read no shared build, ${#reads[@]} read one"
+          # A hosted run fetches the builds once their legs upload them; a local run's
+          # ceiling-catalogue job ran before this one and made them in this tree.
+          waiter=""
+          if [ -n "${GITHUB_RUN_ID:-}" ] && [ "${#reads[@]}" -gt 0 ]; then
+            GH_TOKEN="${ARTIFACTS_TOKEN:-}" python3 scripts/ci_shared_builds.py --wait --out-ceiling build/ceiling --out-hundred-k build/hundred_k &
+            waiter=$!
+          fi
+          unset ARTIFACTS_TOKEN
+          # One session: $1 is the suffix of its report files, the rest are its test files.
+          base_addopts="${PYTEST_ADDOPTS:-}"
+          session() {
+            local suffix="$1" workers
+            shift
+            local -a files=("$@")
+            export PYTEST_ADDOPTS="$base_addopts"
+            # Every module's peak (tests/worker_peak.py), uploaded below for --refresh-peaks; a local run has no RUNNER_TEMP.
+            if [ -n "${RUNNER_TEMP:-}" ]; then export MODULE_PEAKS_OUT="$RUNNER_TEMP/module-peaks-${{ matrix.shard }}$suffix.json"; fi
+            # Which files read a type table (tests/type_reads.py), uploaded below for scripts/ci_type_free.py.
+            if [ -n "${RUNNER_TEMP:-}" ]; then export TYPE_READS_OUT="$RUNNER_TEMP/type-reads-${{ matrix.shard }}$suffix.json"; fi
+            # The session's own junit report: the last --junitxml given wins.
+            if [ -n "$suffix" ] && [ -n "${RUNNER_TEMP:-}" ]; then export PYTEST_ADDOPTS="$PYTEST_ADDOPTS --junitxml=$RUNNER_TEMP/junit-${{ matrix.shard }}$suffix.xml"; fi
+            # Three workers, not the runner's two, when no module of the session was measured over
+            # 1500 MB (scripts/ci_module_peaks.json, #790); the line above the run says why.
+            workers=$(python3 scripts/ci_shards.py --workers "${files[@]}") || { echo "the worker count failed"; return 1; }
+            if [ -n "$workers" ]; then export PYTEST_XDIST_AUTO_NUM_WORKERS="$workers"; else unset PYTEST_XDIST_AUTO_NUM_WORKERS; fi
+            # A lost xdist worker is an infra failure, rerun once (#629): docs/ci-sharding.md.
+            python3 scripts/ci_run_pytest.py -- uv run --locked pytest "${files[@]}"
+          }
+          status=0
+          if [ "${#free[@]}" -gt 0 ]; then session "" "${free[@]}" || status=$?; fi
+          if [ "${#reads[@]}" -gt 0 ]; then
+            if [ -n "$waiter" ] && ! wait "$waiter"; then
+              echo "the shared builds did not arrive (the lines above say why): ${#reads[@]} files that read them did not run"
+              exit 1
+            fi
+            # The ceiling-catalogue job's files (#539), fetched above or made by a local run's job.
+            if [ -f build/ceiling/figures.json ]; then export RETAIL_FIGURES_CACHE="$PWD/build/ceiling"; fi
+            # The 100K files of the ceiling-catalogue job's hundred_k leg (#790).
+            if [ -d build/hundred_k ]; then export SHARED_BUILDS_DIR="$PWD/build/hundred_k"; fi
+            session -builds "${reads[@]}" || status=$?
+          fi
+          exit "$status"
       # Each shard's per-test times: scripts/ci_shards.py --refresh reads them.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: junit-${{ matrix.shard }}
-          path: ${{ runner.temp }}/junit-${{ matrix.shard }}.xml
+          # Both sessions' reports: the second's name ends -builds.
+          path: ${{ runner.temp }}/junit-${{ matrix.shard }}*.xml
           if-no-files-found: ignore
       # Each shard's module peaks: scripts/ci_shards.py --refresh-peaks reads them (#790).
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: module-peaks-${{ matrix.shard }}
-          path: ${{ runner.temp }}/module-peaks-${{ matrix.shard }}.json
+          # Both sessions' reports: the second's name ends -builds.
+          path: ${{ runner.temp }}/module-peaks-${{ matrix.shard }}*.json
           if-no-files-found: ignore
       # Each shard's reads of a type table: scripts/ci_type_free.py --refresh reads them (#1035).
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: type-reads-${{ matrix.shard }}
-          path: ${{ runner.temp }}/type-reads-${{ matrix.shard }}.json
+          # Both sessions' reports: the second's name ends -builds.
+          path: ${{ runner.temp }}/type-reads-${{ matrix.shard }}*.json
           if-no-files-found: ignore
 
   main-merged-tree:
