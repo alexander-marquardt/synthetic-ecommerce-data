@@ -21,17 +21,7 @@ world = test_merge_pr.world
 #: Each case builds its own origin: spread over the workers (tests/xdist_groups.py).
 XDIST_SPREAD = True
 
-_JOBS = {
-    "lint": "true",
-    "ceiling-catalogue": "true",
-    "commit-messages": "true",
-    "file-size": "true",
-    "red-commit-proof": "true",
-    "shuffled": "true",
-    "customer-name-check": "true",
-    "no-derived-files": "true",
-    "dependency-review": "true",
-}
+_JOBS = test_merge_pr._OTHER_JOBS
 _HOG = 'python3 -c "import time; b = bytearray([1]) * (%d * 1024 * 1024); time.sleep(%d)"'
 
 
