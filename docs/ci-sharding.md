@@ -18,7 +18,6 @@ a file with no entry weighs 20 s, so a new test file needs no edit anywhere. The
 | refresh the weights  | download the `junit-*` artifacts of a green run, then `python3 scripts/ci_shards.py --refresh junit-*.xml` |
 | run one shard here   | `python3 scripts/ci_shards.py --shard 3 --of 12` prints its files                                          |
 | refresh the peaks    | download the `module-peaks-*` artifacts of green runs, then `python3 scripts/ci_shards.py --refresh-peaks module-peaks-*.json` |
-| refresh the residue  | download the `module-residue-*` artifacts of green runs, then `python3 scripts/ci_shards.py --refresh-residue module-residue-*.json` |
 
 A file too heavy for one shard is split: `SPLIT_FILES` in `scripts/ci_shards.py` (now
 `tests/test_merge_pr.py` and `tests/test_merge_pr_github_ci_348.py`, about 75 minutes of
@@ -258,22 +257,6 @@ a run (`gh run download <run> -p 'module-peaks-*' -D <dir>`), and pass all the f
 and a heavy module counts only where it is its shard's highest, so one run leaves some out.
 Commit the table in a pull request. A peak that grew on a change of yours is first a leak to look
 for (see "A lost xdist worker").
-
-### What a module leaves resident on its worker (#1318)
-
-A worker keeps what earlier modules left resident, so over a long shard it grows past any one
-module's peak. On #1315's `tests (8)` (run 47077738266: 62 modules, none recorded over 1,443 MB,
-three workers), the largest finished process reached 2,480 MB and the kernel OOM-killed workers
-at the 6,144 MB limit on both attempts. The per-module peaks `--workers` reads cannot show that
-growth, so each worker now also measures it: `tests/worker_peak.py` takes its `VmRSS` as a
-module starts and again as the next module starts (or the run ends), and the difference, summed
-over the module's stretches on that worker and never below 0, is the module's residue. Each
-shard writes every module's highest residue to `$MODULE_RESIDUE_OUT` and uploads it as
-`module-residue-<N>`. `--refresh-residue` writes `scripts/ci_module_residue.json`, keeping each
-module's highest figure; every figure counts, since no other module's leftovers are in it. The
-table changes no worker count yet: the check that three whole workers fit the container is
-#1318's next slice, once main's runs have recorded the table. `tests/test_ci_worker_residue_1318.py`
-holds the measurement, the upload and the refresh.
 
 ### What a shard's modules may peak at together (#1230)
 
@@ -791,7 +774,7 @@ runs two pytest sessions:
 Two sessions, not one that holds a test until the builds arrive: 7 modules call `figures()` at
 import (`test_retail_scale.py`, `test_grocery_154.py`, ...), so a hold would stop the collection,
 and a test's limit is 300 s. Each session has its own worker count (`ci_shards.py --workers`) and
-its own junit, module-peaks, module-residue and type-reads file; the second's names end `-builds`, and each upload
+its own junit, module-peaks and type-reads file; the second's names end `-builds`, and each upload
 takes both (`junit-K*.xml`). A file the rule misses still passes: with no cache it builds what it
 reads itself, as before #539. A local run has no `GITHUB_RUN_ID`, so it waits for nothing: its
 own `ceiling-catalogue` job made the builds in the tree. `tests/test_ci_shared_builds_1035.py`
