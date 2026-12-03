@@ -292,6 +292,8 @@ jobs:
             export PYTEST_ADDOPTS="$base_addopts"
             # Every module's peak (tests/worker_peak.py), uploaded below for --refresh-peaks; a local run has no RUNNER_TEMP.
             if [ -n "${RUNNER_TEMP:-}" ]; then export MODULE_PEAKS_OUT="$RUNNER_TEMP/module-peaks-${{ matrix.shard }}$suffix.json"; fi
+            # What every module left resident on its worker (tests/worker_peak.py, #1318), uploaded below for --refresh-residue.
+            if [ -n "${RUNNER_TEMP:-}" ]; then export MODULE_RESIDUE_OUT="$RUNNER_TEMP/module-residue-${{ matrix.shard }}$suffix.json"; fi
             # Which files read a type table (tests/type_reads.py), uploaded below for scripts/ci_type_free.py.
             if [ -n "${RUNNER_TEMP:-}" ]; then export TYPE_READS_OUT="$RUNNER_TEMP/type-reads-${{ matrix.shard }}$suffix.json"; fi
             # The session's own junit report: the last --junitxml given wins.
@@ -335,6 +337,14 @@ jobs:
           name: module-peaks-${{ matrix.shard }}
           # Both sessions' reports: the second's name ends -builds.
           path: ${{ runner.temp }}/module-peaks-${{ matrix.shard }}*.json
+          if-no-files-found: ignore
+      # Each shard's module residue: scripts/ci_shards.py --refresh-residue reads it (#1318).
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: module-residue-${{ matrix.shard }}
+          # Both sessions' reports: the second's name ends -builds.
+          path: ${{ runner.temp }}/module-residue-${{ matrix.shard }}*.json
           if-no-files-found: ignore
       # Each shard's reads of a type table: scripts/ci_type_free.py --refresh reads them (#1035).
       - uses: actions/upload-artifact@v4

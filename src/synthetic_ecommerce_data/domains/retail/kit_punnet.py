@@ -14,7 +14,12 @@ from __future__ import annotations
 import functools
 import math
 
-from synthetic_ecommerce_data.domains.retail import kit_produce, sheet_cover, sheet_extent
+from synthetic_ecommerce_data.domains.retail import (
+    kit_produce,
+    produce_variation,
+    sheet_cover,
+    sheet_extent,
+)
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -24,6 +29,12 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _path,
     _word,
     register,
+)
+from synthetic_ecommerce_data.domains.retail.produce_variation import (
+    SHINE_MARK,
+    SPECK_MARK,
+    STEM_MARK,
+    Variation,
 )
 
 HALF = ' stroke-opacity=".5"'
@@ -35,8 +46,11 @@ def _strawberry() -> list[str]:
     )
     return [
         _path(berry, "#d23a3a", 2),
-        _path("M-12,-22 L0,-32 L12,-22 L0,-18 Z", "#4c9a3c", 1.4),
-        '<g fill="#f6e27a"><circle cx="-6" cy="-6" r="1.6"/><circle cx="6" cy="2" r="1.6"/><circle cx="-2" cy="12" r="1.6"/></g>',
+        _path("M0,-18 L-12,-22 L0,-32 L12,-22 Z", "#4c9a3c", 1.4, STEM_MARK),
+        *[
+            f'<circle cx="{x}" cy="{y}" r="1.6" fill="#f6e27a"{SPECK_MARK}/>'
+            for x, y in ((-6, -6), (6, 2), (-2, 12))
+        ],
     ]
 
 
@@ -45,8 +59,8 @@ def _tomato() -> list[str]:
         _path(
             "M0,-22 C22,-22 28,-2 22,12 C16,26 -16,26 -22,12 C-28,-2 -22,-22 0,-22 Z", "#c8312e", 2
         ),
-        _path("M-10,-20 L0,-30 L10,-20 L4,-16 L0,-20 L-4,-16 Z", "#4c9a3c", 1.4),
-        _highlight("M-14,-8 Q-12,-16 -4,-17", 2, 0.6),
+        _path("M0,-20 L-4,-16 L-10,-20 L0,-30 L10,-20 L4,-16 Z", "#4c9a3c", 1.4, STEM_MARK),
+        _highlight("M-14,-8 Q-12,-16 -4,-17", 2, 0.6, SHINE_MARK),
     ]
 
 
@@ -54,7 +68,7 @@ def _mushroom() -> list[str]:
     return [
         _path("M-9,2 L-7,26 Q0,30 7,26 L9,2 Z", "#efe9da", 2),
         _path("M-26,4 C-26,-20 -10,-28 0,-28 C10,-28 26,-20 26,4 Q0,12 -26,4 Z", "#cdb797", 2),
-        _highlight("M-16,-8 Q-12,-18 -4,-20", 2, 0.5),
+        _highlight("M-16,-8 Q-12,-18 -4,-20", 2, 0.5, SHINE_MARK),
     ]
 
 
@@ -62,8 +76,8 @@ def _carrot() -> list[str]:
     return [
         '<g transform="rotate(-14)">',
         _path("M-8,-20 L8,-20 L3,34 L-3,34 Z", "#e07a1f", 2),
-        _line("M-6,-8 L-1,-8 M2,6 L7,6 M-4,18 L0,18", 1.4),
-        _path("M-6,-20 L-10,-34 L-2,-26 L0,-38 L2,-26 L10,-34 L6,-20 Z", "#4c9a3c", 1.4),
+        _line("M-6,-8 L-1,-8 M2,6 L7,6 M-4,18 L0,18", 1.4, SPECK_MARK),
+        _path("M-6,-20 L-10,-34 L-2,-26 L0,-38 L2,-26 L10,-34 L6,-20 Z", "#4c9a3c", 1.4, STEM_MARK),
         "</g>",
     ]
 
@@ -73,7 +87,7 @@ def _bean() -> list[str]:
         _path(
             "M-20,22 C-24,0 -10,-16 6,-26 C12,-22 14,-18 10,-14 C0,-6 -2,6 -2,22 Z", "#5a9a3a", 2
         ),
-        _line("M-12,18 C-14,2 -4,-10 4,-20", 1.2, HALF),
+        _line("M-12,18 C-14,2 -4,-10 4,-20", 1.2, HALF + SPECK_MARK),
     ]
 
 
@@ -83,7 +97,7 @@ def _herb() -> list[str]:
         f'<g transform="rotate(-38) translate(0 -2)">{_path(leaf, "#3a8f6a", 1.6)}</g>',
         f'<g transform="rotate(38) translate(0 -2)">{_path(leaf, "#2f7d5a", 1.6)}</g>',
         f'<g transform="translate(0 4)">{_path(leaf, "#47a57a", 1.6)}</g>',
-        _line("M0,0 L0,-22", 1.0, HALF),
+        _line("M0,0 L0,-22", 1.0, HALF + STEM_MARK),
     ]
 
 
@@ -94,8 +108,8 @@ def _pepper() -> list[str]:
             "#c8312e",
             2,
         ),
-        _path("M-3,-18 L-1,-30 L4,-30 L4,-18 Z", "#4c9a3c", 1.4),
-        _highlight("M-14,-6 Q-14,-14 -6,-16", 2, 0.6),
+        _path("M-3,-18 L-1,-30 L4,-30 L4,-18 Z", "#4c9a3c", 1.4, STEM_MARK),
+        _highlight("M-14,-6 Q-14,-14 -6,-16", 2, 0.6, SHINE_MARK),
     ]
 
 
@@ -147,15 +161,40 @@ def _scale(produce: str) -> str:
     return f"scale({k * sx:.4g} {k:.4g})"
 
 
-def punnet(paint: str, fill: Fill, label: str | None, produce: str = "strawberry") -> list[str]:
-    """A punnet heaped with ``produce`` (one of :data:`PRODUCE`): the fruit or vegetable it is named for."""
+#: An item's size against a fruit drawn on the 400-unit sheet: how far its surface moves.
+ITEM_UNIT = 0.15
+#: How far inside the sheet's edge an item is kept (gen#1311: a wide, enlarged item of a product).
+SHEET_EDGE = 2.0
+
+
+def item_body(produce: str, v: Variation) -> str:
+    """One ``produce`` item as a product with variation ``v`` draws it (gen#1311): its color
+    moved by its shade, its marked parts varied, glossed, at its size and shape about its middle."""
     item, color = PRODUCE[produce]
-    body = "".join(kit_produce._glossed(item(), color, "gloss-punnet"))
-    k = _scale(produce)
-    items = [
-        f'<g class="fruit" transform="translate({x} {y}) rotate({(i * 37) % 31 - 15}) {k}">{body}</g>'
-        for i, (x, y) in enumerate(HEAP)
+    own = produce_variation.shade(color, v)
+    parts = [
+        p.replace(f'fill="{color}"', f'fill="{own}"')
+        for p in produce_variation.vary(item(), v, ITEM_UNIT)
     ]
+    m = produce_variation.body_matrix(v, 0.0, 0.0)
+    return f'<g transform="{m}">{"".join(kit_produce._glossed(parts, own, "gloss-punnet"))}</g>'
+
+
+def punnet(
+    paint: str, fill: Fill, label: str | None, produce: str = "strawberry", seed: str = ""
+) -> list[str]:
+    """A punnet heaped with ``produce`` (one of :data:`PRODUCE`): the fruit or vegetable it is
+    named for, each item the product's own (``seed``, its product id: gen#1311)."""
+    # no product id: the figure as drawn, its own berry red
+    body = item_body(produce, produce_variation.of(seed) if seed else produce_variation.PLAIN)
+    k = _scale(produce)
+    items = []
+    for i, (x, y) in enumerate(HEAP):
+        item = f'rotate({(i * 37) % 31 - 15}) {k}">{body}</g>'
+        box = sheet_extent.reach(_SVG.format(f'<g transform="translate({x} {y}) {item}'))
+        if box is not None:  # a larger or wider item of this product's is moved inside the sheet
+            x += max(0.0, SHEET_EDGE - box[0]) - max(0.0, box[2] - (400 - SHEET_EDGE))
+        items.append(f'<g class="fruit" transform="translate({x:.4g} {y}) {item}')
     slots = " ".join(f"M{x},196 L{x + (x - 200) * -0.1:.1f},344" for x in range(64, 346, 28))
     sx, sy, sw, sh = STICKER
     out = [

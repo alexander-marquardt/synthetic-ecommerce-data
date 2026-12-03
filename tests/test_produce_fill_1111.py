@@ -13,7 +13,6 @@ the area as a Single fruit does (slice 4).
 from __future__ import annotations
 
 import math
-import re
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -124,7 +123,8 @@ def test_a_hand_hangs_from_one_crown_and_a_bunch_is_tied_at_its_tops(fruit: str)
 def test_every_fruit_is_glossed_and_the_pile_stands_on_a_shadow() -> None:
     for fruit in kit_produce.FRUIT:
         svg = _pile(fruit, 3, "loose")
-        fruits = re.findall(r'<g class="fruit".*?</g>', svg)
+        groups = [el for el in ET.fromstring(svg) if el.get("class") == "fruit"]
+        fruits = [ET.tostring(g, encoding="unicode") for g in groups]
         assert len(fruits) == 3, fruit
         assert all("url(#gloss-" in g for g in fruits), fruit  # a highlight and a shade on each
         assert 'class="ground"' in svg, fruit

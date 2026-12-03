@@ -8,6 +8,7 @@
     ci_shards.py --refresh JUNIT...   # rewrite scripts/ci_shard_weights.json from junit reports
     ci_shards.py --workers FILE...    # the worker count for a shard running these files (#790)
     ci_shards.py --refresh-peaks PEAKS_JSON...   # rewrite scripts/ci_module_peaks.json
+    ci_shards.py --refresh-residue RESIDUE_JSON...   # rewrite scripts/ci_module_residue.json
 
 The workflow's ``tests`` job is a matrix of N shards on GitHub-hosted runners, each running
 ``pytest -n auto --dist loadgroup`` over the files this prints. The suite is about 27
@@ -165,6 +166,25 @@ def refresh_peaks(reports: list[Path]) -> dict[str, int]:
         for name, mb in figures.items():
             if mb <= HEAVY_MB or mb == top:
                 table[name] = max(table.get(name, 0), mb)
+    return dict(sorted(table.items()))
+
+
+#: What each test module leaves resident on its CI worker, in MB (#1318): what a worker grows by
+#: over a shard, past any one module's peak. ``--refresh-residue`` writes it from the shards'
+#: ``module-residue-*`` artifacts, which ``tests/worker_peak.py`` writes.
+MODULE_RESIDUE = REPO / "scripts" / "ci_module_residue.json"
+
+
+def refresh_residue(reports: list[Path]) -> dict[str, int]:
+    """The residue table from the shards' module-residue files: each module's highest figure.
+
+    A file is one shard's ``{module: MB}``. A figure is what the module left on its own worker, so
+    unlike a peak no earlier module's leftovers are in it, and every figure counts.
+    """
+    table: dict[str, int] = {}
+    for report in reports:
+        for name, mb in json.loads(report.read_text("utf-8")).items():
+            table[name] = max(table.get(name, 0), int(mb))
     return dict(sorted(table.items()))
 
 
@@ -476,6 +496,10 @@ def _main(argv: list[str] | None) -> int:
     )
     parser.add_argument("--refresh-peaks", nargs="+", type=Path, metavar="PEAKS_JSON")
     parser.add_argument("--peaks", type=Path, default=MODULE_PEAKS, help="the module peak table")
+    parser.add_argument("--refresh-residue", nargs="+", type=Path, metavar="RESIDUE_JSON")
+    parser.add_argument(
+        "--residue", type=Path, default=MODULE_RESIDUE, help="the module residue table"
+    )
     args = parser.parse_args(argv)
     if args.workers:
         count, why = workers(args.workers, load_peaks(args.peaks), os.environ.get(WORKERS_ENV))
@@ -487,6 +511,11 @@ def _main(argv: list[str] | None) -> int:
         table = refresh_peaks(args.refresh_peaks)
         args.peaks.write_text(json.dumps(table, indent=1) + "\n", encoding="utf-8")
         print(f"wrote {args.peaks}")
+        return 0
+    if args.refresh_residue:
+        table = refresh_residue(args.refresh_residue)
+        args.residue.write_text(json.dumps(table, indent=1) + "\n", encoding="utf-8")
+        print(f"wrote {args.residue}")
         return 0
     if args.plans_out:
         if args.of < 1:

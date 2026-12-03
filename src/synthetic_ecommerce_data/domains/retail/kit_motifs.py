@@ -30,6 +30,12 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.produce_variation import (
+    LEAF_MARK,
+    SHINE_MARK,
+    SPECK_MARK,
+    STEM_MARK,
+)
 
 LEAF = "#5aa24a"
 STEM = "#7a5a3a"
@@ -181,24 +187,24 @@ def mushroom(paint: str, fill: Fill, label: str | None) -> list[str]:
 def _small_orange(paint: str, fill: Fill, label: str | None) -> list[str]:
     dimples = ((150, 200), (182, 262), (236, 196), (256, 270), (208, 312), (130, 260), (280, 220))
     return [
-        _path("M200,110 Q198,94 204,80", "none", 4),
-        _path("M204,94 Q240,64 270,86 Q238,114 204,94 Z", LEAF, 2),
+        _path("M200,110 Q198,94 204,80", "none", 4, STEM_MARK),
+        _path("M204,94 Q240,64 270,86 Q238,114 204,94 Z", LEAF, 2, LEAF_MARK),
         _circle(200, 220, 112, paint),
         *[
-            f'<circle cx="{x}" cy="{y}" r="2.6" fill="{_shade(fill.base, 0.2)}"/>'
+            f'<circle cx="{x}" cy="{y}" r="2.6" fill="{_shade(fill.base, 0.2)}"{SPECK_MARK}/>'
             for x, y in dimples
         ],
-        _highlight("M132,182 Q142,146 176,130", 9, 0.45),
+        _highlight("M132,182 Q142,146 176,130", 9, 0.45, SHINE_MARK),
     ]
 
 
 def _small_lemon(paint: str, fill: Fill, label: str | None) -> list[str]:
     body = "M64,222 Q84,206 106,160 Q200,96 294,160 Q316,206 336,222 Q316,238 294,284 Q200,348 106,284 Q84,238 64,222 Z"
     return [
-        _path("M262,128 Q300,84 340,100 Q312,142 262,128 Z", LEAF, 2),
+        f'<g{LEAF_MARK}>{_path("M262,128 Q300,84 340,100 Q312,142 262,128 Z", LEAF, 2)}'
+        f'{_line("M268,130 Q300,108 330,104", 1.2)}</g>',
         _path(body, paint),
-        _line("M268,130 Q300,108 330,104", 1.2),
-        _highlight("M120,186 Q150,146 204,138", 9, 0.45),
+        _highlight("M120,186 Q150,146 204,138", 9, 0.45, SHINE_MARK),
     ]
 
 
@@ -206,9 +212,9 @@ def _small_apple(paint: str, fill: Fill, label: str | None) -> list[str]:
     body = "M200,140 C160,108 88,122 88,206 C88,288 150,346 200,322 C250,346 312,288 312,206 C312,122 240,108 200,140 Z"
     return [
         _path(body, paint),
-        _path("M200,142 Q196,104 210,80", "none", 5, stroke=STEM),
-        _path("M206,108 Q240,76 272,96 Q240,126 206,108 Z", LEAF, 2),
-        _highlight("M120,190 Q126,160 152,146", 9, 0.45),
+        _path("M200,142 Q196,104 210,80", "none", 5, STEM_MARK, stroke=STEM),
+        _path("M206,108 Q240,76 272,96 Q240,126 206,108 Z", LEAF, 2, LEAF_MARK),
+        _highlight("M120,190 Q126,160 152,146", 9, 0.45, SHINE_MARK),
     ]
 
 
@@ -234,22 +240,22 @@ def _small_strawberry(paint: str, fill: Fill, label: str | None) -> list[str]:
     return [
         _path(body, paint),
         *[
-            f'<ellipse cx="{x}" cy="{y}" rx="3.4" ry="5.4" fill="{YOLK}" stroke="{INK}" stroke-width="0.8"/>'
+            f'<ellipse cx="{x}" cy="{y}" rx="3.4" ry="5.4" fill="{YOLK}" stroke="{INK}" stroke-width="0.8"{SPECK_MARK}/>'
             for x, y in seeds
         ],
-        _path(calyx, LEAF, 2),
-        _highlight("M128,180 Q138,154 162,144", 8, 0.4),
+        _path(calyx, LEAF, 2, STEM_MARK),
+        _highlight("M128,180 Q138,154 162,144", 8, 0.4, SHINE_MARK),
     ]
 
 
 def _small_cherries(paint: str, fill: Fill, label: str | None) -> list[str]:
     return [
         _path("M150,250 Q170,150 222,96 M254,262 Q244,170 222,96", "none", 4, stroke=STEM),
-        _path("M222,96 Q262,70 294,92 Q258,118 222,96 Z", LEAF, 2),
+        _path("M222,96 Q262,70 294,92 Q258,118 222,96 Z", LEAF, 2, LEAF_MARK),
         _circle(150, 282, 58, paint),
         _circle(254, 292, 58, paint),
-        _highlight("M118,262 Q124,240 144,232", 7, 0.45),
-        _highlight("M222,272 Q228,250 248,242", 7, 0.45),
+        _highlight("M118,262 Q124,240 144,232", 7, 0.45, SHINE_MARK),
+        _highlight("M222,272 Q228,250 248,242", 7, 0.45, SHINE_MARK),
     ]
 
 
@@ -257,9 +263,9 @@ def _small_carrot(paint: str, fill: Fill, label: str | None) -> list[str]:
     root = "M150,128 Q200,108 250,128 Q238,220 206,344 Q200,352 194,344 Q162,220 150,128 Z"
     fronds = "M200,124 Q178,82 150,62 M200,124 Q200,76 206,48 M200,124 Q224,84 256,66"
     return [
-        _path(fronds, "none", 7, stroke=LEAF),
+        _path(fronds, "none", 7, STEM_MARK, stroke=LEAF),
         _path(root, paint),
-        _line("M164,170 L184,172 M220,200 L238,198 M176,240 L194,242 M206,280 L220,278", 1.6),
+        _line("M164,170 L184,172 M220,200 L238,198 M176,240 L194,242 M206,280 L220,278", 1.6, SPECK_MARK),
     ]
 
 
