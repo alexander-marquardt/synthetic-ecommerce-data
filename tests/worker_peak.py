@@ -22,6 +22,12 @@ A killed worker sends no ``workeroutput`` (#845), so when the run names a direct
 ``<module>\t<MB>`` line as a module starts and again each time its peak rises. A worker the OOM
 killer ends leaves its finished modules' peaks, and its last line names the module it died in.
 ``scripts/ci_run_pytest.py`` names the directory and prints that last line for a lost worker.
+
+What each module leaves resident too (#1318): a worker keeps what earlier modules left, so it grows
+past any one module's peak over a long shard. Its ``VmRSS`` as the next module starts (or the run
+ends) less its ``VmRSS`` as the module started is the module's residue, and ``MODULE_RESIDUE_OUT``
+names a file for every module's highest figure, which ``scripts/ci_shards.py --refresh-residue``
+reads.
 """
 
 from __future__ import annotations
@@ -34,6 +40,7 @@ from pathlib import Path
 import pytest
 
 _HIGH_WATER = re.compile(r"^VmHWM:\s+(\d+) kB$", re.MULTILINE)
+_RESIDENT = re.compile(r"^VmRSS:\s+(\d+) kB$", re.MULTILINE)
 
 
 def peak_mb(status: str) -> int | None:
@@ -51,12 +58,17 @@ def own_peak_mb() -> int | None:
 
 
 def resident_mb(status: str) -> int | None:
-    """The resident memory a ``/proc/<pid>/status`` text states now, in MB (#1318: not yet)."""
-    return None
+    """The resident memory a ``/proc/<pid>/status`` text states now, in MB."""
+    match = _RESIDENT.search(status)
+    return int(match.group(1)) // 1024 if match else None
 
 
-#: The file the controller writes every module's residue to (#1318: not yet).
-MODULE_RESIDUE_OUT_ENV = ""
+def own_resident_mb() -> int | None:
+    """This process's resident memory in MB, or None on a platform with no ``/proc`` (macOS)."""
+    try:
+        return resident_mb(Path("/proc/self/status").read_text(encoding="utf-8"))
+    except OSError:
+        return None
 
 
 def summary(peaks: dict[str, int]) -> str:
@@ -141,6 +153,9 @@ PEAK_DIR_ENV = "WORKER_PEAK_DIR"
 #: The file the controller writes every module's peak to, as ``{module: MB}`` JSON (#790): a CI
 #: shard uploads it, and ``scripts/ci_shards.py --refresh-peaks`` reads it. Unset, none.
 MODULE_PEAKS_OUT_ENV = "MODULE_PEAKS_OUT"
+#: The file the controller writes every module's residue to, as ``{module: MB}`` JSON (#1318): a
+#: CI shard uploads it, and ``scripts/ci_shards.py --refresh-residue`` reads it. Unset, none.
+MODULE_RESIDUE_OUT_ENV = "MODULE_RESIDUE_OUT"
 
 
 def _module(item: pytest.Item) -> str:
@@ -165,12 +180,29 @@ def _session_peak(config: pytest.Config) -> int | None:
     return config._session_peak
 
 
+def _residue_switch(config: pytest.Config, module: str | None) -> None:
+    """Close the running module's residue and start ``module``'s; None closes the last one.
+
+    A module's tests can run in more than one stretch on a worker; its residue is their sum, and a
+    stretch that frees memory adds nothing.
+    """
+    now = own_resident_mb()
+    ending, start = getattr(config, "_residue_from", (None, None))
+    if ending is not None and start is not None and now is not None:
+        residue = config.__dict__.setdefault("_module_residue", {})
+        residue[ending] = residue.get(ending, 0) + max(now - start, 0)
+    config._residue_from = (module, now)
+
+
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None):
     config = item.config
     if not hasattr(config, "workerinput"):
         return (yield)
     peaks = config.__dict__.setdefault("_module_peaks", {})
+    if getattr(config, "_residue_from", (None, None))[0] != _module(item):
+        # the previous module's fixtures went down in its last test's teardown
+        _residue_switch(config, _module(item))
     if getattr(config, "_peak_module", None) != _module(item):
         _session_peak(config)  # before the reset clears the mark
         config._peak_module = _module(item) if reset_peak() else None
@@ -193,6 +225,10 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
         session.config.workeroutput["module_peaks"] = session.config.__dict__.get(
             "_module_peaks", {}
         )
+        _residue_switch(session.config, None)
+        session.config.workeroutput["module_residue"] = session.config.__dict__.get(
+            "_module_residue", {}
+        )
 
 
 @pytest.hookimpl(optionalhook=True)
@@ -206,9 +242,17 @@ def pytest_testnodedown(node, error) -> None:  # noqa: ARG001 - xdist's hook sig
     node.config.__dict__.setdefault("_module_peaks_by_worker", []).append(own)
     for module, mb in own.items():
         modules[module] = max(modules.get(module, 0), mb)
+    residue = node.config.__dict__.setdefault("_all_module_residue", {})
+    for module, mb in (output.get("module_residue") or {}).items():
+        residue[module] = max(residue.get(module, 0), mb)
 
 
 def pytest_terminal_summary(terminalreporter, config) -> None:
+    residue = getattr(config, "_all_module_residue", None)
+    residue_out = os.environ.get(MODULE_RESIDUE_OUT_ENV)
+    if residue and residue_out:
+        table = json.dumps(dict(sorted(residue.items())), indent=1)
+        Path(residue_out).write_text(table + "\n", encoding="utf-8")
     peaks = getattr(config, "_worker_peaks", None)
     if peaks:
         terminalreporter.write_line(summary(peaks))
