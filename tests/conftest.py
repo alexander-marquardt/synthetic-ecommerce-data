@@ -99,6 +99,13 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.xdist_group(group))
 
 
+def pytest_sessionstart(session):
+    """The templates memo is in place before the collection: each xdist worker imports every
+    module of its session, and one whose ``parametrize`` calls ``scale.templates()`` at import
+    otherwise computed it on each call (#1035, docs/ci-sharding.md)."""
+    templates_memo.install(load=True)
+
+
 @pytest.hookimpl(tryfirst=True)
 def pytest_runtest_setup(item):
     """The retail templates are computed once per worker (#1035)."""

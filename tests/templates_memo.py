@@ -1,8 +1,10 @@
 """``scale.templates()`` computed once per worker, a fresh copy for each caller (#1035).
 
 A call takes 7 to 8 s and 139 test files make 200 of them, 40% of the retail tests' time.
-``tests/conftest.py`` installs this over ``scale.templates`` in a test process: the first call
-computes, and each call unpickles a list of its own (0.15 s), so no caller sees another's edit.
+``tests/conftest.py`` installs this over ``scale.templates`` when a session starts, before the
+collection, so a module that calls it at import (a ``parametrize`` over the templates) shares it
+too: the first call computes, and each call unpickles a list of its own (0.15 s), so no caller
+sees another's edit.
 While a ``MonkeyPatch`` holds an edit, the call computes and nothing is kept: a test that
 changes what the templates are made of reads what it made.
 ``tests/test_templates_memo_1035.py`` holds the copy to a computation in another process, so a
@@ -12,6 +14,7 @@ test that compares two calls to prove determinism loses nothing.
 from __future__ import annotations
 
 import functools
+import importlib
 import pickle
 import sys
 
@@ -73,8 +76,11 @@ def memo(real):
     return templates
 
 
-def install() -> None:
-    """Put the memo over ``scale.templates`` once ``scale`` is imported and nothing is patched."""
+def install(load: bool = False) -> None:
+    """Put the memo over ``scale.templates`` once ``scale`` is imported (``load`` imports it, about
+    0.5 s and 37 MB) and nothing is patched."""
+    if load:
+        importlib.import_module(_SCALE)
     scale = sys.modules.get(_SCALE)
     if scale is None or patched() or getattr(scale.templates, "is_memo", False):
         return

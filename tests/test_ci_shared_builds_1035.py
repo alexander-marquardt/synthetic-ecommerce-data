@@ -102,13 +102,14 @@ IMPORTERS = {
     "tests/test_loop_a.py": "import test_loop_b\n",
     "tests/test_loop_b.py": "from test_loop_a import X\n",
     "tests/test_plain_import.py": "from test_plain import test_x\nimport json\n",
+    "tests/test_conftest_import.py": "def test_x():\n    from conftest import option\n",
 }
 
 
 def test_a_file_that_imports_a_reader_test_module_reads_one_too(tmp_path: Path) -> None:
     """Importing a test module runs it, so its ``figures()`` at import is measured with no cache
     in the first session: ``test_retail_upper_material_472.py`` took 178 s to collect so (#1035)."""
-    _plant(tmp_path, IMPORTERS)
+    _plant(tmp_path, {**IMPORTERS, "tests/conftest.py": "import retail_figures\n"})
     free, reads = _script().split(list(IMPORTERS), tmp_path)
     assert reads == [
         "tests/test_figures.py",
@@ -121,7 +122,8 @@ def test_a_file_that_imports_a_reader_test_module_reads_one_too(tmp_path: Path) 
         "tests/test_loop_a.py",
         "tests/test_loop_b.py",
         "tests/test_plain_import.py",
-    ], "an import cycle ends, and a plain test module or a stdlib one reads nothing"
+        "tests/test_conftest_import.py",
+    ], "an import cycle ends; a plain test module, a stdlib one or conftest reads nothing"
 
 
 def test_the_module_that_takes_the_target_from_test_retail_scale_is_a_reader() -> None:
