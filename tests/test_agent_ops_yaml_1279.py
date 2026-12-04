@@ -42,3 +42,22 @@ def test_agent_ops_yaml_sets_the_pr_ceiling_and_drops_the_retired_pr_wait_h() ->
     assert data.get("pr_ceiling") == 27
     assert data.get("pr_p75_h") == 16.7
     assert "pr_wait_h" not in text
+
+
+# Lanes the active lane table dropped: agent-ops reads a lane the file states and the table
+# lacks as a disagreement (`lanetable.files_lines()`), so the file keeps none of them (#1332).
+RETIRED_LANES = {
+    "lane:developer-efficiency",
+    "lane:process-automation",
+    "lane:search-quality",
+    "lane:sister-repos",
+}
+
+
+def test_agent_ops_yaml_states_no_retired_lane_and_the_lanes_open_issues_carry() -> None:
+    """The file states no lane the active table retired, and states the lanes this repo's issues
+    are filed in (``lane:agent-settings``, ``lane:agentops-code``). Weights are left to agent-ops'
+    table, which moves them by hand (#1332)."""
+    lanes = yaml.safe_load(FILE.read_text())["lanes"]
+    assert not RETIRED_LANES & set(lanes), sorted(RETIRED_LANES & set(lanes))
+    assert {"lane:agent-settings", "lane:agentops-code"} <= set(lanes)
