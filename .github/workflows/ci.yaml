@@ -90,8 +90,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The plan reads the change's base..head, so it has the history.
-          fetch-depth: 0
+          # A pull request's or dispatched run's plan reads base...head, so it has the history. A
+          # push run's plan has no range: one commit, not every branch and tag, whose fetch ran
+          # into this job's 5 min on push run 47201664295 (#1035, docs/ci-sharding.md).
+          fetch-depth: ${{ github.event_name == 'push' && 1 || 0 }}
       - name: Plan the test shards
         run: |
           if [ -n "${RUNNER_TEMP:-}" ]; then
@@ -224,9 +226,10 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.select.outputs.run == 'true'
         with:
-          # tests/test_merge_pr.py builds a throwaway origin from HEAD, and a
-          # fetch from a shallow checkout would make that origin shallow too.
-          fetch-depth: 0
+          # One commit (#1035): `fetch-depth: 0` fetched every branch and tag (1,482 refs, 308 MB),
+          # and a shard sat 8 min in it on push run 47190428826. No test reads the history:
+          # tests/test_merge_pr.py seeds its origin by a depth-1 fetch of HEAD's tree (#881).
+          fetch-depth: 1
       - uses: astral-sh/setup-uv@v5
         if: steps.select.outputs.run == 'true'
         with:
