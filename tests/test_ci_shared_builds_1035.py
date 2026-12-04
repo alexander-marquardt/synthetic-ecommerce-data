@@ -426,7 +426,7 @@ def test_the_plan_is_a_job_of_its_own_that_tests_alone_waits_for() -> None:
     names = list(JOBS)
     assert names.index("test-plan") < names.index("tests"), "the local run takes file order"
     checkout = next(s for s in plan["steps"] if s.get("uses", "").startswith("actions/checkout"))
-    assert checkout["with"]["fetch-depth"] == 0
+    assert checkout["with"]["fetch-depth"] == "${{ github.event_name == 'push' && 1 || 0 }}"
     upload = next(
         s for s in plan["steps"] if s.get("uses", "").startswith("actions/upload-artifact")
     )

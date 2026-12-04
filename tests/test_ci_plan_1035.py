@@ -123,7 +123,21 @@ def test_the_run_plans_every_shard_of_the_matrix_once_where_the_shards_read_it()
     assert upload["with"]["path"] == "${{ runner.temp }}/test-plans"
     assert upload["with"]["if-no-files-found"] == "error"
     checkout = next(s for s in job["steps"] if s.get("uses", "").startswith("actions/checkout"))
-    assert checkout.get("with", {}).get("fetch-depth") == 0, "the base is not reachable"
+    # A pull request's or dispatched run's plan reads base...head; a push run's has no range.
+    assert checkout.get("with", {}).get("fetch-depth") == (
+        "${{ github.event_name == 'push' && 1 || 0 }}"
+    ), "the base is not reachable, or a push fetches every ref"
+
+
+def test_a_shard_checks_out_one_commit_not_every_ref() -> None:
+    """``fetch-depth: 0`` fetched all 1,482 branches and tags (308 MB) into every shard, and one
+    sat 8 min in that fetch on push run 47190428826 (#1035). No shard reads the history:
+    ``tests/test_merge_pr.py`` seeds its origin by a depth-1 fetch of HEAD (#881)."""
+    steps = CI["jobs"]["tests"]["steps"]
+    checkout = next(s for s in steps if s.get("uses", "").startswith("actions/checkout"))
+    assert checkout["with"]["fetch-depth"] == 1
+    seed = (REPO / "tests" / "test_merge_pr.py").read_text()
+    assert '"fetch", "-q", "--depth", "1", REPO.as_uri()' in seed, "a merge_pr world needs history"
 
 
 def _main(*args: str) -> int:

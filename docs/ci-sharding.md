@@ -785,6 +785,31 @@ The `ceiling-catalogue` legs are queued when the run starts, the shards only onc
 ended, so on full self-hosted slots the legs are ahead of the shards. Done-when 2 is measured on
 the push runs after this merges.
 
+## A shard checks out one commit (#1035)
+
+The three push runs after #1319 (wall-clock from the first job's start to the last job's end):
+
+| run | main | wall | slowest Tests step | checkouts over 150 s |
+|---|---|---|---|---|
+| 47190428826 | 0c87a69b (#1319) | 22.9 min, shards from +4.0 to +8.0 | 745 s | 156, 233, 491 s |
+| 47190492198 | 21254190 | 33.3 min, shards from +9.0 to +21.9 behind the run above | 776 s | 355 s |
+| 47201664295 | 588c309b | attempt 1 red at 5.3 min, attempt 2 14.5 min | 755 s | none |
+
+Attempt 1 of 47201664295 went red when `test-plan`'s checkout ran into the job's 5 min. With
+`fetch-depth: 0`, `actions/checkout` fetches every branch and tag: 1,482 refs, 308 MB. Shard 12 of
+47190428826 sat 8 min 11 s in that `git fetch`. Over 59 `ci` runs (1,179 checkouts) the median
+was 24 s and the p95 43 s. The three over 300 s fell in 20:00 to 20:30Z on 12-03, while three runs
+fetched at once. From the agent VM, every ref took 14 to 15 s (GitHub's cached pack), main's
+history alone 101 to 105 s, and main at depth 1 3.1 s (27 MB). Fewer refs are slower, so the cut
+is depth.
+
+A `tests` shard now checks out at depth 1: `tests/test_merge_pr.py` seeds its origin by a depth-1
+fetch of HEAD's tree (#881), and no other test reads the history. `test-plan` checks out at depth
+1 on a push, which has no range, and at full depth for a pull request or dispatched run, whose plan
+reads `base...head`. `tests/test_ci_plan_1035.py` and `tests/test_ci_shared_builds_1035.py` pin
+both. The slowest Tests step (745 to 776 s) is still over the 670 s that fits 15 min. Done-when 2
+is measured again on the push runs after this merges.
+
 ## Where the jobs run (#596)
 
 Every job's `runs-on` (but a `cancel-on-red-*` job's, #1175) is one expression: `[self-hosted, synth-ci]` when the repository variable
