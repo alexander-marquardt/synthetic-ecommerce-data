@@ -38,6 +38,27 @@ to its room. Every SKU of a product shares its fruit (`grocery` seeds a punnet b
 too). `tests/test_produce_variation_1311.py` checks that two products of one type differ in at least
 3 of the 5 levers on 95% of pairs, measured on the drawn fruit, and that each lever stays in range.
 
+The tiles below are released images, not new renders. Before is `images-528823-20261202b`
+(generator 8ede2c5c), drawn before gen#1311's no-dash fix (#1313) and variation (#1321). After is
+`images-528823-20261204` (generator 588c309b, which contains both), the bundle
+elastic/prism-retail-and-industrial pins. Each sheet covers one search word, orange (`GRC-ORA-`),
+apple (`GRC-APP-`) or lemon (`GRC-LEM-`): the first 12 fresh-fruit products by id, and for each
+product its first SKU file by name, read unchanged from each `images.tar.gz`. Both bundles hold
+the same files for these products. The SVG sheet places each file at 200 px with its product id
+underneath, and `rsvg-convert` turns it into the PNG.
+
+![Orange products before gen#1311: one fixed orange per frame, Freshfold's dashed](../images/produce-search-1311-orange-before.png)
+
+![Orange products after gen#1311: each product its own shade, size, shape, leaf and stem](../images/produce-search-1311-orange-after.png)
+
+![Apple products before gen#1311](../images/produce-search-1311-apple-before.png)
+
+![Apple products after gen#1311](../images/produce-search-1311-apple-after.png)
+
+![Lemon products before gen#1311](../images/produce-search-1311-lemon-before.png)
+
+![Lemon products after gen#1311](../images/produce-search-1311-lemon-after.png)
+
 **A banana, carrot or cherry pile has its own arrangement (slice 3, first cut).** `PILES`' grid
 leaves a long or forked fruit's box mostly empty (0.38 to 0.57 before), so three or more of
 them are laid out by `kit_produce.ARRANGE` and the whole arrangement is scaled to fill `ROOM`:
