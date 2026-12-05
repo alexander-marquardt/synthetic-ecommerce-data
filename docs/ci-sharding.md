@@ -522,7 +522,8 @@ What a heavy file most often repeats is a build the worker could share:
 * `templates()` in `tests/retail_templates.py` reads the retail templates once per worker. A call
   to `scale.templates()` takes 6 to 9 s, and `test_retail_scale.py` made 23 of them.
 * `tests/templates_memo.py` keeps `scale.templates()` for every caller (#1035). `tests/conftest.py`
-  installs it in a test process: the first call computes, and each call returns a list of its own,
+  installs it when a session starts, before the collection, so a module whose `parametrize` calls
+  it at import shares it too (#1035, below): the first call computes, and each call returns a list of its own,
   unpickled in 0.15 s, so an edit is not shared. 139 test files make about 200 calls. While a
   `MonkeyPatch` holds an edit, the call computes and nothing is kept, so a test that patches what
   the templates are made of reads what it made. A plain assignment to a module is not seen: patch
@@ -760,7 +761,8 @@ failed also leaves a shard with no plan, which is a red `tests`, not a skipped o
 runs two pytest sessions:
 
 1. The files that read no shared build (`scripts/ci_shared_builds.py --free`) run at once, with
-   no build in the environment. A file reads one when its text names `retail_figures`,
+   no build in the environment. A file reads one when it imports a `test_*` module that reads
+   one (`from test_retail_scale import TARGET`), or when its text names `retail_figures`,
    `shared_builds`, `retail_ceiling`, `clash_queries`, `pack_counts`, `build_derived`,
    `build_ceiling` or `build_shared_100k`, after a word boundary.
 2. Meanwhile `ci_shared_builds.py --wait` polls the run's artifacts with the job's token
@@ -809,6 +811,30 @@ fetch of HEAD's tree (#881), and no other test reads the history. `test-plan` ch
 reads `base...head`. `tests/test_ci_plan_1035.py` and `tests/test_ci_shared_builds_1035.py` pin
 both. The slowest Tests step (745 to 776 s) is still over the 670 s that fits 15 min. Done-when 2
 is measured again on the push runs after this merges.
+
+## A shard's first session collected for three minutes (#1035)
+
+The push run after #1334, 47428369362 on 1351ca54, took 15.4 min. Its slowest Tests step was
+shard 3's, 735 s, though its 918 s of tests were under the shards' mean of 1,014 s; shard 5, which
+started at +4.7 min on a busy slot, ended the run with 633 s. Shard 3's first session took 624 s
+for 744 s of tests on 2 workers, 250 s more than its modules take scheduled on 2 workers; shard
+5's took 213 s more, the other shards' 13 to 91 s. The gap was the collection, which every xdist
+worker makes of every module of its session: 190 s for shard 3's 31 free files, 170 s for shard
+5's 34, 3 s for shard 2's 35. Two files made nearly all of it:
+
+| file | collected alone | why |
+|---|---|---|
+| `tests/test_furniture_fill_1214.py` | 161 s | its `parametrize` calls `scale.templates()` (13 to 15 s) about ten times at import, and the memo was installed only at a test's setup |
+| `tests/test_retail_upper_material_472.py` | 178 s | `from test_retail_scale import TARGET` runs `figures()` at import, and the split read only the file's own text, so it measured the ceiling with no cache |
+
+`tests/conftest.py` now installs the memo in `pytest_sessionstart` (it imports `scale`, about
+0.5 s and 37 MB), and the split follows a file's imports of `test_*` modules, so 49 more files
+run in the second session: `test_retail_upper_material_472.py`, the two set-screw files that
+import `test_type_set_screws_hex_socket`, and 46 type files that take `same_product_duplicates`
+from `test_catalog_brands_voice`. A file it takes in that reads nothing only waits for the builds
+the first session already outlasts. On main the two free collections fell to about 40 s and 2 s.
+`tests/test_templates_memo_1035.py` and `tests/test_ci_shared_builds_1035.py` pin both. Done-when
+2 is measured again on the push runs after this merges.
 
 ## Where the jobs run (#596)
 

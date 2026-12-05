@@ -22,6 +22,10 @@ from synthetic_ecommerce_data.domains.retail import scale
 
 REPO = Path(__file__).resolve().parent.parent
 
+#: Whether the memo was over ``scale.templates`` while pytest imported this module, as it is for
+#: a module whose ``parametrize`` calls it at import (#1035).
+_MEMO_AT_COLLECTION = getattr(scale.templates, "is_memo", False)
+
 _COMPUTE = """
 import json, sys
 from synthetic_ecommerce_data.domains.retail import scale
@@ -53,6 +57,13 @@ def test_the_memo_is_what_a_test_calls() -> None:
     """The guard of the saving: no edit is held in a plain test, and the memo is installed."""
     assert not templates_memo.patched()
     assert getattr(scale.templates, "is_memo", False), "conftest does not install the memo"
+
+
+def test_a_module_that_calls_the_templates_at_import_gets_the_memo() -> None:
+    """Each xdist worker imports every module of its session. Installed only at a test's setup,
+    the memo missed ``test_furniture_fill_1214.py``'s ten calls at import: 161 s to collect, on
+    both workers of shard 3 of push run 47428369362 (#1035)."""
+    assert _MEMO_AT_COLLECTION, "conftest installs the memo only after the collection"
 
 
 def test_the_copy_is_what_another_process_computes_under_another_hash_seed() -> None:

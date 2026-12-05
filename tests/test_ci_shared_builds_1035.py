@@ -93,6 +93,45 @@ def test_the_modules_that_measure_the_figures_at_import_are_readers() -> None:
     assert _script().split(at_import) == ([], at_import)
 
 
+IMPORTERS = {
+    "tests/test_figures.py": FILES["tests/test_figures.py"],
+    "tests/test_plain.py": FILES["tests/test_plain.py"],
+    "tests/test_takes.py": "from test_figures import FIGURES  # noqa: E402\n",
+    "tests/test_named.py": "import test_figures as tf\n",
+    "tests/test_twice.py": "from test_takes import FIGURES\n",
+    "tests/test_loop_a.py": "import test_loop_b\n",
+    "tests/test_loop_b.py": "from test_loop_a import X\n",
+    "tests/test_plain_import.py": "from test_plain import test_x\nimport json\n",
+    "tests/test_conftest_import.py": "def test_x():\n    from conftest import option\n",
+}
+
+
+def test_a_file_that_imports_a_reader_test_module_reads_one_too(tmp_path: Path) -> None:
+    """Importing a test module runs it, so its ``figures()`` at import is measured with no cache
+    in the first session: ``test_retail_upper_material_472.py`` took 178 s to collect so (#1035)."""
+    _plant(tmp_path, {**IMPORTERS, "tests/conftest.py": "import retail_figures\n"})
+    free, reads = _script().split(list(IMPORTERS), tmp_path)
+    assert reads == [
+        "tests/test_figures.py",
+        "tests/test_takes.py",
+        "tests/test_named.py",
+        "tests/test_twice.py",
+    ]
+    assert free == [
+        "tests/test_plain.py",
+        "tests/test_loop_a.py",
+        "tests/test_loop_b.py",
+        "tests/test_plain_import.py",
+        "tests/test_conftest_import.py",
+    ], "an import cycle ends; a plain test module, a stdlib one or conftest reads nothing"
+
+
+def test_the_module_that_takes_the_target_from_test_retail_scale_is_a_reader() -> None:
+    name = "tests/test_retail_upper_material_472.py"
+    assert "from test_retail_scale import" in (REPO / name).read_text(encoding="utf-8")
+    assert _script().split([name]) == ([], [name])
+
+
 def test_the_command_prints_each_side_in_the_order_given(tmp_path: Path) -> None:
     _plant(tmp_path, FILES)
     for side, want in (

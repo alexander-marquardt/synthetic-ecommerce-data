@@ -20,7 +20,8 @@ at import (test_retail_scale.py, test_grocery_154.py, ...), so a block would hol
 and a test has a limit of 300 s (pyproject.toml's ``timeout``, tests/per_test_timeout.py).
 
 The split reads each file's text: a file that names one of ``READS`` (a module, helper or script
-that builds or reads a shared build) is a reader. A file the rule misses still passes, as it
+that builds or reads a shared build) is a reader, and so is a file that imports a test module of
+its own directory that is one (``IMPORTS``). A file the rule misses still passes, as it
 would have before #539: with no cache in its environment it builds what it reads itself, slowly.
 
 ``--wait`` polls the run's artifacts with the job's token (stdlib only, ``actions: read``). It
@@ -81,9 +82,24 @@ class Build:
     out: Path
 
 
-def reads_a_build(path: str, root: Path = REPO) -> bool:
-    """True when the test file names a shared build (``READS``)."""
-    return bool(READS.search((root / path).read_text(encoding="utf-8")))
+#: A test module a test file imports by its bare name (``from test_retail_scale import TARGET``,
+#: ``import test_x as tx``): it runs at that import. Not ``conftest``, which every session loads.
+IMPORTS = re.compile(r"^\s*(?:from\s+(test_\w+)\s+import\b|import\s+(test_\w+))", re.M)
+
+
+def reads_a_build(path: str, root: Path = REPO, seen: frozenset[str] = frozenset()) -> bool:
+    """True when the test file names a shared build (``READS``), or imports a module of its own
+    directory that does: ``test_retail_upper_material_472.py`` takes ``TARGET`` from
+    ``test_retail_scale``, which measures the figures at import (#1035)."""
+    text = (root / path).read_text(encoding="utf-8")
+    if READS.search(text):
+        return True
+    seen = seen | {path}
+    for match in IMPORTS.finditer(text):
+        name = (Path(path).parent / f"{match[1] or match[2]}.py").as_posix()
+        if name not in seen and (root / name).is_file() and reads_a_build(name, root, seen):
+            return True
+    return False
 
 
 def split(files: list[str], root: Path = REPO) -> tuple[list[str], list[str]]:
