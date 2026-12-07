@@ -11,12 +11,15 @@ The first ``What this could break:`` line outside an HTML comment or a code fenc
 names the callers, data, jobs or repos the change could affect (a generation, golden-catalog/, a
 sister repo that reads the generated data), or says ``nothing outside <scope>`` and why. A PR
 opened from ``CUTOFF`` is refused when that line is missing or empty, still holds a template
-placeholder (``<...>``), or is a bare ``nothing`` / ``none`` / ``n/a`` / ``-``. The cutoff is
+placeholder (``<...>`` outside an inline code span, or the template's ``<scope>`` in one), or
+is a bare ``nothing`` / ``none`` / ``n/a`` / ``-``. The cutoff is
 when ``.github/pull_request_template.md`` started asking for the line (#1324), so no PR is held
 for a line its template never asked for.
 
 These are the cases of agent-ops' ``vm/agent_ops_ci.could_break_problem`` (agent-ops#1943), and
-its patterns are copied here: change one, change the other.
+its patterns are copied here: change one, change the other. One difference: here a ``<...>``
+inside an inline code span is not a placeholder (a line may name an SVG tag such as ``<defs>``),
+except the template's own ``<scope>``; agent-ops reads any ``<...>`` as one.
 
 Exit status: 0 sound (or opened before the cutoff), 1 refused, 2 a usage error, 3 could not judge
 (a ``gh`` that did not answer, a body file that cannot be read). Could not judge is never a pass.
@@ -42,6 +45,10 @@ _COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 _FENCE_RE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1", re.S | re.M)
 _COULD_BREAK_RE = re.compile(r"^[ \t]*" + re.escape(COULD_BREAK) + r"(?P<value>.*)$", re.M)
 _PLACEHOLDER_RE = re.compile(r"<[^<>\n]+>")
+#: An inline code span (`` `<defs>` ``): a tag named in one is not a left-over placeholder.
+_CODE_SPAN_RE = re.compile(r"(`+)[^`\n].*?\1")
+#: The template's own placeholder, a placeholder even in a code span.
+_TEMPLATE_PLACEHOLDER = "<scope>"
 _NOTHING_RE = re.compile(r"^(?:nothing|none|n/?a)\b|^-+$", re.I)
 _NOTHING_OUTSIDE_RE = re.compile(
     r"^nothing outside\s+\S.*?(?::|;|,|\s[—–-]\s|\s\(|\sbecause\s|\ssince\s)"
@@ -67,7 +74,7 @@ def could_break_problem(body: str | None) -> str | None:
     value = found.group("value").strip()
     if not value:
         return f"the `{COULD_BREAK}` line is empty: {_FORM} ({ISSUE})"
-    if _PLACEHOLDER_RE.search(value):
+    if _PLACEHOLDER_RE.search(_CODE_SPAN_RE.sub("", value)) or _TEMPLATE_PLACEHOLDER in value:
         return f"the `{COULD_BREAK}` line still holds a template placeholder: {_FORM} ({ISSUE})"
     if _NOTHING_RE.match(value) and not _NOTHING_OUTSIDE_RE.match(value):
         return f"the `{COULD_BREAK}` line says nothing without its scope and why: {_FORM} ({ISSUE})"
