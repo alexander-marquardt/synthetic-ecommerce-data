@@ -31,6 +31,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from types import ModuleType
 
+import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parent.parent
@@ -246,6 +247,10 @@ def _wait(tmp_path: Path, api: FakeApi, **options: float) -> tuple[int, list[str
         # green (0) nor the named red line (1): the status is the HTTP code, so the test says so
         said.append(f"wait raised HTTP {error.code} on {error.url}")
         return error.code, said
+    except OSError as error:
+        # a timeout or a lost connection that escapes is no status at all: -1, so the test says so
+        said.append(f"wait raised {error!r}")
+        return -1, said
     return status, said
 
 
@@ -305,6 +310,83 @@ def test_an_archive_that_never_serves_ends_the_wait_red_at_the_deadline(tmp_path
     assert api.now == 60.0
     assert "ceiling-catalogue not uploaded 60 s" in said[-1]
     assert not (tmp_path / "ceiling").exists()
+
+
+class FlakyApi(FakeApi):
+    """A ``FakeApi`` whose requests of one kind (``artifacts``, ``jobs``, ``location``, ``fetch``)
+    first answer with the errors given, one a request, then as ``FakeApi`` does (#1349)."""
+
+    def __init__(self, arrive: dict[str, float], kind: str, errors: list[Exception]) -> None:
+        super().__init__(arrive, RUNNING)
+        self.kind, self.errors = kind, list(errors)
+
+    def _answer(self, kind: str) -> None:
+        if kind == self.kind and self.errors:
+            raise self.errors.pop(0)
+
+    def get_json(self, url: str) -> dict:
+        self._answer("artifacts" if "/artifacts?" in url else "jobs")
+        return super().get_json(url)
+
+    def location(self, url: str) -> str:
+        self._answer("location")
+        return super().location(url)
+
+    def fetch(self, url: str, into: Path) -> None:
+        self._answer("fetch")
+        super().fetch(url, into)
+
+
+def _http(code: int) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError("https://api.test/x", code, "x", Message(), io.BytesIO())
+
+
+#: Each request ``wait`` makes, the URL its line names, and when the artifacts are listed: the
+#: job listing is asked only while a build is still pending, so hundred-k-builds comes later.
+RUN = "https://api.test/repos/o/r/actions/runs/7/"
+REQUESTS = {
+    "artifacts": (f"{RUN}artifacts?name=ceiling-catalogue", 0.0),
+    "jobs": (f"{RUN}jobs?per_page=100", 20.0),
+    "location": ("https://api.test/artifacts/ceiling-catalogue/zip", 0.0),
+    "fetch": ("https://storage.test/ceiling-catalogue/zip", 0.0),
+}
+
+TRANSIENT = {
+    "404": (_http(404), "answered 404"),
+    "503": (_http(503), "answered 503"),
+    "timeout": (TimeoutError("timed out"), "timed out"),
+    "refused": (urllib.error.URLError(ConnectionRefusedError(111, "refused")), "refused"),
+}
+
+
+@pytest.mark.parametrize("error", sorted(TRANSIENT))
+@pytest.mark.parametrize("kind", sorted(REQUESTS))
+def test_a_transient_answer_from_any_request_is_asked_again_on_the_next_poll(
+    tmp_path: Path, kind: str, error: str
+) -> None:
+    """Run 47822504152's tests (2) passed its 2147 tests and went red on one 404 (#1349): any
+    request of the wait (listing, jobs, redirect, download) may answer 404, 5xx or time out once
+    while GitHub finalizes an upload or blips. That is "not yet", until the deadline."""
+    url, later = REQUESTS[kind]
+    raised, says = TRANSIENT[error]
+    api = FlakyApi({"ceiling-catalogue": 0.0, "hundred-k-builds": later}, kind, [raised])
+    status, said = _wait(tmp_path, api, poll_s=10.0)
+    assert status == 0, said
+    assert sorted(api.fetched) == ["ceiling-catalogue", "hundred-k-builds"]
+    assert (tmp_path / "ceiling" / "figures.json").read_text() == "{}"
+    retried = [line for line in said if "polling again" in line]
+    assert len(retried) == 1, said
+    assert url in retried[0] and says in retried[0], "the line does not name the URL or the error"
+
+
+@pytest.mark.parametrize("code", [401, 403, 422])
+def test_an_answer_that_is_not_transient_ends_the_wait_at_once(tmp_path: Path, code: int) -> None:
+    """A token without ``actions: read`` answers 403 on every poll: waiting 900 s on it only hides
+    it. It escapes ``wait``, and ``main`` turns it into exit 1 with the error."""
+    api = FlakyApi({"ceiling-catalogue": 0.0, "hundred-k-builds": 0.0}, "artifacts", [_http(code)])
+    status, said = _wait(tmp_path, api)
+    assert status == code, said
+    assert api.now == 0.0, "it polled on after a non-transient answer"
 
 
 def test_the_command_refuses_to_wait_with_no_run_to_wait_on(tmp_path: Path) -> None:
