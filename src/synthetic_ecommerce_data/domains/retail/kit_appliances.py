@@ -3,8 +3,9 @@
 Each type of the appliance rows (:mod:`appliance_rows`) has its own flat drawing in the
 kit's house style: outlines in the kit's ink and the record's fill (color and pattern) on
 the appliance's body, so a shopper tells a desk fan from a pedestal fan, an oil-filled
-radiator from a convector and a jug kettle from a gooseneck at thumbnail size. The fans are
-drawn lit and shaded to fill half of the product area (#1211).
+radiator from a convector and a jug kettle from a gooseneck at thumbnail size. Every shape is
+drawn lit and shaded to fill half of the product area (#1211): the fans in slice 1, the heater,
+kettle and toaster in slice 2.
 
 ==============  ===================================================  ======================
 shape           draws                                                params
@@ -22,10 +23,12 @@ ceiling_fan     a fan seen from below and a little to the side:      blades, lig
 handheld_fan    a caged head on a thick handle, or a neck fan's      kind, blades, fold
                 thick horseshoe band with its vents
 heater          a fan heater, an oil-filled radiator (its fins       kind, fin_count, tubes
-                counted), a convector, a halogen heater (its tubes
-                counted) or a ceramic heater
+                counted, each lit across), a convector on its feet,
+                a halogen heater (its tubes counted) or a ceramic
+                heater
 kettle          a jug, dome, gooseneck or travel kettle on its       kind, material
-                power base; a glass body shows its water
+                power base, its handle and spout; a glass body
+                shows its water
 toaster         a toaster from above and in front, its slots         slots, long
                 counted
 ==============  ===================================================  ======================
@@ -58,7 +61,6 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     register,
 )
 from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
-from synthetic_ecommerce_data.domains.retail.kit_garments import _dark
 
 STEEL = "#cfd5da"
 STEEL_DARK = "#8f989f"
@@ -405,84 +407,147 @@ def handheld_fan(paint: str, fill: Fill, label: str | None, kind: str = "handhel
 
 
 # --------------------------------------------------------------------------
+# Faces
+# --------------------------------------------------------------------------
+#
+# The countertop appliances (#1211, slice 2) are drawn the fans' way: each body face filled in
+# its color with the light laid over it (``_toned``), lit at its left and shaded at its right.
+
+
+def _rr(x: float, y: float, w: float, h: float, r: float = 0.0) -> str:
+    """A rounded rectangle as path data, so the light can be laid over it as a face."""
+    r = min(r, w / 2, h / 2)
+    return (
+        f"M{x + r:.1f},{y:.1f} L{x + w - r:.1f},{y:.1f} Q{x + w:.1f},{y:.1f} {x + w:.1f},{y + r:.1f} "
+        f"L{x + w:.1f},{y + h - r:.1f} Q{x + w:.1f},{y + h:.1f} {x + w - r:.1f},{y + h:.1f} "
+        f"L{x + r:.1f},{y + h:.1f} Q{x:.1f},{y + h:.1f} {x:.1f},{y + h - r:.1f} "
+        f"L{x:.1f},{y + r:.1f} Q{x:.1f},{y:.1f} {x + r:.1f},{y:.1f} Z"
+    )
+
+
+def _face(d: str, paint: str, width: float = LW, extra: str = "") -> list[str]:
+    """A body face ``d`` in ``paint`` with the light laid over it."""
+    return [_path(d, paint, width, extra), *_toned(d)]
+
+
+def _box(
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    paint: str,
+    r: float = 0.0,
+    width: float = LW,
+    extra: str = "",
+) -> list[str]:
+    """A rounded box face in ``paint``, lit and shaded."""
+    return _face(_rr(x, y, w, h, r), paint, width, extra)
+
+
+# --------------------------------------------------------------------------
 # Heaters
 # --------------------------------------------------------------------------
 
 
 def _knob(cx: float, cy: float, r: float = 9) -> list[str]:
-    return [_circle(cx, cy, r, BLACK, LW_DETAIL), _line(f"M{cx},{cy - r + 2} L{cx},{cy - 2}", 2, "", PAPER)]
+    return [
+        _circle(cx, cy, r, BLACK, LW_DETAIL),
+        _line(f"M{cx},{cy - r + 2} L{cx},{cy - 2}", 2, "", PAPER),
+    ]
 
 
-def heater(paint: str, fill: Fill, label: str | None, kind: str = "fan", fin_count: str = "9", tubes: str = "3") -> list[str]:
+def heater(
+    paint: str,
+    fill: Fill,
+    label: str | None,
+    kind: str = "fan",
+    fin_count: str = "9",
+    tubes: str = "3",
+) -> list[str]:
     """A heater by ``kind``: a fan heater's slatted box, an oil-filled radiator's ``fin_count``
-    fins (each ``class="fin"``) on castors, a convector's low vented panel, a halogen heater's
-    ``tubes`` glowing tubes (each ``class="tube"``), or a ceramic heater's honeycomb tower."""
+    fins (each ``class="fin"``) on castors, a convector's vented panel on its feet, a halogen
+    heater's ``tubes`` glowing tubes (each ``class="tube"``), or a ceramic heater's honeycomb
+    tower. Each fills half of the product area, lit and shaded (#1211)."""
     cx = 200.0
-    out = [_shadow(cx, 352, 140)]
+    out = [_shadow(cx, 354, 150)]
     if kind == "oil":
         n = max(_int(fin_count, 9), 3)
-        width = min(300.0, 26.0 * n + 20)
-        x0 = cx - width / 2
+        width = min(300.0, 28.0 * n + 34)
+        x0 = cx - width / 2 - 10
         step = width / n
         for i in range(n):
-            out.append(_rect(x0 + i * step + 1.5, 96, step - 3, 222, paint, step * 0.45, LW_DETAIL, ' class="fin"'))
-            out.append(_dark(f"M{x0 + i * step + step * 0.62:.1f},104 L{x0 + i * step + step - 4:.1f},104 L{x0 + i * step + step - 4:.1f},310 L{x0 + i * step + step * 0.62:.1f},310 Z", 0.12))
-        out.append(_rect(x0 + width - 12, 112, 34, 64, _shade(fill.base, 0.15), 6, LW_DETAIL))
-        out += _knob(x0 + width + 5, 132, 7)
-        out += _knob(x0 + width + 5, 158, 7)
+            d = _rr(x0 + i * step + 1, 52, step - 2, 280, step * 0.4)
+            out.append(_path(d, paint, LW_DETAIL, ' class="fin"'))
+            out += _toned(d)
+        out.append(_rect(x0 - 6, 70, width + 12, 14, _shade(fill.base, 0.3), 5, LW_DETAIL))
+        out.append(_rect(x0 - 6, 300, width + 12, 14, _shade(fill.base, 0.3), 5, LW_DETAIL))
+        out += _box(x0 + width - 4, 96, 40, 80, _shade(fill.base, 0.15), 8, LW_DETAIL)
+        out += _knob(x0 + width + 16, 118, 8)
+        out += _knob(x0 + width + 16, 152, 8)
         for x in (x0 + step, x0 + width - step):
-            out.append(_line(f"M{x:.1f},318 L{x:.1f},334", 4))
-            out.append(_circle(x, 340, 8, BLACK, LW_DETAIL))
+            out.append(_rect(x - 4, 330, 8, 10, BLACK, 1, 1))
+            out.append(_circle(x, 342, 9, BLACK, LW_DETAIL))
+        out.append(_highlight(f"M{x0 + step * 0.3:.1f},76 L{x0 + step * 0.3:.1f},306", 4, 0.5))
         return out
     if kind == "convector":
-        out.append(_rect(56, 150, 288, 160, paint, 12))
-        for i in range(22):
-            x = 76 + i * 11.4
-            out.append(_line(f"M{x:.1f},160 L{x:.1f},186", 3.2, ' stroke-opacity=".75"'))
-        out.append(_rect(286, 206, 44, 80, _shade(fill.base, 0.15), 6, LW_DETAIL))
-        out += _knob(308, 228)
-        out += _knob(308, 262)
-        for x in (90, 310):
-            out.append(_path(f"M{x - 26},{340} Q{x},{326} {x + 26},{340} L{x + 22},{344} L{x - 22},{344} Z", BLACK, LW_DETAIL))
-            out.append(_line(f"M{x},{310} L{x},{330}", 5))
+        out += _box(40, 104, 320, 214, paint, 14)
+        out += _box(56, 116, 288, 40, _shade(fill.base, 0.35), 6, LW_DETAIL)
+        for i in range(24):
+            x = 66 + i * 11.4
+            out.append(_line(f"M{x:.1f},122 L{x:.1f},150", 3.2, ' stroke-opacity=".75"'))
+        out += _box(290, 178, 50, 110, _shade(fill.base, 0.15), 8, LW_DETAIL)
+        out += _knob(315, 206, 10)
+        out += _knob(315, 250, 10)
+        for x in (88, 312):
+            out.append(_rect(x - 5, 316, 10, 20, BLACK, 2, 1))
+            out.append(_path(f"M{x - 32},346 Q{x},328 {x + 32},346 Z", BLACK, LW_DETAIL))
+        out.append(_highlight("M54,176 L54,304", 5, 0.45))
         return out
     if kind == "halogen":
         n = max(_int(tubes, 3), 1)
-        out.append(_rect(120, 50, 160, 290, paint, 30))
-        out.append(_rect(138, 76, 124, 210, STEEL, 16, LW_DETAIL))
+        out.append(_ellipse(cx, 340, 130, 14, _shade(fill.base, 0.25)))
+        out += _box(84, 36, 232, 300, paint, 40)
+        out += _box(106, 70, 188, 210, STEEL, 20, LW_DETAIL)
         gap = 210 / (n + 1)
         for i in range(n):
-            y = 76 + gap * (i + 1)
-            out.append(_rect(146, y - 9, 108, 18, GLOW, 9, LW_DETAIL, ' class="tube"'))
-            out.append(_line(f"M152,{y - 3:.1f} L248,{y - 3:.1f}", 2.5, ' stroke-opacity=".7"', "#ffe2a8"))
-        for i in range(7):
-            x = 146 + i * 18
-            out.append(_line(f"M{x},78 L{x},284", 1.1, ' stroke-opacity=".6"'))
-        out += _knob(200, 314, 10)
-        out.append(_ellipse(cx, 344, 96, 12, _shade(fill.base, 0.2)))
+            y = 70 + gap * (i + 1)
+            out.append(_rect(116, y - 11, 168, 22, GLOW, 11, LW_DETAIL, ' class="tube"'))
+            out.append(
+                _line(f"M124,{y - 4:.1f} L276,{y - 4:.1f}", 3, ' stroke-opacity=".7"', "#ffe2a8")
+            )
+        for i in range(9):
+            x = 116 + i * 21
+            out.append(_line(f"M{x},72 L{x},278", 1.1, ' stroke-opacity=".6"'))
+        out += _knob(170, 306, 12)
+        out += _knob(230, 306, 12)
+        out.append(_highlight("M100,90 L100,300", 5, 0.5))
         return out
     if kind == "ceramic":
-        out.append(_rect(140, 96, 120, 236, paint, 22))
-        out.append(_rect(156, 150, 88, 150, "#5a2a1a", 10, LW_DETAIL))
-        for row in range(10):
-            for col in range(6):
-                x = 166 + col * 14 + (row % 2) * 7
-                y = 160 + row * 14
-                out.append(f'<circle cx="{x}" cy="{y}" r="4.6" fill="{GLOW}" fill-opacity=".85"/>')
-        out += _knob(176, 122, 8)
-        out += _knob(224, 122, 8)
-        out.append(_ellipse(cx, 342, 70, 11, _shade(fill.base, 0.2)))
+        out.append(_ellipse(cx, 338, 124, 16, _shade(fill.base, 0.25)))
+        out += _box(94, 40, 212, 294, paint, 34)
+        out.append(_rect(118, 112, 164, 196, "#5a2a1a", 12, LW_DETAIL))
+        for row in range(13):
+            for col in range(10):
+                x = 130 + col * 15.2 + (row % 2) * 7
+                y = 124 + row * 14
+                out.append(
+                    f'<circle cx="{x:.1f}" cy="{y}" r="5" fill="{GLOW}" fill-opacity=".85"/>'
+                )
+        out += _knob(166, 76, 11)
+        out += _knob(234, 76, 11)
+        out.append(_highlight("M108,90 L108,310", 5, 0.5))
         return out
     # fan heater
-    out.append(_rect(104, 118, 192, 206, paint, 22))
-    out.append(_rect(124, 170, 152, 136, _shade(fill.base, 0.5), 10, LW_DETAIL))
-    for i in range(11):
-        y = 180 + i * 11.6
-        out.append(_line(f"M130,{y:.1f} L270,{y:.1f}", 3, "", _tint(fill.base, 0.3)))
-    out += _knob(160, 144)
-    out += _knob(200, 144)
-    out.append(_circle(240, 144, 5, GLOW, 1))
-    out.append(_rect(116, 324, 168, 14, BLACK, 6, LW_DETAIL))
+    out += _box(64, 74, 272, 252, paint, 26)
+    out += _box(88, 142, 224, 164, _shade(fill.base, 0.5), 12, LW_DETAIL)
+    for i in range(13):
+        y = 154 + i * 11.6
+        out.append(_line(f"M96,{y:.1f} L304,{y:.1f}", 3.4, "", _tint(fill.base, 0.3)))
+    out += _knob(150, 108, 12)
+    out += _knob(200, 108, 12)
+    out.append(_circle(254, 108, 7, GLOW, 1))
+    out.append(_rect(80, 324, 240, 18, BLACK, 7, LW_DETAIL))
+    out.append(_highlight("M78,100 L78,300", 5, 0.5))
     return out
 
 
@@ -491,101 +556,175 @@ def heater(paint: str, fill: Fill, label: str | None, kind: str = "fan", fin_cou
 # --------------------------------------------------------------------------
 
 
-def kettle(paint: str, fill: Fill, label: str | None, kind: str = "jug", material: str = "steel") -> list[str]:
+def _band(d: str, width: float, paint: str) -> list[str]:
+    """A handle or spout along ``d``: an inked band ``width`` wide in ``paint``."""
+    return [
+        _path(d, "none", width + 6, "", INK),
+        _path(d, "none", width, "", paint),
+    ]
+
+
+def kettle(
+    paint: str, fill: Fill, label: str | None, kind: str = "jug", material: str = "steel"
+) -> list[str]:
     """A kettle on its power base, by ``kind``: a tall jug with a water window, a round dome
-    with an arched handle, a slim gooseneck with a long spout, or a small travel jug. A glass
-    body is clear and shows its water; its handle, lid and base carry the fill."""
+    with an arched handle, a gooseneck with a long thin spout, or a small travel jug. A glass
+    body is clear and shows its water; its handle, lid and base carry the fill. Each fills half
+    of the product area, lit and shaded (#1211)."""
     cx = 200.0
     glass = material == "glass"
     body = GLASS if glass else paint
-    out = [_shadow(cx, 352, 120)]
+    trim = paint if glass else _shade(fill.base, 0.2)
+    out = [_shadow(cx, 354, 150)]
     if kind == "travel":
-        out.append(_ellipse(cx, 334, 70, 13, BLACK, LW_DETAIL))
-        out.append(_path(f"M{cx - 56},330 L{cx - 50},200 Q{cx},188 {cx + 50},200 L{cx + 56},330 Q{cx},342 {cx - 56},330 Z", body))
-        out.append(_path(f"M{cx - 50},206 L{cx - 84},196 L{cx - 52},228 Z", body, LW_DETAIL))
-        out.append(_path(f"M{cx + 54},226 Q{cx + 98},232 {cx + 96},270 Q{cx + 94},300 {cx + 55},304", "none", 12, "", INK))
-        out.append(_path(f"M{cx + 54},226 Q{cx + 98},232 {cx + 96},270 Q{cx + 94},300 {cx + 55},304", "none", 7, "", paint))
-        out.append(_ellipse(cx, 198, 46, 9, _shade(fill.base, 0.2), LW_DETAIL))
-        out.append(_highlight(f"M{cx - 38},224 L{cx - 40},312", 4, 0.5))
+        out.append(_rect(cx - 126, 316, 252, 32, BLACK, 10, LW_DETAIL))
+        out.append(
+            _path(
+                f"M{cx - 108},92 L{cx - 160},66 L{cx - 146},98 L{cx - 108},150 Z", body, LW_DETAIL
+            )
+        )
+        out += _band(
+            f"M{cx + 106},118 Q{cx + 166},122 {cx + 164},210 Q{cx + 162},290 {cx + 112},296",
+            26,
+            trim,
+        )
+        d = f"M{cx - 116},322 L{cx - 106},92 Q{cx},74 {cx + 106},92 L{cx + 116},322 Q{cx},334 {cx - 116},322 Z"
+        out += _face(d, body)
+        out.append(_ellipse(cx, 88, 100, 14, trim, LW_DETAIL))
+        out.append(_rect(cx - 40, 66, 80, 18, BLACK, 6, LW_DETAIL))
+        out.append(_highlight(f"M{cx - 76},120 L{cx - 80},300", 6, 0.55))
         return out
     if kind == "dome":
-        out.append(_ellipse(cx, 336, 112, 16, BLACK, LW_DETAIL))
-        out.append(_path(f"M{cx - 108},326 Q{cx - 116},196 {cx},180 Q{cx + 116},196 {cx + 108},326 Q{cx},342 {cx - 108},326 Z", body))
-        out.append(_path(f"M{cx - 92},256 Q{cx - 140},226 {cx - 150},186 L{cx - 136},184 Q{cx - 122},214 {cx - 84},226 Z", body, LW_DETAIL))
-        out.append(_path(f"M{cx - 70},192 Q{cx - 64},104 {cx},100 Q{cx + 64},104 {cx + 70},192", "none", 16, "", INK))
-        out.append(_path(f"M{cx - 70},192 Q{cx - 64},104 {cx},100 Q{cx + 64},104 {cx + 70},192", "none", 10, "", paint))
-        out.append(_ellipse(cx, 178, 34, 8, _shade(fill.base, 0.2), LW_DETAIL))
-        out.append(_circle(cx, 166, 8, BLACK, LW_DETAIL))
-        out.append(_highlight(f"M{cx - 80},300 Q{cx - 88},230 {cx - 40},200", 5, 0.5))
+        out.append(_ellipse(cx, 334, 148, 18, BLACK, LW_DETAIL))
+        out.append(
+            _path(
+                f"M{cx - 120},250 Q{cx - 178},214 {cx - 186},150 L{cx - 164},146 Q{cx - 150},200 {cx - 104},214 Z",
+                body,
+                LW_DETAIL,
+            )
+        )
+        out += _band(
+            f"M{cx - 100},140 Q{cx - 96},36 {cx},34 Q{cx + 96},36 {cx + 100},140", 20, trim
+        )
+        d = f"M{cx - 154},326 Q{cx - 164},128 {cx},114 Q{cx + 164},128 {cx + 154},326 Q{cx},346 {cx - 154},326 Z"
+        out += _face(d, body)
         if glass:
-            out.append(_path(f"M{cx - 104},270 Q{cx},262 {cx + 104},270 L{cx + 106},326 Q{cx},340 {cx - 106},326 Z", WATER, LW_DETAIL, ' fill-opacity=".7"'))
+            out.append(
+                _path(
+                    f"M{cx - 144},252 Q{cx},242 {cx + 144},252 L{cx + 146},324 Q{cx},344 {cx - 146},324 Z",
+                    WATER,
+                    LW_DETAIL,
+                    ' fill-opacity=".7"',
+                )
+            )
+        out.append(_ellipse(cx, 118, 46, 10, trim, LW_DETAIL))
+        out.append(_circle(cx, 104, 10, BLACK, LW_DETAIL))
+        out.append(_highlight(f"M{cx - 116},296 Q{cx - 124},200 {cx - 60},164", 6, 0.55))
         return out
     if kind == "gooseneck":
-        out.append(_rect(cx - 88, 318, 176, 26, BLACK, 8, LW_DETAIL))
-        out.append(_rect(cx - 22, 324, 44, 14, "#3a5a6a", 3, 1))
-        out.append(_path(f"M{cx - 66},316 L{cx - 62},176 Q{cx},164 {cx + 62},176 L{cx + 66},316 Z", body))
-        spout = f"M{cx - 62},290 Q{cx - 110},286 {cx - 112},224 Q{cx - 114},150 {cx - 158},132"
-        out.append(_path(spout, "none", 13, "", INK))
-        out.append(_path(spout, "none", 8, "", body))
-        out.append(_path(f"M{cx + 62},196 L{cx + 100},196 L{cx + 100},290 L{cx + 64},290", "none", 14, "", INK))
-        out.append(_path(f"M{cx + 62},196 L{cx + 100},196 L{cx + 100},290 L{cx + 64},290", "none", 8, "", BLACK))
-        out.append(_ellipse(cx, 174, 54, 9, _shade(fill.base, 0.2), LW_DETAIL))
-        out.append(_circle(cx, 160, 9, BLACK, LW_DETAIL))
-        out.append(_highlight(f"M{cx - 50},196 L{cx - 52},300", 4, 0.5))
+        out += _box(cx - 150, 312, 300, 36, BLACK, 10, LW_DETAIL)
+        out.append(_rect(cx - 26, 322, 52, 16, "#3a5a6a", 3, 1))
+        out += _band(
+            f"M{cx - 120},286 Q{cx - 158},282 {cx - 160},210 Q{cx - 162},120 {cx - 180},82",
+            14,
+            body,
+        )
+        out += _band(f"M{cx + 118},120 L{cx + 160},120 L{cx + 160},276 L{cx + 122},276", 18, BLACK)
+        d = f"M{cx - 130},314 L{cx - 122},92 Q{cx},72 {cx + 122},92 L{cx + 130},314 Z"
+        out += _face(d, body)
+        out.append(_ellipse(cx, 86, 96, 13, trim, LW_DETAIL))
+        out.append(_circle(cx, 70, 12, BLACK, LW_DETAIL))
+        out.append(_highlight(f"M{cx - 100},112 L{cx - 106},296", 6, 0.55))
         return out
     # jug
-    out.append(_ellipse(cx, 340, 104, 14, BLACK, LW_DETAIL))
-    out.append(_path(f"M{cx - 84},334 L{cx - 70},120 Q{cx},108 {cx + 66},120 L{cx + 84},334 Q{cx},346 {cx - 84},334 Z", body))
-    out.append(_path(f"M{cx - 70},126 L{cx - 122},104 L{cx - 116},120 L{cx - 70},170 Z", body, LW_DETAIL))
-    handle = f"M{cx + 70},134 Q{cx + 140},140 {cx + 140},220 Q{cx + 140},300 {cx + 80},306"
-    out.append(_path(handle, "none", 24, "", INK))
-    out.append(_path(handle, "none", 18, "", paint if glass else _shade(fill.base, 0.12)))
-    out.append(_ellipse(cx, 118, 66, 10, paint if glass else _shade(fill.base, 0.2), LW_DETAIL))
+    out.append(_ellipse(cx, 336, 132, 16, BLACK, LW_DETAIL))
+    out.append(
+        _path(f"M{cx - 100},86 L{cx - 156},60 L{cx - 146},82 L{cx - 102},150 Z", body, LW_DETAIL)
+    )
+    out += _band(
+        f"M{cx + 100},96 Q{cx + 162},100 {cx + 162},200 Q{cx + 162},300 {cx + 112},306", 26, trim
+    )
+    d = f"M{cx - 120},330 L{cx - 100},80 Q{cx},64 {cx + 100},80 L{cx + 120},330 Q{cx},344 {cx - 120},330 Z"
+    out += _face(d, body)
+    out.append(_ellipse(cx, 78, 98, 14, trim, LW_DETAIL))
+    out.append(_rect(cx - 30, 56, 60, 16, BLACK, 6, LW_DETAIL))
     if glass:
-        out.append(_path(f"M{cx - 80},250 Q{cx},242 {cx + 80},250 L{cx + 83},332 Q{cx},344 {cx - 83},332 Z", WATER, LW_DETAIL, ' fill-opacity=".7"'))
-        out.append(_path(f"M{cx - 80},300 L{cx + 80},300", "none", 3, ' stroke-opacity=".5"', "#4a8fd6"))
+        out.append(
+            _path(
+                f"M{cx - 112},226 Q{cx},216 {cx + 112},226 L{cx + 119},328 Q{cx},342 {cx - 119},328 Z",
+                WATER,
+                LW_DETAIL,
+                ' fill-opacity=".7"',
+            )
+        )
+        out.append(
+            _path(f"M{cx - 112},280 L{cx + 112},280", "none", 3, ' stroke-opacity=".5"', "#4a8fd6")
+        )
     else:
-        out.append(_rect(cx - 66, 170, 18, 130, WATER, 8, LW_DETAIL))
-        for i in range(4):
-            out.append(_line(f"M{cx - 66},{196 + i * 26} L{cx - 58},{196 + i * 26}", 1.2))
-    out.append(_highlight(f"M{cx + 40},150 L{cx + 54},310", 5, 0.45))
+        out.append(_rect(cx - 96, 130, 24, 170, WATER, 10, LW_DETAIL))
+        for i in range(5):
+            out.append(_line(f"M{cx - 96},{154 + i * 30} L{cx - 86},{154 + i * 30}", 1.2))
+    out.append(_highlight(f"M{cx + 64},110 L{cx + 82},310", 6, 0.5))
     return out
 
 
-def toaster(paint: str, fill: Fill, label: str | None, slots: str = "2", long: str = "no") -> list[str]:
+def toaster(
+    paint: str, fill: Fill, label: str | None, slots: str = "2", long: str = "no"
+) -> list[str]:
     """A toaster from above and in front: its top face holds ``slots`` slots (each
     ``class="slot"``): two in a row, four in two pairs, or long slots across the whole top;
-    the front carries the browning dial and buttons, the side the lever."""
+    the front carries the browning dial and buttons, the side the lever. It fills half of the
+    product area, lit and shaded (#1211)."""
     n = max(_int(slots, 2), 1)
     lng = _yes(long)
     pairs = 1 if lng or n <= 2 else (n + 1) // 2
     rows = n if pairs == 1 else 2
-    w = 210 + (pairs - 1) * 60
-    x0, y_top, depth, h = 200 - w / 2 - 26, 190, 64, 140
-    out = [_shadow(200, y_top + h + 10, w * 0.6)]
-    out.append(_path(f"M{x0 + w},{y_top} L{x0 + w + depth},{y_top - depth} L{x0 + w + depth},{y_top - depth + h - 14} L{x0 + w},{y_top + h} Z", _shade(fill.base, 0.25)))
-    out.append(_path(f"M{x0},{y_top} L{x0 + depth},{y_top - depth} L{x0 + w + depth},{y_top - depth} L{x0 + w},{y_top} Z", _tint(fill.base, 0.12)))
-    out.append(_rect(x0, y_top, w, h, paint, 14))
+    depth = 62
+    w = min(250 + (pairs - 1) * 30, 340 - depth)
+    h = 178
+    x0, y_top = 200 - (w + depth) / 2, 340 - h
+    out = [_shadow(200, 352, (w + depth) * 0.5)]
+    out.append(
+        _path(
+            f"M{x0 + w},{y_top} L{x0 + w + depth},{y_top - depth} L{x0 + w + depth},{y_top - depth + h - 14} L{x0 + w},{y_top + h} Z",
+            _shade(fill.base, 0.25),
+        )
+    )
+    out.append(
+        _path(
+            f"M{x0},{y_top} L{x0 + depth},{y_top - depth} L{x0 + w + depth},{y_top - depth} L{x0 + w},{y_top} Z",
+            _tint(fill.base, 0.12),
+        )
+    )
+    out += _box(x0, y_top, w, h, paint, 16)
     span = w - 40
-    slot_w = (span if lng else span * 0.72) if pairs == 1 else (span - 24) / pairs * (1 if lng else 0.85)
+    slot_w = (
+        (span if lng else span * 0.72) if pairs == 1 else (span - 24) / pairs * (1 if lng else 0.85)
+    )
     for p in range(pairs):
         for k in range(rows if pairs == 1 else min(2, n - 2 * p)):
             t = (k + 1) / (rows + 1)
             ox, oy = depth * t, -depth * t
             sx = x0 + 20 + (span - slot_w) / 2 * (pairs == 1) + p * (span + 24) / pairs + ox
             out.append(
-                f'<path class="slot" d="M{sx:.1f},{y_top + oy - 4:.1f} L{sx + slot_w:.1f},{y_top + oy - 4:.1f} '
-                f'L{sx + slot_w:.1f},{y_top + oy + 4:.1f} L{sx:.1f},{y_top + oy + 4:.1f} Z" '
+                f'<path class="slot" d="M{sx:.1f},{y_top + oy - 5:.1f} L{sx + slot_w:.1f},{y_top + oy - 5:.1f} '
+                f'L{sx + slot_w:.1f},{y_top + oy + 5:.1f} L{sx:.1f},{y_top + oy + 5:.1f} Z" '
                 f'fill="{BLACK}" stroke="{INK}" stroke-width="1"/>'
             )
-    out.append(_rect(x0 + w + depth * 0.4, y_top + 10, 14, 34, BLACK, 4, LW_DETAIL))
-    out.append(_line(f"M{x0 + w + depth * 0.4 + 7},{y_top + 44} L{x0 + w + depth * 0.4 + 7},{y_top + h - 30}", 2, ' stroke-opacity=".6"'))
-    out += _knob(x0 + w - 44, y_top + h - 44, 13)
+    out.append(_rect(x0 + w + depth * 0.4, y_top + 12, 16, 40, BLACK, 4, LW_DETAIL))
+    out.append(
+        _line(
+            f"M{x0 + w + depth * 0.4 + 8},{y_top + 52} L{x0 + w + depth * 0.4 + 8},{y_top + h - 34}",
+            2,
+            ' stroke-opacity=".6"',
+        )
+    )
+    out += _knob(x0 + w - 50, y_top + h - 54, 16)
     for i in range(3):
-        out.append(_rect(x0 + 24 + i * 34, y_top + h - 52, 26, 14, _tint(fill.base, 0.55), 4, 1))
-    out.append(_highlight(f"M{x0 + 14},{y_top + 24} L{x0 + 14},{y_top + h - 24}", 4, 0.45))
-    out.append(_rect(x0 + 12, y_top + h - 4, 22, 8, BLACK, 2, 1))
-    out.append(_rect(x0 + w - 34, y_top + h - 4, 22, 8, BLACK, 2, 1))
+        out.append(_rect(x0 + 26 + i * 40, y_top + h - 62, 30, 16, _tint(fill.base, 0.55), 4, 1))
+    out.append(_highlight(f"M{x0 + 16},{y_top + 26} L{x0 + 16},{y_top + h - 26}", 5, 0.5))
+    out.append(_rect(x0 + 14, y_top + h - 4, 26, 10, BLACK, 2, 1))
+    out.append(_rect(x0 + w - 40, y_top + h - 4, 26, 10, BLACK, 2, 1))
     return out
 
 
