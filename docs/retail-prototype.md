@@ -277,7 +277,9 @@ wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their pictu
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), and desk,
 pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers and
-blenders ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)), and
+blenders ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),
+kites, marble runs, water guns and trading card products
+([toys-fill-1209](retail-prototype/toys-fill-1209.md)), and
 headphones, speakers, soundbars, gaming gear, power banks, webcams and smartwatches
 ([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)). The build makes
 one drawing per style, except the pizza: its `flavor` (the toppings) and

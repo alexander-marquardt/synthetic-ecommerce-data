@@ -6,7 +6,8 @@ registers itself with the kit.
 shape           what it draws                               params
 ==============  ==========================================  ==========================
 kite            a diamond, a delta, a parafoil of cells or  kind (diamond, delta,
-                a wide stunt kite with two handles          parafoil, stunt)
+                a wide stunt kite with two handles, on its  parafoil, stunt)
+                line to a winder (gen#1209)
 play_kitchen    a cooker with four rings, an oven door,     sink (yes, no)
                 a shelf and, when it has one, a sink
 dolls_house     an open-fronted house of rooms under a      floors (2, 3)
@@ -18,18 +19,22 @@ trading_cards   a trading card game's product (gen#1130):   form (booster_pack,
                 a foil pack, a display box of packs, a      expansion, booster_box,
                 deck, two decks on a mat, sleeves or a      starter_deck, battle_set,
                 deck box                                    sleeves, deck_box), theme
-marble_run     a stand with sloped channels, each ending   tiers (3, 4)
-                over the next, and marbles on them
+marble_run      two towers of blocks on a base, a funnel    tiers (3, 4)
+                and clear channels zig-zagging between
+                them with marbles on them (gen#1209)
 water_gun       a pistol, a blaster with a pump grip or a   kind (pistol, blaster,
-                backpack tank with a hose and a nozzle      backpack)
+                backpack tank with a hose and a nozzle,     backpack)
+                each tank showing its water
 ==============  ==========================================  ==========================
 
-No drawing prints a number: a style's sizes share one image.
+No drawing prints a number: a style's sizes share one image. The kite, marble run, water gun and
+trading card products fill half of the product area or more, lit and shaded (gen#1209,
+``tests/test_toys_fill_1209.py``).
 """
 
 from __future__ import annotations
 
-from synthetic_ecommerce_data.domains.retail import dark_blues
+from synthetic_ecommerce_data.domains.retail import dark_blues, ground_shadow
 from synthetic_ecommerce_data.domains.retail.kit import (
     Fill,
     _highlight,
@@ -40,54 +45,116 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
 METAL, GLASS, WOOD = "#b9bdc4", "#cfe3ee", "#d9b98a"
+#: A kite's wound line, a water gun's water and the marbles on a run (gen#1209).
+LINE, WATER = "#f4f1ea", "#8cc4e8"
+MARBLES = ("#f2c230", "#c8312e", "#3f6fb5")
+
+
+def _box(x0: float, y0: float, x1: float, y1: float) -> str:
+    """The path of the box from (x0, y0) to (x1, y1), for a lit or a shaded strip."""
+    return f"M{x0:g},{y0:g} L{x1:g},{y0:g} L{x1:g},{y1:g} L{x0:g},{y1:g} Z"
+
+
+def _winder(x: float, y: float) -> list[str]:
+    """A kite's hand winder with its line wound on it: a wooden board notched at each end, lit
+    on its left and shaded on its right, its top left at (x, y)."""
+    board = (
+        f"M{x:g},{y:g} L{x + 96:g},{y:g} L{x + 96:g},{y + 20:g} L{x + 84:g},{y + 30:g} "
+        f"L{x + 96:g},{y + 40:g} L{x + 96:g},{y + 60:g} L{x:g},{y + 60:g} L{x:g},{y + 40:g} "
+        f"L{x + 12:g},{y + 30:g} L{x:g},{y + 20:g} Z"
+    )
+    return [
+        _path(board, WOOD),
+        _rect(x + 22, y + 4, 52, 52, LINE, 3, 2),
+        *(_line(f"M{x + 22:g},{y + 13 + i * 9:g} L{x + 74:g},{y + 11 + i * 9:g}", 1.2)
+          for i in range(5)),
+        _lit(_box(x + 2, y + 2, x + 18, y + 58), 0.35),
+        _dim(_box(x + 78, y + 2, x + 94, y + 58), 0.18),
+    ]  # fmt: skip
 
 
 def kite(paint: str, fill: Fill, label: str | None, kind: str = "diamond") -> list[str]:
-    """A kite on its string: the four ``kind`` shapes differ in outline, spars and tail."""
+    """A kite as it is sold, across the product area, on its line to a hand winder (gen#1209).
+    Each kind is lit on its upper left and shaded on its right half:
+
+    * ``diamond``: four panels in two tones on a cross spar, a ribbon tail with bows;
+    * ``delta``: a swept triangle on its spine and spreader, a keel and a tube tail;
+    * ``parafoil``: a soft wing of open cells over a row of keels, bridled to one line;
+    * ``stunt``: a wide swept wing with standoffs, on two lines to a pair of handles.
+    """
     dark = _shade(fill.base, 0.3)
+    pale = _tint(fill.base, 0.55)
     k = kind.lower()
     if k == "delta":
         out = [
-            _path("M200,40 L335,250 L200,205 L65,250 Z", paint),
-            _line("M200,40 L200,205", 3),
-            _path("M200,205 L335,250 L200,230 Z", dark, 2),
-        ]
+            _path("M200,28 L372,292 L200,266 L28,292 Z", paint),
+            _path("M200,28 L252,104 L200,96 L148,104 Z", pale, 2),
+            _path("M200,124 L200,266 L250,320 Z", dark, 2),
+            _path("M178,264 C182,292 222,292 262,304 C300,316 336,312 372,300 L372,354 "
+                  "C330,368 290,364 250,350 C208,336 160,332 164,268 Z", pale, 2),
+            _line("M28,292 L200,28 L372,292", 4.5),
+            _line("M200,28 L200,266 M84,204 L316,204", 3),
+            _lit("M196,44 L44,284 L92,278 L196,92 Z", 0.32),
+            _dim("M200,28 L372,292 L200,266 Z", 0.16),
+            _line("M250,320 C196,310 162,318 132,328", 2),
+            *_winder(36, 298),
+        ]  # fmt: skip
     elif k == "parafoil":
-        out = [_path("M50,150 C120,60 280,60 350,150 C280,205 120,205 50,150 Z", paint)]
-        out += [
-            _line(f"M{x},{y} L{x},{205 - (y - 60) * 0.55:.0f}", 2.4)
-            for x, y in ((110, 92), (155, 74), (200, 70), (245, 74), (290, 92))
+        out = [
+            _path("M36,70 Q200,22 364,70 L372,204 Q200,184 28,204 Z", paint),
+            _path("M36,70 Q200,22 364,70 L366,96 Q200,52 34,96 Z", dark, 2),
         ]
-        out += [_line("M200,200 L120,300 M200,200 L280,300", 2, ' stroke-dasharray="5 4"')]
+        for i in range(5):
+            x = 64 + i * 68
+            out.append(
+                _path(f"M{x - 30},208 L{x + 30},206 L{x},262 Z", pale if i % 2 else paint, 2)
+            )
+            out.append(_line(f"M{x},262 L200,300", 1.4))
+        out += [
+            *(_line(f"M{x},{72 - (x - 200) ** 2 / 1400:.0f} L{x},{196 - (x - 200) ** 2 / 3200:.0f}",
+                    2) for x in (98, 132, 166, 200, 234, 268, 302)),
+            _lit("M44,98 L132,72 L132,196 L36,202 Z", 0.32),
+            _dim("M268,62 L362,92 L370,202 L268,192 Z", 0.18),
+            *_winder(152, 300),
+        ]  # fmt: skip
     elif k == "stunt":
         out = [
-            _path("M200,70 L370,230 L200,190 L30,230 Z", paint),
-            _line("M30,230 L370,230", 4),
-            _line("M200,70 L200,190", 3),
-            _path("M200,190 L370,230 L200,215 Z", dark, 2),
-        ]
-        out += [
-            _line("M200,230 L120,350 M200,230 L280,350", 2, ' stroke-dasharray="5 4"'),
-            _rect(96, 346, 48, 14, "#f2c230", 5),
-            _rect(256, 346, 48, 14, "#f2c230", 5),
-        ]
+            _path("M200,30 C270,62 346,138 372,236 L298,244 L200,224 L102,244 L28,236 "
+                  "C54,138 130,62 200,30 Z", paint),
+            _path("M200,30 C222,44 244,62 262,82 L200,224 L138,82 C156,62 178,44 200,30 Z",
+                  pale, 2),
+            _line("M28,236 C54,138 130,62 200,30 C270,62 346,138 372,236", 4.5),
+            _line("M200,30 L200,224 M76,170 L324,170 M112,170 L146,232 M288,170 L254,232", 3),
+            _lit("M196,46 L40,228 L92,232 L196,96 Z", 0.32),
+            _dim("M200,30 C270,62 346,138 372,236 L298,244 L200,224 Z", 0.16),
+            _line("M120,210 L100,288 M280,210 L300,288", 1.4),
+        ]  # fmt: skip
+        for x in (48, 260):
+            out += [
+                _rect(x, 284, 92, 72, "#f2c230", 12),
+                _rect(x + 18, 296, 56, 48, LINE, 8, 2),
+                _dim(_box(x + 70, 286, x + 90, 354), 0.18),
+                _lit(_box(x + 2, 286, x + 14, 354), 0.35),
+            ]
         return _label(out, label)
     else:
         out = [
-            _path("M200,40 L315,160 L200,300 L85,160 Z", paint),
-            _line("M200,40 L200,300 M85,160 L315,160", 3),
-            _path("M200,40 L315,160 L200,160 Z", dark, 2),
-        ]
-    out.append(_line("M200,300 C150,320 250,340 200,370 C170,385 230,392 215,396", 2.4))
-    if k == "diamond":
-        out += [
-            _path(f"M{x},{y} l12,-8 l0,16 Z M{x},{y} l-12,-8 l0,16 Z", _tint(fill.base, 0.4), 2)
-            for x, y in ((190, 330), (205, 360))
-        ]
-    out.append(_highlight("M130,150 L190,90", 3, 0.5))
+            _path("M200,28 L370,128 L200,330 L30,128 Z", paint),
+            _path("M200,28 L370,128 L200,128 Z", pale, 2),
+            _path("M200,128 L200,330 L30,128 Z", pale, 2),
+            _line("M200,28 L200,330 M30,128 L370,128", 3),
+            _lit("M200,40 L50,128 L196,128 Z", 0.32),
+            _dim("M200,28 L370,128 L200,330 Z", 0.16),
+            _path("M200,326 C232,356 280,320 330,336 C346,342 360,344 372,344 L372,362 "
+                  "C356,362 342,360 326,354 C280,340 236,376 196,342 Z", dark, 2),
+            _line("M200,170 C170,230 150,290 132,322", 2),
+            *_winder(36, 294),
+        ]  # fmt: skip
+    out.append(_highlight("M150,96 L190,64", 4, 0.6))
     return _label(out, label)
 
 
@@ -173,54 +240,101 @@ def card_game(
 
 
 def marble_run(paint: str, fill: Fill, label: str | None, tiers: str = "3") -> list[str]:
-    """A marble run: a base and an upright, ``tiers`` sloped channels that zig-zag down it, and
-    a marble at the top of each."""
+    """A marble run as it is sold, built (gen#1209): two towers of stacked blocks on a base board,
+    a funnel on the left tower, ``tiers`` clear channels that zig-zag down between the towers,
+    marbles on them and a cup at the foot. The blocks are lit on their left and shaded on their
+    right, and the run stands on a ground shadow."""
     n = 4 if str(tiers) == "4" else 3
-    gap = 250 // n
-    out = [_rect(60, 350, 280, 22, _shade(fill.base, 0.3), 6), _rect(186, 50, 28, 300, WOOD, 4)]
+    tone = _tint(fill.base, 0.4)
+    out = [
+        ground_shadow.ellipse(200, 356, 176, 8),
+        _rect(28, 318, 344, 38, WOOD, 6),
+        _dim(_box(30, 340, 370, 354), 0.16),
+    ]
+    blocks = n + 1
+    h = (318 - 64) / blocks
+    for x in (36, 292):
+        for i in range(blocks):
+            y = 64 + i * h
+            out += [
+                _rect(x, y, 72, h, paint if i % 2 == 0 else tone, 4),
+                _lit(_box(x + 2, y + 2, x + 14, y + h - 2), 0.32),
+                _dim(_box(x + 50, y + 2, x + 70, y + h - 2), 0.2),
+            ]
+    out.append(_path("M28,30 L116,30 L98,64 L46,64 Z", tone))
+    gap = 236 / n
     for i in range(n):
-        y = 80 + i * gap
-        left = i % 2 == 0
-        x0, x1 = (80, 200) if left else (200, 320)
-        ya, yb = (y, y + 38) if left else (y + 38, y)
-        out.append(
-            _path(f"M{x0},{ya} L{x1},{yb + 0} L{x1},{yb + 16} L{x0},{ya + 16} Z", paint, 2.6)
-        )
-        out.append(_ell(x0 + 14 if left else x1 - 14, (ya if left else yb) - 9, 9, 9, "#f2c230", 2))
+        y = 82 + i * gap
+        ya, yb = (y, y + 34) if i % 2 == 0 else (y + 34, y)
+        out += [
+            _path(f"M108,{ya:g} L292,{yb:g} L292,{yb + 30:g} L108,{ya + 30:g} Z", GLASS, 2.6),
+            _line(f"M108,{ya + 10:g} L292,{yb + 10:g}", 1.6),
+            _dim(f"M108,{ya + 20:g} L292,{yb + 20:g} L292,{yb + 28:g} L108,{ya + 28:g} Z", 0.14),
+        ]
+        for j, color in enumerate(MARBLES[: 2 + i % 2]):
+            t = 0.25 + j * 0.25
+            cx, cy = 108 + 184 * t, ya + (yb - ya) * t - 1
+            out += [_ell(cx, cy, 11, 11, color, 2), _ell(cx - 3, cy - 4, 3, 3, "#ffffff", 0)]
+    out += [_path("M150,300 L250,300 L240,318 L160,318 Z", tone)]
     return _label(out, label)
 
 
 def water_gun(paint: str, fill: Fill, label: str | None, kind: str = "pistol") -> list[str]:
-    """A water gun: a ``pistol`` with a clear tank under the barrel, a ``blaster`` with a pump
-    grip under a long barrel, or a ``backpack`` tank on a strap with a hose to a nozzle."""
+    """A water gun seen from its side, across the product area (gen#1209): a ``pistol`` with a
+    clear tank under the barrel, a ``blaster`` with a clear tank on top and a pump grip under a
+    long barrel, or a ``backpack`` tank on its straps with a hose to a hand nozzle. Each tank
+    shows its water; the body is lit along its top and shaded below, on a ground shadow."""
     dark = _shade(fill.base, 0.3)
+    tone = _tint(fill.base, 0.35)
     k = kind.lower()
     if k == "backpack":
         out = [
-            _rect(70, 90, 110, 220, paint, 16),
-            _rect(86, 130, 78, 150, GLASS, 8),
-            _rect(110, 60, 30, 30, dark, 5),
-            _line("M180,250 C230,260 240,200 260,190", 7, "", "#4b4f58"),
-            _rect(250, 160, 100, 36, paint, 10),
-            _rect(344, 170, 30, 16, dark, 4),
-            _line("M300,196 L300,250", 12, "", dark),
+            ground_shadow.ellipse(200, 356, 170, 8),
+            _rect(30, 40, 160, 310, paint, 24),
+            _rect(52, 92, 116, 220, GLASS, 10),
+            _rect(54, 170, 112, 140, WATER, 8, 0),
+            _rect(80, 28, 60, 20, dark, 5),
+            _rect(30, 120, 160, 18, dark, 0, 2),
+            _lit(_box(34, 52, 50, 338), 0.32),
+            _dim(_box(166, 52, 186, 338), 0.2),
+            _line("M190,270 C240,290 240,240 236,214", 9, "", "#4b4f58"),
+            _rect(204, 150, 150, 56, paint, 12),
+            _rect(350, 160, 22, 34, dark, 4),
+            _path("M226,206 L286,206 L276,300 L226,300 Z", dark),
+            _rect(236, 124, 70, 26, tone, 6),
+            _lit(_box(208, 154, 350, 168), 0.32),
+            _dim(_box(208, 188, 350, 204), 0.2),
         ]
     elif k == "blaster":
         out = [
-            _rect(50, 140, 290, 44, paint, 12),
-            _rect(330, 150, 40, 24, dark, 5),
-            _rect(130, 184, 90, 26, _tint(fill.base, 0.3), 8),
-            _rect(70, 100, 100, 40, GLASS, 8),
-            _line("M90,184 L80,260 L120,260 L128,184", 6, "", dark),
+            ground_shadow.ellipse(200, 356, 160, 8),
+            _rect(56, 36, 210, 88, GLASS, 16),
+            _rect(58, 74, 206, 48, WATER, 12, 0),
+            _rect(28, 120, 324, 82, paint, 14),
+            _rect(348, 142, 24, 40, dark, 5),
+            _rect(214, 202, 128, 46, tone, 10),
+            *(_line(f"M{x},206 L{x},244", 2) for x in (238, 262, 286, 310)),
+            _path("M60,202 L146,202 L128,350 L40,350 Z", dark),
+            _path("M146,202 C156,240 186,240 190,202", "none", 4),
+            _lit(_box(32, 124, 348, 142), 0.32),
+            _dim(_box(32, 180, 348, 200), 0.2),
+            _highlight("M76,56 L236,56", 6, 0.6),
         ]
     else:
         out = [
-            _rect(70, 130, 220, 52, paint, 14),
-            _rect(284, 142, 70, 28, dark, 6),
-            _path("M110,182 L96,300 L150,300 L170,182 Z", dark),
-            _rect(160, 200, 120, 60, GLASS, 12),
-            _line("M200,182 Q206,214 224,214", 4),
-        ]
+            ground_shadow.ellipse(200, 356, 160, 8),
+            _path("M48,92 L318,92 Q334,92 334,108 L334,196 L48,196 Q28,196 28,176 L28,112 "
+                  "Q28,92 48,92 Z", paint),
+            _rect(330, 122, 42, 40, dark, 6),
+            _rect(96, 64, 96, 30, tone, 8),
+            _rect(184, 196, 138, 112, GLASS, 14),
+            _rect(186, 238, 134, 68, WATER, 12, 0),
+            _path("M66,196 L164,196 L144,352 L40,352 Z", dark),
+            _line("M164,214 Q176,250 184,250", 4),
+            _lit(_box(32, 96, 330, 116), 0.32),
+            _dim(_box(32, 172, 330, 194), 0.2),
+            _highlight("M196,214 L196,290", 6, 0.6),
+        ]  # fmt: skip
     return _label(out, label)
 
 
@@ -241,7 +355,8 @@ def _card_back(x: float, y: float, w: float, h: float, paint: str) -> list[str]:
 
 def _foil_pack(x: float, y: float, w: float, h: float, paint: str, theme: str = "") -> list[str]:
     """A sealed foil booster pack: crimped strips at its top and bottom, a gloss streak and a
-    panel, the theme on it when the pack is an expansion's."""
+    panel, the theme on it when the pack is an expansion's. Its left is lit and its right
+    shaded, the foil's curve (gen#1209)."""
     dark = _shade(paint, 0.3)
     teeth = 8
     step = w / teeth
@@ -257,6 +372,8 @@ def _foil_pack(x: float, y: float, w: float, h: float, paint: str, theme: str = 
         _path(f"M{x},{y + 8} {top} L{x + w},{y + h - 8} {bottom} Z", paint),
         _rect(x, y + 8, w, 16, dark, 0, 2),
         _rect(x, y + h - 24, w, 16, dark, 0, 2),
+        _lit(_box(x + 4, y + 26, x + w * 0.22, y + h - 26), 0.3),
+        _dim(_box(x + w * 0.7, y + 26, x + w - 4, y + h - 26), 0.18),
         _highlight(f"M{x + 18:g},{y + 44:g} L{x + 34:g},{y + h - 44:g}", 7, 0.45),
     ]
     if theme:
@@ -273,31 +390,47 @@ def trading_cards(paint: str, fill: Fill, label: str | None, form: str = "booste
     open display box, a ``starter_deck`` of stacked cards with the top one face up, a
     ``battle_set`` of two decks on a play mat, ``sleeves``, a clear stack with a card half in it,
     or an upright ``deck_box`` with a flip lid. No form is the tuck box and fan of
-    :func:`card_game`."""
+    :func:`card_game`. Each is drawn across the product area, lit on its left and shaded on its
+    right (gen#1209)."""
     dark = _shade(fill.base, 0.3)
     f = form.lower()
     if f == "booster_box":
-        out = [_rect(60, 120, 280, 90, dark, 6)]
-        for i in range(5):
-            px, py = 78 + i * 50, 92 + (i % 2) * 10
-            out += [_rect(px, py, 44, 110, paint, 3, 2), _rect(px, py, 44, 12, dark, 0, 1.6)]
-        out += [_rect(60, 190, 280, 150, paint, 6), *_panel(110, 236, 180, 56, theme or None, 24)]
-    elif f == "starter_deck":
-        out = []
-        for i in (3, 2, 1):
-            out += [_rect(122 + i * 7, 62 + i * 7, 160, 240, "#ffffff", 8)]
+        out = [ground_shadow.ellipse(200, 354, 176, 8), _rect(30, 116, 340, 100, dark, 6)]
+        for i in range(6):
+            px, py = 44 + i * 53, 76 + (i % 2) * 12
+            tone = paint if i % 2 else _tint(paint, 0.3)
+            out += [_rect(px, py, 48, 120, tone, 3, 2), _rect(px, py, 48, 12, dark, 0, 1.6)]
         out += [
-            _rect(122, 62, 160, 240, paint, 8),
-            _rect(136, 78, 132, 104, _tint(paint, 0.55), 4, 2),
-            _rect(136, 194, 132, 90, "#ffffff", 4, 2),
-            *(_line(f"M146,{y} L258,{y}", 2.4) for y in (214, 236, 258)),
+            _rect(30, 196, 340, 154, paint, 6),
+            *_panel(100, 240, 200, 64, theme or None, 26),
+            _lit(_box(34, 200, 92, 346), 0.3),
+            _dim(_box(296, 200, 366, 346), 0.18),
+        ]
+    elif f == "starter_deck":
+        out = [ground_shadow.ellipse(200, 356, 150, 8)]
+        for i in (3, 2, 1):
+            out += [_rect(76 + i * 8, 30 + i * 8, 222, 300, "#ffffff", 10)]
+        out += [
+            _dim(_box(306, 48, 322, 352), 0.16),
+            _rect(76, 30, 222, 300, paint, 10),
+            _rect(94, 50, 186, 136, _tint(paint, 0.55), 5, 2),
+            _rect(94, 200, 186, 114, "#ffffff", 5, 2),
+            *(_line(f"M108,{y} L266,{y}", 2.4) for y in (226, 254, 282)),
+            _lit(_box(80, 34, 92, 326), 0.32),
+            _dim(_box(260, 34, 294, 326), 0.18),
         ]
     elif f == "battle_set":
-        out = [_rect(40, 190, 320, 150, _tint(fill.base, 0.5), 18)]
-        for x in (72, 228):
-            for i in (2, 1):
-                out.append(_rect(x + i * 5, 150 + i * 5, 100, 150, "#ffffff", 7))
-            out += _card_back(x, 150, 100, 150, paint)
+        mat = _tint(fill.base, 0.5)
+        out = [
+            _rect(28, 176, 344, 180, mat, 18),
+            _lit(_box(32, 180, 80, 352), 0.3),
+            _dim(_box(318, 180, 368, 352), 0.16),
+        ]
+        for x in (52, 216):
+            for i in (3, 2, 1):
+                out.append(_rect(x + i * 6, 100 + i * 6, 132, 196, "#ffffff", 8))
+            out += _card_back(x, 100, 132, 196, paint)
+            out.append(_dim(_box(x + 98, 108, x + 124, 288), 0.16))
     elif f == "sleeves":
         out = [_rect(132 + i * 8, 92 + i * 8, 150, 230, GLASS, 8, 2) for i in (3, 2, 1)]
         out += _card_back(140, 50, 134, 200, paint)
@@ -312,15 +445,19 @@ def trading_cards(paint: str, fill: Fill, label: str | None, form: str = "booste
         ]
     elif f == "deck_box":
         out = [
-            _path("M290,130 L326,106 L326,316 L290,340 Z", dark),
-            _rect(110, 130, 180, 210, paint, 6),
-            _path("M110,130 L146,106 L326,106 L290,130 Z", _shade(paint, 0.15)),
-            _rect(110, 130, 180, 64, _shade(paint, 0.2), 6, 2),
-            _rect(184, 178, 32, 30, METAL, 6, 2),
-            *_panel(132, 236, 136, 60, None),
+            ground_shadow.ellipse(200, 356, 150, 8),
+            _path("M300,96 L348,64 L348,318 L300,350 Z", dark),
+            _rect(72, 96, 228, 254, paint, 8),
+            _path("M72,96 L120,64 L348,64 L300,96 Z", _shade(paint, 0.15)),
+            _rect(72, 96, 228, 80, _shade(paint, 0.2), 8, 2),
+            _rect(166, 156, 40, 36, METAL, 6, 2),
+            *_panel(100, 236, 172, 72, None),
+            _lit(_box(76, 180, 90, 346), 0.32),
+            _dim(_box(262, 180, 296, 346), 0.2),
         ]
     else:
-        out = _foil_pack(120, 50, 160, 300, paint, theme if f == "expansion" else "")
+        out = [ground_shadow.ellipse(200, 356, 110, 7)]
+        out += _foil_pack(94, 28, 212, 324, paint, theme if f == "expansion" else "")
     return _label(out, label)
 
 
