@@ -37,6 +37,8 @@ CLEANING_1213 = ("angled_bottle", "jug", "squeeze_bottle")
 #: kit_goods', kit_plain_goods' and kit_sewing's shapes that #1212 redraws on a labelled shadow;
 #: the catalogue draws them turned.
 GOODS_1212 = ("plant_pot", "pump", "sewing_thread", "mesh_bag")
+#: kit_toys_play's shapes that #1209 redraws on a labelled shadow; the catalogue draws them turned.
+TOYS_1209 = ("marble_run", "water_gun")
 #: Slice 1's shapes, which labelled their shadow already.
 SLICE_1 = (
     "produce_pile", "punnet", "loaf", "chocolate_box", "hot_chocolate", "milk_carton", "milk_jug",
@@ -131,17 +133,19 @@ def _turned() -> dict[str, dict]:
 
 def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> None:
     """Every shape drawn turned whose kit draws a shadow is one of slice 1's or listed here
-    (``NEWLY_LABELLED``, ``CLEANING_1213`` or ``GOODS_1212``)."""
+    (``NEWLY_LABELLED``, ``CLEANING_1213``, ``GOODS_1212`` or ``TOYS_1209``)."""
     shadowed = {
         shape
         for shape in _turned()
         if 'class="ground"'
         in "".join(kit._drawn(kit.shapes()[shape], _FILL.base, _FILL, None, None))
     }
-    assert shadowed - set(SLICE_1) == set(NEWLY_LABELLED) | set(CLEANING_1213) | set(GOODS_1212)
+    assert shadowed - set(SLICE_1) == (
+        set(NEWLY_LABELLED) | set(CLEANING_1213) | set(GOODS_1212) | set(TOYS_1209)
+    )
 
 
-@pytest.mark.parametrize("shape", NEWLY_LABELLED + CLEANING_1213 + GOODS_1212)
+@pytest.mark.parametrize("shape", NEWLY_LABELLED + CLEANING_1213 + GOODS_1212 + TOYS_1209)
 def test_a_turned_product_of_each_newly_labelled_shape_stands_on_a_flat_shadow(shape: str) -> None:
     rec = _turned()[shape]
     _check(rec, rec["skus"][0])
