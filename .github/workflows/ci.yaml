@@ -681,7 +681,8 @@ jobs:
     # does, and is red when a PR opened from its cutoff (#1324's merge, when
     # .github/pull_request_template.md began asking for the line) has its
     # `What this could break:` line missing, empty, a `<...>` placeholder or a
-    # bare `nothing`. A fix is an edit of the body and a re-run of this job.
+    # bare `nothing`. A fix is an edit of the body and a re-run of the run's failed
+    # and cancelled jobs.
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.head != '')
     permissions:
       contents: read
@@ -889,6 +890,24 @@ jobs:
 
   cancel-on-red-customer-name-check:
     needs: [customer-name-check]
+    if: failure() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/ci_cancel_run.py
+          sparse-checkout-cone-mode: false
+      - name: Cancel the rest of this pull request's run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci_cancel_run.py
+
+  cancel-on-red-could-break:
+    needs: [could-break]
     if: failure() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
