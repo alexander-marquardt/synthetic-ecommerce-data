@@ -15,6 +15,11 @@ Slice 2 adds the five pairs of ``kit_cleaning_care`` and ``kit_paper``: a sponge
 of dishwasher tablets, a tub of laundry pods, a box of tissues and a roll of paper towels. Each
 fills half at every params value a row may sell (the cross of the shape's own params), in every
 main color, so no one holds a floor under half.
+
+Slice 3 adds the three pairs of ``kit_bags_wrap``: a trash bag, a box of food wrap and a food
+bag. No pack factor sizes them (they carry no content), but a multipack is drawn as copies
+(``pack_copies``), and a file of three long wrap boxes is scaled down to fit: every SKU's own
+render holds the floor of half, as every params value a row may sell does in every main color.
 """
 
 from __future__ import annotations
@@ -31,6 +36,7 @@ import picture_fill_1129 as pf  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
     kit,
+    kit_bags_wrap,
     kit_cleaning_care,
     kit_paper,
     scale,
@@ -52,6 +58,10 @@ PAIRS: dict[tuple[str, str, str], float] = {
     ("Laundry Pods", "pod_tub", "-"): FLOOR,
     ("Facial Tissues", "tissue_box", "-"): FLOOR,
     ("Paper Towels", "paper_towel_roll", "-"): FLOOR,
+    # slice 3: kit_bags_wrap
+    ("Trash Bags", "trash_bag", "-"): FLOOR,
+    ("Food Wrap", "wrap_box", "-"): FLOOR,
+    ("Food Storage Bags", "zip_bag", "-"): FLOOR,
 }
 #: The kinds each shape with a ``kind`` param draws.
 KINDS = {"angled_bottle": ("toilet", "machine"), "jug": ("detergent", "softener")}
@@ -82,6 +92,21 @@ SLICE_2_PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
         "roll_size": tuple(kit_paper.TOWEL_SIZES),
         "sheet": ("full sheet", "half sheet"),
         "finish": ("extra absorbent", "embossed", "recycled", "ultra strong"),
+    },
+    # slice 3
+    "trash_bag": {
+        "closure": ("drawstring", "tie handle", "flap tie"),
+        "use": tuple(kit_bags_wrap.TRASH_SIZES),
+    },
+    "zip_bag": {
+        "closure": ("zip seal", "slider", "fold top"),
+        "kind": ("freezer", "sandwich", "snack"),
+        "bag_size": tuple(kit_bags_wrap.BAG_SIZES),
+    },
+    "wrap_box": {
+        "material": tuple(kit_bags_wrap.MATERIALS),
+        "roll": tuple(kit_bags_wrap.ROLL_LENGTHS),
+        "grade": ("everyday", "heavy duty", "extra wide"),
     },
 }
 SOLD |= {
