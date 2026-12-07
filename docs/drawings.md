@@ -468,6 +468,20 @@ sponges and cloths 54%, tablets 57%, pods 56%, tissues 52%, paper towels 59%
 (`tests/test_fill_cleaning_1213.py`, floor 0.50). Contact sheet, main above and this below:
 [cleaning-paper-fill-1213.png](images/cleaning-paper-fill-1213.png).
 
+THE FILL (gen#1213, slice 3). `kit_bags_wrap` is drawn the same way, so all 14 types of the
+issue are now held at their floor. A trash bag stands full, a broad soft body out to its
+shoulders, with its closure gathered at the neck; `use` still sizes it, from a bathroom bag
+drawn at the floor to an outdoor bag near the area's edge. A food bag stands upright rather
+than lying flat, its contents seen through the lit film and its seal track in the paint. A box
+of food wrap is seen a little from its left, and a sheet pulled from under the lid's cutting
+edge runs down its front and out on the counter before it, because the long, low box alone
+paints under half. These shapes take no pack factor, since they carry no content, but a
+multipack is drawn as copies (`pack_copies`), and a file of three long boxes is scaled down to
+fit. Every SKU's render is measured for that reason. Over every built SKU the least each type
+paints is: trash bags 53%, food wrap 57%, food storage bags 56% (`tests/test_fill_cleaning_1213.py`,
+floor 0.50). Contact sheet, main above and this below:
+[bags-wrap-fill-1213.png](images/bags-wrap-fill-1213.png).
+
 ### `tub` is drawn as a real lidded tub (gen#1028)
 
 The maintainer: "that 'tub' drawing label feels a bit misleading if it looks like a cup". The

@@ -26,13 +26,15 @@ Mossdown and Hollinsby, which already have their marks and house styles
 (`paper_brand_styles.py`), so this slice adds no brand. The derived styles draw from the
 department's brand pools.
 
-**Drawings.** `kit_bags_wrap.py` draws three shapes, each upright. `trash_bag` is a full bag in
+**Drawings.** `kit_bags_wrap.py` draws three shapes, each upright, lit across its front and on a
+ground shadow, and each paints over half the product area at every size and pack
+([drawings](../drawings.md), gen#1213 slice 3). `trash_bag` is a full bag in
 its color: `closure` closes its neck (a drawstring's two loops, a tie handle's two ears, a flap
-tie's four flaps) and `use` sizes it (bathroom, kitchen, outdoor). `zip_bag` is clear film lying
-flat: `closure` draws the seal (a zip seal's two tracks, a slider's tab, a fold top's flap), `kind`
+tie's four flaps) and `use` sizes it (bathroom, kitchen, outdoor). `zip_bag` is clear film standing
+up: `closure` draws the seal (a zip seal's track in the paint, a slider's tab, a fold top's flap), `kind`
 what it holds (a freezer bag's write-on panel and snowflake, a sandwich bag's slice of bread, a
-snack bag's crackers) and `bag_size` its size. `wrap_box` is a long box with a sheet pulled over its
-cutting edge: `material` colors the sheet and the band on the box, `roll` sets the box's length,
+snack bag's crackers) and `bag_size` its size. `wrap_box` is a long box with a sheet pulled from under
+its lid's cutting edge and out on the counter before it: `material` colors the sheet and the band on the box, `roll` sets the box's length,
 and `grade` draws an extra wide roll as a deeper box (everyday and heavy duty are a feel, not a
 look). Each param is the lower-cased attribute value, so a derived style that swaps the value is
 drawn true (gen#512).
