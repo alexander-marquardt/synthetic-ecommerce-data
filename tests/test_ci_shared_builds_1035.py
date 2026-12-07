@@ -24,7 +24,9 @@ import shutil
 import subprocess
 import sys
 import threading
+import urllib.error
 import zipfile
+from email.message import Message
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from types import ModuleType
@@ -165,10 +167,18 @@ def _zip(files: dict[str, str]) -> bytes:
 class FakeApi:
     """The run's artifacts and jobs as GitHub lists them, on a clock the waiter's sleep moves."""
 
-    def __init__(self, arrive: dict[str, float], jobs: dict[str, tuple[str, str | None]]) -> None:
+    def __init__(
+        self,
+        arrive: dict[str, float],
+        jobs: dict[str, tuple[str, str | None]],
+        serves: dict[str, float] | None = None,
+    ) -> None:
         self.now = 0.0
         self.arrive = arrive  # artifact name -> second it is listed
         self.jobs = jobs  # job name -> (status, conclusion)
+        # artifact name -> second its archive URL stops answering 404 (#1350): GitHub lists an
+        # artifact while its leg is still finalizing the upload; by default it serves once listed
+        self.serves = serves or {}
         self.archives = {
             "ceiling-catalogue": _zip({"figures.json": "{}", "ceiling.pickle": "c"}),
             "hundred-k-builds": _zip({"default-abc.pickle": "h"}),
@@ -200,6 +210,9 @@ class FakeApi:
         }
 
     def location(self, url: str) -> str:
+        name = url.removeprefix("https://api.test/artifacts/").removesuffix("/zip")
+        if self.now < self.serves.get(name, 0.0):
+            raise urllib.error.HTTPError(url, 404, "Not Found", Message(), io.BytesIO())
         return url.replace("https://api.test/artifacts/", "https://storage.test/")
 
     def fetch(self, url: str, into: Path) -> None:
@@ -224,9 +237,15 @@ def _wait(tmp_path: Path, api: FakeApi, **options: float) -> tuple[int, list[str
         module.Build("ceiling-catalogue", "ceiling-catalogue (ceiling)", tmp_path / "ceiling"),
         module.Build("hundred-k-builds", "ceiling-catalogue (hundred_k)", tmp_path / "hundred_k"),
     ]
-    status = module.wait(
-        builds, ENV, api, clock=lambda: api.now, sleep=api.sleep, say=said.append, **options
-    )
+    try:
+        status = module.wait(
+            builds, ENV, api, clock=lambda: api.now, sleep=api.sleep, say=said.append, **options
+        )
+    except urllib.error.HTTPError as error:
+        # a waiter that lets an archive's HTTP error escape ends the shard on a traceback, neither
+        # green (0) nor the named red line (1): the status is the HTTP code, so the test says so
+        said.append(f"wait raised HTTP {error.code} on {error.url}")
+        return error.code, said
     return status, said
 
 
@@ -258,6 +277,34 @@ def test_a_build_never_uploaded_ends_the_wait_red_at_the_deadline(tmp_path: Path
     assert api.now == 120.0
     assert "hundred-k-builds not uploaded 120 s" in said[-1]
     assert "ceiling-catalogue (hundred_k): queued" in said[-1], "the line does not say where it is"
+
+
+def test_an_artifact_listed_before_its_archive_serves_is_fetched_on_a_later_poll(
+    tmp_path: Path,
+) -> None:
+    """Run 47846911294 at 928c239afe93: shards 8, 9 and 11 passed every test and still went red.
+    Each asked for an artifact 1-2 s before its leg ended, while the archive URL still answered
+    404, and the waiter took that 404 as fatal (#1350). A 404 on a listed artifact is not yet."""
+    api = FakeApi(
+        {"hundred-k-builds": 0.0, "ceiling-catalogue": 0.0}, RUNNING, {"hundred-k-builds": 15.0}
+    )
+    status, said = _wait(tmp_path, api, poll_s=10.0)
+    assert status == 0, said
+    assert api.fetched == ["ceiling-catalogue", "hundred-k-builds"]
+    assert (tmp_path / "hundred_k" / "default-abc.pickle").read_text() == "h"
+    assert api.now == 20.0, "it fetched before the archive served, or polled on past it"
+    assert any("hundred-k-builds is listed but its archive answered 404" in line for line in said)
+
+
+def test_an_archive_that_never_serves_ends_the_wait_red_at_the_deadline(tmp_path: Path) -> None:
+    api = FakeApi(
+        {"hundred-k-builds": 0.0, "ceiling-catalogue": 0.0}, RUNNING, {"ceiling-catalogue": 1e9}
+    )
+    status, said = _wait(tmp_path, api, deadline_s=60.0, poll_s=10.0)
+    assert status == 1
+    assert api.now == 60.0
+    assert "ceiling-catalogue not uploaded 60 s" in said[-1]
+    assert not (tmp_path / "ceiling").exists()
 
 
 def test_the_command_refuses_to_wait_with_no_run_to_wait_on(tmp_path: Path) -> None:
