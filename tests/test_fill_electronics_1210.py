@@ -32,18 +32,29 @@ TYPES = {
     ("Power Bank", "power_bank"): 50,
 }
 FLOOR = 0.50
-#: The named exceptions, each at its measured floor (none yet).
-FLOORS: dict[tuple[str, str], float] = {}
+#: The named exceptions, each one drawing (its type, shape, and the param and value that draw it)
+#: at its measured floor. A soundbar sold alone (``2.0``) is a bar about five times as wide as it
+#: is deep seen from above, and covers 34.8% across the product area's full width; a set with a
+#: subwoofer is held to 50% (``docs/retail-prototype/electronics-fill-1210.md``).
+FLOORS = {("Soundbar", "soundbar", "channels", "2.0"): 0.34}
+
+
+def _floor(rec: dict) -> float:
+    params = rec["drawing"].get("params", {})
+    for (kind, shape, key, value), floor in FLOORS.items():
+        if (rec["product_type"], rec["drawing"]["shape"], params.get(key)) == (kind, shape, value):
+            return floor
+    return FLOOR
 
 
 @pytest.mark.parametrize("pair", TYPES, ids=lambda p: f"{p[0]}-{p[1]}")
 def test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow(pair):
     kind, shape = pair
-    floor = FLOORS.get(pair, FLOOR)
     short, checked = [], 0
     for rec in scale.templates():
         if rec["product_type"] != kind or rec["drawing"]["shape"] != shape:
             continue
+        floor = _floor(rec)
         for sku in rec["skus"]:
             got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
             checked += 1
@@ -53,6 +64,10 @@ def test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow(pair):
     assert short == [], f"{len(short)} of {checked} {kind} SKUs: {short[:3]}"
 
 
-def test_an_exception_names_a_type_the_catalogue_sells():
-    sold = {(rec["product_type"], rec["drawing"]["shape"]) for rec in scale.templates()}
+def test_an_exception_names_a_drawing_the_catalogue_sells():
+    sold = {
+        (rec["product_type"], rec["drawing"]["shape"], key, value)
+        for rec in scale.templates()
+        for key, value in rec["drawing"].get("params", {}).items()
+    }
     assert set(FLOORS) <= sold
