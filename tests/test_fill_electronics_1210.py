@@ -96,3 +96,24 @@ def test_on_ear_cups_are_small_and_round_beside_tall_over_ear_cups():
     assert ory / orx >= 1.3, (orx, ory)
     assert nry / nrx <= 1.1, (nrx, nry)
     assert nry <= 0.75 * ory, (nry, ory)
+
+
+#: The outer band (``kit_audio._band``): its outer curve's control y, then its inner curve's.
+BAND = re.compile(r"M62,[\d.]+ C62,([\d.-]+) 338,[\d.-]+ 338,[\d.]+ L302,[\d.]+ C302,([\d.-]+) ")
+
+
+def _band_thickness(fit: str) -> float:
+    """The band's thickness at its peak in the first SKU drawn with ``fit``."""
+    for rec in scale.templates():
+        if rec["drawing"]["shape"] == "headphones" and rec["drawing"]["params"]["fit"] == fit:
+            svg = image_release.render(rec, rec["skus"][0], styled=False)
+            svg = svg.decode() if isinstance(svg, bytes) else svg
+            c_out, c_in = (float(v) for v in BAND.search(svg).groups())
+            return 0.75 * (c_in - c_out)
+    raise AssertionError(f"no headphones drawn with fit={fit}")
+
+
+def test_an_on_ear_band_is_no_heavier_than_an_over_ear_band():
+    """An on-ear pair sold with "a slim band" (AUH008) draws a band no thicker than an over-ear
+    pair's: the fits differ by their cups, not by a heavier band."""
+    assert _band_thickness("on-ear") <= _band_thickness("over-ear")
