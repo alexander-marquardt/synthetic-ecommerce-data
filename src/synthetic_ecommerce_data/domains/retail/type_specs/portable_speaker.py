@@ -2,7 +2,8 @@
 
 A breadth type: ``derivable`` True, so the scaled build draws more speakers from these rows by
 the values their titles show (size, weatherproofing and extra). The body is the SKU's color;
-``speaker_size`` draws a mini, compact or large cylinder (:func:`kit_audio.portable_speaker`).
+``speaker_size`` draws a mini round puck, a compact cylinder lying down or a large upright box with
+two woofers (:func:`kit_audio.portable_speaker`; docs/retail-prototype/electronics-fill-1210.md).
 Each SKU is a color, sold single or as a 2 pack for stereo, which ``pack_copies`` draws as two.
 Four title patterns, each by two brands.
 """

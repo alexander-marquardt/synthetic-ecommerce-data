@@ -2,8 +2,9 @@
 
 A breadth type: ``derivable`` True, so the scaled build draws more headphones from these rows by
 the values their titles show (connection, fit and sound feature). The cups are the SKU's color;
-``fit`` draws large over-ear cups or small on-ear pads and ``connection`` a cable with its plug
-or a power light (:func:`kit_audio.headphones`). Four title patterns, each by two brands.
+``fit`` draws tall oval over-ear cups or small round on-ear cups, under the same slim band, and
+``connection`` a cable with its plug or a power light (:func:`kit_audio.headphones`;
+docs/retail-prototype/electronics-fill-1210.md). Four title patterns, each by two brands.
 """
 
 # ruff: noqa: E501 -- data rows read better whole than wrapped (prototype only).
