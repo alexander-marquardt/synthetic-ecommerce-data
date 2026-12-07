@@ -7,7 +7,8 @@ ceiling build's 181 s, and most runners sat idle until then. Now ``tests`` needs
 then the files that read one, with ``RETAIL_FIGURES_CACHE`` and ``SHARED_BUILDS_DIR`` set.
 
 * the split: a file that names a shared build's helper, module or script reads one;
-* the waiter, on a fake API: both builds arrive late, a leg ends red, the deadline passes; and
+* the waiter, on a fake API: both builds arrive late, a leg ends red, the deadline passes, a
+  request answers a transient error once (polled again) or a 403 (red at once, #1349); and
   the archive's redirect is followed without the token, on a local server;
 * the Tests step, run: two sessions, the builds only in the second; a red waiter is a red step;
 * ci.yaml: ``test-plan`` plans, ``tests`` needs only it and may read the run's artifacts.
@@ -298,7 +299,8 @@ def test_an_artifact_listed_before_its_archive_serves_is_fetched_on_a_later_poll
     assert api.fetched == ["ceiling-catalogue", "hundred-k-builds"]
     assert (tmp_path / "hundred_k" / "default-abc.pickle").read_text() == "h"
     assert api.now == 20.0, "it fetched before the archive served, or polled on past it"
-    assert any("hundred-k-builds is listed but its archive answered 404" in line for line in said)
+    archive = "hundred-k-builds: https://api.test/artifacts/hundred-k-builds/zip answered 404"
+    assert any(archive in line for line in said), said
 
 
 def test_an_archive_that_never_serves_ends_the_wait_red_at_the_deadline(tmp_path: Path) -> None:

@@ -771,8 +771,12 @@ runs two pytest sessions:
    storage, which is fetched without the token. GitHub lists an artifact while its leg is still
    finalizing the upload, and until then its archive answers 404. The wait polls that artifact
    again, not red (#1350): run 47846911294 lost shards 8, 9 and 11, every test passed, to that
-   404 one or two seconds before each leg ended. The wait is red when a leg ended without success,
-   or after 900 s, and its line names each leg's state. Then the files that read a build
+   404 one or two seconds before each leg ended. So is any transient answer from any of its
+   requests, the artifact and job listings, the redirect or the download (#1349): a 404, 408, 429
+   or 5xx, a timeout or a lost connection. Run 47822504152's `tests (2)` lost its 2147 passed
+   tests to one 404 so. Each such answer is said with its URL and asked again on the next poll; a
+   401, 403 or other 4xx is red at once. The wait is red when a leg ended without success, or
+   after 900 s, and its line names each leg's state. Then the files that read a build
    (`--reads`) run with `RETAIL_FIGURES_CACHE` and `SHARED_BUILDS_DIR` set, as before. A red wait
    is a red step, and those files do not run.
 
@@ -783,8 +787,8 @@ its own junit, module-peaks and type-reads file; the second's names end `-builds
 takes both (`junit-K*.xml`). A file the rule misses still passes: with no cache it builds what it
 reads itself, as before #539. A local run has no `GITHUB_RUN_ID`, so it waits for nothing: its
 own `ceiling-catalogue` job made the builds in the tree. `tests/test_ci_shared_builds_1035.py`
-covers the split, the wait on a fake API (arrived, leg red, deadline), the step run and the
-workflow's shape.
+covers the split, the wait on a fake API (arrived, leg red, deadline, a transient answer from each
+request), the step run and the workflow's shape.
 
 The `ceiling-catalogue` legs are queued when the run starts, the shards only once `test-plan` has
 ended, so on full self-hosted slots the legs are ahead of the shards. Done-when 2 is measured on
