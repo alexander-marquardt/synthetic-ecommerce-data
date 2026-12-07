@@ -137,11 +137,12 @@ def _lune(cx: float, cy: float, r: float, side: int) -> str:
 
 
 #: The light across a fan's face: lit at its left edge, clear in the middle, shaded at its right.
+#: Bare, not in a ``<defs>``: a pack copies the drawing into its own ``<defs>`` (gen#1210).
 _TONE_DEFS = (
-    '<defs><linearGradient id="fan-tone" x1="0" y1="0" x2="1" y2="0">'
+    '<linearGradient id="fan-tone" x1="0" y1="0" x2="1" y2="0">'
     '<stop offset="0" stop-color="#ffffff" stop-opacity=".4"/>'
     '<stop offset=".45" stop-color="#ffffff" stop-opacity="0"/>'
-    '<stop offset="1" stop-color="#000000" stop-opacity=".26"/></linearGradient></defs>'
+    '<stop offset="1" stop-color="#000000" stop-opacity=".26"/></linearGradient>'
 )
 
 

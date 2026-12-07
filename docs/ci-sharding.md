@@ -768,7 +768,10 @@ runs two pytest sessions:
 2. Meanwhile `ci_shared_builds.py --wait` polls the run's artifacts with the job's token
    (`actions: read`; the step's `ARTIFACTS_TOKEN`, unset before any test runs) and downloads
    `ceiling-catalogue` and `hundred-k-builds` as each leg uploads it. The archive URL redirects to
-   storage, which is fetched without the token. The wait is red when a leg ended without success,
+   storage, which is fetched without the token. GitHub lists an artifact while its leg is still
+   finalizing the upload, and until then its archive answers 404. The wait polls that artifact
+   again, not red (#1350): run 47846911294 lost shards 8, 9 and 11, every test passed, to that
+   404 one or two seconds before each leg ended. The wait is red when a leg ended without success,
    or after 900 s, and its line names each leg's state. Then the files that read a build
    (`--reads`) run with `RETAIL_FIGURES_CACHE` and `SHARED_BUILDS_DIR` set, as before. A red wait
    is a red step, and those files do not run.

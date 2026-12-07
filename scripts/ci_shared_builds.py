@@ -26,8 +26,10 @@ would have before #539: with no cache in its environment it builds what it reads
 
 ``--wait`` polls the run's artifacts with the job's token (stdlib only, ``actions: read``). It
 fails on a leg that ended without success and after ``DEADLINE_S``, so a shard never runs its
-readers without the builds. The archive URL answers with a redirect to storage that must be
-fetched without the token, so the redirect is followed by hand.
+readers without the builds. An artifact is listed while its leg still finalizes the upload, and
+its archive answers 404 until then: that 404 is polled again, not a red shard (#1350). The
+archive URL answers with a redirect to storage that must be fetched without the token, so the
+redirect is followed by hand.
 """
 
 from __future__ import annotations
@@ -170,10 +172,10 @@ def _legs(http: Http, env: Mapping[str, str], jobs: set[str]) -> dict[str, tuple
 
 
 def _extract(http: Http, artifact: dict, out: Path) -> None:
-    out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="shared-build-") as scratch:
         archive = Path(scratch) / "artifact.zip"
         http.fetch(http.location(artifact["archive_download_url"]), archive)
+        out.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(archive) as zipped:
             zipped.extractall(out)
 
@@ -196,7 +198,18 @@ def wait(
         for build in list(pending):
             artifact = _newest_artifact(http, env, build.artifact)
             if artifact is not None:
-                _extract(http, artifact, build.out)
+                try:
+                    _extract(http, artifact, build.out)
+                except urllib.error.HTTPError as error:
+                    # GitHub lists an artifact while its leg still finalizes the upload, and its
+                    # archive answers 404 until then: run 47846911294 lost three shards so (#1350).
+                    if error.code != 404:
+                        raise
+                    say(
+                        f"ci_shared_builds: {build.artifact} is listed but its archive answered "
+                        f"404, {clock() - started:.0f} s after this shard asked: polling again"
+                    )
+                    continue
                 say(
                     f"ci_shared_builds: {build.artifact} is in {build.out}, "
                     f"{clock() - started:.0f} s after this shard asked"
