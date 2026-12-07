@@ -442,6 +442,79 @@ def test_the_archive_redirect_is_followed_without_the_token(tmp_path: Path) -> N
     assert _Server.seen == [("/archive", "Bearer secret"), ("/blob", None)]
 
 
+class _CutOnce(BaseHTTPRequestHandler):
+    """The run's GitHub API and storage, whose first download of the ceiling sends half the zip
+    under the whole file's ``Content-Length`` and closes: a connection cut partway (#1349)."""
+
+    cut: set[str] = set()
+    blobs: list[str] = []
+
+    def _send(self, code: int, body: bytes, length: int | None = None, **headers: str) -> None:
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(body) if length is None else length))
+        for name, value in headers.items():
+            self.send_header(name, value)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self) -> None:  # noqa: N802
+        base = f"http://127.0.0.1:{self.server.server_port}"
+        run = "/repos/o/r/actions/runs/7/"
+        if self.path.startswith(f"{run}artifacts?name="):
+            name = self.path.split("=", 1)[1]
+            listed = {"id": 1, "name": name, "archive_download_url": f"{base}/archive/{name}"}
+            self._send(200, json.dumps({"artifacts": [listed]}).encode())
+        elif self.path.startswith(f"{run}jobs"):
+            jobs = [{"name": n, "status": s} for n, (s, _) in RUNNING.items()]
+            self._send(200, json.dumps({"jobs": jobs}).encode())
+        elif self.path.startswith("/archive/"):
+            self._send(302, b"", Location=f"{base}/blob/{self.path.removeprefix('/archive/')}")
+        else:
+            name = self.path.removeprefix("/blob/")
+            self.blobs.append(name)
+            body = FakeApi({}, {}).archives[name]
+            if name not in self.cut:
+                self.cut.add(name)
+                self._send(200, body[: len(body) // 2], length=len(body))
+            else:
+                self._send(200, body)
+
+    def log_message(self, *args: object) -> None:
+        pass
+
+
+def test_a_download_cut_partway_is_asked_again_on_the_next_poll(tmp_path: Path) -> None:
+    """A sized read of a cut body ends short with no error, and the short file reached
+    ``ZipFile`` as ``BadZipFile``, which escaped ``wait`` and redded the shard (#1349's review).
+    Through the real ``Http``: the cut is said with its URL and fetched again on the next poll."""
+    module = _script()
+    _CutOnce.cut, _CutOnce.blobs = set(), []
+    server = HTTPServer(("127.0.0.1", 0), _CutOnce)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    env = {**ENV, "GITHUB_API_URL": f"http://127.0.0.1:{server.server_port}"}
+    builds = [
+        module.Build("ceiling-catalogue", "ceiling-catalogue (ceiling)", tmp_path / "ceiling"),
+        module.Build("hundred-k-builds", "ceiling-catalogue (hundred_k)", tmp_path / "hundred_k"),
+    ]
+    said: list[str] = []
+    try:
+        status = module.wait(
+            builds, env, module.Http("t"), poll_s=0.0, sleep=lambda _: None, say=said.append
+        )
+    except Exception as error:  # noqa: BLE001 - an escape is the defect: say it, fail on it
+        said.append(f"wait raised {error!r}")
+        status = -1
+    finally:
+        server.shutdown()
+    assert status == 0, said
+    assert (tmp_path / "ceiling" / "figures.json").read_text() == "{}"
+    assert sorted(_CutOnce.blobs) == ["ceiling-catalogue"] * 2 + ["hundred-k-builds"] * 2
+    retried = [line for line in said if "polling again" in line]
+    assert len(retried) == 2, said  # each archive cut once, each said once
+    for line, name in zip(retried, ("ceiling-catalogue", "hundred-k-builds"), strict=True):
+        assert f"/blob/{name} failed (IncompleteRead" in line, line
+
+
 # --- the Tests step, run ------------------------------------------------------------------------
 
 #: Records each pytest session: its files and what it had in its environment.
