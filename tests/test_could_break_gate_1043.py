@@ -143,7 +143,12 @@ def test_the_pr_is_read_live_from_gh_and_passes(tmp_path) -> None:
 
 @pytest.mark.parametrize(
     "payload, status",
-    [("", 1), ("not json", 0), (json.dumps({"body": "x"}), 0)],
+    [
+        # A gh that exits non-zero is not read, even when it printed a sound PR.
+        (json.dumps({"body": "What this could break: golden-catalog/", "createdAt": AFTER}), 1),
+        ("not json", 0),
+        (json.dumps({"body": "x"}), 0),
+    ],
     ids=["gh failed", "not json", "no createdAt"],
 )
 def test_a_gh_that_does_not_answer_is_could_not_judge_never_a_pass(tmp_path, payload, status):
@@ -163,7 +168,7 @@ def test_the_job_is_in_ci_and_reads_the_live_body_with_a_read_only_token() -> No
     step = next(s for s in job["steps"] if "could_break_gate" in s.get("run", ""))
     assert "python3 scripts/could_break_gate.py --pr " in " ".join(step["run"].split())
     assert step["env"]["GH_TOKEN"] == "${{ github.token }}"
-    assert step["env"]["PR_REF"] == "${{ inputs.pr }}"
+    assert step["env"].get("PR_REF") == "${{ inputs.pr }}"
 
 
 def test_the_job_is_a_required_check() -> None:

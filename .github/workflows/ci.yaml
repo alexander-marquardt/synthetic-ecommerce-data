@@ -675,6 +675,31 @@ jobs:
           --range "${{ github.event.pull_request.base.sha || inputs.base }}..${{ github.event.pull_request.head.sha || inputs.head }}"
           --pr "${PR_REF:-${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD)}}"
 
+  could-break:
+    # THE PR BODY NAMES WHAT THE CHANGE COULD BREAK (#1043, agent-ops#1943).
+    # scripts/could_break_gate.py reads the PR's live body, as customer-name-check
+    # does, and is red when a PR opened from its cutoff (#1324's merge, when
+    # .github/pull_request_template.md began asking for the line) has its
+    # `What this could break:` line missing, empty, a `<...>` placeholder or a
+    # bare `nothing`. A fix is an edit of the body and a re-run of this job.
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.head != '')
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON((github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'ci/batch-')) || (github.event_name == 'pull_request' && (startsWith(github.event.pull_request.title, 'fix(main-red)') || contains(github.event.pull_request.labels.*.name, 'main-red-fix') || contains(github.event.pull_request.labels.*.name, 'ci-first')))) && vars.SYNTH_CI_MAIN_RUNNER == 'true' && '["self-hosted","synth-ci-main"]' || '["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The PR body has a sound What this could break line
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_REF: ${{ inputs.pr }}
+        run: >-
+          python3 scripts/could_break_gate.py
+          --pr "${PR_REF:-${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD)}}"
+
   dependency-review:
     # The dependency review table matches the tree (#1180, docs/internals/dependency-review.md).
     # Core's scripts/dependency_review.py renders docs/internals/appendix/dependency-review-table.md
