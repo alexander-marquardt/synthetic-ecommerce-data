@@ -191,8 +191,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "the CI job stops reading the PR's live text",
         "ci.yaml",
-        '          --pr "${PR_REF:-${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD)}}"\n',
-        "",
+        'inputs.head }}"\n          --pr "${PR_REF:-${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD)}}"\n',
+        'inputs.head }}"\n',
         TEST,
         "the CI job scans the PR title and body",
         ".github/workflows",
