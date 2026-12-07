@@ -25,7 +25,7 @@ none.
 
 **Drawings.** `kit_audio.py` draws three shapes, each upright (`orientation.UPRIGHT`).
 `headphones` takes `fit`, which draws tall oval over-ear cups or small round on-ear cups ringed
-by a flat cushion under a heavier band, and `connection`, which draws a cable with a 3.5 mm jack,
+by a flat cushion under the same slim band, and `connection`, which draws a cable with a 3.5 mm jack,
 a cable with a USB-C plug, or a power light. `portable_speaker` takes `speaker_size`: a mini is a
 round puck, a compact a cylinder lying down, and a large an upright box with two woofers. Since
 gen#1210 each is drawn large, lit and shaded: [electronics-fill-1210](electronics-fill-1210.md).

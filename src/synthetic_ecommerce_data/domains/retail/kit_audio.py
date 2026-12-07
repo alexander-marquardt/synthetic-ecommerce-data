@@ -7,7 +7,7 @@ headphones        a padded headband over two ear cups, each     fit (over-ear, o
                   shell turned a little to show its cushion:    (wireless, wired, usb-c)
                   tall ovals that cover the ear, or small
                   round cups ringed by a flat cushion under a
-                  heavier band; a cable and a jack, a cable
+                  slim band; a cable and a jack, a cable
                   and a USB-C plug, or a power light and a
                   button
 portable_speaker  ``mini``: a round puck speaker, its grille    speaker_size (mini, compact,
@@ -112,8 +112,8 @@ def headphones(paint: str, fill: Fill, label: str | None, fit: str = "over-ear",
         rx, ry, cy = 72, 102, 252
         out = [_shadow(200, 360, 150), *_band(paint, fill, 34, 40, 226)]
     else:
-        rx, ry, cy = 58, 58, 280
-        out = [_shadow(200, 360, 150), *_band(paint, fill, 34, 70, 200)]
+        rx, ry, cy = 60, 60, 282
+        out = [_shadow(200, 360, 150), *_band(paint, fill, 34, 40, 200)]
     for side, cx in ((-1, 104), (1, 296)):
         shell = _ellipse_d(cx, cy, rx, ry)
         if fit == "over-ear":
@@ -121,9 +121,10 @@ def headphones(paint: str, fill: Fill, label: str | None, fit: str = "over-ear",
             out += [_path(pad, MESH, LW_DETAIL), *_toned(pad),
                     _rect(cx - 13, cy - ry - 26, 26, 40, STEEL, 6, LW_DETAIL)]  # fmt: skip
         else:
-            # A small round cup under a heavier band, its flat cushion a ring around the shell's
-            # face: a pad that rests on the ear, not a tall oval that covers it.
-            out += [_rect(cx - 10, 190, 20, cy - ry - 180, STEEL, 4, LW_DETAIL),
+            # A small round cup, its flat cushion a ring around the shell's face, under the same
+            # slim band as an over-ear pair (AUH008 sells "a slim band"): a pad that rests on the
+            # ear, not a tall oval that covers it.
+            out += [_rect(cx - 13, 190, 26, cy - ry - 180, STEEL, 6, LW_DETAIL),
                     *_face(_ellipse_d(cx, cy, rx + 16, ry + 16), MESH)]  # fmt: skip
         out += [
             *_face(shell, paint, 3.0),

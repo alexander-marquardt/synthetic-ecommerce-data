@@ -16,7 +16,7 @@ and the product stands on a ground shadow. A box is seen from a little above and
 
 - **Headphones**: a padded headband over two ear cups, each shell turned a little to show its
   cushion. Over-ear cups are tall ovals that cover the ear. On-ear cups are small and round,
-  each ringed by its flat cushion, under a heavier band. A wired pair has its cable
+  each ringed by its flat cushion, under the same slim band. A wired pair has its cable
   and its jack or USB-C plug; a wireless pair has a power light and a button.
 - **Portable speaker**: the speaker's size gives its form. A mini is a round puck with its
   grille face on and a lanyard. A compact is a fabric cylinder lying down, its end a passive
@@ -42,7 +42,7 @@ and the product stands on a ground shadow. A box is seen from a little above and
 | type | SKUs | before | now |
 |---|---|---|---|
 | Portable Speaker | 100 | 9.2% / 19.8% / 41.4% | 52.5% / 57.4% / 74.5% |
-| Headphones | 50 | 11.8% / 15.1% / 18.6% | 51.9% / 55.3% / 59.0% |
+| Headphones | 50 | 11.8% / 15.1% / 18.6% | 50.4% / 54.5% / 59.0% |
 | Soundbar | 50 | 15.7% / 23.6% / 23.6% | 34.8% / 56.2% / 72.8% |
 | Gaming Headset | 50 | 21.3% / 21.3% / 21.3% | 62.6% / 62.6% / 62.7% |
 | Game Console | 32 | 18.9% / 33.6% / 41.5% | 57.5% / 68.3% / 68.3% |
