@@ -773,8 +773,9 @@ runs two pytest sessions:
    again, not red (#1350): run 47846911294 lost shards 8, 9 and 11, every test passed, to that
    404 one or two seconds before each leg ended. So is any transient answer from any of its
    requests, the artifact and job listings, the redirect or the download (#1349): a 404, 408, 429
-   or 5xx, a timeout or a lost connection. Run 47822504152's `tests (2)` lost its 2147 passed
-   tests to one 404 so. Each such answer is said with its URL and asked again on the next poll; a
+   or 5xx, a timeout or a lost connection. A download cut partway is one: a file shorter than its
+   `Content-Length` is asked again, not opened as a broken zip. Run 47822504152's `tests (2)` lost
+   its 2147 passed tests to one 404 so. Each such answer is said with its URL and asked again on the next poll; a
    401, 403 or other 4xx is red at once. The wait is red when a leg ended without success, or
    after 900 s, and its line names each leg's state. Then the files that read a build
    (`--reads`) run with `RETAIL_FIGURES_CACHE` and `SHARED_BUILDS_DIR` set, as before. A red wait

@@ -49,7 +49,7 @@ import urllib.request
 import zipfile
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from http.client import HTTPException
+from http.client import HTTPException, IncompleteRead
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -165,10 +165,16 @@ class Http:
             raise
 
     def fetch(self, url: str, into: Path) -> None:
-        """Write what ``url`` serves to ``into``, with no token."""
+        """Write what ``url`` serves to ``into``, with no token. A sized read of a body cut partway
+        ends short with no error, so a file shorter than its ``Content-Length`` raises
+        ``IncompleteRead``, a lost connection ``wait`` asks again, not a ``BadZipFile`` (#1349)."""
         with urllib.request.urlopen(url, timeout=300) as response, into.open("wb") as out:
+            written = 0
             while chunk := response.read(1 << 20):
-                out.write(chunk)
+                written += out.write(chunk)
+            length = response.headers.get("Content-Length")
+            if length and length.isdigit() and written < int(length):
+                raise IncompleteRead(b"", int(length) - written)
 
 
 class _Traced:
