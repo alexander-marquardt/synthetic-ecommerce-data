@@ -1,4 +1,4 @@
-"""The repo root describes the repo to agent-ops in ``.agent-ops.yaml`` (#1279, agent-ops#3044).
+"""The repo root describes the repo to agentops in ``.agentops.yaml`` (#1279, #1340, agentops#3044).
 
 agent-ops' ``v3/repofile.py onboard`` reads this file from main; its schema is agent-ops'
 ``v3/docs/each-product-repo-describes-itself-in-agent-ops-yaml.md``. A lane weight moves by
@@ -15,7 +15,14 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-FILE = ROOT / ".agent-ops.yaml"
+FILE = ROOT / ".agentops.yaml"
+
+
+def test_the_settings_file_is_agentops_yaml_and_the_old_name_is_gone() -> None:
+    """agentops reads only ``.agentops.yaml`` since agentops#3711: the file sits under that
+    name, and no ``.agent-ops.yaml`` is left beside it to drift apart from it (#1340)."""
+    assert FILE.is_file(), f"{FILE.name} is not at the repo root"
+    assert not (ROOT / ".agent-ops.yaml").exists(), ".agent-ops.yaml is still at the repo root"
 
 
 def test_agent_ops_yaml_describes_this_repo_and_points_at_a_real_check_list() -> None:
