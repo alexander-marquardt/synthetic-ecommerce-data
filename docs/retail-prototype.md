@@ -276,7 +276,10 @@ wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their pictu
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), and desk,
-pedestal, tower, ceiling and handheld fans ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)). The build makes
+pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers and
+blenders ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)), and
+kites, marble runs, water guns and trading card products
+([toys-fill-1209](retail-prototype/toys-fill-1209.md)). The build makes
 one drawing per style, except the pizza: its `flavor` (the toppings) and
 `pack_size` (the inches, so the diameter) are per-SKU drawing params, so a pizza
 style draws one picture per flavour and size (`tests/test_pizza_drawn_604.py`;

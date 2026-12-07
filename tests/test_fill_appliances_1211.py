@@ -5,7 +5,8 @@ plain sheet and measured with #1129's sweep (``picture_fill_1129.measure``): the
 product area (``house_styles.TURN_AREA``) it paints, its highlight and its shadow. A fan sold in
 several blade sizes draws each size at its own scale (``size_ladder``), so every rung of its
 ladder is measured. Slice 1 is ``kit_appliances``' five fans: ceiling, handheld, desk, tower and
-pedestal."""
+pedestal; slice 2 the countertop appliances: kettle, heater and toaster (``kit_appliances``), air
+fryer, coffee maker and blender (``kit_kitchen_appliances``)."""
 
 from __future__ import annotations
 
@@ -27,6 +28,12 @@ TYPES = {
     ("Desk Fan", "desk_fan"): 32,
     ("Tower Fan", "tower_fan"): 12,
     ("Pedestal Fan", "pedestal_fan"): 12,
+    ("Kettle", "kettle"): 24,
+    ("Heater", "heater"): 19,
+    ("Toaster", "toaster"): 28,
+    ("Air Fryer", "air_fryer"): 96,
+    ("Coffee Maker", "coffee_maker"): 60,
+    ("Blender", "blender"): 60,
 }
 FLOOR = 0.50
 #: The named exceptions, each at its measured floor: a three-bladed ceiling fan is three paddles
