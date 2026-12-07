@@ -111,6 +111,8 @@ LEFT_TO_CI: dict[str, str] = {
     "ceiling-catalogue": "it builds the ceiling and measures its figures, and builds the shared"
     " 100K files, minutes of work; tests/test_ceiling_artifact_539.py runs its script on a planted"
     " build",
+    "could-break": "it reads the open pull request's live body and opening time, which a push does"
+    " not have yet; tests/test_could_break_gate_1043.py runs its script",
 }
 
 
