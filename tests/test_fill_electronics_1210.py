@@ -8,6 +8,7 @@ one solid color paints most of it (flat). Slice 1 holds ``kit_audio``, ``kit_gam
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -71,3 +72,27 @@ def test_an_exception_names_a_drawing_the_catalogue_sells():
         for key, value in rec["drawing"].get("params", {}).items()
     }
     assert set(FLOORS) <= sold
+
+
+#: An ellipse drawn as two arcs (``kit_appliances._ellipse_d``): its radii.
+ARC = re.compile(r"a(\d+(?:\.\d+)?),(\d+(?:\.\d+)?) 0 1,")
+
+
+def _tallest_ellipse(fit: str) -> tuple[float, float]:
+    """The (rx, ry) of the tallest ellipse in the first SKU drawn with ``fit``: the cup, with its
+    cushion when one rings it."""
+    for rec in scale.templates():
+        if rec["drawing"]["shape"] == "headphones" and rec["drawing"]["params"]["fit"] == fit:
+            svg = image_release.render(rec, rec["skus"][0], styled=False)
+            svg = svg.decode() if isinstance(svg, bytes) else svg
+            return max(((float(a), float(b)) for a, b in ARC.findall(svg)), key=lambda r: r[1])
+    raise AssertionError(f"no headphones drawn with fit={fit}")
+
+
+def test_on_ear_cups_are_small_and_round_beside_tall_over_ear_cups():
+    """A search that returns both fits tells them apart (gen#512): an over-ear cup is a tall oval,
+    an on-ear cup with its cushion round and at most three quarters as tall."""
+    (orx, ory), (nrx, nry) = _tallest_ellipse("over-ear"), _tallest_ellipse("on-ear")
+    assert ory / orx >= 1.3, (orx, ory)
+    assert nry / nrx <= 1.1, (nrx, nry)
+    assert nry <= 0.75 * ory, (nry, ory)
