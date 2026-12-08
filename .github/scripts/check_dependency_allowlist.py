@@ -8,17 +8,30 @@ script derives the same data from the tree and refuses:
 - a stale entry (on the list, in no manifest), so the list always equals the
   manifests;
 - with ``--base-root`` (the tree at the PR's base): (b) an entry the base's list
-  did not have, and (c) an entry count above the base's, or a ``uv.lock`` or
-  ``package-lock.json`` with more packages than the base's, unless ``--labels``
-  holds ``dependency-approved``, the maintainer's approval.
+  did not have, and (c) an entry count above the base's, a ``uv.lock`` or
+  ``package-lock.json`` with more packages than the base's, or a deployed runtime
+  count above the base's, unless ``--labels`` holds ``dependency-approved``, the
+  maintainer's approval.
+
+In a tree that holds the deployed packages the summary splits each lock into
+``runtime``, the closure a customer deploys (the headline, #16710), and ``dev``,
+the build, CI and dev packages.
 
 A lock's packages are counted from the two trees, never recorded in the list: a
 recorded total is right only for the lock it was counted from, so another PR's
-merge makes it wrong with no conflict (#16760).
+merge makes it wrong with no conflict (#16760); the runtime and dev counts are
+derived the same way.
+
+A list may be split (#16835): beside ``X.json`` the directory ``X/`` holds one
+file per manifest, named by its path with ``/`` written ``__``
+(``packages__prism-engine__pyproject.toml.json``), and ``about.json``. Where
+the directory exists it is the list, read in name order, so two pull requests
+that change different manifests change different files. elastic/prism's list is
+split; a sister's, and the generator's, may stay one file.
 
 Every refusal names the dependency (or lock) and what to do. ``--write``
-rewrites the list from the tree. Standard library only, so the CI job installs
-nothing. The rule and how to clear a red: contributing/dependency-allowlist.md.
+rewrites the list from the tree, in the form it has. Standard library only, so the CI job installs
+nothing. The rule and how to clear a red: Docs: dependency-allowlist.
 """
 
 from __future__ import annotations
@@ -78,10 +91,100 @@ NPM_GROUPS = (
     "optionalDependencies",
     "peerDependencies",
 )
+# What a customer deploys (the 2026-11-23 ruling on #16284): the workspace packages
+# of the root ``uv.lock`` as ``uv sync --no-dev`` installs them, and the runtime
+# packages of the Studio UI's lock.
+DEPLOYED_UV_LOCK = "uv.lock"
+DEPLOYED_PACKAGES = (
+    "prism-analytics",
+    "prism-app-server",
+    "prism-engine",
+    "prism-studio",
+)
+DEPLOYED_NPM_LOCK = "search-ui/package-lock.json"
 _NAME = re.compile(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 
 # (manifest, group, name): one entry of the list.
 Entry = tuple[str, str, str]
+
+# A split list's files (#16835): the ``about`` line, and a manifest's path with ``/`` so written.
+ABOUT_FILE = "about.json"
+_SLASH = "__"
+
+
+def split_dir(root: Path, allowlist: str) -> Path:
+    """Where ``allowlist``'s split form lives: ``X.json``'s is the directory ``X/`` beside it."""
+    return root / allowlist.removesuffix(".json")
+
+
+def shown(root: Path, allowlist: str) -> str:
+    """The list's path as the messages name it: the directory where the list is split."""
+    folder = split_dir(root, allowlist)
+    return f"{folder.relative_to(root).as_posix()}/" if folder.is_dir() else allowlist
+
+
+def _manifest_file(manifest: str) -> str:
+    if _SLASH in manifest:
+        raise ValueError(
+            f"manifest {manifest!r} holds {_SLASH!r}, which a split list's file name "
+            f"writes for '/': rename the directory, or keep the list one file"
+        )
+    return manifest.replace("/", _SLASH) + ".json"
+
+
+def has_list(root: Path, allowlist: str) -> bool:
+    return split_dir(root, allowlist).is_dir() or (root / allowlist).is_file()
+
+
+def load(root: Path, allowlist: str) -> dict:
+    """The list under ``root``: its split directory where that exists, else the one file."""
+    folder = split_dir(root, allowlist)
+    if not folder.is_dir():
+        return json.loads((root / allowlist).read_text())
+    listed: dict = {"manifests": {}}
+    for path in sorted(folder.glob("*.json")):
+        data = json.loads(path.read_text())
+        if path.name == ABOUT_FILE:
+            listed["about"] = data["about"]
+        else:
+            manifest = path.name.removesuffix(".json").replace(_SLASH, "/")
+            listed["manifests"][manifest] = data
+    return listed
+
+
+def write(root: Path, allowlist: str, tree: dict) -> str:
+    """Write ``tree`` in the list's form; the path written.
+
+    A split list is written whole, so a manifest that left the tree leaves its
+    file, and the single file a rebase kept beside the directory is deleted.
+    """
+    folder = split_dir(root, allowlist)
+    if not folder.is_dir():
+        (root / allowlist).write_text(json.dumps(tree, indent=2) + "\n")
+        return allowlist
+    files = {_manifest_file(m): groups for m, groups in tree["manifests"].items()}
+    for old in folder.glob("*.json"):
+        old.unlink()
+    for name, data in {ABOUT_FILE: {"about": tree["about"]}, **files}.items():
+        (folder / name).write_text(json.dumps(data, indent=2) + "\n")
+    if folder != root / allowlist:
+        (root / allowlist).unlink(missing_ok=True)
+    return shown(root, allowlist)
+
+
+def leftover(root: Path, allowlist: str, command: str = WRITE_COMMAND) -> list[str]:
+    """The refusal of a single file left beside its split form, as a rebase may leave it."""
+    folder = split_dir(root, allowlist)
+    if (
+        folder == root / allowlist
+        or not folder.is_dir()
+        or not (root / allowlist).exists()
+    ):
+        return []
+    return [
+        f"{allowlist} is left beside its split form {shown(root, allowlist)}, which is the list "
+        f"(#16835): an edit to it is not read. Delete it and run `{command}`."
+    ]
 
 
 def _files(root: Path) -> Iterator[Path]:
@@ -131,6 +234,63 @@ def _lock_count(path: Path) -> int:
     return len([key for key in json.loads(path.read_text()).get("packages", {}) if key])
 
 
+def _uv_split(lock: dict) -> tuple[int, int, bool]:
+    """``(runtime, dev, deployed)``: a uv lock's third-party packages, by who needs them.
+
+    A workspace member is our own code, so it is in neither count. ``deployed`` is
+    false for a lock whose workspace holds none of ``DEPLOYED_PACKAGES``.
+    """
+    members = set(lock.get("manifest", {}).get("members", []))
+    packages = {p["name"]: p for p in lock.get("package", [])}
+    third_party = set(packages) - members
+    roots = members.intersection(DEPLOYED_PACKAGES)
+    missing = sorted(set(DEPLOYED_PACKAGES) - roots)
+    if roots and missing:
+        raise ValueError(
+            f"{DEPLOYED_UV_LOCK} has no workspace member {', '.join(missing)}: a deployed "
+            f"package was renamed or removed, so update DEPLOYED_PACKAGES in {SCRIPT}"
+        )
+    # An edge is followed whatever its marker, as uv resolves the lock for every platform.
+    visited: set[tuple[str, tuple[str, ...]]] = set()
+    stack: list[tuple[str, tuple[str, ...]]] = [(name, ()) for name in sorted(roots)]
+    while stack:
+        node = stack.pop()
+        if node in visited:
+            continue
+        visited.add(node)
+        package = packages[node[0]]
+        edges = list(package.get("dependencies", []))
+        for extra in node[1]:
+            edges += package.get("optional-dependencies", {}).get(extra, [])
+        stack += [(edge["name"], tuple(edge.get("extra", []))) for edge in edges]
+    runtime = third_party.intersection(name for name, _ in visited)
+    return len(runtime), len(third_party - runtime), bool(roots)
+
+
+def _split(root: Path, locks: dict[str, int]) -> tuple[dict[str, int], dict[str, int]]:
+    """Each lock's ``runtime`` and ``dev`` counts; both empty in a tree that deploys nothing."""
+    uv_lock = root / DEPLOYED_UV_LOCK
+    if not uv_lock.is_file():
+        return {}, {}
+    in_uv, dev_in_uv, deployed = _uv_split(tomllib.loads(uv_lock.read_text()))
+    if not deployed:
+        return {}, {}
+    # A lock that deploys nothing is a tool's own, so all of it is dev/CI.
+    runtime, dev = {DEPLOYED_UV_LOCK: in_uv}, {**locks, DEPLOYED_UV_LOCK: dev_in_uv}
+    if DEPLOYED_NPM_LOCK in locks:
+        packages = json.loads((root / DEPLOYED_NPM_LOCK).read_text())["packages"]
+        # npm marks what only a devDependency reaches ``dev`` or ``devOptional``.
+        runtime[DEPLOYED_NPM_LOCK] = len(
+            [
+                key
+                for key, entry in packages.items()
+                if key and not (entry.get("dev") or entry.get("devOptional"))
+            ]
+        )
+        dev[DEPLOYED_NPM_LOCK] -= runtime[DEPLOYED_NPM_LOCK]
+    return dict(sorted(runtime.items())), dict(sorted(dev.items()))
+
+
 def derive(root: Path, command: str = WRITE_COMMAND) -> dict:
     """The list as the tree has it: only non-empty groups and manifests."""
     manifests: dict[str, dict[str, list[str]]] = {}
@@ -169,6 +329,24 @@ def entries(allowlist: dict) -> set[Entry]:
 def _describe(entry: Entry) -> str:
     manifest, group, name = entry
     return f"`{name}` ({manifest}, {group})"
+
+
+def split_counts(root: Path) -> tuple[dict[str, int], dict[str, int]]:
+    """The tree's ``(runtime, dev)`` counts by lock; both empty where nothing is deployed."""
+    return _split(root, lock_counts(root))
+
+
+def runtime_growth(runtime: dict[str, int], base_runtime: dict[str, int]) -> list[str]:
+    """Refusals of a deployed runtime closure above the base's: (c)'s runtime."""
+    return [
+        f"the deployed runtime closure of `{lock}` rises to {count} packages from the "
+        f"base's {base_runtime[lock]}: every customer deployment would carry the new ones. "
+        f"Cut the dependency that pulls them in, or ask the maintainer for the "
+        f"`{APPROVAL_LABEL}` label."
+        for lock, count in sorted(runtime.items())
+        # A base that deploys nothing, or from before the split, has no runtime to compare.
+        if lock in base_runtime and count > base_runtime[lock]
+    ]
 
 
 def consistency(
@@ -222,14 +400,30 @@ def lock_growth(locks: dict[str, int], base_locks: dict[str, int]) -> list[str]:
     ]
 
 
-def summary(listed: dict, locks: dict[str, int], compared: bool) -> str:
-    lines = [
-        "## Direct-dependency allowlist (#16448)",
-        "",
-        "| lock | packages |",
-        "| --- | --- |",
-    ]
-    lines += [f"| `{lock}` | {count} |" for lock, count in sorted(locks.items())]
+def summary(
+    listed: dict,
+    locks: dict[str, int],
+    compared: bool,
+    split: tuple[dict[str, int], dict[str, int]] = ({}, {}),
+) -> str:
+    runtime, dev = split
+    lines = ["## Direct-dependency allowlist (#16448)", ""]
+    if runtime:
+        lines += [
+            f"**Deployed runtime closure: {sum(runtime.values())} packages** "
+            "(the headline, #16710).",
+            f"Dev, build and CI packages: {sum(dev.values())}.",
+            "",
+            "| lock | packages | deployed runtime | dev/CI |",
+            "| --- | --- | --- | --- |",
+        ]
+        lines += [
+            f"| `{lock}` | {count} | {runtime.get(lock, 0)} | {dev.get(lock, 0)} |"
+            for lock, count in sorted(locks.items())
+        ]
+    else:
+        lines += ["| lock | packages |", "| --- | --- |"]
+        lines += [f"| `{lock}` | {count} |" for lock, count in sorted(locks.items())]
     lines += ["", f"Direct dependencies on the list: {len(entries(listed))}."]
     if not compared:
         lines.append(
@@ -256,26 +450,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     root = args.root.resolve()
     command = write_command(root, args.allowlist)
     tree = derive(root, command)
-    path = root / args.allowlist
     if args.write:
-        path.write_text(json.dumps(tree, indent=2) + "\n")
+        written = write(root, args.allowlist, tree)
         print(
-            f"wrote {args.allowlist}: {len(entries(tree))} entries, locks {lock_counts(root)}"
+            f"wrote {written}: {len(entries(tree))} entries, locks {lock_counts(root)}"
         )
         return 0
-    listed = json.loads(path.read_text())
-    problems = consistency(listed, tree, args.allowlist, command)
+    listed = load(root, args.allowlist)
+    named = shown(root, args.allowlist)
+    problems = leftover(root, args.allowlist, command)
+    problems += consistency(listed, tree, named, command)
     locks = lock_counts(root)
+    split = _split(root, locks)
     labels = {label.strip() for label in args.labels.split(",")}
     # A base with no list is the PR that adds it: there is nothing to compare.
-    compared = (
-        args.base_root is not None and (args.base_root / args.allowlist).is_file()
-    )
+    # A base from before the split holds the one file: either form is compared.
+    compared = args.base_root is not None and has_list(args.base_root, args.allowlist)
     if compared and APPROVAL_LABEL not in labels:
-        base = json.loads((args.base_root / args.allowlist).read_text())
-        problems += growth(listed, base, args.allowlist)
+        base = load(args.base_root, args.allowlist)
+        problems += growth(listed, base, named)
         problems += lock_growth(locks, lock_counts(args.base_root))
-    print(summary(listed, locks, compared))
+        problems += runtime_growth(split[0], split_counts(args.base_root)[0])
+    print(summary(listed, locks, compared, split))
     for problem in problems:
         print(f"::error::{problem}", file=sys.stderr)
     return 1 if problems else 0

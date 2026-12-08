@@ -22,7 +22,6 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / ".github" / "scripts" / "check_dependency_allowlist.py"
-RETRY = ROOT / ".github" / "vuln-gate" / ".github" / "scripts" / "retry.sh"
 WORKFLOW = ROOT / ".github" / "workflows" / "dependency-allowlist.yaml"
 ALLOWLIST = ROOT / ".github" / "dependency_allowlist.json"
 
@@ -158,10 +157,9 @@ class PullRequest:
         self.temp = tmp / "runner-temp"
         self.temp.mkdir()
         self.caller = self.workspace / "caller"
-        for source in (_installed(SCRIPT), RETRY):
-            target = self.caller / source.relative_to(ROOT)
-            target.parent.mkdir(parents=True)
-            shutil.copy(source, target)
+        target = self.caller / SCRIPT.relative_to(ROOT)
+        target.parent.mkdir(parents=True)
+        shutil.copy(_installed(SCRIPT), target)
         self.depend("numpy")
         self.write("uv.lock", LOCK)
         self.write_list()
@@ -171,8 +169,6 @@ class PullRequest:
         self.base = _git(self.caller, "rev-parse", "HEAD")
         #: ``main`` when the run starts; a test moves it past ``base`` by :meth:`advance_main`.
         self.main = self.base
-        # The base fetch reads the repository itself, as a run reads GitHub's.
-        _git(self.caller, "remote", "add", "origin", str(self.caller))
 
     def write(self, rel: str, text: str) -> None:
         (self.caller / rel).write_text(text, encoding="utf-8")

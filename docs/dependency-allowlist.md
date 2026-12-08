@@ -14,7 +14,11 @@ Every pull request and every push to main runs `dependency-allowlist`
 
 On a pull request it also compares the tree with the base's and fails on a new entry, on more
 entries than the base's list, and on a `uv.lock` (or `package-lock.json`) with more packages than
-the base's, unless the PR carries the label `dependency-approved`. The label is the maintainer's
+the base's, unless the PR carries the label `dependency-approved`. The tree is the pull request's
+merge ref, and the base is that merge commit's first parent (`HEAD^1`), which is `main` as the
+merge ref holds it. The base is not the event's `base.sha`, which can be older: a dependency `main`
+gained since then is not counted as the pull request's own (#1353). The checkout fetches depth 2,
+so `HEAD^1` is in the clone. A checkout that is not a merge commit is refused. The label is the maintainer's
 approval: the maintainer adds it, or an agent the maintainer asked adds it. Adding or removing it
 runs the check again. Until main holds the list there is no base to compare with, so the PR that
 added it passed on the first two rules alone.
@@ -48,8 +52,8 @@ This public repository cannot call a private repository's workflow, so it runs a
 - `.github/scripts/check_dependency_allowlist.py` is core's script byte for byte. It imports only
   the standard library. Ruff skips it (`extend-exclude` in `pyproject.toml`).
 - The workflow's last step is the check step of core's `reusable-dependency-gate.yaml`, word for
-  word. The step before it links the script, and the `retry.sh` of the vulnerability gate's copy
-  ([docs/vulnerability-gate.md](vulnerability-gate.md)), to the paths core's step reads.
+  word but for `ALLOWLIST`, which core takes as an input. An earlier step links the script to the
+  path core's step reads.
 
 `tests/test_dependency_allowlist_1106.py` holds both to the core commit it names and runs the
 committed steps against a throwaway repository. `merge_pr.sh --local-ci` skips the workflow
