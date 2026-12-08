@@ -3,7 +3,7 @@
 # elastic/prism#16448). A public repository cannot call the private core's reusable workflow, so
 # the script is a byte-for-byte copy and the last step below is the check step of core's
 # reusable-dependency-gate.yaml, word for word: a new copy of one takes the other
-# (docs/dependency-allowlist.md).
+# (docs/dependency-allowlist.md). The step's own `Docs: dependency-allowlist` names core's page.
 #
 # Its own workflow, not a job of ci.yaml: the approval is a label, so adding one must run this
 # check again, and a label should not run the whole suite.
@@ -26,29 +26,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # The default checkout keeps its token, which the base fetch below needs. It sits under
+      # Depth 2, so the merge ref's HEAD^1, the base, is in the clone (#1353). It sits under
       # caller/, as in core, so the step below reads core's two paths beside it.
       - name: Check out this repository
         timeout-minutes: 3
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: caller
-      # retry.sh is the copy the vulnerability gate already pins (.github/vuln-gate/PIN.json).
-      - name: Put the copies where core's check step reads them
+          fetch-depth: 2
+      - name: Put the copy where core's check step reads it
         timeout-minutes: 1
         run: |
           mkdir -p .prism-core/.github/scripts
-          ln -sf "$GITHUB_WORKSPACE/caller/.github/scripts/check_dependency_allowlist.py" "$GITHUB_WORKSPACE/caller/.github/vuln-gate/.github/scripts/retry.sh" .prism-core/.github/scripts/
+          ln -sf "$GITHUB_WORKSPACE/caller/.github/scripts/check_dependency_allowlist.py" .prism-core/.github/scripts/
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         timeout-minutes: 2
         with:
           python-version: "3.12"
       - name: Check the direct-dependency allowlist
-        timeout-minutes: 4
+        # 2: the base's checkout from the local clone and the two walks.
+        timeout-minutes: 2
         working-directory: caller
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           ALLOWLIST: .github/dependency_allowlist.json
         run: |
@@ -58,10 +58,14 @@ jobs:
           # compares the list and the locks with the base's; every event checks
           # list == tree. The base is checked out whole, outside the caller's
           # tree, so its locks are counted where they sit (#16760).
+          # The base is HEAD^1 (#18116). Docs: dependency-allowlist
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            bash "$GITHUB_WORKSPACE/.prism-core/.github/scripts/retry.sh" --timeout 40 git fetch --no-tags --depth=1 origin "$PR_BASE_SHA"
+            if ! git rev-parse --verify --quiet 'HEAD^2' >/dev/null; then
+              echo "::error::dependency-allowlist: the checked-out commit $(git rev-parse HEAD) is not a merge commit, so it has no first parent that is main, and what this PR adds cannot be told apart from what main gained. Check out the PR's merge ref, actions/checkout's default for a pull_request run, with fetch-depth 2 (#18116)." >&2
+              exit 1
+            fi
             BASE_TREE="$(mktemp -d "$RUNNER_TEMP/base.XXXXXX")/tree"
-            git worktree add --quiet --detach "$BASE_TREE" "$PR_BASE_SHA"
+            git worktree add --quiet --detach "$BASE_TREE" 'HEAD^1'
             BASE_ARGS=(--base-root "$BASE_TREE")
           fi
           python3 "$GITHUB_WORKSPACE/.prism-core/.github/scripts/check_dependency_allowlist.py" --root . --allowlist "$ALLOWLIST" "${BASE_ARGS[@]}" --labels "$PR_LABELS" | tee -a "$GITHUB_STEP_SUMMARY"
