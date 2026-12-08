@@ -27,9 +27,11 @@ would have before #539: with no cache in its environment it builds what it reads
 ``--wait`` polls the run's artifacts with the job's token (stdlib only, ``actions: read``). It
 fails on a leg that ended without success and after ``DEADLINE_S``, so a shard never runs its
 readers without the builds. An artifact is listed while its leg still finalizes the upload, and
-its archive answers 404 until then: that 404 is polled again, not a red shard (#1350). The
-archive URL answers with a redirect to storage that must be fetched without the token, so the
-redirect is followed by hand.
+its archive answers 404 until then: that 404 is polled again, not a red shard (#1350). So is
+any transient answer (``TRANSIENT_HTTP``, a 5xx, a timeout, a lost connection) from any of its
+requests, the listings, the redirect or the download (#1349): one blip is not a red shard whose
+tests all passed. The archive URL answers with a redirect to storage that must be fetched without
+the token, so the redirect is followed by hand.
 """
 
 from __future__ import annotations
@@ -47,6 +49,7 @@ import urllib.request
 import zipfile
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from http.client import HTTPException, IncompleteRead
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -73,6 +76,25 @@ LEGS = {
 DEADLINE_S = 900.0
 #: Seconds between two polls of the run's artifacts.
 POLL_S = 10.0
+#: The HTTP answers below 500 that mean "not yet", asked again on the next poll: a listed
+#: artifact's archive answers 404 while its upload finalizes (#1350); 408 and 429 ask the client
+#: to come back. Every 5xx is transient too; any other 4xx (a 401 or 403 token) is red at once.
+TRANSIENT_HTTP = frozenset({404, 408, 429})
+
+
+def transient(error: BaseException) -> bool:
+    """True for an answer the next poll may not get: ``TRANSIENT_HTTP``, a 5xx, a timeout, a
+    refused, reset or cut connection (#1349)."""
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code in TRANSIENT_HTTP or error.code >= 500
+    return isinstance(error, (urllib.error.URLError, TimeoutError, ConnectionError, HTTPException))
+
+
+def _why(error: BaseException) -> str:
+    if isinstance(error, urllib.error.HTTPError):
+        return f"answered {error.code}"
+    reason = error.reason if isinstance(error, urllib.error.URLError) else error
+    return f"failed ({type(reason).__name__}: {reason})"
 
 
 @dataclass(frozen=True)
@@ -143,10 +165,37 @@ class Http:
             raise
 
     def fetch(self, url: str, into: Path) -> None:
-        """Write what ``url`` serves to ``into``, with no token."""
+        """Write what ``url`` serves to ``into``, with no token. A sized read of a body cut partway
+        ends short with no error, so a file shorter than its ``Content-Length`` raises
+        ``IncompleteRead``, a lost connection ``wait`` asks again, not a ``BadZipFile`` (#1349)."""
         with urllib.request.urlopen(url, timeout=300) as response, into.open("wb") as out:
+            written = 0
             while chunk := response.read(1 << 20):
-                out.write(chunk)
+                written += out.write(chunk)
+            length = response.headers.get("Content-Length")
+            if length and length.isdigit() and written < int(length):
+                raise IncompleteRead(b"", int(length) - written)
+
+
+class _Traced:
+    """``http`` that keeps the URL of its latest request, for the line a failed one says. The
+    storage URL's query is its signature, so the line names the URL without it."""
+
+    def __init__(self, http: Http) -> None:
+        self.http = http
+        self.url = ""
+
+    def get_json(self, url: str) -> dict:
+        self.url = url
+        return self.http.get_json(url)
+
+    def location(self, url: str) -> str:
+        self.url = url
+        return self.http.location(url)
+
+    def fetch(self, url: str, into: Path) -> None:
+        self.url = url.split("?", 1)[0]
+        self.http.fetch(url, into)
 
 
 def _run_url(env: Mapping[str, str], tail: str) -> str:
@@ -191,33 +240,46 @@ def wait(
     sleep: Callable[[float], None] = time.sleep,
     say: Callable[[str], None] = print,
 ) -> int:
-    """Download each build once its artifact is listed; 0, or 1 with the reason said."""
+    """Download each build once its artifact is listed; 0, or 1 with the reason said. A transient
+    answer from any request is said and asked again on the next poll, until the deadline; any
+    other error escapes (``main`` says it, exit 1)."""
     started = clock()
     pending = list(builds)
+    traced = _Traced(http)
+    legs: dict[str, tuple[str, str]] = {}
+
+    def again(what: str, error: BaseException) -> None:
+        # GitHub lists an artifact while its leg still finalizes the upload, and its archive
+        # answers 404 until then: run 47846911294 lost three shards so (#1350); run 47822504152's
+        # tests (2) lost its 2147 passed tests to one 404 (#1349).
+        if not transient(error):
+            raise error
+        say(
+            f"ci_shared_builds: {what}: {traced.url} {_why(error)}, {clock() - started:.0f} s "
+            "after this shard asked: polling again"
+        )
+
     while pending:
         for build in list(pending):
-            artifact = _newest_artifact(http, env, build.artifact)
-            if artifact is not None:
-                try:
-                    _extract(http, artifact, build.out)
-                except urllib.error.HTTPError as error:
-                    # GitHub lists an artifact while its leg still finalizes the upload, and its
-                    # archive answers 404 until then: run 47846911294 lost three shards so (#1350).
-                    if error.code != 404:
-                        raise
-                    say(
-                        f"ci_shared_builds: {build.artifact} is listed but its archive answered "
-                        f"404, {clock() - started:.0f} s after this shard asked: polling again"
-                    )
+            try:
+                artifact = _newest_artifact(traced, env, build.artifact)
+                if artifact is None:
                     continue
-                say(
-                    f"ci_shared_builds: {build.artifact} is in {build.out}, "
-                    f"{clock() - started:.0f} s after this shard asked"
-                )
-                pending.remove(build)
+                _extract(traced, artifact, build.out)
+            except (OSError, HTTPException) as error:
+                again(build.artifact, error)
+                continue
+            say(
+                f"ci_shared_builds: {build.artifact} is in {build.out}, "
+                f"{clock() - started:.0f} s after this shard asked"
+            )
+            pending.remove(build)
         if not pending:
             return 0
-        legs = _legs(http, env, {b.job for b in pending})
+        try:
+            legs = _legs(traced, env, {b.job for b in pending})
+        except (OSError, HTTPException) as error:
+            again("the run's jobs", error)  # the legs this shard saw last poll stand
         red = [
             f"{name}: {end}"
             for name, (state, end) in legs.items()
