@@ -27,10 +27,10 @@ WORKFLOW = ROOT / ".github" / "workflows" / "dependency-allowlist.yaml"
 ALLOWLIST = ROOT / ".github" / "dependency_allowlist.json"
 
 #: Where the copy comes from: the elastic/prism commit and the blob id `git ls-tree` prints there.
-CORE_COMMIT = "687e078cb60f5c96d2315f9aca043e6ba615bef7"
-CORE_BLOB = "2e25f4c2b922661c5802ba716f1f313053bc6128"
+CORE_COMMIT = "c25439fb1bbc2eb2b75f3776110de9df028012a9"
+CORE_BLOB = "b93e0c55a0d1e5a66d3f430b9c98408c443554c5"
 #: The SHA-256 of the check step's ``run`` in core's reusable-dependency-gate.yaml there.
-STEP_SHA256 = "f13b5f9b9f3260e49b632826003cab43d0a2cb23865786846b43f07f609bd5bb"
+STEP_SHA256 = "765a6a79bb5aba1a53575624cac3478155e7ab4bd3938e48e2e3de6b04bd936c"
 
 PYPROJECT = """\
 [project]
@@ -111,6 +111,13 @@ def test_the_gate_runs_on_every_pull_request_on_its_labels_and_on_every_push_to_
     assert doc["permissions"] == {"contents": "read"}
 
 
+def test_the_checkout_holds_the_merge_refs_first_parent() -> None:
+    """Core's step compares the merge ref with ``HEAD^1`` and needs it in the clone (#1353)."""
+    checkout = next(s for s in _job()["steps"] if s.get("name") == "Check out this repository")
+    assert checkout["with"] == {"path": "caller", "fetch-depth": 2}
+    assert "PR_BASE_SHA" not in _job()["steps"][-1].get("env", {})
+
+
 def test_a_merge_needs_the_gate_green_by_its_check_name() -> None:
     required = json.loads((ROOT / ".github" / "required-checks.json").read_text(encoding="utf-8"))
     name = _job()["name"]
@@ -140,7 +147,11 @@ def _git(cwd: Path, *args: str) -> str:
 
 
 class PullRequest:
-    """A repository holding the copied gate, at ``caller/`` of a workspace, and its base commit."""
+    """A repository holding the copied gate, at ``caller/`` of a workspace, and its base commit.
+
+    A pull request's run checks out its merge ref, as GitHub's does: a merge commit whose first
+    parent is ``main`` and whose second is the pull request's head, built from the working tree.
+    """
 
     def __init__(self, tmp: Path) -> None:
         self.workspace = tmp / "workspace"
@@ -158,6 +169,8 @@ class PullRequest:
         _git(self.caller, "add", "-A")
         _git(self.caller, "commit", "-q", "-m", "base")
         self.base = _git(self.caller, "rev-parse", "HEAD")
+        #: ``main`` when the run starts; a test moves it past ``base`` by :meth:`advance_main`.
+        self.main = self.base
         # The base fetch reads the repository itself, as a run reads GitHub's.
         _git(self.caller, "remote", "add", "origin", str(self.caller))
 
@@ -172,13 +185,34 @@ class PullRequest:
         done = _check("--root", str(self.caller), "--write")
         assert done.returncode == 0, done.stdout + done.stderr
 
-    def run(self, labels: str = "", event: str = "pull_request") -> subprocess.CompletedProcess:
+    def advance_main(self, message: str) -> None:
+        """Commit the working tree on ``main`` after the pull request's base, as a merge would."""
+        _git(self.caller, "add", "-A")
+        tree = _git(self.caller, "write-tree")
+        self.main = _git(self.caller, "commit-tree", tree, "-p", self.main, "-m", message)
+
+    def check_out(self, *, merge: bool) -> None:
+        """Check out the working tree as the merge ref, or as a plain commit when not ``merge``."""
+        _git(self.caller, "add", "-A")
+        tree = _git(self.caller, "write-tree")
+        head = _git(self.caller, "commit-tree", tree, "-p", self.base, "-m", "the pull request")
+        if merge:
+            parents = ["-p", self.main, "-p", head]
+            head = _git(self.caller, "commit-tree", tree, *parents, "-m", "merge")
+        _git(self.caller, "checkout", "-q", "--detach", head)
+
+    def run(
+        self, labels: str = "", event: str = "pull_request", *, merge: bool = True
+    ) -> subprocess.CompletedProcess:
+        if event == "pull_request":
+            self.check_out(merge=merge)
         env = {
             **os.environ,
             "GITHUB_WORKSPACE": str(self.workspace),
             "RUNNER_TEMP": str(self.temp),
             "GITHUB_STEP_SUMMARY": str(self.temp / "summary.md"),
             "GITHUB_EVENT_NAME": event,
+            # What the event carries, which can be older than main: the step must not read it.
             "PR_BASE_SHA": self.base if event == "pull_request" else "",
             "PR_LABELS": labels,
         }
@@ -211,6 +245,24 @@ def test_a_pull_request_that_changes_no_dependency_passes(pull_request: PullRequ
     done = pull_request.run()
     assert done.returncode == 0, done.stdout + done.stderr
     assert "| `uv.lock` | 2 |" in (pull_request.temp / "summary.md").read_text()
+
+
+def test_a_dependency_main_gained_after_the_base_sha_is_not_the_pull_requests(
+    pull_request: PullRequest,
+) -> None:
+    """The base is the merge ref's first parent, not the event's older base sha (#1353)."""
+    pull_request.depend("numpy", "left-pad")
+    pull_request.write_list()
+    pull_request.advance_main("main gains left-pad")
+    done = pull_request.run()
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "Direct dependencies on the list: 2." in done.stdout
+
+
+def test_a_checkout_that_is_not_a_merge_commit_is_refused(pull_request: PullRequest) -> None:
+    done = pull_request.run(merge=False)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "is not a merge commit" in done.stderr
 
 
 def test_a_dependency_off_the_list_is_refused_even_with_the_label(
