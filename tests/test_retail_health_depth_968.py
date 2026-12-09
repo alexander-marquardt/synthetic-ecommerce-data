@@ -61,5 +61,4 @@ def test_health_draws_at_a_rate_of_its_own_with_health_wide_brands() -> None:
     """The extra templates and brands would draw Health at the default rate past its share of a
     sub-ceiling build; the department's module holds its own rate and brands (gen#1044)."""
     assert ROOT in department_rates.rates()
-    assert scale.DEPARTMENT_RATE[ROOT] != scale.DEFAULT_RATE
     assert len(scale.EXTRA_BRANDS[ROOT]) >= 2

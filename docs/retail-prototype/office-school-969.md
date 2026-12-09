@@ -30,7 +30,9 @@ param), so a tin is one item and a 2 or 3 pack is that many tins.
 The build record's `department` is `Office & Stationery`, from the retail closed list
 (`domains/retail/departments.py`), which keys the brand pools. The shared pieces (the paths, the
 six main colors of gen#275, `packs()`, `row()` and `decoy()`) are in `office_rows.py`. A SKU's
-pack size is its `pack_size` axis, and `pack_copies` draws a pack of ten as ten pens.
+pack size is its `pack_size` axis, and `pack_copies` draws a pack of
+ten as ten pens, side by side on their hang card
+([electronics-fill-1210](electronics-fill-1210.md)).
 
 **Drawings.** `kit_office.py` draws nine shapes. `pen` takes `style` (ballpoint, gel,
 rollerball, felt tip), which draws the tip, and `mechanism` (retractable, capped), which draws a

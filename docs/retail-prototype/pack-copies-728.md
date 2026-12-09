@@ -1,4 +1,4 @@
-# A pack of N shows N items (gen#728, gen#734)
+# A pack of N shows N items (gen#728, gen#734, gen#1210)
 
 A SKU that is a pack draws its items, so a six-pack does not look like one can. One layout does
 this for every family (`pack_copies.py`): a new family needs no pack drawing of its own.
@@ -23,6 +23,12 @@ lying on the one before it. Knickers keep to a shallow arc with the middle one l
 whole on top with the rest showing to either side. Each item lies on a light edge of its own, the
 silhouette of its painted paths, so black ones on black can still be counted. A family joins by a
 line in `FANS`, and `tests/test_retail_pack_fan_734.py` measures what shows of each item.
+
+**Pens and pencils stand on a hang card** (gen#1210). Rows of a thin thing lying at a slant left most
+of the area bare, so a pack stands upright, side by side, on the card it is sold on, in two rows
+above 12. The card's header is in the product's color. A family joins by a line in
+`pack_copies.CARDED`, and `tests/test_fill_electronics_1210.py` holds each pack to half the
+product area ([electronics-fill-1210](electronics-fill-1210.md)).
 
 **Above 24** the pack is its outer box, in the product's own paint, with the count large on its
 front and three loose items before it (`pack_copies.outer_box`). The box grows with the logarithm

@@ -1,5 +1,9 @@
 """Smart home for the retail drawing kit (gen#956): smart plugs, smart bulbs, doorbell cameras.
 
+Each is drawn large, lit and shaded (gen#1210), on a ground shadow, so each covers half of the
+product area (docs/retail-prototype/electronics-fill-1210.md): a plug and a doorbell seen a little
+from their right, and a bulb standing before the carton it is sold in.
+
 ===============  ===========================================  ===================================
 shape            draws                                        params
 ===============  ===========================================  ===================================
@@ -31,11 +35,12 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     Fill,
     _highlight,
     _line,
-    _path,
     _shade,
     _tint,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_appliances import _ellipse_d, _shadow
+from synthetic_ecommerce_data.domains.retail.kit_audio import _box, _face, _rr
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
 #: A socket's holes and a lens's dark glass.
@@ -44,42 +49,53 @@ MESH = "#3a3b40"
 STEEL = "#c3c7cd"
 LIGHT = "#2fbf71"
 RING = "#5fb6e8"
+#: A bulb's carton: its board and the printed band across its top.
+CARTON = "#c9d6e6"
+BAND = "#4a6f9c"
 
 
-def _socket(cx: float, cy: float, fill: Fill) -> list[str]:
-    """One round socket face with its two holes."""
+def _socket(cx: float, cy: float, r: float, fill: Fill) -> list[str]:
+    """One round socket face, sunk in the plug's body, with its two holes."""
     return [
-        _ell(cx, cy, 40, 40, _shade(fill.base, 0.15), LW_DETAIL),
-        _ell(cx - 14, cy, 5, 7, MESH, 1.2),
-        _ell(cx + 14, cy, 5, 7, MESH, 1.2),
+        _ell(cx, cy, r, r, _shade(fill.base, 0.3), LW_DETAIL),
+        *_face(_ellipse_d(cx, cy, r * 0.86, r * 0.86), _shade(fill.base, 0.12)),
+        _ell(cx - r * 0.36, cy, r * 0.12, r * 0.17, MESH, 1.2),
+        _ell(cx + r * 0.36, cy, r * 0.12, r * 0.17, MESH, 1.2),
+    ]
+
+
+def _body(x: float, y: float, w: float, h: float, r: float, paint: str, fill: Fill) -> list[str]:
+    """A plug's or a doorbell's body seen a little from its right: its side in shade, then its
+    face under the light."""
+    return [
+        *_face(_rr(x + 26, y + 6, w, h - 6, r), _shade(fill.base, 0.35)),
+        *_face(_rr(x, y, w, h, r), paint, 3.0),
     ]
 
 
 def smart_plug(paint: str, fill: Fill, label: str | None, plug_form: str = "mini") -> list[str]:
     """A smart plug by ``plug_form``: one socket, two sockets, or a covered socket and a cable."""
     if plug_form == "dual outlet":
-        out = [_rect(70, 110, 260, 180, paint, 30)]
-        out += [*_socket(145, 195, fill), *_socket(255, 195, fill)]
-        out += [_rect(185, 122, 30, 12, _shade(fill.base, 0.3), 5, LW_DETAIL)]
-        out += [_ell(200, 268, 5, 5, LIGHT, 1.2), _highlight("M84,140 L84,260", 4, 0.5)]
-        return _label(out, label)
-    if plug_form == "outdoor":
-        out = [
-            _rect(120, 70, 160, 250, paint, 24),
-            *_socket(200, 200, fill),
-            _rect(136, 128, 128, 40, _shade(fill.base, 0.25), 12, LW_DETAIL),
-            _line("M200,320 C200,352 236,360 270,364", 5.0),
-            _ell(200, 292, 5, 5, LIGHT, 1.2),
-            _highlight("M132,100 L132,290", 4, 0.5),
-        ]
-        return _label(out, label)
-    out = [
-        _rect(130, 110, 140, 180, paint, 30),
-        *_socket(200, 195, fill),
-        _rect(185, 122, 30, 12, _shade(fill.base, 0.3), 5, LW_DETAIL),
-        _ell(200, 266, 5, 5, LIGHT, 1.2),
-        _highlight("M144,140 L144,260", 4, 0.5),
-    ]
+        out = [_shadow(200, 330, 160), *_body(30, 78, 318, 244, 46, paint, fill)]
+        out += [*_socket(113, 204, 68, fill), *_socket(265, 204, 68, fill)]
+        out += [_rect(165, 96, 48, 18, _shade(fill.base, 0.3), 8, LW_DETAIL)]
+        out += [_ell(189, 300, 7, 7, LIGHT, 1.2)]
+        out += [_highlight("M44,124 C44,104 56,92 78,92", 5, 0.55)]
+    elif plug_form == "outdoor":
+        out = [_shadow(200, 356, 120)]
+        out += [_line("M190,330 C196,352 250,352 344,348", 9.0, "", MESH)]
+        out += [*_body(68, 34, 236, 300, 38, paint, fill), *_socket(186, 206, 82, fill)]
+        out += _face(_rr(92, 82, 188, 78, 22), _shade(fill.base, 0.25))
+        out += [_rect(128, 74, 30, 14, STEEL, 4, LW_DETAIL)]
+        out += [_rect(214, 74, 30, 14, STEEL, 4, LW_DETAIL)]
+        out += [_ell(186, 310, 7, 7, LIGHT, 1.2)]
+        out += [_highlight("M82,92 C82,64 94,50 118,48", 5, 0.55)]
+    else:
+        out = [_shadow(200, 354, 140), *_body(52, 40, 272, 306, 60, paint, fill)]
+        out += _socket(188, 204, 96, fill)
+        out += [_rect(160, 60, 56, 20, _shade(fill.base, 0.3), 8, LW_DETAIL)]
+        out += [_ell(188, 324, 7, 7, LIGHT, 1.2)]
+        out += [_highlight("M68,104 C68,72 86,56 116,55", 5, 0.55)]
     return _label(out, label)
 
 
@@ -98,6 +114,11 @@ GLASS = {
     "edison filament": "M176,226 C152,192 130,152 134,108 C138,62 166,30 200,30 C234,30 262,62 "
                        "266,108 C270,152 248,192 224,226 Z",
 }  # fmt: skip
+#: The gloss of a glass too narrow or too low for the a60's.
+GLOSS = {
+    "candle": "M178,176 C174,150 178,130 186,112",
+    "golf ball": "M152,166 C152,142 164,128 182,120",
+}
 #: A filament bulb's clear glass shows its glowing filament.
 FILAMENT = "#e0a030"
 
@@ -105,7 +126,7 @@ FILAMENT = "#e0a030"
 def _spot(paint: str, fill: Fill) -> list[str]:
     """A GU10 spot: a cone with its lens up, on two pins."""
     return [
-        _path("M110,100 L290,100 L240,250 L160,250 Z", paint),
+        *_face("M110,100 L290,100 L240,250 L160,250 Z", paint, 3.0),
         _ell(200, 100, 90, 20, _tint(fill.base, 0.5), LW_DETAIL),
         _rect(176, 250, 12, 44, STEEL, 3, LW_DETAIL),
         _rect(212, 250, 12, 44, STEEL, 3, LW_DETAIL),
@@ -132,44 +153,72 @@ def _base(bulb_fitting: str) -> list[str]:
     return [*out, _ell(200, 306, half / 2, 8, MESH, LW_DETAIL)]
 
 
+def _carton() -> list[str]:
+    """The carton a bulb is sold in, seen a little from its right: its printed band and the
+    radio waves of a connected bulb."""
+    waves = [
+        _line(f"M{88 - r},{182 - r * 0.6:.1f} Q88,{182 - r * 1.5:.1f} {88 + r},{182 - r * 0.6:.1f}",
+              6.0, "", BAND)
+        for r in (14, 28, 42)
+    ]  # fmt: skip
+    return [
+        *_box(30, 62, 232, 290, 38, 28, CARTON, Fill("solid", CARTON, BAND)),
+        _rect(30, 78, 232, 34, BAND, 0, LW_DETAIL),
+        *waves,
+        _ell(88, 186, 7, 7, BAND, LW_DETAIL),
+        *(_rect(50, y, w, 10, BAND, 4, 0.6) for y, w in ((290, 76), (310, 56))),
+    ]
+
+
+#: Where the bulb stands before its carton: the sheet's bulb, moved to the carton's right foot.
+BEFORE_CARTON = '<g transform="translate(64 46)">'
+
+
 def smart_bulb(paint: str, fill: Fill, label: str | None, bulb_fitting: str = "e27",
                bulb_shape: str = "a60 standard") -> list[str]:  # fmt: skip
-    """A smart bulb: its ``bulb_shape``'s glass outline on its ``bulb_fitting``'s base, or a
-    spot cone on two pins (a ``spot`` shape, or any bulb on ``gu10``)."""
+    """A smart bulb before its carton: its ``bulb_shape``'s glass outline on its
+    ``bulb_fitting``'s base, or a spot cone on two pins (a ``spot`` shape, or any bulb on
+    ``gu10``)."""
+    out = [_shadow(200, 358, 150), *_carton(), BEFORE_CARTON]
     if bulb_shape == "spot" or bulb_fitting == "gu10":
-        return _label(_spot(paint, fill), label)
+        return _label([*out, *_spot(paint, fill), "</g>"], label)
     glass = paint
     if bulb_shape == "edison filament":
         glass = _tint(fill.base, 0.75)
-    out = [_path(GLASS.get(bulb_shape, GLASS["a60 standard"]), glass)]
+    out += _face(GLASS.get(bulb_shape, GLASS["a60 standard"]), glass, 3.0)
     if bulb_shape == "edison filament":
         out += [_line("M190,222 L190,120 L196,104 L204,104 L210,120 L210,222", 2.4, "", FILAMENT)]
     if bulb_shape == "reflector":
         out += [_ell(200, 90, 76, 12, _tint(fill.base, 0.4), LW_DETAIL)]
-    out += [_rect(166, 222, 68, 22, _shade(fill.base, 0.15), 6, LW_DETAIL), *_base(bulb_fitting)]
-    out.append(_highlight("M150,150 C150,124 160,108 180,100", 5, 0.5))
-    return _label(out, label)
+    out += [*_face(_rr(166, 222, 68, 22, 6), _shade(fill.base, 0.15)), *_base(bulb_fitting)]
+    out.append(_highlight(GLOSS.get(bulb_shape, "M150,150 C150,124 160,108 180,100"), 5, 0.5))
+    return _label([*out, "</g>"], label)
 
 
 def doorbell_camera(paint: str, fill: Fill, label: str | None,
                     doorbell_power: str = "battery") -> list[str]:  # fmt: skip
     """A video doorbell: lens, lit button and, by ``doorbell_power``, a battery gauge or wires."""
-    out = [
-        _rect(140, 40, 120, 300, paint, 44),
-        _ell(200, 100, 32, 32, MESH, LW_DETAIL),
-        _ell(200, 100, 13, 13, _tint(MESH, 0.3), LW_DETAIL),
-        _ell(200, 262, 40, 40, RING, LW_DETAIL),
-        _ell(200, 262, 30, 30, _shade(fill.base, 0.2), LW_DETAIL),
-    ]
-    if doorbell_power == "wired":
+    wired = doorbell_power == "wired"
+    h = 308 if wired else 326
+    out = [_shadow(200, 360, 110)]
+    if wired:
         out += [
-            _line("M186,340 C186,366 166,374 150,380", 3.0, "", "#b03a2e"),
-            _line("M214,340 C214,366 234,374 250,380", 3.0),
+            _line("M150,330 C150,350 120,350 96,360", 5.0, "", "#b03a2e"),
+            _line("M212,330 C212,350 250,350 288,360", 5.0),
         ]
-    else:
-        out += [_rect(170, 168, 60, 24, _tint(fill.base, 0.6), 5, LW_DETAIL)]
-        out += [_rect(176 + i * 16, 173, 12, 14, LIGHT, 2, 1.0) for i in range(3)]
-    out.append(_highlight("M152,80 L152,300", 4, 0.5))
+    out += _body(84, 28, 200, h, 62, paint, fill)
+    out += _face(_rr(98, 44, 172, 128, 50), MESH)
+    out += [
+        _ell(184, 108, 44, 44, "#1f2024", LW_DETAIL),
+        _ell(184, 108, 24, 24, _tint(MESH, 0.3), LW_DETAIL),
+        _ell(176, 100, 7, 7, "#ffffff", 0),
+        _ell(184, h - 44, 54, 54, RING, LW_DETAIL),
+        *_face(_ellipse_d(184, h - 44, 42, 42), _shade(fill.base, 0.2)),
+    ]
+    if not wired:
+        out += [_rect(142, 184, 84, 28, _tint(fill.base, 0.6), 6, LW_DETAIL)]
+        out += [_rect(150 + i * 24, 190, 19, 16, LIGHT, 2, 1.0) for i in range(3)]
+    out.append(_highlight(f"M94,180 L94,{h - 50}", 5, 0.5))
     return _label(out, label)
 
 
