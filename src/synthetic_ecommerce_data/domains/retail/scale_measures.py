@@ -8,10 +8,11 @@ import random
 from typing import Any
 
 from synthetic_ecommerce_data.core.standard import words
-from synthetic_ecommerce_data.domains.retail import grocery
-from synthetic_ecommerce_data.domains.retail.export import drawing_spec, image_id
+from synthetic_ecommerce_data.domains.retail import film_emblems, grocery, orientation
+from synthetic_ecommerce_data.domains.retail.export import colorway_drawing, drawing_spec, image_id
 from synthetic_ecommerce_data.domains.retail.scale_text import (
     _department,
+    _line,
     _words,
     clone_key,
 )
@@ -110,22 +111,49 @@ def price_point(price: float, lo: float | None = None, hi: float | None = None) 
     return round(max(n, 1) * step, 2)
 
 
-def grid_tile(rec: dict) -> tuple:
-    """What a results grid shows of a style: its leaf, its hero picture and its price."""
-    hero = rec["skus"][0]
-    spec = json.dumps(drawing_spec(rec, hero), sort_keys=True)
-    return (rec["category_leaf"], spec, hero["price"])
+def picture_key(rec: dict) -> tuple:
+    """What a shopper sees of a product in its leaf (gen#1023): its hero SKU's drawing, with its
+    brand's mark and its one angle. Neither its price nor its title is in it: two products that
+    share it look like one product, whatever they cost and are called."""
+    return (rec["category_leaf"], _hero(rec), rec["brand"], orientation.drawn_angle(rec))
 
 
-def grid_clones(recs: list[dict]) -> dict[str, Any]:
-    """The styles that share their grid tile (:func:`grid_tile`) with another style."""
-    tiles = collections.Counter(grid_tile(r) for r in recs)
-    shared = sum(n for n in tiles.values() if n > 1)
+def range_key(rec: dict) -> tuple:
+    """A product's leaf, hero drawing, brand and range. Two products that share it differ in
+    nothing the picture shows, and the angle alone does not make them two products (gen#1023)."""
+    return (rec["category_leaf"], _hero(rec), rec["brand"], _line(rec))
+
+
+def _hero(rec: dict) -> str:
+    """The hero SKU's drawing as it is rendered. Not its ``drawing_spec``: that also holds the
+    product's own color and its other colors' accents, which the hero's picture does not show."""
+    drawn = colorway_drawing(rec, rec["skus"][0])
+    return json.dumps([drawn, film_emblems.emblem_of_id(rec["product_id"])], sort_keys=True)
+
+
+def picture_sharing(recs: list[dict]) -> dict[str, Any]:
+    """The products that share a picture with another product of their leaf: the same
+    :func:`picture_key`, or the same :func:`range_key`. ``leaves`` holds each leaf that has any:
+    its products, those that share, and their share."""
+    keys = [(picture_key(r), range_key(r)) for r in recs]
+    pictures = collections.Counter(picture for picture, _ in keys)
+    ranges = collections.Counter(in_range for _, in_range in keys)
+    styles: collections.Counter[str] = collections.Counter()
+    sharing: collections.Counter[str] = collections.Counter()
+    for rec, (picture, in_range) in zip(recs, keys, strict=True):
+        styles[rec["category_leaf"]] += 1
+        sharing[rec["category_leaf"]] += pictures[picture] > 1 or ranges[in_range] > 1
+    shared = sum(sharing.values())
     return {
         "styles": len(recs),
-        "grid_clones": shared,
-        "grid_clone_rate": round(shared / len(recs), 4),
-        "largest_group": max(tiles.values()),
+        "sharing": shared,
+        "share": round(shared / len(recs), 4) if recs else 0.0,
+        "largest_group": max([*pictures.values(), *ranges.values()], default=0),
+        "leaves": {
+            leaf: {"styles": styles[leaf], "sharing": n, "share": round(n / styles[leaf], 4)}
+            for leaf, n in sorted(sharing.items())
+            if n
+        },
     }
 
 

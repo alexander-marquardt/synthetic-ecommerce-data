@@ -109,7 +109,7 @@ TOYS = (
     # Round 2 (gen#125): at 20K, toys held 23 styles against a half share of 30.
     # Each leaf takes one new value at most and the rest reuse its pool: a value its leaf
     # lacks multiplies the siblings that share a picture, and they then share a grid tile
-    # (scale.grid_clones). Extra colors add styles that do not.
+    # (scale.picture_sharing). Extra colors add styles that do not.
     Row("SFTFLC", "Plush Owl Sleep Buddy", "Puddlecombe Toys", "Toys", _SOFT, "Soft Toy", 15.0,
         "bird",
         "A flat owl with long wings to hold at night and a loop for a buggy. Machine washable.",

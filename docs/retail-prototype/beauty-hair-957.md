@@ -50,7 +50,7 @@ Both are drawn as a `wash_bottle` (`kit_hair.py`). It is the kit's bottle, with 
 over the ingredient on its label and a cap in one tone per hair type. On the plain `bottle`, every
 derived wash of a template drew one picture, and the derived prices fall on a few price points.
 At the ceiling build 319 of the 348 derived washes shared a results-grid tile with another style,
-which took the build's grid-clone share past `CEILING_GRID_CLONES` (`tests/test_retail_scale.py`).
+which took the build's grid-clone share past `CEILING_PICTURE_SHARING`, then a price-keyed cap (`tests/test_retail_scale.py`).
 With the hair type and the ingredient drawn, no derived wash shares a tile.
 
 The added templates raise Beauty's share of derived styles from 8% to 11.6 percent at the old rate, so

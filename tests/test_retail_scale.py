@@ -148,9 +148,12 @@ TARGET = TEMPLATE_SKUS + DERIVED_SKUS
 #: Every template exhausted, seed 0: today's ceiling (styles, SKUs). More brands per
 #: type, title-visible values or templates raise it; rebuild the figures then.
 CAPACITY = (FIGURES["ceiling"]["styles"], FIGURES["ceiling"]["skus"])
-#: The grid-clone share the ceiling build may reach (:func:`scale.grid_clones`). The
-#: measured share is in the figures: the rest is the headroom the 50K and 100K rounds may spend.
-CEILING_GRID_CLONES = 0.152
+#: The share of derivable styles that may share a picture with another product of their leaf at
+#: the ceiling (:func:`scale.picture_sharing`, gen#1023). It only goes down. Measured 18.7%,
+#: 18.5%, 18.7%, 18.6%, 18.3% and 18.4% at seeds 0 to 5; the margin is one point.
+CEILING_PICTURE_SHARING = 0.197
+#: The same share at :data:`TARGET`, the first load: 10.4% at seed 0.
+FIRST_LOAD_PICTURE_SHARING = 0.12
 #: The departments the ceiling build sells in (derivable styles), by name: a count here would
 #: read as a measured total (``tests/test_retail_figures_162.py``). Health joined with gen#968,
 #: Office & school with gen#969, Electronics with gen#956's first derivable types, Pets with
@@ -242,81 +245,43 @@ def test_a_derived_style_adds_no_duplicate_title_and_no_twin(built, pairs):
     )
 
 
-def test_few_styles_share_a_results_grid_tile_with_another(built):
-    """What a results grid shows is the leaf, the hero picture and the price: a style that
-    shares all three with another reads as a clone whatever its brand and range name."""
+def test_few_styles_share_a_picture_with_another(built):
+    """A style whose hero picture another product of its leaf draws too reads as one product
+    with it, whatever the prices and titles (gen#1023)."""
     main = scale.derivable(built.records)
-    report = scale.grid_clones(main)
+    report = scale.picture_sharing(main)
     assert report["styles"] == len(main)
-    assert report["grid_clone_rate"] <= 0.15
+    assert report["share"] <= FIRST_LOAD_PICTURE_SHARING, report["share"]
 
 
-def test_few_styles_share_a_results_grid_tile_at_the_ceiling(ceiling):
+def test_few_styles_share_a_picture_at_the_ceiling(ceiling):
     """Growth multiplies siblings that share a picture: the ceiling, not only the first
-    load, holds the grid-clone share under :data:`CEILING_GRID_CLONES`.
+    load, holds the share under :data:`CEILING_PICTURE_SHARING`.
 
-    Guard: a template or pool change that clones tiles past the cap fails here. Metric: the
-    ceiling's grid-clone share, in the failure message.
+    Guard: a template or pool change that repeats pictures past the cap fails here. Metric: the
+    ceiling's picture-sharing share, in the failure message.
     """
-    main = scale.derivable(ceiling.records)
-    tiles = collections.Counter(scale.grid_tile(r) for r in main)
-    shared = sum(n for n in tiles.values() if n > 1)
-    rate = shared / len(main)
-    assert scale.grid_clones(main)["grid_clones"] == shared
-    assert rate <= CEILING_GRID_CLONES, f"{shared} of {len(main)} styles ({rate:.1%})"
+    report = scale.picture_sharing(scale.derivable(ceiling.records))
+    message = f"{report['sharing']} of {report['styles']} styles ({report['share']:.1%})"
+    assert report["share"] <= CEILING_PICTURE_SHARING, message
 
 
-#: The Plates leaf's own grid-clone share the ceiling build may reach (gen#229). A derived
-#: plate keeps its kind and diameter and varies in a material the picture does not show, so a
-#: template with one colorway drew the same tile at the same price: a "white dinner plate"
-#: grid showed identical tiles, a third of the leaf. The leaf has its own cap so the
-#: catalog-wide :data:`CEILING_GRID_CLONES` headroom is not spent on it again.
-#: Measured on the seed-0 ceiling build of main d63322d: 8 of 145 (5.5%) with the
-#: ``PREMIUM`` plate weights of 2.0 / 1.4 / 1.0 / 0.75 / 0.5; the cap is 14 plates, a
-#: margin of 6. The weights were widened, not the cap, when new templates from main took
-#: the earlier 1.6 / 1.2 / 0.8 / 0.6 weights to 18 of 145 plates on this seed. Seeds 0 to
-#: 5 of the same build give 8, 4, 6, 0, 11 and 8 plates.
-PLATES_GRID_CLONES = 0.10
+#: The grocery picture-sharing share the ceiling build may reach. Measured 4 of 4,849 (0.08%) at
+#: each of seeds 0 to 5; the margin is 20 styles.
+GROCERY_PICTURE_SHARING = 0.005
 
 
-def test_plates_mostly_draw_a_tile_of_their_own(ceiling):
-    """A results grid of plates shows the leaf, the hero picture and the price; a style that
-    shares all three with another plate reads as a clone whatever its material.
+def test_grocery_styles_mostly_draw_a_picture_of_their_own(ceiling):
+    """The picture names the range, the flavor's color and the style's flavors; the range-name
+    text tells siblings apart, and the flavor band is not seen by the gate.
 
-    Guard: this test. Metric: the Plates leaf's grid-clone share, in the failure message."""
-    plates = [r for r in scale.derivable(ceiling.records) if r["category_leaf"] == "Plates"]
-    assert plates, "the ceiling build holds no Plates styles"
-    tiles = collections.Counter(scale.grid_tile(r) for r in plates)
-    shared = sum(n for n in tiles.values() if n > 1)
-    rate = shared / len(plates)
-    assert rate <= PLATES_GRID_CLONES, f"{shared} of {len(plates)} plates ({rate:.1%})"
-
-
-#: The grocery grid-clone share the ceiling build may reach, with a 2-point margin over the
-#: measured count in the figures; it was 96.6% (gen#154).
-GROCERY_GRID_CLONES = 0.02
-
-
-def test_grocery_styles_mostly_draw_a_tile_of_their_own(ceiling):
-    """A grocery style's tile is its leaf, hero picture and price. The picture names the range,
-    the flavor's color and the style's flavors; the range-name text tells siblings apart,
-    and the flavor band is not seen by the gate.
-
-    Guard: this test. Metric: the grocery grid-clone share, in the failure message."""
+    Guard: this test. Metric: the grocery picture-sharing share, in the failure message."""
     groc = [r for r in ceiling.records if r["product_id"].startswith(scale.GROCERY_PREFIX)]
-    report = scale.grid_clones(groc)
+    report = scale.picture_sharing(groc)
     assert report["styles"] == GROCERY_ROWS
-    assert report["grid_clones"] == FIGURES["near_duplicates"]["grocery_grid_clones"]
-    rate = report["grid_clones"] / report["styles"]
-    assert rate <= GROCERY_GRID_CLONES, f"{report['grid_clones']} of {GROCERY_ROWS} ({rate:.1%})"
-
-
-def test_grid_clones_count_every_style_of_a_shared_tile():
-    tpls = templates()
-    twin = dict(tpls[0], product_id="X-1", brand="Elsewhere")
-    report = scale.grid_clones([tpls[0], twin, tpls[1]])
-    assert (report["grid_clones"], report["largest_group"]) == (2, 2)
-    assert report["grid_clone_rate"] == round(2 / 3, 4)
+    assert report["sharing"] == FIGURES["near_duplicates"]["grocery_picture_sharing"]
+    message = f"{report['sharing']} of {GROCERY_ROWS} ({report['share']:.1%})"
+    assert report["share"] <= GROCERY_PICTURE_SHARING, message
 
 
 def test_a_leaf_a_derived_style_joins_never_holds_a_single_price(ceiling, ceiling_pairs):

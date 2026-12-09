@@ -44,9 +44,9 @@ COLORED = ("Pet Toy", "Pet Bed", "Leash & Collar", "Grooming Brush")
 #: The issue's floor at the ceiling build: 95% of the 7,000 target (slice 1's was 2,000, slice
 #: 2's 4,300).
 FLOOR = 6_650
-#: The Pets styles at the ceiling that may share a grid tile. The shapes drew only the animal,
+#: The Pets styles at the ceiling that may share a picture. The shapes drew only the animal,
 #: the pack color and the format, and 389 of 619 did, which put the catalog over its cap.
-PETS_GRID_CLONES = 0.02
+PETS_PICTURE_SHARING = 0.02
 
 
 @pytest.fixture(scope="module")
@@ -161,13 +161,13 @@ def test_each_type_golden_slice(pets, ptype) -> None:
     assert _golden(pets, ptype) == GOLDEN[ptype]
 
 
-def test_few_pets_styles_share_a_results_grid_tile(pets) -> None:
-    """Guard: a pack that drops a :data:`pets_rows.DRAWN` attribute from its drawing clones
-    tiles again. Metric: the Pets grid-clone share, in the failure message."""
+def test_few_pets_styles_share_a_picture(pets) -> None:
+    """Guard: a pack that drops a :data:`pets_rows.DRAWN` attribute from its drawing repeats
+    pictures. Metric: the Pets picture-sharing share, in the failure message."""
     main = scale.derivable(pets)
-    report = scale.grid_clones(main)
-    rate = report["grid_clones"] / len(main)
-    assert rate <= PETS_GRID_CLONES, f"{report['grid_clones']} of {len(main)} styles ({rate:.1%})"
+    report = scale.picture_sharing(main)
+    rate = report["share"]
+    assert rate <= PETS_PICTURE_SHARING, f"{report['sharing']} of {len(main)} styles ({rate:.1%})"
 
 
 #: Two values of each attribute the pack draws (:data:`pets_rows.DRAWN`).
