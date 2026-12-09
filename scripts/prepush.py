@@ -113,6 +113,11 @@ LEFT_TO_CI: dict[str, str] = {
     " build",
     "could-break": "it reads the open pull request's live body and opening time, which a push does"
     " not have yet; tests/test_could_break_gate_1043.py runs its script",
+    "mypy": "it runs mypy, which the dev group does not hold, and its range is the pull request's"
+    " base and head, which a push does not have yet; tests/test_mypy_ratchet_1181.py runs its"
+    " script",
+    "mutants": "it runs the covering tests once per mutant, minutes of pytest, and its range is the"
+    " pull request's base and head; tests/test_changed_line_mutants_1181.py runs its script",
 }
 
 

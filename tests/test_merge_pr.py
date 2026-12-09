@@ -97,6 +97,8 @@ case "$1 $2" in
     printf 'shuffled\tcompleted\tsuccess\n'
     printf 'customer-name-check\tcompleted\tsuccess\n'
     printf 'could-break\tcompleted\tsuccess\n'
+    printf 'mypy\tcompleted\tsuccess\n'
+    printf 'mutants\tcompleted\tsuccess\n'
     printf 'no-derived-files\tcompleted\tsuccess\n'
     printf 'dependency-review\tcompleted\tsuccess\n'
     printf 'main-merged-tree\tcompleted\tskipped\n'
@@ -586,8 +588,8 @@ def test_a_check_run_in_which_no_test_passed_is_not_green(world: dict) -> None:
         (
             "head-only",
             "missing: lint ceiling-catalogue test-plan tests commit-messages file-size"
-            " red-commit-proof shuffled customer-name-check could-break no-derived-files"
-            " dependency-review",
+            " red-commit-proof shuffled customer-name-check could-break mypy mutants"
+            " no-derived-files dependency-review",
         ),
     ],
     ids=["red", "skipped", "missing", "pending", "head-only"],
@@ -1132,6 +1134,8 @@ _ALL_GREEN = _workflow(
         "shuffled": "echo shuffled",
         "customer-name-check": "echo names",
         "could-break": "echo could",
+        "mypy": "echo mypy",
+        "mutants": "echo mutants",
         "no-derived-files": "echo roll",
         "dependency-review": "echo deps",
         "main-merged-tree": "echo drift",
@@ -1150,6 +1154,8 @@ def test_local_ci_runs_every_job_logs_each_and_merges_without_asking_github(worl
         "red-commit-proof",
         "customer-name-check",
         "could-break",
+        "mypy",
+        "mutants",
         "no-derived-files",
         "dependency-review",
         "main-merged-tree",
@@ -1174,6 +1180,8 @@ def test_a_failing_local_job_refuses_the_merge_but_the_others_still_run(world: d
             "shuffled": "true",
             "customer-name-check": "true",
             "could-break": "true",
+            "mypy": "true",
+            "mutants": "true",
             "no-derived-files": "true",
             "dependency-review": "true",
         },
@@ -1201,6 +1209,8 @@ def test_a_failing_local_job_fails_a_dry_run_too(world: dict) -> None:
             "shuffled": "true",
             "customer-name-check": "true",
             "could-break": "true",
+            "mypy": "true",
+            "mutants": "true",
             "no-derived-files": "true",
             "dependency-review": "true",
         },
@@ -1279,6 +1289,8 @@ _OTHER_JOBS = {
     "shuffled": "true",
     "customer-name-check": "true",
     "could-break": "true",
+    "mypy": "true",
+    "mutants": "true",
     "no-derived-files": "true",
     "dependency-review": "true",
 }
