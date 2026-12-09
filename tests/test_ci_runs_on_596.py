@@ -89,6 +89,8 @@ HOSTED = {
     "cancel-on-red-shuffled",
     "cancel-on-red-customer-name-check",
     "cancel-on-red-could-break",
+    "cancel-on-red-mypy",
+    "cancel-on-red-mutants",
     "cancel-on-red-no-derived-files",
     "cancel-on-red-dependency-review",
     "cancel-on-red-test-plan",

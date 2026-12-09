@@ -124,6 +124,7 @@ def _verify_pin():
     path = COPY / "verify_pin.py"
     assert path.is_file(), "the copy has no pin"
     spec = importlib.util.spec_from_file_location("verify_pin_1181", path)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -157,7 +158,8 @@ def _job(name: str) -> dict:
     text = (ROOT / ".github" / "workflows" / "ci.yaml").read_text(encoding="utf-8")
     jobs = yaml.safe_load(text)["jobs"]
     assert name in jobs, f"ci.yaml has no {name} job"
-    return jobs[name]
+    job: dict = jobs[name]
+    return job
 
 
 def test_the_mypy_job_checks_the_pin_then_runs_the_ratchet() -> None:

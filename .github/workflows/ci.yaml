@@ -701,6 +701,63 @@ jobs:
           python3 scripts/could_break_gate.py
           --pr "${PR_REF:-${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD)}}"
 
+  mypy:
+    # NO NEW TYPE ERROR (#1181; docs/type-and-mutant-gates.md). A pinned copy of core's
+    # pr_quality.py runs mypy, configured by mypy.ini, and is red on a finding that
+    # .github/mypy-baseline.json does not list, and on a pull request whose baseline gains an
+    # entry. mypy is not in the dev group, whose dependency allowlist only shrinks: the job adds
+    # the version core pins. The script needs Python 3.12.
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.head != '')
+    runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON((github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'ci/batch-')) || (github.event_name == 'pull_request' && (startsWith(github.event.pull_request.title, 'fix(main-red)') || contains(github.event.pull_request.labels.*.name, 'main-red-fix') || contains(github.event.pull_request.labels.*.name, 'ci-first')))) && vars.SYNTH_CI_MAIN_RUNNER == 'true' && '["self-hosted","synth-ci-main"]' || '["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The baseline is compared with the one at the range's base.
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: The copy of core's checks matches its pin
+        run: uv run --no-project --python 3.12 python .github/pr-checks/verify_pin.py
+      - name: No type error the baseline does not list
+        run: |
+          set -euo pipefail
+          script=.github/pr-checks/.github/scripts/pr_quality.py
+          version="$(uv run --no-project --python 3.12 python "$script" pin mypy)"
+          uv run --isolated --locked --python 3.12 --with "mypy==$version" python "$script" run mypy \
+            --range "${{ github.event.pull_request.base.sha || inputs.base }}..${{ github.event.pull_request.head.sha || inputs.head }}" \
+            --baseline .github/mypy-baseline.json --path src --path scripts --path tests
+
+  mutants:
+    # A TEST NOTICES EACH SMALL DEFECT IN A LINE THE PULL REQUEST ADDS (#1181;
+    # docs/type-and-mutant-gates.md). scripts/changed_line_mutants_gate.py plants them one at a
+    # time, runs the tests that name the module, and is red on one they let live. A mutant no
+    # test can notice takes a `Mutant-Survivor: <id> - <reason>` line in the PR's live body,
+    # read as file-size reads it, and a re-run of the run's failed and cancelled jobs.
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.head != '')
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON((github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'ci/batch-')) || (github.event_name == 'pull_request' && (startsWith(github.event.pull_request.title, 'fix(main-red)') || contains(github.event.pull_request.labels.*.name, 'main-red-fix') || contains(github.event.pull_request.labels.*.name, 'ci-first')))) && vars.SYNTH_CI_MAIN_RUNNER == 'true' && '["self-hosted","synth-ci-main"]' || '["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: A test kills each mutant of the lines the pull request adds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_REF: ${{ inputs.pr }}
+        run: >-
+          uv run --locked python scripts/changed_line_mutants_gate.py
+          --base "${{ github.event.pull_request.base.sha || inputs.base }}"
+          --pr "${PR_REF:-${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD)}}"
+          --head "${{ github.event.pull_request.head.sha || inputs.head }}"
+
   dependency-review:
     # The dependency review table matches the tree (#1180, docs/internals/dependency-review.md).
     # Core's scripts/dependency_review.py renders docs/internals/appendix/dependency-review-table.md
@@ -908,6 +965,42 @@ jobs:
 
   cancel-on-red-could-break:
     needs: [could-break]
+    if: failure() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/ci_cancel_run.py
+          sparse-checkout-cone-mode: false
+      - name: Cancel the rest of this pull request's run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci_cancel_run.py
+
+  cancel-on-red-mypy:
+    needs: [mypy]
+    if: failure() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/ci_cancel_run.py
+          sparse-checkout-cone-mode: false
+      - name: Cancel the rest of this pull request's run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci_cancel_run.py
+
+  cancel-on-red-mutants:
+    needs: [mutants]
     if: failure() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5

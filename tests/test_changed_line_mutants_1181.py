@@ -32,6 +32,7 @@ LETS_LIVE = "from scripts.widget import big\n\n\ndef test_big():\n    big(11)\n"
 def _gate():
     assert GATE.is_file(), "there is no scripts/changed_line_mutants_gate.py"
     spec = importlib.util.spec_from_file_location("changed_line_mutants_gate", GATE)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -91,7 +92,7 @@ def test_a_mutant_a_covering_test_lets_live_fails(repo: Path, capsys) -> None:
     _commit(repo, {"scripts/widget.py": WIDGET, "tests/test_widget.py": LETS_LIVE})
     status, out = _run(repo, capsys)
     assert status == 1, out
-    assert "scripts/widget.py:2" in out and "`>` -> `<=`" in out
+    assert "scripts/widget.py:2 `>` -> `<=` in `return n > 10`" in out
     assert (repo / "scripts/widget.py").read_text() == WIDGET
 
 
@@ -158,7 +159,8 @@ def test_past_the_time_cap_the_runner_is_stopped_and_the_rest_are_not_judged(
 
 
 def test_a_survivor_is_only_listed_when_a_covering_test_was_left_out(repo: Path, capsys) -> None:
-    reads = "from scripts.widget import big  # reads build_derived\n"
+    # In two pieces: a test file that holds the name whole is itself one the gate leaves out.
+    reads = "from scripts.widget import big  # reads build_" + "derived\n"
     _commit(
         repo,
         {
@@ -195,6 +197,19 @@ def test_mutants_past_the_budget_are_listed_as_not_run(repo: Path, capsys) -> No
     assert status == 0, out
     assert "PASS: 1 run, 1 killed" in out
     assert "NOT RUN scripts/widget.py: 2 mutants, past the 17 s budget" in out
+
+
+@pytest.mark.parametrize("budget, run", [("17", 1), ("48", 4), ("64", 6)])
+def test_a_file_s_runs_are_taken_from_the_budget_of_the_next(
+    repo: Path, capsys, budget: str, run: int
+) -> None:
+    both = KILLS + KILLS.replace("widget", "wring").replace("big", "wide")
+    files = {"scripts/widget.py": WIDGET, "scripts/wring.py": WIDGET.replace("big", "wide")}
+    _commit(repo, {**files, "tests/test_widget.py": both})
+    status, out = _run(repo, capsys, "--budget", budget)  # 8 s a run, and 3 mutants a file
+    assert status == 0, out
+    assert f"PASS: {run} run, {run} killed" in out
+    assert out.count("NOT RUN") == (run < 6) + (run < 3)
 
 
 def test_under_src_a_number_or_a_sum_is_not_mutated(repo: Path, capsys) -> None:
@@ -277,3 +292,10 @@ def test_main_s_own_lines_in_a_merge_ref_are_not_the_pull_request_s(repo: Path, 
     assert status == 0, out
     assert "PASS: 0 run" in out
     assert _run(repo, capsys)[0] == 1, "without --head the range starts at the base"
+
+
+def test_a_run_without_a_base_is_a_usage_error(capsys) -> None:
+    with pytest.raises(SystemExit) as stopped:
+        _gate().main([])
+    assert stopped.value.code == 2
+    assert "--base" in capsys.readouterr().err

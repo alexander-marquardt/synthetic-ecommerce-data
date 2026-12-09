@@ -106,6 +106,7 @@ FULL_RUN: tuple[str, ...] = (
 #: finds it (#1035).
 PINNED_COPIES: dict[str, str] = {
     ".github/dependency-review/": "tests/test_dependency_review_copy_1180.py",
+    ".github/pr-checks/": "tests/test_mypy_ratchet_1181.py",
     ".github/vuln-gate/": "tests/test_vuln_gate_copy_1149.py",
 }
 
