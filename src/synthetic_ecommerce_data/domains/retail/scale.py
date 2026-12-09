@@ -182,6 +182,7 @@ from synthetic_ecommerce_data.domains.retail.scale_measures import (
     grid_clones,
     grid_tile,  # noqa: F401 -- read through this module
     listing_tokens,
+    picture_sharing,  # noqa: F401 -- read through this module
     price_factor,
     price_point,
     prices_per_leaf,

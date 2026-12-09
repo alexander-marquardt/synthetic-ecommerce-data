@@ -129,6 +129,20 @@ def grid_clones(recs: list[dict]) -> dict[str, Any]:
     }
 
 
+def picture_sharing(recs: list[dict]) -> dict[str, Any]:
+    """The products that share a picture with another of their leaf. A stub (gen#1023): it still
+    reads the price, so the red tests fail on it."""
+    clones = grid_clones(recs)
+    leaves = {r["category_leaf"]: clones["grid_clones"] for r in recs if clones["grid_clones"]}
+    return {
+        "styles": clones["styles"],
+        "sharing": clones["grid_clones"],
+        "share": clones["grid_clone_rate"],
+        "largest_group": clones["largest_group"],
+        "leaves": leaves,
+    }
+
+
 def prices_per_leaf(recs: list[dict]) -> dict[str, Any]:
     """Distinct style prices per leaf: each leaf's count, then the min and the median."""
     prices: dict[str, set[float]] = collections.defaultdict(set)
