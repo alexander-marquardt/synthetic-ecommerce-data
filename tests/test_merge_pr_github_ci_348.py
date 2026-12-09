@@ -76,6 +76,8 @@ verdict() {
   j 12 shuffled success
   j 7 customer-name-check success
   j 14 could-break success
+  j 15 mypy success
+  j 16 mutants success
   j 9 no-derived-files success
   j 11 dependency-review success
   printf '8\tmain-merged-tree\tcompleted\tskipped\t%s/job/8\n' "$RUN_URL"
@@ -397,7 +399,7 @@ def test_the_real_workflow_s_pr_jobs_can_be_dispatched_with_the_range_as_inputs(
     assert set(inputs) == {"base", "head", "pr", "random_seed"}
     jobs = (
         "commit-messages", "file-size", "red-commit-proof", "customer-name-check",
-        "could-break", "no-derived-files", "shuffled",
+        "could-break", "mypy", "mutants", "no-derived-files", "shuffled",
     )  # fmt: skip
     for job in jobs:
         condition = document["jobs"][job]["if"]
