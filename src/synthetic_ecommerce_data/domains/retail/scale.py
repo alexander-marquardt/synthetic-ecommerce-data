@@ -87,8 +87,8 @@ of the values it changed, times a seeded :data:`JITTER`, inside the leaf's
 another attribute of the record shares never varies ("Leather" on a leather-soled
 leather loafer). A draw whose title or description contradicts an attribute
 (:func:`synthetic_ecommerce_data.core.standard.text_contradictions`) is refused.
-:func:`grid_clones` measures what is left: styles sharing leaf, hero picture and
-price with another.
+:func:`picture_sharing` measures what is left: styles whose picture another product of their
+leaf draws too, whatever their prices (gen#1023).
 
 **Capacity.** Signatures bound the build: per template, the shown values its leaf
 offers times its color families. With today's templates every template is
@@ -179,9 +179,9 @@ from synthetic_ecommerce_data.domains.retail.scale_measures import (
     _step,
     coverage,
     distinctness,
-    grid_clones,
-    grid_tile,  # noqa: F401 -- read through this module
     listing_tokens,
+    picture_key,  # noqa: F401 -- read through this module
+    picture_sharing,
     price_factor,
     price_point,
     prices_per_leaf,
@@ -951,7 +951,7 @@ def main(argv: list[str] | None = None) -> int:
         "coverage": coverage(scaled.records),
         "distinctness": distinctness(scaled.records, seed=args.seed),
         "templates_distinctness": distinctness(templates(), seed=args.seed),
-        "grid_clones": grid_clones(scaled.records),
+        "picture_sharing": picture_sharing(scaled.records),
         "single_sku_kinds": single_sku_kinds(scaled.records),
         "prices_per_leaf": {
             k: v for k, v in prices_per_leaf(scaled.records).items() if k != "distinct"

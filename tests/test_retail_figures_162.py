@@ -82,6 +82,8 @@ CORPUS_FIGURES = {
         "| hangers | 12 | 0.0% |",
         "| coat_stand | 6 | 0.4% |",
     ),
+    # A count of the industrial catalogue; the grocery styles that share a picture are four too.
+    "docs/retail-prototype/misspelled-words-944.md": ("titles only 4 SKUs with `pliers`",),
 }
 
 

@@ -33,7 +33,9 @@ BASE, HEAD = "73fb676d40e6", "391c047b3d0c"
 #: test_type_seam.py takes 254 s alone and test_nails_751.py 131 s (#790); with nails in, 8 seeds
 #: of #790's other changed files ran out of the runner's 6g (exit 137).
 #: test_retail_stable_ids_626.py builds the full catalogue five times (185 s alone) and a seed
-#: was killed the same way (#1358).
+#: was killed the same way (#1358). test_retail_scale.py takes 176 s alone and 8 seeds at once
+#: were killed at exit 137 on #1361; it leaves the list once the runner image starts one seed at
+#: a time (#1051).
 OVER_BUDGET = [
     "tests/test_merge_pr.py",
     "tests/test_merge_pr_github_ci_348.py",
@@ -42,6 +44,7 @@ OVER_BUDGET = [
     "tests/test_type_seam.py",
     "tests/test_nails_751.py",
     "tests/test_retail_stable_ids_626.py",
+    "tests/test_retail_scale.py",
 ]
 LEFT_OUT = "shuffled pass: left out (over the seed budget): " + " ".join(OVER_BUDGET)
 PYTEST = "uv run -q --locked pytest -p file_times --file-times-at=540" + "".join(

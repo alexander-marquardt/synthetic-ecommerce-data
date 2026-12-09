@@ -25,7 +25,7 @@ wash_bottle         a shampoo or conditioner bottle: the label    hair_type (dry
 Each param's values are the lower-cased attribute values of the spec rows, so a derived style
 that changes a dryer's ``form``, a brush's ``head`` or a shampoo's ``ingredient`` draws what it
 states (gen#512). A wash drawn on the plain ``bottle`` showed one picture for every hair type and
-ingredient, so its derived styles shared their grid tile (:func:`scale.grid_clones`).
+ingredient, so its derived styles shared their picture (:func:`scale.picture_sharing`).
 """
 
 from __future__ import annotations

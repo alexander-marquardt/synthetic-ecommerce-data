@@ -107,7 +107,7 @@ ROWS: list[tuple[str, str, str, str, str, str]] = [
     ),
     (
         "a colorway draws its product's first color",
-        "domains/retail/image_release.py",
+        "domains/retail/export.py",
         '    return drawing | {"base": swatch["hex"], "pattern": swatch["pattern"], "accent": accent}',
         "    return drawing",
         f"{P}::test_two_skus_of_a_retail_product_in_two_colors_differ_in_fill",
