@@ -33,6 +33,12 @@ desk_organizer   compartments stepped front to back behind a    compartments (a 
 
 Each param's values are the lower-cased attribute values of the spec rows, so a derived style
 that changes a pen's ``style`` or a notebook's ``ruling`` draws what it states (gen#512).
+
+Pens, pencils, calculators, school backpacks and desk organizers are drawn large, lit and shaded,
+on a ground shadow (gen#1210), so each covers half of the product area. A pen and a pencil are
+sold in packs only: each stands upright among its pack's others on their card
+(``pack_copies.CARDED``), and one alone lies at a slant
+(docs/retail-prototype/electronics-fill-1210.md).
 """
 
 from __future__ import annotations
@@ -48,6 +54,8 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_appliances import _shadow
+from synthetic_ecommerce_data.domains.retail.kit_audio import _face, _poly, _rr
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
 #: The metal of a pen's or a pencil's tip, clip and button.
@@ -72,12 +80,13 @@ REFLECT = "#dfe3e8"
 RAINBOW = ("#d93a3a", "#f08a24", "#f4d03f", "#4caf50", "#1e88e5", "#5e35b1", "#8d6e63", "#2a2a2e")
 #: The most pencils a tin shows; a bigger set shows its count on the tin.
 MOST_SHOWN = 12
-#: Every pen and pencil is drawn at this slant, about the center of the sheet.
+#: A pen or a pencil alone is drawn at this slant, about the center of the sheet.
 SLANT = '<g transform="rotate(35 200 200)">'
 
 
-def _slanted(parts: list[str]) -> list[str]:
-    return [SLANT, *parts, "</g>"]
+def _laid(parts: list[str], upright: str) -> list[str]:
+    """A pen or a pencil: upright, one of its pack's, or alone at a slant over its shadow."""
+    return parts if upright == "1" else [_shadow(200, 354, 110), SLANT, *parts, "</g>"]
 
 
 def pen(
@@ -86,65 +95,68 @@ def pen(
     label: str | None,
     style: str = "ballpoint",
     mechanism: str = "retractable",
+    upright: str = "0",
 ) -> list[str]:
     """A pen: the barrel, a tip by ``style`` and, by ``mechanism``, a click button or a cap."""
-    half = 22 if style == "felt tip" else 16
+    half = 26 if style == "felt tip" else 21
     x0, x1 = 200 - half, 200 + half
-    out = [_rect(x0, 70, 2 * half, 226, paint, 10)]
+    out = _face(_rr(x0, 62, 2 * half, 240, 12), paint, 3.0)
     if style == "gel":
-        out.append(_rect(x0 + 2, 232, 2 * half - 4, 64, _tint(fill.base, 0.55), 6, LW_DETAIL))
-        out += [_line(f"M{x0 + 4},{y} L{x1 - 4},{y}", LW_DETAIL) for y in range(244, 292, 10)]
+        out.append(_rect(x0 + 2, 232, 2 * half - 4, 68, _tint(fill.base, 0.55), 6, LW_DETAIL))
+        out += [_line(f"M{x0 + 4},{y} L{x1 - 4},{y}", LW_DETAIL) for y in range(244, 296, 10)]
     if style == "felt tip":
         out += [
-            _path(f"M{x0},296 L{x1},296 L208,322 L192,322 Z", _shade(fill.base, 0.3)),
-            _path("M193,322 L207,322 L205,348 Q200,356 195,348 Z", paint),
+            *_face(_poly((x0, 300), (x1, 300), (210, 326), (190, 326)), _shade(fill.base, 0.3)),
+            _path("M192,326 L208,326 L205,350 Q200,358 195,350 Z", paint),
         ]
     elif style == "rollerball":
         out += [
-            _path(f"M{x0},296 L{x1},296 L203,330 L197,330 Z", STEEL),
-            _rect(197.5, 330, 5, 22, STEEL, 2, LW_DETAIL),
+            *_face(_poly((x0, 300), (x1, 300), (205, 334), (195, 334)), STEEL),
+            _rect(196.5, 334, 7, 22, STEEL, 2, LW_DETAIL),
         ]
     else:
         out += [
-            _path(f"M{x0},296 L{x1},296 L202,338 L198,338 Z", STEEL),
-            _ell(200, 341, 3, 3, GRAPHITE, LW_DETAIL),
+            *_face(_poly((x0, 300), (x1, 300), (203, 346), (197, 346)), STEEL),
+            _ell(200, 349, 4, 4, GRAPHITE, LW_DETAIL),
         ]
     if mechanism == "capped":
         out += [
-            _rect(x0 - 4, 52, 2 * half + 8, 96, _shade(fill.base, 0.15), 12),
-            _rect(x1 + 2, 62, 8, 78, STEEL, 3, LW_DETAIL),
-            _ell(200, 52, half + 2, 6, _shade(fill.base, 0.35), LW_DETAIL),
+            *_face(_rr(x0 - 4, 36, 2 * half + 8, 112, 14), _shade(fill.base, 0.15), 3.0),
+            _rect(x1 - 4, 48, 11, 88, STEEL, 4, LW_DETAIL),
+            _ell(200, 38, half, 6, _shade(fill.base, 0.35), LW_DETAIL),
         ]
     else:
         out += [
-            _rect(192, 44, 16, 30, STEEL, 4),
-            _rect(x1 - 2, 80, 8, 92, STEEL, 3, LW_DETAIL),
+            _rect(189, 34, 22, 32, STEEL, 5),
+            _rect(x1 - 5, 74, 11, 100, STEEL, 4, LW_DETAIL),
         ]
-    out.append(_highlight(f"M{x0 + 8},{90} L{x0 + 8},{220}", 5, 0.5))
-    return _label(_slanted(out), label)
+    out.append(_highlight(f"M{x0 + 10},{92} L{x0 + 10},{224}", 6, 0.55))
+    return _label(_laid(out, upright), label)
 
 
-def pencil(paint: str, fill: Fill, label: str | None, eraser: str = "yes") -> list[str]:
+def pencil(
+    paint: str, fill: Fill, label: str | None, eraser: str = "yes", upright: str = "0"
+) -> list[str]:
     """A sharpened wooden pencil: the barrel, its facets and point, and an eraser in its ferrule
     (``eraser`` yes) or an end dipped in the barrel's color (no)."""
     out = [
-        _rect(182, 84, 36, 206, paint, 2),
-        _line("M194,84 L194,290", LW_DETAIL, "", _shade(fill.base, 0.35)),
-        _line("M206,84 L206,290", LW_DETAIL, "", _shade(fill.base, 0.35)),
-        _path("M182,290 L218,290 L204,332 L196,332 Z", WOOD),
-        _path("M196,332 L204,332 L200,346 Z", GRAPHITE),
+        *_face(_rr(179, 84, 42, 210, 3), paint, 3.0),
+        _line("M193,84 L193,292", LW_DETAIL, "", _shade(fill.base, 0.35)),
+        _line("M207,84 L207,292", LW_DETAIL, "", _shade(fill.base, 0.35)),
+        *_face("M179,293 L221,293 L205,340 L195,340 Z", WOOD),
+        _path("M195,340 L205,340 L200,356 Z", GRAPHITE),
     ]
     if eraser == "yes":
         out += [
-            _rect(182, 58, 36, 28, STEEL, 2),
-            _line("M182,66 L218,66", LW_DETAIL),
-            _line("M182,78 L218,78", LW_DETAIL),
-            _rect(184, 32, 32, 28, ERASER, 8),
+            *_face(_rr(181, 34, 38, 30, 9), ERASER),
+            *_face(_rr(179, 58, 42, 28, 2), STEEL),
+            _line("M180,66 L220,66", LW_DETAIL),
+            _line("M180,78 L220,78", LW_DETAIL),
         ]
     else:
-        out.append(_rect(182, 70, 36, 20, _shade(fill.base, 0.25), 3))
-    out.append(_highlight("M190,96 L190,280", 5, 0.45))
-    return _label(_slanted(out), label)
+        out += _face(_rr(179, 64, 42, 30, 5), _shade(fill.base, 0.25))
+    out.append(_highlight("M186,100 L186,284", 4, 0.5))
+    return _label(_laid(out, upright), label)
 
 
 def _ruling(ruling: str, x0: float, y0: float, x1: float, y1: float) -> list[str]:
@@ -272,11 +284,16 @@ def calculator(paint: str, fill: Fill, label: str | None, calculator_type: str =
     one of 4 x 6 keys (basic), a wide one of 5 x 5 big keys (desktop) or a tall one of 6 x 8 small
     keys (scientific)."""
     x0, y0, w, h, cols, rows = {
-        "desktop": (64, 56, 272, 300, 5, 5),
-        "scientific": (110, 30, 180, 340, 6, 8),
-        "basic": (100, 40, 200, 320, 4, 6),
-    }.get(calculator_type, (120, 50, 160, 300, 4, 5))
-    out = [_rect(x0, y0, w, h, paint, 18), _rect(x0 + 14, y0 + 44, w - 28, 54, DISPLAY, 6)]
+        "desktop": (46, 46, 294, 306, 5, 5),
+        "scientific": (92, 28, 204, 326, 6, 8),
+        "basic": (74, 30, 240, 324, 4, 6),
+    }.get(calculator_type, (94, 40, 200, 312, 4, 5))
+    out = [
+        _shadow(200, 360, w / 2),
+        *_face(_rr(x0 + 13, y0 + 7, w, h - 1, 20), _shade(fill.base, 0.35)),
+        *_face(_rr(x0, y0, w, h, 20), paint, 3.0),
+        _rect(x0 + 14, y0 + 44, w - 28, 54, DISPLAY, 6),
+    ]
     out.append(_line(f"M{x0 + 28},{y0 + 84} L{x0 + w - 28},{y0 + 84}", LW_DETAIL, "", GRAPHITE))
     if power != "battery":
         out.append(_rect(x0 + w - 74, y0 + 14, 60, 20, SOLAR, 3, LW_DETAIL))
@@ -285,7 +302,7 @@ def calculator(paint: str, fill: Fill, label: str | None, calculator_type: str =
     kw = (w - 28 - gap * (cols - 1)) / cols
     kh = (h - 128 - gap * (rows - 1)) / rows
     out += _keys(x0 + 14, top, cols, rows, kw, kh, gap, _shade(fill.base, 0.3))
-    out.append(_highlight(f"M{x0 + 8},{y0 + 30} L{x0 + 8},{y0 + h - 30}", 4, 0.4))
+    out.append(_highlight(f"M{x0 + 8},{y0 + 36} L{x0 + 8},{y0 + h - 30}", 4, 0.45))
     return _label(out, label)
 
 
@@ -297,37 +314,47 @@ def school_backpack(
     or a smaller bag with a reflective strip (mini)."""
     mini = backpack_style == "mini"
     rolling = backpack_style == "rolling"
-    x0, y0, w, h = (128, 120, 144, 196) if mini else (108, 96 if rolling else 76, 184, 246)
-    x1, y1 = x0 + w, y0 + h
-    out: list[str] = []
+    x0, w = 72, 256
+    y0 = 84 if mini else 104 if rolling else 58
+    y1 = 336 if rolling else 352
+    x1 = x0 + w
+    out = [_shadow(200, 356, 120)]
     if rolling:
         out += [
-            _rect(150, 28, 10, y0 - 20, STEEL, 3, LW_DETAIL),
-            _rect(240, 28, 10, y0 - 20, STEEL, 3, LW_DETAIL),
-            _rect(144, 20, 112, 16, GRAPHITE, 6),
+            _rect(146, 36, 14, y0 - 24, STEEL, 3, LW_DETAIL),
+            _rect(240, 36, 14, y0 - 24, STEEL, 3, LW_DETAIL),
+            *_face(_rr(136, 28, 128, 22, 8), GRAPHITE),
         ]
-    out += [
-        _path(f"M{x0 + 50},{y0 + 6} Q200,{y0 - 34} {x1 - 50},{y0 + 6}", "none", 8, "",
-              _shade(fill.base, 0.35)),
-        _rect(x0, y0, w, h, paint, 40),
-        _line(f"M{x0 + 22},{y0 + 34} Q200,{y0 + 6} {x1 - 22},{y0 + 34}", LW_DETAIL),
-    ]
+    out.append(_path(f"M{x0 + 84},{y0 + 8} Q200,{y0 - 52} {x1 - 84},{y0 + 8}", "none", 11, "",
+                     _shade(fill.base, 0.35)))  # fmt: skip
+    if not mini:
+        for sx in (x0 - 30, x1 - 26):  # a bottle pocket each side
+            out += _face(_rr(sx, y1 - 140, 56, 122, 20), _shade(fill.base, 0.3))
+    if rolling:
+        for cx in (x0 + 34, x1 - 34):
+            out += [_ell(cx, y1 + 2, 20, 18, GRAPHITE), _ell(cx, y1 + 2, 7, 7, STEEL, LW_DETAIL)]
+    dome = (f"M{x0},{y1 - 34} L{x0},{y0 + 90} C{x0},{y0 + 26} {x0 + 40},{y0} 200,{y0} "
+            f"C{x1 - 40},{y0} {x1},{y0 + 26} {x1},{y0 + 90} L{x1},{y1 - 34} "
+            f"Q{x1},{y1} {x1 - 34},{y1} L{x0 + 34},{y1} Q{x0},{y1} {x0},{y1 - 34} Z")  # fmt: skip
+    out += _face(dome, paint, 3.0)
+    out.append(_line(f"M{x0 + 22},{y0 + 88} C{x0 + 26},{y0 + 40} {x0 + 70},{y0 + 24} 200,{y0 + 24} "
+                     f"C{x1 - 70},{y0 + 24} {x1 - 26},{y0 + 40} {x1 - 22},{y0 + 88}", 3.0))
     if backpack_style == "laptop":
         out += [
-            _rect(x0 + 16, y0 + 46, w - 32, 50, _shade(fill.base, 0.12), 10, LW_DETAIL),
-            _line(f"M{x0 + 24},{y0 + 71} L{x1 - 24},{y0 + 71}", 1.0, ' stroke-dasharray="4 4"'),
+            *_face(_rr(x0 + 26, y0 + 58, w - 52, 74, 14), _shade(fill.base, 0.12)),
+            _line(f"M{x0 + 40},{y0 + 95} L{x1 - 40},{y0 + 95}", 1.4, ' stroke-dasharray="5 5"'),
         ]
-    py = y1 - (96 if mini else 118)
+    ph = 98 if mini else 128
+    py = y1 - ph - 18
     out += [
-        _rect(x0 + 24, py, w - 48, (76 if mini else 96), _shade(fill.base, 0.18), 18),
-        _line(f"M{x0 + 36},{py + 16} L{x1 - 36},{py + 16}", LW_DETAIL),
-        _rect(x1 - 52, py + 10, 10, 14, STEEL, 2, LW_DETAIL),
+        *_face(_rr(x0 + 26, py, w - 52, ph, 24), _shade(fill.base, 0.18), 3.0),
+        _line(f"M{x0 + 44},{py + 24} L{x1 - 44},{py + 24}", 3.0),
+        _rect(x1 - 70, py + 18, 13, 24, STEEL, 3, LW_DETAIL),
     ]
     if mini:
-        out.append(_rect(x0 + 10, py - 26, w - 20, 12, REFLECT, 4, LW_DETAIL))
-    if rolling:
-        out += [_ell(x0 + 24, y1 + 4, 14, 14, GRAPHITE), _ell(x1 - 24, y1 + 4, 14, 14, GRAPHITE)]
-    out.append(_highlight(f"M{x0 + 22},{y0 + 60} L{x0 + 22},{y1 - 40}", 6, 0.4))
+        out.append(_rect(x0 + 8, py - 30, w - 16, 16, REFLECT, 4, LW_DETAIL))
+    out.append(_highlight(f"M{x0 + 14},{y1 - 60} L{x0 + 14},{y0 + 96} "
+                          f"C{x0 + 16},{y0 + 50} {x0 + 40},{y0 + 22} {x0 + 76},{y0 + 14}", 6, 0.45))
     return _label(out, label)
 
 
@@ -373,22 +400,28 @@ def desk_organizer(
     with a front panel in the organizer's color whose ``material`` shows as a mesh, a stitched
     felt edge, a metal sheen or plain plastic."""
     n = int(compartments)
-    width = 252 / n
-    out: list[str] = []
+    width = 300 / n
+    out: list[str] = [_shadow(200, 358, 150)]
     for i in range(n):
-        x = 74 + width * i
-        top = 96 + ((i + 1) % 3) * 30
-        out.append(_rect(x, top, width, 330 - top, _shade(fill.base, 0.12 + 0.06 * (i % 2)), 4))
-    out.append(_rect(66, 236, 268, 110, paint, 6))
+        x = 50 + width * i
+        top = 78 + ((i + 1) % 3) * 34
+        tone = _shade(fill.base, 0.12 + 0.06 * (i % 2))
+        if i % 3 == 2:  # pencils standing in each tallest compartment
+            for k, core in enumerate((WOOD, STEEL, ERASER)):
+                px = x + width * (0.2 + 0.24 * k)
+                out += _face(_rr(px, 34 + 8 * k, width * 0.18, 70, 3), core)
+        out += _face(_rr(x, top, width, 336 - top, 5), tone)
+        out.append(_rect(x + 5, top + 5, width - 10, 14, _shade(fill.base, 0.5), 4, LW_DETAIL))
+    out += _face(_rr(40, 222, 320, 130, 10), paint, 3.0)
     if material == "mesh":
-        out += [_line(f"M{x},{240} L{x},{342}", 1.0) for x in range(78, 330, 12)]
-        out += [_line(f"M70,{y} L330,{y}", 1.0) for y in range(248, 344, 12)]
+        out += [_line(f"M{x},{226} L{x},{348}", 1.0) for x in range(52, 354, 12)]
+        out += [_line(f"M44,{y} L356,{y}", 1.0) for y in range(234, 350, 12)]
     elif material == "felt":
-        edge = _rect(76, 246, 248, 90, "none", 4, 1.2)
+        edge = _rect(50, 232, 300, 110, "none", 6, 1.6)
         out.append(edge.replace("/>", ' stroke-dasharray="6 5"/>'))
     elif material == "metal":
-        out.append(_highlight("M84,256 L316,256", 8, 0.55))
-    out.append(_highlight("M76,252 L76,330", 5, 0.4))
+        out.append(_highlight("M60,242 L340,242", 9, 0.55))
+    out.append(_highlight("M52,246 L52,334", 5, 0.45))
     return _label(out, label)
 
 
