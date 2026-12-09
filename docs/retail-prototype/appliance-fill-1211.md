@@ -1,11 +1,12 @@
-# Fans that fill their picture (gen#1211)
+# Appliances that fill their picture (gen#1211)
 
 Before gen#1211 the appliances of row 28 of the sweep
 ([picture-fill-1129](picture-fill-1129.md)) were small on the sheet: 16 types painted under half
 of the product area, at a median of 30%. The worst five were `kit_appliances`' fans, which painted
 from 0.2% (the neck fan, drawn in strokes) to 38.5%. Slice 1 redraws those five; slice 2 redraws
 the kettle, heater, toaster, air fryer, coffee maker and blender
-([below](#slice-2-the-countertop-appliances)), and slice 3 is to redraw `kit_large_appliances`.
+([below](#slice-2-the-countertop-appliances)), and slice 3 the five of `kit_large_appliances`
+([below](#slice-3-the-large-appliances-and-their-small-parts)).
 
 **Each fan is drawn filled, lit and shaded**, in the record's own fill, so the color still drives
 the drawing: a gradient over each face, light at its left and shade at its right, and on a caged
@@ -83,3 +84,33 @@ No type of this slice needs a named floor: every SKU of the six holds 50%, with 
 shadow and no one tone over half of it (`tests/test_fill_appliances_1211.py`).
 
 ![One SKU of each kind of the six types, before (left) and after (right)](../images/appliance-fill-1211-countertop.png)
+
+## Slice 3: the large appliances and their small parts
+
+**The laundry machines, the fridge thermometer and the anti-vibration mat (`kit_large_appliances`)
+are drawn the same way**: the body in the record's fill, so white, black and silver still read,
+lit at its left and shaded at its right.
+
+- **Washing machine**: front on and a little from above, on its feet: the lid, the control panel
+  with its drawer, dial and display, and a round porthole door on the holed steel drum.
+- **Washer-dryer**: the same body with a larger porthole and two dials, one to wash and one to dry.
+- **Tumble dryer**: no drawer, and its round door in a square frame. A condenser shows its water
+  tank on the panel, a vented dryer the ribbed hose from its back, a heat pump the grille of its
+  plinth.
+- **Fridge thermometer**: a dial on its shelf hook, with a cold zone, a green safe zone and a warm
+  zone, the needle in the green. It prints no temperatures.
+- **Anti-vibration mat**: its four thick rubber pads from above, each with its edge, its treads and
+  the recess a machine's foot stands in.
+
+| type | shape | SKUs | before | now |
+|---|---|---|---|---|
+| Fridge Thermometer | `fridge_thermometer` | 2 | 13.3% | 58.3% |
+| Anti-Vibration Mat | `anti_vibration_mat` | 2 | 28.4% | 71.9% |
+| Laundry Appliance | `tumble_dryer` | 224 | 47.7% | 57.9% |
+| Laundry Appliance | `washing_machine` | 183 | 47.7% | 57.9% |
+| Laundry Appliance | `washer_dryer` | 112 | 47.7% | 57.9% |
+
+Each shape draws at one size, so every SKU of it covers the same share. None needs a named floor
+(`tests/test_fill_appliances_1211.py`), and with this slice all 16 types of row 28 are redrawn.
+
+![The five shapes, with the laundry machines in each finish and kind, before (left) and after (right)](../images/appliance-fill-1211-large.png)
