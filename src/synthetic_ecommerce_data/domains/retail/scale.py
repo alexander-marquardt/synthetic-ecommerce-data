@@ -238,8 +238,6 @@ LEAF_RANKS = 40
 #: calibration note and how a rate is recomputed (gen#626, gen#1044). Change a rate there, never
 #: here.
 DEPARTMENT_RATE = department_rates.rates()
-#: The rate of a department :mod:`department_rates` has no module for yet.
-DEFAULT_RATE = 0.008
 
 #: Draws per template before it counts as exhausted.
 ATTEMPTS = 40
@@ -628,9 +626,15 @@ def leaf_weight(dept: str, leaf: str) -> float:
 
 
 def rate(tpl: dict) -> float:
-    """How often ``tpl`` draws a derived style: a figure of its department and leaf alone."""
+    """How often ``tpl`` draws a derived style: a figure of its department and leaf alone. A
+    department with no rate is refused: none draws at a rate nobody chose for it (gen#1038)."""
     dept = _department(tpl)
-    return DEPARTMENT_RATE.get(dept, DEFAULT_RATE) * leaf_weight(dept, tpl["category_leaf"])
+    if dept not in DEPARTMENT_RATE:
+        raise ValueError(
+            f"department {dept!r} has no rate: add its module, with DEPARTMENT and RATE, in"
+            " src/synthetic_ecommerce_data/domains/retail/department_rates/"
+        )
+    return DEPARTMENT_RATE[dept] * leaf_weight(dept, tpl["category_leaf"])
 
 
 def department_targets(tpls: list[dict]) -> dict[str, float]:
