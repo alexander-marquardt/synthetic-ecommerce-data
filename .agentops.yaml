@@ -14,6 +14,8 @@ lanes:
   lane:security: 20
   lane:merchandiser-experience: 3
   lane:reliability: 15
+  lane:cache-validity: 350
+  lane:policy-simplification: 350
 required_checks: .github/required-checks.json
 runner: self-hosted
 merge_method: optimistic-gate
