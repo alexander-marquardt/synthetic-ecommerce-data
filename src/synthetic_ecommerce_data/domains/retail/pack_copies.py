@@ -28,6 +28,9 @@ family uses: a new family needs no drawing of its own to show its pack.
   and mug, a tool kit), or more than :data:`MOST_DRAWN`, carries the count printed on its image
   (:func:`printed`, :func:`count_tag`). :func:`shown` is the count a drawing shows by itself.
 
+- PENS AND PENCILS STAND ON THEIR CARD (:data:`CARDED`, gen#1210): rows of a thin thing lying at
+  a slant left most of the area bare, so a pack's pens stand side by side (two rows above
+  :data:`CARD_ACROSS`) on the hang card they are sold on, its header in the product's paint.
 - SOCKS AND KNICKERS FAN (:data:`FANS`, gen#734): rows of them read as a heap, so they lie flat in
   one sweep, as a shop's listing shows them, each turned about a point below the pack and each with
   a light edge (:func:`_edge`), so that even black ones on black can be counted.
@@ -43,7 +46,7 @@ import re
 from html import escape
 from typing import Any, NamedTuple
 
-from synthetic_ecommerce_data.domains.retail import kit_produce, sheet_extent
+from synthetic_ecommerce_data.domains.retail import ground_shadow, kit_produce, sheet_extent
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -100,6 +103,19 @@ FANS = {
     "school_socks": Fan(step=16.0, sweep=110.0, across=0.5, below=0.15),
 }
 
+#: The thin families sold on a hang card, their items upright side by side (gen#1210); the most in
+#: one row; how far apart, as a share of the item's width; how far a rear row stands above the
+#: front one, as a share of its height.
+CARDED = frozenset({"pen", "pencil"})
+CARD_ACROSS = 12
+CARD_PITCH = 1.1
+CARD_RISE = 0.3
+#: The card's board, its header and foot as shares of the items' height, and its narrowest width as
+#: a share of its height.
+CARD = "#eceef2"
+CARD_HEADER, CARD_FOOT, CARD_SLIMMEST = 0.2, 0.05, 0.66
+CARD_RADIUS = 10.0
+
 #: The params a shape draws its own count from, and the shapes that always draw their own.
 OWN_COUNT = ("count", "pieces", "units")
 #: A soft drink's multipack draws its own cans, in two rows under a card carrier, and a beer's
@@ -138,6 +154,8 @@ ONE_ITEM = {
     "bath_towel": {"folded": "1"},
     "hangers": {"nested": "1"},
     "knickers": {"flat": "1"},
+    "pen": {"upright": "1"},
+    "pencil": {"upright": "1"},
     "school_socks": {"lone": "1"},
     "socks": {"lone": "1"},
     "travel_organizer": {"cubes": "1"},
@@ -491,15 +509,71 @@ def _fanned(body: str, box: sheet_extent.Box, n: int, paint: str, uid: str, fan:
     )
 
 
+def _carded(body: str, box: sheet_extent.Box, n: int, paint: str, uid: str) -> str:
+    """``n`` upright copies of ``body`` side by side on their hang card, in two rows above
+    :data:`CARD_ACROSS`, scaled as a whole to fit :data:`AREA` and centered on it."""
+    from synthetic_ecommerce_data.domains.retail.kit_appliances import _toned  # draws with this kit
+
+    width, height = box[2] - box[0], box[3] - box[1]
+    across = n if n <= CARD_ACROSS else math.ceil(n / 2)
+    counts = [across] if across == n else [across, n - across]
+    rise = CARD_RISE * height
+    deep = height + rise * (len(counts) - 1)
+    tall = deep + (CARD_HEADER + CARD_FOOT) * height
+    pitch = CARD_PITCH * width
+    wide = max((across - 1) * pitch + 2 * width, CARD_SLIMMEST * tall)
+    x0, y0, x1, y1 = AREA
+    fit = min((x1 - x0) / wide, (y1 - y0) / tall)
+    middle, foot = (x0 + x1) / 2, (y0 + y1 + fit * tall) / 2
+    left, top, w, h = middle - fit * wide / 2, foot - fit * tall, fit * wide, fit * tall
+    base = foot - fit * CARD_FOOT * height
+    item = f"pack-item-{uid}"
+    laid = [
+        (middle + fit * pitch * (c - (count - 1) / 2), base - fit * rise * row, fit)
+        for row, count in enumerate(counts)
+        for c in range(count)
+    ]
+    uses = "".join(_use(item, box, place) for place in reversed(laid))
+    r = CARD_RADIUS
+    card = (
+        f"M{left + r:.1f},{top:.1f} h{w - 2 * r:.1f} a{r:g},{r:g} 0 0 1 {r:g},{r:g} "
+        f"v{h - 2 * r:.1f} a{r:g},{r:g} 0 0 1 {-r:g},{r:g} h{-(w - 2 * r):.1f} "
+        f"a{r:g},{r:g} 0 0 1 {-r:g},{-r:g} v{-(h - 2 * r):.1f} a{r:g},{r:g} 0 0 1 {r:g},{-r:g} Z"
+    )
+    strip = fit * CARD_HEADER * height * 0.8
+    header = (
+        f"M{left:.1f},{top + strip:.1f} v{-(strip - r):.1f} a{r:g},{r:g} 0 0 1 {r:g},{-r:g} "
+        f"h{w - 2 * r:.1f} a{r:g},{r:g} 0 0 1 {r:g},{r:g} v{strip - r:.1f} Z"
+    )
+    slot = (
+        f'<rect x="{middle - 22:.1f}" y="{top + 8:.1f}" width="44" height="10" rx="5" '
+        f'fill="#ffffff" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
+    )
+    parts = [
+        ground_shadow.ellipse(middle, foot, w / 2, 8.0),
+        _path(card, CARD),
+        _path(header, paint, LW_DETAIL),
+        *_toned(card),
+        slot,
+    ]
+    return (
+        f'<g class="pack" data-count="{n}"><defs><g id="{item}">{body}</g></defs>'
+        f"{''.join(parts)}{uses}</g>"
+    )
+
+
 def layout(body: str, parts: list[str], n: int, paint: str, uid: str, shape: str) -> str:
     """``body`` (the product's drawing on the sheet) drawn as a pack of ``n``: copies of it, a fan
-    of them for a family of :data:`FANS`, or the outer box and loose items above
-    :data:`MOST_DRAWN`. ``parts`` are the shape's own elements, the box a copy is measured by."""
+    of them for a family of :data:`FANS`, a card of them for one of :data:`CARDED`, or the
+    outer box and loose items above :data:`MOST_DRAWN`. ``parts`` are the shape's own elements,
+    the box a copy is measured by."""
     box = sheet_extent.reach(_SHEET.format("".join(parts)))
     if box is None:
         return body
     if shape in FANS and n <= MOST_DRAWN:
         return _fanned(body, box, n, paint, uid, FANS[shape])
+    if shape in CARDED and n <= MOST_DRAWN:
+        return _carded(body, box, n, paint, uid)
     width, height = box[2] - box[0], box[3] - box[1]
     item = f"pack-item-{uid}"
     if n > MOST_DRAWN:
