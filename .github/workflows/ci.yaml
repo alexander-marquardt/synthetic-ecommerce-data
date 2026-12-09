@@ -536,7 +536,9 @@ jobs:
       # 137). Order dependence in them goes unchecked until #1035 makes them fit; a file leaves
       # this list when it does. tests/test_retail_stable_ids_626.py builds the full catalogue
       # five times (185 s alone here, 327 s on a runner) and a seed was killed at exit 137 on
-      # #1358. docs/ci-sharding.md.
+      # #1358. tests/test_retail_scale.py takes 176 s alone and 8 seeds at once were killed at exit
+      # 137 on #1361; it leaves the list once the runner image starts one seed at a time (#1051).
+      # docs/ci-sharding.md.
       SHUFFLED_OVER_BUDGET: >-
         tests/test_merge_pr.py
         tests/test_merge_pr_github_ci_348.py
@@ -545,6 +547,7 @@ jobs:
         tests/test_type_seam.py
         tests/test_nails_751.py
         tests/test_retail_stable_ids_626.py
+        tests/test_retail_scale.py
     steps:
       - uses: actions/checkout@v4
         with:
