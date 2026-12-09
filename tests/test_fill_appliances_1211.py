@@ -6,7 +6,8 @@ product area (``house_styles.TURN_AREA``) it paints, its highlight and its shado
 several blade sizes draws each size at its own scale (``size_ladder``), so every rung of its
 ladder is measured. Slice 1 is ``kit_appliances``' five fans: ceiling, handheld, desk, tower and
 pedestal; slice 2 the countertop appliances: kettle, heater and toaster (``kit_appliances``), air
-fryer, coffee maker and blender (``kit_kitchen_appliances``)."""
+fryer, coffee maker and blender (``kit_kitchen_appliances``); slice 3 ``kit_large_appliances``'
+fridge thermometer, anti-vibration mat, tumble dryer, washing machine and washer-dryer."""
 
 from __future__ import annotations
 
@@ -34,6 +35,11 @@ TYPES = {
     ("Air Fryer", "air_fryer"): 96,
     ("Coffee Maker", "coffee_maker"): 60,
     ("Blender", "blender"): 60,
+    ("Fridge Thermometer", "fridge_thermometer"): 2,
+    ("Anti-Vibration Mat", "anti_vibration_mat"): 2,
+    ("Laundry Appliance", "tumble_dryer"): 224,
+    ("Laundry Appliance", "washing_machine"): 183,
+    ("Laundry Appliance", "washer_dryer"): 112,
 }
 FLOOR = 0.50
 #: The named exceptions, each at its measured floor: a three-bladed ceiling fan is three paddles
