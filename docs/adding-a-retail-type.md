@@ -98,7 +98,7 @@ by SKU (a lamp's `finish`) yields one per value. A style whose SKUs differ on it
 (`size_ladder.py`, gen#339, gen#719): one image per rung, the smallest at 55/90 of the largest (its own size), or at a drawing shape's own narrower bottom in `size_ladder.BOTTOMS` (a bicycle: 74/90, #1049; a dining table, a bookcase, a mirror and a sofa bed: 84/90, #1214; a desk fan, a ceiling fan, a kettle and an air fryer: 86/90, #1211). A new type with a SKU key that varies declares it in `size_axes.py`, in `AXES` or as one of `NOT_SIZES`; `tests/test_retail_size_axes_719.py` refuses anything else.
 A size outside the axis adds none, except a SKU with a `net_volume_ml` or `net_weight_g` (Food & Drink and Beauty also
 `units_per_pack`), drawn at the cube root of that content against its style's largest size, floored at 0.6
-(`pack_scale.factor`). Both scale the drawing about its bottom center (`kit.render(shrink=)`); one size is unchanged. A pack of N draws N copies of the drawing, or its outer box above 24 (`pack_copies.py`, gen#728); socks and knickers fan rather than stand in rows (`pack_copies.FANS`, gen#734).
+(`pack_scale.factor`). Both scale the drawing about its bottom center (`kit.render(shrink=)`); one size is unchanged. A pack of N draws N copies of the drawing, or its outer box above 24 (`pack_copies.py`, gen#728); socks and knickers fan rather than stand in rows (`pack_copies.FANS`, gen#734), and pens and pencils stand on their hang card (`pack_copies.CARDED`, gen#1210).
 If two things must look different on the sheet (a two-seat and a three-seat sofa), they are two styles.
 `image_release.image_files` renders them, and `tests/test_retail_image_release.py` refuses an id
 that names two drawings.

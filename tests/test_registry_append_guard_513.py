@@ -291,14 +291,13 @@ def test_a_row_edited_in_place_is_not_an_append(repo, capsys):
 
 def test_the_rate_built_from_its_package_and_a_share_are_not_a_rate_line(repo, capsys):
     """Only a department's rate has a module of its own (gen#1044): building ``DEPARTMENT_RATE``
-    from the package, a ``DEPARTMENT_SHARE`` entry and ``DEFAULT_RATE`` stay in ``scale.py``."""
+    from the package, a ``DEPARTMENT_SHARE`` entry and a read of the table stay in ``scale.py``."""
     root, base = repo
     lines = [
         "DEPARTMENT_RATE = department_rates.rates()",
         "DEPARTMENT_RATE: dict[str, float] = department_rates.rates()  # gen#1044",
         '    "Pets": 0.05, "Home": 0.20,',
-        "DEFAULT_RATE = 0.008",
-        "    rate = DEPARTMENT_RATE.get(department, DEFAULT_RATE)",
+        "    rate = DEPARTMENT_RATE[department]",
     ]
     _commit(root, "feature", {SCALE: BASE[SCALE] + "\n".join(lines) + "\n"})
     code, out = _run(root, base, capsys)

@@ -39,9 +39,11 @@ derived bulb keeps them (`scale_text.FROZEN_KEYS`). No bulb names a timer or a s
 **Main colors.** Plugs and doorbells come in all six main colors. A smart bulb is sold in white
 frosted glass, with its light color set in the app, so it is a declared exception in
 `main_colors.EXCEPTIONS`, and its SKUs are its variants and packs instead of colors. A pack is
-drawn as copies of the bulb (`pack_copies`).
+drawn as copies of the bulb and its carton (`pack_copies`).
 
-**Drawings.** `kit_smart_home.py` draws three shapes, each upright (`orientation.UPRIGHT`).
+**Drawings.** `kit_smart_home.py` draws three shapes, each upright (`orientation.UPRIGHT`). Since
+gen#1210 each is drawn large, lit and shaded, and a bulb stands before its carton:
+[electronics-fill-1210](electronics-fill-1210.md).
 `smart_plug` takes `plug_form`: one socket on a small body, two sockets on a wide one, or a tall
 body with a hinged cover and a cable. `smart_bulb` takes `bulb_shape`, each shape its own glass
 outline (a pear-shaped A60, a tall candle with a pointed tip, a small golf ball, a wide globe, a

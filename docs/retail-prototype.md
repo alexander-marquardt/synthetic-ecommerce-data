@@ -281,7 +281,8 @@ blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers an
 ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),
 kites, marble runs, water guns and trading card products
 ([toys-fill-1209](retail-prototype/toys-fill-1209.md)), and
-headphones, speakers, soundbars, gaming gear, power banks, webcams and smartwatches
+headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
+devices, pens, pencils, calculators, school backpacks, desk organizers, printers and ink cartridges
 ([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)). The build makes
 one drawing per style, except the pizza: its `flavor` (the toppings) and
 `pack_size` (the inches, so the diameter) are per-SKU drawing params, so a pizza

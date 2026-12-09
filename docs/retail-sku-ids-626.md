@@ -42,7 +42,8 @@ Guards: `tests/test_retail_stable_ids_626.py`.
   `scale.DEPARTMENT_RATE`, `scale.DEPARTMENT_SHARE` and `scale.EXTRA_BRANDS` are built from them,
   gen#1044). When a template changes a department's share
   (`test_the_department_rates_give_the_department_shares` fails) recompute its rate in its module;
-  a new department is a new module there.
+  a new department is a new module there, and the build refuses a department that draws styles
+  without one (`scale.rate`, gen#1038).
 
 ## One-off migration: the last positional ids
 

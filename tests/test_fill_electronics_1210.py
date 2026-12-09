@@ -4,7 +4,8 @@ Every SKU of every built template that draws one of these (type, shape) pairs is
 plain sheet and measured with #1129's sweep (``picture_fill_1129.measure``): the share of the
 product area (``house_styles.TURN_AREA``) it paints, its highlight and its shadow, and whether
 one solid color paints most of it (flat). Slice 1 holds ``kit_audio``, ``kit_gaming`` and
-``kit_gadgets``: docs/retail-prototype/electronics-fill-1210.md."""
+``kit_gadgets``; slice 2 ``kit_smart_home``, ``kit_office`` and ``kit_printers``:
+docs/retail-prototype/electronics-fill-1210.md."""
 
 from __future__ import annotations
 
@@ -31,6 +32,17 @@ TYPES = {
     ("Webcam", "webcam"): 50,
     ("Smartwatch", "smartwatch"): 50,
     ("Power Bank", "power_bank"): 50,
+    # slice 2: kit_smart_home, kit_office and kit_printers
+    ("Smart Plug", "smart_plug"): 50,
+    ("Smart Bulb", "smart_bulb"): 84,
+    ("Doorbell Camera", "doorbell_camera"): 50,
+    ("Pencil", "pencil"): 78,
+    ("Pen", "pen"): 60,
+    ("School Backpack", "school_backpack"): 26,
+    ("Calculator", "calculator"): 78,
+    ("Desk Organizer", "desk_organizer"): 78,
+    ("Ink Cartridge", "ink_cartridge"): 50,
+    ("Printer", "printer"): 50,
 }
 FLOOR = 0.50
 #: The named exceptions, each one drawing (its type, shape, and the param and value that draw it)

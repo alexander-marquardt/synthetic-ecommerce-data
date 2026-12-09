@@ -27,7 +27,8 @@ and `decoy()`. Every brand is an invented Electronics brand of `electronics_rows
 Every key is new to the catalogue and carries no unit, so no key's values clash with another
 type's.
 
-**Drawings** (`kit_printers.py`, both upright in `orientation.py`).
+**Drawings** (`kit_printers.py`, both upright in `orientation.py`). Since gen#1210 each is a box
+drawn large, lit and shaded: [electronics-fill-1210](electronics-fill-1210.md).
 - `printer` draws its type: a low wide inkjet, or a deep laser box with a toner door. It draws
   its function: a scanner lid for multifunction, or a photo on the sheet for photo.
 - `ink_cartridge` draws its yield: a standard cartridge, or a tall XL one with a long ink
