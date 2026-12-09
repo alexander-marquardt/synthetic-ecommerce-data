@@ -263,6 +263,41 @@ def drawing_spec(rec: dict, sku: dict) -> dict:
     return spec | pack_copies.spec(rec, sku) | size_ladder.spec(rec, sku)
 
 
+#: The drawing keys only a ``print`` fill carries (``kit.Fill``). Not ``detail``: a named part
+#: (an apparel decoy's blue hem) is drawn on a solid garment too (gen#311).
+MOTIF_KEYS = ("motif", "placement", "scale", "spacing", "count")
+
+
+def colorway_drawing(rec: dict, sku: dict) -> dict:
+    """The product's drawing in the SKU's color: the swatch's base and pattern, the color's accent.
+
+    The product's own drawing is drawn in its first color, so its first
+    colorway's image is that drawing unchanged. A color whose accent differs
+    is in the drawing's ``accents`` (``variants.product`` puts it there, off
+    ``color_options``). A SKU with no color draws the drawing as is. A SKU's
+    own value of a drawing param (a lamp's ``finish``) replaces the product's.
+    """
+    drawing = {k: v for k, v in rec["drawing"].items() if k != "accents"}
+    spec = drawing_spec(rec, sku)
+    if "params" in spec:  # the SKU's own finish, shade color or diameter (gen#197)
+        drawing["params"] = drawing.get("params", {}) | spec["params"]
+    if "size_scale" in spec:  # the SKU's rung on its size ladder (gen#339)
+        drawing["size_scale"] = spec["size_scale"]
+    if "pack_scale" in spec:  # a smaller size of the line draws a smaller pack (gen#543)
+        drawing["pack_scale"] = spec["pack_scale"]
+    if "pack_count" in spec:  # a pack of N draws N items (gen#728)
+        drawing["pack_count"] = spec["pack_count"]
+    if "printed_count" in spec:  # a piece set not drawn item by item prints its count (gen#728)
+        drawing["printed_count"] = spec["printed_count"]
+    swatch = spec["swatch"]
+    if swatch is None:
+        return drawing
+    accent = rec["drawing"].get("accents", {}).get(swatch["color"], drawing["accent"])
+    if swatch["pattern"] != "print":  # a solid fill carries no motif (kit.Fill refuses one)
+        drawing = {k: v for k, v in drawing.items() if k not in MOTIF_KEYS}
+    return drawing | {"base": swatch["hex"], "pattern": swatch["pattern"], "accent": accent}
+
+
 def drawing_id(rec: dict, sku: dict) -> str:
     """``<product type>/<product id>/<digest of the drawing spec>``: equal specs, one drawing.
 
