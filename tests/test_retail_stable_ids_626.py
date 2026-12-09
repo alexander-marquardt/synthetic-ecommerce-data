@@ -168,13 +168,13 @@ def test_every_department_that_draws_styles_has_a_rate_of_its_own(templates):
     assert sorted(drawing - set(department_rates.rates())) == []
 
 
-def test_a_template_of_a_department_with_no_rate_is_refused_by_name(monkeypatch, templates):
-    """No department falls back to a rate nobody chose for it (gen#1038)."""
-    total = sum(t["sku_count"] for t in templates) + DERIVED_SKUS
+def test_a_template_of_a_department_with_no_rate_is_refused_by_name(templates):
+    """No department falls back to a rate nobody chose for it (gen#1038). The build draws every
+    template through :func:`scale.rate`, so the refusal is read there: a build costs 20 s."""
     stray = {**_added(templates), "department": ["Books"]}
     assert "Books" not in scale.DEPARTMENT_RATE
     with pytest.raises(ValueError, match=r"'Books' has no rate.*department_rates/"):
-        _build(monkeypatch, [*templates, stray], total)
+        scale.rate(stray)
 
 
 def test_a_repricing_keeps_the_sku_id():
