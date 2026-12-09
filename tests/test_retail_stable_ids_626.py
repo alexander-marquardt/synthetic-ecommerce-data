@@ -9,11 +9,13 @@ Guard 2: the generator raises on a collision and does not bump a counter past it
 from __future__ import annotations
 
 import copy
+import json
 from pathlib import Path
 
 import pytest
 
 from synthetic_ecommerce_data.domains.retail import (
+    department_rates,
     plus_sizes,
     scale,
     stable_ids,
@@ -27,6 +29,10 @@ ROOT = Path(__file__).resolve().parents[1]
 DERIVED_SKUS = 2_000
 #: Where the added template goes: near the start, so every template after it moves a row.
 INSERT_AT = 3
+#: How far a department's share may be from its target: the shares are guidance (gen#1011).
+SHARE_TOLERANCE = 0.10
+#: The derivable templates, rates and fixed shares of the tree #993's share test failed on.
+INCIDENT_993 = ROOT / "tests" / "fixtures" / "department_shares_993.json"
 
 
 @pytest.fixture(scope="module")
@@ -127,11 +133,48 @@ def test_the_department_rates_give_the_department_shares(templates):
     grows one department is not held for shifting the others' shares. The ruling: "Generator
     department shares are guidance: a PR that grows one department is not held for shifting the
     other departments' shares" (2026-11-16, alexander-marquardt/synthetic-ecommerce-data#1011)."""
-    base = scale.derivable(templates)
-    want, got = scale.department_targets(base), scale.department_shares(base)
-    off = {d: (round(want[d], 3), round(got.get(d, 0), 3)) for d in want
-           if abs(want[d] - got.get(d, 0)) > 0.10}
+    off = _drift(scale.derivable(templates))
     assert not off, f"department shares drift from their targets (target, got): {off}"
+
+
+def _drift(tpls: list[dict]) -> dict[str, tuple[float, float]]:
+    """Department -> (target, share) of each one past :data:`SHARE_TOLERANCE`."""
+    want, got = scale.department_targets(tpls), scale.department_shares(tpls)
+    return {d: (round(want[d], 3), round(got.get(d, 0), 3)) for d in want
+            if abs(want[d] - got.get(d, 0)) > SHARE_TOLERANCE}
+
+
+def test_the_993_cleaning_templates_leave_clothing_inside_the_tolerance(monkeypatch):
+    """The gen#1038 incident on the tree it failed on: #993 added Cleaning templates alone, and
+    the share test failed on Clothing, then held to 3 points."""
+    tree = json.loads(INCIDENT_993.read_text())
+    monkeypatch.setattr(scale, "DEPARTMENT_RATE", tree["rates"])
+    monkeypatch.setattr(scale, "DEPARTMENT_SHARE", tree["shares"])
+    after = [{"department": [d], "category_leaf": leaf}
+             for d, leaves in tree["templates"].items() for leaf, n in leaves.items()
+             for _ in range(n)]
+    new = {(d, leaf) for d, leaves in tree["added"].items() for leaf in leaves}
+    before = [t for t in after if (t["department"][0], t["category_leaf"]) not in new]
+    assert len(after) - len(before) == 12
+    share = scale.department_shares
+    # The fixture is the incident: the figures the failing run printed.
+    assert share(before)["Clothing"] == pytest.approx(0.4110, abs=5e-5)
+    assert share(after)["Clothing"] == pytest.approx(0.4097, abs=5e-5)
+    assert _drift(after) == {}
+
+
+def test_every_department_that_draws_styles_has_a_rate_of_its_own(templates):
+    drawing = {t["department"][0] for t in scale.derivable(templates)}
+    assert sorted(drawing - set(department_rates.rates())) == []
+
+
+def test_a_template_of_a_department_with_no_rate_is_refused_by_name(monkeypatch, templates):
+    """No department falls back to a rate nobody chose for it (gen#1038)."""
+    total = sum(t["sku_count"] for t in templates) + DERIVED_SKUS
+    stray = {**_added(templates), "department": ["Books"]}
+    assert "Books" not in scale.DEPARTMENT_RATE
+    with pytest.raises(ValueError, match=r"'Books' has no rate.*department_rates/"):
+        _build(monkeypatch, [*templates, stray], total)
 
 
 def test_a_repricing_keeps_the_sku_id():
