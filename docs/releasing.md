@@ -154,8 +154,8 @@ out of `merge_pr.sh --local-ci`.
 A flat document states its price as `price` in `currency` (`USD`) and its
 availability as `in_stock`, the same columns the nested variant and the retail
 flat document carry, so the composed catalog (`ecom-generate compose`) has one
-price shape. `price_usd` and the `stock` count stay beside them for the
-industrial loader. On the retail side, a `rating` entry carries its number as
+price shape. The `stock` count stays beside them; no shape writes `price_usd`
+(gen#125), since the Combined loader reads `price`. On the retail side, a `rating` entry carries its number as
 `value_canonical` with no unit (a score, `core/standard.py` `SCORE_KEYS`), and a
 shoe's fit is `fit_width`. Both are shapes the catalogue repo's Combined
 projection used to make (gen#125).

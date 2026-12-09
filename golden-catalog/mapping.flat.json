@@ -77,9 +77,6 @@
    "in_stock": {
     "type": "boolean"
    },
-   "price_usd": {
-    "type": "double"
-   },
    "stock": {
     "type": "integer"
    },

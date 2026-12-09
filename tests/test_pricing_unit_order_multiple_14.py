@@ -1,7 +1,7 @@
 """Pricing unit and order multiple are two plain published fields on every SKU (gen#14).
 
 They are not variants: a SKU states how its shown price is quoted (``pricing_unit``) and the
-multiple it is ordered in (``order_multiple``), beside ``price_usd`` and ``stock``. A SKU that
+multiple it is ordered in (``order_multiple``), beside ``price`` and ``stock``. A SKU that
 publishes a ``Units per Pack`` above 1 is priced per pack; every other SKU is priced each.
 The fields are in the standard, both Elasticsearch mappings and the PRISM field map, so a
 query can see them.

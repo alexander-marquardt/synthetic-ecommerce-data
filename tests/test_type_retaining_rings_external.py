@@ -187,7 +187,7 @@ def test_larger_dearer_material_and_bigger_pack_each_cost_more(large_docs):
 def test_every_price_is_inside_the_sanity_band(large_docs):
     low, high = SANITY_BAND
     outside = [
-        (doc["sku"], doc["price_usd"]) for doc in large_docs if not low <= doc["price_usd"] <= high
+        (doc["sku"], doc["price"]) for doc in large_docs if not low <= doc["price"] <= high
     ]
     assert outside == [], outside[:5]
 

@@ -225,7 +225,7 @@ def test_the_pools_tiers_price_in_order_on_the_specs_its_brands_share(large_docs
     by_spec: dict[tuple, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     for doc in large_docs:
         tier = brands.tier_of(doc["brand"], KEY)
-        by_spec[(_combo(doc), _diameter(doc))][tier].append(doc["price_usd"])
+        by_spec[(_combo(doc), _diameter(doc))][tier].append(doc["price"])
     economy, premium = [], []
     for tiers in by_spec.values():
         if "standard" not in tiers:
@@ -296,7 +296,7 @@ def test_stainless_costs_several_times_steel_and_a_long_bar_under_its_short_bars
     by_spec: dict[tuple, list[float]] = defaultdict(list)
     for doc in large_docs:
         material, _, finish, length = _combo(doc)
-        by_spec[(material, finish, length, _diameter(doc))].append(doc["price_usd"])
+        by_spec[(material, finish, length, _diameter(doc))].append(doc["price"])
     median = {spec: statistics.median(prices) for spec, prices in by_spec.items()}
 
     def ratio(top: tuple, bottom: tuple) -> float:

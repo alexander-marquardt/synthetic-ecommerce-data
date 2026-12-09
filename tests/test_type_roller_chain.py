@@ -381,7 +381,7 @@ def _strand_sets(docs: list[dict]) -> dict[tuple, dict[str, list[float]]]:
             attrs["Material"]["value"],
             attrs["Length"]["value"],
         )
-        cells.setdefault(spec, {}).setdefault(attrs["Style"]["value"], []).append(doc["price_usd"])
+        cells.setdefault(spec, {}).setdefault(attrs["Style"]["value"], []).append(doc["price"])
     return {spec: by for spec, by in cells.items() if len(by) > 1}
 
 
@@ -461,7 +461,7 @@ def test_a_heavy_chain_costs_more_than_the_standard_chain_of_its_number():
             attrs["Material"]["value"],
             attrs["Length"]["value"],
         )
-        by_spec.setdefault(spec, {}).setdefault(number.endswith("H"), []).append(doc["price_usd"])
+        by_spec.setdefault(spec, {}).setdefault(number.endswith("H"), []).append(doc["price"])
     paired = {spec: by for spec, by in by_spec.items() if len(by) == 2}
     assert len(paired) >= 5, sorted(by_spec)
     logs = [
@@ -487,7 +487,7 @@ def test_a_four_strand_chain_costs_more_than_its_brands_single_strand_one():
             attrs["Material"]["value"],
             attrs["Length"]["value"],
         )
-        by_spec.setdefault(spec, {}).setdefault(style, []).append(doc["price_usd"])
+        by_spec.setdefault(spec, {}).setdefault(style, []).append(doc["price"])
     paired = {spec: by for spec, by in by_spec.items() if len(by) == 2}
     assert len(paired) >= 2, sorted(by_spec)
     falling = [

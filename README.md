@@ -1280,7 +1280,7 @@ and maximum; feed it `git show ba90b5e:golden-catalog/flat.jsonl` (the last
 uniform-multiplier catalog) for the earlier figures:
 
 ```sh
-python3 -c "import json, statistics as s, sys; p = [r['price_usd'] for r in map(json.loads, sys.stdin) if r['image_id'].split('/')[0] == sys.argv[1]]; print(len(p), s.median(p), min(p), max(p))" lock_nuts_nylon_insert < golden-catalog/flat.jsonl
+python3 -c "import json, statistics as s, sys; p = [r['price'] for r in map(json.loads, sys.stdin) if r['image_id'].split('/')[0] == sys.argv[1]]; print(len(p), s.median(p), min(p), max(p))" lock_nuts_nylon_insert < golden-catalog/flat.jsonl
 ```
 
 The button, flat and low-head socket screws price as the socket head

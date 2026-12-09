@@ -163,7 +163,7 @@ def test_a_type_that_borrows_declares_no_model_of_its_own():
 
 
 def test_no_ring_is_priced_like_a_part_an_elastomer_seal_is_not():
-    prices = [doc["price_usd"] for doc in _default_docs()]
+    prices = [doc["price"] for doc in _default_docs()]
     assert max(prices) < SEAL_PRICE_CEILING, max(prices)
 
 

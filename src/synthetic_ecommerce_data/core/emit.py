@@ -56,7 +56,7 @@ IMAGE_ROOT = "industrial"
 DEFAULT_IMAGE_BASE_URL = f"/images/{IMAGE_ROOT}"
 
 #: The ISO 4217 code of every industrial price. The nested standard's ``price`` is
-#: in ``currency`` (:mod:`.standard`), in both shapes; ``price_usd`` stays beside it for the loader.
+#: in ``currency`` (:mod:`.standard`), in both shapes, the only price column (gen#125).
 CURRENCY = "USD"
 
 
@@ -311,7 +311,6 @@ def _nested_document(catalog: Catalog, line: ProductLine, base_url: str) -> dict
                 "price": child.price_usd,
                 "currency": CURRENCY,
                 "in_stock": child.stock > 0,
-                "price_usd": child.price_usd,
                 "stock": child.stock,
                 "pricing_unit": child.pricing_unit,
                 "order_multiple": child.order_multiple,
@@ -374,7 +373,6 @@ def flat_documents(
             "price": child.price_usd,
             "currency": CURRENCY,
             "in_stock": child.stock > 0,
-            "price_usd": child.price_usd,
             "stock": child.stock,
             "pricing_unit": child.pricing_unit,
             "order_multiple": child.order_multiple,
@@ -489,7 +487,6 @@ NESTED_MAPPING: dict[str, Any] = {
                     "price": {"type": "double"},
                     "currency": {"type": "keyword"},
                     "in_stock": {"type": "boolean"},
-                    "price_usd": {"type": "double"},
                     "stock": {"type": "integer"},
                     "pricing_unit": {"type": "keyword"},
                     "order_multiple": {"type": "integer"},
@@ -551,7 +548,6 @@ FLAT_MAPPING: dict[str, Any] = {
             "price": {"type": "double"},
             "currency": {"type": "keyword"},
             "in_stock": {"type": "boolean"},
-            "price_usd": {"type": "double"},
             "stock": {"type": "integer"},
             "pricing_unit": {"type": "keyword"},
             "order_multiple": {"type": "integer"},

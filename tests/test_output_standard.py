@@ -92,14 +92,12 @@ def test_retail_keeps_its_gbp_amount_and_states_the_currency(retail):
     assert jeans["variants"][0]["price"] == 32.0
 
 
-def test_industrial_states_usd_beside_its_price_usd():
+def test_industrial_states_its_price_in_usd_with_no_price_usd():
     for doc in _industrial()[:50]:
         for v in doc["variants"]:
-            assert (v["price"], v["currency"], v["in_stock"]) == (
-                v["price_usd"],
-                "USD",
-                v["stock"] > 0,
-            )
+            assert (v["currency"], v["in_stock"]) == ("USD", v["stock"] > 0)
+            assert isinstance(v["price"], float)
+            assert "price_usd" not in v
 
 
 def test_sku_options_are_variant_attributes(retail):
@@ -469,11 +467,10 @@ GOLDEN_FLAT = ROOT / "golden-catalog" / "flat.jsonl"
 
 #: The retail flat document is industrial's (``golden-catalog/flat.jsonl``, which
 #: prism-industrial-products loads as ``catalog.ndjson``) but for these keys.
-#: Both state ``price`` in ``currency`` and ``in_stock``; industrial keeps its USD amount
-#: and stock count beside them, and its provenance notes.
+#: Both state ``price`` in ``currency`` and ``in_stock``; industrial keeps its stock count
+#: beside them, and its provenance notes.
 INDUSTRIAL_ONLY_FLAT = frozenset(
     {
-        "price_usd",
         "stock",
         "pricing_unit",
         "order_multiple",

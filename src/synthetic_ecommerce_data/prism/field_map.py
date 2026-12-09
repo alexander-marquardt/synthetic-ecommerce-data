@@ -233,7 +233,7 @@ def _structural_fields() -> list[str]:
   # --- commerce -------------------------------------------------------------
   - name: price
     type: numeric
-    source: price_usd
+    source: price
     facet: false
   - name: stock
     type: numeric

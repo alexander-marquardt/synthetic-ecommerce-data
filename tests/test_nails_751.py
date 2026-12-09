@@ -247,7 +247,7 @@ def test_larger_and_bigger_pack_each_cost_more(key, large_docs):
 
 @pytest.mark.parametrize("key", KEYS)
 def test_every_price_is_inside_the_sanity_band(key, large_docs):
-    prices = [doc["price_usd"] for doc in large_docs[key]]
+    prices = [doc["price"] for doc in large_docs[key]]
     assert prices and SANITY_BAND[0] <= min(prices) and max(prices) <= SANITY_BAND[1]
 
 
