@@ -24,7 +24,6 @@ from synthetic_ecommerce_data.domains.retail import department_rates, department
 
 def test_scale_reads_the_table_the_package_builds() -> None:
     assert department_rates.rates() == scale.DEPARTMENT_RATE
-    assert scale.DEFAULT_RATE == 0.008
 
 
 def test_scale_reads_the_shares_and_the_brands_the_package_builds() -> None:

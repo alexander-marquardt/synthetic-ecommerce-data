@@ -32,8 +32,9 @@ they give drift more than 10 points, which is the signal to recompute one, in it
 A module that lacks either name, whose rate is not a positive number, or that names a department
 another module names is refused by :func:`rates`; a malformed ``SHARE`` or ``EXTRA_BRANDS``, or
 shares that together reach 1, by :func:`shares` and :func:`extra_brands`.
-``tests/test_department_rates_1044.py`` holds the contract. A department with no module draws at
-``scale.DEFAULT_RATE``. A rate line added back to ``scale.py`` is refused by
+``tests/test_department_rates_1044.py`` holds the contract. A department with no module is
+refused by ``scale.rate`` as soon as one of its templates may draw a derived style
+(``scale.derivable``). A rate line added back to ``scale.py`` is refused by
 ``scripts/check_no_registry_append.py``, which names this package.
 """
 
