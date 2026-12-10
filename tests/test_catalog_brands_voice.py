@@ -177,7 +177,7 @@ def test_the_retired_attribute_twins_stay_few(golden):
 def test_a_planted_duplicate_is_caught(golden):
     """The control: the check above fires on a real duplicate."""
     first = next(doc for doc in golden if type_key_of(doc) not in RETIRED_TWIN_TYPES)
-    twin = dict(first, sku="ZZ0000", product_id="ZZZ-0000", price_usd=1.0, stock=0)
+    twin = dict(first, sku="ZZ0000", product_id="ZZZ-0000", price=1.0, stock=0)
     assert unexplained_duplicates([*golden, twin]) == [(first["sku"], "ZZ0000")]
 
 

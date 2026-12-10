@@ -71,7 +71,7 @@ def price_order(
             int(published[PACK]["value_canonical"]),
             round(float(published[size]["value_canonical"]), 3),
         )
-        cells[cell].add(doc["price_usd"])
+        cells[cell].add(doc["price"])
     wrong = [
         f"{cell} is priced {sorted(prices)}" for cell, prices in cells.items() if len(prices) > 1
     ]

@@ -35,7 +35,11 @@ BASE, HEAD = "73fb676d40e6", "391c047b3d0c"
 #: test_retail_stable_ids_626.py builds the full catalogue five times (185 s alone) and a seed
 #: was killed the same way (#1358). test_retail_scale.py takes 176 s alone and 8 seeds at once
 #: were killed at exit 137 on #1361; it leaves the list once the runner image starts one seed at
-#: a time (#1051).
+#: a time (#1051). test_catalog_brands_voice.py builds the 100k catalogue and takes over 5 min
+#: alone; one seed peaks at 3.80 GiB and 8 seeds at once were killed at exit 137 twice on #1362
+#: (seed 7251239); it leaves the list on the same terms (#1051). test_flat_projections_125.py
+#: builds the ceiling catalogue in one test and 8 seeds at once were killed at exit 137 on #1362
+#: (seed 3666123); it leaves the list on the same terms (#1051).
 OVER_BUDGET = [
     "tests/test_merge_pr.py",
     "tests/test_merge_pr_github_ci_348.py",
@@ -45,6 +49,8 @@ OVER_BUDGET = [
     "tests/test_nails_751.py",
     "tests/test_retail_stable_ids_626.py",
     "tests/test_retail_scale.py",
+    "tests/test_catalog_brands_voice.py",
+    "tests/test_flat_projections_125.py",
 ]
 LEFT_OUT = "shuffled pass: left out (over the seed budget): " + " ".join(OVER_BUDGET)
 PYTEST = "uv run -q --locked pytest -p file_times --file-times-at=540" + "".join(
@@ -382,7 +388,8 @@ REPLAY_1289 = REPO / "tests" / "data" / "shuffled_1289" / "changed_test_files.js
 #: the run (the step's 540 s). #1289's first group (356 s by the weights) needs 10.7 s, its first
 #: file, test_catalog_brands_voice.py (170.6 s), 5.1 s: the tally comes after that file, and the
 #: kill comes over 1 s before the group's end, with 3.5 s to spare for pytest's start on a loaded
-#: shard.
+#: shard. With that file on OVER_BUDGET (#1362) the group's largest is
+#: test_build_streams_by_type_952.py (166.4 s, 5.0 s), and the test names the largest by weight.
 SCALE, CAP_S, AT_S = 0.03, 9.5, 6.0
 #: The image's pass on its timeout path, cut to what this replay needs: it reads the change from
 #: --base, runs the --pytest command on it once, kills it at FAKE_CAP_S, writes its output and
@@ -500,14 +507,15 @@ def test_the_1289_timeout_replay_names_the_files_that_used_the_time(tmp_path):
     head, *rows = tally
     assert head.startswith(f"{TALLY} seed 13591657, at {AT_S:.0f} s, before the seed cap, ")
     running = [x for x in rows if " running now: " in x]
-    files = [re.fullmatch(rf"{TALLY} +([\d.]+) s  (\d+)/2 tests  (\S+)", x) for x in rows]
-    files = [m for m in files if m]
+    matched = [re.fullmatch(rf"{TALLY} +([\d.]+) s  (\d+)/2 tests  (\S+)", x) for x in rows]
+    files = [m for m in matched if m]
     assert len(files) + len(running) == len(rows), rows
     assert files and {m.group(3) for m in files} <= set(mine)
     started = re.search(r", (\d+) of (\d+) files started, ", head)
     assert started and started.groups() == (str(len(files)), str(len(mine))), head
     # #1289's largest file of the group ran whole before the tally and is named first.
-    assert len(files) >= 2 and files[0].group(2, 3) == ("2", "tests/test_catalog_brands_voice.py")
+    largest = max(mine, key=weights.__getitem__)
+    assert len(files) >= 2 and files[0].group(2, 3) == ("2", largest)
     seconds = [float(m.group(1)) for m in files]
     assert seconds == sorted(seconds, reverse=True)
     assert sum(seconds) <= CAP_S

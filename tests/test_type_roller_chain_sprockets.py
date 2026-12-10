@@ -357,7 +357,7 @@ def test_the_smallest_costs_the_declared_base_at_the_standard_tier(large_docs):
     """The declared 26.00, moved a cent: the ending rule keeps a table price
     off the .00 class."""
     prices = {
-        doc["price_usd"]
+        doc["price"]
         for doc in large_docs
         if table_gates.row(doc, COLUMNS)[0] == 41.275
         and brands.tier_of(doc["brand"], KEY) == "standard"
@@ -368,7 +368,7 @@ def test_the_smallest_costs_the_declared_base_at_the_standard_tier(large_docs):
 def test_every_price_is_inside_the_sanity_band(large_docs):
     low, high = SANITY_BAND
     outside = [
-        (doc["sku"], doc["price_usd"]) for doc in large_docs if not low <= doc["price_usd"] <= high
+        (doc["sku"], doc["price"]) for doc in large_docs if not low <= doc["price"] <= high
     ]
     assert outside == [], outside[:5]
 

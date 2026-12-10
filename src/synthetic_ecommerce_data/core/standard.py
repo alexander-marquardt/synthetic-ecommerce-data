@@ -6,7 +6,7 @@ Who reads each shape:
   ``golden-catalog/flat.jsonl`` with ``emit.flat_documents``): the shape
   elastic/prism-industrial-products loads, as its ``catalog.ndjson``. A loader of
   the industrial file reads the retail one: same keys and types, both stating ``price`` in
-  ``currency`` and ``in_stock``; industrial alone adds ``price_usd`` and ``stock`` beside them
+  ``currency`` and ``in_stock``; industrial alone adds the ``stock`` count beside them
   (the exact list: ``tests/test_output_standard.py``, ``INDUSTRIAL_ONLY_FLAT``).
 - **nested**, one document per product, below: no loader reads it yet.
 
@@ -19,7 +19,7 @@ carries its number with no unit. The fields are
 declares exactly these, so a field outside them is a field no query can see.
 
 Price is ``price`` in ``currency`` (ISO 4217), never converted: the industrial
-catalog prices in USD (it keeps ``price_usd`` for its loader), the retail one
+catalog prices in USD, the retail one
 in GBP. Availability is the ``in_stock`` yes/no; ``stock`` is the count, emitted
 only by a domain that models one.
 
@@ -91,7 +91,6 @@ VARIANT_FIELDS: dict[str, tuple[str, bool]] = {
     "price": (_NUM, True),
     "currency": (_STR, True),
     "in_stock": (_BOOL, True),
-    "price_usd": (_NUM, False),
     "stock": (_INT, False),
     #: How the shown price is quoted and the multiple it is ordered in (gen#14): two plain
     #: fields on every industrial SKU, never variants.
@@ -523,7 +522,6 @@ _FLAT_VARIANT_FIELDS = (
     "price",
     "currency",
     "in_stock",
-    "price_usd",
     "stock",
     "pricing_unit",
     "order_multiple",

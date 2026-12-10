@@ -213,7 +213,7 @@ def _first_record(docs: list[dict]) -> dict:
     doc = docs[0]
     return {
         "title": doc["title"],
-        "price_usd": doc["price_usd"],
+        "price": doc["price"],
         "attributes": {a["name"]: a["value"] for a in authored_entries(doc)},
     }
 
@@ -251,7 +251,7 @@ def test_larger_and_bigger_pack_each_cost_more(large_docs):
 def test_every_price_is_inside_the_sanity_band(large_docs):
     low, high = SANITY_BAND
     outside = [
-        (doc["sku"], doc["price_usd"]) for doc in large_docs if not low <= doc["price_usd"] <= high
+        (doc["sku"], doc["price"]) for doc in large_docs if not low <= doc["price"] <= high
     ]
     assert outside == [], outside[:5]
 

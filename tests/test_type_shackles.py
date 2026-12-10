@@ -268,7 +268,7 @@ def test_one_product_publishes_exactly_these_attributes():
         "Load Capacity": "1000",
         "Measurement System": "Fractional Inch",
     }
-    assert doc["price_usd"] == 11.01
+    assert doc["price"] == 11.01
     assert doc["dimension_provenance"] == (
         "Size and Inside Width and Inside Length and Load Capacity read from the RR-C-271 table"
     )
@@ -319,7 +319,7 @@ def test_both_bodies_of_a_size_cost_the_same(large_docs):
     for doc in large_docs:
         published = table_gates.values(doc)
         cell = (brands.tier_of(doc["brand"], KEY), published["Size"]["value"])
-        prices.setdefault(cell, set()).add(doc["price_usd"])
+        prices.setdefault(cell, set()).add(doc["price"])
     assert len(prices) == 33
     assert [cell for cell, seen in prices.items() if len(seen) != 1] == []
 
@@ -327,11 +327,11 @@ def test_both_bodies_of_a_size_cost_the_same(large_docs):
 def test_every_price_is_inside_the_sanity_band(large_docs):
     low, high = SANITY_BAND
     outside = [
-        (doc["sku"], doc["price_usd"]) for doc in large_docs if not low <= doc["price_usd"] <= high
+        (doc["sku"], doc["price"]) for doc in large_docs if not low <= doc["price"] <= high
     ]
     assert outside == [], outside[:5]
-    assert min(doc["price_usd"] for doc in large_docs) == 5.72
-    assert max(doc["price_usd"] for doc in large_docs) == 356.04
+    assert min(doc["price"] for doc in large_docs) == 5.72
+    assert max(doc["price"] for doc in large_docs) == 356.04
 
 
 # --- the drawing ---------------------------------------------------------------------

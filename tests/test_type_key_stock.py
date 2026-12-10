@@ -238,7 +238,7 @@ def test_stainless_costs_several_times_steel_and_a_long_bar_under_three_short(la
     by_spec: dict[tuple, list[float]] = defaultdict(list)
     for doc in large_docs:
         _, material, _, length = _combo(doc)
-        by_spec[(material, length, _section(doc)[0])].append(doc["price_usd"])
+        by_spec[(material, length, _section(doc)[0])].append(doc["price"])
     median = {spec: statistics.median(prices) for spec, prices in by_spec.items()}
     widths = sorted({width for _, _, width in median})
     assert len(widths) == 11

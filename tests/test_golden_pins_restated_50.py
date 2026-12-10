@@ -81,7 +81,7 @@ TYPED = {
     ),
     "pillow-blocks": (
         "tests/test_type_pillow_block_bearings.py",
-        r'^(?:DEFAULT|LARGE)_(?:SKUS|PRODUCTS) = \d|doc\["price_usd"\] == \d',
+        r'^(?:DEFAULT|LARGE)_(?:SKUS|PRODUCTS) = \d|doc\["price"\] == \d',
     ),
     "strand-sets": ("tests/test_type_roller_chain.py", r"^STRAND_SETS = \{"),
     "kit-counts": ("tests/test_price.py", r'\("default", \d+\), \("100K", \d+\)'),

@@ -4,7 +4,8 @@ The catalogue repo's ``combined_catalog.py`` reshaped each export before loading
 are the parts with one answer, now written here so the composed asset needs less of that:
 
 - an industrial flat document states ``price`` in ``currency`` and ``in_stock`` as its nested
-  variant already does (``price_usd`` and ``stock`` stay beside them for the industrial loader);
+  variant already does, with ``stock`` beside them and no ``price_usd`` in either shape: the
+  Combined loader reads ``price`` (prism-retail-and-industrial#2598, slice 2);
 - a retail ``rating`` carries its number as ``value_canonical``, with no unit: a score is
   neither a count nor a measurement (``retail_scored``, ind#333);
 - a shoe's fit width is ``fit_width``, never a bare ``width`` label beside industrial's measured
@@ -33,6 +34,12 @@ def golden_flat() -> list[dict[str, Any]]:
 
 
 @pytest.fixture(scope="module")
+def golden_nested() -> list[dict[str, Any]]:
+    text = (GOLDEN / "nested.jsonl").read_text(encoding="utf-8")
+    return [json.loads(line) for line in text.splitlines()]
+
+
+@pytest.fixture(scope="module")
 def retail_docs() -> list[dict[str, Any]]:
     from synthetic_ecommerce_data.domains.retail import export  # noqa: PLC0415
 
@@ -49,10 +56,26 @@ def test_an_industrial_flat_document_states_price_currency_and_in_stock(golden_f
         d["sku"]
         for d in golden_flat
         if (d.get("price"), d.get("currency"), d.get("in_stock"))
-        != (d["price_usd"], "USD", d["stock"] > 0)
+        != (d["price"], "USD", d["stock"] > 0)
+        or not isinstance(d["price"], float)
     ]
     assert wrong == []
     assert any(not d["in_stock"] for d in golden_flat)
+
+
+def test_no_golden_flat_line_or_nested_variant_carries_price_usd(golden_flat, golden_nested):
+    variants = [v for doc in golden_nested for v in doc["variants"]]
+    assert golden_flat and variants
+    assert [d["sku"] for d in golden_flat if "price_usd" in d] == []
+    assert [v["sku"] for v in variants if "price_usd" in v] == []
+    assert all(isinstance(v["price"], float) and v["currency"] == "USD" for v in variants)
+
+
+@pytest.mark.parametrize("name", ["mapping.flat.json", "mapping.nested.json"])
+def test_neither_industrial_mapping_declares_price_usd(name):
+    text = (GOLDEN / name).read_text(encoding="utf-8")
+    assert "price_usd" not in text
+    assert "price_usd" not in json.dumps([emit.FLAT_MAPPING, emit.NESTED_MAPPING])
 
 
 def test_the_flat_mapping_declares_price_currency_and_in_stock():
