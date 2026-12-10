@@ -349,7 +349,7 @@ changed with 47 other test files. The pass starts no new round after 60 s, so su
 round of 8 seeds, and what binds is that round against the 10 minute seed timeout and the runner
 container's `--cpus 4 --memory 6g`. With the nails file in, a seed peaked at 0.8 to 1 GB and the
 container killed one (`pytest exited 137`); without the two, the round took 484 s a seed in those
-caps (measured in a cgroup of the same limits). `tests/test_retail_stable_ids_626.py` (five full catalogue builds, 185 s alone and 327 s on a runner) is on it too: its seed was killed (`pytest exited 137`) on #1358, which changed it for a test that costs nothing. `tests/test_retail_scale.py` (176 s alone) is on it too: 8 seeds at once were killed at exit 137 on #1361; it leaves the list once the runner image starts one seed at a time (#1051). Order dependence in the
+caps (measured in a cgroup of the same limits). `tests/test_retail_stable_ids_626.py` (five full catalogue builds, 185 s alone and 327 s on a runner) is on it too: its seed was killed (`pytest exited 137`) on #1358, which changed it for a test that costs nothing. `tests/test_retail_scale.py` (176 s alone) is on it too: 8 seeds at once were killed at exit 137 on #1361; it leaves the list once the runner image starts one seed at a time (#1051). `tests/test_catalog_brands_voice.py` (the 100k catalogue, over 5 min alone, one seed peaking at 3.80 GiB) is on it too: 8 seeds at once were killed at exit 137 twice on #1362 (seed 7251239); it leaves the list on the same terms. Order dependence in the
 listed files goes unchecked until #1035 makes them fit (or deletes them with
 `scripts/merge_pr.sh`); a file leaves the list when it does. The step writes the list to the
 summary and the log first:
