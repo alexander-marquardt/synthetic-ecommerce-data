@@ -159,9 +159,9 @@ def test_each_cover_param_changes_the_drawing(param, a, b) -> None:
     )
 
 
-def test_few_book_styles_share_a_results_grid_tile(books) -> None:
-    report = scale.grid_clones(books)
-    assert report["grid_clones"] == 0, report
+def test_no_book_style_shares_a_picture(books) -> None:
+    report = scale.picture_sharing(books)
+    assert report["sharing"] == 0, report
 
 
 def test_no_book_word_takes_a_range_word_of_a_derived_family() -> None:

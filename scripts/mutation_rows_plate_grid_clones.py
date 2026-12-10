@@ -11,9 +11,8 @@ from __future__ import annotations
 from mutation_row import Row
 
 _OLD = '"bone": 2.0, "porcelain": 1.4, "enamel": 0.75, "melamine": 0.5,'
-_PLATES = "tests/test_retail_scale.py -k test_plates_mostly_draw_a_tile_of_their_own"
 _ORDER = "tests/test_retail_scale.py -k test_a_plate_material_has_its_own_price"
-_PROP = "plates of one finish and color draw apart through their material's price"
+_PROP = "a plate's material sets its price"
 
 ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
@@ -21,7 +20,7 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
         "scale_measures.py",
         "    " + _OLD + "\n",
         "",
-        _PLATES,
+        _ORDER,
         _PROP,
         "src/synthetic_ecommerce_data/domains/retail",
     ),

@@ -81,7 +81,7 @@ ROWS: list[tuple[str, str, str, str, str, str]] = [
     ),
     (
         "a solid colorway keeps the style's motif keys",
-        "image_release.py",
+        "export.py",
         'if swatch["pattern"] != "print":',
         'if swatch["pattern"] != "print" and False:',
         "tests/test_retail_image_release.py -k print_colorway_and_solid",

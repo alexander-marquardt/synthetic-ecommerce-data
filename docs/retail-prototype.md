@@ -295,9 +295,9 @@ lidded `tub`) the label wraps round it: its top and bottom edges are arcs of the
 ellipse (on the tin its own `A88,20` rim), and the tub's label leans in with its flared wall
 (`kit._panel`'s `rim` and `lean`; `tests/test_round_labels_737.py`; the before and after is
 `docs/images/round-labels-737.svg`). Flat packs keep the flat panel. The range-name text tells siblings of a family
-apart; the flavor band is not seen by the grid-clone gate (it reads the leaf, hero picture and price).
+apart; the flavor band is not seen by the picture gate (`scale.picture_key`).
 The grocery styles are held to the honesty tests of the main catalog and to a
-grid-clone cap (`GROCERY_GRID_CLONES`).
+picture-sharing cap (`GROCERY_PICTURE_SHARING`).
 
 The grocery styles are also the LAST templates of the main retail build
 (`scale.templates()`, so `scale.py`, `image_release.py --skus N` and the flat export
@@ -308,10 +308,13 @@ are its own. The main build's own Food & Drink styles (`templates.main_food`: ho
 chutney, ...) stay, since the failure classes and the proof corpus pin them; no title or
 product id repeats between them and the grocery styles. The main build's one honey jar
 (`PLT-HONBLS`) stays and is derived from no further; grocery plants the other honeys. The ceiling's styles, SKUs and images, Food & Drink's
-share of them (by category tree) and the grid-clone and near-duplicate rates are
-`ceiling` and `near_duplicates` in `retail_figures.figures()`. The 15% grid-clone gate
-(`scale.grid_clones`) is held over the non-grocery styles only: grocery has its own cap
-(`GROCERY_GRID_CLONES`, 2%): its styles draw a tile of their own since gen#160.
+share of them (by category tree) and the picture-sharing and near-duplicate rates are
+`ceiling` and `near_duplicates` in `retail_figures.figures()`. The picture gate
+(`scale.picture_sharing`, gen#1023) holds the share of products whose hero picture another
+product of their leaf draws too, whatever the price and title: over the derivable styles
+(`CEILING_PICTURE_SHARING`), over grocery (`GROCERY_PICTURE_SHARING`), and over the whole catalog
+and each leaf (`tests/test_picture_sharing_1023.py`; a leaf over the leaf cap is in
+`tests/picture_sharing_leaves.json` with its own cap, its reason and its fix).
 `tests/test_retail_grocery_in_scale_154.py` pins it.
 
 **The retail totals are build output (gen#162, gen#536).** The build's measured totals (styles,
@@ -322,7 +325,7 @@ to `golden-retail/stats.json` and `docs/figures.md` in the `derived` CI artifact
 them with `figures()` and `tests/test_retail_figures_162.py` refuses a test, this README or a
 docstring that restates one, so a grocery or type PR has no file of totals to conflict on. The
 invariants keep their own asserts: no twins in a family, every allergen derived from the
-ingredients, the near-duplicate and grid-clone caps.
+ingredients, the near-duplicate and picture-sharing caps.
 
 ### Observed failure classes 2 to 15, before and after on Elasticsearch
 
@@ -738,9 +741,9 @@ report:
   per type, image ids and distinct drawings);
 - the distinctness (duplicate titles, clones, and same-leaf near-duplicate
   listings on a sample);
-- the grid clones: the share of styles that share their leaf, hero picture and
-  price with another style, which is what a results grid shows (the gate: at most
-  15%), and the distinct prices per leaf (min and median);
+- the picture sharing: the share of products whose hero picture another product of
+  their leaf draws too, whatever the price and title (catalog-wide and per leaf,
+  gen#1023), and the distinct prices per leaf (min and median);
 - the `check_catalog` problem count, the build time and the peak memory.
 
 The templates (`templates` in `retail_figures.figures()`) come first: the authored
@@ -817,7 +820,7 @@ colorway alone. A changed value its SKUs also carry (a shoe's `upper_material`)
 is rewritten on every SKU, and the style lists only the values its kept SKUs
 hold (a shoe drops the `upper_material` entry of a material no kept SKU holds). Its price is
 re-drawn inside its leaf's band, as a function of the values it changed (a
-premium material costs more; a plate's material is not drawn, so its price, bone china above porcelain above stoneware above enamel above melamine, is what keeps two plates of one finish off one grid tile, gen#229, `PLATES_GRID_CLONES`). A draw whose title or description contradicts an
+premium material costs more; a plate's material is not drawn, so its price, bone china above porcelain above stoneware above enamel above melamine, follows its material, gen#229). A draw whose title or description contradicts an
 attribute is refused, and `check_catalog` refuses such text too. The module
 docstring has the rules. A description's closure and a style's pattern are held to its attributes ([gen#250](retail-attribute-text.md)). Today's templates run out at `ceiling` in
 `retail_figures.figures()` (with and without the grocery styles), and the CLI exits 2 past that. Raise the ceiling with data: more title-visible
@@ -825,7 +828,7 @@ values per leaf, more colorways, and more templates.
 `--flat PATH` also writes the flat file (one document per SKU, `ingredients` top-level on a
 food SKU). `tests/test_retail_scale.py` holds it at the templates' SKUs plus 10,500 (its
 `TARGET`, pinned to the template total so new templates never empty the
-derived-style sample), and holds the ceiling's grid clones at 15% or under too.
+derived-style sample), and holds the ceiling's picture sharing at its cap too.
 
 **One `pack_size` vocabulary for a count** (gen#246). A pack of identical or different items is
 `Single` or `N pack` (`2 pack`, `4 pack`, `10 pack`) in every department: underwear, school,

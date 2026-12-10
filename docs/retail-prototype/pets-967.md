@@ -38,9 +38,9 @@ results grid. `pets_rows.row()` adds each style's `life_stage`, `flavor`, `breed
 - a litter's scent is a sprig in the scent's ink, and an unscented litter has none.
 
 Without them the three shapes drew a style as its animal, its pack color and its format alone,
-and 389 of the 619 Pets styles at the ceiling shared a grid tile. That took the catalog's
-grid-clone share to 18.7%, over the 15.2% cap in `tests/test_retail_scale.py`. With them, 2 Pets
-styles share a tile and the catalog's share is 13.4% (963 of 7,194 styles).
+and 389 of the 619 Pets styles at the ceiling shared a leaf, a picture and a price. With
+them, 2 did. The picture gate that holds the share now reads no price
+(`tests/test_picture_sharing_1023.py`, gen#1023).
 
 **Breadth.** The three types are derivable. A colorless style has only its three or four sizes
 as SKUs, so a type needs more templates than a colored one to reach the same SKU count: the two
