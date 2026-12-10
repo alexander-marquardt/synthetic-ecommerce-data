@@ -1,10 +1,11 @@
 """The repo root describes the repo to agentops in ``.agentops.yaml`` (#1279, #1340, agentops#3044).
 
 agent-ops' ``v3/repofile.py onboard`` reads this file from main; its schema is agent-ops'
-``v3/docs/each-product-repo-describes-itself-in-agent-ops-yaml.md``. A lane weight moves by
-hand here and in agent-ops' copy, so this test pins only what the repo itself can vouch for:
+``v3/docs/each-product-repo-describes-itself-in-agent-ops-yaml.md``. The lane table is agentops'
+``v3/lanes.json`` alone (agentops#4774), so this test pins only what the repo itself can vouch for:
 the file names this repo and the required-checks list it points at is a real file in the tree,
-and the PR ceiling and p75 it sets by hand from ``python3 -m v3.flowmeasure`` (#1302).
+the PR ceiling and p75 it sets by hand from ``python3 -m v3.flowmeasure`` (#1302), and that it
+holds no ``lanes`` key (#1363).
 """
 
 from __future__ import annotations
@@ -31,10 +32,6 @@ def test_agent_ops_yaml_describes_this_repo_and_points_at_a_real_check_list() ->
     assert data["repo"] == "alexander-marquardt/synthetic-ecommerce-data"
     assert data["stable_branch"] == "main"
     assert data["merge_method"] in {"merge-queue", "optimistic-gate"}
-    assert data["lanes"] and all(
-        name.startswith("lane:") and isinstance(weight, int) and weight >= 0
-        for name, weight in data["lanes"].items()
-    )
     checks = ROOT / data["required_checks"]
     assert checks.is_file(), f"required_checks: {data['required_checks']} is not in the tree"
     assert json.loads(checks.read_text())["required"], "the required-checks list is empty"
@@ -51,20 +48,11 @@ def test_agent_ops_yaml_sets_the_pr_ceiling_and_drops_the_retired_pr_wait_h() ->
     assert "pr_wait_h" not in text
 
 
-# Lanes the active lane table dropped: agent-ops reads a lane the file states and the table
-# lacks as a disagreement (`lanetable.files_lines()`), so the file keeps none of them (#1332).
-RETIRED_LANES = {
-    "lane:developer-efficiency",
-    "lane:process-automation",
-    "lane:search-quality",
-    "lane:sister-repos",
-}
-
-
-def test_agent_ops_yaml_states_no_retired_lane_and_the_lanes_open_issues_carry() -> None:
-    """The file states no lane the active table retired, and states the lanes this repo's issues
-    are filed in (``lane:agent-settings``, ``lane:agentops-code``). Weights are left to agent-ops'
-    table, which moves them by hand (#1332)."""
-    lanes = yaml.safe_load(FILE.read_text())["lanes"]
-    assert not RETIRED_LANES & set(lanes), sorted(RETIRED_LANES & set(lanes))
-    assert {"lane:agent-settings", "lane:agentops-code"} <= set(lanes)
+def test_agent_ops_yaml_holds_no_lane_weights() -> None:
+    """agentops' ``v3/lanes.json`` is the one lane table, changed by ``agentops lane
+    weight|add|remove``, and ``python3 -m v3.laneowner`` refuses a repo file that holds
+    ``lanes``: a copy here drifts at the next lane change (#1363, agentops#4774). The file
+    holds no ``lanes`` key, not even a commented-out one."""
+    text = FILE.read_text()
+    assert "lanes" not in yaml.safe_load(text), "the file still hand-keeps lane weights"
+    assert not any(line.lstrip("# ").startswith("lanes:") for line in text.splitlines())
