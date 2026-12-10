@@ -504,8 +504,8 @@ def test_the_1289_timeout_replay_names_the_files_that_used_the_time(tmp_path):
     head, *rows = tally
     assert head.startswith(f"{TALLY} seed 13591657, at {AT_S:.0f} s, before the seed cap, ")
     running = [x for x in rows if " running now: " in x]
-    files = [re.fullmatch(rf"{TALLY} +([\d.]+) s  (\d+)/2 tests  (\S+)", x) for x in rows]
-    files = [m for m in files if m]
+    matched = [re.fullmatch(rf"{TALLY} +([\d.]+) s  (\d+)/2 tests  (\S+)", x) for x in rows]
+    files = [m for m in matched if m]
     assert len(files) + len(running) == len(rows), rows
     assert files and {m.group(3) for m in files} <= set(mine)
     started = re.search(r", (\d+) of (\d+) files started, ", head)
