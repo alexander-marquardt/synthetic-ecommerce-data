@@ -37,7 +37,9 @@ BASE, HEAD = "73fb676d40e6", "391c047b3d0c"
 #: were killed at exit 137 on #1361; it leaves the list once the runner image starts one seed at
 #: a time (#1051). test_catalog_brands_voice.py builds the 100k catalogue and takes over 5 min
 #: alone; one seed peaks at 3.80 GiB and 8 seeds at once were killed at exit 137 twice on #1362
-#: (seed 7251239); it leaves the list on the same terms (#1051).
+#: (seed 7251239); it leaves the list on the same terms (#1051). test_flat_projections_125.py
+#: builds the ceiling catalogue in one test and 8 seeds at once were killed at exit 137 on #1362
+#: (seed 3666123); it leaves the list on the same terms (#1051).
 OVER_BUDGET = [
     "tests/test_merge_pr.py",
     "tests/test_merge_pr_github_ci_348.py",
@@ -48,6 +50,7 @@ OVER_BUDGET = [
     "tests/test_retail_stable_ids_626.py",
     "tests/test_retail_scale.py",
     "tests/test_catalog_brands_voice.py",
+    "tests/test_flat_projections_125.py",
 ]
 LEFT_OUT = "shuffled pass: left out (over the seed budget): " + " ".join(OVER_BUDGET)
 PYTEST = "uv run -q --locked pytest -p file_times --file-times-at=540" + "".join(
