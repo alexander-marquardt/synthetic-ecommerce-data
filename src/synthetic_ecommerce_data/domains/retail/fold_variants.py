@@ -30,6 +30,7 @@ from typing import Any
 
 from synthetic_ecommerce_data.domains.retail import stable_ids
 from synthetic_ecommerce_data.domains.retail.export import OPTIONS
+from synthetic_ecommerce_data.domains.retail.facet_leaves import BRA_KEYS, is_textile
 from synthetic_ecommerce_data.domains.retail.variants import SIZE_KEYS
 
 #: The fields two styles of one range and picture may differ in and still be one product. Any
@@ -92,14 +93,26 @@ def _untell(text: str, value: str) -> str:
     return " ".join(parts)
 
 
+#: Keys the facet leaves rewrite (gen#187): a fabric is moved to the shopper's closed list and
+#: a leg fit or bra style is read off the leaf, so a value folded into one would be rewritten
+#: or dropped. A style that differs in one of them stays its own product.
+LEAF_KEYS = frozenset(
+    {"fabric", "shade_material", "leg_fit", "leg_style", "bra_style", *BRA_KEYS}
+)
+
+
 def _named(title: str, value: str) -> bool:
     return re.search(rf"(?<![\w-]){re.escape(value)}(?![\w-])", title, flags=re.I) is not None
 
 
-def _foldable(key: str, entries: list[dict[str, Any]], carried: set[str]) -> bool:
+def _foldable(
+    key: str, entries: list[dict[str, Any]], carried: set[str], textile: bool = False
+) -> bool:
     """A plain value: no unit, not a color or size, not a key the SKUs carry, and stated under
     its own key when :data:`export.OPTIONS` names it."""
-    if key == "color" or key in SIZE_KEYS or key in carried:
+    if key == "color" or key in SIZE_KEYS or key in carried or key in LEAF_KEYS:
+        return False
+    if textile and key == "material":  # a garment's material names its fabrics
         return False
     if any("unit_code" in e or "value_canonical" in e for e in entries):
         return False
@@ -130,7 +143,7 @@ def _differences(
         entries = [a for a in [*host["attributes"], *made["attributes"]] if a["key"] == key]
         if len(theirs) != 1 or (key not in folded and len(mine) != 1):
             return None
-        if not _foldable(key, entries, carried):
+        if not _foldable(key, entries, carried, is_textile(host)):
             return None
         new = new or theirs[0] not in mine
         options[key] = theirs[0]
