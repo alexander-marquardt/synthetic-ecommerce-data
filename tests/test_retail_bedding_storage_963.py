@@ -123,12 +123,12 @@ GOLDEN: dict[str, list[tuple]] = {
         ("BRD-069F70423039", "Mirefield Naturals Doze Plush Shredded Memory Foam Pillow", 3, 45.0),
     ],
     "Food Storage Container": [
-        ("BRD-028A98079832",
-         "Wrenfield Tiffin Snap-Lock Silicone Food Storage Container", 18, 36.0),
         ("BRD-0405D7AD0731",
          "Kettleby Tea Co. Hoard Leakproof Glass Food Storage Container", 6, 30.0),
         ("BRD-07FD859A8696",
          "Mirefield Naturals Stockpile Vented Silicone Food Storage Container", 18, 16.5),
+        ("BRD-0970D8AE602F",
+         "Brewhollow Roasters Pantryful Snap-Lock Stainless Steel Food Storage Container", 9, 40.0),
     ],
 }  # fmt: skip
 

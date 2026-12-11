@@ -730,7 +730,7 @@ def build(skus: int, seed: int = 0) -> Scaled:
         made = _draw(tpl, ctx, pool, owners, used, titles, seed)
         if made is None:  # the template is exhausted: its clock stops
             continue
-        if not _fold(made, records, hosts, ctx, titles, scaled):
+        if not _fold(made, records, hosts, ctx, titles, used, scaled):
             hosts.setdefault(range_key(made), len(records))
             records.append(made)
             template_of[made["product_id"]] = pid
@@ -741,7 +741,7 @@ def build(skus: int, seed: int = 0) -> Scaled:
 
 
 def _fold(made: dict, records: list[dict], hosts: dict[tuple, int], ctx: _Context,
-          titles: set, scaled: Scaled) -> bool:  # fmt: skip
+          titles: set, used: set, scaled: Scaled) -> bool:  # fmt: skip
     """Fold ``made`` into the earlier derived style of its :func:`range_key`, if there is one and
     :func:`fold_variants.fold` makes one product of them whose text contradicts nothing, whose
     title reads as no other style of its leaf (``NEAR_DUPLICATE_JACCARD``), and whose price is
@@ -756,6 +756,9 @@ def _fold(made: dict, records: list[dict], hosts: dict[tuple, int], ctx: _Contex
     got = fold_variants.fold(host, made, scaled.options.get(pid, frozenset()), ctx.said)
     if got is None or (got[0]["title"] != host["title"] and got[0]["title"] in titles):
         return False
+    new_twin = twin_key(got[0])
+    if new_twin not in (twin_key(host), twin_key(made)) and new_twin in used:
+        return False  # the host's text, less the folded value, would read as another listing
     if got[1] & (FROZEN_KEYS | TYPE_FROZEN_KEYS.get(host["product_type"], frozenset())):
         return False
     if got[0]["price"] == ctx.priced[scaled.template_of[pid]]:
@@ -771,6 +774,7 @@ def _fold(made: dict, records: list[dict], hosts: dict[tuple, int], ctx: _Contex
     records[at], scaled.options[pid] = got
     scaled.folded_into[made["product_id"]] = host["product_id"]
     titles.add(got[0]["title"])
+    used.add(new_twin)
     return True
 
 

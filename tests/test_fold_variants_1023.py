@@ -14,9 +14,10 @@ import pytest
 from retail_ceiling import ceiling_build
 from synthetic_ecommerce_data.domains.retail import fold_variants, scale, stable_ids
 
-#: Styles of the ceiling folded into another product as its SKUs. Measured 444, 469, 471, 455, 443
-#: and 442 at seeds 0 to 5 (into 403, 434, 429, 402, 396 and 403 products).
-FOLDED_AT_CEILING = 400
+#: Styles of the ceiling folded into another product as its SKUs. Measured 389 at seed 0 (into
+#: 351 products), once a fold whose host text would read as another listing's twin is refused;
+#: the floor leaves room for the other seeds.
+FOLDED_AT_CEILING = 350
 
 
 # Sample records come from the ceiling build, which these files load anyway: templates() adds

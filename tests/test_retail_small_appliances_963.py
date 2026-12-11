@@ -89,13 +89,13 @@ GOLDEN: dict[str, list[tuple]] = {
     ],
     "Air Fryer": [
         ("BRD-00349F1B278D", "Hearth & Table Braise Push Button Single Basket Air Fryer", 8, 110.0),
-        ("BRD-0225FA5DE592", "Larchwood Living Knead Digital Compact Air Fryer", 8, 82.0),
         ("BRD-06B2596205A5", "Brackenmere Home Pinch Smart Viewing Window Air Fryer", 8, 53.0),
+        ("BRD-07EB88345FAC", "Emberly Home Sift Push Button Compact Air Fryer", 10, 125.0),
     ],
     "Blender": [
         ("BRD-0742DE016BBF", "Calderby & Lune Sizzle Glass Jar Hand Blender", 6, 46.0),
+        ("BRD-08B42FFC2605", "Hearth & Table Braise Compact Personal Blender", 6, 32.0),
         ("BRD-0921F8305C2C", "Hearth & Table Braise High Speed Hand Blender", 6, 28.0),
-        ("BRD-0C44F0DEF881", "Larchwood Living Knead Pro Jug Blender", 6, 31.0),
     ],
 }  # fmt: skip
 
