@@ -88,10 +88,8 @@ another attribute of the record shares never varies ("Leather" on a leather-sole
 leather loafer). A draw whose title or description contradicts an attribute
 (:func:`synthetic_ecommerce_data.core.standard.text_contradictions`) is refused.
 :func:`picture_sharing` measures what is left: styles whose picture another product of their
-leaf draws too, whatever their prices (gen#1023). A derived style whose :func:`range_key` (leaf,
-hero picture, brand and range) an earlier derived style holds is folded into it when they differ
-only in plain values (:func:`fold_variants.fold`): each value becomes an option on the SKUs and
-leaves the title, and each SKU keeps its own style's price (``Scaled.folded_into``).
+leaf draws too, whatever their prices (gen#1023). A derived style that draws an earlier derived
+style's picture is folded into it as SKU options (:class:`fold_variants.Folds`).
 
 **Capacity.** Signatures bound the build: per template, the shown values its leaf
 offers times its color families. With today's templates every template is
@@ -189,12 +187,10 @@ from synthetic_ecommerce_data.domains.retail.scale_measures import (
     price_factor,
     price_point,
     prices_per_leaf,
-    range_key,
     single_sku_kinds,
 )
 from synthetic_ecommerce_data.domains.retail.scale_text import (
     FROZEN_KEYS,  # noqa: F401 -- read through this module
-    TYPE_FROZEN_KEYS,
     _article,
     _department,
     _has_word,
@@ -707,14 +703,9 @@ def build(skus: int, seed: int = 0) -> Scaled:
         ctx.authored.setdefault(r["category_leaf"], []).append(r)
     ctx.names = _range_deal(tpls, brands)
     ctx.grammar = line_grammar.deals(tpls, brands)
-    for (_, key), values in pools.items():
-        ctx.said.setdefault(key, set()).update(
-            w for v in values for w in (v, *(p.strip() for p in v.split(",")))
-        )
-    ctx.priced = {r["product_id"]: r["price"] for r in base}
+    folds = fold_variants.Folds.of(pools, base)
     template_of: dict[str, str] = {}
     scaled = Scaled(records, template_of)
-    hosts: dict[tuple, int] = {}  # range_key -> the first derived style's place in records
     total = sum(r["sku_count"] for r in records)
     lanes = {
         r["product_id"]: _Lane(r, random.Random(number(seed, "gaps", r["product_id"])), rate(r))
@@ -730,52 +721,13 @@ def build(skus: int, seed: int = 0) -> Scaled:
         made = _draw(tpl, ctx, pool, owners, used, titles, seed)
         if made is None:  # the template is exhausted: its clock stops
             continue
-        if not _fold(made, records, hosts, ctx, titles, used, scaled):
-            hosts.setdefault(range_key(made), len(records))
+        if not folds.place(made, records, scaled, ctx, titles, used):
             records.append(made)
             template_of[made["product_id"]] = pid
         total += made["sku_count"]
         heapq.heappush(clock, (lane.step(), pid))
     stable_ids.check_unique(records)
     return scaled
-
-
-def _fold(made: dict, records: list[dict], hosts: dict[tuple, int], ctx: _Context,
-          titles: set, used: set, scaled: Scaled) -> bool:  # fmt: skip
-    """Fold ``made`` into the earlier derived style of its :func:`range_key`, if there is one and
-    :func:`fold_variants.fold` makes one product of them whose text contradicts nothing, whose
-    title reads as no other style of its leaf (``NEAR_DUPLICATE_JACCARD``), and whose price is
-    not its template's (a derived style never is). A key a derived style keeps from its template
-    (``FROZEN_KEYS``, ``TYPE_FROZEN_KEYS``) is never an option: two templates of one range that
-    differ in it are two builds (a spinner set and a two-wheel set, gen#1114)."""
-    at = hosts.get(range_key(made))
-    if at is None:
-        return False
-    host = records[at]
-    pid = host["product_id"]
-    got = fold_variants.fold(host, made, scaled.options.get(pid, frozenset()), ctx.said)
-    if got is None or (got[0]["title"] != host["title"] and got[0]["title"] in titles):
-        return False
-    new_twin = twin_key(got[0])
-    if new_twin not in (twin_key(host), twin_key(made)) and new_twin in used:
-        return False  # the host's text, less the folded value, would read as another listing
-    if got[1] & (FROZEN_KEYS | TYPE_FROZEN_KEYS.get(host["product_type"], frozenset())):
-        return False
-    if got[0]["price"] == ctx.priced[scaled.template_of[pid]]:
-        return False
-    listed = ctx.listed.get(host["category_leaf"], [])
-    old, words = listing_tokens(host), listing_tokens(got[0])
-    others = [o for o in listed if o not in (old, listing_tokens(made))]
-    if any(len(words & o) / len(words | o) >= NEAR_DUPLICATE_JACCARD for o in others):
-        return False
-    if text_contradictions(standard_document(got[0]), ctx.text_pools):
-        return False
-    listed[:] = [words if o == old else o for o in listed]
-    records[at], scaled.options[pid] = got
-    scaled.folded_into[made["product_id"]] = host["product_id"]
-    titles.add(got[0]["title"])
-    used.add(new_twin)
-    return True
 
 
 def _range_deal(tpls: list[dict], brands: dict[tuple[str, str], list[str]]) -> range_ownership.Deal:
@@ -804,11 +756,6 @@ class _Context:
     names: range_ownership.Deal = field(default_factory=lambda: range_ownership.Deal("scale", ()))
     #: family -> the model words each brand of a grammar family owns (gen#662)
     grammar: dict[str, line_grammar.Deal] = field(default_factory=dict)
-    #: key -> every value a leaf's templates give it, whole and split at commas: the words a
-    #: folded product's text may not say (gen#1023)
-    said: dict[str, set[str]] = field(default_factory=dict)
-    #: template product id -> its price, which no derived style takes
-    priced: dict[str, float] = field(default_factory=dict)
 
 
 def _bands(tpls: list[dict]) -> dict[str, tuple[float, float]]:

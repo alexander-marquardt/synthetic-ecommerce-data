@@ -25,13 +25,28 @@ from __future__ import annotations
 
 import copy
 import re
-from collections.abc import Mapping, Set
-from typing import Any
+from collections.abc import Iterable, Mapping, Set
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
 
+from synthetic_ecommerce_data.core.standard import text_contradictions
 from synthetic_ecommerce_data.domains.retail import stable_ids
-from synthetic_ecommerce_data.domains.retail.export import OPTIONS
+from synthetic_ecommerce_data.domains.retail.export import OPTIONS, standard_document
 from synthetic_ecommerce_data.domains.retail.facet_leaves import BRA_KEYS, is_textile
+from synthetic_ecommerce_data.domains.retail.scale_measures import (
+    NEAR_DUPLICATE_JACCARD,
+    listing_tokens,
+    range_key,
+)
+from synthetic_ecommerce_data.domains.retail.scale_text import (
+    FROZEN_KEYS,
+    TYPE_FROZEN_KEYS,
+    twin_key,
+)
 from synthetic_ecommerce_data.domains.retail.variants import SIZE_KEYS
+
+if TYPE_CHECKING:
+    from synthetic_ecommerce_data.domains.retail.scale import Scaled, _Context
 
 #: The fields two styles of one range and picture may differ in and still be one product. Any
 #: other (a category path, an audience, a size run) keeps them two.
@@ -241,3 +256,71 @@ def own_style(rec: dict[str, Any], keys: Set[str]) -> dict[str, Any]:
     out["sku_count"] = len(out["skus"])
     out["price"] = min(s["price"] for s in out["skus"])
     return out
+
+
+@dataclass
+class Folds:
+    """What a scale build's folds read across the build. ``said`` is key -> every value a leaf's
+    templates give it, whole and split at commas: the words a folded product's text may not say.
+    ``priced`` is template product id -> its price, which no derived style takes. ``hosts`` is
+    :func:`range_key` -> the first derived style's place in the build's records."""
+
+    said: dict[str, set[str]]
+    priced: dict[str, float]
+    hosts: dict[tuple, int] = field(default_factory=dict)
+
+    @classmethod
+    def of(cls, pools: Mapping[tuple[str, str], Iterable[str]], base: list[dict]) -> Folds:
+        """The folds of a build whose leaves offer ``pools`` and whose templates are ``base``."""
+        said: dict[str, set[str]] = {}
+        for (_, key), values in pools.items():
+            said.setdefault(key, set()).update(
+                w for v in values for w in (v, *(p.strip() for p in v.split(",")))
+            )
+        return cls(said, {r["product_id"]: r["price"] for r in base})
+
+    def place(self, made: dict, records: list[dict], scaled: Scaled, ctx: _Context,
+              titles: set, used: set) -> bool:  # fmt: skip
+        """Fold ``made`` into its host (:meth:`_fold`) and say so; else note it as the host of its
+        :func:`range_key` if it is the first, and say it is a style of its own."""
+        if self._fold(made, records, scaled, ctx, titles, used):
+            return True
+        self.hosts.setdefault(range_key(made), len(records))
+        return False
+
+    def _fold(self, made: dict, records: list[dict], scaled: Scaled, ctx: _Context,
+              titles: set, used: set) -> bool:  # fmt: skip
+        """Fold ``made`` into the earlier derived style of its :func:`range_key`, if there is one
+        and :func:`fold` makes one product of them whose text contradicts nothing, whose title
+        reads as no other style of its leaf (``NEAR_DUPLICATE_JACCARD``), and whose price is not
+        its template's (a derived style never is). A key a derived style keeps from its template
+        (``FROZEN_KEYS``, ``TYPE_FROZEN_KEYS``) is never an option: two templates of one range
+        that differ in it are two builds (a spinner set and a two-wheel set, gen#1114)."""
+        at = self.hosts.get(range_key(made))
+        if at is None:
+            return False
+        host = records[at]
+        pid = host["product_id"]
+        got = fold(host, made, scaled.options.get(pid, frozenset()), self.said)
+        if got is None or (got[0]["title"] != host["title"] and got[0]["title"] in titles):
+            return False
+        new_twin = twin_key(got[0])
+        if new_twin not in (twin_key(host), twin_key(made)) and new_twin in used:
+            return False  # the host's text, less the folded value, would read as another listing
+        if got[1] & (FROZEN_KEYS | TYPE_FROZEN_KEYS.get(host["product_type"], frozenset())):
+            return False
+        if got[0]["price"] == self.priced[scaled.template_of[pid]]:
+            return False
+        listed = ctx.listed.get(host["category_leaf"], [])
+        old, words = listing_tokens(host), listing_tokens(got[0])
+        others = [o for o in listed if o not in (old, listing_tokens(made))]
+        if any(len(words & o) / len(words | o) >= NEAR_DUPLICATE_JACCARD for o in others):
+            return False
+        if text_contradictions(standard_document(got[0]), ctx.text_pools):
+            return False
+        listed[:] = [words if o == old else o for o in listed]
+        records[at], scaled.options[pid] = got
+        scaled.folded_into[made["product_id"]] = host["product_id"]
+        titles.add(got[0]["title"])
+        used.add(new_twin)
+        return True
