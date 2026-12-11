@@ -154,6 +154,14 @@ def test_the_title_loses_the_folded_word_and_nothing_else() -> None:
     assert fold_variants._drop("Owlet Owl Mug", "Owl") == "Owlet Mug"
 
 
+def test_a_title_does_not_end_on_the_word_that_led_to_the_folded_value() -> None:
+    """The ceiling's Foxstead speaker read "... Bluetooth Speaker with" once its mic was folded."""
+    assert fold_variants._drop(
+        "Foxstead Compact Bluetooth Speaker with Built-In Mic", "Built-In Mic"
+    ) == "Foxstead Compact Bluetooth Speaker"
+    assert fold_variants._drop("Calder Mug with Lid and Straw", "Straw") == "Calder Mug with Lid"
+
+
 @pytest.mark.parametrize(
     ("text", "value", "told"),
     [
