@@ -18,8 +18,9 @@ from synthetic_ecommerce_data.domains.retail.house_styles import HOUSE_STYLES
 
 #: The share of all products that may share a picture with another of their leaf at the ceiling,
 #: the products of the WANDS manifest included. It only goes down, and the target is near 0.
-#: Measured 36.3%, 36.2%, 36.3%, 36.3%, 36.2% and 36.2% at seeds 0 to 5; the margin is one point.
-CEILING_SHARING = 0.373
+#: Measured 35.0%, 35.0%, 35.0%, 35.0%, 35.0% and 35.0% at seeds 0 to 5, after the styles of one
+#: range and picture fold into one product (gen#1023 slice 1); the margin is one point.
+CEILING_SHARING = 0.361
 #: The share one leaf may reach. A leaf over it is in :data:`LEAVES`, with its own cap (the most
 #: its share reached at seeds 0 to 5, plus 3 points), its reason, and the fix that brings it down:
 #: ``a`` makes the difference visible, ``b`` folds the products into one.

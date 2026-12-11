@@ -315,7 +315,17 @@ product of their leaf draws too, whatever the price and title: over the derivabl
 (`CEILING_PICTURE_SHARING`), over grocery (`GROCERY_PICTURE_SHARING`), and over the whole catalog
 and each leaf (`tests/test_picture_sharing_1023.py`; a leaf over the leaf cap is in
 `tests/picture_sharing_leaves.json` with its own cap, its reason and its fix).
-`tests/test_retail_grocery_in_scale_154.py` pins it.
+`tests/test_retail_grocery_in_scale_154.py` pins it. A derived style whose leaf, hero picture,
+brand and range (`scale.range_key`) an earlier derived style already holds is no product of its
+own: `fold_variants.fold` makes it SKUs of that product when they differ only in plain values (a
+feature, a design, a scent, a material; no unit, no color or size, and no key a derived style
+keeps from its template, such as a suitcase's wheels, gen#1114). Each such value becomes an
+option on every SKU and leaves the title and the description (a sentence that only said it goes),
+the product attribute lists every value, and each SKU keeps its own style's price, so `price_min`
+and `price_max` follow. A fold whose text would still name a value of the folded key, whose title
+would read as another style of the leaf, or whose price would be its template's is not made. The
+host's SKUs keep their ids (gen#626), so a larger build holds a smaller one's SKUs. About 450
+styles fold into about 410 products at the ceiling (`tests/test_fold_variants_1023.py`).
 
 **The retail totals are build output (gen#162, gen#536).** The build's measured totals (styles,
 SKUs, per-department and per-grocery-family counts, the grocery attribute-value counts and the

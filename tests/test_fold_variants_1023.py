@@ -13,10 +13,11 @@ import pytest
 
 from retail_ceiling import ceiling_build
 from retail_templates import templates
-from synthetic_ecommerce_data.domains.retail import export, fold_variants, scale, stable_ids
+from synthetic_ecommerce_data.domains.retail import fold_variants, scale, stable_ids
 
-#: Products of the seed-0 ceiling that a fold gave SKUs of another style. Measured 501.
-FOLDED_AT_CEILING = 450
+#: Styles of the ceiling folded into another product as its SKUs. Measured 444, 469, 471, 455, 443
+#: and 442 at seeds 0 to 5 (into 403, 434, 429, 402, 396 and 403 products).
+FOLDED_AT_CEILING = 400
 
 
 def _host() -> dict[str, Any]:
@@ -47,10 +48,19 @@ def _drawn(host: dict[str, Any], **values: str) -> dict[str, Any]:
     return made
 
 
+def _folded(
+    host: dict[str, Any], made: dict[str, Any], folded: frozenset[str] = frozenset()
+) -> tuple[dict[str, Any], frozenset[str]]:
+    """``fold`` of ``host`` and ``made``, which these cases expect to succeed."""
+    got = fold_variants.fold(host, made, folded)
+    assert got is not None
+    return got
+
+
 def test_two_styles_that_differ_in_an_unseen_value_are_one_product() -> None:
     host = _host()
     made = _drawn(host, material="Stainless Steel")
-    out, keys = fold_variants.fold(host, made, frozenset())
+    out, keys = _folded(host, made)
     assert keys == {"material"}
     assert out["product_id"] == host["product_id"]
     assert out["sku_count"] == len(host["skus"]) + len(made["skus"])
@@ -74,7 +84,7 @@ def test_two_styles_that_differ_in_an_unseen_value_are_one_product() -> None:
 
 def test_a_folded_product_lists_each_material_on_its_variants() -> None:
     host = _host()
-    out, _ = fold_variants.fold(host, _drawn(host, material="Stainless Steel"), frozenset())
+    out, _ = _folded(host, _drawn(host, material="Stainless Steel"))
     doc = scale.standard_document(out)
     stated = [
         a["value"] for v in doc["variants"] for a in v["attributes"] if a["key"] == "material"
@@ -85,10 +95,10 @@ def test_a_folded_product_lists_each_material_on_its_variants() -> None:
 
 def test_a_third_style_folds_into_the_folded_product() -> None:
     host = _host()
-    first, keys = fold_variants.fold(host, _drawn(host, material="Stainless Steel"), frozenset())
+    first, keys = _folded(host, _drawn(host, material="Stainless Steel"))
     third = _drawn(host, material="Glass")
     third["product_id"] = "BRD-THIRD"
-    out, again = fold_variants.fold(first, third, keys)
+    out, again = _folded(first, third, keys)
     assert again == {"material"}
     assert [a["value"] for a in out["attributes"] if a["key"] == "material"] == [
         "Plastic",
@@ -96,6 +106,15 @@ def test_a_third_style_folds_into_the_folded_product() -> None:
         "Glass",
     ]
     assert out["skus"][: first["sku_count"]] == first["skus"]
+
+
+def test_a_folded_product_still_holds_its_own_style() -> None:
+    host = _host()
+    out, keys = _folded(host, _drawn(host, material="Stainless Steel"))
+    own = fold_variants.own_style(out, keys)
+    assert own["skus"] == host["skus"]
+    assert own["attributes"] == host["attributes"]
+    assert own["price"] == host["price"]
 
 
 @pytest.mark.parametrize(
@@ -133,20 +152,51 @@ def test_the_title_loses_the_folded_word_and_nothing_else() -> None:
     assert fold_variants._drop("Owlet Owl Mug", "Owl") == "Owlet Mug"
 
 
+@pytest.mark.parametrize(
+    ("text", "value", "told"),
+    [
+        pytest.param(
+            "An easy clean folding high chair with a tray.",
+            "Easy Clean",
+            "A folding high chair with a tray.",
+            id="adjective",
+        ),
+        pytest.param(
+            "Beads that last for weeks. Scented with lavender.",
+            "Lavender",
+            "Beads that last for weeks.",
+            id="sentence",
+        ),
+        pytest.param("Lavender scented beads.", "Lavender", "Scented beads.", id="first-word"),
+        pytest.param(
+            "A pleated lamp shade in soft cotton with a plain lining. It fits a table lamp.",
+            "Cotton",
+            "It fits a table lamp.",
+            id="noun",
+        ),
+    ],
+)
+def test_the_description_loses_the_folded_value(text, value, told) -> None:
+    assert fold_variants._untell(text, value) == told
+
+
 @pytest.fixture(scope="module")
 def ceiling() -> scale.Scaled:
     return ceiling_build()
 
 
-def _options(rec: dict[str, Any]) -> set[str]:
-    return {k for s in rec["skus"] for k in s} - set(export.OPTIONS) - export.SKU_COLUMNS
-
-
 def test_the_ceiling_folds_styles_that_draw_one_picture(ceiling) -> None:
-    folded = [r for r in ceiling.records if _options(r)]
-    assert len(folded) >= FOLDED_AT_CEILING
-    for rec in folded:
-        for key in _options(rec):
+    by_id = {r["product_id"]: r for r in ceiling.records}
+    assert len(ceiling.folded_into) >= FOLDED_AT_CEILING
+    assert set(ceiling.folded_into.values()) == set(ceiling.options)
+    for pid, keys in ceiling.options.items():
+        rec = by_id[pid]
+        for key in keys:
             stated = [a["value"] for a in rec["attributes"] if a["key"] == key]
-            assert stated == list(dict.fromkeys(s[key] for s in rec["skus"])), rec["product_id"]
-        assert rec["price"] == min(s["price"] for s in rec["skus"])
+            assert stated == list(dict.fromkeys(s[key] for s in rec["skus"])), pid
+            assert not any(fold_variants._named(rec["title"], v) for v in stated), pid
+        prices = [s["price"] for s in rec["skus"]]
+        assert rec["price"] == rec.get("price_min", rec["price"]) == min(prices), pid
+        assert rec.get("price_max", max(prices)) == max(prices), pid
+        assert rec["sku_count"] == len(rec["skus"])
+    assert not set(ceiling.folded_into) & set(by_id)

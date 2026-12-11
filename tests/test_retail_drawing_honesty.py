@@ -141,13 +141,15 @@ def test_a_toilet_cleaner_is_not_drawn_as_a_cup(records):
         for r in loo
         if r["drawing"]["shape"] != _expected_loo_shape(r["title"])
     ]
-    assert len(loo) == 20
+    # 20 before gen#1023 slice 1 folded one Freshfold Spotless scent into another as its SKUs.
+    assert len(loo) == 19
     assert wrong == []
 
 
 def test_a_twin_pack_rim_block_draws_two_units_and_says_rim_block(records):
     blocks = [r for r in records if "Rim Block" in r["title"]]
-    assert len(blocks) == 4
+    # 4 before gen#1023 slice 1 folded one twin-pack scent into another as its SKUs.
+    assert len(blocks) == 3
     for r in blocks:
         drawing = r["drawing"]
         assert drawing["label"] == "Rim Block", r["title"]
