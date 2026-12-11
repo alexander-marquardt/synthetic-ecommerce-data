@@ -103,9 +103,9 @@ GOLDEN: dict[str, list[tuple]] = {
         ("BRD-0AE460A0A58F", "Ribbonvale Gesture Matte Latex Balloons", 18, 5.5),
     ],
     "Party Plate": [
-        ("BRD-08603C539371", "Ribbonvale Gesture Card Side Plates", 18, 4.2),
-        ("BRD-0A4597818CD6", "Thistle & Wren Revel Card Side Plates", 18, 2.1),
         ("BRD-0AA9CB10EA26", "Little Fernby Jubilee Bamboo Side Plates", 12, 2.2),
+        ("BRD-139B51C33C33", "Ribbonvale Gesture Card Dinner Plates", 18, 2.05),
+        ("BRD-16368D96C360", "Lanternby Celebrate Paper Dinner Plates", 15, 2.05),
     ],
     "Bunting": [
         ("BRD-087FF7CAE62D", "Little Fernby Jubilee Paper Pennant Bunting", 18, 6.5),
