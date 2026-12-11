@@ -181,6 +181,8 @@ def fold(
         return None
     _merge_colors(out, made)
     prices = [s["price"] for s in out["skus"]]
+    if "was_price" in out and max(prices) >= out["was_price"]:
+        return None  # a reduced product's SKUs all sit under its was-price (gen#359)
     out["price"], out["sku_count"] = min(prices), len(out["skus"])
     if "price_min" in out:
         out["price_min"], out["price_max"] = min(prices), max(prices)

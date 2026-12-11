@@ -6,7 +6,8 @@ Gifts because a department picks a derived style's rate and brands (:mod:`scale`
 redraws the brand on 37 of these SKUs and retitles 243 others. :data:`PINNED` holds the SKUs
 as main built them before the move, re-pinned when #851 dropped the range numbers and made a
 color a SKU of its style (73 SKUs of 56 products became 118 of 55),
-and again when the mug slice floored a derived style's colors at two (129 of 55).
+and again when the mug slice floored a derived style's colors at two (129 of 55), and when
+derived styles that draw one picture were folded into one product (#1023: 126 of 49).
 """
 
 from __future__ import annotations
@@ -67,7 +68,7 @@ def test_the_decorations_keep_their_skus_images_brands_and_titles(ceiling: scale
         for sku in rec["skus"]
     ]
     pinned = json.loads(PINNED.read_text("utf-8"))
-    assert len(pinned) == 129 and len({r["product_id"] for r in pinned}) == 55
+    assert len(pinned) == 126 and len({r["product_id"] for r in pinned}) == 49
     assert sorted(built, key=lambda r: r["sku"]) == pinned
 
 
