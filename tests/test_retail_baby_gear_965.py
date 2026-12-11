@@ -122,24 +122,24 @@ def _golden(gear: list[dict], ptype: str) -> list[tuple]:
 # ruff: noqa: E501 -- a golden row reads better whole than wrapped.
 GOLDEN: dict[str, list[tuple]] = {
     "Diapers": [
-        ("BRD-025668103BD2", "Quillon Sleep Fluff Plant-Based Tape Diapers", 6, 12.5),
         ("BRD-09D32F707B12", "Fenwold Nursery Repose Overnight Pull-Up Diapers", 6, 12.5),
         ("BRD-0D8D0378F22C", "Quillon Sleep Fluff Leak Guard Tape Diapers", 6, 7.0),
+        ("BRD-110840427A3D", "Calderby & Lune Restful Sensitive Skin Tape Diapers", 6, 7.5),
     ],
     "Baby Wipes": [
-        ("BRD-0017D8C55E8A", "Calderby & Lune Restful Cucumber Extra Soft Baby Wipes", 4, 1.3),
-        ("BRD-012C19730161", "Little Fernby Slumber Cucumber Biodegradable Baby Wipes", 4, 1.85),
         ("BRD-01CF22249E7E", "Mirefield Naturals Doze Unscented Thick Cleansing Baby Wipes", 4, 2.15),
+        ("BRD-027252B4DB7E", "Larchwood Living Lull Cucumber Extra Soft Baby Wipes", 4, 1.75),
+        ("BRD-057DBC0DB42D", "Larchwood Living Lull Unscented Pure Water Baby Wipes", 4, 2.3),
     ],
     "Baby Bottle": [
         ("BRD-03651A2BAAB4", "Larchwood Living Lull Easy Grip Silicone Baby Bottle", 6, 5.5),
-        ("BRD-0423DFABAECE", "Fenwold Nursery Repose Fast Flow Silicone Baby Bottle", 4, 8.0),
+        ("BRD-0423DFABAECE", "Fenwold Nursery Repose Silicone Baby Bottle", 16, 5.5),
         ("BRD-077995839159", "Fenwold Nursery Repose Anti-Colic Glass Baby Bottle", 12, 6.5),
     ],
     "Stroller": [
         ("BRD-00B0FC30CD7A", "Little Fernby Acorn Reversible Seat Full-Size Stroller", 2, 180.0),
-        ("BRD-0558EE92E904", "Little Fernby Acorn One-Hand Fold Jogging Stroller", 3, 450.0),
         ("BRD-05602DD61254", "Larchwood Living Bud Lightweight Compact Stroller", 3, 315.0),
+        ("BRD-06C26251B521", "Emberly Home Compass Lie-Flat Jogging Stroller", 2, 285.0),
     ],
     "Car Seat": [
         ("BRD-014566DE43C0", "Mirefield Naturals Sail Easy Clean High-Back Booster Car Seat", 2, 130.0),
@@ -147,18 +147,18 @@ GOLDEN: dict[str, list[tuple]] = {
         ("BRD-043710479D3B", "Cobble & Kiln Pathway Padded Convertible Car Seat", 4, 74.0),
     ],
     "High Chair": [
-        ("BRD-026CA93CB5DD", "Mirefield Naturals Sail Easy Clean Wooden High Chair", 2, 225.0),
-        ("BRD-043C204F8B10", "Thistle & Wren Rover Space-Saving Folding High Chair", 2, 145.0),
-        ("BRD-050A2E09CB73", "Fenwold Nursery Perch Adjustable Height Folding High Chair", 3, 210.0),
+        ("BRD-01C387F3DFCA", "Lanternby Pip Space-Saving Pedestal High Chair", 2, 125.0),
+        ("BRD-026CA93CB5DD", "Mirefield Naturals Sail Wooden High Chair", 5, 105.0),
+        ("BRD-043C204F8B10", "Thistle & Wren Rover Folding High Chair", 5, 145.0),
     ],
     "Crib": [
         ("BRD-0022CA803780", "Larchwood Living Harebell Teething Rail Convertible Crib", 2, 360.0),
-        ("BRD-00C883D56F95", "Cobble & Kiln Starling Wipe-Clean Standard Crib", 2, 200.0),
         ("BRD-01A4D62AE89F", "Larchwood Living Harebell Solid Wood Mini Crib", 2, 155.0),
+        ("BRD-01D5B664CB48", "Emberly Home Clover Teething Rail Mini Crib", 2, 260.0),
     ],
     "Baby Monitor": [
         ("BRD-0015F68114F1", "Mirefield Naturals Firefly Sound-Activated Video Baby Monitor", 3, 220.0),
-        ("BRD-00389B9778F7", "Mirefield Naturals Firefly Room Temperature Audio Baby Monitor", 3, 170.0),
+        ("BRD-00389B9778F7", "Fenwold Nursery Catkin Room Temperature Audio Baby Monitor", 3, 140.0),
         ("BRD-007AE0B181C9", "Emberly Home Clover Night Light Smart Baby Monitor", 2, 155.0),
     ],
 }
