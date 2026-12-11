@@ -315,7 +315,6 @@ GOLDEN: dict[str, list[tuple]] = {
         ("BRD-193F65DA4C58", "Morlow Molded Plastic 2-Person Steerable Sled", 8, 37.0),
     ],
     "Snowboard": [
-        ("BRD-077A266A64B8", "Foxwick Freeride Directional Snowboard with Flat Profile", 12, 270.0),
         (
             "BRD-0B9DF312903E",
             "Ribmoor All-Mountain Directional Snowboard with Flat Profile",
@@ -323,6 +322,12 @@ GOLDEN: dict[str, list[tuple]] = {
             345.0,
         ),
         ("BRD-0D170785626A", "Kelridge Freeride True Twin Snowboard with Flat Profile", 12, 325.0),
+        (
+            "BRD-104518C789D7",
+            "Shaphaugh All-Mountain Directional Snowboard with Camber Profile",
+            12,
+            440.0,
+        ),
     ],
     "Ski Goggles": [
         (

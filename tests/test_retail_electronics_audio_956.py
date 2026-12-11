@@ -107,8 +107,7 @@ GOLDEN: dict[str, list[tuple]] = {  # fmt: skip
         ('BRD-007B2C3AFCCB',
          'Wykemouth Waterproof Bluetooth Speaker with Built-In Mic', 8, 59.0),
         ('BRD-00E2C61EB6D9', 'Ingley Mini Splash-Proof Bluetooth Speaker', 12, 26.0),
-        ('BRD-03384A7AF87A',
-         'Foxstead Compact Splash-Proof Bluetooth Speaker with Built-In Mic', 12, 56.0),
+        ('BRD-03384A7AF87A', 'Foxstead Compact Bluetooth Speaker', 24, 34.0),
     ],
     "Soundbar": [
         ('BRD-00E223234E14', 'Warthorpe 5.1 Channel Bluetooth Soundbar', 6, 375.0),
