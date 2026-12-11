@@ -63,12 +63,6 @@ def _values(rec: dict[str, Any], key: str) -> list[str]:
     return [str(a["value"]) for a in rec["attributes"] if a["key"] == key]
 
 
-def _drop(title: str, value: str) -> str:
-    """``title`` without the whole word or phrase ``value`` (and a comma after it)."""
-    pattern = rf"(?<![\w-]){re.escape(value)}(?![\w-]),?\s*"
-    return re.sub(r"\s{2,}", " ", re.sub(pattern, "", title, count=1, flags=re.I)).strip()
-
-
 #: Words that close a phrase: a value one of these (or a stop) follows is the phrase's noun
 #: ("in soft cotton with a lining"), so its sentence goes rather than read "in soft with".
 _FUNCTION_WORDS = (
@@ -76,6 +70,16 @@ _FUNCTION_WORDS = (
 )
 _CLOSES = re.compile(rf"^(?:[.,;:!?]|(?:{_FUNCTION_WORDS})\b)", re.I)
 _DANGLING = re.compile(rf"\b(?:{_FUNCTION_WORDS})[\s.!?]*$", re.I)
+
+
+def _drop(title: str, value: str) -> str:
+    """``title`` without the whole word or phrase ``value`` (and a comma after it), and without
+    the words that led to it when it ended the title ("Speaker with Built-In Mic" -> "Speaker")."""
+    pattern = rf"(?<![\w-]){re.escape(value)}(?![\w-]),?\s*"
+    cut = re.sub(r"\s{2,}", " ", re.sub(pattern, "", title, count=1, flags=re.I)).strip()
+    while (dangling := _DANGLING.search(cut)) and dangling.start() > 0:
+        cut = cut[: dangling.start()].rstrip(" ,")
+    return cut
 
 
 def _untell(text: str, value: str) -> str:
