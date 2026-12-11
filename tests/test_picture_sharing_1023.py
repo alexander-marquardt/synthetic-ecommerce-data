@@ -12,7 +12,6 @@ from typing import Any
 import pytest
 
 from retail_ceiling import ceiling_build
-from retail_templates import templates
 from synthetic_ecommerce_data.domains.retail import film_emblems, image_release, orientation, scale
 from synthetic_ecommerce_data.domains.retail.house_styles import HOUSE_STYLES
 
@@ -40,11 +39,13 @@ def sharing(ceiling) -> dict[str, Any]:
     return scale.picture_sharing(ceiling.records)
 
 
+# Sample records come from the ceiling build, which these files load anyway: templates() adds
+# about 250 MiB a process, and the shuffled pass's seeds at once ran out of memory (gen#1051).
 def _product() -> dict[str, Any]:
     """A garment (so drawn at an angle of its own), given a named range."""
     return next(
         dict(r, product_line="Alder")
-        for r in templates()
+        for r in ceiling_build().records
         if orientation.of_product(r) == "slight"
         and film_emblems.emblem_of_id(r["product_id"]) is None
     )
@@ -92,7 +93,11 @@ def test_the_angle_separates_two_ranges_and_never_one_range(turned, line, sharin
 
 
 def test_a_color_the_hero_does_not_show_separates_nothing():
-    rec = next(r for r in templates() if len(r["color_options"]) > 1 and r["skus"][0].get("color"))
+    rec = next(
+        r
+        for r in ceiling_build().records
+        if len(r["color_options"]) > 1 and r["skus"][0].get("color")
+    )
     drawing = dict(rec["drawing"], accents={"Nowhere": "#123456"})
     twin = _twin(rec, False, drawing=drawing)
     assert _render(rec) == _render(twin)
@@ -100,7 +105,7 @@ def test_a_color_the_hero_does_not_show_separates_nothing():
 
 
 def test_the_skus_of_one_product_never_share_a_picture_with_it():
-    rec = next(r for r in templates() if r["sku_count"] > 3)
+    rec = next(r for r in ceiling_build().records if r["sku_count"] > 3)
     assert scale.picture_sharing([rec])["sharing"] == 0
 
 

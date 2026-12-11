@@ -12,7 +12,6 @@ from typing import Any
 import pytest
 
 from retail_ceiling import ceiling_build
-from retail_templates import templates
 from synthetic_ecommerce_data.domains.retail import fold_variants, scale, stable_ids
 
 #: Styles of the ceiling folded into another product as its SKUs. Measured 444, 469, 471, 455, 443
@@ -20,11 +19,13 @@ from synthetic_ecommerce_data.domains.retail import fold_variants, scale, stable
 FOLDED_AT_CEILING = 400
 
 
+# Sample records come from the ceiling build, which these files load anyway: templates() adds
+# about 250 MiB a process, and the shuffled pass's seeds at once ran out of memory (gen#1051).
 def _host() -> dict[str, Any]:
     """A kettle of a named range whose title names its plain material."""
     rec = next(
         r
-        for r in templates()
+        for r in ceiling_build().records
         if r.get("product_line")
         and r["product_type"] == "Kettle"
         and [a["value"] for a in r["attributes"] if a["key"] == "material"] == ["Plastic"]
