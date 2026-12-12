@@ -88,7 +88,8 @@ another attribute of the record shares never varies ("Leather" on a leather-sole
 leather loafer). A draw whose title or description contradicts an attribute
 (:func:`synthetic_ecommerce_data.core.standard.text_contradictions`) is refused.
 :func:`picture_sharing` measures what is left: styles whose picture another product of their
-leaf draws too, whatever their prices (gen#1023).
+leaf draws too, whatever their prices (gen#1023). A derived style that draws an earlier derived
+style's picture is folded into it as SKU options (:class:`fold_variants.Folds`).
 
 **Capacity.** Signatures bound the build: per template, the shown values its leaf
 offers times its color families. With today's templates every template is
@@ -141,6 +142,7 @@ from synthetic_ecommerce_data.domains.retail import (
     decoy_rows,
     department_rates,
     dress_features,
+    fold_variants,
     footwear_rows,
     garden_rows,
     grocery,
@@ -255,6 +257,10 @@ class Scaled:
 
     records: list[dict]
     template_of: dict[str, str]
+    #: a folded style's product id -> the product it is SKUs of (gen#1023)
+    folded_into: dict[str, str] = field(default_factory=dict)
+    #: a product id -> the keys folds made options of its SKUs
+    options: dict[str, frozenset[str]] = field(default_factory=dict)
 
     @property
     def skus(self) -> int:
@@ -697,7 +703,9 @@ def build(skus: int, seed: int = 0) -> Scaled:
         ctx.authored.setdefault(r["category_leaf"], []).append(r)
     ctx.names = _range_deal(tpls, brands)
     ctx.grammar = line_grammar.deals(tpls, brands)
+    folds = fold_variants.Folds.of(pools, base)
     template_of: dict[str, str] = {}
+    scaled = Scaled(records, template_of)
     total = sum(r["sku_count"] for r in records)
     lanes = {
         r["product_id"]: _Lane(r, random.Random(number(seed, "gaps", r["product_id"])), rate(r))
@@ -713,12 +721,13 @@ def build(skus: int, seed: int = 0) -> Scaled:
         made = _draw(tpl, ctx, pool, owners, used, titles, seed)
         if made is None:  # the template is exhausted: its clock stops
             continue
-        records.append(made)
-        template_of[made["product_id"]] = pid
+        if not folds.place(made, records, scaled, ctx, titles, used):
+            records.append(made)
+            template_of[made["product_id"]] = pid
         total += made["sku_count"]
         heapq.heappush(clock, (lane.step(), pid))
     stable_ids.check_unique(records)
-    return Scaled(records, template_of)
+    return scaled
 
 
 def _range_deal(tpls: list[dict], brands: dict[tuple[str, str], list[str]]) -> range_ownership.Deal:

@@ -22,6 +22,7 @@ import pytest
 from synthetic_ecommerce_data.core.standard import check_catalog
 from synthetic_ecommerce_data.domains.retail import (
     breadth_rows,
+    fold_variants,
     lighting_rows,
     line_grammar,
     line_grammar_families,
@@ -150,9 +151,10 @@ TARGET = TEMPLATE_SKUS + DERIVED_SKUS
 CAPACITY = (FIGURES["ceiling"]["styles"], FIGURES["ceiling"]["skus"])
 #: The share of derivable styles that may share a picture with another product of their leaf at
 #: the ceiling (:func:`scale.picture_sharing`, gen#1023). It only goes down. One point over the
-#: most it reached at seeds 0 to 5 (the issue has the six measurements).
-CEILING_PICTURE_SHARING = 0.197
-#: The same share at :data:`TARGET`, the first load: 10.4% at seed 0.
+#: most it reached at seeds 0 to 5 (from 15.4% to 15.6%) once the styles of one range and picture
+#: fold into one product (gen#1023 slice 1; 19.7% before).
+CEILING_PICTURE_SHARING = 0.166
+#: The same share at :data:`TARGET`, the first load: 10.2% at seed 0.
 FIRST_LOAD_PICTURE_SHARING = 0.12
 #: The departments the ceiling build sells in (derivable styles), by name: a count here would
 #: read as a measured total (``tests/test_retail_figures_162.py``). Health joined with gen#968,
@@ -180,9 +182,20 @@ def built() -> scale.Scaled:
 
 @pytest.fixture(scope="module")
 def pairs(built) -> list[tuple[dict[str, Any], dict[str, Any]]]:
-    """(derived style, its template) for every derived style."""
+    """(derived style, its template) for every derived style. A product other styles of its range
+    and picture folded into (gen#1023) is read as its own style (``fold_variants.own_style``)."""
+    return _pairs(built)
+
+
+def _pairs(build: scale.Scaled) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     by_id = {t["product_id"]: t for t in templates()}
-    return [(r, by_id[built.template_of[r["product_id"]]]) for r in built.records[TEMPLATES:]]
+    return [
+        (
+            fold_variants.own_style(r, build.options.get(r["product_id"], frozenset())),
+            by_id[build.template_of[r["product_id"]]],
+        )
+        for r in build.records[TEMPLATES:]
+    ]
 
 
 @pytest.fixture(scope="module")
@@ -193,9 +206,9 @@ def ceiling() -> scale.Scaled:
 
 @pytest.fixture(scope="module")
 def ceiling_pairs(ceiling) -> list[tuple[dict[str, Any], dict[str, Any]]]:
-    """(derived style, its template) for every derived style of the ceiling build."""
-    by_id = {t["product_id"]: t for t in templates()}
-    return [(r, by_id[ceiling.template_of[r["product_id"]]]) for r in ceiling.records[TEMPLATES:]]
+    """(derived style, its template) for every derived style of the ceiling build, as
+    :func:`pairs` reads them."""
+    return _pairs(ceiling)
 
 
 def test_the_size_parameter_reaches_the_target_sku_count(built):
@@ -591,9 +604,17 @@ def test_every_brand_in_the_build_has_a_house_style(built):
 
 def test_a_smaller_build_is_a_prefix_of_a_larger_one(built, ceiling):
     """The first load and the ceiling are prefixes of one sequence, derived styles included:
-    a load can grow without renaming a style it already shipped."""
+    a load can grow without renaming a style it already shipped. A product a later style folds
+    into (gen#1023) is the one that grows: it keeps every SKU and SKU id (gen#626) and adds the
+    style's after them."""
     assert len(built.records) > TEMPLATES
-    assert built.records == ceiling.records[: len(built.records)]
+    larger = ceiling.records[: len(built.records)]
+    assert [r["product_id"] for r in built.records] == [r["product_id"] for r in larger]
+    grown = [(r, b) for r, b in zip(built.records, larger, strict=True) if r != b]
+    assert {b["product_id"] for _, b in grown} <= set(ceiling.options)
+    for r, b in grown:
+        kept = [s["sku"] for s in b["skus"][: len(r["skus"])]]
+        assert kept == [s["sku"] for s in r["skus"]], r["product_id"]
 
 
 def test_a_derived_style_carries_no_bestseller_badge(pairs):
@@ -682,15 +703,18 @@ def test_only_a_value_free_of_the_leaf_the_unit_and_a_longer_word_may_vary():
     assert scale.variable_keys(rec, pools) == ["wash"]
 
 
-def test_a_changed_value_is_rewritten_in_the_title(pairs):
+def test_a_changed_value_is_rewritten_in_the_title(pairs, built):
+    """A value the style changed is in its title, unless a fold made it one of the product's
+    options, which its title never names (gen#1023)."""
     rewritten = 0
     for r, t in pairs:
+        folded = built.options.get(r["product_id"], frozenset())
         new = {a["key"]: str(a["value"]) for a in r["attributes"]}
         counts = collections.Counter(a["key"] for a in t["attributes"])
         many = {k for k, n in counts.items() if n > 1}
         for a in _template_attributes(r, t):
             old = str(a["value"])
-            if a["key"] == "line" or a["key"] in many:  # entries a style keeps or drops (gen#472)
+            if a["key"] == "line" or a["key"] in many | folded:  # kept or dropped (gen#472)
                 continue
             if new[a["key"]] == old or not scale._has_word(t["title"], old):
                 continue

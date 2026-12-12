@@ -409,6 +409,14 @@ def _own_pattern(rec: dict, sku: dict) -> list[dict[str, Any]]:
     return _entries(FACTS["pattern"], drawn)
 
 
+def _option(rec: dict, key: str) -> tuple[str, str, str | None]:
+    """A SKU option's entry: :data:`OPTIONS`', or, for a value folded in from another style of
+    the range (``fold_variants``, gen#1023), the product attribute's own key and name."""
+    if key in OPTIONS:
+        return OPTIONS[key]
+    return key, next(a["name"] for a in rec["attributes"] if a["key"] == key), None
+
+
 def _variant(rec: dict, sku: dict) -> dict[str, Any]:
     image = image_id(rec, sku)
     options = [k for k in sku if k not in SKU_COLUMNS]
@@ -430,7 +438,9 @@ def _variant(rec: dict, sku: dict) -> dict[str, Any]:
                 e
                 for k in options
                 for e in (
-                    _swatch_entries(rec, sku[k]) if k == "color" else _entries(OPTIONS[k], sku[k])
+                    _swatch_entries(rec, sku[k])
+                    if k == "color"
+                    else _entries(_option(rec, k), sku[k])
                 )
                 if not (own and e["key"] == "pattern")
             ]

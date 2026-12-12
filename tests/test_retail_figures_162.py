@@ -82,6 +82,15 @@ CORPUS_FIGURES = {
         "| hangers | 12 | 0.0% |",
         "| coat_stand | 6 | 0.4% |",
     ),
+    # The same painted share (gen#1209): the 3-tier marble run's 15.5% before rounds to the
+    # derivable styles' picture-sharing rate once gen#1023 folds one range's styles together.
+    "docs/retail-prototype/toys-fill-1209.md": (
+        "| Marble Run | marble_run | 3 tiers | 8 | 15.5% |",
+    ),
+    # The same painted share (gen#1210): the soundbar's 15.7% rounds to the derivable rate.
+    "docs/retail-prototype/electronics-fill-1210.md": (
+        "| Soundbar | 50 | 15.7% / 23.6% / 23.6% | 34.8% / 56.2% / 72.8% |",
+    ),
     # A count of the industrial catalogue; the grocery styles that share a picture are four too.
     "docs/retail-prototype/misspelled-words-944.md": ("titles only 4 SKUs with `pliers`",),
 }

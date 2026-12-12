@@ -15,7 +15,12 @@ import collections
 import pytest
 
 from retail_ceiling import ceiling_build
-from synthetic_ecommerce_data.domains.retail import pack_copies, scale_measures, tableware_rows
+from synthetic_ecommerce_data.domains.retail import (
+    fold_variants,
+    pack_copies,
+    scale_measures,
+    tableware_rows,
+)
 
 PACKS = {"2 pack": 2, "4 pack": 4, "8 pack": 8}
 #: The plate, bowl and glass templates sold in packs: template id -> product type.
@@ -30,7 +35,10 @@ def ceiling():
 
 
 def _sets(ceiling) -> list[dict]:
-    return [r for r in ceiling.records
+    """The rows of those templates, each as its own style: a product other styles folded into
+    (gen#1023) is read without the SKUs they added."""
+    return [fold_variants.own_style(r, ceiling.options.get(r["product_id"], frozenset()))
+            for r in ceiling.records
             if ceiling.template_of.get(r["product_id"], r["product_id"]) in SETS]  # fmt: skip
 
 
