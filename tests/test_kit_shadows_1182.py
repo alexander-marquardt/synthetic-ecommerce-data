@@ -37,8 +37,9 @@ CLEANING_1213 = ("angled_bottle", "jug", "squeeze_bottle")
 #: kit_goods', kit_plain_goods' and kit_sewing's shapes that #1212 redraws on a labelled shadow;
 #: the catalogue draws them turned.
 GOODS_1212 = ("plant_pot", "pump", "sewing_thread", "mesh_bag")
-#: kit_toys_play's shapes that #1209 redraws on a labelled shadow; the catalogue draws them turned.
-TOYS_1209 = ("marble_run", "water_gun")
+#: kit_toys_play's and kit_toy_word_decoys' shapes that #1209 redraws on a labelled shadow; the
+#: catalogue draws them turned.
+TOYS_1209 = ("marble_run", "water_gun", "glue_gun", "caulking_gun", "kitchen_scales")
 #: kit_audio's, kit_gaming's, kit_gadgets', kit_smart_home's, kit_office's and kit_printers' shapes
 #: that #1210 redraws on a labelled shadow; the catalogue draws them turned.
 ELECTRONICS_1210 = (

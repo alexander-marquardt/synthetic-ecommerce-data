@@ -61,6 +61,12 @@ FORMS = {
 #: so the smallest is measured too. A shape not named here has one size.
 RUNGS = {"ride_on": 3}
 FLOOR = 0.50
+#: The named exceptions, keyed by (shape, form), each held at its measured floor (#1209).
+#: A kick scooter is a deck and a T-bar on one thin stem: drawn as tall and as wide as the product
+#: area it measures 29% (2 wheels) and 31% (3 wheels), the rest is the air between its bars.
+#: A caulking gun is a long thin cartridge in a frame: laid across the diagonal it covers 25%, and
+#: a fatter one would be a different tool.
+FLOORS = {("ride_on", "scooter"): 0.29, ("caulking_gun", "none"): 0.25}
 
 
 def _form(rec: dict, sku: dict) -> str:
@@ -81,9 +87,16 @@ def test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow(pair):
             checked += 1
             forms.add(form)
             rungs.add(size_ladder.size_scale(rec, sku))
-            if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
+            floor = FLOORS.get((shape, form), FLOOR)
+            if got.cover < floor or not got.highlight or not got.shadow or got.flat:
                 short.append((sku["sku"], form, got))
     assert checked >= TYPES[pair], (pair, checked)
     assert forms == FORMS[shape], (pair, forms)
     assert len(rungs - {None}) >= RUNGS.get(shape, 0), (pair, rungs)
     assert short == [], f"{len(short)} of {checked} {kind} SKUs: {short[:3]}"
+
+
+def test_every_named_exception_is_a_form_the_test_holds_and_under_the_floor():
+    for (shape, form), floor in FLOORS.items():
+        assert form in FORMS[shape], (shape, form)
+        assert floor < FLOOR, (shape, form, floor)

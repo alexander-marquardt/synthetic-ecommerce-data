@@ -57,3 +57,54 @@ Each figure is the form's lowest SKU. `tests/test_toys_fill_1209.py` holds every
 types at 50%, with a highlight, a shadow and more than one tone, and every form each is sold in.
 
 ![Each form of the four types, before and after](../images/toys-fill-1209-slice1.png)
+
+## Slice 2: ride-ons and the three tools
+
+**Each ride-on is drawn across the product area**, in the record's own paint, lit on its upper left
+(`_lit`, a gloss arc on each tyre) and shaded below (`_dim`), on a ground shadow:
+
+- **Balance bike**: two big wheels, a chunky frame with a footrest, a seat post and a broad
+  saddle, a fork, and bars with grips (it was a thin line frame between small wheels).
+- **Trike**: a big front wheel with its fork and stem in front of it, two back wheels, a seat with
+  its back, a basket and a parent's push bar.
+- **Ride-on car**: a body to the product area's width, a cabin with its windows and a steering
+  wheel, lamps, doors and four wheels.
+- **Scooter**: seen a little from above, a deck on two or three wheels, a stem to a T-bar with
+  grips, and the brand badge on the deck (it was in the corner of the picture).
+
+A balance bike's and a trike's wheel sizes have a narrow size ladder of their own
+(`size_ladder.BOTTOMS`, 0.86): the smallest wheel draws at 0.96 of the largest, where it drew at
+0.61, so every rung holds half of the product area.
+
+**The tools** (`kit_toy_word_decoys`) are drawn in the record's paint, lit and shaded, on a ground
+shadow:
+
+- **Kitchen scales**: a steel bowl on the platform, over a body widening to its foot, whose face
+  carries a dial with its marks and a red needle.
+- **Glue gun**: from its side, a rounded barrel with a metal nose and nozzle, a glue stick at the
+  back, a pistol grip with its trigger, and the wire stand it rests on.
+- **Caulking gun**: laid across the diagonal, a cartridge with its nozzle in the frame's cradle,
+  the plunger rod with its hook, the handle and the trigger.
+
+| type | shape | form | SKUs | before | now |
+|---|---|---|---|---|---|
+| Ride-On Toy | ride_on | balance bike, smallest / middle / largest wheel | 33 | 8.6% / 14.8% / 22.9%, flat | 53.4% / 55.8% / 58.6% |
+| Ride-On Toy | ride_on | trike, smallest / largest wheel | 20 | 8.2% / 22.0%, flat | 51.3% / 56.3% |
+| Ride-On Toy | ride_on | car | 10 | 33.8%, flat | 57.2% |
+| Ride-On Toy | ride_on | scooter, 2 wheels | 2 | 12.3% | 29.3% (named exception) |
+| Ride-On Toy | ride_on | scooter, 3 wheels | 11 | 13.0%, no highlight | 31.0% (named exception) |
+| Glue Gun | glue_gun | | 2 | 21.0%, flat | 56.8% |
+| Caulking Gun | caulking_gun | | 2 | 22.5%, flat | 25.2% (named exception) |
+| Kitchen Scales | kitchen_scales | | 2 | 46.1%, flat, no shadow | 65.3% |
+
+Each figure is the form's (and rung's) lowest SKU. `tests/test_toys_fill_1209.py` holds every SKU
+at 50%, with a highlight, a shadow and more than one tone, every form each is sold in, and a
+ride-on's three wheel-size rungs, but for two named exceptions (`FLOORS`), each held at its
+measured floor:
+
+- **A kick scooter** (29%, 31% with three wheels) is a deck and a T-bar on one thin stem: drawn to
+  the product area's height and width, the rest of the box is the air between its bars.
+- **A caulking gun** (25%) is a long thin cartridge in a frame: laid across the diagonal it is as
+  long as the product area allows, and a fatter one would be a different tool.
+
+![Each form and the smallest and largest rung, before and after](../images/toys-fill-1209-slice2.png)

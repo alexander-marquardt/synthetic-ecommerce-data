@@ -10,11 +10,13 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
     Fill,
+    _highlight,
     _line,
     _path,
     _shade,
     _tint,
 )
+from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
 from synthetic_ecommerce_data.domains.retail.kit_toy_parts import (
     BLACK,
     RAINBOW,
@@ -213,6 +215,116 @@ def craft_kit(
 # --------------------------------------------------------------------------
 
 
+def _tire_gloss(cx: float, cy: float, r: float) -> str:
+    """The light on a tire's upper left: a short white arc inside its rim."""
+    a, b = math.radians(200), math.radians(250)
+    x0, y0 = cx + r * 0.84 * math.cos(a), cy + r * 0.84 * math.sin(a)
+    x1, y1 = cx + r * 0.84 * math.cos(b), cy + r * 0.84 * math.sin(b)
+    return _highlight(
+        f"M{x0:.1f},{y0:.1f} A{r * 0.84:.1f},{r * 0.84:.1f} 0 0 1 {x1:.1f},{y1:.1f}", 4, 0.45
+    )
+
+
+def _scooter(paint: str, fill: Fill, three: bool) -> list[str]:
+    """A kick scooter seen a little from above, so its deck shows: a deck with its grip tape,
+    a stem to a T-bar with its grips, and two wheels, or three with two at the front."""
+    deck = _shade(fill.base, 0.25)
+    out = [_wheel(84, 316, 40, BLACK, "#e6c46a")]
+    if three:
+        out += [_wheel(316, 306, 40, _shade(BLACK, 0.2), "#e6c46a")]
+    out += [
+        _path("M74,262 L296,252 Q330,250 334,272 L330,300 L112,312 Q78,312 74,290 Z", paint),
+        _path("M96,264 L292,256 Q312,256 314,268 L120,280 Q98,280 96,264 Z", "#3a3a40", LW_DETAIL),
+        _path("M112,312 L330,300 L330,316 L114,328 Z", deck, LW_DETAIL),
+        _path("M300,274 L336,270 L292,60 L268,64 Z", paint),
+        _rect(272, 52, 26, 30, deck, 6, LW_DETAIL),
+        _path("M206,52 L364,40 L366,60 L208,72 Z", "#2f2f35", LW_DETAIL),
+        _rect(188, 44, 44, 34, BLACK, 12, LW_DETAIL),
+        _rect(338, 30, 34, 34, BLACK, 12, LW_DETAIL),
+        _wheel(300, 318, 42, BLACK, "#e6c46a"),
+        _lit("M282,70 L294,68 L322,270 L308,272 Z", 0.4),
+        _dim("M112,304 L330,292 L330,300 L112,312 Z", 0.2),
+    ]
+    if three:
+        out += [_wheel(342, 322, 30, BLACK, "#e6c46a")]
+    out += [_tire_gloss(84, 316, 40), _tire_gloss(300, 318, 42)]
+    return out
+
+
+def _balance_bike(paint: str, fill: Fill) -> list[str]:
+    """A balance bike from its side, nose right: two big wheels close together, a chunky frame
+    from the rear axle to the head, a footrest, a padded saddle on its post, and the bars."""
+    frame = paint if fill.pattern == "solid" else _shade(fill.base, 0.1)
+    seat = _shade(fill.base, 0.45)
+    return [
+        _wheel(112, 278, 82, BLACK, STEEL, 12), _wheel(288, 278, 82, BLACK, STEEL, 12),
+        _path("M94,282 L138,150 L262,118 Q290,112 294,140 L294,184 L196,210 L138,296 Q112,306 94,282 Z", frame),
+        _path("M262,124 L294,118 L306,280 L280,284 Z", frame),
+        _path("M254,126 L284,118 L272,68 L246,74 Z", frame),
+        _rect(136, 228, 128, 22, _shade(fill.base, 0.3), 6),
+        _rect(142, 108, 30, 66, STEEL, 4),
+        _path("M72,118 Q150,78 230,102 L226,128 Q156,114 94,150 Q60,148 72,118 Z", seat),
+        _path("M218,66 L330,54 L332,74 L220,86 Z", "#3a3a40", LW_DETAIL),
+        _rect(192, 58, 42, 36, BLACK, 12, LW_DETAIL), _rect(316, 44, 48, 36, BLACK, 12, LW_DETAIL),
+        _lit("M102,272 L144,156 L260,126 L264,142 L154,170 L116,282 Z", 0.35),
+        _dim("M196,200 L294,176 L294,184 L196,210 L138,296 L128,288 Z", 0.2),
+        _highlight("M90,122 Q150,94 214,104", 4, 0.5),
+        _tire_gloss(112, 278, 82), _tire_gloss(288, 278, 82),
+        _ell(112, 278, 10, 10, STEEL, LW_DETAIL), _ell(288, 278, 10, 10, STEEL, LW_DETAIL),
+    ]  # fmt: skip
+
+
+def _trike(paint: str, fill: Fill) -> list[str]:
+    """A toddler trike from its side, nose right: a big front wheel with its pedals, two rear
+    wheels under a storage bin, a bucket seat, the bars, and the parent's push handle."""
+    seat, bin_ = _shade(fill.base, 0.4), _tint(fill.base, 0.25)
+    return [
+        _wheel(134, 300, 56, _shade(BLACK, 0.2), STEEL, 8),
+        _line("M78,212 Q58,140 74,52", 12, stroke="#3a3a40"), _line("M78,212 Q58,140 74,52", 6, stroke=STEEL),
+        _rect(40, 34, 92, 28, BLACK, 14, LW_DETAIL),
+        _rect(34, 196, 98, 72, bin_, 10), _rect(28, 186, 110, 20, _shade(fill.base, 0.15), 8),
+        _path("M66,268 L176,222 L256,168 Q290,152 296,180 L296,206 L196,262 L92,318 Q60,318 66,268 Z", paint),
+        _wheel(100, 306, 56, BLACK, STEEL, 8),
+        _path("M136,224 L128,118 Q128,96 152,96 L176,96 Q196,96 196,120 L196,196 L246,190 Q262,190 262,206 L254,222 L150,240 Z", seat),
+        _path("M218,92 L330,78 L332,96 L220,110 Z", "#3a3a40", LW_DETAIL),
+        _rect(194, 84, 40, 32, BLACK, 12, LW_DETAIL), _rect(316, 68, 46, 32, BLACK, 12, LW_DETAIL),
+        _wheel(288, 280, 82, BLACK, STEEL, 10),
+        _path("M262,168 L292,160 L300,280 L280,282 Z", paint),
+        _path("M256,166 L284,158 L270,96 L246,102 Z", paint),
+        _line("M288,280 L326,316", 8, stroke="#3a3a40"), _rect(310, 312, 40, 14, BLACK, 4, LW_DETAIL),
+        _line("M288,280 L250,244", 8, stroke="#3a3a40"), _rect(226, 234, 40, 14, _shade(BLACK, 0.2), 4, LW_DETAIL),
+        _lit("M140,214 L134,120 Q136,104 152,104 L160,104 L150,216 Z", 0.3),
+        _lit("M74,262 L176,218 L256,170 L262,180 L182,232 L80,276 Z", 0.35),
+        _dim("M196,250 L296,198 L296,206 L196,262 L92,318 L90,308 Z", 0.2),
+        _dim("M34,248 L132,248 L132,268 L34,268 Z", 0.15),
+        _tire_gloss(288, 280, 82), _tire_gloss(100, 306, 56),
+    ]  # fmt: skip
+
+
+def _car(paint: str, fill: Fill) -> list[str]:
+    """A push-along ride-on car from its side, nose right: a rounded body over four wheels (the
+    far two behind), its cabin with a window and a door, the seat behind the steering wheel and
+    its horn, and the lights front and back."""
+    trim = _shade(fill.base, 0.3)
+    return [
+        _wheel(128, 316, 38, _shade(BLACK, 0.2)), _wheel(318, 316, 38, _shade(BLACK, 0.2)),
+        _path("M30,300 Q28,214 82,206 L112,204 L132,104 Q140,72 172,72 L238,72 Q268,72 280,104 L306,200 L330,204 Q372,212 370,300 Q370,320 350,320 L50,320 Q30,320 30,300 Z", paint),
+        _path("M146,116 Q152,92 176,92 L200,92 L200,196 L130,196 Z", "#dcebef", LW_DETAIL),
+        _path("M214,92 L234,92 Q256,92 264,116 L286,196 L214,196 Z", "#dcebef", LW_DETAIL),
+        _path("M206,206 L206,300", "none", 3),
+        _rect(214, 226, 30, 10, trim, 4, LW_DETAIL),
+        _path("M150,164 L150,128 Q150,118 160,118 L176,118 Q184,118 184,128 L184,196 L150,196 Z", trim, LW_DETAIL),
+        _line("M262,196 L236,154", 5), _ell(234, 150, 22, 8, "#3a3a40", LW_DETAIL), _ell(234, 150, 6, 3, "#f2c94c", 1),
+        _ell(352, 240, 12, 16, "#f2c94c", LW_DETAIL), _ell(42, 238, 8, 14, "#d93b30", LW_DETAIL),
+        _rect(36, 284, 334, 20, trim, 10),
+        _wheel(104, 318, 42), _wheel(292, 318, 42),
+        _lit("M40,290 Q38,226 84,216 L330,214 L330,236 L84,238 Q56,244 54,290 Z", 0.3),
+        _dim("M300,206 L330,206 Q366,214 364,282 L320,282 Z", 0.18),
+        _highlight("M150,86 Q160,80 196,80", 4, 0.6),
+        _tire_gloss(104, 318, 42), _tire_gloss(292, 318, 42),
+    ]  # fmt: skip
+
+
 def ride_on(
     paint: str,
     fill: Fill,
@@ -224,45 +336,14 @@ def ride_on(
     """A ``balance_bike`` (no pedals), a ``scooter`` (a deck and a T-bar; two wheels, or
     three with two at the front), a ``trike`` with its push handle, or a ride-on ``car``
     whose far wheels show behind its body; every wheel a ``class="wheel"`` group.
-    A bike's wheel sizes are rungs of :mod:`size_ladder`, so each size is its own picture."""
+    Each is drawn across the product area, lit on its upper left and shaded below, on a ground
+    shadow. A bike's wheel sizes are rungs of :mod:`size_ladder`, so each size is its own picture."""
     n = _n(wheels, 2)
-    out = [_shadow(200, 350, 170)]
+    out = [_shadow(200, 360, 176)]
     if kind == "scooter":
-        three = n >= 3
-        out += [_wheel(306, 312, 28, BLACK, "#e6c46a")]
-        if three:
-            out += [
-                _wheel(116, 306, 28, _shade(BLACK, 0.2), "#e6c46a"),
-                _wheel(90, 314, 28, BLACK, "#e6c46a"),
-            ]
-        else:
-            out += [_wheel(96, 312, 28, BLACK, "#e6c46a")]
-        out += [_path("M110,292 L300,292 Q320,292 320,304 L110,304 Z", paint), _rect(118, 282, 180, 14, _shade(fill.base, 0.2), 6, LW_DETAIL),
-                _path("M98,300 L112,292 L140,70 L128,68 Z", paint, LW_DETAIL), _rect(70, 58, 130, 14, "#2f2f35", 7, LW_DETAIL),
-                _rect(62, 56, 28, 18, BLACK, 8, LW_DETAIL), _rect(180, 56, 28, 18, BLACK, 8, LW_DETAIL)]  # fmt: skip
-        return [*out, *_badge(character, 350, 120)]
+        return [*out, *_scooter(paint, fill, n >= 3), *_badge(character, 160, 290, 18)]
     if kind == "trike":
-        out += [_line("M304,290 L330,60", 6, stroke="#2f2f35"), _path("M316,64 Q330,40 356,56", "none", 8, stroke="#2f2f35"),
-                _wheel(296, 300, 38, _shade(BLACK, 0.2), STEEL, 6), _wheel(110, 290, 58, BLACK, STEEL, 8),
-                _path("M120,180 L140,180 L250,280 L330,300 L330,312 L240,300 L130,200 Z", paint),
-                _wheel(330, 306, 38, BLACK, STEEL, 6),
-                _line("M244,214 L244,272", 8, stroke="#2f2f35"), _rect(206, 196, 76, 20, "#2f2f35", 9), _path("M206,196 Q200,150 230,150 L246,196 Z", "#2f2f35", LW_DETAIL),
-                _line("M110,290 L120,170", 7, stroke=paint if fill.pattern == "solid" else "#9a9ca0"), _rect(86, 160, 72, 12, "#2f2f35", 6, LW_DETAIL),
-                _rect(96, 280, 34, 10, "#2f2f35", 3, 1.2)]  # fmt: skip
-        return [*out, *_badge(character)]
+        return [*out, *_trike(paint, fill), *_badge(character)]
     if kind == "car":
-        out += [_wheel(140, 300, 30, _shade(BLACK, 0.2)), _wheel(310, 300, 30, _shade(BLACK, 0.2)),
-                _path("M40,290 Q40,220 100,214 L150,214 Q170,160 220,160 L260,160 Q300,160 316,214 L350,220 Q376,226 370,290 Z", paint),
-                _path("M166,214 Q178,174 214,172 L214,214 Z", "#dcebef", LW_DETAIL), _rect(226, 190, 70, 24, "#2f2f35", 8, LW_DETAIL),
-                _path("M190,160 L176,128", "none", 4), _ell(176, 126, 18, 7, "#2f2f35", LW_DETAIL),
-                _ell(54, 252, 10, 12, "#f2c94c", LW_DETAIL), _ell(360, 256, 6, 10, "#d93b30", LW_DETAIL),
-                _wheel(110, 306, 34), _wheel(286, 306, 34)]  # fmt: skip
-        return [*out, *_badge(character)]
-    # balance bike: two wheels, a frame, a saddle, bars; no pedals
-    frame = paint if fill.pattern == "solid" else _shade(fill.base, 0.1)
-    out += [_wheel(100, 290, 62, BLACK, STEEL, 10), _wheel(300, 290, 62, BLACK, STEEL, 10),
-            _path("M100,290 L170,200 L270,196 L300,290", "none", 14, stroke=INK), _path("M100,290 L170,200 L270,196 L300,290", "none", 9, stroke=frame),
-            _line("M270,196 L250,110", 12, stroke=INK), _line("M270,196 L250,110", 7, stroke=frame),
-            _line("M170,200 L156,150", 10, stroke="#9a9ca0"), _path("M120,150 Q156,138 196,148 L190,158 Q156,154 124,160 Z", "#2f2f35", LW_DETAIL),
-            _rect(214, 98, 76, 12, "#2f2f35", 6, LW_DETAIL), _rect(206, 96, 26, 16, BLACK, 7, 1.2)]  # fmt: skip
-    return [*out, *_badge(character)]
+        return [*out, *_car(paint, fill), *_badge(character)]
+    return [*out, *_balance_bike(paint, fill), *_badge(character)]
