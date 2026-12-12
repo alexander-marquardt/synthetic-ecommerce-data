@@ -216,13 +216,18 @@ def craft_kit(
 
 
 def _tire_gloss(cx: float, cy: float, r: float) -> str:
-    """The light on a tire's upper left: a short white arc inside its rim."""
-    a, b = math.radians(200), math.radians(250)
-    x0, y0 = cx + r * 0.84 * math.cos(a), cy + r * 0.84 * math.sin(a)
-    x1, y1 = cx + r * 0.84 * math.cos(b), cy + r * 0.84 * math.sin(b)
-    return _highlight(
-        f"M{x0:.1f},{y0:.1f} A{r * 0.84:.1f},{r * 0.84:.1f} 0 0 1 {x1:.1f},{y1:.1f}", 4, 0.45
-    )
+    """The light on a tire's upper left: a short white curve inside its rim. A quadratic, not
+    an arc: ``motifs.drawn_box`` measures an arc a full radius about its chord's middle, which
+    puts a big wheel's gloss off the sheet."""
+
+    def at(deg: float, d: float) -> str:
+        a = math.radians(deg)
+        return f"{cx + d * math.cos(a):.1f},{cy + d * math.sin(a):.1f}"
+
+    # the control point is where the tangents at both ends meet
+    ride = r * 0.84
+    control = at(225, ride / math.cos(math.radians(25)))
+    return _highlight(f"M{at(200, ride)} Q{control} {at(250, ride)}", 4, 0.45)
 
 
 def _scooter(paint: str, fill: Fill, three: bool) -> list[str]:
