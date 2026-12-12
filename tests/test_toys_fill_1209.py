@@ -5,7 +5,9 @@ plain sheet and measured with #1129's sweep (``picture_fill_1129.measure``): the
 product area (``house_styles.TURN_AREA``) it paints, its highlight and its shadow. These types
 build at one pack each, apart from a box of 100 card sleeves, so each SKU is each pack it sells.
 Slice 1 is ``kit_toys_play``: a marble run, a water gun, a kite and a trading card game's
-products, every form of each."""
+products, every form of each. Slice 2 is ``kit_toys_craft``'s ride-ons (a balance bike, a scooter,
+a trike and a ride-on car), at every rung of a bike's or a trike's wheel sizes, and
+``kit_toy_word_decoys``' glue gun, caulking gun and kitchen scales."""
 
 from __future__ import annotations
 
@@ -17,7 +19,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import export, image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    export,
+    image_release,
+    scale,
+    size_ladder,
+)
 
 #: Each (product type, shape) of the issue's list this test holds, and the fewest SKUs the
 #: built templates hold of it, so an emptied type cannot pass unseen.
@@ -26,6 +33,10 @@ TYPES = {
     ("Water Gun", "water_gun"): 36,
     ("Kite", "kite"): 44,
     ("Card Game", "trading_cards"): 8,
+    ("Ride-On Toy", "ride_on"): 76,
+    ("Glue Gun", "glue_gun"): 2,
+    ("Caulking Gun", "caulking_gun"): 2,
+    ("Kitchen Scales", "kitchen_scales"): 2,
 }
 #: The forms each shape is sold in: every one is drawn and measured.
 FORMS = {
@@ -41,7 +52,14 @@ FORMS = {
         "sleeves",
         "deck_box",
     },
+    "ride_on": {"balance_bike", "scooter", "trike", "car"},
+    "glue_gun": {"none"},
+    "caulking_gun": {"none"},
+    "kitchen_scales": {"none"},
 }
+#: The size rungs a shape's SKUs draw at (``size_ladder``): a balance bike's three wheel sizes,
+#: so the smallest is measured too. A shape not named here has one size.
+RUNGS = {"ride_on": 3}
 FLOOR = 0.50
 
 
@@ -53,7 +71,7 @@ def _form(rec: dict, sku: dict) -> str:
 @pytest.mark.parametrize("pair", TYPES, ids=lambda p: f"{p[0]}-{p[1]}")
 def test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow(pair):
     kind, shape = pair
-    short, checked, forms = [], 0, set()
+    short, checked, forms, rungs = [], 0, set(), set()
     for rec in scale.templates():
         if rec["product_type"] != kind or rec["drawing"]["shape"] != shape:
             continue
@@ -62,8 +80,10 @@ def test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow(pair):
             got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
             checked += 1
             forms.add(form)
+            rungs.add(size_ladder.size_scale(rec, sku))
             if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
                 short.append((sku["sku"], form, got))
     assert checked >= TYPES[pair], (pair, checked)
     assert forms == FORMS[shape], (pair, forms)
+    assert len(rungs - {None}) >= RUNGS.get(shape, 0), (pair, rungs)
     assert short == [], f"{len(short)} of {checked} {kind} SKUs: {short[:3]}"
