@@ -231,7 +231,7 @@ def _scooter(paint: str, fill: Fill, three: bool) -> list[str]:
     deck = _shade(fill.base, 0.25)
     out = [_wheel(84, 316, 40, BLACK, "#e6c46a")]
     if three:
-        out += [_wheel(316, 306, 40, _shade(BLACK, 0.2), "#e6c46a")]
+        out += [_wheel(348, 302, 38, _shade(BLACK, 0.2), "#e6c46a")]
     out += [
         _path("M74,262 L296,252 Q330,250 334,272 L330,300 L112,312 Q78,312 74,290 Z", paint),
         _path("M96,264 L292,256 Q312,256 314,268 L120,280 Q98,280 96,264 Z", "#3a3a40", LW_DETAIL),
@@ -245,8 +245,6 @@ def _scooter(paint: str, fill: Fill, three: bool) -> list[str]:
         _lit("M282,70 L294,68 L322,270 L308,272 Z", 0.4),
         _dim("M112,304 L330,292 L330,300 L112,312 Z", 0.2),
     ]
-    if three:
-        out += [_wheel(342, 322, 30, BLACK, "#e6c46a")]
     out += [_tire_gloss(84, 316, 40), _tire_gloss(300, 318, 42)]
     return out
 

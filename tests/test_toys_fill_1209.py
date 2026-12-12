@@ -22,6 +22,8 @@ import picture_fill_1129 as pf  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
     image_release,
+    kit,
+    kit_toys_craft,
     scale,
     size_ladder,
 )
@@ -100,3 +102,20 @@ def test_every_named_exception_is_a_form_the_test_holds_and_under_the_floor():
     for (shape, form), floor in FLOORS.items():
         assert form in FORMS[shape], (shape, form)
         assert floor < FLOOR, (shape, form, floor)
+
+
+@pytest.mark.parametrize("wheels", ["2", "3"])
+def test_a_scooter_draws_as_many_wheels_as_it_has(wheels):
+    fill = kit.Fill("solid", "#2a6fdb", "#ffffff")
+    drawn = "".join(kit_toys_craft.ride_on("#2a6fdb", fill, None, "scooter", wheels))
+    assert drawn.count('class="wheel"') == int(wheels)
+
+
+@pytest.mark.parametrize(
+    "pattern, frame", [("solid", "#112233"), ("stripe", kit._shade("#2a6fdb", 0.1))]
+)
+def test_a_balance_bike_frame_takes_the_paint_or_a_patterns_shaded_ground(pattern, frame):
+    fill = kit.Fill(pattern, "#2a6fdb", "#ffffff")
+    drawn = kit_toys_craft.ride_on("#112233", fill, None, "balance_bike")
+    (path,) = [part for part in drawn if 'd="M94,282 ' in part]
+    assert f'fill="{frame}"' in path
