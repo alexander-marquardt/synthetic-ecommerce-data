@@ -2,7 +2,7 @@
 
 A different price no longer makes two products (slice 1 took it out of the picture key), so price
 varies where real ranges vary it: between the SKUs of one product. A derived style whose SKUs
-would all share one price gets a seeded price per variant: a colour other than the hero may cost
+would all share one price gets a seeded price per variant: a color other than the hero may cost
 more, and a premium finish (gold, brass, patent, ...) always does; in the clothing and lingerie
 departments the top sizes of a run may cost more. A beauty shade stays at one price, as real
 lipstick and foundation lines sell them. The cheapest SKU keeps the price the build drew.
@@ -55,7 +55,7 @@ def test_a_premium_finish_costs_more_than_the_hero() -> None:
         assert brass > hero and gold > hero, got
 
 
-def test_a_share_of_plain_colours_costs_more_and_never_less() -> None:
+def test_a_share_of_plain_colors_costs_more_and_never_less() -> None:
     dearer = 0
     for n in range(400):
         got = _priced(f"TOY-{n}", "Toys", _skus(("Red", "Blue")))

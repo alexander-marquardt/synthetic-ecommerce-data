@@ -6,7 +6,7 @@ green"), so price varies between the SKUs of one product. A derived style takes 
 SKUs at its own price ratio (:func:`scale.derive`). When those SKUs would all share one price,
 :func:`vary` prices some variants above the rest:
 
-- **colour**: a colour other than the hero costs more in a seeded :data:`COLOR_SHARE` of cases,
+- **color**: a color other than the hero costs more in a seeded :data:`COLOR_SHARE` of cases,
   by :data:`COLOR_PREMIUM`; a premium finish (:data:`FINISH_WORDS`: gold, brass, patent, ...)
   always does, by :data:`FINISH_PREMIUM`;
 - **size**: in :data:`SIZE_DEPARTMENTS`, a seeded :data:`SIZE_SHARE` of styles with a run of at
@@ -15,7 +15,7 @@ SKUs at its own price ratio (:func:`scale.derive`). When those SKUs would all sh
 
 A beauty shade, and anything in :data:`ONE_PRICE_DEPARTMENTS`, stays at one price, as real
 lipstick and foundation lines sell their shades. SKUs that already differ in price keep their
-prices, and the hero colour's smallest size never takes a premium, so the style's ``price`` (its
+prices, and the hero color's smallest size never takes a premium, so the style's ``price`` (its
 cheapest SKU) is the one the build drew. Each draw is a hash of the style id and the variant
 (:func:`stable_ids.unit`), so a style prices the same whenever it is drawn (gen#626).
 Authored rows keep their authored prices.
@@ -39,10 +39,10 @@ __all__ = ["one_price", "price_point", "vary"]
 ONE_PRICE_DEPARTMENTS = frozenset({"Beauty", "Food & Drink"})
 #: Departments that charge more for the top of a size run (plus sizes, larger cups).
 SIZE_DEPARTMENTS = frozenset({"Clothing", "Lingerie & Nightwear"})
-#: The chance a colour other than the hero costs more, and its premium's range.
+#: The chance a color other than the hero costs more, and its premium's range.
 COLOR_SHARE = 0.35
 COLOR_PREMIUM = (0.05, 0.15)
-#: Words of a colour or finish that always costs more than the hero, and its premium's range.
+#: Words of a color or finish that always costs more than the hero, and its premium's range.
 FINISH_WORDS = frozenset(
     {"gold", "brass", "copper", "chrome", "bronze", "platinum", "patent", "suede", "metallic"}
 )

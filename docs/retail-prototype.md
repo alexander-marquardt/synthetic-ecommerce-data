@@ -330,11 +330,11 @@ styles fold into about 410 products at the ceiling (`tests/test_fold_variants_10
 
 Price varies between the SKUs of one product, where real ranges vary it (gen#1023, slice 2). A
 derived style whose SKUs would all share one price is priced by variant (`sku_prices.vary`): a
-colour other than the hero costs more in a seeded share of cases, and a premium finish (gold,
+color other than the hero costs more in a seeded share of cases, and a premium finish (gold,
 brass, copper, chrome, patent, suede) always does; in Clothing and Lingerie & Nightwear, half the
 styles with a run of four or more sizes charge more for the top quarter of the run (a numeric run
 ranked by number). Beauty shades and Food & Drink stay at one price, as real lines sell them.
-SKUs that already differ in price keep their prices, and the hero colour's smallest size takes no
+SKUs that already differ in price keep their prices, and the hero color's smallest size takes no
 premium, so the style's `price` (its cheapest SKU) is the one the build drew. `price_min` and
 `price_max` follow the SKUs, and a reduced style's was-price sits above its dearest SKU. Authored
 rows keep their authored prices. The ceiling's multi-SKU products whose SKUs share one price are
