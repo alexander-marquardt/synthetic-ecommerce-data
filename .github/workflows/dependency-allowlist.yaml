@@ -51,6 +51,7 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           ALLOWLIST: .github/dependency_allowlist.json
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           set -euo pipefail
           BASE_ARGS=()
@@ -67,5 +68,15 @@ jobs:
             BASE_TREE="$(mktemp -d "$RUNNER_TEMP/base.XXXXXX")/tree"
             git worktree add --quiet --detach "$BASE_TREE" 'HEAD^1'
             BASE_ARGS=(--base-root "$BASE_TREE")
+            # A sister's lock inherits core's approval: a package core's
+            # uv.lock holds needs no label of the sister's (#18139). Only a
+            # checkout of core apart from the caller's tree approves: in
+            # elastic/prism's own run, and the generator's, .prism-core is a
+            # link to the tree under test, whose lock approves nothing.
+            # Docs: dependency-allowlist
+            CORE="$GITHUB_WORKSPACE/.prism-core"
+            if [ ! -L "$CORE" ] && [ -f "$CORE/uv.lock" ]; then
+              BASE_ARGS+=(--core-lock "$CORE/uv.lock" --core-commit "$(git -C "$CORE" rev-parse HEAD)" --pr-title "${PR_TITLE:-}")
+            fi
           fi
           python3 "$GITHUB_WORKSPACE/.prism-core/.github/scripts/check_dependency_allowlist.py" --root . --allowlist "$ALLOWLIST" "${BASE_ARGS[@]}" --labels "$PR_LABELS" | tee -a "$GITHUB_STEP_SUMMARY"

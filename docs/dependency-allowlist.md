@@ -54,6 +54,8 @@ This public repository cannot call a private repository's workflow, so it runs a
 - The workflow's last step is the check step of core's `reusable-dependency-gate.yaml`, word for
   word but for `ALLOWLIST`, which core takes as an input. An earlier step links the script to the
   path core's step reads.
+  The step's lines that let core's `uv.lock` approve a package do nothing here: this repository
+  checks out no core, so `.prism-core` holds no `uv.lock`, and a new package needs the label.
 
 `tests/test_dependency_allowlist_1106.py` holds both to the core commit it names and runs the
 committed steps against a throwaway repository. `merge_pr.sh --local-ci` skips the workflow
