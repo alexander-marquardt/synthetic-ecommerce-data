@@ -22,9 +22,13 @@ from synthetic_ecommerce_data.domains.retail import retail_figures, sku_prices
 BEFORE = 15_182 / 36_668
 
 #: The ceiling's multi-SKU products whose SKUs share one price, as a share: a ratchet that only goes
-#: down. Measured 0.316 at seed 0 (11,481 of 36,377, from 0.408 on main 411b3b86); the margin
-#: holds the other seeds.
-ONE_PRICE_CAP = 0.33
+#: down. Measured 0.263 at seed 0 (9,558 of 36,377, from 0.408 on main 411b3b86), 0.263 to 0.265
+#: at seeds 0 to 5; the margin is 0.015.
+ONE_PRICE_CAP = 0.28
+
+#: Derived styles of a one-price template whose own SKUs differ in price: measured 5,414 to 5,487
+#: at seeds 0 to 5.
+VARIED_FLOOR = 5_000
 
 SIZES = ("S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL")
 
@@ -140,9 +144,7 @@ def test_price_min_and_price_max_follow_the_skus(ceiling) -> None:
 
 def test_a_derived_style_varies_its_prices(ceiling) -> None:
     """Derived styles whose SKUs differ in price, past those whose template's already did."""
-    tpl_prices = {
-        r["product_id"]: len({s["price"] for s in r["skus"]}) for r in ceiling.records
-    }
+    tpl_prices = {r["product_id"]: len({s["price"] for s in r["skus"]}) for r in ceiling.records}
     varied = sum(
         1
         for r in ceiling.records
@@ -150,7 +152,7 @@ def test_a_derived_style_varies_its_prices(ceiling) -> None:
         and tpl_prices.get(t) == 1
         and len({s["price"] for s in r["skus"]}) > 1
     )
-    assert varied > 2_000, varied
+    assert varied > VARIED_FLOOR, varied
 
 
 def test_the_figures_report_the_one_price_share(retail_figures_measured) -> None:
