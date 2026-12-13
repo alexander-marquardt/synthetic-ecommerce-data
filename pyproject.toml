@@ -98,8 +98,9 @@ src = ["src", "tests"]
 # elastic/prism's file-size gate, vendored byte for byte (vendor/prism/PIN.txt):
 # core lints it under core's rules, and a fix here would break the pin. The vulnerability
 # gate's copy (.github/vuln-gate/PIN.json, #1149) is core's too, written for core's Python 3.12.
-# So is the dependency allowlist's script (#1106).
-extend-exclude = ["vendor", ".github/vuln-gate", ".github/dependency-review/scripts", ".github/dependency-review/prism_engine", ".github/pr-checks/scripts", ".github/pr-checks/.github", ".github/scripts/check_dependency_allowlist.py"]
+# So is the dependency allowlist's script (#1106). The review-verdict check is
+# agent-ops' .github/scripts/check_review_binding.py, copied byte for byte (#1370).
+extend-exclude = ["vendor", ".github/vuln-gate", ".github/dependency-review/scripts", ".github/dependency-review/prism_engine", ".github/pr-checks/scripts", ".github/pr-checks/.github", ".github/scripts/check_dependency_allowlist.py", ".github/scripts/check_review_binding.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
