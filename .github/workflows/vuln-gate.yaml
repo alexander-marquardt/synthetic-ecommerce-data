@@ -58,7 +58,7 @@ jobs:
       timeout-minutes: 1
       run: python3 .github/vuln-gate/verify_pin.py
     - name: Set up uv
-      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
       with:
         version: latest
         enable-cache: false
@@ -155,6 +155,9 @@ jobs:
     if: always() && github.ref == 'refs/heads/main' && github.event_name != 'issue_comment'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: vuln-gate-file-advisories
+      cancel-in-progress: false
     permissions:
       contents: read
       issues: write

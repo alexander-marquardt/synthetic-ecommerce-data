@@ -227,10 +227,10 @@ def read_past_server_error(run: Runner, cmd: list[str]) -> str:
 
 
 def _jobs_at(
-    run: Runner, run_id: object, size: int, gh_bin: str
+    run: Runner, run_id: object, size: int, gh_bin: str, repo: str
 ) -> list[dict[str, Any]]:
     collected: list[dict[str, Any]] = []
-    path = f"repos/{{owner}}/{{repo}}/actions/runs/{run_id}/jobs"
+    path = f"repos/{repo}/actions/runs/{run_id}/jobs"
     for page in range(1, MAX_PAGES + 1):
         raw = run(
             [
@@ -255,21 +255,22 @@ def _jobs_at(
 
 
 def run_jobs(
-    run: Runner, run_id: object, *, gh_bin: str = "gh"
+    run: Runner, run_id: object, *, gh_bin: str = "gh", repo: str = "{owner}/{repo}"
 ) -> list[dict[str, Any]]:
     """Every job of the run's latest attempt, steps included (#9122).
 
     A 5xx from GitHub gets the whole read again at the next size, which covers the
     heavy page and a passing fault alike. Anything else, or a 5xx at the last size,
-    raises: a smaller page cannot help a 404.
+    raises: a smaller page cannot help a 404. ``repo`` is ``owner/name``; the default
+    is the one ``gh`` reads from the checkout it runs in.
     """
     for size in JOBS_PAGE_SIZES[:-1]:
         try:
-            return _jobs_at(run, run_id, size, gh_bin)
+            return _jobs_at(run, run_id, size, gh_bin, repo)
         except subprocess.CalledProcessError as failed:
             if not _is_server_error(failed):
                 raise
-    return _jobs_at(run, run_id, JOBS_PAGE_SIZES[-1], gh_bin)
+    return _jobs_at(run, run_id, JOBS_PAGE_SIZES[-1], gh_bin, repo)
 
 
 class ApiRead(Protocol):
