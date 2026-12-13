@@ -57,9 +57,13 @@ are outside it. Lines are counted as `bytes.splitlines` counts them.
 1. **Split the file** along a real seam, so it is no bigger than at the merge
    base. Split by responsibility, not by line count: a task should read an
    overview plus one part.
-2. **Or declare the growth**: one line in the PR body per grown file,
-   ``File-Size-Exception: `<path>` - <reason>``. Raising the cap needs
-   `File-Size-Exception: cap - <reason>`. The body is read as GitHub renders
+   No line in the PR body clears a file's growth (elastic/prism#15405, in
+   core's gate since its commit `fc972446dcce`): a change that adds lines to
+   an over-cap file moves at least as many out of it in the same change. The
+   ``File-Size-Exception: `<path>` - <reason>`` line that waived it before is
+   no longer read.
+2. **Raising the cap** needs `File-Size-Exception: cap - <reason>` in the PR
+   body, a choice the maintainer makes. The body is read as GitHub renders
    it, so a line in a code block or an HTML comment does not count.
 
 Where it runs:
@@ -68,9 +72,9 @@ Where it runs:
   prints every file over the cap. Its first line ends with core's "Reported,
   not gated" sizes of `CONTRIBUTING.md` and `contributing/`, which this
   repository does not have, so they read as 0 lines; nothing is gated on them.
-- The `file-size-warning` commit hook (`scripts/hooks.py`) names, at commit time, each line the
-  body will need. It refuses an agent commit (`AGENT_TMP` set) that grows an
-  over-cap file with no body named by `PRISM_PR_BODY_FILE`. During a merge
+- The `file-size-warning` commit hook (`scripts/hooks.py`) names, at commit time, each over-cap
+  file that grew and the move it needs. It refuses an agent commit
+  (`AGENT_TMP` set) that grows an over-cap file. During a merge
   that stops before its commit (a conflict, `--no-commit`) it measures from the
   base the merge commit will have, the later of the merge bases of
   `origin/main` with `HEAD` and with `MERGE_HEAD`, so main's growth is not the

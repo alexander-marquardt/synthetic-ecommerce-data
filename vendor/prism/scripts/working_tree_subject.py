@@ -20,7 +20,7 @@ at the read handler, one level up in the ``is_file()`` filter the fix introduced
 and finally in the test layer, where a binding was asserted at one consumer of the
 filter and not at its sibling. A rule applied at the site you are looking at,
 rather than at every site that decides the same thing, is not a rule — so the
-predicate lives here, ``tests/test_index_disk_enumeration_split_8040.py`` fails any
+predicate lives here, ``tests/test_gates/test_a_module_that_lists_the_index_reads_the_disk_guarded.py`` fails any
 new site that hand-rolls it, and the prose has one home to be wrong in.
 
 ## The three failure modes, in descending order of how quietly they fail

@@ -5,6 +5,7 @@
     python .github/scripts/efficiency_ratchet.py --record in.json  # also keep every answer read
     python .github/scripts/efficiency_ratchet.py --replay in.json  # judge kept answers, read nothing
     python .github/scripts/efficiency_ratchet.py --post            # the workflow: post a finding
+    python .github/scripts/efficiency_ratchet.py --lower a.json .. # lower the baselines a week beat
 
 Run daily by ``.github/workflows/efficiency-metrics.yaml``. Every reading is
 lower-is-better:
@@ -18,19 +19,47 @@ lower-is-better:
     same summary.
 ``review-rounds-per-pr``
     verdict comments per reviewed pull request merged in 7 days. A verdict
-    comment is one by a person whose first line is the verdict (``MERGE`` or
-    ``FIX``) alone or after a ``review``/``verdict`` heading ending in a colon:
-    see :data:`VERDICT_RE`. A merged pull request with no verdict is not in the
+    comment is one by a person that ``scripts/review_verdict.py`` parses to a
+    kind (``ARM``, ``FIX`` or ``BLOCK``), the one grammar (#12857). A merged pull request with no verdict is not in the
     denominator, and the count of them is printed.
 ``slowest-ci-job``
     minutes: the median duration of each ``ci.yaml`` job over its successful
     ``merge_group`` runs of the last 7 days (at most :data:`CI_RUNS_READ`), the
     largest of those medians.
+``review-core-tokens``
+    the tokens (``bytes // 4``) of the review route's ``core`` must-read in
+    ``scripts/review_rules_map.json``, which every review reads whatever the
+    diff touches, from ``review_rules_for.core_tokens`` (#11478).
+``process-guard-none-share``
+    the share of the pull requests merged in 7 days whose body, as GitHub
+    renders it, declares ``Process-Guard: none``, read by
+    ``check_process_guard.declares_none`` (#15584): a quoted, fenced or
+    code-span mention declares nothing. A merged pull request whose rendered
+    body was not read leaves the metric unread.
 ``hot-file-prose-tokens``
     the token estimate ``bytes // 4`` (UTF-8 bytes, floor-divided by four: the
-    proxy ``contributing/file-size-budget.md`` already uses) of ``CLAUDE.md``,
+    proxy Docs: file-size-budget already uses) of ``CLAUDE.md``,
     each ``.claude/agents/*.md`` and ``CONTRIBUTING.md``, summed into one
     reading, read from the checked-out tree.
+
+The docs measures of #10389 item M (#16325) are recorded on every run with no
+baseline, as ``evictions-per-merged-24h`` is: the pull-request gates already
+hold each page, and these show the trend across the tree. Each is the count of
+the gate that already counts it, on the checked-out tree (:func:`docs_readings`):
+
+``docs-words-si``, ``docs-words-retailer``, ``docs-words-internals``
+    the chapters' prose words per audience, ``check_docs_page_budget.shape``.
+``docs-chapters-over-ceiling``
+    the chapters over any ceiling, ``check_docs_page_budget.report``.
+``docs-chapters-without-opening-block``
+    the chapters ``check_docs_page_structure.measure`` lists ``no_opening_block``.
+``docs-copied-passages``
+    the sentences of ``COPIED_MIN_WORDS`` or more words on two or more pages,
+    ``check_docs_page_structure.measure``.
+``docs-known-unpinned-claims``
+    the entries of every test module's ``KNOWN_UNPINNED`` record
+    (:func:`known_unpinned`): the false sentences a planted-false-sentence test
+    found no test refuses (#8483).
 
 The names are the ``efficiency_metrics`` list of ``scripts/process_guards.json``
 (#11032), the names a pull request's ``Efficiency-Metric:`` line may use.
@@ -42,7 +71,14 @@ baseline or a tolerance, or dropping a line, needs ``File-Size-Exception:
 <metric> - <reason>`` in the pull request body, read by
 ``scripts/check_file_size.py`` as it reads a raised cap; lowering needs nothing.
 The run prints each baseline a reading has beaten by more than its tolerance,
-so a pull request can lower it: nothing is committed by the run.
+so a pull request can lower it. ``--lower``
+writes that lowering into the file from the ``efficiency.json`` of
+:data:`WINDOW_RUNS` daily runs (#15586): the new baseline is the highest of their
+readings, and only when that highest beats the baseline by more than the
+tolerance. A metric unread on one of the days is left alone, and so is one a
+``# hold: <metric> - <reason>`` line of the file refuses to lower. The daily run
+opens, or updates, the one pull request that holds that lowering
+(``efficiency_lowering.py``); nothing is pushed to main.
 
 A baselined metric whose reading is missing or empty is UNREAD, not a pass: its
 watch is gone (``ci.yaml`` renamed, a verdict format changed), so the run
@@ -72,10 +108,13 @@ unread metric is named, never judged: exit 3 says the run could not see it.
 
 Where each rule lives:
 
-- the rule, for readers: :data:`RULE_PAGE` (``contributing/efficiency-ratchet.md``)
+- the rule, for readers: :data:`RULE_PAGE` (Docs: efficiency-ratchet)
 - the baselines: ``scripts/efficiency_baselines.txt`` (:func:`parse_baselines`)
 - the metric names: :data:`METRICS`, matching ``scripts/process_guards.json``
 - a regression and an unread metric: :func:`judge`
+- a lowering from a week of readings: :func:`lowerings`, with :data:`WINDOW_RUNS`
+- a refused lowering: :func:`held_metrics`
+- the pull request that holds it: ``.github/scripts/efficiency_lowering.py``
 - the churn alarm: :func:`churn_alarm`, with :data:`CHURN_ALARM_RATE`
 - the host report, stale or unread: :func:`stale_host_report`
 - the exit status: :attr:`Outcome.status`
@@ -88,6 +127,7 @@ Where each rule lives:
 from __future__ import annotations
 
 import argparse
+import ast
 import datetime as dt
 import json
 import re
@@ -96,7 +136,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -106,7 +146,12 @@ for _path in (REPO_ROOT / ".github" / "scripts", REPO_ROOT / "scripts"):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-import churn_metric  # noqa: E402  (path is set up just above)
+import check_docs_page_budget  # noqa: E402  (path is set up just above)
+import check_docs_page_structure  # noqa: E402
+import check_process_guard  # noqa: E402
+import churn_metric  # noqa: E402
+import review_rules_for  # noqa: E402
+import review_verdict  # noqa: E402
 from queue_churn import ALARM_MIN_MERGED  # noqa: E402
 
 Runner = Callable[[list[str]], str]
@@ -129,6 +174,9 @@ REPOST_AFTER = dt.timedelta(days=7)
 #: Successful merge_group runs of ci.yaml whose jobs are read.
 CI_RUNS_READ = 10
 CI_WORKFLOW = "ci.yaml"
+#: Daily readings a lowered baseline must have beaten: a week, so that no one
+#: good day sets a baseline nobody can keep.
+WINDOW_RUNS = 7
 #: How many contributors a finding names.
 TOP = 3
 #: The token estimate's formula, named in each prose reading's note.
@@ -137,6 +185,18 @@ ESTIMATE_FORMULA = "bytes // 4"
 ALWAYS_LOADED = ("CLAUDE.md",)
 AGENT_GUIDES_GLOB = ".claude/agents/*.md"
 CONTRIBUTING = "CONTRIBUTING.md"
+
+#: The docs measures of #10389 item M (#16325): recorded, never judged (no
+#: baseline may name them, so they are not in :data:`METRICS`).
+DOCS_METRICS = (
+    *(f"docs-words-{audience}" for audience in check_docs_page_structure.AUDIENCES),
+    "docs-chapters-over-ceiling",
+    "docs-chapters-without-opening-block",
+    "docs-copied-passages",
+    "docs-known-unpinned-claims",
+)
+#: The record a planted-false-sentence test keeps of the claims no test refuses.
+KNOWN_UNPINNED = "KNOWN_UNPINNED"
 
 #: Every metric a baseline may name: the names ``scripts/process_guards.json``
 #: lists under ``efficiency_metrics`` (#11032), which an ``Efficiency-Metric:``
@@ -149,19 +209,15 @@ METRICS = (
     "review-rounds-per-pr",
     "slowest-ci-job",
     "hot-file-prose-tokens",
+    "review-core-tokens",
+    "process-guard-none-share",
 )
 
-#: A verdict comment's first line, after ``*``, ``#``, ``>`` and backticks are
-#: dropped: the verdict alone, or after a heading that names a review or a
-#: verdict and ends in a colon. ``Handoff for the review FIX round`` and
-#: ``Fix round at <sha>`` are not verdicts.
-VERDICT_RE = re.compile(
-    r"^(?:[^:\n]*\b(?i:review|verdict)\b[^:\n]*:\s*)?(?P<verdict>MERGE|FIX)\b"
-)
-_STRIP_RE = re.compile(r"[*#>`]")
 _BASELINE_RE = re.compile(
     r"^(?P<metric>[a-z0-9-]+)\s+(?P<baseline>\d+(?:\.\d+)?)\s+(?P<tolerance>\d+(?:\.\d+)?)(?P<percent>%)?$"
 )
+_HOLD_OPEN_RE = re.compile(r"#\s*hold\s*:", re.IGNORECASE)
+_HOLD_RE = re.compile(r"# hold: (?P<metric>\S+) - (?P<reason>\S.*)$")
 _KEY_RE = re.compile(r"<!-- efficiency-ratchet: (?P<key>[^ ]*) -->")
 
 
@@ -181,8 +237,32 @@ class Baseline:
     tolerance: float
 
 
+def held_metrics(text: str) -> dict[str, str]:
+    """``{metric: reason}`` for each ``# hold: <metric> - <reason>`` line.
+
+    A held metric is never lowered (a refused lowering, #15586). A hold with no
+    reason, or of a metric that is not one, is refused: it would hold nothing.
+    """
+    held: dict[str, str] = {}
+    for number, raw in enumerate(text.splitlines(), start=1):
+        if not _HOLD_OPEN_RE.match(raw.strip()):
+            continue
+        match = _HOLD_RE.match(raw.strip())
+        if match is None or match.group("metric") not in METRICS:
+            raise Unreadable(
+                f"{BASELINES_RELATIVE}:{number}: not '# hold: <metric> - <reason>'"
+            )
+        held[match.group("metric")] = match.group("reason")
+    return held
+
+
 def parse_baselines(text: str) -> dict[str, Baseline]:
-    """``{metric: Baseline}``; comments and blank lines skipped, anything else refused."""
+    """``{metric: Baseline}``; comments and blank lines skipped, anything else refused.
+
+    A malformed ``# hold:`` line is refused here too, so ``check_file_size.py``
+    reds the pull request that adds one.
+    """
+    held_metrics(text)
     found: dict[str, Baseline] = {}
     for number, raw in enumerate(text.splitlines(), start=1):
         line = raw.strip()
@@ -244,13 +324,9 @@ class Reading:
 
 
 def verdict_of(body: str) -> str | None:
-    """``MERGE`` or ``FIX`` when the comment's first non-empty line is a verdict."""
-    for raw in body.splitlines():
-        line = _STRIP_RE.sub("", raw).strip()
-        if line:
-            match = VERDICT_RE.match(line)
-            return match.group("verdict") if match else None
-    return None
+    """``ARM``, ``FIX`` or ``BLOCK``: the kind ``review_verdict.parse`` reads, else None."""
+    verdict = review_verdict.parse(body)
+    return verdict.kind if verdict else None
 
 
 def _by_person(comment: Mapping[str, Any]) -> bool:
@@ -287,6 +363,33 @@ def review_rounds(merged_prs: Sequence[Mapping[str, Any]]) -> Reading:
         sum(rounds.values()) / len(rounds),
         tuple(f"#{number} {count} rounds" for number, count in top),
         note,
+    )
+
+
+def none_share(merged_prs: Sequence[Mapping[str, Any]]) -> Reading:
+    """The share of merged pull requests whose rendered body declares ``Process-Guard: none``.
+
+    Read as the process-guard step reads it (#15584). The newest declaring
+    pull requests are the contributors.
+    """
+    metric = "process-guard-none-share"
+    unread = [pr["number"] for pr in merged_prs if "bodyHTML" not in pr]
+    if unread or not merged_prs:
+        why = "no rendered body read: " if unread else "no merged pull request"
+        return Reading(metric, None, (), why + " ".join(f"#{n}" for n in unread[:TOP]))
+    declaring = sorted(
+        (
+            pr["number"]
+            for pr in merged_prs
+            if check_process_guard.declares_none(pr["bodyHTML"] or "")
+        ),
+        reverse=True,
+    )
+    return Reading(
+        metric,
+        len(declaring) / len(merged_prs),
+        tuple(f"#{number}" for number in declaring[:TOP]),
+        f"{len(declaring)} of {len(merged_prs)} merged declare Process-Guard: none",
     )
 
 
@@ -348,6 +451,135 @@ def prose_tokens(root: Path) -> Reading:
         tuple(f"{path} {tokens}" for path, tokens in top),
         f"{len(sizes)} file(s), estimate {ESTIMATE_FORMULA}",
     )
+
+
+def review_core_tokens(root: Path) -> Reading:
+    """The review route's ``core`` must-read in tokens (#11478).
+
+    The number every review reads whatever the diff touches, from the same
+    function the PR-time test holds down (``review_rules_for.core_tokens``).
+    The largest core sections are named. A tree with no readable map reads
+    nothing, which is an UNREAD watch and not a core of zero.
+    """
+    try:
+        rules = review_rules_for.load_map(root)
+        sections = review_rules_for.must_read(root, list(rules["core"]))
+        total = review_rules_for.core_tokens(root)
+    except (OSError, ValueError, KeyError, SystemExit):
+        return Reading("review-core-tokens", None, (), "no readable review rules map")
+    top = sorted(sections, key=lambda item: (-item.size, item.file, item.first_line))[
+        :TOP
+    ]
+    return Reading(
+        "review-core-tokens",
+        float(total),
+        tuple(
+            f"{item.file}#{item.heading} {review_rules_for.tokens_of(item.size)}"
+            for item in top
+        ),
+        f"{len(sections)} core section(s), estimate {ESTIMATE_FORMULA}",
+    )
+
+
+def _largest(counts: Mapping[str, int]) -> tuple[str, ...]:
+    """The :data:`TOP` largest of ``counts`` as ``<name> <count>``, ties by name."""
+    top = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:TOP]
+    return tuple(f"{name} {count}" for name, count in top)
+
+
+def _assigned(node: ast.stmt) -> tuple[str | None, ast.expr | None]:
+    """The name a module-level statement assigns, and its value; else ``None``s."""
+    if isinstance(node, ast.Assign) and len(node.targets) == 1:
+        target = node.targets[0]
+        return (target.id, node.value) if isinstance(target, ast.Name) else (None, None)
+    if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+        return node.target.id, node.value
+    return None, None
+
+
+def known_unpinned(root: Path) -> Reading:
+    """The entries of every test module's ``KNOWN_UNPINNED`` record, summed.
+
+    A planted-false-sentence test names there each false sentence no test
+    refuses and asserts it survives, so pinning one forces its entry out
+    (#8483). Only a module-level assignment of a literal dict is a record; any
+    other value under that name, or a module naming it that does not parse,
+    reads nothing and names its file.
+    """
+    metric = "docs-known-unpinned-claims"
+    counts: dict[str, int] = {}
+    for path in sorted((root / "tests").rglob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        if KNOWN_UNPINNED not in text:
+            continue
+        rel = path.relative_to(root).as_posix()
+        try:
+            body = ast.parse(text, filename=rel).body
+        except SyntaxError:
+            return Reading(metric, None, (), f"{rel}: does not parse")
+        for node in body:
+            name, value = _assigned(node)
+            if name != KNOWN_UNPINNED:
+                continue
+            if not isinstance(value, ast.Dict):
+                return Reading(metric, None, (), f"{rel}: {name} is no literal dict")
+            counts[rel] = counts.get(rel, 0) + len(value.keys)
+    return Reading(
+        metric,
+        float(sum(counts.values())),
+        _largest(counts),
+        f"{KNOWN_UNPINNED} entries in {len(counts)} test module(s)",
+    )
+
+
+def docs_readings(root: Path) -> list[Reading]:
+    """The docs measures of #10389 item M, each its gate's own count (#16325).
+
+    The pages are the ones both docs gates read (``tree_texts``); words and
+    chapters over a ceiling are ``check_docs_page_budget``'s, chapters without
+    an opening block and copied passages ``check_docs_page_structure``'s, and
+    the unpinned claims :func:`known_unpinned`'s. Each names its largest.
+    """
+    budget, structure = check_docs_page_budget, check_docs_page_structure
+    texts = structure.tree_texts(root)
+    words = {rel: budget.shape(texts[rel])["words"] for rel in budget.chapters(texts)}
+    readings = []
+    for audience in structure.AUDIENCES:
+        mine = {rel: n for rel, n in words.items() if rel.split("/")[1] == audience}
+        readings.append(
+            Reading(
+                f"docs-words-{audience}",
+                float(sum(mine.values())),
+                _largest(mine),
+                f"{len(mine)} chapter(s), prose words (check_docs_page_budget.shape)",
+            )
+        )
+    over = budget.report(texts)
+    measured = structure.measure(texts)
+    lacking = sorted(measured.lacking[structure.NO_OPENING])
+    copies = Counter(rel for pages in measured.copied.values() for rel in pages)
+    return [
+        *readings,
+        Reading(
+            "docs-chapters-over-ceiling",
+            float(len(over)),
+            tuple(over[:TOP]),
+            "chapters over a ceiling (check_docs_page_budget.report)",
+        ),
+        Reading(
+            "docs-chapters-without-opening-block",
+            float(len(lacking)),
+            tuple(lacking[:TOP]),
+            f"chapters listed {structure.NO_OPENING} (check_docs_page_structure)",
+        ),
+        Reading(
+            "docs-copied-passages",
+            float(len(measured.copied)),
+            _largest(copies),
+            f"sentences of {structure.COPIED_MIN_WORDS}+ words on two pages or more",
+        ),
+        known_unpinned(root),
+    ]
 
 
 def _queue_contributors(
@@ -480,6 +712,11 @@ def judge(
     return findings
 
 
+def _beats(value: float, baseline: Baseline) -> bool:
+    """Whether a reading is under its baseline by more than the tolerance."""
+    return value < baseline.value - baseline.tolerance
+
+
 def lowerable(
     readings: Mapping[str, Reading], baselines: Mapping[str, Baseline]
 ) -> list[str]:
@@ -489,12 +726,90 @@ def lowerable(
         reading = readings.get(metric)
         if reading is None or reading.value is None:
             continue
-        if reading.value < baseline.value - baseline.tolerance:
+        if _beats(reading.value, baseline):
             lines.append(
                 f"{metric}: reading {_fmt(reading.value)} beats baseline "
                 f"{_fmt(baseline.value)} by more than {_fmt(baseline.tolerance)}"
             )
     return lines
+
+
+def window_highest(window: Sequence[Mapping[str, Any]]) -> dict[str, float]:
+    """``{metric: highest}`` over a window of daily ``efficiency.json`` contents.
+
+    A metric that read nothing on any day is left out: that day did not beat its
+    baseline.
+    """
+    highest: dict[str, float] = {}
+    for metric in METRICS:
+        values = [
+            day["readings"][metric]["value"] if metric in day["readings"] else None
+            for day in window
+        ]
+        read = [float(value) for value in values if value is not None]
+        if read and len(read) == len(values):
+            highest[metric] = max(read)
+    return highest
+
+
+def lowerings(
+    highest: Mapping[str, float],
+    baselines: Mapping[str, Baseline],
+    held: Collection[str] = (),
+) -> dict[str, float]:
+    """``{metric: new baseline}`` for each baseline the window's highest beats.
+
+    A ``held`` metric (:func:`held_metrics`) is left alone.
+    """
+    return {
+        metric: highest[metric]
+        for metric, baseline in baselines.items()
+        if metric in highest
+        and metric not in held
+        and _beats(highest[metric], baseline)
+    }
+
+
+def _exact(value: float) -> str:
+    """The reading as ``efficiency.json`` holds it: four decimals, no trailing zero."""
+    return f"{value:.4f}".rstrip("0").rstrip(".")
+
+
+def lowered_text(text: str, values: Mapping[str, float]) -> str:
+    """The baselines file with each metric's baseline replaced, all else kept."""
+    for metric, value in values.items():
+        text = re.sub(
+            rf"^(\s*{re.escape(metric)}\s+)\S+",
+            rf"\g<1>{_exact(value)}",
+            text,
+            flags=re.MULTILINE,
+        )
+    return text
+
+
+def lower(root: Path, files: Sequence[Path]) -> list[str]:
+    """Lower the baselines file from :data:`WINDOW_RUNS` daily ``efficiency.json``.
+
+    One line a lowered baseline. A window of another size, or one that names a file
+    twice, is refused: it is not a week of readings.
+    """
+    if len(files) != WINDOW_RUNS or len({f.resolve() for f in files}) != WINDOW_RUNS:
+        raise Unreadable(
+            f"--lower reads {WINDOW_RUNS} different efficiency.json files, "
+            f"one a daily run; given {len(files)}"
+        )
+    window = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+    path = root / BASELINES_RELATIVE
+    text = path.read_text(encoding="utf-8")
+    baselines = parse_baselines(text)
+    values = lowerings(window_highest(window), baselines, held_metrics(text))
+    if values:
+        path.write_text(lowered_text(text, values), encoding="utf-8")
+    return [
+        f"{metric}: baseline {_exact(baselines[metric].value)} -> {_exact(value)}, "
+        f"the highest of {WINDOW_RUNS} daily readings"
+        for metric, value in values.items()
+    ]
 
 
 def churn_alarm(rate_24h: Reading, merged_24h: int) -> Finding | None:
@@ -594,6 +909,7 @@ query($q: String!, $cursor: String) {
       ... on PullRequest {
         number
         mergedAt
+        bodyHTML
         comments(first: 100) {
           pageInfo { hasNextPage }
           nodes { author { __typename login } body }
@@ -758,6 +1074,9 @@ def evaluate(
         review_rounds(answers["merged_prs"]),
         slowest_ci_job(answers["ci_runs"]),
         prose_tokens(root),
+        review_core_tokens(root),
+        none_share(answers["merged_prs"]),
+        *docs_readings(root),
     ]
     by_metric = {reading.metric: reading for reading in readings}
     findings = judge(by_metric, baselines)
@@ -837,6 +1156,12 @@ def main(argv: list[str] | None = None, *, runner: Runner = run_gh) -> int:
     parser.add_argument("--repo", default=DEFAULT_REPO)
     parser.add_argument("--root", default=str(REPO_ROOT), help="the tree measured")
     parser.add_argument("--replay", help="judge these recorded answers; read nothing")
+    parser.add_argument(
+        "--lower",
+        nargs="+",
+        metavar="JSON",
+        help=f"lower the baselines file from {WINDOW_RUNS} days' efficiency.json",
+    )
     parser.add_argument("--record", help="also write every answer read here")
     parser.add_argument("--json-out", help="also write the readings and findings here")
     parser.add_argument(
@@ -846,6 +1171,10 @@ def main(argv: list[str] | None = None, *, runner: Runner = run_gh) -> int:
     args = parser.parse_args(argv)
     root = Path(args.root)
     try:
+        if args.lower:
+            changed = lower(root, [Path(name) for name in args.lower])
+            print("\n".join(changed) or "No baseline to lower.")
+            return 0
         baselines = parse_baselines(
             (root / BASELINES_RELATIVE).read_text(encoding="utf-8")
         )

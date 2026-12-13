@@ -282,10 +282,22 @@ def _grow(repo: Path) -> None:
     _commit(repo, "docs: one line more")
 
 
-def test_a_growth_with_no_body_is_a_warning_the_packet_does_not_count_as_judged(
+def test_a_growth_with_no_body_fails_the_file_size_row(repo: Path) -> None:
+    """No body could clear a grown file (elastic/prism#15405), so none is waited for."""
+    _grow(repo)
+    done = _gate(repo)
+    out = _out(done)
+    assert done.returncode == 1, out
+    assert _row(out, "FAIL", "file-size"), out
+    assert "docs/big.md" in out
+
+
+def test_a_raised_cap_with_no_body_is_a_warning_the_packet_does_not_count_as_judged(
     repo: Path,
 ) -> None:
-    _grow(repo)
+    """A raised cap is what a body line still clears, so with no body it is not judged."""
+    (repo / "scripts" / "file_size_cap.txt").write_text("cap 1760\n", encoding="utf-8")
+    _commit(repo, "chore: raise the cap")
     done = _gate(repo)
     out = _out(done)
     assert done.returncode == 0, out
@@ -307,7 +319,10 @@ def test_a_growth_the_body_does_not_declare_fails_the_file_size_row(
     assert "docs/big.md" in out
 
 
-def test_a_growth_the_body_declares_passes_the_file_size_row(repo: Path, tmp_path: Path) -> None:
+def test_a_growth_the_body_declares_still_fails_the_file_size_row(
+    repo: Path, tmp_path: Path
+) -> None:
+    """A ``File-Size-Exception`` line for a file no longer clears it (elastic/prism#15405)."""
     _grow(repo)
     body = tmp_path / "body.md"
     body.write_text("File-Size-Exception: `docs/big.md` - one line more\n", encoding="utf-8")
@@ -317,8 +332,8 @@ def test_a_growth_the_body_declares_passes_the_file_size_row(repo: Path, tmp_pat
     )
     done = _gate(repo, "--pr-body-file", str(body))
     out = _out(done)
-    assert done.returncode == 0, out
-    assert _row(out, "PASS", "file-size"), out
+    assert done.returncode == 1, out
+    assert _row(out, "FAIL", "file-size"), out
 
 
 # -- a gate that cannot judge never passes -----------------------------------

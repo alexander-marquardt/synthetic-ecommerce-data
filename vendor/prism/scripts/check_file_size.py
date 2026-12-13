@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Refuse a source or docs file that grows past the line cap (issue #10021).
+"""Refuse a source or docs file that grows past the line or byte cap (#10021, #10104).
 
 Every file the gate measures (:data:`SCOPE`, ``MEASURED_SUFFIXES``) may hold
 at most the cap's number of lines. The cap is the one number checked in, in
 ``scripts/file_size_cap.txt``. Why it is that number, and what the gate cannot
-see, are documented once in ``contributing/file-size-budget.md``; this
+see, are documented once in Docs: file-size-budget; this
 docstring states what the CHECK does.
 
 The one rule
@@ -15,14 +15,23 @@ there, so a new file over the cap and a file the change pushed across the cap
 are both growth. A file that was over the cap at the merge base and did not
 grow passes: the base already held it.
 
-Growth is allowed only when the pull-request body carries
-``File-Size-Exception: `<path>` - <reason>`` for that file. A cap higher than
-the merge base's needs ``File-Size-Exception: cap - <reason>``. The body is
-read as GitHub RENDERS it, through the reader of the docs-impact gate
+No line in the pull-request body clears a file's growth (#15405). A change
+that adds lines to an over-cap file moves at least as many out of it, into a
+new module, in the same change. Until 2026-11-13 the body's
+``File-Size-Exception: `<path>` - <reason>`` waived it, and
+``scripts/file_size_lines.py`` wrote that line from the diff: 200 or more
+merged PRs in one week carried one, so the cap held nothing. The gate no
+longer reads a path's line, and the writer no longer writes one.
+
+``File-Size-Exception`` stays for a cap target only (:func:`policy_target`):
+a cap higher than the merge base's needs ``File-Size-Exception: cap -
+<reason>``, a choice the maintainer makes. The body is read as GitHub RENDERS
+it, through the reader of the docs-impact gate
 (``.github/scripts/check_docs_impact.py``), so a line in an HTML comment or a
-fenced block is not a declaration. It is rendered only when something grew
-and the body holds the label at all (a spent REST quota refuses the render, #11059).
-With no ``--pr-body-file`` a growth is refused: nothing declared it.
+fenced block is not a declaration. It is rendered only when a cap target grew
+and the body holds the label at all (a spent REST quota refuses the render,
+#11059). With no ``--pr-body-file`` such a growth is refused: nothing declared
+it. A raised cap's line ends in ``(say why)``, for its author to replace.
 
 No per-file number is checked in (#10271). A list that every growing or
 shrinking change edited made two queued pull requests conflict on neighbouring
@@ -46,11 +55,29 @@ every session.
 
 The hub byte cap (#10104)
 -------------------------
-``hub-bytes <n>`` holds ``CONTRIBUTING.md`` to the same rule: over n bytes and
-larger than at the merge base is refused, no path exception clears it, and
-raising or dropping the line needs ``File-Size-Exception: hub-bytes - <reason>``.
-Each chapter that moves out of the hub into ``contributing/`` lowers n to the
-size it leaves, so the text cannot grow back.
+``hub-bytes <n>`` holds ``CONTRIBUTING.md`` to the rule of a file: over n bytes
+and larger than at the merge base is a growth, and the PR body's
+``File-Size-Exception: hub-bytes - <reason>`` clears it; the hub's path
+exception does not. Measured from the merge base, a declared growth stays green
+after a sibling grows the hub too, so no change edits n (#12438): raising it was
+the one line two such changes conflicted on. Raising or dropping the line needs
+the same exception line. Each chapter that moves out of the hub into
+``contributing/`` lowers n to the size it leaves, so the text cannot grow back.
+
+A hub line that is only a pointer is what the hub is for, so an addition of
+nothing else passes ``hub-bytes`` while the hub stays under ``hub-ceiling-bytes``.
+``hub-section-bytes <n>`` budgets each ``##`` section, and ``default-load-bytes
+<n>`` the sum every agent is pointed at, and ``core-bytes <n>`` the ``core`` rules:
+``scripts/file_size_budgets.py``.
+
+The file byte cap (#10104)
+--------------------------
+``file-bytes <n>`` is a second cap on every measured file, in bytes: bytes/4 is
+the token proxy, and a file of long prose lines is small to the line cap. A new
+file over n, and a file the change pushed across n, are growth as above.
+``file-bytes-growth <m>`` is what one change may add to a file already over n.
+No line clears a growth past either (#15405); each cap has its own target
+for a raise. Why the allowance exists: Docs: file-size-budget.
 
 ``audit-grep`` passes the event's base: under ``pull_request`` the first
 parent of GitHub's merge commit (``HEAD^1``, the main the merge was built on),
@@ -59,7 +86,7 @@ parent. ``tests/test_file_size_ratchet.py`` runs the check over the repository
 on the ES-free lane with ``--base HEAD``, since that checkout is shallow.
 
 ``--list`` prints every measured file over the cap with its size, largest
-first, and gates nothing.
+first, then every file over only the byte cap, and gates nothing.
 
 A generated file is exempt when the root ``.ignore`` hides it AND
 ``scripts/generated_paths.py`` derives it from a generator's own output list.
@@ -71,6 +98,11 @@ that module because the ``.ignore`` coverage test (#10025) reads the same ones.
 
 Untracked files that ``.gitignore`` does not hide are measured too, so a new
 file reds before it is committed.
+
+``--defaults-from <core checkout>`` is for a sister's tree (#15855): with no
+``scripts/file_size_cap.txt`` the tree is held to core's ``cap`` line alone,
+and with no ``.ignore`` it exempts nothing. A sister carries either file only to
+override core's default.
 
 Reported, not gated (#10020)
 ----------------------------
@@ -94,16 +126,16 @@ base, and says so instead of printing a base size.
 
 Exit status
 -----------
-* 0 -- no over-cap file grew and the cap was not raised, or each such growth
-  has its exception line.
-* 1 -- an over-cap file grew, or the cap was raised, with no well-formed
-  exception line for it; or ``CLAUDE.md`` grew past its byte cap; or the tree
-  holds the retired per-file list.
-* 4 -- only with ``--no-body-is-advisory`` and no ``--pr-body-file``: growth
-  that an exception line could clear, and no body to read one from. The
+* 0 -- no over-cap file grew and no cap was raised, or each raised cap has
+  its exception line.
+* 1 -- an over-cap file grew, whatever the body says (#15405); or a cap was
+  raised with no well-formed exception line for it; or ``CLAUDE.md`` grew past
+  its byte cap; or the tree holds the retired per-file list.
+* 4 -- only with ``--no-body-is-advisory`` and no ``--pr-body-file``: a raised
+  cap that an exception line could clear, and no body to read one from. The
   pre-push gate reports it as a warning before the pull request exists
-  (#10422). The retired list and ``CLAUDE.md`` over its byte cap are still 1,
-  and a body, when given, is judged as without the flag.
+  (#10422). A grown file, the retired list and ``CLAUDE.md`` over its byte cap
+  are still 1, and a body, when given, is judged as without the flag.
 * 3 -- the check could not judge: the cap file or ``.ignore`` is missing or
   malformed, git could not list the tree, the base had no merge base with
   ``HEAD``, the body file did not resolve, or the renderer was unreachable.
@@ -128,16 +160,11 @@ _GITHUB_SCRIPTS = REPO_ROOT / ".github" / "scripts"
 if str(_GITHUB_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_GITHUB_SCRIPTS))
 
-from check_docs_impact import (  # noqa: E402  (path is set up just above)
-    _blocks,
-    _Element,
-)
 from check_review_verdict import (  # noqa: E402
     Renderer,
     Unrenderable,
     _run_gh,
     gh_renderer,
-    parse_html,
     render_when_labelled,
 )
 from efficiency_ratchet import (  # noqa: E402  (path is set up just above)
@@ -151,6 +178,28 @@ from efficiency_ratchet import (  # noqa: E402  (path is set up just above)
 # coverage test, so the two can never disagree (#10021, #10025).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pr_body_draft  # noqa: E402  (path is set up just above)
+from file_size_budgets import (  # noqa: E402  (path is set up just above)
+    CLAUDE_MD,
+    CORE_CAP_TARGET,
+    DEFAULT_LOAD_CAP_TARGET,
+    HUB,
+    HUB_SECTION_CAP_TARGET,
+    added_lines,
+    core_bytes,
+    core_refusal,
+    default_load,
+    default_load_phrase,
+    default_load_refusal,
+    hub_section_refusals,
+    is_pointer_line,
+)
+from file_size_budgets import FENCE_RE as _FENCE_RE  # noqa: E402  (as above)
+from file_size_declared import (  # noqa: E402  (path is set up just above)
+    _LABEL_RE,
+    _RAW_LABEL_RE,
+    WHY_PLACEHOLDER,
+    declared_targets,
+)
 from generated_paths import (  # noqa: E402  (path is set up just above)
     MEASURED_SUFFIXES,
     generated_paths,
@@ -182,8 +231,12 @@ PROSE_CAP_TARGET = "prose-line-cap"
 ROOT_GUIDE_CAP_TARGET = "root-guide-bytes"
 #: The exception target that declares a raised or dropped hub byte cap (#10104).
 HUB_CAP_TARGET = "hub-bytes"
-#: The file every session loads before its first message; held to a byte cap (#10596).
-CLAUDE_MD = "CLAUDE.md"
+#: The exception targets of the byte budgets of #10104: what each file may hold,
+#: what one change may add to a file already over that, what one hub section and
+#: the whole hub may hold, and what every agent is pointed at before its task.
+FILE_BYTES_CAP_TARGET = "file-bytes"
+FILE_BYTES_GROWTH_TARGET = "file-bytes-growth"
+HUB_CEILING_TARGET = "hub-ceiling-bytes"
 #: The agent definitions together, held to a shrink-only byte cap like
 #: CLAUDE.md's (#10361): an agent loads its definition on every call.
 AGENT_GUIDES_CAP_TARGET = "agent-guide-bytes"
@@ -217,28 +270,17 @@ SCOPE: tuple[str, ...] = (
 )
 
 #: Printed every run, never gated: the hub's lines and bytes (#10020), the dir's lines.
-REPORTED_FILE = "CONTRIBUTING.md"
+REPORTED_FILE = HUB
 REPORTED_DIR = "contributing/"
 
 _CAP_RE = re.compile(r"^cap (?P<cap>[1-9]\d*)$")
 _PROSE_CAP_RE = re.compile(r"^prose-line-cap (?P<cap>[1-9]\d*)$")
 #: One parsing path for every ``<name>-bytes <n>`` line (#10596, #10104, #10361).
-_BYTE_CAP_RE = re.compile(
-    rf"^(?P<target>{ROOT_GUIDE_CAP_TARGET}|{AGENT_GUIDES_CAP_TARGET}|{HUB_CAP_TARGET})"
-    r" (?P<cap>[1-9]\d*)$"
-)
-_FENCE_RE = re.compile(r"^\s*(?:```|~~~)")
+_BYTE_CAP_RE = re.compile(r"^(?P<target>[a-z-]+-bytes(?:-growth)?) (?P<cap>[1-9]\d*)$")
 #: An ``@path`` import in CLAUDE.md: an ``@`` opening a token, then a non-space.
 _IMPORT_RE = re.compile(r"(?:^|(?<=\s))@(?=\S)")
 _CODE_SPAN_RE = re.compile(r"(`+).*?\1")
 _HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(?P<start>\d+)(?:,(?P<count>\d+))? @@")
-_LABEL_RE = re.compile(r"^\s*file-size-exception\s*:(?P<rest>.*)$", re.IGNORECASE)
-#: The label's name anywhere in the body as written, colon or no colon (``**label**:``
-#: renders to a line that reads). A body without it is not rendered
-#: (:func:`render_when_labelled`): the Markdown API spends the shared REST quota.
-_RAW_LABEL_RE = re.compile(r"file-size-exception", re.IGNORECASE)
-_EXCEPTION_RE = re.compile(r"^\s*(?P<target>\S+)\s+(?:—|–|--?)\s*(?P<reason>.*?)\s*$")
-_HAS_CONTENT_RE = re.compile(r"[^\W_]")
 
 
 class CouldNotJudge(Exception):
@@ -269,6 +311,18 @@ class Caps:
     agent_guides: int | None = None
     #: Bytes :data:`REPORTED_FILE`, the hub, may hold; ``None``: not capped (#10104).
     hub: int | None = None
+    #: Bytes any measured file may hold; ``None``: not capped (#10104).
+    file_bytes: int | None = None
+    #: Bytes one change may add to a file over ``file_bytes``; ``None``: none.
+    file_bytes_growth: int | None = None
+    #: Bytes one ``##`` section of the hub may hold; ``None``: not capped.
+    hub_section: int | None = None
+    #: Bytes the hub may hold, pointer lines included; ``None``: no ceiling.
+    hub_ceiling: int | None = None
+    #: Bytes the default load may sum to (:func:`default_load`); ``None``: not capped.
+    default_load: int | None = None
+    #: Bytes the ``core`` delivery class may hold (:func:`core_bytes`); ``None``: not capped.
+    core: int | None = None
 
     def byte_caps(self) -> dict[str, int | None]:
         """``{target: bytes}`` for each byte-capped file set (see :func:`byte_sums`)."""
@@ -279,7 +333,16 @@ class Caps:
 
     def raisable(self) -> dict[str, int | None]:
         """Each byte cap a change may raise or drop only with its own exception line."""
-        return {**self.byte_caps(), HUB_CAP_TARGET: self.hub}
+        return {
+            **self.byte_caps(),
+            HUB_CAP_TARGET: self.hub,
+            FILE_BYTES_CAP_TARGET: self.file_bytes,
+            FILE_BYTES_GROWTH_TARGET: self.file_bytes_growth,
+            HUB_SECTION_CAP_TARGET: self.hub_section,
+            HUB_CEILING_TARGET: self.hub_ceiling,
+            DEFAULT_LOAD_CAP_TARGET: self.default_load,
+            CORE_CAP_TARGET: self.core,
+        }
 
 
 #: A byte cap's field on :class:`Caps`.
@@ -287,14 +350,19 @@ _BYTE_CAP_FIELDS = {
     ROOT_GUIDE_CAP_TARGET: "root_guide",
     AGENT_GUIDES_CAP_TARGET: "agent_guides",
     HUB_CAP_TARGET: "hub",
+    FILE_BYTES_CAP_TARGET: "file_bytes",
+    FILE_BYTES_GROWTH_TARGET: "file_bytes_growth",
+    HUB_SECTION_CAP_TARGET: "hub_section",
+    HUB_CEILING_TARGET: "hub_ceiling",
+    DEFAULT_LOAD_CAP_TARGET: "default_load",
+    CORE_CAP_TARGET: "core",
 }
 
 
 def parse_cap(text: str) -> Caps:
     """The caps from the cap file: comments and blank lines, one ``cap <n>``, and
-    at most one each of ``prose-line-cap <n>`` and the three byte caps
-    (``root-guide-bytes``, ``agent-guide-bytes``, ``hub-bytes``); any other line
-    is malformed."""
+    at most one each of ``prose-line-cap <n>`` and the byte caps
+    (:data:`_BYTE_CAP_FIELDS`); any other line is malformed."""
     lines = [
         line.strip()
         for line in text.splitlines()
@@ -313,7 +381,11 @@ def parse_cap(text: str) -> Caps:
             prose = int(as_prose.group("cap"))
             continue
         as_bytes = _BYTE_CAP_RE.match(line)
-        if as_bytes is not None and as_bytes.group("target") not in byte_caps:
+        if (
+            as_bytes is not None
+            and as_bytes.group("target") in _BYTE_CAP_FIELDS
+            and as_bytes.group("target") not in byte_caps
+        ):
             byte_caps[as_bytes.group("target")] = int(as_bytes.group("cap"))
             continue
         cap = None
@@ -321,9 +393,8 @@ def parse_cap(text: str) -> Caps:
     if cap is None:
         raise CouldNotJudge(
             f"{CAP_RELATIVE} must hold exactly one 'cap <lines>' line, and at most "
-            "one 'prose-line-cap <characters>' line and one each of the "
-            "'root-guide-bytes', 'agent-guide-bytes' and 'hub-bytes' lines, besides "
-            "comments"
+            "one 'prose-line-cap <characters>' line and one each of the byte caps "
+            f"({', '.join(_BYTE_CAP_FIELDS)}), besides comments"
         )
     return Caps(
         lines=cap,
@@ -381,10 +452,16 @@ def _listed(root: Path, *args: str, present: bool = False) -> set[str]:
     return {path for path in paths if has_suffix(path, MEASURED_SUFFIXES)}
 
 
-def exempt_files(root: Path) -> set[str]:
-    """The files in scope that ``.ignore`` hides AND a generator writes."""
+def exempt_files(root: Path, *, required: bool = True) -> set[str]:
+    """The files in scope that ``.ignore`` hides AND a generator writes.
+
+    With *required* false, a tree with no ``.ignore`` exempts nothing: a
+    sister's tree that takes core's defaults (#15855).
+    """
     ignore = root / IGNORE_RELATIVE
     if not ignore.is_file():
+        if not required:
+            return set()
         raise CouldNotJudge(
             f"{IGNORE_RELATIVE} is missing; it is the generated-file list"
         )
@@ -412,6 +489,7 @@ def renamed_from(root: Path, base: str, head: str | None = None) -> dict[str, st
         "--name-status",
         "-z",
         "--diff-filter=R",
+        "--end-of-options",
         base,
         *([head] if head is not None else []),
         "--",
@@ -427,16 +505,28 @@ def renamed_from(root: Path, base: str, head: str | None = None) -> dict[str, st
     return renames
 
 
+def _merging(root: Path) -> bool:
+    """Whether a merge is in progress: ``MERGE_HEAD`` is in the git directory."""
+    return (
+        root / _git(root, "rev-parse", "--git-path", "MERGE_HEAD").strip()
+    ).is_file()
+
+
 def merge_base(root: Path, base: str) -> str:
     """The commit the change is measured from: the merge base of ``base`` and HEAD.
 
     In CI that is the event's base itself, because the checked-out commit
     descends from it; locally it is where the branch left ``origin/main``.
+    While a merge is in progress ``HEAD`` is still the branch's old tip, so it
+    is the base the merge commit will have: that of ``base`` and a merge of
+    ``HEAD`` and ``MERGE_HEAD``. A merge of main is then measured from main,
+    and a cap main raised or a hub main grew is not the branch's (#12444).
     """
     if base.startswith("-"):
         raise CouldNotJudge(f"{base!r} is not a revision")
+    heads = ("HEAD", "MERGE_HEAD") if _merging(root) else ("HEAD",)
     try:
-        return _git(root, "merge-base", base, "HEAD").strip()
+        return _git(root, "merge-base", base, *heads).strip()
     except CouldNotJudge as error:
         raise CouldNotJudge(
             f"{error}; pass --base with a revision HEAD shares history with"
@@ -499,72 +589,6 @@ def measure(root: Path, exempt: set[str]) -> dict[str, int]:
     return sizes
 
 
-# A code span's text is fenced in these marks, so the target alone may sit in one.
-_SPAN_OPEN, _SPAN_CLOSE = "\x02", "\x03"
-_SPAN_TARGET_RE = re.compile(
-    rf"^\s*{_SPAN_OPEN}(?P<target>[^{_SPAN_OPEN}{_SPAN_CLOSE}\s]+){_SPAN_CLOSE}"
-    r"\s+(?:—|–|--?)\s*(?P<reason>.*?)\s*$"
-)
-
-
-def _lines_with_spans(node: _Element) -> list[str]:
-    """Like ``_text_lines``, but an inline code span is kept, fenced in marks.
-
-    GitHub renders a bare ``__init__`` as bold, so a path with a dunder can only
-    be written in backticks. A fenced block (``pre``) and a line that opens in a
-    span stay unread: the line's label no longer starts the line (#10091, F1).
-    """
-    parts: list[str] = []
-
-    def walk(element: _Element) -> None:
-        for child in element.children:
-            if isinstance(child, str):
-                parts.append(child)
-            elif child.tag == "code":
-                parts.append(_SPAN_OPEN + "".join(_all_text(child)) + _SPAN_CLOSE)
-            elif child.tag in {"pre", "ul", "ol", "p", "li"}:
-                continue
-            else:
-                walk(child)
-
-    walk(node)
-    return "".join(parts).splitlines()
-
-
-def _all_text(node: _Element) -> list[str]:
-    return [
-        part if isinstance(part, str) else "".join(_all_text(part))
-        for part in node.children
-    ]
-
-
-#: The words the printed exception line ends in, for the agent to replace (#10966).
-#: A reason that still holds them explains nothing, so it declares nothing.
-WHY_PLACEHOLDER = "(say why)"
-
-
-def declared_targets(html: str) -> set[str]:
-    """The targets of every well-formed ``File-Size-Exception:`` line.
-
-    The target is plain text or one code span; the rest of the line must be plain.
-    """
-    targets: set[str] = set()
-    for block in _blocks(parse_html(html)):
-        for raw in _lines_with_spans(block):
-            label = _LABEL_RE.match(raw)
-            if not label:
-                continue
-            rest = label.group("rest")
-            parsed = _SPAN_TARGET_RE.match(rest) or _EXCEPTION_RE.match(rest)
-            if (
-                parsed
-                and _HAS_CONTENT_RE.search(parsed.group("reason"))
-                and WHY_PLACEHOLDER not in parsed.group("reason")
-            ):
-                targets.add(parsed.group("target"))
-    return targets
-
-
 # ---------------------------------------------------------------------------
 # The rule
 # ---------------------------------------------------------------------------
@@ -576,14 +600,29 @@ def text_at(root: Path, revision: str, relative: str) -> str | None:
     # back to be read. An unknown revision is refused by the rev-parse beside it,
     # so a bad revision cannot pass as "the file did not exist there".
     present = subprocess.run(  # noqa: S603  # argv is the literal "git" "-C", then root and the commit merge_base resolved, plus the cat-file literals and a relative path this module names
-        ["git", "-C", str(root), "cat-file", "-e", f"{revision}:{relative}"],  # noqa: S607  # the literal "git" is resolved on PATH; root and revision are named on the S603 line above
+        [  # noqa: S607  # the literal "git" is resolved on PATH; root and revision are named on the S603 line above
+            "git",
+            "-C",
+            str(root),
+            "cat-file",
+            "-e",
+            "--end-of-options",
+            f"{revision}:{relative}",
+        ],
         capture_output=True,
         check=False,
     )
     if present.returncode != 0:
-        _git(root, "rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}")
+        _git(
+            root,
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "--end-of-options",
+            f"{revision}^{{commit}}",
+        )
         return None
-    return _git(root, "show", f"{revision}:{relative}")
+    return _git(root, "show", "--end-of-options", f"{revision}:{relative}")
 
 
 def cap_at(root: Path, revision: str) -> Caps | None:
@@ -619,6 +658,37 @@ def check_tree(
             source = f" (renamed from {old})" if old != path else ""
             grew[path] = (
                 f"grew from {was} to {lines} lines{source}, over the cap of {cap}"
+            )
+    return grew
+
+
+def check_tree_bytes(
+    sizes: dict[str, int],
+    before: dict[str, int],
+    cap: int,
+    allowance: int,
+    renamed: dict[str, str] | None = None,
+) -> dict[str, str]:
+    """``{path: what it did}`` for each file refused by its byte size (#10104).
+
+    As :func:`check_tree`, in bytes, but a file already over the cap may gain
+    *allowance* in one change. Its path's exception line clears it.
+    """
+    origin = renamed or {}
+    grew: dict[str, str] = {}
+    for path, size in sorted(sizes.items()):
+        if size <= cap:
+            continue
+        old = origin.get(path, path)
+        was = before.get(old)
+        if was is None:
+            grew[path] = f"new at {size} bytes, over the byte cap of {cap}"
+        elif was <= cap:
+            grew[path] = f"grew from {was} to {size} bytes, over the byte cap of {cap}"
+        elif size - was > allowance:
+            grew[path] = (
+                f"grew by {size - was} bytes, from {was} to {size}, more than the"
+                f" {allowance} one change may add to a file over the byte cap of {cap}"
             )
     return grew
 
@@ -670,7 +740,13 @@ def byte_capped_paths(root: Path, revision: str | None) -> set[str]:
         }
     else:
         listed = _git(
-            root, "ls-tree", "--name-only", "-z", revision, f"{AGENT_GUIDES_DIR}/"
+            root,
+            "ls-tree",
+            "--name-only",
+            "-z",
+            "--end-of-options",
+            revision,
+            f"{AGENT_GUIDES_DIR}/",
         )
         agents = {p for p in listed.split("\0") if p.endswith(".md")}
     return {CLAUDE_MD} | agents
@@ -690,24 +766,83 @@ def byte_sums(sizes: dict[str, int]) -> dict[str, int | None]:
 
 
 def hub_refusal(caps: Caps, now: int | None, before: int | None) -> str | None:
-    """Why the hub is refused, or ``None`` (#10104).
+    """Why the hub is refused past its ceiling, or ``None`` (#10104).
 
-    As :func:`byte_cap_refusal` for :data:`REPORTED_FILE`: over its byte cap
-    and holding more bytes than at the merge base. A path exception does not
-    clear it: the chapter's text goes to a ``contributing/`` topic file with a
-    pointer left in the hub, or the cap is raised with its own exception line.
+    Over ``hub-ceiling-bytes`` and holding more bytes than at the merge base.
+    No exception line clears it, pointer lines included: the text moves to a
+    ``contributing/`` topic file, or the ceiling is raised with its own line.
     """
-    cap = caps.hub
-    if cap is None or now is None or now <= cap or now <= (before or 0):
+    ceiling = caps.hub_ceiling
+    if now is None or now <= (before or 0) or ceiling is None or now <= ceiling:
         return None
     return (
-        f"{REPORTED_FILE}: {now} bytes, over the {HUB_CAP_TARGET} cap of {cap}"
+        f"{REPORTED_FILE}: {now} bytes, over the {HUB_CEILING_TARGET} cap of {ceiling}"
         f" (it was {before if before is not None else 'absent'} at the merge base)."
         " The hub is the table of contents (#10104): put the new text in the"
         " contributing/ topic file it belongs in and leave a pointer, or raise the"
-        f" cap with 'File-Size-Exception: {HUB_CAP_TARGET} - <reason>'"
+        f" cap with 'File-Size-Exception: {HUB_CEILING_TARGET} - <reason>'"
         " (contributing/file-size-budget.md)."
     )
+
+
+def hub_growth(
+    caps: Caps, now: int | None, before: int | None, pointer_only: bool = False
+) -> str | None:
+    """How the hub grew past ``hub-bytes``, or ``None`` (#10104, #12438).
+
+    Over its byte cap and holding more bytes than at the merge base. As a
+    file's growth, it is cleared by the PR body's ``File-Size-Exception:
+    hub-bytes - <reason>`` line and not by the hub's path exception. It is
+    measured from the merge base, so no change edits the number: two changes
+    that each grow the hub merge in either order with no edit (#12438).
+    An addition of only pointer lines (*pointer_only*) does not count, and the
+    ceiling is what bounds it, so with no ceiling it counts.
+    """
+    if now is None or now <= (before or 0) or caps.hub is None or now <= caps.hub:
+        return None
+    if pointer_only and caps.hub_ceiling is not None:
+        return None
+    return (
+        f"{REPORTED_FILE}: {now} bytes, over the {HUB_CAP_TARGET} cap of {caps.hub}"
+        f" (it was {before if before is not None else 'absent'} at the merge base)"
+    )
+
+
+def hub_refusals(
+    root: Path, caps: Caps, base_commit: str, now: int | None, was: int | None
+) -> tuple[list[str], str | None]:
+    """The hub's refusals (its ceiling, its sections) and its growth past ``hub-bytes``.
+
+    The refusals no exception line clears; the growth is declared (:func:`hub_growth`).
+    A hub refused past its ceiling has no growth to declare: no line clears it.
+    """
+    if now is None or (caps.hub_section is None and caps.hub_ceiling is None):
+        return [], hub_growth(caps, now, was)
+    try:
+        text = read_if_present(root / REPORTED_FILE) or ""
+    except (OSError, ValueError) as error:
+        raise CouldNotJudge(str(error)) from error
+    before = text_at(root, base_commit, REPORTED_FILE) or ""
+    sections = hub_section_refusals(caps.hub_section, before, text)
+    refusal = hub_refusal(caps, now, was)
+    if refusal is not None:
+        return [refusal, *sections], None
+    pointers = all(map(is_pointer_line, added_lines(before, text)))
+    return sections, hub_growth(caps, now, was, pointers)
+
+
+def _default_load(root: Path) -> dict[str, int]:
+    try:
+        return default_load(root)
+    except (OSError, ValueError, LookupError) as error:
+        raise CouldNotJudge(f"the default load could not be read: {error}") from error
+
+
+def _core_bytes(root: Path) -> int:
+    try:
+        return core_bytes(root)
+    except (OSError, ValueError, LookupError) as error:
+        raise CouldNotJudge(f"the core rules could not be read: {error}") from error
 
 
 def root_guide_import_refusal(text: str) -> str | None:
@@ -789,6 +924,15 @@ def report(root: Path, sizes: dict[str, int], cap: int, hub: str) -> str:
         f"{over} over it. Reported, not gated: {REPORTED_FILE} "
         f"{rulebook_lines} lines and {hub}, hand-written {REPORTED_DIR} {guides} lines."
     )
+
+
+def measure_bytes(root: Path, paths: set[str]) -> dict[str, int]:
+    """``{path: bytes}`` for each of ``paths`` still in the tree."""
+    return {
+        path: len(data)
+        for path in paths
+        if (data := read_bytes_if_present(path, root=root)) is not None
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -875,6 +1019,7 @@ def added_prose(
         "--no-renames",
         "--src-prefix=a/",
         "--dst-prefix=b/",
+        "--end-of-options",
         base_commit,
         "--",
         *PROSE_SCOPE,
@@ -989,22 +1134,66 @@ def _declared(body_file: str | None, render: Renderer | None) -> set[str] | None
     return declared_targets(html)
 
 
-def _measured(root: Path) -> tuple[Caps, set[str], dict[str, int]]:
-    cap_file = root / CAP_RELATIVE
+def rendered_from(html: Path) -> Renderer:
+    """The body as the caller already rendered it, for a run with no ``gh`` token.
+
+    The VM's mechanical checks render the body with their own ``gh`` and run this
+    script under a scrubbed environment (#12372).
+    """
+
+    def render(_body: str) -> str:
+        if not html.is_file():
+            raise Unrenderable(f"the rendered body {html} does not exist")
+        return html.read_text(encoding="utf-8", errors="replace")
+
+    return render
+
+
+def default_caps(core: Path) -> Caps:
+    """Core's line cap alone: what a sister tree with no cap file is held to (#15855).
+
+    Core's byte caps measure core's own files (``CLAUDE.md``, the hub, the agent
+    guides), so a sister takes none of them.
+    """
+    cap_file = core / CAP_RELATIVE
     if not cap_file.is_file():
+        raise CouldNotJudge(
+            f"--defaults-from {core} holds no {CAP_RELATIVE}, so there is no core "
+            "cap to hold the tree to; point it at an elastic/prism checkout, or add "
+            f"a {CAP_RELATIVE} of the tree's own"
+        )
+    return Caps(lines=parse_cap(cap_file.read_text(encoding="utf-8")).lines)
+
+
+def _measured(
+    root: Path, defaults: Path | None = None
+) -> tuple[Caps, set[str], dict[str, int]]:
+    cap_file = root / CAP_RELATIVE
+    if cap_file.is_file():
+        caps = parse_cap(cap_file.read_text(encoding="utf-8"))
+    elif defaults is not None:
+        caps = default_caps(defaults)
+    else:
         raise CouldNotJudge(f"{CAP_RELATIVE} is missing")
-    caps = parse_cap(cap_file.read_text(encoding="utf-8"))
-    exempt = exempt_files(root)
+    exempt = exempt_files(root, required=defaults is None)
     return caps, exempt, measure(root, exempt)
 
 
-def list_main(root: Path) -> int:
-    caps, _exempt, sizes = _measured(root)
+def list_main(root: Path, defaults: Path | None = None) -> int:
+    caps, _exempt, sizes = _measured(root, defaults)
     cap = caps.lines
     print(report(root, sizes, cap, hub_phrase(hub_bytes(root), None, base_read=False)))
+    if caps.default_load is not None:
+        print(default_load_phrase(caps.default_load, _default_load(root)))
     for path, lines in sorted(sizes.items(), key=lambda item: (-item[1], item[0])):
         if lines > cap:
             print(f"{lines:>6} {path}")
+    if caps.file_bytes is not None:
+        under = {path for path, lines in sizes.items() if lines <= cap}
+        by_size = measure_bytes(root, under).items()
+        for path, size in sorted(by_size, key=lambda item: (-item[1], item[0])):
+            if size > caps.file_bytes:
+                print(f"{size:>6} bytes {path}")
     return 0
 
 
@@ -1016,15 +1205,37 @@ SPLIT_HINT = (
 )
 
 
-def exception_line(target: str, what: str) -> str:
-    """The ``File-Size-Exception`` line one growth needs, accepted pasted as is (#10966).
+#: What a line ``scripts/file_size_lines.py`` wrote for a grown file said in place
+#: of a reason (#13716). No line clears a file's growth since #15405, and the
+#: writer drops a line that carries this from a body.
+WRITTEN_REASON = "written from the diff by scripts/file_size_lines.py"
+#: Why a grown file's refusal names no line to add (#15405).
+NO_WAIVER = (
+    "No line clears a file's growth (#15405): move at least as much out of it, "
+    "into a new module, as the change adds"
+)
 
-    The reason starts with the measured size and the cap, and asks for the why
-    in plain words. No angle brackets: the body is read as GitHub renders it,
-    where ``<reason>`` is an HTML tag and renders to nothing, so a line printed
-    that way declared nothing and the next refusal repeated this one.
+
+def policy_target(target: str) -> bool:
+    """A cap or a baseline, raised or dropped: a choice whose reason only its author knows."""
+    return target in {CAP_TARGET, PROSE_CAP_TARGET, *_BYTE_CAP_FIELDS, *METRICS}
+
+
+def exception_line(target: str, what: str) -> str:
+    """The ``File-Size-Exception`` line a raised cap needs, accepted pasted as is (#10966).
+
+    It asks for the why in plain words. No angle brackets: the body is read as
+    GitHub renders it, where ``<reason>`` is an HTML tag and renders to nothing.
+    A grown file has no line (#15405): :func:`remedy`.
     """
     return f"File-Size-Exception: `{target}` - {what}; the split waits because {WHY_PLACEHOLDER}"
+
+
+def remedy(target: str, what: str) -> str:
+    """What clears one growth: a cap's exception line, or a file's move (#15405)."""
+    if policy_target(target):
+        return exception_line(target, what)
+    return f"`{target}`: {what}. {NO_WAIVER}."
 
 
 def print_unread_lines(body_file: str, targets: set[str]) -> None:
@@ -1065,17 +1276,18 @@ def check_main(
     body_file: str | None,
     render: Renderer | None,
     no_body_is_advisory: bool = False,
+    defaults: Path | None = None,
 ) -> int:
     if (root / RETIRED_RELATIVE).is_symlink() or (root / RETIRED_RELATIVE).exists():
         print(
             f"file-size: {RETIRED_RELATIVE} is retired and this tree holds it "
             f"(#10271). Run `git rm {RETIRED_RELATIVE}`: if merging main stopped "
             "on it, that is the resolution. A file your change grew past the cap "
-            "takes a 'File-Size-Exception: `<path>` - <reason>' line in the PR "
-            "body instead of a line in that list."
+            "moves as much out of it as the change adds, into a new module "
+            "(#15405), instead of a line in that list."
         )
         return 1
-    caps, exempt, sizes, base_commit, grew = _growth(root, base)
+    caps, exempt, sizes, base_commit, grew = _growth(root, base, defaults)
     cap = caps.lines
     core_now = read_bytes_if_present(root / CLAUDE_MD)
     core_refusals: list[str] = []
@@ -1105,16 +1317,31 @@ def check_main(
             core_refusals.append(import_refusal)
     now = hub_bytes(root)
     was, base_read = hub_bytes_at(root, base_commit)
-    if caps.hub is not None:
-        if not base_read and now is not None and now > caps.hub:
-            raise CouldNotJudge(
-                f"{REPORTED_FILE} is over the {HUB_CAP_TARGET} cap and its size at the"
-                " merge base could not be read, so whether it grew is unknown"
-            )
-        hub_size_refusal = hub_refusal(caps, now, was)
-        if hub_size_refusal is not None:
-            core_refusals.append(hub_size_refusal)
+    if caps.hub is not None and not base_read and now is not None and now > caps.hub:
+        raise CouldNotJudge(
+            f"{REPORTED_FILE} is over the {HUB_CAP_TARGET} cap and its size at the"
+            " merge base could not be read, so whether it grew is unknown"
+        )
+    hub_hard, hub_grew = hub_refusals(root, caps, base_commit, now, was)
+    core_refusals += hub_hard
+    if hub_grew is not None:
+        # A raised cap and a growth past it are declared by the same line.
+        grew[HUB_CAP_TARGET] = "; ".join(
+            filter(None, (grew.get(HUB_CAP_TARGET), hub_grew))
+        )
     print(report(root, sizes, cap, hub_phrase(now, was, base_read=base_read)))
+    if caps.default_load is not None:
+        parts = _default_load(root)
+        print(default_load_phrase(caps.default_load, parts))
+        load_refusal = default_load_refusal(caps.default_load, parts)
+        if load_refusal is not None:
+            core_refusals.append(load_refusal)
+    if caps.core is not None:
+        size = _core_bytes(root)
+        print(f"file-size: the core rules are {size} of {caps.core} bytes.")
+        refused = core_refusal(caps.core, size)
+        if refused is not None:
+            core_refusals.append(refused)
     print(f"file-size: the change is measured from {base_commit[:12]} ({base}).")
     # REPORT-ONLY: printed, never in the exit status; #10203 decides when these gate.
     reported, failure = reported_findings(root, base_commit, caps, exempt, now, was)
@@ -1134,6 +1361,15 @@ def check_main(
     for refusal in core_refusals:
         print(f"file-size: {refusal}")
     hard = 1 if core_refusals else 0
+    # A grown file is refused whatever the body says (#15405): no render for it.
+    files = {t: what for t, what in grew.items() if not policy_target(t)}
+    grew = {t: what for t, what in grew.items() if policy_target(t)}
+    if files:
+        print(f"file-size: {len(files)} over-cap file(s) grew. {NO_WAIVER}:")
+        for target, what in sorted(files.items()):
+            print(f"  {target}: {what}.")
+        print(SPLIT_HINT)
+        hard = 1
     if not grew:
         return hard
     declared = _declared(body_file, render)
@@ -1156,30 +1392,40 @@ def check_main(
     if body_file is not None:
         print_unread_lines(body_file, set(missing))
     print(
-        f"file-size: {len(missing)} undeclared growth(s). Split the file along a real "
-        f"seam, or add to {where}, for each one, this line (finish its reason):"
+        f"file-size: {len(missing)} undeclared cap change(s). Add to {where}, "
+        "for each one, this line, and finish its reason:"
     )
     for target, what in sorted(missing.items()):
         print(f"  {exception_line(target, what)}")
-    print(SPLIT_HINT)
     # Every entry of ``missing`` is one an exception line clears, and with no
-    # body none could have been read; the retired list returned above, and the
-    # CLAUDE.md refusal no line clears keeps the status at 1.
+    # body none could have been read; the retired list returned above, and a
+    # grown file or the CLAUDE.md refusal, which no line clears, keep it at 1.
     advisory = no_body_is_advisory and declared is None and not hard
     return ADVISORY_EXIT_STATUS if advisory else 1
 
 
 def _growth(
-    root: Path, base: str
+    root: Path, base: str, defaults: Path | None = None
 ) -> tuple[Caps, set[str], dict[str, int], str, dict[str, str]]:
     """The measured tree, the merge base, and what grew from it: target -> how."""
-    caps, exempt, sizes = _measured(root)
+    caps, exempt, sizes = _measured(root, defaults)
     cap = caps.lines
     base_commit = merge_base(root, base)
     over = {path for path, lines in sizes.items() if lines > cap}
     renamed = renamed_from(root, base_commit)
     before = sizes_at(root, base_commit, {renamed.get(path, path) for path in over})
     grew = check_tree(sizes, before, cap, renamed)
+    if caps.file_bytes is not None:
+        bytes_now = measure_bytes(root, set(sizes))
+        heavy = {path for path, size in bytes_now.items() if size > caps.file_bytes}
+        bytes_before = sizes_at(
+            root, base_commit, {renamed.get(path, path) for path in heavy}, count=len
+        )
+        allowance = caps.file_bytes_growth or 0
+        for path, what in check_tree_bytes(
+            bytes_now, bytes_before, caps.file_bytes, allowance, renamed
+        ).items():
+            grew.setdefault(path, what)
     # A change that first checks the cap file in raises nothing: no cap preceded it.
     caps_before = cap_at(root, base_commit)
     if caps_before is not None and cap > caps_before.lines:
@@ -1246,7 +1492,9 @@ def _carried(root: Path, base_commit: str) -> set[str]:
     """
     paths = set(_git(root, "diff", "--cached", "--name-only", "-z").split("\0"))
     paths |= set(
-        _git(root, "diff", "--name-only", "-z", base_commit, "HEAD").split("\0")
+        _git(
+            root, "diff", "--name-only", "-z", "--end-of-options", base_commit, "HEAD"
+        ).split("\0")
     )
     paths.discard("")
     if CAP_RELATIVE in paths:
@@ -1254,33 +1502,6 @@ def _carried(root: Path, base_commit: str) -> set[str]:
     if BASELINES_RELATIVE in paths:
         paths |= set(METRICS)
     return paths
-
-
-def _merged_in(root: Path) -> set[str]:
-    """The paths a merge in progress stages exactly as the merged branch has them.
-
-    A conflicted merge of main is finished by ``git commit``, so this hook runs
-    while ``HEAD`` is still the branch's old tip: the merge base is the old one,
-    and a file main grew looks like the branch's growth. A staged blob equal to
-    ``MERGE_HEAD``'s is main's, and the push gate, measuring from the merge's
-    new base, does not count it (#10892 review). No merge in progress: empty.
-    """
-    merge_head = root / _git(root, "rev-parse", "--git-path", "MERGE_HEAD").strip()
-    if not merge_head.is_file():
-        return set()
-    staged: dict[str, str] = {}
-    for entry in _git(root, "ls-files", "-s", "-z").split("\0"):
-        meta, _, path = entry.partition("\t")
-        fields = meta.split()
-        if len(fields) == 3 and fields[2] == "0":
-            staged[path] = fields[1]
-    merged: set[str] = set()
-    for entry in _git(root, "ls-tree", "-r", "-z", "MERGE_HEAD").split("\0"):
-        meta, _, path = entry.partition("\t")
-        fields = meta.split()
-        if len(fields) == 3 and staged.get(path) == fields[2]:
-            merged.add(path)
-    return merged
 
 
 def warn_at_commit(
@@ -1291,7 +1512,10 @@ def warn_at_commit(
     agent: bool = False,
     render: Renderer | None = None,
 ) -> int:
-    """The commit-time hook (#10559, #10892): name each exception line growth needs.
+    """The commit-time hook (#10559, #10892): name what clears each growth.
+
+    A grown file is never declared (#15405): its line is the move it needs,
+    and a body changes nothing for it. A raised cap needs its exception line.
 
     With nothing grown it prints nothing and reads no body (pre-commit's own
     hook-id and duration lines still show under ``verbose``). When something
@@ -1313,15 +1537,12 @@ def warn_at_commit(
     tree is measured from the merge base, so a branch that already grew a file
     is judged again on every later commit. Only a growth the commit carries
     (staged, or changed on the branch since the base) is refused; an untracked
-    file pre-commit did not stash only warns. A file that a merge in progress
-    stages exactly as ``MERGE_HEAD`` has it is the merged branch's growth, not
-    this one's, and is not reported (:func:`_merged_in`).
+    file pre-commit did not stash only warns. A merge in progress is measured
+    from the base its commit will have (:func:`merge_base`), as the push gate
+    measures it once it is committed.
     """
     try:
         _caps, _exempt, _sizes, base_commit, grew = _growth(root, base)
-        if grew:
-            merged = _merged_in(root)
-            grew = {t: what for t, what in grew.items() if t not in merged}
     except Exception as error:  # noqa: BLE001 - a check that could not judge must never fail a commit
         print(
             f"file-size warning skipped: {type(error).__name__}: {error}".splitlines()[
@@ -1339,8 +1560,11 @@ def warn_at_commit(
         # drafts it: a file not written yet is no body (#11472).
         absent, body_file = body_file, None
     if body_file:
+        # A body is rendered only for a cap: no line clears a file (#15405); a
+        # missing one is still read, so it is named as one.
+        read = any(map(policy_target, grew)) or not Path(body_file).is_file()
         try:
-            declared = _declared(body_file, render) or set()
+            declared = (_declared(body_file, render) or set()) if read else set()
         except Exception as error:  # noqa: BLE001 - a body that could not be read is the push gate's to judge
             print(
                 f"file-size: the body {body_file} could not be read, so the push gate "
@@ -1348,7 +1572,11 @@ def warn_at_commit(
             )
             refuse = False
         else:
-            missing = {t: what for t, what in grew.items() if t not in declared}
+            missing = {
+                t: what
+                for t, what in grew.items()
+                if t not in declared or not policy_target(t)
+            }
             refuse = True
             for target in sorted(set(grew) - set(missing)):
                 print(f"file-size: {target}: {grew[target]}; declared in {body_file}.")
@@ -1370,40 +1598,40 @@ def warn_at_commit(
         warned, missing = missing, {}
     if warned:
         print(
-            f"file-size WARNING (#10559): {len(warned)} file(s) grew past the line cap "
-            f"from {base_commit[:12]} ({base}). The push is refused unless the PR body "
-            "carries, for each one:"
+            f"file-size WARNING (#10559): {len(warned)} file(s) grew past a size cap "
+            f"from {base_commit[:12]} ({base}). The push is refused until each one "
+            "is cleared; a cap's line goes in the PR body:"
         )
         for target, what in sorted(warned.items()):
-            print(f"  {exception_line(target, what)}")
+            print(f"  {remedy(target, what)}")
     if not missing:
         print(SPLIT_HINT)
         return 0
     if body_file:
-        print_unread_lines(body_file, set(missing))
+        print_unread_lines(body_file, {t for t in missing if policy_target(t)})
         print(
-            f"file-size REFUSED (#10892): {len(missing)} file(s) grew past the line cap "
+            f"file-size REFUSED (#10892): {len(missing)} file(s) grew past a size cap "
             f"from {base_commit[:12]} ({base}), and {BODY_ENV} ({body_file}) does not "
-            "declare them; the push gate would refuse that body after its full run. "
-            "Add to the body, for each one, then commit again:"
+            "clear them; the push gate would refuse that body after its full run. "
+            "Clear each one (a cap's line goes in the body), then commit again:"
         )
     elif absent:
         print(
-            f"file-size REFUSED (#10892): {len(missing)} file(s) grew past the line cap "
+            f"file-size REFUSED (#10892): {len(missing)} file(s) grew past a size cap "
             f"from {base_commit[:12]} ({base}), and {BODY_ENV} names {absent}, which "
-            "does not exist (#11472). Write the body there with, for each one, the "
-            "line below, then commit again:"
+            "does not exist (#11472). Clear each one (a cap's line goes in the body "
+            "you write there), then commit again:"
         )
     else:
         print(
-            f"file-size REFUSED (#10892): {len(missing)} file(s) grew past the line cap "
+            f"file-size REFUSED (#10892): {len(missing)} file(s) grew past a size cap "
             f"from {base_commit[:12]} ({base}), and this agent commit (AGENT_TMP is set) "
-            "names no PR body. Write, for each one, into the body file, then commit "
-            f"again with {BODY_ENV}=<that file> (a WIP backup too: the guard "
-            "refuses an agent's SKIP= on a commit, #11209):"
+            "names no PR body. Clear each one (a cap's line goes in the body file), "
+            f"then commit again with {BODY_ENV}=<that file> (a WIP backup too: the "
+            "guard refuses an agent's SKIP= on a commit, #11209):"
         )
     for target, what in sorted(missing.items()):
-        print(f"  {exception_line(target, what)}")
+        print(f"  {remedy(target, what)}")
     print(SPLIT_HINT)
     return 1
 
@@ -1423,6 +1651,13 @@ def main(
     parser.add_argument(
         "--pr-body-file",
         help="The PR body, read for File-Size-Exception lines when something grew.",
+    )
+    parser.add_argument(
+        "--pr-body-html",
+        help=(
+            "The PR body as GitHub rendered it (POST /markdown), read instead of "
+            "rendering --pr-body-file through gh: for a run with no token."
+        ),
     )
     parser.add_argument(
         "--no-body-is-advisory",
@@ -1449,11 +1684,41 @@ def main(
             "is set and no body is given; otherwise a warning and exit 0."
         ),
     )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        help=(
+            "The tree to judge, when it is not this repository: a sister's checkout, "
+            "as .github/workflows/reusable-file-size.yaml runs it (#10581)."
+        ),
+    )
+    parser.add_argument(
+        "--scope",
+        action="append",
+        help=(
+            "A git pathspec the gate measures in place of SCOPE, repeatable: a tree "
+            "laid out unlike this one names its own (#10581)."
+        ),
+    )
+    parser.add_argument(
+        "--defaults-from",
+        type=Path,
+        help=(
+            "Core's checkout, for a --root tree that takes core's defaults: with no "
+            f"{CAP_RELATIVE} it is held to core's 'cap' line, with no "
+            f"{IGNORE_RELATIVE} it exempts nothing (#15855)."
+        ),
+    )
     args = parser.parse_args(argv)
-    tree = root if root is not None else REPO_ROOT
+    if args.scope:
+        global SCOPE  # noqa: PLW0603  # the layout is the run's, read where SCOPE is read
+        SCOPE = tuple(args.scope)
+    tree = args.root or (root if root is not None else REPO_ROOT)
+    if args.pr_body_html:
+        render = rendered_from(Path(args.pr_body_html))
     try:
         if args.list:
-            return list_main(tree)
+            return list_main(tree, args.defaults_from)
         if args.warn_at_commit:
             return warn_at_commit(
                 tree,
@@ -1463,7 +1728,12 @@ def main(
                 render=render,
             )
         return check_main(
-            tree, args.base, args.pr_body_file, render, args.no_body_is_advisory
+            tree,
+            args.base,
+            args.pr_body_file,
+            render,
+            args.no_body_is_advisory,
+            args.defaults_from,
         )
     except CouldNotJudge as error:
         sys.stderr.write(f"file-size: NOTHING WAS JUDGED -- {error}.\n")

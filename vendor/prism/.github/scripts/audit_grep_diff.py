@@ -125,7 +125,7 @@ describes removing a suppression with no way to clear it.
 Every OTHER caller passes it, and that is not a stylistic preference — a
 caller that omits it reports PASS on a commit message CI will red, which is
 the surprise-in-CI loop the local gates exist to prevent. There are three
-callers, and ``tests/test_audit_grep_diff.py::TestTextTripwireWiring`` pins
+callers, and ``tests/test_audit_grep_text_tripwire.py::TestTextTripwireWiring`` pins
 each one by name:
 
   1. ``.github/workflows/audit-grep.yaml`` — passes it (the CI gate).
@@ -207,6 +207,10 @@ from check_closing_keywords import (  # noqa: E402  (path is set up just above)
     parse_commit_records,
     record_stream_defect,
 )
+
+# The bot logins live with the length cap: the PreToolUse guard imports that
+# module on every comment, and this one takes six times as long to import.
+from check_pr_body_length import BOT_AUTHOR_LOGINS  # noqa: E402  (as above)
 
 # ---------------------------------------------------------------------------
 # Pattern registry — mirrors CONTRIBUTING.md § "Pre-merge audit grep".
@@ -318,7 +322,7 @@ PATTERN_SPECS: list[tuple[str, str]] = [
 # WHAT THIS CLOSES. Until #8331 the ONLY AI-attribution row anywhere in this
 # script was the ``Co-Authored-By Claude`` entry in :data:`PATTERN_SPECS`
 # above: one literal, no colon. Measured on the planted corpus in
-# ``tests/test_audit_grep_diff.py``, that row caught almost nothing — and the
+# ``tests/test_audit_grep_ai_attribution.py``, that row caught almost nothing — and the
 # case it missed most consequentially is the CANONICAL git trailer, because the
 # real trailer carries a colon the literal does not. The FIGURES are published
 # in exactly one place, CONTRIBUTING.md § "AI-attribution text scan", and are
@@ -406,7 +410,7 @@ PATTERN_SPECS: list[tuple[str, str]] = [
 # is different, so a byte-for-byte parity test against it would be wrong.
 # What IS pinned is a SUBSUMPTION property — every shape that script rejects
 # in a commit body is also caught here — by
-# ``tests/test_audit_grep_diff.py::TestAiAttributionSubsumesCommitGate``. That
+# ``tests/test_audit_grep_ai_attribution.py::TestAiAttributionSubsumesCommitGate``. That
 # is the direction drift would hurt: a pattern added there and not here would
 # leave the body surface behind again, which is the exact history this
 # registry exists to end.
@@ -452,7 +456,7 @@ PATTERN_SPECS: list[tuple[str, str]] = [
 # Each entry: ``(human_label, regex)``. The label is echoed in the report AND
 # is what a PR-body block references under ``Hit: <surface> <label>``. The
 # list is pinned to CONTRIBUTING.md § "AI-attribution text scan" by
-# ``tests/test_audit_grep_diff.py::TestAiAttributionParity``.
+# ``tests/test_audit_grep_ai_attribution.py::TestAiAttributionParity``.
 # ---------------------------------------------------------------------------
 
 # The mention-tier labels, named once so the dewrapped pass and the tests
@@ -692,7 +696,7 @@ def _fold_invisibles(text: str) -> str:
 #      prefix — ``CLAUDE.md.backup`` masks only its leading artifact token and
 #      the remainder is still scanned.
 #
-# ``tests/test_audit_grep_diff.py::TestAiAttributionArtifactCarveOut`` drives
+# ``tests/test_audit_grep_ai_attribution.py::TestAiAttributionArtifactCarveOut`` drives
 # all three sides, including the case that matters most: the artifact name and
 # a real footer in the SAME body still reds.
 _AI_ARTIFACT_NAMES: tuple[str, ...] = ("CLAUDE.md", ".claude/")
@@ -730,7 +734,7 @@ def _mask_ai_artifacts(text: str) -> str:
 #
 #   2. They mirror a SEPARATE CONTRIBUTING.md subsection — "Display-fidelity
 #      re-derivation guard" — not the legacy one-liner. The parity test
-#      ``tests/test_audit_grep_diff.py::TestScopedPatternParity`` pins each
+#      ``tests/test_audit_grep_scoped.py::TestScopedPatternParity`` pins each
 #      scoped label/pattern/scope against that subsection so the doc and the
 #      gate cannot drift.
 #
@@ -883,7 +887,7 @@ _LEAF_LABEL_PY_GLOBS: tuple[str, ...] = (
     # THE canonical home -- this module IS the derivation.
     "!packages/prism-engine/src/prism_engine/category_path.py",
     # The three JOIN-KEY homes (#4651 / #4652 kept these raw on purpose; see above).
-    "!packages/prism-studio/src/prism_studio/search/facets/tier_contribution.py",
+    "!packages/prism-app-server/src/prism_app_server/facets/tier_contribution.py",
     "!packages/prism-studio/src/prism_studio/search/response_forwarding.py",
     "!packages/prism-engine/src/prism_engine/rewrite/negation_suppression.py",
     "!**/__tests__/**",
@@ -1155,7 +1159,7 @@ SCOPED_PATTERN_SPECS: list[tuple[str, str, tuple[str, ...]]] = [
 # pass ``raise_on_error=False`` and simply omit the check, and nothing reds. The
 # issue names the hazard exactly — "before a third caller copies whichever it
 # lands next to" — so the remedy is a machine-checked gate, per
-# ``contributing/single-source-of-truth.md``'s preference for a gate over a
+# Docs: single-source-truth's preference for a gate over a
 # documented convention.
 #
 # SCOPE IS THE DIFF HUNK — say so plainly, because #6116 asked for "the same
@@ -1382,7 +1386,7 @@ COMPANION_PATTERN_SPECS: list[tuple[str, str, str, tuple[str, ...]]] = [
 # and this file's own test module contributes one — so the figure is 3 OUTSIDE
 # the gate's own files and 4 including them, and the exclusion is stated rather
 # than folded into the arithmetic. One of them
-# (``docs/measurements/nested-parity-oracle/README.md``) says "repoints the
+# (Docs: nested-parity-oracle) says "repoints the
 # <sector> deployment onto end state A", which is the third line above minus one
 # word. Anchored to its commit for the same reason the census figures are: it is
 # exactly the kind of number the next measurement doc changes. A hard block one adjective away from a phrase the repository writes
@@ -1402,7 +1406,7 @@ COMPANION_PATTERN_SPECS: list[tuple[str, str, str, tuple[str, ...]]] = [
 # AND THE THIRD TOKEN DOES NOT END THE COLLISION — IT MOVES IT ONE WORD OUT.
 # Disclosed rather than fixed, because narrowing further would stop matching the
 # company's actual formal name. The sector word and the third token are ALSO
-# this repository's own compound adjective: ``docs/si/11`` is a tracked,
+# this repository's own compound adjective: ``docs/si/industrial-supply-catalog-data-model`` is a tracked,
 # ``docs/README.md``-linked document titled after it, and 8 tracked lines in 5
 # files pair the two words (measured at ``84af9144``). Those 8 do NOT red — none
 # carries the abbreviation — but a line that adds it does, with no escape hatch:
@@ -1413,7 +1417,7 @@ COMPANION_PATTERN_SPECS: list[tuple[str, str, str, tuple[str, ...]]] = [
 #
 # ACCEPTED, because each of those does literally spell the company's full formal
 # name, which is what this row is for. The escape is to name a slug or a heading
-# after the CATALOG rather than the company, exactly as ``docs/si/11`` does.
+# after the CATALOG rather than the company, exactly as ``docs/si/industrial-supply-catalog-data-model`` does.
 # ``TestIndustrialRetailerFormalRowCollision`` pins these three as RED on
 # purpose, so the cost is visible rather than discovered by whoever trips it.
 #
@@ -1553,7 +1557,7 @@ CUSTOMER_NAME_SPECS: list[tuple[str, str]] = [
 # (#3006, RETIRED: the Engine now stamps an opaque ``fold_key`` and the mirror
 # is deleted — rule (b) dropped in the same PR); a debug verdict mirror
 # duplicates the engine's fold verdict (#3011). Fixed-once is not prevented. See
-# ``contributing/single-source-of-truth.md`` § "Recurrence casebook" and the
+# Docs: single-source-truth § "Recurrence casebook" and the
 # CONTRIBUTING_REVIEW.md checklist item #1 ("does this DERIVE a fact the
 # Engine emit already carries?").
 #
@@ -1581,7 +1585,7 @@ CUSTOMER_NAME_SPECS: list[tuple[str, str]] = [
 # tripped on the shared helper name ``mergePolicyFacetValues`` — whose USE was
 # the CORRECT single-source pattern, not a violation).
 #
-# The parity test ``tests/test_audit_grep_diff.py::TestFrozenDerivationParity``
+# The parity test ``tests/test_audit_grep_frozen.py::TestFrozenDerivationParity``
 # pins the label + regex of every spec against the CONTRIBUTING.md
 # ``frozen-derivation-guard`` table so the doc and the gate cannot drift.
 # ---------------------------------------------------------------------------
@@ -1719,8 +1723,8 @@ FROZEN_DERIVATION_SPECS: list[FrozenDerivationSpec] = [
 # ``specs/7043-facet-row-disclosure-strings.md`` §7.1 states the rule:
 #
 #   "Every user-visible string of the facet row disclosure surface is a field of
-#    the per-value emit, composed in prism_studio/search/facets/marginal.py, and
-#    rendered verbatim. The client owns none of them."
+#    the per-value emit, composed in prism_app_server/facets/marginal_composition.py
+#    and the modules it words a row with, and rendered verbatim. The client owns none of them."
 #
 # §7.1 measures that rule 12/18 TRUE today, and the six client-composed strings
 # it names — S7 (the depth-pill title), S9 (the ``+`` control), S10 (the ``−``
@@ -1941,7 +1945,7 @@ class ClientComposedStringSpec:
 
 
 _CLIENT_STRING_TEACHING = (
-    "compose it in prism_studio/search/facets/marginal.py and render the "
+    "compose it in prism_app_server/facets/marginal_composition.py and render the "
     "emitted field verbatim (specs/7043-… §7.1); the client owns none of "
     "these strings"
 )
@@ -2031,8 +2035,6 @@ class AllowedClientString:
 
 
 _DROPDOWN = ("search-ui/src/features/search/components/FacetPerTierDropdown.tsx",)
-_TOGGLES = ("search-ui/src/features/search/components/FacetValueToggleButtons.tsx",)
-_TREE = ("search-ui/src/features/search/components/CategoryTreeFacet.tsx",)
 
 
 #: The census. Every client composition the scan finds on this surface today, each with the
@@ -2064,77 +2066,49 @@ CLIENT_COMPOSED_STRING_ALLOWLIST: tuple[AllowedClientString, ...] = (
         ),
         covers=("S7", "S8 fallback"),
     ),
-    AllowedClientString(
-        id="include affordance copy",
-        surface="the `+` control's title and aria-label",
-        paths=(
-            "search-ui/src/features/search/components/facetIncludeAffordanceCopy.ts",
-        ),
-        anchors=("Include results with ", "Including ", "Remove inclusion of "),
-        why="#6794 gave it one home; the home is still the client",
-        covers=("S9",),
-    ),
-    AllowedClientString(
-        id="exclude control titles",
-        surface="the `−` control's title and aria-label",
-        paths=_TOGGLES,
-        anchors=("Exclude results with ", "Remove exclusion of "),
-        why="an exclude always narrows, so #6794 left the wording alone — and client-side",
-        covers=("S10",),
-    ),
+    # #7687 RETIRED the exclude control titles (S10), the count-cluster control names, the
+    # exclude-override gesture and all of S9, the untiered `+` and the per-tier dropdown's
+    # tiered one: Studio writes them as ``facet_value_controls`` (the tiered names as its
+    # ``tiers``, one per rung of the row's axis) and the row renders them verbatim.
+    # #7687 RETIRED S17, the *unavailable via <ancestor>* cue, and the row-state cue,
+    # *no impact (outside <scopes>)*: Studio writes each as ``cue`` on the
+    # ``exclusion_state`` record that marks the state, and both hosts render it verbatim.
+    # #7687 RETIRED the range facet chrome: Studio writes a numeric facet's slider name,
+    # *Filter <facet> range in <unit>*, as ``facet_chrome[<facet>].range_label``, and the
+    # slider renders it verbatim. The price block's group header joined ``facet group
+    # chrome``, whose sentence it is.
+    # #7687 RETIRED the price block header, *Expand/Collapse <Price> filter group* and the
+    # heading *Price*: Studio writes them on ``/config``'s persona record as
+    # ``price_block``, and ``PriceRangeFacetBlock`` renders them verbatim.
+    # #7687 RETIRED the applied-split tooltip, *contribution not measured for this tier —
+    # N products are covered here …*: Studio writes it as ``title`` on the applied term
+    # whose number the split withholds, and the split renders it verbatim.
+    # #7687 RETIRED the facet value-list fetch state, *Loading more <facet> options* and
+    # *The other <N> <facet> values could not be loaded.*: Studio writes them, and the
+    # closed family's pair, as ``facet_chrome[<facet>].value_list``, and the block renders
+    # the one its fetch state picks verbatim.
     # #9747 RETIRED S13, the depth-rung row title: the rungs are no longer a control
     # (ruled 2026-09-28), so the title that invited a pick ("Include at <tier> … click to
     # apply") and its "this tier ran … informational only" twin are gone, and the row's
     # visible text is its only statement. One client-composed string fewer.
-    AllowedClientString(
-        id="covered-descendant cue",
-        surface="the *unavailable via <ancestor>* cue",
-        paths=(
-            "search-ui/src/features/search/components/facetExcludedViaAncestorCueCopy.ts",
-        ),
-        anchors=("unavailable via ",),
-        why="#7227 gave it one authoring; that authoring is client-side",
-        covers=("S17",),
-    ),
-    AllowedClientString(
-        id="depth-name joiner",
-        surface="the dropdown's *Best and Relevant* joiner",
-        paths=_DROPDOWN,
-        anchors=("} and ${",),
-        why=(
-            "a grammar joiner rather than a sentence; the producer authors the same joiner "
-            "for its own depth names (``_join_depth_names``), which is the duplication "
-            "§7.1's move would end"
-        ),
-    ),
-    AllowedClientString(
-        id="exclude-override gesture",
-        surface="the exclude-override copy",
-        paths=("search-ui/src/features/search/components/facetExcludeOverrideCopy.ts",),
-        anchors=("Stop excluding ", "which matches "),
-        why="composed beside S9/S10 and moves producer-side with them",
-    ),
-    AllowedClientString(
-        id="row-state cue",
-        surface="the out-of-scope cue",
-        paths=("search-ui/src/features/search/components/facetRowStateCueCopy.ts",),
-        anchors=("no impact (outside ",),
-        why="a row-state cue with no emitted field to read; part of the P6/M5 move",
-    ),
-    AllowedClientString(
-        id="count-cluster controls",
-        surface="the count box's own include/exclude control names",
-        paths=("search-ui/src/features/search/components/FacetValueCountCluster.tsx",),
-        anchors=("Remove inclusion of ", "Remove exclusion of "),
-        why="the same two control names as S9/S10, on the count box rather than the buttons",
-    ),
-    AllowedClientString(
-        id="applied-split tooltip",
-        surface="the per-tier split's unmeasured-contribution tooltip",
-        paths=("search-ui/src/features/search/components/FacetAppliedBreakdown.tsx",),
-        anchors=("contribution not measured for this tier",),
-        why="#7349 moved the NUMBER producer-side and left this explanation behind",
-    ),
+    # #7687 slice 10 RETIRED the depth-name joiner: Studio writes the dropdown's combined
+    # line (``combined_line``, *7 Best and 55 Relevant*) with ``join_depth_names``, and
+    # the dropdown renders it verbatim. One client-composed string fewer.
+    # #7687 slice 13 RETIRED the per-tier chips, *Best tier adds 3 results — click to
+    # soften …* and *All tiers hard-filtered: 32 results — …*, by deleting them: the strip
+    # mounted only on a row with no ``displayed`` rung, and Studio marks every
+    # ``membership`` rung ``displayed``, so it never drew. Nothing moved to Studio.
+    # #7687 slice 14 RETIRED the tree's state cues, *Already included via <ancestor>.
+    # Click to narrow …*, *still shown: <X> is excluded at another address* and its title
+    # *Excluded at <path>*: Studio writes them as ``cue`` (and ``title``) on the
+    # ``subsumed_by`` and ``second_address`` records, and the tree renders them verbatim.
+    # #7687 slice 16 RETIRED the family-cap control, *Show N more filters* (#11954):
+    # Studio decides which families the Filters panel folds and writes the label as
+    # ``facet_chrome[<facet>].family_cap_label``; the browser renders it verbatim.
+    # #7687 slice 17 RETIRED the last of the ``category-tree row cues`` entry, the tree's
+    # pager *Show more (10 of 43)*: Studio counts the display roots after the hide-root
+    # lift and writes the label per step as ``facet_chrome[<facet>].root_pager``, so a
+    # ``Show more (${`` composed in ``CategoryTreeFacet.tsx`` again is a hit.
     AllowedClientString(
         id="excluded-value panel",
         surface="FacetExcludedControl's panel copy",
@@ -2143,99 +2117,27 @@ CLIENT_COMPOSED_STRING_ALLOWLIST: tuple[AllowedClientString, ...] = (
         why="a panel, not a row string; #7215 rules what it may say, not where it lives",
     ),
     AllowedClientString(
-        id="per-tier chips",
-        surface="FacetPerTierChips' tier and all-tier chip titles",
-        paths=("search-ui/src/features/search/components/FacetPerTierChips.tsx",),
-        anchors=(
-            "} tier`",
-            "result${",
-            "click to soften",
-            "click to harden",
-            "hard-filtered here",
-            "All tiers hard-filtered:",
-            "click to re-harden",
-        ),
-        why="the merchandiser-facing chip strip, adjacent to the row and not on it",
-    ),
-    AllowedClientString(
-        id="category-tree row cues",
-        surface="CategoryTreeFacet's inline row cues and its pager",
-        paths=_TREE,
-        anchors=(
-            "already included via ",
-            "Excluded at ",
-            "still shown: ",
-            "Show more (",
-            "Collapse ${",
-            "Expand ${",
-        ),
-        why=(
-            "three row cues, an expander pair and a pager. The ``Excluded at ${…path}`` "
-            "cue prints a raw ADDRESS where the sentence beside it prints the "
-            "``display_name`` off the SAME record — filed as #7760, and this anchor is "
-            "deleted by the PR that fixes it. It is recorded in an issue and not only "
-            "here: an allowlist entry reads as approved, not as a known bug."
-        ),
-    ),
-    AllowedClientString(
         id="facet group chrome",
-        surface="FacetBlock's group header, search box and show-more controls",
+        surface="FacetBlock's collapsed-group summary and counted show-more control",
         paths=("search-ui/src/features/search/components/FacetBlock.tsx",),
+        # #7687 — FacetBlock's toggle, clear, search, list and show-fewer/more names
+        # are Studio's (``facet_chrome``); ``Show ${`` stays for the counted remainder
+        # FacetBlock still states.
         anchors=(
-            "filter group",
-            "no active filters.",
-            "Show fewer ",
-            "Show more ${",
-            "Filter by ",
             "Expand group to edit.",
-            "Clear ${",
-            "Search ${",
             "Show ${",
         ),
         why=(
-            "panel chrome naming the FACET, never a row's quantity. "
-            "``Show more ${`` (#8094) is the WITHHOLDING arm of the ``Show ${`` "
-            "control already anchored beside it — the same accessible name with its "
-            "count dropped, on a facet whose bucket list the aggregation's ``size`` "
-            "cap cut, where stating a remainder would assert a completeness nobody "
-            "measured. Anchored on ``Show more ${`` and NOT on the bare "
-            "``Show more ``: this entry's warrant is that the string states no "
-            "quantity, and the loose form does not enforce that — measured, it clears "
-            "a planted ``Show more — ${hiddenCount} of ${totalValues} values were "
-            "hidden`` that ``main`` reds, so the anchor would launder the very class "
-            "it is justified by. The tight form keeps the shipped line green and reds "
-            "the plant. Nothing rests on the loose form: the sibling literal "
-            '``"Show more"`` in the tree and the flat control is not composed and '
-            "is not flagged."
+            "panel chrome naming the FACET, never a row's quantity. What is left after "
+            "#7687's slice 6: the collapsed group's aria summary over its active "
+            "values, and "
+            "``Show ${hiddenCount} more`` / ``Show ${hiddenCount} more <facet> "
+            "options``, whose count is the rows the browser holds after its own "
+            "fetches. ``Show ${`` stays anchored for that counted arm only; the "
+            "withholding arm (#8094), ``Show more <facet> options``, is Studio's "
+            "``facet_chrome.show_more_label`` now, so a ``Show more ${`` composed here "
+            "again is a hit."
         ),
-    ),
-    AllowedClientString(
-        id="facet value-list fetch state",
-        surface="FacetBlock's notices while a windowed facet's complete list loads or fails",
-        paths=("search-ui/src/features/search/components/FacetBlock.tsx",),
-        anchors=(
-            "Loading more ${",
-            "values could not be loaded.",
-        ),
-        why=(
-            "#9357 — the state of a FETCH the browser made (in flight, or failed), "
-            "which no producer can know: the server answered the search before the "
-            "shopper pressed Show more. The one number it may carry, the withheld "
-            "row count, is ``window.rows_total`` minus the shipped rows — the same "
-            "server number the ``Show ${`` control states — and the failed arm drops "
-            "it on a facet whose aggregation was cut (``buckets_truncated``), as the "
-            "control does."
-        ),
-    ),
-    AllowedClientString(
-        id="range facet chrome",
-        surface="the numeric and price range blocks' group labels",
-        paths=(
-            "search-ui/src/features/search/components/NumericRangeFacet.tsx",
-            "search-ui/src/features/search/components/PriceRangeFacetBlock.tsx",
-        ),
-        anchors=("Filter ${", "filter group"),
-        why="chrome on a range facet, which draws no marginal row at all",
     ),
     AllowedClientString(
         id="sidebar chrome",
@@ -2244,7 +2146,8 @@ CLIENT_COMPOSED_STRING_ALLOWLIST: tuple[AllowedClientString, ...] = (
             "search-ui/src/features/search/components/facetSidebarHelpers.ts",
             "search-ui/src/features/search/components/ResizableFacetSidebar.tsx",
         ),
-        anchors=("} more", "} pixels", 'isLowerBound ? "at least "'),
+        # #7687 — the header count's ``at least `` is Studio's ``collapsed_count``.
+        anchors=("} more", "} pixels"),
         why=(
             "panel chrome and one widget measurement; neither states a row quantity. "
             "``} more`` is the collapsed group's ``+N more`` tail over the ACTIVE "
@@ -2396,13 +2299,13 @@ def render_client_composed_string_report(hits: Sequence[Hit]) -> str:
         "",
         "§7.1's rule: every user-visible string of this surface is a field of the",
         "per-value emit, composed in",
-        "packages/prism-studio/src/prism_studio/search/facets/marginal.py, and",
-        "rendered verbatim. Four of #7043's seven issues live in the six strings",
+        "packages/prism-app-server/src/prism_app_server/facets/marginal_composition.py",
+        "and the modules it words a row with, and rendered verbatim. Four of #7043's seven issues live in the six strings",
         "that still break it (#7119, PR #7049, #7140, #7161 — every one found by",
         "a human reading the panel, none by a gate).",
         "",
         "This is a HARD block — do NOT add a justification block. Instead:",
-        "  - compose the string in marginal.py and render the emitted field",
+        "  - compose the string in marginal_composition.py and render the emitted field",
         "    verbatim, which is what makes it reachable by Gate B",
         "    (tests/test_search/test_facet_row_disclosure_strings_7043.py); or",
         "  - if this is a REWORD or a move of one of the strings already named,",
@@ -2436,12 +2339,6 @@ def render_client_composed_string_report(hits: Sequence[Hit]) -> str:
 # ---------------------------------------------------------------------------
 TEXT_SURFACE_COMMITS = "<commit-messages>"
 TEXT_SURFACE_PR = "<pr-title-and-body>"
-
-#: Accounts whose PR body carries upstream release notes the account did not
-#: write (#11227). The login comes from the API (``--pr-author``), never from the
-#: branch name, which a person can choose. ``[bot]`` cannot be registered by a
-#: person, and ``app/`` is how ``gh`` spells an app's login.
-BOT_AUTHOR_LOGINS: frozenset[str] = frozenset({"dependabot[bot]", "app/dependabot"})
 
 _DETAILS_TAG = re.compile(r"<(/?)details(?![\w-])[^>]*>", re.IGNORECASE)
 
@@ -2637,7 +2534,7 @@ def render_commit_surface_refusal(
         )
     else:
         arrived = (
-            f"the file supplied holds {len(commit_text)} byte(s) and "
+            f"the file supplied holds {len(commit_text)} character(s) and "
             f"{separators} record terminator(s).\n"
             "A range of N commits cannot render fewer than N of those."
         )
@@ -2703,7 +2600,7 @@ def render_scanned_extent(
     # remove -- on a Markdown-heavy diff the two differ by most of the diff.
     lines = [
         "audit-grep: surfaces read by this run --",
-        f"  diff:            {len(diff_text)} byte(s); of its added lines, "
+        f"  diff:            {len(diff_text)} character(s); of its added lines, "
         f"{added_lines_with_markdown} reach",
         f"                   the customer-name guard and {added_lines} reach the "
         "tripwire",
@@ -2729,14 +2626,16 @@ def render_scanned_extent(
             else "extent NOT asserted by the caller (no --min-commits)"
         )
         lines.append(
-            f"  commit messages: {len(commit_text)} byte(s), {separators} record "
+            f"  commit messages: {len(commit_text)} character(s), {separators} record "
             f"terminator(s); {asserted}"
         )
     if pr_body_supplied:
-        lines.append(f"  PR title/body:   {len(pr_title)} + {len(pr_body)} byte(s)")
+        lines.append(
+            f"  PR title/body:   {len(pr_title)} + {len(pr_body)} character(s)"
+        )
     else:
         lines.append(
-            f"  PR title/body:   {len(pr_title)} byte(s) of title; NO --pr-body-file "
+            f"  PR title/body:   {len(pr_title)} character(s) of title; NO --pr-body-file "
             "(body read as empty)"
         )
     return "\n".join(lines) + "\n"
@@ -2884,33 +2783,32 @@ def _scope_matches(path: str, globs: Sequence[str]) -> bool:
 # ---------------------------------------------------------------------------
 # Diff parsing
 # ---------------------------------------------------------------------------
-# The gate's own definition + test files. These three paths inherently
-# contain every tripwire pattern — the script's :data:`PATTERN_SPECS` /
-# :data:`FROZEN_DERIVATION_SPECS` registries and explanatory comments QUOTE
-# each pattern to document what is forbidden, and the Python test + shell
-# smoke-test files embed them in diff FIXTURES (and in assertions about those
-# fixtures) to prove the gate catches them. They are documentation / test
-# scaffolding, not code that USES the patterns, so scanning them produces only
-# self-referential false positives that recur every time the gate is edited
-# (the shell self-test matters especially for the #3022 HARD-block frozen
-# family, whose fixtures would otherwise be un-clearable). Matched as the exact
-# relative path
-# the diff's ``+++ b/<path>`` header reports (see :func:`parse_diff_added_lines`,
-# which strips the ``b/`` prefix). Companion coverage:
-# ``tests/test_audit_grep_diff.py`` asserts a tripwire added inside either
-# of these files (or any ``.md``) yields zero hits, while the same pattern
-# in an ordinary ``.py`` still hits.
+# The gate's own definition + test files (split by #10021). They QUOTE every
+# tripwire: the registries to document it, the tests in diff FIXTURES to prove it
+# is caught (#3022's HARD-block fixtures would otherwise be un-clearable). Exact
+# ``+++ b/<path>`` match; ``tests/test_audit_grep_diff.py`` pins it.
 _GATE_OWN_FILES: frozenset[str] = frozenset(
     {
         ".github/scripts/audit_grep_diff.py",
         ".github/scripts/test_audit_grep_diff.sh",
+        "tests/test_audit_grep_add_filter_row.py",
+        "tests/test_audit_grep_ai_attribution.py",
+        "tests/test_audit_grep_bot_authored_body.py",
+        "tests/test_audit_grep_client_string.py",
+        "tests/test_audit_grep_commit_surface.py",
+        "tests/test_audit_grep_companion.py",
         "tests/test_audit_grep_diff.py",
-        # The scheduled whole-tree census (#5615) and its tests. Same
-        # reasoning: the census script's report renderer and its tests QUOTE
-        # the patterns to prove the census finds them. The exemption is shared
-        # by both gates — ``audit_grep_tree.py`` imports :func:`_is_self_or_doc`
-        # rather than keeping a second list, so a file exempt from one is
-        # exempt from the other by construction.
+        "tests/test_audit_grep_diff_range.py",
+        "tests/test_audit_grep_frozen.py",
+        "tests/test_audit_grep_industrial_retailer.py",
+        "tests/test_audit_grep_invisible_characters.py",
+        "tests/test_audit_grep_scoped.py",
+        "tests/test_audit_grep_scrubbed_name.py",
+        "tests/test_audit_grep_scrubbed_name_coverage.py",
+        "tests/test_audit_grep_smoke_script.py",
+        "tests/test_audit_grep_text_tripwire.py",
+        # The whole-tree census (#5615) and its tests, likewise; it imports
+        # :func:`_is_self_or_doc`, so one list exempts a file from both gates.
         ".github/scripts/audit_grep_tree.py",
         "tests/test_audit_grep_tree.py",
     }
@@ -3003,7 +2901,7 @@ def parse_diff_added_lines(
     red on the rules doc quoting the patterns it exists to explain. The two
     lists come from two calls over the same diff text rather than one filtered
     afterwards, so neither family can be handed the other's surface by
-    accident; ``tests/test_audit_grep_diff.py::TestCustomerNameMarkdownSurface``
+    accident; ``tests/test_audit_grep_scrubbed_name.py::TestCustomerNameMarkdownSurface``
     pins both directions end-to-end through the CLI.
 
     The implementation is intentionally minimal: it handles the unified
@@ -4027,7 +3925,7 @@ def _ai_variants(text: str) -> tuple[str, ...]:
     run WRAPPING the token, which a plain scan already sees past, rather than
     one splitting it INSIDE the name, which renders identically in GFM and was
     a clean miss.
-    ``tests/test_audit_grep_diff.py::TestAiAttributionFoldIsAdditive`` pins the
+    ``tests/test_audit_grep_ai_attribution.py::TestAiAttributionFoldIsAdditive`` pins the
     property over the whole planted corpus rather than over one example.
     """
     variants = [text]
@@ -4436,6 +4334,27 @@ def render_frozen_derivation_report(hits: Sequence[Hit]) -> str:
 # ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
+def _non_negative_int(value: str) -> int:
+    """argparse ``type=`` for ``--min-commits``: an int that is not negative.
+
+    0 is the "assert nothing" default (preflight.sh passes it on a branch with
+    no commits). A negative count is no range at all, and the gate would read it
+    as "the flag was not passed" -- so it is a usage error here, exit 2 (#9243).
+    """
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"expected a non-negative integer, got {value!r}"
+        ) from None
+    if number < 0:
+        raise argparse.ArgumentTypeError(
+            f"expected a non-negative integer, got {number}: a commit count "
+            "cannot be negative (0 asserts nothing)"
+        )
+    return number
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The gate's option inventory, as an OBJECT a caller can enumerate.
 
@@ -4507,7 +4426,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--min-commits",
-        type=int,
+        type=_non_negative_int,
         default=0,
         help=(
             "The number of commits in the range the --commit-messages-file was "
@@ -4748,7 +4667,7 @@ def main(argv: list[str] | None = None) -> int:
             # surfaces. It is wired here, beside the family it joins, rather than
             # behind a flag of its own: a second flag is a second thing a caller
             # can omit, and the defect this closes was a surface nobody had
-            # noticed was unscanned. ``tests/test_audit_grep_diff.py::
+            # noticed was unscanned. ``tests/test_audit_grep_text_tripwire.py::
             # TestTextTripwireWiring`` pins the three callers by name, so a
             # caller that stops passing the flag reds there.
             text_hits.extend(

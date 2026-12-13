@@ -113,9 +113,11 @@ Exit status
   unreachable.
 """
 
+# walks: docs/ README.md deploy/compose/docker-compose.README.md packages/ search-ui/README.md scripts/README.md
 from __future__ import annotations
 
 import argparse
+import functools
 import posixpath
 import re
 import subprocess
@@ -176,8 +178,7 @@ SERVED_PATH_TEST_GLOBS: tuple[str, ...] = (
 #: from (:func:`executables_named_by_docs`).
 INTEGRATOR_DOC_GLOBS: tuple[str, ...] = (
     "README.md",
-    "docker-compose.README.md",
-    "MIGRATION-v1.md",
+    "deploy/compose/docker-compose.README.md",
     "packages/*/README.md",
     "search-ui/README.md",
     "scripts/README.md",
@@ -261,8 +262,13 @@ class Declaration:
 # ---------------------------------------------------------------------------
 
 
+@functools.cache
 def _glob_regex(pattern: str) -> re.Pattern[str]:
-    """Translate a path glob: ``**`` crosses ``/``, ``*`` and ``?`` do not."""
+    """Translate a path glob: ``**`` crosses ``/``, ``*`` and ``?`` do not.
+
+    Cached: a caller matches thousands of paths against the same few globs, and
+    the translation, not the match, was the cost (#12184).
+    """
     out: list[str] = []
     index = 0
     while index < len(pattern):
@@ -368,11 +374,24 @@ def classify(paths: Iterable[str], named_by_docs: frozenset[str]) -> Classified:
 # ---------------------------------------------------------------------------
 
 
-def _text_lines(node: _Element, skip: frozenset[str] = frozenset()) -> list[str]:
+#: Marks an inline code span's text for a reader that keeps it (``spans``).
+SPAN_OPEN, SPAN_CLOSE = "\x02", "\x03"
+
+
+def _all_code_text(node: _Element) -> str:
+    """The text of a code element: GitHub puts only text inside an inline span."""
+    return "".join(part for part in node.children if isinstance(part, str))
+
+
+def _text_lines(
+    node: _Element, skip: frozenset[str] = frozenset(), spans: bool = False
+) -> list[str]:
     """The rendered lines of a block, skipping code, nested blocks and ``skip``.
 
     Nested ``p``/``li``/lists are read as blocks of their own, so they are
-    excluded here; code is excluded because it is quoted, not declared.
+    excluded here; code is excluded because it is quoted, not declared. With
+    ``spans`` an inline ``code`` element is kept, its text fenced in
+    ``SPAN_OPEN`` / ``SPAN_CLOSE``; a ``pre`` block stays unread.
     """
     parts: list[str] = []
 
@@ -380,6 +399,8 @@ def _text_lines(node: _Element, skip: frozenset[str] = frozenset()) -> list[str]
         for child in element.children:
             if isinstance(child, str):
                 parts.append(child)
+            elif spans and child.tag == "code":
+                parts.append(SPAN_OPEN + _all_code_text(child) + SPAN_CLOSE)
             elif (
                 child.tag in _CODE_TAGS
                 or child.tag in {"ul", "ol", "p", "li"}
@@ -403,7 +424,10 @@ def _blocks(node: _Element, skip: frozenset[str] = frozenset()) -> Iterable[_Ele
 
 
 def labelled_lines(
-    html: str, label: re.Pattern[str], skip: frozenset[str] = frozenset()
+    html: str,
+    label: re.Pattern[str],
+    skip: frozenset[str] = frozenset(),
+    spans: bool = False,
 ) -> list[tuple[str, str]]:
     """Every rendered line, outside code, that ``label`` matches: ``(line, rest)``.
 
@@ -415,13 +439,24 @@ def labelled_lines(
     sit: a gate that treats quoted or struck-through text as not declared
     passes ``blockquote`` and ``del``. The default reads everything outside
     code; the docs-impact gate passes :data:`UNREAD_TAGS`.
+
+    ``spans`` keeps the text of an inline code span in ``rest`` (never in the
+    label: a line that opens in a span is not labelled), for a line whose value
+    is a path that GitHub renders as bold when bare and as code in backticks
+    (#12018).
     """
     found: list[tuple[str, str]] = []
     for block in _blocks(parse_html(html), skip):
-        for raw in _text_lines(block, skip):
+        for raw in _text_lines(block, skip, spans):
             matched = label.match(raw)
             if matched is not None:
-                found.append((raw.strip(), matched.group("rest")))
+                unmarked = str.maketrans("", "", SPAN_OPEN + SPAN_CLOSE)
+                found.append(
+                    (
+                        raw.strip().translate(unmarked),
+                        matched.group("rest").translate(unmarked),
+                    )
+                )
     return found
 
 
