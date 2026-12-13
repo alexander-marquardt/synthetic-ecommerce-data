@@ -39,7 +39,8 @@ A derived style copies one template and changes, deterministically from the seed
   of the template's colors (#851), or, in a cleaning or beauty family, its hero
   alone. Its SKUs are the template's own size run times those colors, hero first
   (:func:`variants.product`): no SKU is invented. Each SKU's price is the
-  template's times the style's price ratio (see below). A description's
+  template's times the style's price ratio (see below), then priced by variant
+  where real ranges are (:mod:`sku_prices`, gen#1023). A description's
   "Shown in cream" names the hero, the color the picture shows, and its count
   of colorways ("in 12 washes", "in three prints") is the style's own, "one wash"
   when it has one (:func:`_restate_color_count`);
@@ -164,6 +165,7 @@ from synthetic_ecommerce_data.domains.retail import (
     range_ownership,
     sale_share,
     shoe_grid,
+    sku_prices,
     smart_home_rows,
     stable_ids,
     style_table,
@@ -605,6 +607,7 @@ def derive(tpl: dict, pid: str, name: str, brand: str, values: dict[str, str],
         rec["description"] = _restate_color_count(rec["description"], kept)
     for s in skus:
         s["price"] = price_point(s["price"] * ratio)
+    sku_prices.vary(pid, rec["department"][0], skus)  # a gold one costs more (gen#1023)
     out = product(pid, skus, swatches, **rec)
     if "price_min" in tpl:
         out["price_min"] = min(s["price"] for s in out["skus"])

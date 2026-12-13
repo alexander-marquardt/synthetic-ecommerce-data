@@ -39,6 +39,7 @@ from synthetic_ecommerce_data.domains.retail import (
     kit,
     main_colors,
     scale,
+    sku_prices,
     type_registry,
 )
 from synthetic_ecommerce_data.domains.retail.build_preview4 import samples
@@ -209,6 +210,8 @@ def measure() -> dict[str, Any]:
             **_count(built.records),
             "derived_styles": len(built.template_of),
             "drawings": len(drawings),
+            # Multi-SKU products whose SKUs share one price (gen#1023).
+            "sku_prices": sku_prices.one_price(built.records),
             "non_grocery": _count(main),
             "grocery": _count(groc),
             "food_and_drink": _count(food),
@@ -264,6 +267,9 @@ def markdown(data: dict[str, Any]) -> str:
         "",
         f"Derived styles: {ceiling['derived_styles']:,}. "
         f"Distinct drawings: {ceiling['drawings']:,}.",
+        "",
+        f"Multi-SKU products at one price: {ceiling['sku_prices']['one_price']:,} of "
+        f"{ceiling['sku_prices']['multi_sku']:,} (the rest price by variant).",
         "",
         "## Top-level departments",
         "",

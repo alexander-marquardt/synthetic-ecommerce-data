@@ -328,6 +328,21 @@ would read as another style of the leaf, or whose price would be its template's 
 host's SKUs keep their ids (gen#626), so a larger build holds a smaller one's SKUs. About 450
 styles fold into about 410 products at the ceiling (`tests/test_fold_variants_1023.py`).
 
+Price varies between the SKUs of one product, where real ranges vary it (gen#1023, slice 2). A
+derived style whose SKUs would all share one price is priced by variant (`sku_prices.vary`): a
+color other than the hero costs more in a seeded share of cases, and a premium finish (gold,
+brass, copper, chrome, patent, suede) always does; in Clothing and Lingerie & Nightwear, half the
+styles with a run of four or more sizes charge more for the top quarter of the run (a numeric run
+ranked by number; a waist ranks before an inside leg). A bra run (band and cup, `34DD`) charges
+by cup, as real ranges price their fuller cups: the top quarter of its cups, in every band, so two
+cups of one band never split around a cut; a run of one cup charges its top bands. Beauty shades and Food & Drink stay at one price, as real lines sell them.
+SKUs that already differ in price keep their prices, and the hero color's smallest size takes no
+premium, so the style's `price` (its cheapest SKU) is the one the build drew. `price_min` and
+`price_max` follow the SKUs, and a reduced style's was-price sits above its dearest SKU. Authored
+rows keep their authored prices. The ceiling's multi-SKU products whose SKUs share one price are
+`ceiling.sku_prices` in `retail_figures.figures()`, held under a ratchet cap by
+`tests/test_sku_prices_1023.py`.
+
 **The retail totals are build output (gen#162, gen#536).** The build's measured totals (styles,
 SKUs, per-department and per-grocery-family counts, the grocery attribute-value counts and the
 near-duplicate rate) are measured from the tree by `retail_figures.figures()` (seed 0, every
