@@ -6,8 +6,9 @@
 # This repository's CI cannot read the private core repository, so the gate,
 # the list's module and their import closure are copied here rather than
 # fetched, at the commit below.
-# scripts/mutant_run.py, bounded_process.py and mutant_run_plugin.py are core's
-# changed-line mutant runner, which scripts/red_commit_proof.py also reuses
+# scripts/mutant_run.py, bounded_process.py, mutant_run_plugin.py and
+# mutant_verdicts.py are core's changed-line mutant runner, which
+# scripts/red_commit_proof.py also reuses
 # (docs/red-commit-and-mutants.md).
 # Every line after it is `git ls-tree <commit> -- <paths>` run in core,
 # verbatim: tests/test_vendored_core_pin_11683.py refuses a vendored file whose
@@ -27,6 +28,7 @@ commit fc972446dcce6e303f8674ceeb62dc1e912e61b9
 100644 blob 6873dde35b1c9dd4073b61f9f1893e3f3018d6a9	scripts/invisible_characters.py
 100644 blob c9d87a64d406d7a5d74d6ca6627a426dab8b5da4	scripts/mutant_run.py
 100644 blob 4b7934b863ba2b0f4d0dd99ca7f0e1e426817167	scripts/mutant_run_plugin.py
+100644 blob 1868d562ba47b29fa2897d5904ae566fa18dcc22	scripts/mutant_verdicts.py
 100644 blob f42baf49469759b8e341fc4cafaf1c2656f2c5dc	scripts/pr_body_draft.py
 100644 blob 444f79e27a2a8797ab8a4c5b77520c71a8cfc7e3	scripts/queue_churn.py
 100644 blob c99a879cda72f2ef4a4a03761685432f5bfcb042	scripts/working_tree_subject.py
