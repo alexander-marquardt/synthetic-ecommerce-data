@@ -72,7 +72,7 @@ question, as in elastic/prism. It makes a trailer that is there true.
 After the fix is green, show that each changed line is held by a test: plant a
 small defect on it, run the tests that should notice, and expect them to fail
 on an assertion. The runner is elastic/prism's `scripts/mutant_run.py`, not a
-second one; it sits under `vendor/prism/scripts/` with its two companions,
+second one; it sits under `vendor/prism/scripts/` with its three companions,
 byte for byte (`vendor/prism/PIN.txt`). It starts the tree's tests with its
 own interpreter, so start it with this repository's:
 
@@ -120,6 +120,6 @@ element that is not a `Mutation` and a name two files share.
 ## Resync
 
 Both checks use files of the vendored copy: `mutant_run.py`,
-`mutant_run_plugin.py` and `bounded_process.py`. They resync with the file-size
-gate, in one step, from a core clone:
+`mutant_run_plugin.py`, `mutant_verdicts.py` and `bounded_process.py`. They
+resync with the file-size gate, in one step, from a core clone:
 [Resync the vendored gate](file-size-budget.md#resync-the-vendored-gate).

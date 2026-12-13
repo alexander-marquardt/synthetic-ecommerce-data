@@ -18,7 +18,9 @@ Three subcommands, run by ``.github/workflows/vuln-gate.yaml``:
     Reads the pip-audit report, each npm advisory report (the registry bulk
     envelope ``npm_registry_advisories.py`` writes, or ``npm audit --json``) and
     each image's trivy report (``trivy image --format json``) against the
-    checked-in allowlist ``.github/vuln-allowlist.json`` and exits:
+    checked-in allowlist ``.github/vuln-allowlist.json`` and exits (with
+    ``--trivy-db``, the summary first names the DB scanned with by its
+    ``UpdatedAt``, #16636):
 
     * 0: every high, critical or unknown-severity finding is covered by a live
       allowlist entry or is on a package version main already has;
@@ -50,10 +52,14 @@ Three subcommands, run by ``.github/workflows/vuln-gate.yaml``:
     passes it, so the red run reaches main-ci-alert.yaml a week ahead (#16501).
 
 ``file-advisories``
-    Files, or rewrites in place, one ``lane:security``, ``priority:1000``,
-    ``sev:1-critical``, ``audience:prism-developer`` issue per advisory the
-    given findings files name (``durable_issue.py``). Never ``ci-failure``: no
-    run failed.
+    Files, or rewrites in place, one ``lane:security``,
+    ``audience:prism-developer`` issue per source package and fix state the
+    given findings files name (``durable_issue.py``): curl's twelve advisories
+    are one issue, not twelve (#18476). ``priority:1000`` and
+    ``sev:1-critical`` when a change can fix it now (a fix, and a high or
+    critical advisory), else ``priority:100``, ``sev:3-latent`` and
+    ``client-release-blocker``; a later run raises an open issue only to
+    1000, never lowers one. Never ``ci-failure``: no run failed.
 
 Severity. npm advisories carry one. pip-audit's JSON does not, so each Python
 advisory's severity is the ``database_specific.severity`` of its GHSA record on
@@ -106,20 +112,33 @@ _SEVERITY_NAMES = {
 }
 _ISSUE = re.compile(r"^(?P<repo>[\w.-]+/[\w.-]+)#(?P<number>[1-9]\d*)$")
 _ENTRY_KEYS = ("advisory", "package", "issue", "expires")
-ATTEMPTS = 3
-# The one issue per advisory already on main (#16471), never ci-failure: no run
-# failed. lane:security first: durable_issue finds the open issue under labels[0].
+ATTEMPTS = 3  # The one issue per source package already on main (#16471, #18476), never
+# ci-failure: no run failed. lane:security first: durable_issue finds the open issue under labels[0].
 # The audience is the label gate's third group: without it the issue-labels
 # workflow adds needs-triage, which the queue skips (#16950).
+# ISSUE_LABELS: a change can fix it now, a high or critical advisory with a fix.
 ISSUE_LABELS = (
     "lane:security",
     "priority:1000",
     "sev:1-critical",
     "audience:prism-developer",
 )
+# Any other: no change fixes it today, but a client release waits on it (#18476).
+RELEASE_BLOCKER = "client-release-blocker"
+RELEASE_BLOCKER_LABELS = (
+    "lane:security",
+    "priority:100",
+    "sev:3-latent",
+    "audience:prism-developer",
+    "client-release-blocker",
+)
+# The severities that put an issue with a fix at priority:1000 (#18476).
+FIXABLE_NOW = frozenset({"critical", "high"})
 # The repository the rule lives in; another one's issue names it in full.
 CORE_REPO = "elastic/prism"
 _ISSUE_COLUMNS = ("severity", "ecosystem", "package", "version", "fix")
+# A finding's fix, as its issue's title names it (#18476).
+NO_FIX = "no fix published"
 # (ecosystem, PEP 503 package name, installed version): a package a report lists.
 type Package = tuple[str, str, str]
 # An entry this many days or fewer from its last day is warned about (#16501).
@@ -432,6 +451,7 @@ def standing(verdict: Verdict) -> list[dict[str, Any]]:
             "ids": list(f.ids),
             "severity": f.severity,
             "fix": f.fix,
+            "source": f.source,
         }
         for f in verdict.on_main
     ]
@@ -626,7 +646,7 @@ def render(verdict: Verdict) -> str:
         out.append(
             f"Already on main ({len(verdict.on_main)}): main already has each "
             "package version, so none fails a run; main's run files one "
-            "priority:1000 issue per advisory (#16471):"
+            "priority:1000 issue per source package (#16471, #18476):"
         )
         out += _table(
             "| severity | advisory | package | fixed in |",
@@ -666,57 +686,168 @@ def _core_prefix(repository: str) -> str:
     return "" if repository == CORE_REPO else CORE_REPO
 
 
-def advisory_title(
-    advisory: str, packages: Iterable[str], repository: str = CORE_REPO
-) -> str:
-    """The title of the one issue that tracks ``advisory`` on ``repository``'s main."""
+def fix_state(fix: str) -> str:
+    """A finding's fix as its issue's title names it: published, in the advisory, or none."""
+    if fix.startswith(NO_FIX) or fix == "none listed":
+        return NO_FIX
+    if fix.startswith("unknown"):
+        return "fix in the advisory"
+    return "fix published"
+
+
+def ecosystem_family(ecosystem: str) -> str:
+    """An image finding's package type (``debian``), else the ecosystem's first word."""
+    match = re.fullmatch(r"image .* \((?P<type>[^()]+)\)", ecosystem)
+    return match["type"] if match else ecosystem.split(" ", 1)[0]
+
+
+# (ecosystem family, source package, fix state): what one issue tracks (#18476).
+type IssueKey = tuple[str, str, str]
+
+
+@dataclass(frozen=True)
+class PackageIssue:
+    """One issue ``file_advisories`` files or rewrites: its title, body and labels."""
+
+    title: str
+    body: str
+    labels: tuple[str, ...]
+
+
+def issue_labels(state: str, severities: Iterable[str]) -> tuple[str, ...]:
+    """The labels of a new issue: priority:1000 only when a change can fix it now (#18476).
+
+    That is a fix (published, or named in the advisory) and a high or critical
+    advisory. Anything else, no fix published or only unknown, medium or low
+    severities, is priority:100 and a client-release blocker.
+    """
+    if state != NO_FIX and FIXABLE_NOW & set(severities):
+        return ISSUE_LABELS
+    return RELEASE_BLOCKER_LABELS
+
+
+def package_title(key: IssueKey, repository: str = CORE_REPO) -> str:
+    """The title of the one issue that tracks ``key`` on ``repository``'s main."""
+    family, name, state = key
     core = _core_prefix(repository)
     return (
-        f"Vulnerability gate: {advisory} in {', '.join(sorted(set(packages)))} "
-        f"should be fixed; currently main carries it ({core}#16471)"
+        f"Vulnerability gate: {family} package {name} ({state}) should be fixed; "
+        f"currently main carries its advisories ({core}#16471)"
     )
 
 
-def advisory_issues(
+def package_issues(
     lists: Iterable[Any], *, run_url: str, repository: str = CORE_REPO
-) -> list[tuple[str, str]]:
-    """(title, body) of one issue per advisory in the findings files ``standing`` wrote.
+) -> list[PackageIssue]:
+    """One issue per source package and fix state in ``standing``'s files.
 
-    A file that is not a list, or a finding without its keys, is a CannotJudge.
+    An image's OS package is filed under the source package it was built from
+    (curl and libcurl4t64 are both curl), a finding without one under its own
+    name. A file that is not a list, or a finding without its keys, is a
+    CannotJudge.
     """
     core = _core_prefix(repository)
     rule = f"{core}'s contributing" if core else "contributing"
-    grouped: dict[str, set[tuple[str, ...]]] = {}
+    grouped: dict[IssueKey, set[tuple[str, ...]]] = {}
     for data in lists:
         if not isinstance(data, list):
             raise CannotJudge("a findings file is not a list of findings")
         for found in data:
             try:
-                advisory = lookup_id(found["ids"])
-                row = tuple(str(found[k]) for k in _ISSUE_COLUMNS)
+                key = (
+                    ecosystem_family(str(found["ecosystem"])),
+                    package_key(str(found.get("source") or found["package"])),
+                    fix_state(str(found["fix"])),
+                )
+                row = (
+                    lookup_id(found["ids"]),
+                    *(str(found[k]) for k in _ISSUE_COLUMNS),
+                )
             except (TypeError, KeyError, IndexError) as exc:
                 raise CannotJudge(f"a finding is malformed: {exc!r}") from exc
-            grouped.setdefault(advisory, set()).add(row)
+            grouped.setdefault(key, set()).add(row)
     issues = []
-    for advisory, rows in sorted(grouped.items()):
+    for key, rows in sorted(grouped.items()):
+        family, name, state = key
+        count = len({row[0] for row in rows})
+        advisories = f"{count} advisor{'y' if count == 1 else 'ies'}"
+        labels = issue_labels(state, (row[1] for row in rows))
+        if labels == ISSUE_LABELS:
+            priority = (
+                "Priority 1000: a fix exists and an advisory is high or critical, "
+                f"so a change can remove it now ({core}#18476)."
+            )
+        else:
+            priority = (
+                f"Priority 100 and `{RELEASE_BLOCKER}`: no change removes it now "
+                "(no fix published, or no advisory high or critical), but a client "
+                "release waits until it is fixed or allowlisted with a reason and "
+                f"an expiry ({core}#18476)."
+            )
+        if state == NO_FIX:
+            close = (
+                "To close it: no fixed version is published, so no upgrade "
+                "fixes it yet. Allowlist every advisory listed here in one "
+                "change, each entry naming this issue, or upgrade once a fix "
+                "is published."
+            )
+        else:
+            close = (
+                "To close it: upgrade the package, or its base image, to a "
+                "version without these advisories."
+            )
         body = [
-            f"The vulnerability gate's run on main ({run_url}) finds {advisory} "
-            "on package versions main already has. It fails no run, since no "
-            f"change brought it in, so this issue is how it gets fixed ({core}#16471).",
+            f"The vulnerability gate's run on main ({run_url}) finds {advisories} "
+            f"of {family} package {name} ({state}) on package versions main "
+            "already has. It fails no run, since no change brought them in, so "
+            f"this issue is how they get fixed ({core}#16471). One issue per "
+            "source package and fix state: each main run that still finds "
+            "them rewrites this body, and an advisory found later is added "
+            f"to it ({core}#18476).",
             "",
             *_table(
-                "| severity | where | package | version | fixed in |", sorted(rows)
+                "| advisory | severity | where | package | version | fixed in |",
+                sorted(rows),
             ),
-            "To close it: upgrade the package, or its base image, to a version "
-            f"without the advisory. The rule: {rule}/vulnerability-gate.md, "
+            f"{close} {priority} The rule: {rule}/vulnerability-gate.md, "
             '"The vulnerability gate fails a change that brings in a high or '
             f'critical advisory, and files one already on main ({core}#16291, {core}#16471)".',
-            "",
-            "Each main run that still finds it rewrites this body.",
         ]
-        title = advisory_title(advisory, (row[2] for row in rows), repository)
-        issues.append((title, "\n".join(body)))
+        issues.append(
+            PackageIssue(package_title(key, repository), "\n".join(body), labels)
+        )
     return issues
+
+
+def raise_if_fixable(
+    issue: PackageIssue, open_issue: dict[str, object] | None, run: durable_issue.Runner
+) -> bool:
+    """Raise the open issue to priority:1000 when it now has a fix and a high or critical advisory.
+
+    The one change a later run makes to an open issue's labels: never a lower
+    priority, and never a raise for an advisory no change can fix (#18476).
+    """
+    if open_issue is None or issue.labels != ISSUE_LABELS:
+        return False
+    raw = open_issue.get("labels")
+    held = {
+        str(label.get("name") if isinstance(label, dict) else label)
+        for label in (raw if isinstance(raw, list) else [])
+    }
+    if "priority:1000" in held:
+        return False
+    add = [label for label in ISSUE_LABELS if label not in held]
+    drop = sorted(held & (set(RELEASE_BLOCKER_LABELS) - set(ISSUE_LABELS)))
+    cmd = [
+        "gh",
+        "issue",
+        "edit",
+        str(open_issue["number"]),
+        "--add-label",
+        ",".join(add),
+    ]
+    run([*cmd, *(["--remove-label", ",".join(drop)] if drop else [])])
+    return True
 
 
 def file_advisories(
@@ -726,16 +857,43 @@ def file_advisories(
     repository: str = CORE_REPO,
     runner: durable_issue.Runner | None = None,
 ) -> list[str]:
-    """File, or rewrite in place, one issue per advisory; reads every file first."""
-    issues = advisory_issues(
+    """File, or rewrite in place, one issue per source package; reads every file first.
+
+    A new issue takes :func:`issue_labels`; an open one keeps its labels but
+    for :func:`raise_if_fixable`. The ``client-release-blocker`` label is made
+    before the first issue that needs it, so a repository without it files.
+    """
+    run: durable_issue.Runner = durable_issue._run if runner is None else runner
+    issues = package_issues(
         [_read_json(str(p)) for p in paths], run_url=run_url, repository=repository
     )
-    return [
-        durable_issue.file_or_update_issue(
-            body, title=title, labels=ISSUE_LABELS, runner=runner
+    outcomes = []
+    label_made = False
+    for issue in issues:
+        found = durable_issue.find_open_issue(
+            title=issue.title, labels=issue.labels, runner=run
         )
-        for title, body in issues
-    ]
+        raised = raise_if_fixable(issue, found, run)
+        if found is None and RELEASE_BLOCKER in issue.labels and not label_made:
+            run(
+                [
+                    "gh",
+                    "label",
+                    "create",
+                    RELEASE_BLOCKER,
+                    "--force",
+                    "--color",
+                    "FBCA04",
+                    "--description",
+                    "Fixed or allowlisted before a client release (#18476)",
+                ]
+            )
+            label_made = True
+        outcome = durable_issue.file_or_update_issue(
+            issue.body, title=issue.title, labels=issue.labels, runner=run
+        )
+        outcomes.append(f"{outcome}, raised to priority:1000" if raised else outcome)
+    return outcomes
 
 
 def _pair(spec: str, flag: str) -> tuple[str, str]:
@@ -767,6 +925,25 @@ def merge_base(args: argparse.Namespace) -> MergeBase:
         head |= npm_packages(_read_json(path), workspace=workspace)
     return MergeBase(
         frozenset(packages), frozenset(head), frozenset(args.unchanged_image)
+    )
+
+
+def trivy_db_line(metadata: Any) -> str:
+    """The line naming the trivy DB a scan used, read from the ``metadata.json``
+    trivy writes beside it (#16636).
+
+    The cache key names only the day the DB was cached, and a key that misses
+    restores an older day's DB that trivy then replaces, so the log never said
+    which DB a red scan read. Its ``UpdatedAt`` does: a finding no commit
+    brought in shows as a DB published after the last green run's.
+    """
+    if not isinstance(metadata, dict) or not isinstance(metadata.get("UpdatedAt"), str):
+        raise CannotJudge("the trivy DB metadata names no UpdatedAt")
+    nxt = metadata.get("NextUpdate") or "unknown"
+    got = metadata.get("DownloadedAt") or "unknown"
+    return (
+        f"Trivy DB: published {metadata['UpdatedAt']}, "
+        f"next update {nxt}, downloaded {got}"
     )
 
 
@@ -821,6 +998,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     run.add_argument("--npm", action="append", default=[], metavar="WORKSPACE=REPORT")
     run.add_argument("--image", action="append", default=[], metavar="IMAGE=REPORT")
     run.add_argument("--summary", help="append the markdown summary here")
+    run.add_argument(
+        "--trivy-db",
+        metavar="METADATA",
+        help="the metadata.json of the trivy DB the images were scanned with: "
+        "its UpdatedAt heads the summary (#16636)",
+    )
     run.add_argument("--today", type=dt.date.fromisoformat, default=None)
     run.add_argument(
         "--main",
@@ -852,7 +1035,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     run.add_argument("--unchanged-image", action="append", default=[], metavar="IMAGE")
     filer = sub.add_parser(
-        "file-advisories", help="file or update one issue per advisory already on main"
+        "file-advisories",
+        help="file or update one issue per source package already on main",
     )
     filer.add_argument("--run-url", required=True)
     filer.add_argument(
@@ -911,6 +1095,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise CannotJudge(f"--image {spec!r} is not IMAGE=REPORT")
             findings += image_findings(_read_json(path), image=image)
         entries = load_allowlist(_read_json(args.allowlist))
+        db = trivy_db_line(_read_json(args.trivy_db)) if args.trivy_db else None
         base = merge_base(args) if based else None
         verdict = judge(
             findings,
@@ -931,6 +1116,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             json.dumps(standing(verdict), indent=1) + "\n", encoding="utf-8"
         )
     summary = render(verdict)
+    if db:
+        heading, _, rest = summary.partition("\n")
+        summary = f"{heading}\n\n{db}\n{rest}"
     print(summary)
     if args.summary:
         with open(args.summary, "a", encoding="utf-8") as handle:

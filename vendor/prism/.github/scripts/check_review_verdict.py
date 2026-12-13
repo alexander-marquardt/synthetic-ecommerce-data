@@ -77,6 +77,13 @@ Four properties, and nothing else:
 4. **Every issue named resolves, and resolves to an ISSUE.** ``/issues/<n>``
    resolves pull requests too, so a body citing its own number would otherwise
    pass; a pull request is not the durable artifact a backlog view surfaces.
+   An issue in ANOTHER repository that answers 404 is the one exception: the
+   job token reads elastic/prism only, and GitHub answers 404 for a private
+   repository the token cannot see exactly as for a missing issue. That
+   reference is reported as "can't verify: no access", named in the output and
+   not red; the coordinator and the adversarial reviewer, who can read it,
+   confirm it exists before the pull request is armed (#9745). An elastic/prism
+   404 is still "does not exist".
 
 THE LEAVES ARE THE ENTRIES. A FILE item with a nested list under it is a
 header, whatever it says, and each leaf beneath it is judged on its own --
@@ -119,7 +126,7 @@ Behaviour
   and the number of issue references looked up, so a gate that judged nothing
   cannot print a line that reads as "scanned and clean"
   (``contributing/ci-and-merge-process.md`` -> "A gate that exits 0 must name
-  what it scanned").
+  what it scanned"), and names every cross-repo reference it could not read.
 * exit 1 -- at least one FILE entry is a promise, or names something that is
   not a resolvable issue. Every one is named, with its remedy.
 * exit 3 -- the gate could not judge, and this is never reported as clean
@@ -255,10 +262,12 @@ class Resolution:
     """What the GitHub API says a reference points at."""
 
     kind: str
-    """``issue`` / ``pull_request`` / ``absent`` / ``unreadable``."""
+    """``issue`` / ``pull_request`` / ``absent`` / ``no_access`` / ``unreadable``."""
     detail: str = ""
     state: str = ""
     """The API's ``state`` (``open`` / ``closed``) when it answered; else empty."""
+    closed_at: str = ""
+    """The API's ``closed_at`` (ISO 8601, UTC) when it gave one; else empty."""
 
 
 @dataclass(frozen=True)
@@ -610,6 +619,10 @@ def gh_resolver(runner: Callable[[list[str]], tuple[int, str, str]]) -> Resolver
         if code != 0:
             combined = f"{stdout}\n{stderr}"
             if "Not Found" in combined or "HTTP 404" in combined:
+                if reference.slug != DEFAULT_REPO_SLUG:
+                    # A private sibling 404s to this repository's token exactly
+                    # as a missing issue does, so the 404 proves nothing (#9745).
+                    return Resolution(kind="no_access", detail=stderr.strip())
                 return Resolution(kind="absent", detail=stderr.strip())
             return Resolution(
                 kind="unreadable", detail=stderr.strip() or stdout.strip()
@@ -622,9 +635,11 @@ def gh_resolver(runner: Callable[[list[str]], tuple[int, str, str]]) -> Resolver
             return Resolution(kind="unreadable", detail="response was not an object")
         state = payload.get("state")
         state = state if isinstance(state, str) else ""
+        closed_at = payload.get("closed_at")
+        closed_at = closed_at if isinstance(closed_at, str) else ""
         if payload.get("pull_request") is not None:
             return Resolution(kind="pull_request", state=state)
-        return Resolution(kind="issue", state=state)
+        return Resolution(kind="issue", state=state, closed_at=closed_at)
 
     return resolve
 
@@ -639,6 +654,90 @@ def _run_gh(argv: list[str]) -> tuple[int, str, str]:  # pragma: no cover - I/O
 # ---------------------------------------------------------------------------
 # Judging
 # ---------------------------------------------------------------------------
+
+
+#: Top-level directories of the repository: a token under one of them is a path
+#: whatever its last segment is called (`scripts/Makefile`).
+_PATH_DIRS = [
+    ".claude",
+    ".github",
+    ".vscode",
+    "changelog.d",
+    "contributing",
+    "data",
+    "docs",
+    "examples",
+    "packages",
+    "scripts",
+    "search-ui",
+    "specs",
+    "tests",
+    "tools",
+]
+#: Extensions a finding's path ends in; a word with a dot (`e.g`, `Mr.Smith`) is not a path.
+_PATH_EXTS = [
+    "py",
+    "md",
+    "ts",
+    "tsx",
+    "mts",
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "json",
+    "jsonl",
+    "ndjson",
+    "yaml",
+    "yml",
+    "toml",
+    "txt",
+    "sh",
+    "csv",
+    "log",
+    "html",
+    "css",
+    "graphql",
+    "svg",
+    "ini",
+    "cfg",
+    "lock",
+    "sql",
+    "j2",
+    "rst",
+    "gitignore",
+    "dockerignore",
+    "env",
+]
+_BARE_NAMES = ("Makefile", "Dockerfile", "LICENSE", "CODEOWNERS")
+_PATH_SUFFIX = r"(?::\d+(?:-\d+)?(?::\d+)?)?(?:::[\w\[\]./-]+)?"
+#: `dir/sub/file.ext`, `file.ext`, `Makefile`, `dir/file`, each with an optional
+#: `:line`, `:a-b`, `:line:col` or pytest `::node` suffix.
+PATH_TOKEN_RE = re.compile(
+    rf"(?P<dirs>(?:[\w.-]+/)*)(?P<name>[\w.-]+?)(?P<ext>\.[A-Za-z]\w*)?{_PATH_SUFFIX}"
+)
+
+
+def names_repo_path(text: str) -> bool:
+    """True when ``text`` opens with a repo-relative path (``dir/file.py:12`` or ``file.md``).
+
+    A finding that starts with ``path:line`` saves the fixer a search per item
+    (#12551); ``newest_verdict.py`` prints the same items back. The gate reads
+    rendered text and the printer reads markdown, so inline markup around the
+    token (backticks, bold, brackets) is stripped here, once, for both.
+    """
+    if not text.strip():
+        return False
+    first = text.split(None, 1)[0].lstrip("`*_([\"'<").rstrip("`*)]\"'>,;:.")
+    matched = PATH_TOKEN_RE.fullmatch(first)
+    if not matched:
+        return False
+    ext = (matched.group("ext") or "")[1:]
+    if ext in _PATH_EXTS:
+        return True
+    if matched.group("dirs"):
+        return matched.group("dirs").split("/", 1)[0] in _PATH_DIRS
+    return matched.group("name") in _BARE_NAMES and not ext
 
 
 def find_violations(verdict: Verdict, resolve: Resolver) -> list[Violation]:
@@ -697,6 +796,22 @@ def find_violations(verdict: Verdict, resolve: Resolver) -> list[Violation]:
                     )
                 )
             continue
+        if not names_repo_path(entry.text):
+            violations.append(
+                Violation(
+                    line_number=entry.line_number,
+                    entry_text=entry.text,
+                    reason=(
+                        "names no repo-relative path, so the fixer has to search "
+                        "for where the finding is"
+                    ),
+                    remedy=(
+                        "start the line with the file and line, path:line "
+                        "(for example scripts/alpha.py:12), then the finding "
+                        "and its issue"
+                    ),
+                )
+            )
         references = entry.references
         if not references:
             violations.append(
@@ -714,7 +829,7 @@ def find_violations(verdict: Verdict, resolve: Resolver) -> list[Violation]:
             continue
         for reference in references:
             resolution = resolve(reference)
-            if resolution.kind == "issue":
+            if resolution.kind in ("issue", "no_access"):
                 continue
             if resolution.kind == "unreadable":
                 raise Unreadable(
@@ -827,8 +942,16 @@ def main(
         return 0
 
     resolver = resolve if resolve is not None else gh_resolver(_run_gh)
+    unverified: list[str] = []
+
+    def recording(reference: IssueReference) -> Resolution:
+        resolution = resolver(reference)
+        if resolution.kind == "no_access":
+            unverified.append(reference.canonical)
+        return resolution
+
     try:
-        violations = find_violations(verdict, resolver)
+        violations = find_violations(verdict, recording)
     except Unreadable as error:
         sys.stderr.write(
             "review-verdict gate: NOT EVERYTHING WAS SCANNED -- an issue lookup "
@@ -845,6 +968,14 @@ def main(
         f"{len(findings)} name a finding, and looked up {looked_up} issue "
         "reference(s)"
     )
+    if unverified:
+        scanned += (
+            f"; can't verify: no access to {len(unverified)} of them "
+            f"({', '.join(unverified)}). This job's token reads "
+            "elastic/prism only, so another repository's 404 is not proof the "
+            "issue is missing; the coordinator and the reviewer confirm each one "
+            "exists before the pull request is armed (#9745)"
+        )
     if violations:
         sys.stderr.write(
             "review-verdict gate (#7622): the FILE half of this review verdict "
@@ -867,7 +998,8 @@ def main(
 
     print(
         f"review-verdict gate: every FILE entry names a filed issue; {scanned}. "
-        "This green says the FILE half named issues that EXIST -- it does not "
+        "This green says the FILE half named issues that EXIST, bar any it "
+        "could not read -- it does not "
         "say any finding was classified correctly, which no gate can check."
     )
     return 0

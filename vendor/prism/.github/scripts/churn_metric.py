@@ -18,7 +18,10 @@ What it reports, per UTC day (and a window total)
 * for every ``failed_checks`` removal, ONE cause: the failing job and the first
   failing test id of the ``merge_group`` run that failed nearest before it; the
   failing legs of that run are counted apart, as legs and not evictions;
-* time from first entering the queue to merge, p50 and p90.
+* time from first entering the queue to merge, p50 and p90;
+* the false evictions by cause (item 10 of Docs: gate-contract,
+  #10490): a ``failed_checks`` eviction whose pull request then merged with
+  nothing pushed after it. The red was not that pull request's to fix.
 
 Sources
 -------
@@ -34,6 +37,12 @@ not charged. The failing test is the first ``FAILED``/``ERROR path::test`` line
 in the cause job's log; a gate job that only summarises (``test``) or a
 non-pytest check (``audit-grep``) names no test, and is reported as such rather
 than guessed at.
+
+"Nothing pushed after it" is read from the committer date of the pull request's
+last commit: at or before the removal means the head that merged is the head
+that was evicted. A commit dated before the removal but pushed after it, or a
+force-push back to an older head, reads as unchanged. A pull request not merged
+when the script runs is never counted; a later run counts it.
 
 Output goes to stdout as Markdown (the workflow appends it to the run summary
 and uploads it, the pattern ``flake-digest.yaml`` established). No data file is
@@ -78,6 +87,7 @@ query($owner: String!, $name: String!, $cursor: String) {
       pageInfo { hasNextPage endCursor }
       nodes {
         number state mergedAt updatedAt
+        commits(last: 1) { nodes { commit { committedDate } } }
         timelineItems(first: 100,
                       itemTypes: [ADDED_TO_MERGE_QUEUE_EVENT, REMOVED_FROM_MERGE_QUEUE_EVENT]) {
           pageInfo { hasNextPage }
@@ -115,6 +125,17 @@ def _percentile(sorted_values: list[float], pct: float) -> float | None:
         return None
     rank = max(1, math.ceil(pct / 100 * len(sorted_values)))
     return sorted_values[rank - 1]
+
+
+def merged_unchanged(pr: dict[str, Any], removed_at: str) -> bool:
+    """The pull request merged after ``removed_at`` with its head dated at or before it."""
+    nodes = ((pr.get("commits") or {}).get("nodes") or [])[-1:]
+    # GitHub writes every timestamp in one form, so they order as strings; an
+    # unmerged pull request's empty string orders before any removal.
+    merged = pr.get("mergedAt") or ""
+    return merged > removed_at and any(
+        _ts(n["commit"]["committedDate"]) <= _ts(removed_at) for n in nodes
+    )
 
 
 def _empty_day() -> dict[str, Any]:
@@ -176,6 +197,7 @@ def summarize(
                         "pr": pr["number"],
                         "queued_at": last_entry,
                         "removed_at": event["createdAt"],
+                        "merged_unchanged": merged_unchanged(pr, event["createdAt"]),
                     }
                 )
 
@@ -237,9 +259,9 @@ def _legs_before(
     ]
     return sorted(
         done,
-        key=lambda job: _ts(job["completed_at"])
-        if job.get("completed_at")
-        else removed_at,
+        key=lambda job: (
+            _ts(job["completed_at"]) if job.get("completed_at") else removed_at
+        ),
     )
 
 
@@ -249,7 +271,7 @@ def explain_failures(
     jobs_of_run: Callable[[int], list[dict[str, Any]]],
     log_of_job: Callable[[int], str],
 ) -> list[dict[str, Any]]:
-    """One row per removal: ``{pr, day, job, test, legs}``.
+    """One row per removal: ``{pr, day, job, test, legs, merged_unchanged}``.
 
     ``job``/``test`` are the single cause (the first non-gate leg to fail before
     the removal); ``legs`` lists every non-gate such leg as ``{job, test}``.
@@ -288,12 +310,21 @@ def explain_failures(
                     "job": NO_RUN,
                     "test": None,
                     "legs": [],
+                    "merged_unchanged": removal.get("merged_unchanged", False),
                 }
             )
             continue
         real = [leg for leg in read_legs if leg["job"] != GATE_JOB]
         cause = (real or read_legs)[0]
-        rows.append({"pr": removal["pr"], "day": day, **cause, "legs": real})
+        rows.append(
+            {
+                "pr": removal["pr"],
+                "day": day,
+                **cause,
+                "legs": real,
+                "merged_unchanged": removal.get("merged_unchanged", False),
+            }
+        )
     return rows
 
 
@@ -303,6 +334,18 @@ def _fmt_ratio(value: float | None) -> str:
 
 def _fmt_minutes(value: float | None) -> str:
     return "-" if value is None else f"{value:.0f} min"
+
+
+def _cause_rows(failures: list[dict[str, Any]]) -> list[str]:
+    causes = Counter((f["job"], f["test"] or NO_TEST) for f in failures)
+    return [
+        "| evictions | check | first failing test |",
+        "|---|---|---|",
+        *(
+            f"| {n} | {job} | {'-' if job == NO_RUN else test} |"
+            for (job, test), n in causes.most_common()
+        ),
+    ]
 
 
 def render(
@@ -329,12 +372,14 @@ def render(
     lines += ["", "### failed_checks evictions by cause (one cause per eviction)", ""]
     if not failures:
         return "\n".join([*lines, "None in the window."]) + "\n"
-    lines += ["| evictions | check | first failing test |", "|---|---|---|"]
-    causes = Counter((f["job"], f["test"] or NO_TEST) for f in failures)
+    lines += _cause_rows(failures)
     lines += [
-        f"| {n} | {job} | {'-' if job == NO_RUN else test} |"
-        for (job, test), n in causes.most_common()
+        "",
+        "### false evictions by cause (the pull request then merged with nothing pushed)",
+        "",
     ]
+    false = [f for f in failures if f.get("merged_unchanged")]
+    lines += _cause_rows(false) if false else ["None in the window."]
     legs = Counter(
         (leg["job"], leg["test"] or NO_TEST) for f in failures for leg in f["legs"]
     )
@@ -364,6 +409,13 @@ def _gh(args: list[str]) -> str:
             f"churn_metric: `gh {' '.join(args[:3])}` failed: {done.stderr.strip()[:300]}"
         )
     return done.stdout
+
+
+def job_log(repo: str, job_id: int) -> str:
+    # A job log has escape sequences, and since v2.97.0 ``gh api`` refuses to print
+    # those without this flag (GHSA-3m3g-3wcr-px46, #13618).
+    path = f"repos/{repo}/actions/jobs/{job_id}/logs"
+    return _gh(["api", path, "--allow-escape-sequences"])
 
 
 def fetch_prs(repo: str, since: datetime) -> list[dict[str, Any]]:
@@ -478,7 +530,7 @@ def main(argv: list[str] | None = None) -> int:
         return [j for page in json.loads(out) for j in page["jobs"]]
 
     def log_of_job(job_id: int) -> str:
-        return _gh(["api", f"repos/{args.repo}/actions/jobs/{job_id}/logs"])
+        return job_log(args.repo, job_id)
 
     failures = explain_failures(report["failed_checks"], runs, jobs_of_run, log_of_job)
     sys.stdout.write(render(report, failures, now))

@@ -8,10 +8,23 @@ script derives the same data from the tree and refuses:
 - a stale entry (on the list, in no manifest), so the list always equals the
   manifests;
 - with ``--base-root`` (the tree at the PR's base): (b) an entry the base's list
-  did not have, and (c) an entry count above the base's, a ``uv.lock`` or
+  did not have (a hard dependency moved into an extra of its own manifest is no
+  new entry: it narrows what every install carries, #18027; nor is an extra
+  naming a hard dependency of its own manifest, which only re-exports that
+  package's extra), and (c) a direct-dependency count above the base's (such a
+  re-export counted once), a ``uv.lock`` or
   ``package-lock.json`` with more packages than the base's, or a deployed runtime
   count above the base's, unless ``--labels`` holds ``dependency-approved``, the
   maintainer's approval.
+
+A new ``pyproject.toml`` entry whose package a ``uv.lock`` of the base tree (or
+core's, with ``--core-lock``) already holds enters no install, so it needs no
+label (#18031): the summary names the lock and the packages that pull it in.
+
+With ``--core-lock`` (core's ``uv.lock``, which a sister's run checks out), a
+``uv.lock`` whose every added package core's lock already holds inherits core's
+approval and needs no label (#18139); the summary names the core commit, and a
+refusal names each added package core's lock does not hold.
 
 In a tree that holds the deployed packages the summary splits each lock into
 ``runtime``, the closure a customer deploys (the headline, #16710), and ``dev``,
@@ -42,7 +55,7 @@ import os
 import re
 import sys
 import tomllib
-from collections.abc import Iterator, Sequence
+from collections.abc import Collection, Iterator, Sequence
 from pathlib import Path
 
 ALLOWLIST = ".github/dependency_allowlist.json"
@@ -103,6 +116,8 @@ DEPLOYED_PACKAGES = (
 )
 DEPLOYED_NPM_LOCK = "search-ui/package-lock.json"
 _NAME = re.compile(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
+# The core PR a relock's title names: ``chore(lock): uv lock after elastic/prism#<n>``.
+_CORE_PR = re.compile(r"\belastic/prism#\d+\b")
 
 # (manifest, group, name): one entry of the list.
 Entry = tuple[str, str, str]
@@ -372,31 +387,193 @@ def consistency(
     return problems
 
 
-def growth(listed: dict, base: dict, allowlist: str = ALLOWLIST) -> list[str]:
-    """Refusals of what the list gained over the base's list: (b) and (c)'s entries."""
+def _made_optional(entry: Entry, base: set[Entry]) -> bool:
+    """An extra's entry that the base held as a hard dependency of the same manifest."""
+    manifest, group, name = entry
+    return (
+        group.startswith("project.optional-dependencies.")
+        and (manifest, "project.dependencies", name) in base
+    )
+
+
+def _re_exported(entry: Entry, listed: set[Entry]) -> bool:
+    """An extra's entry its own manifest also requires as a hard dependency.
+
+    The extra only selects that package's own extra (``prism-studio[analytics-export]``
+    asks for ``prism-analytics[otlp-export]``), so it adds no direct dependency to the
+    count (#18027). As an entry it is no new one: :func:`_made_optional` reads it so,
+    the hard dependency being on the base already, or new and refused itself.
+    """
+    manifest, group, name = entry
+    return (
+        group.startswith("project.optional-dependencies.")
+        and (manifest, "project.dependencies", name) in listed
+    )
+
+
+def _direct_count(listed: set[Entry]) -> int:
+    """The direct dependencies on a list: a re-exported hard dependency counts once."""
+    return sum(1 for entry in listed if not _re_exported(entry, listed))
+
+
+def growth(
+    listed: dict,
+    base: dict,
+    allowlist: str = ALLOWLIST,
+    held: Collection[Entry] = (),
+) -> list[str]:
+    """Refusals of what the list gained over the base's list: (b) and (c)'s entries.
+
+    ``held`` are the new entries a lock already holds (#18031): neither is refused.
+    """
     problems: list[str] = []
-    for entry in sorted(entries(listed) - entries(base)):
+    base_entries = entries(base)
+    for entry in sorted(entries(listed) - base_entries - set(held)):
+        if _made_optional(entry, base_entries):
+            continue
         problems.append(
             f"{_describe(entry)} is a new entry on {allowlist}, and this PR has no "
             f"`{APPROVAL_LABEL}` label. Drop the dependency, or ask the maintainer to add the label."
         )
-    head_total, base_total = len(entries(listed)), len(entries(base))
-    if head_total > base_total:
+    head_total, base_total = _direct_count(entries(listed)), _direct_count(base_entries)
+    if head_total - len(held) > base_total:
         problems.append(
-            f"{allowlist} names {head_total} direct dependencies, up from the base's {base_total}; "
-            f"the count only goes down without the `{APPROVAL_LABEL}` label."
+            f"{allowlist} names {head_total} direct dependencies, up from the base's {base_total}"
+            + (f" ({len(held)} of them already locked)" if held else "")
+            + f"; the count only goes down without the `{APPROVAL_LABEL}` label."
         )
     return problems
 
 
-def lock_growth(locks: dict[str, int], base_locks: dict[str, int]) -> list[str]:
-    """Refusals of a lock that holds more packages than the base's: (c)'s locks."""
+def _locked_through(where: str, path: Path) -> dict[str, str]:
+    """Each package the ``uv.lock`` at ``path`` holds: ``where``, and what pulls it in."""
+    packages = tomllib.loads(path.read_text()).get("package", [])
+    parents: dict[str, set[str]] = {p["name"]: set() for p in packages}
+    for package in packages:
+        groups = [package.get("dependencies", [])]
+        groups += package.get("optional-dependencies", {}).values()
+        groups += package.get("dev-dependencies", {}).values()
+        # uv locks every package an edge names, so each edge is a key.
+        for edge in (edge for group in groups for edge in group):
+            parents[edge["name"]].add(package["name"])
+    return {
+        name: f"{where} locks it"
+        + (" through " + ", ".join(f"`{p}`" for p in sorted(ps)) if ps else "")
+        for name, ps in parents.items()
+    }
+
+
+def locked(root: Path, core_lock: Path | None = None) -> dict[str, list[str]]:
+    """Every package a ``uv.lock`` of ``root``, or core's, holds, with where (#18031)."""
+    sources = [
+        (f"`{path.relative_to(root).as_posix()}`", path)
+        for path in _files(root)
+        if path.name == DEPLOYED_UV_LOCK
+    ]
+    if core_lock is not None and core_lock.is_file():
+        sources.append(("core's `uv.lock`", core_lock))
+    found: dict[str, list[str]] = {}
+    for where, path in sources:
+        for name, how in _locked_through(where, path).items():
+            found.setdefault(name, []).append(how)
+    return found
+
+
+def already_locked(
+    listed: dict, base: dict, held: dict[str, list[str]]
+) -> dict[Entry, list[str]]:
+    """The new Python entries a base lock holds, so every install has them (#18031).
+
+    An npm entry is judged on its own: a ``uv.lock`` name is no npm package.
+    """
+    return {
+        entry: held[entry[2]]
+        for entry in sorted(entries(listed) - entries(base))
+        if Path(entry[0]).name == "pyproject.toml" and entry[2] in held
+    }
+
+
+def locked_lines(held: dict[Entry, list[str]], allowlist: str) -> list[str]:
+    """The summary's line for each new entry a lock already holds (#18031)."""
     return [
-        f"lock `{lock}` rises to {count} packages from the base's {base_locks.get(lock, 0)}; "
-        f"cut the dependency that pulls the new packages in, or ask the maintainer for the "
+        f"{_describe(entry)} is a new entry on {allowlist}, already installed: "
+        + "; ".join(where)
+        + f". It enters no install, so it needs no `{APPROVAL_LABEL}` label (#18031)."
+        for entry, where in held.items()
+    ]
+
+
+def lock_growth(
+    locks: dict[str, int],
+    base_locks: dict[str, int],
+    beyond: dict[str, list[str]] | None = None,
+) -> list[str]:
+    """Refusals of a lock that holds more packages than the base's: (c)'s locks.
+
+    ``beyond`` names, by lock, the added packages core's lock does not hold (#18139).
+    """
+    beyond = beyond or {}
+    return [
+        f"lock `{lock}` rises to {count} packages from the base's {base_locks.get(lock, 0)}"
+        + "".join(
+            f"; `{name}` is not in core's `uv.lock`" for name in beyond.get(lock, [])
+        )
+        + "; cut the dependency that pulls the new packages in, or ask the maintainer for the "
         f"`{APPROVAL_LABEL}` label."
         for lock, count in sorted(locks.items())
         if count > base_locks.get(lock, 0)
+    ]
+
+
+def lock_names(path: Path) -> set[str]:
+    """The package names a ``uv.lock`` holds; none where there is no such file."""
+    if not path.is_file():
+        return set()
+    return {p["name"] for p in tomllib.loads(path.read_text()).get("package", [])}
+
+
+def core_inherited(
+    root: Path,
+    base_root: Path,
+    risen: list[str],
+    core_names: set[str],
+) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    """Split each risen ``uv.lock`` by core's approval (#18139).
+
+    The first map holds each lock whose every added package core's lock holds,
+    with those packages: it inherits core's approval. The second holds, for each
+    other risen ``uv.lock``, the added packages core's lock does not hold.
+    """
+    inherited: dict[str, list[str]] = {}
+    beyond: dict[str, list[str]] = {}
+    for lock in risen:
+        if Path(lock).name != DEPLOYED_UV_LOCK:
+            continue
+        added = lock_names(root / lock) - lock_names(base_root / lock)
+        if added <= core_names:
+            inherited[lock] = sorted(added)
+        else:
+            beyond[lock] = sorted(added - core_names)
+    return inherited, beyond
+
+
+def inherited_lines(
+    inherited: dict[str, list[str]],
+    locks: dict[str, int],
+    base_locks: dict[str, int],
+    core_commit: str,
+    pr_title: str,
+) -> list[str]:
+    """The summary's line for each lock whose rise inherits core's approval (#18139)."""
+    pr = _CORE_PR.search(pr_title)
+    source = f"elastic/prism@{core_commit[:12]}" + (f" ({pr.group(0)})" if pr else "")
+    return [
+        f"Lock `{lock}` rises from {base_locks[lock]} to {locks[lock]} packages, and every "
+        f"package it adds is in core's `uv.lock` at {source}, so the rise inherits core's "
+        "approval (#18139): "
+        + (", ".join(f"`{n}`" for n in added) or "no new name")
+        + "."
+        for lock, added in sorted(inherited.items())
     ]
 
 
@@ -446,6 +623,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--write", action="store_true", help="rewrite the list from the tree"
     )
+    parser.add_argument(
+        "--core-lock",
+        type=Path,
+        help="core's uv.lock: a package it holds is approved in a sister's lock (#18139)",
+    )
+    parser.add_argument(
+        "--core-commit", default="", help="the core commit --core-lock is at"
+    )
+    parser.add_argument(
+        "--pr-title", default="", help="the PR's title, which may name a core PR"
+    )
     args = parser.parse_args(argv)
     root = args.root.resolve()
     command = write_command(root, args.allowlist)
@@ -466,12 +654,29 @@ def main(argv: Sequence[str] | None = None) -> int:
     # A base with no list is the PR that adds it: there is nothing to compare.
     # A base from before the split holds the one file: either form is compared.
     compared = args.base_root is not None and has_list(args.base_root, args.allowlist)
+    notes: list[str] = []
     if compared and APPROVAL_LABEL not in labels:
         base = load(args.base_root, args.allowlist)
-        problems += growth(listed, base, named)
-        problems += lock_growth(locks, lock_counts(args.base_root))
-        problems += runtime_growth(split[0], split_counts(args.base_root)[0])
+        held = already_locked(listed, base, locked(args.base_root, args.core_lock))
+        problems += growth(listed, base, named, held)
+        notes = locked_lines(held, named)
+        base_locks = lock_counts(args.base_root)
+        inherited: dict[str, list[str]] = {}
+        beyond: dict[str, list[str]] = {}
+        if args.core_lock is not None:
+            risen = [lock for lock, n in locks.items() if n > base_locks.get(lock, 0)]
+            core_names = lock_names(args.core_lock)
+            inherited, beyond = core_inherited(root, args.base_root, risen, core_names)
+            notes += inherited_lines(
+                inherited, locks, base_locks, args.core_commit, args.pr_title
+            )
+        judged = {lock: n for lock, n in locks.items() if lock not in inherited}
+        problems += lock_growth(judged, base_locks, beyond)
+        runtime = {lock: n for lock, n in split[0].items() if lock not in inherited}
+        problems += runtime_growth(runtime, split_counts(args.base_root)[0])
     print(summary(listed, locks, compared, split))
+    for note in notes:
+        print(f"\n{note}")
     for problem in problems:
         print(f"::error::{problem}", file=sys.stderr)
     return 1 if problems else 0

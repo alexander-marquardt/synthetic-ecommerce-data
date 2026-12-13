@@ -16,6 +16,7 @@ end's ``generate:*`` npm scripts), so a generator added later is seen without a
 hand-kept list. Standard library only: the size gate runs without an install.
 """
 
+# walks: scripts/
 from __future__ import annotations
 
 import json
@@ -56,10 +57,21 @@ HAND_WRITTEN_SUFFIXES: frozenset[str] = MEASURED_SUFFIXES | CONFIG_SUFFIXES
 REGION_ONLY = frozenset(
     {
         "docs/si/reference/api-reference.md",
+        "docs/si/reference/api-vocab-refusals.md",
         "docs/si/reference/cli-reference.md",
         "docs/si/reference/errors.md",
-        "docs/si/07-configuration.md",
-        "docs/si/25-config-consistency.md",
+        "docs/si/reference/environment-variables.md",
+        "docs/si/reference/field-map-keys.md",
+        "docs/si/reference/search-config-keys.md",
+        "docs/si/reference/ports.md",
+        "docs/si/appendix/direct-index-mode-fields.md",
+        "docs/si/configuration.md",
+        "docs/si/config-consistency.md",
+        "docs/si/pinned-release-assets.md",
+        "docs/retailer/policy-examples.md",
+        "docs/retailer/appendix/policy-examples-two-policies.md",
+        "docs/retailer/appendix/policy-examples-markers.md",
+        "docs/retailer/appendix/policy-examples-pins-text-and-intent.md",
     }
 )
 # Named in the script header as an input, never written: the pinned generator,
@@ -67,6 +79,7 @@ REGION_ONLY = frozenset(
 READ_ONLY = frozenset({"search-ui/package.json", "scripts/process_guards.json"})
 GENERATORS = (
     "scripts/generate_*.py",
+    "scripts/render_docs_index.py",
     "scripts/emit_inventory.py",
     "scripts/agent_hazards.py",
 )

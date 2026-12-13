@@ -3,9 +3,8 @@
 The check is elastic/prism's own ``scripts/check_file_size.py``, run on this
 tree by ``scripts/file_size_gate.py``. Its rule: a measured file over the cap
 in ``scripts/file_size_cap.txt`` may not hold more lines than it held at the
-merge base, unless the pull-request body carries
-``File-Size-Exception: `<path>` - <reason>``. Each case below builds a small
-repository, plants a file, and runs the gate on it.
+merge base, whatever the pull-request body says (elastic/prism#15405). Each
+case below builds a small repository, plants a file, and runs the gate on it.
 """
 
 from __future__ import annotations
@@ -104,7 +103,8 @@ def test_an_over_cap_file_main_holds_passes_until_it_grows(repo, capsys) -> None
     assert "README.md" in out
 
 
-def test_a_growth_the_body_declares_is_accepted(repo, capsys, tmp_path_factory) -> None:
+def test_a_growth_the_body_declares_is_still_refused(repo, capsys, tmp_path_factory) -> None:
+    """No body line clears a file's growth since core's #15405 (vendored at fc972446dcce)."""
     _write(repo, "README.md", CAP + 4)
     body = tmp_path_factory.mktemp("body") / "body.md"
     body.write_text("File-Size-Exception: `README.md` - one row more\n", encoding="utf-8")
@@ -114,7 +114,9 @@ def test_a_growth_the_body_declares_is_accepted(repo, capsys, tmp_path_factory) 
         return "<p>File-Size-Exception: <code>README.md</code> - one row more</p>"
 
     status, out = _run(repo, capsys, "--pr-body-file", str(body), render=render)
-    assert status == 0, out
+    assert status == 1, out
+    assert "README.md: grew from" in out
+    assert "No line clears a file's growth" in out
 
 
 def test_the_vendored_core_copy_is_not_measured(repo, capsys) -> None:
@@ -312,14 +314,16 @@ def test_the_job_is_red_on_a_growth_the_body_does_not_declare(tmp_path: Path) ->
     assert "README.md" in done.stdout
 
 
-def test_the_job_is_green_on_a_growth_the_body_declares(tmp_path: Path) -> None:
+def test_the_job_is_red_on_a_growth_the_body_declares(tmp_path: Path) -> None:
+    """A ``File-Size-Exception`` line for a file no longer clears it (elastic/prism#15405)."""
     done = _run_job(
         tmp_path,
         grow=True,
         body="File-Size-Exception: `README.md` - one row more\n",
         html="<p>File-Size-Exception: <code>README.md</code> - one row more</p>\n",
     )
-    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "README.md: grew from" in done.stdout
 
 
 def test_the_job_is_red_when_the_gate_cannot_judge(tmp_path: Path) -> None:

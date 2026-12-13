@@ -18,7 +18,9 @@ in the code under test, in a fixture (even one in the same module, reached
 through ``request.getfixturevalue``), in a conftest hook, or a guard such as
 ``tests/es_free_invocation.py`` refusing a connection, did not notice the mutant
 from the test's side, so it is an ``error`` (#10525 review, F2 and F3). Every
-other failure, and a failed collection, is an ``error``.
+other failure, and a failed collection, is an ``error``. A ``started`` and a
+``finished`` line bracket each test, so a run the runner stops at its cap names
+the tests still running (#15126).
 
 The runner copies this file into a temporary directory and puts only that
 directory on ``PYTHONPATH``, so loading it shadows no module of the tree under test.
@@ -43,13 +45,13 @@ TIMEOUT_PREFIX = "Timeout"
 #: The stdlib assertion helpers a test calls (``Mock.assert_called_with``,
 #: ``TestCase.assertEqual``) raise from frames in this package.
 _UNITTEST = Path(unittest.__file__).resolve().parent
-#: ``pytest.fail``, ``pytest.raises`` and pytest-mock's assert wrappers hide
-#: their own frames; a hidden frame counts as the test's only when it lives in
-#: one of these packages, because code under test can set ``__tracebackhide__``
-#: too and its crash-guard assert is not a detection.
+#: ``pytest.fail`` and ``pytest.raises`` hide their own frames; a hidden frame
+#: counts as the test's only when it lives in this package, because code under
+#: test can set ``__tracebackhide__`` too and its crash-guard assert is not a
+#: detection.
 _PYTEST = tuple(
     Path(spec.origin).resolve().parent
-    for name in ("_pytest", "pytest_mock")
+    for name in ("_pytest",)
     if (spec := importlib.util.find_spec(name)) and spec.origin
 )
 
@@ -141,6 +143,16 @@ def pytest_runtest_makereport(
                 detail += f" raised in {origin}, not by the test"
         _record("assertion" if assertion else "error", item.nodeid, detail)
     return report
+
+
+def pytest_runtest_logstart(nodeid: str) -> None:
+    """A test began: a run stopped at its cap names the tests that started
+    and did not finish (#15126)."""
+    _record("started", nodeid, "")
+
+
+def pytest_runtest_logfinish(nodeid: str) -> None:
+    _record("finished", nodeid, "")
 
 
 def pytest_collectreport(report: pytest.CollectReport) -> None:

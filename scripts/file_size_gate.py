@@ -6,8 +6,8 @@
     python3 scripts/file_size_gate.py --warn-at-commit   # the pre-commit hook
 
 A measured file over the cap in ``scripts/file_size_cap.txt`` may not hold more
-lines than it held at the merge base, unless the pull-request body carries
-``File-Size-Exception: `<path>` - <reason>`` (elastic/prism#11683). The rule,
+lines than it held at the merge base (elastic/prism#11683); no line in the
+pull-request body clears that growth (elastic/prism#15405). The rule,
 the options and the messages are core's ``scripts/check_file_size.py``, which
 ``vendor/prism/`` holds byte for byte with its import closure
 (``vendor/prism/PIN.txt``). This file sets the one thing that differs here:

@@ -432,10 +432,10 @@ jobs:
 
   file-size:
     # The file-size budget (elastic/prism#11683; docs/file-size-budget.md): a
-    # file over the cap in scripts/file_size_cap.txt may not grow unless the
-    # PR body carries ``File-Size-Exception: `<path>` - <reason>``. The body
-    # is read only when something grew: the first run passes, or exits 4 for
-    # a growth a body line could clear. The body is the PR's as it is now: on a
+    # file over the cap in scripts/file_size_cap.txt may not grow, whatever
+    # the PR body says (elastic/prism#15405). The body is read only for a
+    # raised cap (``File-Size-Exception: cap - <reason>``): the first run
+    # passes, or exits 4 for a raised cap a body line could clear. The body is the PR's as it is now: on a
     # pull_request run the PR is named by its head branch, on a dispatched run
     # (merge_pr.sh --github-ci) by the number in the `pr` input, and
     # merge_pr.sh --local-ci runs this job with gh signed in.
@@ -452,7 +452,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: No file over the size cap grew without its File-Size-Exception line
+      - name: No file over the size cap grew
         env:
           GH_TOKEN: ${{ github.token }}
           PR_REF: ${{ inputs.pr }}

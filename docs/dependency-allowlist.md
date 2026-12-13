@@ -23,6 +23,15 @@ approval: the maintainer adds it, or an agent the maintainer asked adds it. Addi
 runs the check again. Until main holds the list there is no base to compare with, so the PR that
 added it passed on the first two rules alone.
 
+Two changes are not new entries and need no label (core's script since elastic/prism
+`fc972446dcce`). A new `pyproject.toml` entry whose package the base's `uv.lock` already holds
+enters no install, so it passes without the label (elastic/prism#18031): adding `packaging`,
+already in `uv.lock`, passes, and the summary names the lock and the packages that pull it in. A
+hard dependency moved into an extra of its own manifest, or an extra that names a hard dependency
+of its own manifest, narrows or only re-exports what every install already carries, so it is no
+new entry either (elastic/prism#18027). Core's `--core-lock` exception (elastic/prism#18139) does
+nothing here: this repository checks out no core.
+
 The list records no lock total: two PRs that each drop a package would record the same total and
 merge into a lock with one fewer (elastic/prism#16760). The job counts the locks of both trees and
 its summary prints them beside the number of entries.
@@ -54,6 +63,8 @@ This public repository cannot call a private repository's workflow, so it runs a
 - The workflow's last step is the check step of core's `reusable-dependency-gate.yaml`, word for
   word but for `ALLOWLIST`, which core takes as an input. An earlier step links the script to the
   path core's step reads.
+  The step's lines that let core's `uv.lock` approve a package do nothing here: this repository
+  checks out no core, so `.prism-core` holds no `uv.lock`, and a new package needs the label.
 
 `tests/test_dependency_allowlist_1106.py` holds both to the core commit it names and runs the
 committed steps against a throwaway repository. `merge_pr.sh --local-ci` skips the workflow

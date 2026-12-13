@@ -310,13 +310,14 @@ def row_file_size(ctx: Context) -> Result:
         return Result("PASS" if rc == 0 else "FAIL", judged, out)
     rc, out = run(ctx.argv("file-size"), ctx.root)
     if rc == 4:
-        # A file over the cap grew and a body line could clear it: only the PR body can say.
+        # The cap was raised and a body line could clear it: only the PR body can say.
+        # A grown file exits 1 whatever the body says (elastic/prism#15405).
         note = (
-            out + "file-size: a file over the cap grew; this run read no PR body, so it cannot "
-            "say whether a File-Size-Exception line declares it. Re-run with "
+            out + "file-size: the cap was raised; this run read no PR body, so it cannot "
+            "say whether a File-Size-Exception: cap line declares it. Re-run with "
             "--pr-body-file <draft body>.\n"
         )
-        return Result("WARN", "a growth needs the PR body (--pr-body-file)", note)
+        return Result("WARN", "a raised cap needs the PR body (--pr-body-file)", note)
     judged = f"against {BASE_REF}, nothing grew past the cap"
     return Result("PASS" if rc == 0 else "FAIL", judged, out)
 

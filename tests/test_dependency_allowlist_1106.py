@@ -26,10 +26,10 @@ WORKFLOW = ROOT / ".github" / "workflows" / "dependency-allowlist.yaml"
 ALLOWLIST = ROOT / ".github" / "dependency_allowlist.json"
 
 #: Where the copy comes from: the elastic/prism commit and the blob id `git ls-tree` prints there.
-CORE_COMMIT = "c25439fb1bbc2eb2b75f3776110de9df028012a9"
-CORE_BLOB = "b93e0c55a0d1e5a66d3f430b9c98408c443554c5"
+CORE_COMMIT = "fc972446dcce6e303f8674ceeb62dc1e912e61b9"
+CORE_BLOB = "a4c90c7e8bde4e62a78edcc9fd6ebc0a1a9df7c1"
 #: The SHA-256 of the check step's ``run`` in core's reusable-dependency-gate.yaml there.
-STEP_SHA256 = "765a6a79bb5aba1a53575624cac3478155e7ab4bd3938e48e2e3de6b04bd936c"
+STEP_SHA256 = "409fd2dfcc3ae5e0b36cac4a88c4b4241555f9cc2a71ce087f385c7a233a523e"
 
 PYPROJECT = """\
 [project]

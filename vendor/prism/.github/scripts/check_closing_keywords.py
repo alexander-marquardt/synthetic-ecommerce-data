@@ -278,11 +278,21 @@ unreachable API is "could not check", exit 3, neither a pass nor the closed
 refusal; a closed issue outranks an unchecked one. On ``merge_group`` the
 findings are printed and the exit is 0, since an earlier entry of the same
 group or a sibling PR may have closed the issue after the review.
+
+A run can also read the state after the PR itself merged: a body edited a
+second before the merge starts one, and the merge closes the issue it
+declares before the step gets to it (#13100: #13067 and #13068 went red on
+main that way). So with ``--pr-number`` a closed issue costs one more read:
+the PR's ``merged_at``. An issue whose ``closed_at`` is not before it was
+closed by that merge, and is noted rather than refused. An issue closed before
+the merge, an unmerged PR, or a time the API did not give is refused as
+before.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from collections.abc import Callable
@@ -503,9 +513,13 @@ class StateReading:
     state: str = ""
     """``open`` / ``closed`` when the API answered."""
     detail: str = ""
+    closed_at: str = ""
+    """The issue's ``closed_at`` (ISO 8601, UTC) when the API gave one."""
 
 
 StateLookup = Callable[[ClosingReference], StateReading]
+MergedAtLookup = Callable[[int], str]
+"""A pull request number to its ``merged_at``; empty when unmerged or unread."""
 
 
 def _references(
@@ -787,8 +801,9 @@ class StateFinding:
     reference: ClosingReference
     outcome: str
     """``closed`` (refused), ``could-not-check``, or a note: ``pull-request`` /
-    ``other-repository`` (neither is judged)."""
+    ``other-repository`` (neither is judged) / ``closed-by-this-merge``."""
     detail: str = ""
+    closed_at: str = ""
 
 
 def judge_issue_states(
@@ -823,7 +838,9 @@ def judge_issue_states(
         elif reading.kind == "issue":
             if reading.state != "open":
                 findings.append(
-                    StateFinding(ref, "closed", reading.state or "not open")
+                    StateFinding(
+                        ref, "closed", reading.state or "not open", reading.closed_at
+                    )
                 )
         else:
             findings.append(
@@ -834,6 +851,50 @@ def judge_issue_states(
                 )
             )
     return findings
+
+
+def excuse_own_merge(
+    findings: list[StateFinding], pr_number: int, merged_at: str
+) -> list[StateFinding]:
+    """``findings`` with each closed issue this PR's merge closed made a note (#13100).
+
+    An issue whose ``closed_at`` is not before ``merged_at`` was closed by the
+    merge itself (both are UTC ISO 8601 from one API, so they order as
+    strings, and an empty ``closed_at`` sorts before any time). An empty
+    ``merged_at`` (an unmerged PR, or a read that failed) excuses nothing.
+    """
+    if not merged_at:
+        return findings
+    return [
+        StateFinding(
+            f.reference,
+            "closed-by-this-merge",
+            f"(#{pr_number}) merged at {merged_at}",
+            f.closed_at,
+        )
+        if f.outcome == "closed" and f.closed_at >= merged_at
+        else f
+        for f in findings
+    ]
+
+
+def merged_at_resolver(
+    runner: Callable[[list[str]], tuple[int, str, str]], repo_slug: str
+) -> MergedAtLookup:
+    """Read a pull request's ``merged_at`` through ``gh api``; empty on any failure."""
+
+    def lookup(number: int) -> str:
+        code, stdout, _ = runner(["gh", "api", f"repos/{repo_slug}/pulls/{number}"])
+        if code != 0:
+            return ""
+        try:
+            payload = json.loads(stdout)
+        except json.JSONDecodeError:
+            return ""
+        merged_at = payload.get("merged_at") if isinstance(payload, dict) else None
+        return merged_at if isinstance(merged_at, str) else ""
+
+    return lookup
 
 
 def gh_state_lookup() -> StateLookup:  # pragma: no cover - I/O
@@ -851,7 +912,9 @@ def gh_state_lookup() -> StateLookup:  # pragma: no cover - I/O
                 slug=ref.slug, number=ref.number, matched_text=ref.matched_text
             )
         )
-        return StateReading(kind=got.kind, state=got.state, detail=got.detail)
+        return StateReading(
+            kind=got.kind, state=got.state, detail=got.detail, closed_at=got.closed_at
+        )
 
     return lookup
 
@@ -878,6 +941,12 @@ def report_issue_states(findings: list[StateFinding], *, enforce: bool) -> int:
                 f"closing-keyword gate (#11221): could not check {name} "
                 f"({f.detail}); this is neither a pass nor a verdict that the issue is closed.",
                 file=sys.stderr,
+            )
+        elif f.outcome == "closed-by-this-merge":
+            print(
+                f"closing-keyword gate (#11221, #13100): {name} closed at "
+                f"{f.closed_at}, not before this pull request {f.detail}: its "
+                "own merge closed it, so the state is not judged."
             )
         elif f.outcome == "pull-request":
             print(
@@ -922,7 +991,10 @@ def _read(path_text: str, label: str) -> str | None:
 
 
 def main(
-    argv: list[str] | None = None, *, state_lookup: StateLookup | None = None
+    argv: list[str] | None = None,
+    *,
+    state_lookup: StateLookup | None = None,
+    merged_at_lookup: MergedAtLookup | None = None,
 ) -> int:
     parser = argparse.ArgumentParser(
         description=(
@@ -972,6 +1044,15 @@ def main(
         "--event-name",
         default="pull_request",
         help="github.event_name; on merge_group the state check only reports.",
+    )
+    parser.add_argument(
+        "--pr-number",
+        type=lambda text: int(text) if text else None,
+        default=None,
+        help=(
+            "This pull request's number (empty on merge_group). A closed issue "
+            "its own merge closed is noted, not refused (#13100). Needs GH_TOKEN."
+        ),
     )
     args = parser.parse_args(argv)
 
@@ -1108,6 +1189,14 @@ def main(
             lookup,
             repo_slug=args.repo_slug,
         )
+        if args.pr_number is not None and any(f.outcome == "closed" for f in findings):
+            if merged_at_lookup is None:  # pragma: no cover - I/O
+                import check_review_verdict as verdict
+
+                merged_at_lookup = merged_at_resolver(verdict._run_gh, args.repo_slug)
+            findings = excuse_own_merge(
+                findings, args.pr_number, merged_at_lookup(args.pr_number)
+            )
         return report_issue_states(findings, enforce=args.event_name != "merge_group")
     return 0
 
