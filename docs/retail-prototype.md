@@ -333,7 +333,9 @@ derived style whose SKUs would all share one price is priced by variant (`sku_pr
 color other than the hero costs more in a seeded share of cases, and a premium finish (gold,
 brass, copper, chrome, patent, suede) always does; in Clothing and Lingerie & Nightwear, half the
 styles with a run of four or more sizes charge more for the top quarter of the run (a numeric run
-ranked by number). Beauty shades and Food & Drink stay at one price, as real lines sell them.
+ranked by number; a waist ranks before an inside leg). A bra run (band and cup, `34DD`) charges
+by cup, as real ranges price their fuller cups: the top quarter of its cups, in every band, so two
+cups of one band never split around a cut; a run of one cup charges its top bands. Beauty shades and Food & Drink stay at one price, as real lines sell them.
 SKUs that already differ in price keep their prices, and the hero color's smallest size takes no
 premium, so the style's `price` (its cheapest SKU) is the one the build drew. `price_min` and
 `price_max` follow the SKUs, and a reduced style's was-price sits above its dearest SKU. Authored

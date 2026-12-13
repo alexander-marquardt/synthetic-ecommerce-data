@@ -11,7 +11,10 @@ SKUs at its own price ratio (:func:`scale.derive`). When those SKUs would all sh
   always does, by :data:`FINISH_PREMIUM`;
 - **size**: in :data:`SIZE_DEPARTMENTS`, a seeded :data:`SIZE_SHARE` of styles with a run of at
   least :data:`MIN_RUN` sizes charge :data:`SIZE_PREMIUM` for the top quarter of the run (a
-  numeric run ranked by number, else in first-SKU order).
+  numeric run ranked by number, else in first-SKU order). A bra run (band and cup, ``34DD``)
+  charges by cup, as real ranges price their fuller cups: the top quarter of its cups in every
+  band, so two cups of one band never split around a cut (a run of one cup charges its top
+  bands). A waist ranks before an inside leg, so trousers charge for large waists.
 
 A beauty shade, and anything in :data:`ONE_PRICE_DEPARTMENTS`, stays at one price, as real
 lipstick and foundation lines sell their shades. SKUs that already differ in price keep their
@@ -27,8 +30,10 @@ reported as ``ceiling.sku_prices`` by :mod:`retail_figures`.
 from __future__ import annotations
 
 import math
+import re
 from typing import Any
 
+from synthetic_ecommerce_data.core.size_charts import BRA_CUPS
 from synthetic_ecommerce_data.domains.retail.scale_measures import _step, price_point
 from synthetic_ecommerce_data.domains.retail.stable_ids import unit
 from synthetic_ecommerce_data.domains.retail.variants import SIZE_KEYS
@@ -52,6 +57,12 @@ SIZE_SHARE = 0.5
 SIZE_PREMIUM = (0.06, 0.12)
 #: The shortest size run that has a top quarter to charge for.
 MIN_RUN = 4
+#: A band-and-cup size, ``34DD`` (UK), ``75E`` (EU) or ``34DDD`` (US).
+BRA_SIZE = re.compile(r"^(\d{2,3})([A-Z]{1,3})$")
+#: Each size key's cup ladder, smallest cup first: the EU and US keys read their own column.
+_CUP_COLUMN = {"size_eu": 1, "size_us": 2}
+#: The size keys in the order a style's run is chosen: a waist before an inside leg.
+_RUN_KEYS = tuple(k for k in SIZE_KEYS if k != "inside_leg") + ("inside_leg",)
 
 
 def _draw(lo_hi: tuple[float, float], *parts: Any) -> float:
@@ -74,16 +85,36 @@ def _rank(values: list[str]) -> list[str]:
         return values
 
 
+def _top_bra_sizes(key: str, run: list[str]) -> frozenset[str] | None:
+    """The top quarter of a band-and-cup run's cups in every band, or of its bands if it has one
+    cup; ``None`` when the run is not band and cup."""
+    ladder = [row[_CUP_COLUMN.get(key, 0)] for row in BRA_CUPS]
+    parsed = [BRA_SIZE.match(v) for v in run]
+    if not all(m and m.group(2) in ladder for m in parsed):
+        return None
+    pairs = [(int(m.group(1)), m.group(2)) for m in parsed if m]
+    cups = sorted({c for _, c in pairs}, key=ladder.index)
+    if len(cups) > 1:
+        top_cups = set(cups[-math.ceil(len(cups) / 4) :])
+        return frozenset(v for v, (_, c) in zip(run, pairs, strict=True) if c in top_cups)
+    bands = sorted({b for b, _ in pairs})
+    top_bands = set(bands[-math.ceil(len(bands) / 4) :])
+    return frozenset(v for v, (b, _) in zip(run, pairs, strict=True) if b in top_bands)
+
+
 def _top_sizes(pid: str, skus: list[dict[str, Any]]) -> tuple[str | None, frozenset[str]]:
     """The size key and the sizes at the top of its run that cost more, if this style charges."""
     if unit(pid, "size share") > SIZE_SHARE:
         return None, frozenset()
-    for key in SIZE_KEYS:
+    for key in _RUN_KEYS:
         run: list[str] = []
         for s in skus:
             if key in s and str(s[key]) not in run:
                 run.append(str(s[key]))
         if len(run) >= MIN_RUN:
+            bra = _top_bra_sizes(key, run)
+            if bra is not None:
+                return key, bra
             return key, frozenset(_rank(run)[-math.ceil(len(run) / 4) :])
     return None, frozenset()
 

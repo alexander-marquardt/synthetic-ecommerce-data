@@ -85,6 +85,51 @@ def test_a_numeric_run_is_ranked_by_number() -> None:
         assert {z for z in sizes if by_size[z] > 20.0} in (set(), {"18", "20"}), by_size
 
 
+#: A bra run in first-SKU order, band then cup, as a ceiling bra lists it (BRA-EA130D4B2535).
+BRAS = tuple(
+    f"{band}{cup}"
+    for band in (30, 32, 34, 36, 38)
+    for cup in ("A", "B", "C", "D", "DD", "E", "F", "G")
+)
+
+
+def test_a_bra_run_charges_its_top_cups_in_every_band() -> None:
+    """The top quarter of the cups (F and G) cost more in every band: no band splits by place."""
+    charged = 0
+    for n in range(200):
+        skus = [{"color": "Black", "size_uk": z, "price": 25.0, "in_stock": True} for z in BRAS]
+        by_size = {
+            s["size_uk"]: s["price"] for s in _priced(f"BRA-{n}", "Lingerie & Nightwear", skus)
+        }
+        top = {z for z in BRAS if by_size[z] > 25.0}
+        assert top in (set(), {z for z in BRAS if z.endswith(("F", "G"))}), by_size
+        charged += bool(top)
+    assert charged, "no style charged its top cups"
+
+
+def test_a_one_cup_bra_run_charges_its_top_bands() -> None:
+    sizes = ("30A", "32A", "34A", "36A", "38A", "40A", "42A", "44A")
+    for n in range(100):
+        skus = [{"color": "Nude", "size_uk": z, "price": 12.0, "in_stock": True} for z in sizes]
+        by_size = {
+            s["size_uk"]: s["price"] for s in _priced(f"BRA-{n}", "Lingerie & Nightwear", skus)
+        }
+        assert {z for z in sizes if by_size[z] > 12.0} in (set(), {"42A", "44A"}), by_size
+
+
+def test_trousers_charge_for_large_waists_not_long_legs() -> None:
+    waists, legs = ("28", "30", "32", "34", "36", "38", "40", "42"), ("28", "30", "32", "34")
+    for n in range(100):
+        skus = [
+            {"color": "Navy", "waist": w, "inside_leg": leg, "price": 30.0, "in_stock": True}
+            for w in waists
+            for leg in legs
+        ]
+        got = _priced(f"CLO-{n}", "Clothing", skus)
+        dear = {(s["waist"], s["inside_leg"]) for s in got if s["price"] > 30.0}
+        assert dear in (set(), {(w, leg) for w in ("40", "42") for leg in legs}), dear
+
+
 def test_footwear_and_home_sizes_carry_no_size_premium() -> None:
     for n in range(100):
         got = _priced(f"FTW-{n}", "Footwear", _skus(("Black",), SIZES))
