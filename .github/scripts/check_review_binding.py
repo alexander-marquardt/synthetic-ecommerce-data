@@ -2,8 +2,16 @@
 
 The same check elastic/prism runs (``.github/scripts/check_review_binding.py``, prism#10107),
 trimmed for a repository with no review-rules map: the tier routes and the generated-file list
-are data in ``.github/review_verdict_tiers.json``. The file is byte for byte the same in every
-repository that carries it; ``git hash-object`` on it prints one id.
+are data in ``.github/review_verdict_tiers.json``. That file is each repository's own: the five
+``tiers`` are elastic/prism's, but the ``routes`` name this repository's paths and ``generated``
+lists the files a build writes here (the rulings pages, agentops#5790), so its copies differ
+between repositories and a change to one is not copied to the others.
+
+Where it runs
+-------------
+agent-ops has no GitHub-hosted runner (agent-ops#164). The VM service ``vm/agent_ops_ci.py`` runs this file
+from a clone of main (so a PR cannot weaken its own check) and posts the result as the commit status
+``vm-ci/review-verdict``. The check itself is unchanged.
 
 The verdict comment
 -------------------
@@ -16,10 +24,10 @@ lines of its verdict::
 
 ``*``, backticks and ``#`` around a line are ignored, so a bold heading reads. A quoted line
 (``>``) or a list item (``- ``, ``* ``, ``+ ``, ``1. ``) is no field: it repeats or describes a
-verdict, as a rethink's bullet ``- `Review-Verdict: ARM` at this head`` does (agent-ops#813).
-The newest verdict by a non-bot author decides. A verdict naming another sha does not outrank
-one at the PR head, whatever its comment time (agent-ops#809); a verdict at no readable head
-keeps its place by time, so a malformed FIX is never dropped.
+verdict, as a rethink's bullet ``- `Review-Verdict: ARM` at this head`` does (agent-ops#813). The newest
+verdict by a non-bot author decides. A verdict naming another sha does not outrank one at the PR
+head, whatever its comment time (agent-ops#809); a verdict at no readable head keeps its place by
+time, so a malformed FIX is never dropped.
 
 What passes
 -----------
@@ -48,6 +56,16 @@ Git paths are read with ``-z`` and ``--literal-pathspecs`` and without rename de
 file named in a non-ASCII script, with a glob character, or moved out of a deep directory is seen
 as the file it is; a diff that differs while no path accounts for it is a changed diff, never a
 generated-only one.
+
+What it reads
+-------------
+The PR's issue comments and submitted reviews (``gh api --paginate``), and git for the paths. Its head,
+base and author come from ``--head``, ``--base`` and ``--author`` when the caller gives all three
+(``author`` as REST names it: ``dependabot[bot]``). vm/agent_ops_ci.py does, from its open-PR list,
+so the check judges the head its status is posted on. Then ``pulls/<n>`` is not read. That answer embeds
+``base.repo.pushed_at``, so its ETag moves on a push to any branch and each re-read is a paid 200, not a
+free 304: 185 paid calls in an hour on 2026-12-11 (agentops#3185). Without the flags it reads
+``pulls/<n>`` as before.
 
 Exit status: 0 pass, 1 fail (the reason is printed), 3 could not judge (a read failed), which is
 never reported as a pass.
@@ -362,8 +380,11 @@ def _gh_lines(*argv: str) -> list[dict[str, str]]:
     return [json.loads(line) for line in done.stdout.splitlines() if line.strip()]
 
 
-def load_facts(repo: str, number: int, root: Path) -> Facts:
-    pull = _gh_lines(
+def load_facts(
+    repo: str, number: int, root: Path, pull: Mapping[str, str] | None = None
+) -> Facts:
+    """``pull`` (head, base, author) as the caller gives it; with none, ``pulls/<n>`` is read."""
+    pull = pull or _gh_lines(
         f"repos/{repo}/pulls/{number}",
         "--jq",
         "{head: .head.sha, author: .user.login, base: .base.ref}",
@@ -402,9 +423,18 @@ def main(
     parser.add_argument("--repo", required=True)
     parser.add_argument("--pr", required=True, type=int)
     parser.add_argument("--root", type=Path, default=ROOT)
+    for flag in ("--head", "--base", "--author"):
+        parser.add_argument(flag, help="the PR's, as its caller read it; give all three or none")
     args = parser.parse_args(argv)
+    given = {"head": args.head, "base": args.base, "author": args.author}
+    if None in given.values() and any(v is not None for v in given.values()):
+        parser.error("--head, --base and --author go together")
     try:
-        facts = load(args.repo, args.pr, args.root)
+        facts = (
+            load(args.repo, args.pr, args.root, given)
+            if args.head is not None
+            else load(args.repo, args.pr, args.root)
+        )
     except CannotJudge as error:
         print(f"review-verdict: COULD NOT JUDGE #{args.pr}: {error}")
         return 3

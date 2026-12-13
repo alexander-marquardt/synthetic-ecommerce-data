@@ -12,7 +12,7 @@ receipt a reviewer re-runs (#10111), so "N of M killed" is checked, not trusted.
 
 Under the host-wide heavy lock, with a cap that fits the whole run::
 
-    cd <clone> && agent_heavy "mutants <label>" --max-secs 1800 -- uv run --directory <clone> python <clone>/scripts/mutant_run.py <file>
+    cd <clone> && agent_heavy "mutants <label>" --kind mutants --max-secs 1800 -- uv run --directory <clone> python <clone>/scripts/mutant_run.py <file>
 
 Run it from the clone: the root defaults to the cwd (#11446).
 
@@ -76,6 +76,17 @@ What it guarantees
   ``agent_heavy`` SIGTERMs at ``--max-secs``, and a mutant was once left on
   disk and committed that way; ``agent_commit`` refuses while the journal exists.
 * One run per checkout: a second run while one holds the lock stops at once.
+  The tree is the checkout's own, so a test or a read there during a run sees
+  the mutant (#11999): the run prints ``MUTATING`` first and writes a holder
+  line (``pid=<pid> mutants=<file> started=<UTC>``) into the lock file, emptied
+  at its end. While that pid is a live ``mutant_run.py``, ``agent_run`` and
+  ``agent_pytest`` in the checkout refuse with rc 8 and print the line; the
+  run's own children carry ``PRISM_MUTANT_RUN_PID`` and pass.
+* It never reaches a live ``gh`` (#12832). Every pytest, vitest and ``npm ci``
+  child gets a ``gh`` first on its PATH that prints ``gh is disabled in a mutant
+  run`` to stderr and exits 1, and no ``GH_TOKEN`` or ``GITHUB_TOKEN``. A mutant
+  that sends the code under test to ``gh`` fails fast and offline, and the shared
+  GraphQL budget is untouched.
 * It never commits. The tracked tree (HEAD, and the status, bytes and staged
   blob of every tracked file that differs from HEAD) is read before the run and
   after every test run; any change stops the run and names the paths.
@@ -83,6 +94,18 @@ What it guarantees
   does not pass stops the run, since every mutant would read as KILLED against
   it; a set run alone, as its mutant runs it, can fail where the same tests pass
   in a larger session.
+
+Reuse (#12052)
+--------------
+A KILLED or SURVIVED verdict is recorded in the checkout's git directory
+(``prism-mutant-verdicts.json``) under a key of the row, its tests and pytest
+arguments, the content of every tracked and untracked-not-ignored file, and the
+bytes of the test files (``mutant_verdicts.py`` says why each is there). A later
+run with the same key prints ``reused (recorded <time> ...)`` for the row, runs no
+test for it and skips the baseline when every row is reused; ``agent_prepush``
+reads the same record, so a file you just ran is not run twice. One byte changed
+in the tree or a test drops the record; an ERROR, NOT-TESTED or REFUSED row is
+never recorded. ``--no-reuse`` runs every row and records the fresh verdict.
 
 Verdicts, one line per mutant, then ``N of M killed``:
 
@@ -96,7 +119,10 @@ Verdicts, one line per mutant, then ``N of M killed``:
   ``NOT-TESTED``.
 * ``SURVIVED`` every test passed.
 * ``ERROR``    no assertion failed, and something else did: a test raised another
-  exception, or the run timed out. A crash is not a detection; a mutant that
+  exception, or the run timed out. A timed-out row names its mutant's path,
+  the tests still running, and the CPU seconds its process group used beside
+  the wall seconds; under ``STALL_CPU_SHARE`` of one core it reads ``STALLED``:
+  a hang, not a slow test (#15126). A crash is not a detection; a mutant that
   only breaks its tests' input is replaced by one that narrows
   (contributing/testing-discipline.md, the per-mutation record).
 * ``NOT-TESTED`` no test ran to judge the mutant: a test module failed to
@@ -134,6 +160,7 @@ from pathlib import Path
 from types import FrameType
 
 from bounded_process import _end_watcher, _start_watcher, stop_group
+from mutant_verdicts import Verdicts, row_key, tests_key, tree_key
 
 PLUGIN_SOURCE = Path(__file__).resolve().parent / "mutant_run_plugin.py"
 PLUGIN_MODULE = "prism_mutant_run_plugin"
@@ -144,8 +171,20 @@ COLLECTION = "collection failed"
 DEFAULT_PYTEST_ARGS = ("-q", "-p", "no:cacheprovider")
 JOURNAL_NAME = "prism-mutant-run-journal.json"
 LOCK_NAME = "prism-mutant-run.lock"
+#: Set in every child of a run to the run's pid: a test it runs may call
+#: ``agent_run`` in the checkout, which refuses everyone else (#11999).
+HOLDER_ENV = "PRISM_MUTANT_RUN_PID"
 STOP_SIGNALS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
 DEFAULT_TIMEOUT_SECS = 600
+#: A timed-out row whose process group used less than this share of one core over
+#: its wait was not computing, so it reads ``STALLED`` (#15126). Source: the seven
+#: rows of #15091's prepush pass that went ERROR sat at no CPU for 301 s. Measured
+#: for #15126 under a 20 s cap: a test asleep after pytest's start-up used 0.12 s
+#: CPU (0.6% of one core), a test spinning used 99.9%. 5% sits clear of both.
+STALL_CPU_SHARE = 0.05
+#: Where a process's CPU clock is read, ``<pid>/stat`` (Linux only), as
+#: ``scripts/preflight.sh``'s group heartbeat reads it (#8852).
+PROC = Path("/proc")
 #: How many lines of a broken run's output are shown under its verdict.
 TAIL_LINES = 8
 #: The front end whose vitest files a mutant may name (#11541). A test there is a
@@ -153,6 +192,13 @@ TAIL_LINES = 8
 VITEST_DIR = "search-ui"
 VITEST_SUFFIXES = (".test.ts", ".test.tsx")
 VITEST_ARGS = ("--maxWorkers=2",)
+#: A child of a run never reaches a live ``gh`` (#12832): a mutant that breaks a
+#: stub or a guard sends the code under test to the real one, and hundreds of
+#: mutants emptied the account's shared GraphQL budget. Every child gets a ``gh``
+#: that only refuses first on its PATH, and neither token variable.
+GH_DISABLED = "gh is disabled in a mutant run"
+GH_TOKEN_VARS = ("GH_TOKEN", "GITHUB_TOKEN")
+GH_STUB_DIR = "no-gh"
 #: A failure a vitest test file raised that is a detection, not a crash: an
 #: ``expect``, ``assert`` or ``expect.fail``, and a Testing Library ``getBy*``
 #: that found no element (a query that asserts presence by design).
@@ -277,7 +323,12 @@ def load_mutants(path: Path, tests_only: Sequence[str] = ()) -> MutantFile:
     ``tests_only`` replaces every mutant's tests, the file's ``TESTS`` and a row's
     own list alike.
     """
-    names = _assignments(path.read_text(encoding="utf-8"), str(path))
+    return parse_mutants(path.read_text(encoding="utf-8"), str(path), tests_only)
+
+
+def parse_mutants(text: str, label: str, tests_only: Sequence[str] = ()) -> MutantFile:
+    """:func:`load_mutants` on a file's text, *label* naming it in an error (a commit's copy, #14698)."""
+    names = _assignments(text, label)
     if "MUTANTS" not in names:
         raise FormatError("no MUTANTS = [...] assignment")
     default_tests = _strings(names["TESTS"], "TESTS") if "TESTS" in names else ()
@@ -518,13 +569,14 @@ def tree_state(root: Path) -> TreeState:
 
 class CheckoutLock:
     """One run per checkout: a second run would read the first's journal as a
-    killed run's and restore the live mutant under it."""
+    killed run's and restore the live mutant under it. The holder line the
+    lock file carries while held is what ``agent_run`` reads (#11999)."""
 
     def __init__(self, root: Path) -> None:
         self.path = _git_dir(root) / LOCK_NAME
         self._handle: int | None = None
 
-    def acquire(self) -> bool:
+    def acquire(self, holder: str = "") -> bool:
         handle = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o644)
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -532,10 +584,13 @@ class CheckoutLock:
             os.close(handle)
             return False
         self._handle = handle
+        os.ftruncate(handle, 0)
+        os.write(handle, f"{holder}\n".encode() if holder else b"")
         return True
 
     def release(self) -> None:
         if self._handle is not None:
+            os.ftruncate(self._handle, 0)
             os.close(self._handle)
             self._handle = None
 
@@ -552,8 +607,26 @@ class Runner:
         self.timeout_secs = timeout_secs
         self.scratch = scratch
         self.stop_signal: int | None = None
+        #: The file a mutant is on while its tests run, named by a timeout line.
+        self.mutating: str | None = None
         self.journal = Journal(root)
         shutil.copyfile(PLUGIN_SOURCE, scratch / f"{PLUGIN_MODULE}.py")
+        stub = scratch / GH_STUB_DIR / "gh"
+        stub.parent.mkdir()
+        stub.write_text(
+            f"#!/bin/sh\necho '{GH_DISABLED}' >&2\nexit 1\n", encoding="utf-8"
+        )
+        stub.chmod(0o755)
+
+    def child_env(self) -> dict[str, str]:
+        """The environment of every pytest, vitest and npm child: the caller's,
+        with a ``gh`` that only refuses first on PATH and no GitHub token."""
+        env = {k: v for k, v in os.environ.items() if k not in GH_TOKEN_VARS}
+        env[HOLDER_ENV] = str(os.getpid())
+        env["PATH"] = os.pathsep.join(
+            filter(None, [str(self.scratch / GH_STUB_DIR), env.get("PATH", "")])
+        )
+        return env
 
     def on_signal(self, signum: int, _frame: FrameType | None) -> None:
         # Only a flag: raising here could land inside the restore. The loops
@@ -568,7 +641,7 @@ class Runner:
         report = self.scratch / f"{label}.jsonl"
         log = self.scratch / f"{label}.log"
         report.unlink(missing_ok=True)
-        env = dict(os.environ)
+        env = self.child_env()
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         env[REPORT_ENV] = str(report)
         env["PYTHONPATH"] = os.pathsep.join(
@@ -587,7 +660,7 @@ class Runner:
             ),
             *tests,
         ]
-        done = self._wait(command, self.root, env, log)
+        done = self._wait(command, self.root, env, log, report)
         if not isinstance(done, int):
             return done
         return classify(done, _read_report(report), _tail(log))
@@ -605,7 +678,7 @@ class Runner:
             *VITEST_ARGS,
             *(test.removeprefix(f"{VITEST_DIR}/") for test in tests),
         ]
-        done = self._wait(command, self.root / VITEST_DIR, dict(os.environ), log)
+        done = self._wait(command, self.root / VITEST_DIR, self.child_env(), log)
         if not isinstance(done, int):
             return done
         return classify(done, vitest_events(report, self.root), _tail(log), "vitest")
@@ -637,7 +710,7 @@ class Runner:
         done = self._wait(
             [shutil.which("npm") or "npm", "ci", "--no-audit", "--no-fund"],
             ui,
-            dict(os.environ),
+            self.child_env(),
             log,
         )
         if isinstance(done, Outcome):
@@ -655,10 +728,19 @@ class Runner:
         )
 
     def _wait(
-        self, command: list[str], cwd: Path, env: dict[str, str], log: Path
+        self,
+        command: list[str],
+        cwd: Path,
+        env: dict[str, str],
+        log: Path,
+        report: Path | None = None,
     ) -> int | Outcome:
-        """Run ``command`` to its end: its exit status, or why it was stopped."""
-        timed_out = False
+        """Run ``command`` to its end: its exit status, or why it was stopped.
+
+        ``report`` is the plugin's record of a pytest run, read for the tests
+        still running when the cap stops it."""
+        # The group's CPU seconds and the wall seconds at the cap, once it is hit.
+        capped: tuple[float | None, float] | None = None
         with log.open("wb") as output:
             # Its own process group, so a timeout or a signal stops the whole
             # run (vitest's fork workers sit below its first process) and not
@@ -673,13 +755,17 @@ class Runner:
                 start_new_session=True,
             )
             watcher = _start_watcher(child.pid)
+            started = time.monotonic()
             try:
-                deadline = time.monotonic() + self.timeout_secs
+                deadline = started + self.timeout_secs
                 while child.poll() is None:
                     if self.stop_signal is not None:
                         break
                     if time.monotonic() > deadline:
-                        timed_out = True
+                        # Read before the group is stopped: a member's clock
+                        # goes with it (#15126).
+                        cpu = group_cpu_secs(child.pid)
+                        capped = (cpu, time.monotonic() - started)
                         break
                     time.sleep(0.1)
             finally:
@@ -687,8 +773,12 @@ class Runner:
                 _end_watcher(watcher)
         if self.stop_signal is not None:
             return Outcome("STOPPED", f"signal {self.stop_signal}")
-        if timed_out:
-            return Outcome("ERROR", f"timed out after {self.timeout_secs}s", _tail(log))
+        if capped is not None:
+            running = running_tests(_read_report(report)) if report else []
+            detail = timeout_detail(
+                self.timeout_secs, *capped, running=running, path=self.mutating
+            )
+            return Outcome("ERROR", detail, _tail(log))
         return child.returncode
 
     def run_mutant(self, mutant: Mutant, index: int) -> Outcome:
@@ -704,12 +794,73 @@ class Runner:
         self.journal.write(target, original, mutated, mtime_ns, mutant.name)
         try:
             target.write_bytes(mutated)
+            self.mutating = mutant.path
             if self.stop_signal is not None:
                 return Outcome("STOPPED", f"signal {self.stop_signal}")
             return self.run_tests(mutant.tests, f"mutant-{index}")
         finally:
+            self.mutating = None
             restore(target, original, mtime_ns)
             self.journal.clear()
+
+
+def running_tests(events: Sequence[dict[str, str]]) -> list[str]:
+    """The tests the plugin saw start and not finish, in the order they started (#15126)."""
+    running: dict[str, None] = {}
+    for event in events:
+        if event["outcome"] == "started":
+            running[event["nodeid"]] = None
+        elif event["outcome"] == "finished":
+            running.pop(event["nodeid"], None)
+    return list(running)
+
+
+def group_cpu_secs(pgid: int, proc: Path = PROC) -> float | None:
+    """CPU seconds the live members of process group ``pgid`` have used, the
+    children each one reaped included; None where there is no ``proc`` to read."""
+    if not proc.is_dir():
+        return None
+    ticks = 0
+    for stat in proc.glob("[0-9]*/stat"):
+        try:
+            text = stat.read_text(encoding="utf-8", errors="replace")
+        except OSError:  # it exited between the listing and the read
+            continue
+        # After ``(comm)``, which may hold spaces: state (field 3), ppid, pgrp
+        # (field 5), ..., utime (field 14), stime, cutime, cstime (field 17).
+        fields = text.rpartition(")")[2].split()
+        if len(fields) > 14 and fields[2] == str(pgid):
+            ticks += sum(int(field) for field in fields[11:15])
+    return ticks / os.sysconf("SC_CLK_TCK")
+
+
+def timeout_detail(
+    cap: int,
+    cpu: float | None,
+    wall: float,
+    *,
+    running: Sequence[str] = (),
+    path: str | None = None,
+) -> str:
+    """The line of a run stopped at its cap; one that used under
+    ``STALL_CPU_SHARE`` of one core reads ``STALLED`` (#15126)."""
+    line = STALL_CPU_SHARE
+    if cpu is None:
+        head = f"timed out after {cap}s: {wall:.1f}s wall, CPU unread (no {PROC} on this host)"
+    elif cpu / wall < line:
+        head = (
+            f"STALLED: timed out after {cap}s having used {cpu:.2f}s CPU in {wall:.1f}s "
+            f"wall ({cpu / wall:.1%} of one core, under the {line:.1%} stall line)"
+        )
+    else:
+        head = (
+            f"timed out after {cap}s while busy: {cpu:.2f}s CPU in {wall:.1f}s wall "
+            f"({cpu / wall:.1%} of one core, at or over the {line:.1%} stall line)"
+        )
+    where = f"; mutant in {path}" if path else ""
+    more = f" and {len(running) - 3} more" if len(running) > 3 else ""
+    test = f"; running {', '.join(running[:3])}{more}" if running else ""
+    return head + where + test
 
 
 def _tail(log: Path) -> tuple[str, ...]:
@@ -879,10 +1030,19 @@ def _selected(spec: MutantFile, only: Sequence[str]) -> list[Mutant]:
     return [mutant for mutant in spec.mutants if mutant.name in only]
 
 
-def run(root: Path, spec: MutantFile, only: Sequence[str], timeout_secs: int) -> int:
+def run(
+    root: Path,
+    spec: MutantFile,
+    only: Sequence[str],
+    timeout_secs: int,
+    reuse: bool = True,
+    source: Path | None = None,
+) -> int:
     mutants = _selected(spec, only)
     lock = CheckoutLock(root)
-    if not lock.acquire():
+    started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    holder = f"pid={os.getpid()} mutants={source or '-'} started={started}"
+    if not lock.acquire(holder):
         _print(
             f"BUSY     another mutant_run holds {lock.path}: one run per checkout, so "
             "neither restores the other's mutant"
@@ -906,7 +1066,7 @@ def run(root: Path, spec: MutantFile, only: Sequence[str], timeout_secs: int) ->
                 for signum in STOP_SIGNALS
             }
             try:
-                return _run_all(runner, mutants)
+                return _run_all(runner, mutants, reuse)
             finally:
                 for signum, handler in previous.items():
                     signal.signal(signum, handler)
@@ -932,13 +1092,8 @@ def _tree_moved(runner: Runner, before: TreeState, after_what: str) -> bool:
     return True
 
 
-def _run_all(runner: Runner, mutants: list[Mutant]) -> int:
-    before = tree_state(runner.root)
-    _print(
-        f"mutant_run @ {before.head or '<no commit>'}: {len(mutants)} mutants in {runner.root}"
-    )
-    if runner.spec.tests_only:
-        _print(f"TESTS-ONLY {' '.join(runner.spec.tests_only)}")
+def _baselines(runner: Runner, pending: list[Mutant], before: TreeState) -> int | None:
+    """Prove the baselines of the rows that will run: an exit status to stop with, or None."""
     # Each mutant runs only its own tests, so each distinct set is the baseline
     # that mutant is judged against: a test that passes in a larger session
     # (one that sets state another reads) can fail alone, whatever the mutant.
@@ -959,13 +1114,13 @@ def _run_all(runner: Runner, mutants: list[Mutant]) -> int:
             "every run and could have killed a mutant; remove it from the list"
         )
         return EXIT_FINDINGS
-    vitest = any(is_vitest(mutant.tests[0]) for mutant in mutants)
+    vitest = any(is_vitest(mutant.tests[0]) for mutant in pending)
     if vitest and (problem := runner.prepare_vitest()):
         if runner.stop_signal is not None:
             return _stopped(runner)
         _print(f"NOT-TESTED vitest: {problem}; nothing was mutated")
         return EXIT_FINDINGS
-    test_sets = list(dict.fromkeys(mutant.tests for mutant in mutants))
+    test_sets = list(dict.fromkeys(mutant.tests for mutant in pending))
     for index, tests in enumerate(test_sets):
         baseline = runner.run_tests(tests, f"baseline-{index}")
         if baseline.verdict == "STOPPED":
@@ -986,10 +1141,57 @@ def _run_all(runner: Runner, mutants: list[Mutant]) -> int:
             )
             return EXIT_FINDINGS
         _print(f"BASELINE ok: {baseline.detail} [tests: {' '.join(tests)}]")
+    return None
+
+
+def _record_key(runner: Runner, tree: str, mutant: Mutant) -> str:
+    """The key a verdict for ``mutant`` is recorded and found under (``mutant_verdicts``)."""
+    return row_key(
+        tree,
+        tests_key(runner.root, mutant.tests),
+        (mutant.path, mutant.old, mutant.new),
+        mutant.tests,
+        runner.spec.pytest_args,
+        runner.spec.baseline_red,
+    )
+
+
+def _run_all(runner: Runner, mutants: list[Mutant], reuse: bool = True) -> int:
+    before = tree_state(runner.root)
+    _print(
+        f"mutant_run @ {before.head or '<no commit>'}: {len(mutants)} mutants in {runner.root}"
+    )
+    _print(
+        f"MUTATING {runner.root}: each mutant is written into this tree while its tests run, "
+        "so agent_run and agent_pytest there refuse until this run ends (#11999)"
+    )
+    if runner.spec.tests_only:
+        _print(f"TESTS-ONLY {' '.join(runner.spec.tests_only)}")
+    verdicts = Verdicts.open(_git_dir(runner.root))
+    tree = tree_key(runner.root)
+    keys = {mutant.name: _record_key(runner, tree, mutant) for mutant in mutants}
+    recorded = {
+        name: found
+        for name, key in keys.items()
+        if reuse and (found := verdicts.find(key))
+    }
+    pending = [mutant for mutant in mutants if mutant.name not in recorded]
+    if pending and (stopped := _baselines(runner, pending, before)) is not None:
+        return stopped
     counts = {"KILLED": 0, "SURVIVED": 0, "ERROR": 0, "NOT-TESTED": 0, "REFUSED": 0}
     for index, mutant in enumerate(mutants):
         if runner.stop_signal is not None:
             return _stopped(runner)
+        if found := recorded.get(mutant.name):
+            counts[found["verdict"]] += 1
+            _print_outcome(
+                mutant.name,
+                Outcome(
+                    found["verdict"],
+                    f"reused (recorded {found.get('at', '?')} on this tree and these tests): {found.get('detail', '')}",
+                ),
+            )
+            continue
         try:
             outcome = runner.run_mutant(mutant, index)
         except TreeError as error:
@@ -1001,10 +1203,12 @@ def _run_all(runner: Runner, mutants: list[Mutant]) -> int:
         _print_outcome(mutant.name, outcome)
         if _tree_moved(runner, before, f"mutant {mutant.name!r}"):
             return EXIT_TREE
+        verdicts.record(keys[mutant.name], outcome.verdict, outcome.detail)
+    reused = f", {len(recorded)} reused" if recorded else ""
     _print(
         f"{counts['KILLED']} of {len(mutants)} killed "
         f"({counts['SURVIVED']} survived, {counts['ERROR']} error, "
-        f"{counts['NOT-TESTED']} not tested, {counts['REFUSED']} refused)"
+        f"{counts['NOT-TESTED']} not tested, {counts['REFUSED']} refused{reused})"
     )
     findings = counts["ERROR"] + counts["NOT-TESTED"] + counts["REFUSED"]
     return EXIT_FINDINGS if findings else EXIT_OK
@@ -1049,6 +1253,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--check", action="store_true", help="validate every mutant; run no test"
     )
     parser.add_argument(
+        "--no-reuse",
+        action="store_true",
+        help="run every row even where a verdict is recorded for this tree and these tests (the fresh verdict is recorded)",
+    )
+    parser.add_argument(
         "--timeout-secs",
         type=int,
         default=DEFAULT_TIMEOUT_SECS,
@@ -1060,7 +1269,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         spec = load_mutants(args.mutants, args.tests_only)
         if args.check:
             return check(root, spec, args.only)
-        return run(root, spec, args.only, args.timeout_secs)
+        return run(
+            root,
+            spec,
+            args.only,
+            args.timeout_secs,
+            not args.no_reuse,
+            args.mutants.resolve(),
+        )
     except FormatError as error:
         print(f"mutant_run: {args.mutants}: {error}", file=sys.stderr)
         return EXIT_USAGE

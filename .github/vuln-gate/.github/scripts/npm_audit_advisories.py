@@ -562,8 +562,9 @@ def render_gate_summary(
             "",
             "They are re-evaluated against the base branch on every run: once one "
             "leaves `main`, it stops being tolerated here from this PR's next "
-            "event onward (the baseline is `base.sha`, refreshed on each push to "
-            "the PR — not a live read of `main`).",
+            "event onward (the baseline is the merge ref's first parent, "
+            "`HEAD^1`: the `main` this run's tree was built on, not the event's "
+            "`base.sha`).",
             "",
         ]
     return "\n".join(lines)
