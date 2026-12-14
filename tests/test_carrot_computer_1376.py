@@ -10,7 +10,9 @@ baby food), so the brand is ambiguous with a food at once, without naming a real
 
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -57,6 +59,9 @@ GRAPE_ROWS = {
     "BRD-ETB003": ("GrapePad Pro Tablet", 1099.0),
     "BRD-ETB004": ("GrapePad mini Tablet", 499.0),
 }  # fmt: skip
+#: Every phone case's and screen protector's title before this change, by product id
+#: (``scale.templates()`` at c4fbb4a429): a case's id is its phone's place in the phone range's list.
+ACCESSORY_IDS = Path(__file__).parent / "fixtures" / "accessory_ids_1376.json"
 #: The grocery product types a ``carrot`` food row has in the build.
 FOOD_TYPES = {"Fresh Vegetables", "Cake", "Baby Food", "Tinned Food"}
 
@@ -100,6 +105,18 @@ def test_a_carrot_device_runs_carrot_os_and_comes_in_carrot_orange(carrot: list[
 def test_grape_computer_is_unchanged(templates: list[dict]) -> None:
     grape = {d["product_id"]: (d["title"], d["price"]) for d in templates if d["brand"] == GRAPE}
     assert grape == GRAPE_ROWS
+
+
+def test_no_existing_case_or_protector_id_moves(templates: list[dict]) -> None:
+    before = json.loads(ACCESSORY_IDS.read_text())
+    now = {d["product_id"]: d["title"] for d in templates if d["product_id"][:7] in {"BRD-ECR", "BRD-ESR"}}
+    assert {pid: now.get(pid) for pid in before} == before
+    added = sorted(set(now) - set(before))
+    assert {now[pid].split(" for ", 1)[1] for pid in added} == LINES["Smartphone"]
+    assert len(added) == 18
+    for prefix in ("BRD-ECR", "BRD-ESR"):
+        old = max(pid for pid in before if pid.startswith(prefix))
+        assert all(pid > old for pid in added if pid.startswith(prefix)), prefix
 
 
 def test_no_carrot_name_borrows_a_real_name_or_suffix(carrot: list[dict]) -> None:
