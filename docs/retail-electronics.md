@@ -1,7 +1,7 @@
 # Electronics: phones, computers, tablets, TVs and their accessories (gen#332, #721, #724, #1376)
 
 The department has 17 product types in `src/synthetic_ecommerce_data/domains/retail/type_specs/` (one spec each,
-besides the breadth leaf Batteries) and 212 template styles (before gen#1117's phone range and #1376's seven Carrot Computer devices, below): 96 devices (smartphones, basic phones, laptops,
+besides the breadth leaf Batteries) and 212 template styles (before gen#1117's phone range and #1376's 25 Carrot Computer rows, below): 96 devices (smartphones, basic phones, laptops,
 desktops, tablets, e-readers, TVs) and 116 accessories (phone cases, screen protectors, chargers, cables, earbuds,
 laptop sleeves, mice, keyboards, monitors, memory cards). The rows are in `electronics_rows.py`; the drawings are in
 `kit_electronics.py` (a house-style drawing per type). Prices, specs and stock are synthetic.
@@ -64,8 +64,9 @@ no problem ..". The word-meanings article needs a brand that is plainly a food w
 readers to map `grape` onto a real company.
 
 `Carrot Computer` is a second parody computer brand, in the department beside Grape Computer, whose
-rows are unchanged. Its rows go through the normal path (`electronics_rows.py`), a few styles per
-type, appended to each list so no existing product id moves:
+rows are unchanged. The department gains 25 rows: seven Carrot devices and 18 third-party
+accessories for the three cPhones. The devices go through the normal path (`electronics_rows.py`), a
+few styles per type, appended to each list:
 
 | Type | Model lines | Runs |
 |---|---|---|
@@ -93,6 +94,14 @@ type, appended to each list so no existing product id moves:
   baby food, seeds. On the local baseline (`baseline_rank`, text score alone), `carrot phone` returns
   two cPhones in its top 12 behind phone mounts, whose short titles hold the word `phone`, and
   `carrot cake` returns twelve cakes and no computer. `test_carrot_computer_1376.py` holds both.
+
+- **The 18 accessories.** gen#1117's phone range gives every phone line a Cindrel clear case, a
+  Boltwick rugged case and a Wexmoor wallet case, and a clear, a matte and a privacy screen protector.
+  It does the same for the cPhone, cPhone Pro and cPhone XL: nine cases (`BRD-ECR138`–`146`) and nine
+  protectors (`BRD-ESR147`–`155`). An accessory's id is its phone's place in the range's list of model
+  lines (`phone_range_rows.MODEL_LINES`), so the Carrot lines go after every earlier line, and no
+  existing product id moves or changes title; `test_no_existing_case_or_protector_id_moves` holds every
+  earlier case's and protector's id to its title.
 
 The cWatch, the cBuds, and Carrot Computer's own cases and chargers for the cPhone and cPad are the
 issue's second slice.
