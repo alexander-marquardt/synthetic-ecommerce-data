@@ -160,6 +160,8 @@ no Kosher on pork, shellfish (the `s` flag) or meat with milk. `p` and `s` each 
 `tests/test_grocery_halal_kosher_1131.py` pins each rule over every SKU. The 14 cohort shoppers
 who buy them, and their seeded purchases, are written by `shoppers.py`:
 [retail-prototype/shoppers-1131.md](retail-prototype/shoppers-1131.md).
+Amish Oats, a made-up brand whose name holds an ingredient of all it sells (#1380):
+[retail-prototype/amish-oats-1380.md](retail-prototype/amish-oats-1380.md).
 
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short

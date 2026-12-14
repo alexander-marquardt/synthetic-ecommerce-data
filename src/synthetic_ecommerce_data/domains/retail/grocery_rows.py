@@ -57,6 +57,8 @@ OWNERS = {
     "Orrin Skin": "third_party",
     "Hollowbrook Cellars": "third_party", "Stonepine Estate": "third_party",
     "Orchardgate Cider Co.": "third_party",
+    # A made-up brand whose name holds an ingredient of all it sells (#1380).
+    "Amish Oats": "third_party",
     # The 50K tier's new brands (gen#376).
     "Marlpit Growers": "third_party",
     "Heronsgate Fresh": "third_party",
@@ -159,6 +161,7 @@ INTRO = {
     "Cereal Bar": "{name}, a cereal bar for breakfast on the go.",
     "Cereal": "{name}, a breakfast cereal to pour into a bowl with milk.",
     "Porridge": "{name}, porridge oats cooked on the hob or in the microwave.",
+    "Granola": "{name} granola, baked oat clusters for a bowl with milk or yogurt.",
     "Bread": "{name}, a loaf baked for toast and sandwiches.",
     "Cake": "{name} cake, baked to share with a cup of tea.",
     "Milk": "{name} milk, for tea, coffee, cereal and cooking.",

@@ -68,6 +68,9 @@ class Family:
     item_g: float = 0.0  # a per-item fruit's typical weight of one item, g: prices a weight pack beside count packs
     depth: bool = False  # built after the core families from its own stream (see ``grocery.build``)
     children: tuple[tuple[str, str], ...] = ()  # (flavor, child of ``path``) when a style sits in one
+    # A one-brand family's own range words (#1380): its styles take them, outside every name deal and
+    # every budget's total, and every title leads with the brand, so adding one moves nothing else.
+    models: tuple[str, ...] = ()
 
     @property
     def food(self) -> bool:

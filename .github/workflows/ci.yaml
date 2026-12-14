@@ -545,7 +545,9 @@ jobs:
       # #1362 (seed 3666123); it leaves the list on the same terms (#1051).
       # tests/test_carrot_computer_1376.py holds the ceiling catalogue and a baseline index over it
       # (95 s alone, 875 MB peak) and a seed was killed at exit 137 on #1378 (seed 3477589); it
-      # leaves the list on the same terms (#1051). docs/ci-sharding.md.
+      # leaves the list on the same terms (#1051). tests/test_grocery_50k_tier_376.py (1.38 GB peak)
+      # and tests/test_amish_oats_1380.py (868 MB): a seed holding them was killed at exit 137 on
+      # #1381 (seed 150378); the same terms (#1051). docs/ci-sharding.md.
       SHUFFLED_OVER_BUDGET: >-
         tests/test_merge_pr.py
         tests/test_merge_pr_github_ci_348.py
@@ -558,6 +560,8 @@ jobs:
         tests/test_catalog_brands_voice.py
         tests/test_flat_projections_125.py
         tests/test_carrot_computer_1376.py
+        tests/test_grocery_50k_tier_376.py
+        tests/test_amish_oats_1380.py
     steps:
       - uses: actions/checkout@v4
         with:

@@ -25,7 +25,7 @@ from synthetic_ecommerce_data.domains.retail.pantry_rows import (
     grams,
     row,
 )  # fmt: skip
-from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, TypeSpec, a
+from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Home, TypeSpec, a
 
 PATH = (DEPARTMENT, "Breakfast", "Granola")
 
@@ -74,6 +74,8 @@ SPEC = TypeSpec(
     derivable=True,
     owners=OWNERS,
     rows=ROWS,
+    # Amish Oats' granola (#1380) is a grocery family's: it stays a template, as cereal's do.
+    homes=(Home("grocery", False),),
     decoys=(
         Decoy(6, "peanut granola", "generic", decoy(ROWS[1], "GRNPNT", "Peanut Row Clustered Oat Granola with Fruit & Nut",
               "From the Peanut Row range: wholegrain granola made without peanuts.")),

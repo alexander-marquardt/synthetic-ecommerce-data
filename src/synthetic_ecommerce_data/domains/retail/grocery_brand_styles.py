@@ -1,6 +1,6 @@
-"""Marks and house styles of the 22 invented grocery brands of the 50K tier (gen#376).
+"""Marks and house styles of the 22 invented grocery brands of the 50K tier (gen#376) and of Amish Oats (#1380).
 
-Each brand of :data:`grocery_rows.TIER_BRANDS` has a mark no other brand uses and a literal style row
+Each brand of :data:`grocery_rows.TIER_BRANDS`, and Amish Oats, has a mark no other brand uses and a literal style row
 (a lockup or a mark in a corner with a tag). :mod:`house_styles` imports this module last, so the marks
 join ``MARKS`` and the styles join ``HOUSE_STYLES`` whichever module is imported first.
 """
@@ -183,6 +183,17 @@ def m_roast_ring(c: str) -> list[str]:
     return [_ring(0, 0, 0.7, 0.14, c), _stroke("M-.2,-.35 Q.15,0 -.2,.35", 0.1, c)]
 
 
+def m_oat_spray(c: str) -> list[str]:
+    """One oat stalk: a stem bending right, with three grains hanging from it on short stalks."""
+    return [
+        _stroke("M0,.9 L0,-.2 Q0,-.7 .45,-.85", 0.1, c),
+        _stroke("M0,-.1 L-.35,.2 M0,-.45 L.35,-.15 M.15,-.72 L-.2,-.55", 0.07, c),
+        f'<ellipse cx="-.42" cy=".32" rx=".13" ry=".22" fill="{c}"/>',
+        f'<ellipse cx=".42" cy="-.03" rx=".13" ry=".22" fill="{c}"/>',
+        f'<ellipse cx="-.27" cy="-.43" rx=".13" ry=".22" fill="{c}"/>',
+    ]
+
+
 hs.MARKS.update(
     {
         "furrow": m_furrow,
@@ -207,6 +218,7 @@ hs.MARKS.update(
         "pippin": m_pippin,
         "tea_leaves": m_tea_leaves,
         "roast_ring": m_roast_ring,
+        "oat_spray": m_oat_spray,
     }
 )
 
@@ -234,6 +246,8 @@ STYLES = {
     "Oakenshaw Mills": H("double", "#398379", "#39153e", 1.39, False, "round", "sheaf", "mark_left", "top_right", "none", "mono", 400, "title", 1.0),
     "Pippinfold Cider Co.": H("thin", "#89367a", "#19240e", 1.01, False, "round", "pippin", "mark_only", "top_right", "outline", "humanist", 400, "caps", 2.0, True),
     "Marrowdale Tea Co.": H("ticks", "#37538c", "#171935", 0.99, False, "sharp", "tea_leaves", "mark_right", "top_left", "none", "sans", 700, "smallcaps", 2.0, True),
+    # A made-up brand whose name holds an ingredient of all it sells (#1380): an oat stalk, no figure.
+    "Amish Oats": H("rounded", "#8a6a2e", "#3a2c14", 1.15, False, "round", "oat_spray", "mark_above", "top_center", "none", "serif", 700, "title", 1.0),
     "Fellbeck Roasters": H("ticks", "#ba635f", "#1d1f31", 1.06, True, "sharp", "roast_ring", "mark_only", "bottom_left", "flag", "serif", 700, "lower", 2.0),
 }
 # fmt: on
