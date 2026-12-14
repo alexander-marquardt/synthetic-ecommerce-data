@@ -19,7 +19,7 @@ appended last to `grocery_families.FAMILIES`:
   `Hayloft`): its styles take those, outside the grocery range deal and the food name deals, and the
   families sit outside every budget's total, keeping their build-size share in the 50K tier too.
   They draw last, from the depth stream. Of the 27,777 template styles before, none changes its id
-  or title; the build gains 17 Amish Oats styles. `tests/test_amish_oats_1380.py` holds the old
+  or title; the build gains 16 Amish Oats styles. `tests/test_amish_oats_1380.py` holds the old
   porridge, cereal bar, granola and plant milk titles by id (`tests/fixtures/oat_type_ids_1380.json`).
 - **Titles.** Every title leads with the brand (`Amish Oats Hayloft Organic Honey & Almond Granola`),
   so `amish oats` finds each product on its title. Two styles that differ only by the range word
