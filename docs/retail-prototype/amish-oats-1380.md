@@ -13,7 +13,7 @@ appended last to `grocery_families.FAMILIES`:
 | `AOP` | Porridge | Original, Golden Syrup, Apple & Cinnamon | 500g, 1kg |
 | `AOB` | Cereal Bar (oat bars) | Honey, Apple & Cinnamon, Chocolate Chip | 5 x 30g |
 | `AOG` | Granola | Honey & Almond, Apple & Cinnamon, Fruit & Nut | 400g, 750g |
-| `AOD` | Plant Milk (oat drinks) | Oat, Barista Oat, Chocolate Oat | 1L |
+| `AOD` | Plant Milk (oat drinks) | Oat, Barista Oat, Chocolate Oat | 1L, 500ml, 2L |
 
 - **Nothing else moves.** A family's `models` holds its own range words (`Farmstead`, `Homestead`,
   `Hayloft`): its styles take those, outside the grocery range deal and the food name deals, and the

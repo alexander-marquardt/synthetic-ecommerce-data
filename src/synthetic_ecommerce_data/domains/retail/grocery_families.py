@@ -795,7 +795,7 @@ FAMILIES: tuple[Family, ...] = (
            (F("Honey & Almond", "#d9a441", "GTh"), F("Apple & Cinnamon", "#b8572e", "G"), F("Fruit & Nut", "#9a6a44", "GT")),
            (AMISH_OATS,), 0.001, depth=True, models=_AMISH_RANGES),
     Family("AOD", _p("Dairy & Alternatives", "Milk", "Plant Milk"), "{line} {flavor} Drink", "Plant Milk", "milk_carton",
-           "Plant Milk", _A, "AB", 1.6, ("1L",),
+           "Plant Milk", _A, "AB", 1.6, ("1L", "500ml", "2L"),
            (F("Oat", "#d8c9a8", "G"), F("Barista Oat", "#a8784a", "G"), F("Chocolate Oat", "#6a4a2e", "G")),
            (AMISH_OATS,), 0.0005, depth=True, models=_AMISH_RANGES),
 )  # fmt: skip
