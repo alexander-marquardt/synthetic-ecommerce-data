@@ -18,6 +18,7 @@ from retail_ceiling import ceiling_build
 from synthetic_ecommerce_data.domains.retail import (
     baseline_rank,
     build_preview,
+    electronics_rows,
     real_brands,
     scale,
 )
@@ -152,3 +153,14 @@ def test_carrot_cake_returns_food_and_no_computer(ceiling: list[dict]) -> None:
     assert len(top) == 12
     assert {d["product_type"] for d in top} == {"Cake"}
     assert CARROT not in {d["brand"] for d in top}
+
+
+def test_a_device_title_names_its_brand_unless_the_line_already_does() -> None:
+    rows = electronics_rows.SMARTPHONES + electronics_rows.TABLETS + electronics_rows.LAPTOPS
+    titles = {r.title for r in rows}
+    assert {
+        f"{CARROT} cPhone Smartphone",
+        f"{CARROT} cPad Tablet",
+        f"{CARROT} cBook 13 Laptop",
+    } <= titles
+    assert {"GrapePhone 15 Smartphone", "GrapePad Tablet"} <= titles
