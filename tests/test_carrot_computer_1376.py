@@ -22,6 +22,7 @@ from synthetic_ecommerce_data.domains.retail import (
     baseline_rank,
     build_preview,
     electronics_rows,
+    phone_range_rows,
     real_brands,
     scale,
 )
@@ -153,6 +154,19 @@ def test_no_existing_case_or_protector_id_moves(templates: list[dict]) -> None:
     for prefix in ("BRD-ECR", "BRD-ESR"):
         old = max(pid for pid in before if pid.startswith(prefix))
         assert all(pid > old for pid in added if pid.startswith(prefix)), prefix
+
+
+def test_the_phone_range_gives_way_to_other_brands_cases_and_not_to_carrots() -> None:
+    def pair(r: electronics_rows.Row) -> tuple[str, str]:
+        return next(v for k, _, v, *_ in r.attrs if k == "compatible_with"), dict(r.params)["style"]
+
+    added = phone_range_rows.PHONE_CASES_NEW
+    assert ("Cindrel", "Clear Case for cPhone Pro") in {(r.brand, r.title) for r in added}
+    both = {("cPhone", "clear"), ("cPhone Pro", "wallet"), ("cPhone XL", "rugged")}
+    assert both <= {pair(r) for r in electronics_rows.PHONE_CASES if r.brand == CARROT}
+    assert both <= {pair(r) for r in added}
+    others = {pair(r) for r in electronics_rows.PHONE_CASES if r.brand != CARROT}
+    assert not others & {pair(r) for r in added}
 
 
 def test_no_carrot_name_borrows_a_real_name_or_suffix(carrot: list[dict]) -> None:
