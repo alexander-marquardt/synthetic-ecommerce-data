@@ -1,7 +1,7 @@
-# Electronics: phones, computers, tablets, TVs and their accessories (gen#332, #721, #724)
+# Electronics: phones, computers, tablets, TVs and their accessories (gen#332, #721, #724, #1376)
 
 The department has 17 product types in `src/synthetic_ecommerce_data/domains/retail/type_specs/` (one spec each,
-besides the breadth leaf Batteries) and 212 template styles (before gen#1117's phone range, below): 96 devices (smartphones, basic phones, laptops,
+besides the breadth leaf Batteries) and 212 template styles (before gen#1117's phone range and #1376's 25 Carrot Computer rows, below): 96 devices (smartphones, basic phones, laptops,
 desktops, tablets, e-readers, TVs) and 116 accessories (phone cases, screen protectors, chargers, cables, earbuds,
 laptop sleeves, mice, keyboards, monitors, memory cards). The rows are in `electronics_rows.py`; the drawings are in
 `kit_electronics.py` (a house-style drawing per type). Prices, specs and stock are synthetic.
@@ -36,7 +36,7 @@ invented products under a real company's name at invented prices.
 specs: `GrapePhone 15`, `GrapePhone SE` and the rest, and `GrapePad`, `GrapePad Air`, `GrapePad Pro`
 and `GrapePad mini`. They run `Grape OS`. `GrapePad` is ours: the maintainer named only GrapePhone.
 
-Every brand of the department is invented: 17 in `electronics_brand_styles.py`, each with its own
+Every brand of the department is invented: 18 in `electronics_brand_styles.py`, each with its own
 mark. Grape Computer's is `vine`, a sprig that is not the `grapes` mark of Stonepine Estate, and its
 drawings carry its name as any invented brand's do. `real_brands.ALLOWED` is empty (Nike left with gen#722). `KNOWN_REAL`
 refuses iPhone, iPad and the other phone, computer and accessory makers in the brand, title and
@@ -54,6 +54,57 @@ returned unrelated pages), so it is still to do by hand before those names are r
 
 The brands that cross departments (Grape Computer, GoodLook, SingingSam, PackingHarder and Xell)
 are in [retail-prototype/cross-category-brands-721.md](retail-prototype/cross-category-brands-721.md).
+
+## Carrot Computer beside Grape Computer (#1376)
+
+The maintainer, 2026-12-13: "what about carrot computer with a bit out of the carrot , or a rabbit
+holding a carrot .. or something like that .. and the a cPhone, cPad, different series of computer
+cPhone pro, cPhone XL, etc. ?" and "we'll have both carrot computer and the previous grape computer ..
+no problem ..". The word-meanings article needs a brand that is plainly a food word, without asking
+readers to map `grape` onto a real company.
+
+`Carrot Computer` is a second parody computer brand, in the department beside Grape Computer, whose
+rows are unchanged. The department gains 25 rows: seven Carrot devices and 18 third-party
+accessories for the three cPhones. The devices go through the normal path (`electronics_rows.py`), a
+few styles per type, appended to each list:
+
+| Type | Model lines | Runs |
+|---|---|---|
+| Smartphone | `cPhone`, `cPhone Pro`, `cPhone XL` | `Carrot OS` |
+| Tablet | `cPad`, `cPad Pro` | `Carrot OS` |
+| Laptop | `cBook 13`, `cBook 15` | `Open Desktop OS`, as every laptop |
+
+- **Names.** No `i` prefix, nothing containing `Mac`, and `XL` rather than a real suffix (`Max`,
+  `Plus`, `Air`, `mini`); the test refuses those words on every Carrot row, and `real_brands.check()`
+  passes on the whole build.
+- **Titles.** A device title opens with its brand when its line does not
+  (`Carrot Computer cPhone Pro Smartphone`). The search fields are the title and the description, and
+  `cPhone` is one word to a search, so the brand word must be in the title for `carrot` to find the
+  device. Every earlier line already opens with its brand's word (`GrapePhone 15`, `Halvern Arc 5`),
+  so no other title changes.
+- **Mark.** `bitten_carrot`: a plain carrot, tip down, with one bite out of its right edge and three
+  leaves. No rabbit (a rabbit holding a carrot reads as a cartoon character someone else owns) and
+  nothing apple-shaped. The devices use the department's shared drawings, the same as every other
+  brand, with the mark and the name in the brand's own house style:
+
+  ![cPhone](images/carrot-computer-1376-smartphone.svg) ![cPad](images/carrot-computer-1376-tablet.svg) ![cBook 13](images/carrot-computer-1376-laptop.svg)
+
+- **The ambiguity.** No brand called `Carrot` existed before (`Little Carrots` is a kidswear label of
+  the fruit-word decoys), and `carrot` is a grocery word: loose and baby carrots, carrot cake, soups,
+  baby food, seeds. On the local baseline (`baseline_rank`, text score alone), `carrot phone` returns
+  two cPhones in its top 12 behind phone mounts, whose short titles hold the word `phone`, and
+  `carrot cake` returns twelve cakes and no computer. `test_carrot_computer_1376.py` holds both.
+
+- **The 18 accessories.** gen#1117's phone range gives every phone line a Cindrel clear case, a
+  Boltwick rugged case and a Wexmoor wallet case, and a clear, a matte and a privacy screen protector.
+  It does the same for the cPhone, cPhone Pro and cPhone XL: nine cases (`BRD-ECR138`–`146`) and nine
+  protectors (`BRD-ESR147`–`155`). An accessory's id is its phone's place in the range's list of model
+  lines (`phone_range_rows.MODEL_LINES`), so the Carrot lines go after every earlier line, and no
+  existing product id moves or changes title; `test_no_existing_case_or_protector_id_moves` holds every
+  earlier case's and protector's id to its title.
+
+The cWatch, the cBuds, and Carrot Computer's own cases and chargers for the cPhone and cPad are the
+issue's second slice.
 
 ## A maker's own accessories beside compatible ones (#724)
 

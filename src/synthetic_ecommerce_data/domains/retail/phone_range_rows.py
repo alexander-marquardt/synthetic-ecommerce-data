@@ -30,6 +30,7 @@ from synthetic_ecommerce_data.domains.retail.electronics_rows import (
     BLACK,
     BLUE,
     BOLTWICK,
+    CARROT,
     CINDREL,
     CLEAR,
     DASKEL,
@@ -116,8 +117,16 @@ def _attr(row, key: str) -> str:
     return next(v for k, _, v, *_ in row.attrs if k == key)
 
 
-#: Every smartphone's model line, the gen#332 rows' first.
-MODEL_LINES = tuple(_attr(r, "model_line") for r in (*OLD_SMARTPHONES, *SMARTPHONES))
+#: Every smartphone's model line: the gen#332 rows', then this range's, then Carrot Computer's (#1376).
+#: A case's and a protector's id is its place in this order, so a line added later goes last.
+MODEL_LINES = tuple(
+    _attr(r, "model_line")
+    for r in (
+        *(r for r in OLD_SMARTPHONES if r.brand != CARROT),
+        *SMARTPHONES,
+        *(r for r in OLD_SMARTPHONES if r.brand == CARROT),
+    )
+)
 
 # --- A clear, a rugged and a wallet case for every phone ----------------------------------------
 _CASE = {

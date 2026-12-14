@@ -4,11 +4,14 @@ Data only. The seventeen spec files of ``type_specs/`` (``smartphone.py`` ... ``
 one list from here, so a spec stays a few lines and the department reads in one place.
 
 Every brand is invented (``electronics_brand_styles``): ``Grape Computer`` sells the GrapePhone and
-GrapePad lines (gen#720). An accessory keeps its own brand and names the phone it fits ("Clear Case
+GrapePad lines (gen#720), and ``Carrot Computer`` sells the cPhone, cPad and cBook beside it (#1376):
+its brand word is a grocery food, as ``grape`` is a fruit. An accessory keeps its own brand and names the phone it fits ("Clear Case
 for GrapePhone 15"): that is true and it is the model-word decoy, a query for the phone also finds
 its cases. Grape Computer and SingingSam also sell their own cases and keyboards beside those of the
 third-party brands (#724). A phone's operating system is named ``Grape OS``, ``Pellimar OS`` or ``Open Mobile OS``:
-no real system name appears.
+no real system name appears (a Carrot Computer phone or tablet runs ``Carrot OS``). A device
+title opens with its brand when its line does not (``Carrot Computer cPhone Pro Smartphone``): the
+search fields are the title and the description, so the brand word is found there.
 """
 
 # ruff: noqa: E501 -- data rows read better whole than wrapped (prototype only).
@@ -33,6 +36,9 @@ CINDREL, BOLTWICK, WEXMOOR, DUNVALE, ARDMOOR, MARRICK = (
 GRAPE, XELL, PACKINGHARDER, GOODLOOK, SINGINGSAM = (
     "Grape Computer", "Xell", "PackingHarder", "GoodLook", "SingingSam")  # fmt: skip
 
+#: A second parody computer brand whose name is a grocery food (#1376), beside Grape Computer.
+CARROT = "Carrot Computer"
+
 #: A third-party accessory brand (#724): the maintainer's example name, its web check is in the doc.
 FLYINGFOO = "FlyingFoo"
 
@@ -41,7 +47,7 @@ ELECTRONICS_OWNERS = tuple(
     (b, "third_party")
     for b in (GRAPE, HALVERN, TORVANE, NIMBREL, QUORRIN, DASKEL, MERVANE, PELLIMAR, CINDREL,
               BOLTWICK, WEXMOOR, DUNVALE, ARDMOOR, MARRICK, XELL, PACKINGHARDER,
-              GOODLOOK, SINGINGSAM, FLYINGFOO)
+              GOODLOOK, SINGINGSAM, FLYINGFOO, CARROT)
 )  # fmt: skip
 
 RED = cw("Red", "#c8312e")
@@ -61,7 +67,7 @@ ORANGE = cw("Orange", "#e07a1f")
 CLEAR = cw("Clear", "#e8f1f7")
 CHARCOAL = cw("Charcoal", "#44464d")
 
-_OS = {GRAPE: "Grape OS", PELLIMAR: "Pellimar OS"}
+_OS = {GRAPE: "Grape OS", PELLIMAR: "Pellimar OS", CARROT: "Carrot OS"}
 _P = (DEPARTMENT, "Phones")
 _C = (DEPARTMENT, "Computers")
 _T = (DEPARTMENT, "Tablets")
@@ -75,6 +81,12 @@ def _a(key: str, name: str, v: str) -> tuple[str, str, str]:
 def _in(key: str, name: str, inches: str) -> tuple[str, str, str, str, float]:
     """A length in inches (a screen): the canonical value is in millimetres, as ``INH`` says."""
     return (key, name, inches, "INH", float(canonical(inches, "INH")))
+
+
+def _titled(brand: str, line: str) -> str:
+    """A device's title words: its line, after its brand when the line does not open with it
+    (``cPhone Pro`` -> ``Carrot Computer cPhone Pro``; ``GrapePhone 15`` and ``Halvern Arc 5`` stay)."""
+    return line if line.startswith(brand.split()[0]) else f"{brand} {line}"
 
 
 def _row(code, title, brand, path, ptype, price, shape, description, colors, attrs, sizes=(),
@@ -122,6 +134,10 @@ _PHONES = (
     (GRAPE, "GrapePhone 16", "flagship", "6.3", "5G", 899, (BLACK, SILVER, PURPLE, GREEN), "a bright display, a fast chip and a camera built for portraits"),
     (SINGINGSAM, "SingingSam Aria 9", "flagship", "6.7", "5G", 869, (BLACK, SILVER, NAVY, PURPLE), "stereo speakers tuned for music and a bright curved display"),
     (SINGINGSAM, "SingingSam Aria 5", "midrange", "6.4", "5G", 369, (BLACK, WHITE, BLUE, GREEN), "a loud front speaker and a battery for a day of streaming"),
+    # Carrot Computer (#1376): the lines are the maintainer's, XL and never a real suffix.
+    (CARROT, "cPhone", "flagship", "6.1", "5G", 799, (BLACK, WHITE, ORANGE, GREEN), "a flat edge, a bright screen and a battery that sees the phone through a long day"),
+    (CARROT, "cPhone Pro", "flagship", "6.3", "5G", 1049, (BLACK, SILVER, ORANGE), "a steel frame, a three-lens camera and the fastest chip Carrot Computer has put in a phone"),
+    (CARROT, "cPhone XL", "flagship", "6.9", "5G", 1149, (BLACK, SILVER, GREY, ORANGE), "the largest screen of any Carrot Computer phone and a battery that lasts two days"),
 )  # fmt: skip
 
 
@@ -130,7 +146,7 @@ def _phone(n: int, brand, line, form, screen, conn, price, colors, note) -> Row:
     sizes = tuple((str(g), price + 60.0 * i) for i, g in enumerate(tiers))
     os_ = _OS.get(brand, "Open Mobile OS")
     return _row(
-        f"EPH{n:03d}", f"{line} Smartphone", brand, (*_P, "Smartphones"), "Smartphone", price,
+        f"EPH{n:03d}", f"{_titled(brand, line)} Smartphone", brand, (*_P, "Smartphones"), "Smartphone", price,
         "smartphone", f"A {_FORM_TEXT[form]} {conn} smartphone with {note}. It runs {os_} and "
         f"comes in {len(tiers)} storage sizes.", colors,
         (_a("model_line", "Model line", line), _a("operating_system", "Operating system", os_),
@@ -176,6 +192,8 @@ _LAPTOPS = (
     (PACKINGHARDER, "PackingHarder Crate 14", "clamshell", 829, "14", (8, 16), (256, 512), (BLACK, GREEN, GREY), "Integrated", "a braced metal frame that takes a knock on a site or in a van"),
     (PACKINGHARDER, "PackingHarder Deck 15", "workstation", 1399, "15.6", (16, 32), (512, 1024), (BLACK, GREY, SILVER), "Dedicated", "a serial port beside the USB ports, for test benches and lab gear"),
     (SINGINGSAM, "SingingSam Chorus 14", "two_in_one", 899, "14", (8, 16), (256, 512), (SILVER, NAVY, PINK), "Integrated", "a fold-back touch screen and speakers tuned for music"),
+    (CARROT, "cBook 13", "clamshell", 1049, "13.3", (8, 16), (256, 512), (SILVER, GREY, ORANGE), "Integrated", "a thin aluminum body, a fanless chip and a battery that lasts a working day"),
+    (CARROT, "cBook 15", "workstation", 1799, "15.6", (16, 32), (512, 1024), (SILVER, GREY), "Dedicated", "a fast chip, a dedicated graphics card and a screen tuned for photo and video work"),
 )  # fmt: skip
 
 
@@ -185,7 +203,7 @@ def _laptop(i, brand, name, form, price, screen, rams, stor, colors, gfx, note) 
         for k, (r, s) in enumerate(zip(rams, stor, strict=True))
     )
     return _row(
-        f"ELP{i + 1:03d}", f"{name} Laptop", brand, (*_C, "Laptops"), "Laptop", price, "laptop",
+        f"ELP{i + 1:03d}", f"{_titled(brand, name)} Laptop", brand, (*_C, "Laptops"), "Laptop", price, "laptop",
         f"A {screen} inch laptop with {note}. It runs Open Desktop OS.", colors,
         (_a("model_line", "Model line", name), _a("operating_system", "Operating system", "Open Desktop OS"),
          _a("graphics", "Graphics", gfx)),
@@ -244,6 +262,8 @@ _TABLETS = (
     (MERVANE, "Mervane Tab 12", "pro", "12.4", 699, (GREY, SILVER, GREEN), "a large screen for drawing, with a stylus in the box"),
     (PELLIMAR, "Pellimar Lite 10", "standard", "10.4", 179, (GREY, SILVER, BLUE, GOLD), "a plain tablet for streaming and video calls"),
     (BOLTWICK, "Boltwick Ridge Tab", "standard", "8", 349, (BLACK, ORANGE, YELLOW), "a sealed rubber body with a screen that works with gloves on"),
+    (CARROT, "cPad", "standard", "11", 449, (SILVER, GREY, ORANGE, GREEN), "a bright screen and a pencil that clips to its side"),
+    (CARROT, "cPad Pro", "pro", "13", 1199, (SILVER, BLACK), "a large fast screen, a keyboard connector and four speakers"),
 )  # fmt: skip
 
 
@@ -251,7 +271,7 @@ def _tablet(i, brand, line, form, screen, price, colors, note) -> Row:
     tiers = (64, 128, 256) if form != "kids" else (32, 64)
     os_ = _OS.get(brand, "Open Mobile OS")
     return _row(
-        f"ETB{i + 1:03d}", f"{line} Tablet", brand, (*_T, "Tablets"), "Tablet", price, "tablet",
+        f"ETB{i + 1:03d}", f"{_titled(brand, line)} Tablet", brand, (*_T, "Tablets"), "Tablet", price, "tablet",
         f"A {screen} inch tablet with {note}. It runs {os_}.", colors,
         (_a("model_line", "Model line", line), _a("operating_system", "Operating system", os_),
          _in("screen_size", "Screen size", screen)),
