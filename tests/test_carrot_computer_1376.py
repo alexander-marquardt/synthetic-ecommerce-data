@@ -126,7 +126,9 @@ def test_carrot_computer_draws_a_bitten_carrot_no_other_brand_uses(carrot: list[
 
 
 def test_carrot_meets_a_computer_brand_and_a_food(templates: list[dict]) -> None:
-    hits = [d for d in templates if {"carrot", "carrots"} & set(re.findall(r"[a-z]+", _text(d).lower()))]
+    hits = [
+        d for d in templates if {"carrot", "carrots"} & set(re.findall(r"[a-z]+", _text(d).lower()))
+    ]
     types = {d["product_type"] for d in hits}
     assert {"Smartphone", "Tablet", "Laptop"} <= types
     assert types & FOOD_TYPES == FOOD_TYPES

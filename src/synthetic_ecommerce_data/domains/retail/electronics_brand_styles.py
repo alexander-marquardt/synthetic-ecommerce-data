@@ -1,16 +1,18 @@
-"""Marks and house styles of the 17 invented electronics brands (gen#332, #721, #724).
+"""Marks and house styles of the 18 invented electronics brands (gen#332, #721, #724, #1376).
 
 Grape Computer, Halvern, Torvane, Nimbrel, Quorrin, Daskel, Mervane and Pellimar sell the phones, laptops,
 desktops, tablets and e-readers of the Electronics department (:mod:`electronics_rows`). Cindrel,
 Boltwick, Wexmoor, Dunvale, Ardmoor and Marrick sell its accessories: cases, protectors, chargers,
 cables, earbuds, sleeves, mice, keyboards and monitors. Grape Computer, Xell and PackingHarder
 (#721) sell computers across departments: PackingHarder also sells monitors and the volt meters
-of Home > DIY & Tools. FlyingFoo (#724) sells compatible cases and screen protectors. Each draws its
+of Home > DIY & Tools. FlyingFoo (#724) sells compatible cases and screen protectors. Carrot Computer
+(#1376) sells the cPhone, cPad and cBook beside Grape Computer; its mark is a carrot with one bite
+out of it: no rabbit, nothing apple-shaped. Each draws its
 own name on its product
 images: a lockup (the name beside, above or in a badge with the mark) or a mark alone with a text
 tag, with a mark no other brand uses.
 
-:mod:`house_styles` imports this module last, so the 17 marks join ``MARKS`` and the 17 styles
+:mod:`house_styles` imports this module last, so the 18 marks join ``MARKS`` and the 18 styles
 join ``HOUSE_STYLES`` whichever module is imported first.
 """
 
@@ -173,6 +175,16 @@ def m_wing(c: str) -> list[str]:
     ]
 
 
+def m_bitten_carrot(c: str) -> list[str]:
+    """A plain carrot, tip down, with one bite out of its right edge and three leaves on top."""
+    return [
+        f'<path d="M-.36,-.4 L.36,-.4 L.29,-.12 A.19,.19 0 0 0 .17,.3 L.02,.95 L-.02,.95 Z" fill="{c}"/>',
+        _stroke("M0,-.45 L0,-.92", 0.1, c),
+        _stroke("M-.05,-.45 L-.32,-.85", 0.1, c),
+        _stroke("M.05,-.45 L.32,-.85", 0.1, c),
+    ]
+
+
 hs.MARKS.update(
     {
         "vine": m_vine,
@@ -192,11 +204,12 @@ hs.MARKS.update(
         "crate": m_crate,
         "x_cell": m_x_cell,
         "wing": m_wing,
+        "bitten_carrot": m_bitten_carrot,
     }
 )
 
 # fmt: off
-#: Brand -> house style. Nine lockups and eight marks alone with a text tag.
+#: Brand -> house style. Ten lockups and eight marks alone with a text tag.
 STYLES = {
     # The device brands.
     "Grape Computer":  H("ticks",   "#6a3d8f", "#2a1638", 0.9,  False, "sharp", "vine",   "mark_right", "bottom_right",  "none",    "humanist", 700, "caps",      1.3),
@@ -218,6 +231,8 @@ STYLES = {
     # The computer brands that cross departments (#721).
     "Xell":     H("none",    "#1d4f91", "#0e2140", 0.9,  False, "sharp", "x_cell", "mark_only",  "bottom_left",   "plain",   "sans",     400, "lower",     2.4),
     "PackingHarder": H("heavy",  "#3c5a2e", "#18240f", 1.2,  False, "sharp", "crate",  "mark_only",  "top_right",     "stamp",   "mono",     700, "caps",      1.1),
+    # The second parody computer brand (#1376), beside Grape Computer.
+    "Carrot Computer": H("thin",    "#d9661c", "#3d1c06", 1.1,  False, "round", "bitten_carrot", "mark_left", "bottom_left", "none",  "humanist", 700, "smallcaps", 0.9),
 }
 # fmt: on
 hs.HOUSE_STYLES.update(STYLES)

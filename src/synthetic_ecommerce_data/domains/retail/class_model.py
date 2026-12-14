@@ -438,6 +438,8 @@ _THIRD_PARTY = ("Kestlewood Cosmetics", "Stridewell", "Calderby & Lune", "Brambl
                 "Knacks",
                 # An invented maker (gen#720): it sells its own GrapePhone and GrapePad.
                 "Grape Computer",
+                # A second invented maker (#1376): it sells its own cPhone, cPad and cBook.
+                "Carrot Computer",
                 # The bicycle-only brands (gen#718).
                 "Gorsecliff", "Rindlemoor", "Tolvaney", "Ostlebury", "Wattlebrook",
                 "Pipkinford", "Hessenby")  # fmt: skip
