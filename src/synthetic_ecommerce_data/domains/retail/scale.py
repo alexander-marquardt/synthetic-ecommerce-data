@@ -143,7 +143,6 @@ from synthetic_ecommerce_data.domains.retail import (
     decoy_rows,
     department_rates,
     dress_features,
-    electronics_rows,
     fold_variants,
     footwear_rows,
     garden_rows,
@@ -324,11 +323,9 @@ def left_out() -> frozenset[str]:
     rows), and the clones of :mod:`decoy_apparel`, which are in no source. The film merchandise
     (:mod:`kids_films`) and the Barry Plotter range (:mod:`barry_plotter`) are never copied
     either, even in a ``derivable`` spec such as the building sets' (gen#960): a derived copy
-    would sell the range under another brand. Nor is a Carrot Computer device, such as its
-    cWatch in the derivable smartwatches (#1376): a copy would sell a cWatch under another brand."""
+    would sell the range under another brand."""
     films = kids_films.ids() | barry_plotter.ids()
-    carrot = type_registry.brand_ids(electronics_rows.CARROT)
-    out = set(type_registry.left_out_ids()) | decoy_apparel.IDS | films | carrot
+    out = set(type_registry.left_out_ids()) | decoy_apparel.IDS | films
     homed = collections.defaultdict(set)
     for source, dept, ptype in type_registry.homed(derivable=False):
         homed[source].add((dept, ptype))

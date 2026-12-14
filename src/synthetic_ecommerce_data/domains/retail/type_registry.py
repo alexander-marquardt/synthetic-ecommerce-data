@@ -33,6 +33,7 @@ from typing import NamedTuple
 from synthetic_ecommerce_data.domains.retail import brand_owners, departments, type_specs
 from synthetic_ecommerce_data.domains.retail.breadth_rows import Row
 from synthetic_ecommerce_data.domains.retail.class_model import BRAND_OWNER
+from synthetic_ecommerce_data.domains.retail.electronics_rows import CARROT
 from synthetic_ecommerce_data.domains.retail.lowerbody_rows import LRow
 from synthetic_ecommerce_data.domains.retail.variants import cw
 
@@ -378,9 +379,10 @@ def docs(skip: Collection[str] = ()) -> list[dict]:
 
 
 def left_out_ids() -> frozenset[str]:
-    """The ids :func:`scale.derivable` leaves out: every non-derivable spec's rows and every
-    decoy."""
-    out: set[str] = set()
+    """The ids :func:`scale.derivable` leaves out: every non-derivable spec's rows, every
+    decoy, and every Carrot Computer row, such as its cWatch in the derivable smartwatches
+    (#1376): a derived copy would sell a cWatch under another brand."""
+    out = set(brand_ids(CARROT))
     for spec in specs().values():
         out |= decoy_ids_of(spec) if spec.derivable else ids_of(spec)
     return frozenset(out)
