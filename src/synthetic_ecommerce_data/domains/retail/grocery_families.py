@@ -41,6 +41,9 @@ _SPIRITS = _p("Beer, Wine & Spirits", "Spirits")
 _FORTIFIED = _p("Beer, Wine & Spirits", "Wine", "Fortified Wine")
 _CELLAR = ("Hollowbrook Cellars", "Stonepine Estate", "Vine & Valley")
 _SKIN_BRANDS = ("Velling Apothecary", "Orrin Skin", "Brightwater Botanics")
+#: A made-up brand whose name holds an ingredient of all it sells (#1380), and its own range words.
+AMISH_OATS = "Amish Oats"
+_AMISH_RANGES = ("Farmstead", "Homestead", "Hayloft")
 
 
 def _w(name: str, hex_: str, abv: float, grape: str, country: str, style: str) -> F:
@@ -774,4 +777,25 @@ FAMILIES: tuple[Family, ...] = (
             F("Dark Chocolate Buttons", "#3b2416"), F("Honeycomb Milk Chocolate Bites", "#d9a441", "M"),
             F("Caramel Milk Chocolate Bites", "#c48a3a", "M"), F("Orange Dark Chocolate Bites", "#d9822b")),
            _CHOC, 0.005, base="S", may=_NUTS, depth=True),
+    # Amish Oats (#1380): porridge oats, oat bars, granola and oat drinks, each listing oats, so the
+    # brand's own word is an ingredient: "amish oats" is the brand, and "granola without oats" must
+    # still leave its granola out (elastic/prism#18262). One brand per family, with its own range
+    # words (``models``) and outside every budget's total, appended last on the depth stream: no
+    # other product's id, title or draw moves.
+    Family("AOP", _p("Breakfast", "Porridge & Oats"), "{line} {flavor} Porridge", "Porridge", "box", "Porridge",
+           _A, "AB", 1.6, ("500g", "1kg"),
+           (F("Original", "#e8d6a8", "G"), F("Golden Syrup", "#d9a441", "G"), F("Apple & Cinnamon", "#b8572e", "G")),
+           (AMISH_OATS,), 0.001, depth=True, models=_AMISH_RANGES),
+    Family("AOB", _p("Biscuits & Snacks", "Cereal Bars"), "{line} {flavor} Oat Bars", "Cereal Bar", "bar", "Oat Bar",
+           _A, "CD", 1.8, ("5 x 30g",),
+           (F("Honey", "#d9a441", "Gh"), F("Apple & Cinnamon", "#7ab648", "G"), F("Chocolate Chip", "#7a4a2a", "GMS")),
+           (AMISH_OATS,), 0.0005, depth=True, models=_AMISH_RANGES),
+    Family("AOG", _p("Breakfast", "Granola"), "{line} {flavor} Granola", "Granola", "bag", "Granola",
+           _A, "BC", 2.6, ("400g", "750g"),
+           (F("Honey & Almond", "#d9a441", "GTh"), F("Apple & Cinnamon", "#b8572e", "G"), F("Fruit & Nut", "#9a6a44", "GT")),
+           (AMISH_OATS,), 0.001, depth=True, models=_AMISH_RANGES),
+    Family("AOD", _p("Dairy & Alternatives", "Milk", "Plant Milk"), "{line} {flavor} Drink", "Plant Milk", "milk_carton",
+           "Plant Milk", _A, "AB", 1.6, ("1L",),
+           (F("Oat", "#d8c9a8", "G"), F("Barista Oat", "#a8784a", "G"), F("Chocolate Oat", "#6a4a2e", "G")),
+           (AMISH_OATS,), 0.0005, depth=True, models=_AMISH_RANGES),
 )  # fmt: skip

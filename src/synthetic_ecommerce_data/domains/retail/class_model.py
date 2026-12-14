@@ -440,6 +440,8 @@ _THIRD_PARTY = ("Kestlewood Cosmetics", "Stridewell", "Calderby & Lune", "Brambl
                 "Grape Computer",
                 # A second invented maker (#1376): it sells its own cPhone, cPad and cBook.
                 "Carrot Computer",
+                # A made-up grocery brand whose name holds an ingredient (#1380).
+                "Amish Oats",
                 # The bicycle-only brands (gen#718).
                 "Gorsecliff", "Rindlemoor", "Tolvaney", "Ostlebury", "Wattlebrook",
                 "Pipkinford", "Hessenby")  # fmt: skip

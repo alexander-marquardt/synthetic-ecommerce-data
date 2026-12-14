@@ -500,7 +500,7 @@ def style(fam: Family, pid: str, line: str, brand: str, flavors: list[F], packs:
             skus.append(sku | {"price": _price(fam, pack, first, fi, brand), "in_stock": True})
     # Two in three food styles lead with the brand, then the model (gen#665); the rest keep the
     # range alone, as the other families do.
-    head = f"{brand} {line}" if fam.food and line_grammar.brand_led(pid) else line
+    head = f"{brand} {line}" if fam.food and (fam.models or line_grammar.brand_led(pid)) else line
     head = f"{head} Organic" if organic else head
     title = fam.title.format(line=head, flavor=flavors[0].name, abv=_abv_text(pid, flavors[0]))
     ending = ""
@@ -574,7 +574,8 @@ def budgets(skus: int) -> dict[str, int]:
     # A depth family is sized against the core families' weight and drawn from its own stream,
     # so adding one never moves a core family's budget, ids or draws (gen#154). The tier
     # (gen#376) shares ``skus`` over every family, so the total is the target.
-    total = sum(f.weight for f in FAMILIES if skus > TARGET or not f.depth)
+    # A one-brand family with its own range words (#1380) is outside the total at every size.
+    total = sum(f.weight for f in FAMILIES if (skus > TARGET or not f.depth) and not f.models)
     return {f.code: max(1, round(skus * f.weight / total)) for f in FAMILIES}
 
 
@@ -584,7 +585,7 @@ def range_names() -> Deal:
     range a brand's styles lead with is one it owns and no other brand carries. The deal holds
     the append-only ``range_ownership.GROCERY`` roster, so a grocery brand new to the build must
     be appended to it and moves no other grocery brand's names (#1052)."""
-    brands = {b for f in FAMILIES for b in f.brands}
+    brands = {b for f in FAMILIES if not f.models for b in f.brands}
     brands |= {b for extra in grocery_rows.TIER_BRANDS.values() for b in extra}
     reserved = {w for b in brands for w in re.findall(r"[A-Za-z]+", b)}
     return Deal("grocery", brands, reserved, roster=range_ownership.GROCERY)
@@ -610,7 +611,7 @@ def food_names(food: str) -> line_grammar.Deal:
     family's grocery kinds (the tier's too), so a model word is one brand's."""
     brands: set[str] = set()
     for f in FAMILIES:
-        if f.food and line_grammar.FAMILIES[f.product_type] == food:
+        if f.food and not f.models and line_grammar.FAMILIES[f.product_type] == food:
             brands |= {*f.brands, *grocery_rows.TIER_BRANDS.get(f.brands, ())}
     return line_grammar.Deal(food, brands, {}, "grocery")
 
@@ -643,7 +644,10 @@ def build(skus: int = TARGET, seed: int = 0) -> list[dict]:
         pid = f"GRC-{fam.code}-{held[fam.code + '#'] + 1:04d}"
         kind = line_grammar.FAMILIES.get(fam.product_type)
         turn = 0
-        if fam.food:
+        if fam.models:
+            # A one-brand family names a style from its own words (#1380), so no dealt word moves.
+            model = fam.models[slot % len(fam.models)]
+        elif fam.food:
             deal = food_names(line_grammar.FAMILIES[fam.product_type])
             model = deal.owned(brand, slot, fam.product_type)
             # A planted decoy keeps the short title its rank test reads (gen#294), no ending.
