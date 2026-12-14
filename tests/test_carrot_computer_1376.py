@@ -112,7 +112,9 @@ def test_carrot_computer_sells_its_own_cases_and_chargers_naming_the_cphone_or_c
     for d in own:
         fits = _attrs(d)["compatible_with"]
         assert fits in FITS, d["title"]
-        assert d["title"].startswith(f"{CARROT} ") and d["title"].endswith(f" for {fits}"), d["title"]
+        assert d["title"].startswith(f"{CARROT} ") and d["title"].endswith(f" for {fits}"), d[
+            "title"
+        ]
     assert {_attrs(d)["compatible_with"] for d in own} & LINES["Tablet"]
     assert {_attrs(d)["compatible_with"] for d in own} & LINES["Smartphone"]
 
@@ -139,7 +141,11 @@ def test_grape_computer_is_unchanged(templates: list[dict]) -> None:
 
 def test_no_existing_case_or_protector_id_moves(templates: list[dict]) -> None:
     before = json.loads(ACCESSORY_IDS.read_text())
-    now = {d["product_id"]: d["title"] for d in templates if d["product_id"][:7] in {"BRD-ECR", "BRD-ESR"}}
+    now = {
+        d["product_id"]: d["title"]
+        for d in templates
+        if d["product_id"][:7] in {"BRD-ECR", "BRD-ESR"}
+    }
     assert {pid: now.get(pid) for pid in before} == before
     added = sorted(set(now) - set(before))
     assert {now[pid].split(" for ", 1)[1] for pid in added} == LINES["Smartphone"]
@@ -182,30 +188,61 @@ def test_carrot_meets_a_computer_brand_and_a_food(templates: list[dict]) -> None
     assert types & FOOD_TYPES == FOOD_TYPES
 
 
-def _top(ceiling: list[dict], query: str) -> list[dict]:
-    """The baseline's top 12 by text score alone: popularity is drawn from one seeded stream, so
-    adding rows moves every later product's draw (#432)."""
-    return baseline_rank.rank(baseline_rank.Index(ceiling), query, 12, popular=False)
+#: A camel-case word: a lower-case letter followed by an upper-case one (``cPhone``, ``GrapePad``).
+CAMEL = re.compile(r"\b\w*[a-z][A-Z]\w*\b")
 
 
-def test_carrot_phone_returns_carrot_computer_phones(ceiling: list[dict]) -> None:
-    top = _top(ceiling, "carrot phone")
+def _as_the_build_splits(text: str) -> str:
+    """``text`` with each camel-case word followed by its parts, as the build indexes it: elastic/prism's
+    ``split_words`` filter (``word_delimiter_graph`` with ``preserve_original``) keeps ``cPhone`` and
+    adds ``c`` and ``Phone``. The local baseline's own tokens keep ``cPhone`` whole, so without this
+    a Carrot phone meets ``carrot phone`` on ``carrot`` alone, and its place behind the phone mounts
+    turns on how many Carrot titles the build holds (slice 2 added 13)."""
+    return CAMEL.sub(lambda m: f"{m[0]} {re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', m[0])}", text)
+
+
+@pytest.fixture(scope="module")
+def index(ceiling: list[dict]) -> baseline_rank.Index:
+    return baseline_rank.Index(
+        [
+            {
+                **d,
+                "title": _as_the_build_splits(d["title"]),
+                "description": _as_the_build_splits(d.get("description", "")),
+            }
+            for d in ceiling
+        ]
+    )
+
+
+def _top(index: baseline_rank.Index, query: str) -> list[dict]:
+    """The baseline's top 12 by text score alone, over the words the build indexes: popularity is
+    drawn from one seeded stream, so adding rows moves every later product's draw (#432)."""
+    return baseline_rank.rank(index, query, 12, popular=False)
+
+
+def test_carrot_phone_returns_carrot_computer_phones(index: baseline_rank.Index) -> None:
+    top = _top(index, "carrot phone")
     assert len(top) == 12
     phones = [d["title"] for d in top if (d["brand"], d["product_type"]) == (CARROT, "Smartphone")]
     assert len(phones) >= 2, [d["title"] for d in top]
 
 
-def test_carrot_cake_returns_food_and_no_computer(ceiling: list[dict]) -> None:
-    top = _top(ceiling, "carrot cake")
+def test_carrot_cake_returns_food_and_no_computer(index: baseline_rank.Index) -> None:
+    top = _top(index, "carrot cake")
     assert len(top) == 12
     assert {d["product_type"] for d in top} == {"Cake"}
     assert CARROT not in {d["brand"] for d in top}
 
 
-def test_cphone_pro_case_returns_cases_for_the_cphone_pro(ceiling: list[dict]) -> None:
-    top = _top(ceiling, "cphone pro case")
+def test_cphone_pro_case_returns_cases_for_the_cphone_pro(index: baseline_rank.Index) -> None:
+    top = _top(index, "cphone pro case")
     assert len(top) == 12
-    cases = [d for d in top if d["product_type"] == "Phone Case" and _attrs(d).get("compatible_with") == "cPhone Pro"]
+    cases = [
+        d
+        for d in top
+        if d["product_type"] == "Phone Case" and _attrs(d).get("compatible_with") == "cPhone Pro"
+    ]
     assert len(cases) >= 3, [d["title"] for d in top]
     assert CARROT in {d["brand"] for d in cases}, [d["title"] for d in top]
 

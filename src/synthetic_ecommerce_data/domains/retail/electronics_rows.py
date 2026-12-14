@@ -4,7 +4,8 @@ Data only. The seventeen spec files of ``type_specs/`` (``smartphone.py`` ... ``
 one list from here, so a spec stays a few lines and the department reads in one place.
 
 Every brand is invented (``electronics_brand_styles``): ``Grape Computer`` sells the GrapePhone and
-GrapePad lines (gen#720), and ``Carrot Computer`` sells the cPhone, cPad and cBook beside it (#1376):
+GrapePad lines (gen#720), and ``Carrot Computer`` sells the cPhone, cPad, cBook, cBuds and its own
+cases and chargers beside it (#1376):
 its brand word is a grocery food, as ``grape`` is a fruit. An accessory keeps its own brand and names the phone it fits ("Clear Case
 for GrapePhone 15"): that is true and it is the model-word decoy, a query for the phone also finds
 its cases. Grape Computer and SingingSam also sell their own cases and keyboards beside those of the
@@ -329,6 +330,14 @@ _CASES = (
     (BOLTWICK, "Rugged Case", "rugged", "SingingSam Aria 9", 24, (BLACK, YELLOW, GREEN)),
     (CINDREL, "Clear Case", "clear", "SingingSam Aria 5", 12, (CLEAR, BLACK, PINK)),
     (WEXMOOR, "Wallet Case", "wallet", "SingingSam Aria 5", 19, (BLACK, NAVY, RED)),
+    # Carrot Computer's own cases for the cPhone and cPad (#1376), as Grape Computer's above (#724);
+    # appended, so no earlier id moves. The third-party cPhone cases are gen#1117's phone range's.
+    (CARROT, "Carrot Computer Clear Case", "clear", "cPhone", 35, (CLEAR, ORANGE, BLACK)),
+    (CARROT, "Carrot Computer Clear Case", "clear", "cPhone Pro", 39, (CLEAR, ORANGE, BLACK)),
+    (CARROT, "Carrot Computer Wallet Case", "wallet", "cPhone Pro", 55, (BLACK, ORANGE, NAVY)),
+    (CARROT, "Carrot Computer Rugged Case", "rugged", "cPhone XL", 45, (BLACK, ORANGE, GREEN)),
+    (CARROT, "Carrot Computer Folio Case", "wallet", "cPad", 69, (GREY, ORANGE, GREEN)),
+    (CARROT, "Carrot Computer Folio Case", "wallet", "cPad Pro", 89, (BLACK, SILVER)),
 )  # fmt: skip
 _CASE_TEXT = {
     "clear": "A slim see-through case that shows the color of the phone and guards the back and edges.",
@@ -388,6 +397,10 @@ _CHARGERS = (
     (BOLTWICK, "Rugged 26800 mAh Power Bank", "power_bank", "Boltwick Ridge R1", 49, "45", (BLACK, YELLOW, ORANGE)),
     (BOLTWICK, "Dual Port Car Charger", "car", "GrapePhone 15", 14, "30", (BLACK, SILVER)),
     (WEXMOOR, "Fast Car Charger", "car", "Halvern Arc 5", 16, "36", (BLACK, GREY, RED)),
+    # Carrot Computer's own chargers for the cPhone and cPad (#1376), appended: no earlier id moves.
+    (CARROT, "Carrot Computer 20W USB-C Wall Charger", "wall", "cPhone", 25, "20", (WHITE, ORANGE)),
+    (CARROT, "Carrot Computer Wireless Charging Pad", "wireless", "cPhone Pro", 39, "15", (WHITE, ORANGE, BLACK)),
+    (CARROT, "Carrot Computer 35W Dual Port Wall Charger", "wall", "cPad Pro", 45, "35", (WHITE, SILVER)),
 )  # fmt: skip
 CHARGERS = tuple(
     _row(f"ECH{i + 1:03d}", f"{n} for {fits}", b, (*_A, "Chargers"), "Charger", p, "charger",
@@ -429,14 +442,23 @@ _EARBUDS = (
     (WEXMOOR, "Wexmoor Studio Over-Ear Headphones", "over_ear", 99, "Bluetooth", (BLACK, SILVER, NAVY), "soft ear cups and thirty hours of battery"),
     (ARDMOOR, "Ardmoor Gaming Headset", "over_ear", 59, "Wired", (BLACK, RED, GREEN), "a boom mic that flips up to mute and lit ear cups"),
     (MARRICK, "Marrick Quiet Noise Cancelling Headphones", "over_ear", 149, "Bluetooth", (BLACK, GREY, PURPLE), "adaptive noise cancelling and a folding frame"),
+    # Carrot Computer's cBuds (#1376), appended: no earlier id moves. A maker's line is an attribute.
+    (CARROT, "Carrot Computer cBuds Wireless Earbuds", "buds", 129, "Bluetooth", (WHITE, BLACK, ORANGE), "active noise cancelling and a charging case that pairs with the cPhone in one tap", "cBuds"),
+    (CARROT, "Carrot Computer cBuds Sport Earbuds", "buds", 149, "Bluetooth", (BLACK, ORANGE, GREEN), "ear hooks that stay in on a run, a sweat-proof body and eight hours of music per charge", "cBuds Sport"),
 )  # fmt: skip
-EARBUDS = tuple(
-    _row(f"EEB{i + 1:03d}", n, b, (*_A, "Earbuds"), "Earbuds", p, "earbuds",
-         f"{'Earbuds' if f == 'buds' else 'Headphones'} with {note}.", c,
-         (_a("connection", "Connection", conn), _a("wearing_style", "Wearing style", "In-ear" if f == "buds" else "Over-ear")),
-         params=(("form", f),))
-    for i, (b, n, f, p, conn, c, note) in enumerate(_EARBUDS)
-)  # fmt: skip
+
+
+def _earbuds(i, brand, name, form, price, conn, colors, note, line="") -> Row:
+    """Earbuds or headphones; a maker's own pair names its model line (#1376)."""
+    return _row(f"EEB{i + 1:03d}", name, brand, (*_A, "Earbuds"), "Earbuds", price, "earbuds",
+                f"{'Earbuds' if form == 'buds' else 'Headphones'} with {note}.", colors,
+                (*((_a("model_line", "Model line", line),) if line else ()),
+                 _a("connection", "Connection", conn),
+                 _a("wearing_style", "Wearing style", "In-ear" if form == "buds" else "Over-ear")),
+                params=(("form", form),))  # fmt: skip
+
+
+EARBUDS = tuple(_earbuds(i, *r) for i, r in enumerate(_EARBUDS))
 
 _SLEEVES = (
     (DUNVALE, "Neoprene Laptop Sleeve", 15, (BLACK, GREY, NAVY, RED), "soft neoprene that cushions the lid"),

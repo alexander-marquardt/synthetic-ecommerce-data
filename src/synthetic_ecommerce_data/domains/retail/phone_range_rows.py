@@ -137,7 +137,11 @@ _CASE = {
     "wallet": (WEXMOOR, "Wallet Case", 22, (BLACK, NAVY, RED, GREY),
                "A folding case with slots for three cards and a stand fold for watching video."),
 }  # fmt: skip
-_HAVE_CASE = {(_attr(r, "compatible_with"), dict(r.params)["style"]) for r in PHONE_CASES}
+#: A line and style that already has a case gets none here. Carrot Computer's own cases (#1376) came
+#: after this range and stand beside the compatible ones (#724), so they take none of its cases away.
+_HAVE_CASE = {
+    (_attr(r, "compatible_with"), dict(r.params)["style"]) for r in PHONE_CASES if r.brand != CARROT
+}
 PHONE_CASES_NEW = tuple(
     _row(f"ECR{i + 1:03d}", f"{name} for {line}", brand, (*_A, "Phone Cases"), "Phone Case", price,
          "phone_case", f"{text} Made to fit the {line} exactly, with cut-outs for the camera and "

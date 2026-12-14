@@ -1,7 +1,7 @@
 # Electronics: phones, computers, tablets, TVs and their accessories (gen#332, #721, #724, #1376)
 
 The department has 17 product types in `src/synthetic_ecommerce_data/domains/retail/type_specs/` (one spec each,
-besides the breadth leaf Batteries) and 212 template styles (before gen#1117's phone range and #1376's 25 Carrot Computer rows, below): 96 devices (smartphones, basic phones, laptops,
+besides the breadth leaf Batteries) and 212 template styles (before gen#1117's phone range and #1376's 38 Carrot Computer rows, below): 96 devices (smartphones, basic phones, laptops,
 desktops, tablets, e-readers, TVs) and 116 accessories (phone cases, screen protectors, chargers, cables, earbuds,
 laptop sleeves, mice, keyboards, monitors, memory cards). The rows are in `electronics_rows.py`; the drawings are in
 `kit_electronics.py` (a house-style drawing per type). Prices, specs and stock are synthetic.
@@ -64,15 +64,19 @@ no problem ..". The word-meanings article needs a brand that is plainly a food w
 readers to map `grape` onto a real company.
 
 `Carrot Computer` is a second parody computer brand, in the department beside Grape Computer, whose
-rows are unchanged. The department gains 25 rows: seven Carrot devices and 18 third-party
-accessories for the three cPhones. The devices go through the normal path (`electronics_rows.py`), a
-few styles per type, appended to each list:
+rows are unchanged. The department gains 38 rows in two slices: slice 1 (#1377) adds seven Carrot
+devices and 18 third-party accessories for the three cPhones; slice 2 adds two cWatches, two cBuds
+and nine of Carrot Computer's own cases and chargers. The rows go through the normal path
+(`electronics_rows.py`, the smartwatches in `type_specs/smartwatch.py`), a few styles per type,
+appended to each list, so no existing product id moves:
 
 | Type | Model lines | Runs |
 |---|---|---|
 | Smartphone | `cPhone`, `cPhone Pro`, `cPhone XL` | `Carrot OS` |
 | Tablet | `cPad`, `cPad Pro` | `Carrot OS` |
 | Laptop | `cBook 13`, `cBook 15` | `Open Desktop OS`, as every laptop |
+| Smartwatch | `cWatch`, `cWatch XL` | a round face: no real watch's shape |
+| Earbuds | `cBuds`, `cBuds Sport` | |
 
 - **Names.** No `i` prefix, nothing containing `Mac`, and `XL` rather than a real suffix (`Max`,
   `Plus`, `Air`, `mini`); the test refuses those words on every Carrot row, and `real_brands.check()`
@@ -88,12 +92,18 @@ few styles per type, appended to each list:
   brand, with the mark and the name in the brand's own house style:
 
   ![cPhone](images/carrot-computer-1376-smartphone.svg) ![cPad](images/carrot-computer-1376-tablet.svg) ![cBook 13](images/carrot-computer-1376-laptop.svg)
+  ![cWatch](images/carrot-computer-1376-smartwatch.svg) ![cBuds](images/carrot-computer-1376-earbuds.svg) ![Clear Case for cPhone Pro](images/carrot-computer-1376-phone-case.svg) ![20W USB-C Wall Charger for cPhone](images/carrot-computer-1376-charger.svg)
 
 - **The ambiguity.** No brand called `Carrot` existed before (`Little Carrots` is a kidswear label of
   the fruit-word decoys), and `carrot` is a grocery word: loose and baby carrots, carrot cake, soups,
-  baby food, seeds. On the local baseline (`baseline_rank`, text score alone), `carrot phone` returns
-  two cPhones in its top 12 behind phone mounts, whose short titles hold the word `phone`, and
-  `carrot cake` returns twelve cakes and no computer. `test_carrot_computer_1376.py` holds both.
+  baby food, seeds. The build's `split_words` filter (elastic/prism, `word_delimiter_graph` with
+  `preserve_original`) indexes `cPhone` as `cPhone`, `c` and `Phone`; the local baseline
+  (`baseline_rank`) keeps it whole, so `test_carrot_computer_1376.py` ranks over titles and
+  descriptions split the build's way. Text score alone: `carrot phone` returns the three cPhones
+  first, then Carrot Computer's own cases and chargers; `cphone pro case` returns the five cases for
+  the cPhone Pro first, Carrot Computer's own two among them; `carrot cake` returns twelve cakes and
+  no computer. Without the split, `carrot phone` meets a cPhone on `carrot` alone and the phone
+  mounts, whose short titles hold `phone`, fill its top 12.
 
 - **The 18 accessories.** gen#1117's phone range gives every phone line a Cindrel clear case, a
   Boltwick rugged case and a Wexmoor wallet case, and a clear, a matte and a privacy screen protector.
@@ -103,8 +113,17 @@ few styles per type, appended to each list:
   existing product id moves or changes title; `test_no_existing_case_or_protector_id_moves` holds every
   earlier case's and protector's id to its title.
 
-The cWatch, the cBuds, and Carrot Computer's own cases and chargers for the cPhone and cPad are the
-issue's second slice.
+- **Its own accessories (slice 2, #724's pattern).** Carrot Computer sells its own cases (a clear
+  case for the cPhone and cPhone Pro, a wallet case for the cPhone Pro, a rugged case for the cPhone
+  XL, a folio case for the cPad and cPad Pro; `BRD-ECS030`–`035`) and chargers (a 20W wall charger
+  for the cPhone, a wireless pad for the cPhone Pro, a 35W wall charger for the cPad Pro;
+  `BRD-ECH013`–`015`), each titled with its brand and the line it fits. They stand beside the
+  compatible cases: the phone range skips a line and style that already has a case, but not for
+  Carrot Computer's own, so the 18 third-party cPhone accessories stay.
+- **The cWatch is never derived.** Smartwatches are a derivable type, and a derived copy takes
+  another brand: `scale.left_out()` leaves out every Carrot Computer row
+  (`type_registry.brand_ids`), as it does the Barry Plotter range, so no other brand sells a cWatch
+  and every derived smartwatch keeps its title.
 
 ## A maker's own accessories beside compatible ones (#724)
 

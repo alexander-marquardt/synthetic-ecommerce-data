@@ -6,9 +6,8 @@ Boltwick, Wexmoor, Dunvale, Ardmoor and Marrick sell its accessories: cases, pro
 cables, earbuds, sleeves, mice, keyboards and monitors. Grape Computer, Xell and PackingHarder
 (#721) sell computers across departments: PackingHarder also sells monitors and the volt meters
 of Home > DIY & Tools. FlyingFoo (#724) sells compatible cases and screen protectors. Carrot Computer
-(#1376) sells the cPhone, cPad and cBook beside Grape Computer; its mark is a carrot with one bite
-out of it: no rabbit, nothing apple-shaped. Each draws its
-own name on its product
+(#1376) sells the cPhone, cPad, cBook, cWatch and cBuds beside Grape Computer; its mark is a
+carrot with one bite out of it: no rabbit, nothing apple-shaped. Each draws its own name on its product
 images: a lockup (the name beside, above or in a badge with the mark) or a mark alone with a text
 tag, with a mark no other brand uses.
 

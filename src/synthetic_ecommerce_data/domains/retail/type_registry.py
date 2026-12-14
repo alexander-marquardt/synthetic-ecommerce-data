@@ -256,6 +256,13 @@ def ids_of(spec: TypeSpec) -> frozenset[str]:
     return _ids([*spec.rows, *(d.row for d in spec.decoys)])
 
 
+def brand_ids(brand: str) -> frozenset[str]:
+    """The ids of every spec row of ``brand``: a brand whose own model lines a derived copy must
+    not sell under another brand (#1376)."""
+    rows = (r for spec in specs().values() for r in spec.rows)
+    return frozenset(r.product_id for r in rows if r.brand == brand)
+
+
 def decoy_ids_of(spec: TypeSpec) -> frozenset[str]:
     """The ids of the spec's decoys: ``main_colors.complete`` leaves them as authored."""
     return _ids([d.row for d in spec.decoys])
