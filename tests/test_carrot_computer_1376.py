@@ -1,4 +1,5 @@
-"""Carrot Computer sells the cPhone, cPad and cBook beside an unchanged Grape Computer (#1376, slice 1).
+"""Carrot Computer sells the cPhone, cPad and cBook beside an unchanged Grape Computer (#1376, slice 1),
+and the cWatch, the cBuds and its own cases and chargers for the cPhone and cPad (slice 2).
 
 The maintainer (2026-12-13): "what about carrot computer with a bit out of the carrot ... and the a
 cPhone, cPad, different series of computer cPhone pro, cPhone XL, etc. ?" and "we'll have both carrot
@@ -28,12 +29,18 @@ from synthetic_ecommerce_data.domains.retail import house_styles as hs
 
 CARROT = "Carrot Computer"
 GRAPE = "Grape Computer"
-#: The issue's table, the devices this slice adds: product type -> model lines.
+#: The issue's table, the devices: product type -> model lines.
 LINES = {
     "Smartphone": {"cPhone", "cPhone Pro", "cPhone XL"},
     "Tablet": {"cPad", "cPad Pro"},
     "Laptop": {"cBook 13", "cBook 15"},
+    "Smartwatch": {"cWatch", "cWatch XL"},
+    "Earbuds": {"cBuds", "cBuds Sport"},
 }
+#: Carrot Computer's own accessories (slice 2, #724's pattern): each names the cPhone or cPad it fits.
+ACCESSORY_TYPES = {"Phone Case", "Charger"}
+#: Every line an accessory may name: the cPhones and the cPads.
+FITS = LINES["Smartphone"] | LINES["Tablet"]
 #: Grape Computer's rows before this change: product id -> (title, price). They stay as they are.
 GRAPE_ROWS = {
     "BRD-ECS015": ("Grape Computer Clear Case for GrapePhone 16", 29),
@@ -92,8 +99,31 @@ def _text(d: dict) -> str:
 def test_carrot_computer_sells_each_model_line_of_the_table(carrot: list[dict]) -> None:
     held: dict[str, set[str]] = {}
     for d in carrot:
-        held.setdefault(d["product_type"], set()).add(_attrs(d)["model_line"])
+        if d["product_type"] not in ACCESSORY_TYPES:
+            held.setdefault(d["product_type"], set()).add(_attrs(d)["model_line"])
     assert held == LINES
+
+
+def test_carrot_computer_sells_its_own_cases_and_chargers_naming_the_cphone_or_cpad(
+    carrot: list[dict],
+) -> None:
+    own = [d for d in carrot if d["product_type"] in ACCESSORY_TYPES]
+    assert {d["product_type"] for d in own} == ACCESSORY_TYPES
+    for d in own:
+        fits = _attrs(d)["compatible_with"]
+        assert fits in FITS, d["title"]
+        assert d["title"].startswith(f"{CARROT} ") and d["title"].endswith(f" for {fits}"), d["title"]
+    assert {_attrs(d)["compatible_with"] for d in own} & LINES["Tablet"]
+    assert {_attrs(d)["compatible_with"] for d in own} & LINES["Smartphone"]
+
+
+def test_no_other_brand_sells_a_carrot_device(templates: list[dict]) -> None:
+    """A derived style never copies a Carrot row under another brand (the smartwatches are derived):
+    another brand names a Carrot line only as the device its accessory fits."""
+    words = re.compile(r"\bc(?:Phone|Pad|Book|Watch|Buds)\b")
+    for d in templates:
+        if d["brand"] != CARROT and words.search(d["title"]):
+            assert re.search(r" for c(?:Phone|Pad)\b", d["title"]), d["title"]
 
 
 def test_a_carrot_device_runs_carrot_os_and_comes_in_carrot_orange(carrot: list[dict]) -> None:
@@ -137,7 +167,7 @@ def test_carrot_computer_draws_a_bitten_carrot_no_other_brand_uses(carrot: list[
     mark = style.mark
     assert mark == "bitten_carrot"
     assert [b for b, s in hs.HOUSE_STYLES.items() if s.mark == mark] == [CARROT]
-    for ptype in LINES:
+    for ptype in (*LINES, *ACCESSORY_TYPES):
         doc = next(d for d in carrot if d["product_type"] == ptype)
         brand_layer = build_preview.drawing_svg(doc).split('<g class="brand">', 1)[1]
         assert 'class="mark"' in brand_layer, ptype
@@ -170,6 +200,14 @@ def test_carrot_cake_returns_food_and_no_computer(ceiling: list[dict]) -> None:
     assert len(top) == 12
     assert {d["product_type"] for d in top} == {"Cake"}
     assert CARROT not in {d["brand"] for d in top}
+
+
+def test_cphone_pro_case_returns_cases_for_the_cphone_pro(ceiling: list[dict]) -> None:
+    top = _top(ceiling, "cphone pro case")
+    assert len(top) == 12
+    cases = [d for d in top if d["product_type"] == "Phone Case" and _attrs(d).get("compatible_with") == "cPhone Pro"]
+    assert len(cases) >= 3, [d["title"] for d in top]
+    assert CARROT in {d["brand"] for d in cases}, [d["title"] for d in top]
 
 
 def test_a_device_title_names_its_brand_unless_the_line_already_does() -> None:
