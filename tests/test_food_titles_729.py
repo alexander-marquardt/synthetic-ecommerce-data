@@ -86,11 +86,13 @@ def test_a_food_model_is_its_lead_word_and_at_most_one_style_word_of_its_kind(st
     """Guard (gen#729): "Finest Greek Style" is a yogurt, so "Finest Greek Style" on crisps, or a
     word from no row, is what the issue calls a meaningless word. Metric: the models that are
     not a lead word of the family plus a style word of the style's own kind."""
+    # A one-brand family's own range words (#1380) are its brand's alone, as a lead word is.
+    own = {b: f.models for f in FAMILIES if f.models for b in f.brands}
     bad = []
     for r in styles:
         spec = line_grammar._NUMBERED[line_grammar.family(r)]
         lead, _, rest = scale._line(r).partition(" ")
-        if lead not in (*spec.leads, *spec.grocery_leads) or (
+        if lead not in (*spec.leads, *spec.grocery_leads, *own.get(r["brand"], ())) or (
             rest and rest not in spec.styles[r["product_type"]]
         ):
             bad.append((r["product_type"], scale._line(r)))

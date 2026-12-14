@@ -72,7 +72,8 @@ def test_the_tier_adds_range_names_that_are_new_and_distinct() -> None:
 
 
 def test_every_family_group_gets_a_new_brand() -> None:
-    groups = {f.brands for f in gr.FAMILIES}
+    # A one-brand family with its own range words (#1380) keeps its one brand in the tier too.
+    groups = {f.brands for f in gr.FAMILIES if not f.models}
     assert groups - set(gr.TIER_BRANDS) == set()
     assert all(gr.TIER_BRANDS[g] for g in groups)
 

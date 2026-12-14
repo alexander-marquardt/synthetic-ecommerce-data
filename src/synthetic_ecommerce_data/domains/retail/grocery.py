@@ -574,9 +574,16 @@ def budgets(skus: int) -> dict[str, int]:
     # A depth family is sized against the core families' weight and drawn from its own stream,
     # so adding one never moves a core family's budget, ids or draws (gen#154). The tier
     # (gen#376) shares ``skus`` over every family, so the total is the target.
-    # A one-brand family with its own range words (#1380) is outside the total at every size.
+    # A one-brand family with its own range words (#1380) is outside the total at every size,
+    # and keeps its build-size share in the tier too: its few flavors hold no more titles.
     total = sum(f.weight for f in FAMILIES if (skus > TARGET or not f.depth) and not f.models)
-    return {f.code: max(1, round(skus * f.weight / total)) for f in FAMILIES}
+    core = sum(f.weight for f in FAMILIES if not f.depth and not f.models)
+    return {
+        f.code: max(1, round(min(skus, TARGET) * f.weight / core))
+        if f.models
+        else max(1, round(skus * f.weight / total))
+        for f in FAMILIES
+    }
 
 
 @functools.cache
@@ -664,6 +671,10 @@ def build(skus: int = TARGET, seed: int = 0) -> list[dict]:
             return False
         # A depth family's twin is the same title bar the strength suffix: one drawing, two ids.
         key = re.sub(r" [\d.]+%$", "", rec["title"]) if fam.depth else rec["title"]
+        # A one-brand family's range word names no new listing (#1380): with it taken out, two
+        # styles of one flavor are twins (``scale.twin_key``), so each title differs by more.
+        if fam.models:
+            key = re.sub(rf"\b{re.escape(model)} ", "", key)
         if key in titles:
             return False
         # A brand's few model words must not give a listing another's twin (gen#665); the tier has
