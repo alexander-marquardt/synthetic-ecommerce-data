@@ -1,4 +1,5 @@
-"""Carrot Computer sells the cPhone, cPad and cBook beside an unchanged Grape Computer (#1376, slice 1).
+"""Carrot Computer sells the cPhone, cPad and cBook beside an unchanged Grape Computer (#1376, slice 1),
+and the cWatch, the cBuds and its own cases and chargers for the cPhone and cPad (slice 2).
 
 The maintainer (2026-12-13): "what about carrot computer with a bit out of the carrot ... and the a
 cPhone, cPad, different series of computer cPhone pro, cPhone XL, etc. ?" and "we'll have both carrot
@@ -21,6 +22,7 @@ from synthetic_ecommerce_data.domains.retail import (
     baseline_rank,
     build_preview,
     electronics_rows,
+    phone_range_rows,
     real_brands,
     scale,
 )
@@ -28,12 +30,18 @@ from synthetic_ecommerce_data.domains.retail import house_styles as hs
 
 CARROT = "Carrot Computer"
 GRAPE = "Grape Computer"
-#: The issue's table, the devices this slice adds: product type -> model lines.
+#: The issue's table, the devices: product type -> model lines.
 LINES = {
     "Smartphone": {"cPhone", "cPhone Pro", "cPhone XL"},
     "Tablet": {"cPad", "cPad Pro"},
     "Laptop": {"cBook 13", "cBook 15"},
+    "Smartwatch": {"cWatch", "cWatch XL"},
+    "Earbuds": {"cBuds", "cBuds Sport"},
 }
+#: Carrot Computer's own accessories (slice 2, #724's pattern): each names the cPhone or cPad it fits.
+ACCESSORY_TYPES = {"Phone Case", "Charger"}
+#: Every line an accessory may name: the cPhones and the cPads.
+FITS = LINES["Smartphone"] | LINES["Tablet"]
 #: Grape Computer's rows before this change: product id -> (title, price). They stay as they are.
 GRAPE_ROWS = {
     "BRD-ECS015": ("Grape Computer Clear Case for GrapePhone 16", 29),
@@ -92,8 +100,33 @@ def _text(d: dict) -> str:
 def test_carrot_computer_sells_each_model_line_of_the_table(carrot: list[dict]) -> None:
     held: dict[str, set[str]] = {}
     for d in carrot:
-        held.setdefault(d["product_type"], set()).add(_attrs(d)["model_line"])
+        if d["product_type"] not in ACCESSORY_TYPES:
+            held.setdefault(d["product_type"], set()).add(_attrs(d)["model_line"])
     assert held == LINES
+
+
+def test_carrot_computer_sells_its_own_cases_and_chargers_naming_the_cphone_or_cpad(
+    carrot: list[dict],
+) -> None:
+    own = [d for d in carrot if d["product_type"] in ACCESSORY_TYPES]
+    assert {d["product_type"] for d in own} == ACCESSORY_TYPES
+    for d in own:
+        fits = _attrs(d)["compatible_with"]
+        assert fits in FITS, d["title"]
+        assert d["title"].startswith(f"{CARROT} ") and d["title"].endswith(f" for {fits}"), d[
+            "title"
+        ]
+    assert {_attrs(d)["compatible_with"] for d in own} & LINES["Tablet"]
+    assert {_attrs(d)["compatible_with"] for d in own} & LINES["Smartphone"]
+
+
+def test_no_other_brand_sells_a_carrot_device(templates: list[dict]) -> None:
+    """A derived style never copies a Carrot row under another brand (the smartwatches are derived):
+    another brand names a Carrot line only as the device its accessory fits."""
+    words = re.compile(r"\bc(?:Phone|Pad|Book|Watch|Buds)\b")
+    for d in templates:
+        if d["brand"] != CARROT and words.search(d["title"]):
+            assert re.search(r" for c(?:Phone|Pad)\b", d["title"]), d["title"]
 
 
 def test_a_carrot_device_runs_carrot_os_and_comes_in_carrot_orange(carrot: list[dict]) -> None:
@@ -109,7 +142,11 @@ def test_grape_computer_is_unchanged(templates: list[dict]) -> None:
 
 def test_no_existing_case_or_protector_id_moves(templates: list[dict]) -> None:
     before = json.loads(ACCESSORY_IDS.read_text())
-    now = {d["product_id"]: d["title"] for d in templates if d["product_id"][:7] in {"BRD-ECR", "BRD-ESR"}}
+    now = {
+        d["product_id"]: d["title"]
+        for d in templates
+        if d["product_id"][:7] in {"BRD-ECR", "BRD-ESR"}
+    }
     assert {pid: now.get(pid) for pid in before} == before
     added = sorted(set(now) - set(before))
     assert {now[pid].split(" for ", 1)[1] for pid in added} == LINES["Smartphone"]
@@ -117,6 +154,19 @@ def test_no_existing_case_or_protector_id_moves(templates: list[dict]) -> None:
     for prefix in ("BRD-ECR", "BRD-ESR"):
         old = max(pid for pid in before if pid.startswith(prefix))
         assert all(pid > old for pid in added if pid.startswith(prefix)), prefix
+
+
+def test_the_phone_range_gives_way_to_other_brands_cases_and_not_to_carrots() -> None:
+    def pair(r: electronics_rows.Row) -> tuple[str, str]:
+        return next(v for k, _, v, *_ in r.attrs if k == "compatible_with"), dict(r.params)["style"]
+
+    added = phone_range_rows.PHONE_CASES_NEW
+    assert ("Cindrel", "Clear Case for cPhone Pro") in {(r.brand, r.title) for r in added}
+    both = {("cPhone", "clear"), ("cPhone Pro", "wallet"), ("cPhone XL", "rugged")}
+    assert both <= {pair(r) for r in electronics_rows.PHONE_CASES if r.brand == CARROT}
+    assert both <= {pair(r) for r in added}
+    others = {pair(r) for r in electronics_rows.PHONE_CASES if r.brand != CARROT}
+    assert not others & {pair(r) for r in added}
 
 
 def test_no_carrot_name_borrows_a_real_name_or_suffix(carrot: list[dict]) -> None:
@@ -137,7 +187,7 @@ def test_carrot_computer_draws_a_bitten_carrot_no_other_brand_uses(carrot: list[
     mark = style.mark
     assert mark == "bitten_carrot"
     assert [b for b, s in hs.HOUSE_STYLES.items() if s.mark == mark] == [CARROT]
-    for ptype in LINES:
+    for ptype in (*LINES, *ACCESSORY_TYPES):
         doc = next(d for d in carrot if d["product_type"] == ptype)
         brand_layer = build_preview.drawing_svg(doc).split('<g class="brand">', 1)[1]
         assert 'class="mark"' in brand_layer, ptype
@@ -152,24 +202,63 @@ def test_carrot_meets_a_computer_brand_and_a_food(templates: list[dict]) -> None
     assert types & FOOD_TYPES == FOOD_TYPES
 
 
-def _top(ceiling: list[dict], query: str) -> list[dict]:
-    """The baseline's top 12 by text score alone: popularity is drawn from one seeded stream, so
-    adding rows moves every later product's draw (#432)."""
-    return baseline_rank.rank(baseline_rank.Index(ceiling), query, 12, popular=False)
+#: A camel-case word: a lower-case letter followed by an upper-case one (``cPhone``, ``GrapePad``).
+CAMEL = re.compile(r"\b\w*[a-z][A-Z]\w*\b")
 
 
-def test_carrot_phone_returns_carrot_computer_phones(ceiling: list[dict]) -> None:
-    top = _top(ceiling, "carrot phone")
+def _as_the_build_splits(text: str) -> str:
+    """``text`` with each camel-case word followed by its parts, as the build indexes it: elastic/prism's
+    ``split_words`` filter (``word_delimiter_graph`` with ``preserve_original``) keeps ``cPhone`` and
+    adds ``c`` and ``Phone``. The local baseline's own tokens keep ``cPhone`` whole, so without this
+    a Carrot phone meets ``carrot phone`` on ``carrot`` alone, and its place behind the phone mounts
+    turns on how many Carrot titles the build holds (slice 2 added 13)."""
+    return CAMEL.sub(lambda m: f"{m[0]} {re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', m[0])}", text)
+
+
+@pytest.fixture(scope="module")
+def index(ceiling: list[dict]) -> baseline_rank.Index:
+    return baseline_rank.Index(
+        [
+            {
+                **d,
+                "title": _as_the_build_splits(d["title"]),
+                "description": _as_the_build_splits(d.get("description", "")),
+            }
+            for d in ceiling
+        ]
+    )
+
+
+def _top(index: baseline_rank.Index, query: str) -> list[dict]:
+    """The baseline's top 12 by text score alone, over the words the build indexes: popularity is
+    drawn from one seeded stream, so adding rows moves every later product's draw (#432)."""
+    return baseline_rank.rank(index, query, 12, popular=False)
+
+
+def test_carrot_phone_returns_carrot_computer_phones(index: baseline_rank.Index) -> None:
+    top = _top(index, "carrot phone")
     assert len(top) == 12
     phones = [d["title"] for d in top if (d["brand"], d["product_type"]) == (CARROT, "Smartphone")]
     assert len(phones) >= 2, [d["title"] for d in top]
 
 
-def test_carrot_cake_returns_food_and_no_computer(ceiling: list[dict]) -> None:
-    top = _top(ceiling, "carrot cake")
+def test_carrot_cake_returns_food_and_no_computer(index: baseline_rank.Index) -> None:
+    top = _top(index, "carrot cake")
     assert len(top) == 12
     assert {d["product_type"] for d in top} == {"Cake"}
     assert CARROT not in {d["brand"] for d in top}
+
+
+def test_cphone_pro_case_returns_cases_for_the_cphone_pro(index: baseline_rank.Index) -> None:
+    top = _top(index, "cphone pro case")
+    assert len(top) == 12
+    cases = [
+        d
+        for d in top
+        if d["product_type"] == "Phone Case" and _attrs(d).get("compatible_with") == "cPhone Pro"
+    ]
+    assert len(cases) >= 3, [d["title"] for d in top]
+    assert CARROT in {d["brand"] for d in cases}, [d["title"] for d in top]
 
 
 def test_a_device_title_names_its_brand_unless_the_line_already_does() -> None:

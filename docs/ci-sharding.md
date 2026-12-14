@@ -354,6 +354,10 @@ listed files goes unchecked until #1035 makes them fit (or deletes them with
 `scripts/merge_pr.sh`); a file leaves the list when it does. The step writes the list to the
 summary and the log first:
 
+`tests/test_carrot_computer_1376.py` is on the list for memory: it holds the ceiling catalogue and a
+baseline index over it (95 s alone, 875 MB peak), and a seed was killed (`pytest exited 137`) on
+#1378. It leaves the list once the runner image starts one seed at a time (#1051).
+
 ```
 shuffled pass: left out (over the seed budget): tests/test_merge_pr.py tests/test_merge_pr_github_ci_348.py tests/test_merge_pr_local_ci_guard_366.py tests/test_merge_pr_red_log_453.py tests/test_type_seam.py tests/test_nails_751.py
 ```

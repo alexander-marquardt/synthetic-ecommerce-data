@@ -12,7 +12,7 @@ together for the next cut.
 |---|---|---|---|---|
 | Power Bank | `type_specs/power_bank.py` | Electronics > Accessories > Power Banks | 8 (4 title patterns x 2 brands) | color |
 | Webcam | `type_specs/webcam.py` | Electronics > Computers > Webcams | 8 (4 title patterns x 2 brands) | color |
-| Smartwatch | `type_specs/smartwatch.py` | Electronics > Wearables > Smartwatches | 8 (4 title patterns x 2 brands) | color |
+| Smartwatch | `type_specs/smartwatch.py` | Electronics > Wearables > Smartwatches | 10 (4 title patterns x 2 brands, and Carrot Computer's two cWatches, #1376, which are never derived) | color |
 
 `gadgets_rows.py` holds the shared pieces: the paths, the six main colors of gen#275, `row()`
 and `decoy()`. Every brand is an invented Electronics brand of `electronics_rows.py`
