@@ -19,6 +19,8 @@ search fields are the title and the description, so the brand word is found ther
 
 from __future__ import annotations
 
+from typing import Any
+
 from synthetic_ecommerce_data.core.entry import canonical
 from synthetic_ecommerce_data.domains.retail import (
     dark_blues,
@@ -433,7 +435,7 @@ CABLES = tuple(
     for i, (b, n, e, p, c) in enumerate(_CABLES)
 )  # fmt: skip
 
-_EARBUDS = (
+_EARBUDS: tuple[tuple[Any, ...], ...] = (  # rows differ in length: only a maker's pair names a line
     (WEXMOOR, "Wexmoor Pulse Wireless Earbuds", "buds", 39, "Bluetooth", (WHITE, BLACK, BLUE), "a charging case and six hours of music per charge"),
     (WEXMOOR, "Wexmoor Pulse Pro Noise Cancelling Earbuds", "buds", 79, "Bluetooth", (BLACK, WHITE, GREEN), "active noise cancelling and a transparency mode"),
     (CINDREL, "Cindrel Sport Earbuds", "buds", 29, "Bluetooth", (BLACK, RED, YELLOW), "ear hooks that stay in during a run and a sweat-proof body"),
@@ -448,7 +450,17 @@ _EARBUDS = (
 )  # fmt: skip
 
 
-def _earbuds(i, brand, name, form, price, conn, colors, note, line="") -> Row:
+def _earbuds(
+    i: int,
+    brand: str,
+    name: str,
+    form: str,
+    price: float,
+    conn: str,
+    colors: tuple,
+    note: str,
+    line: str = "",
+) -> Row:
     """Earbuds or headphones; a maker's own pair names its model line (#1376)."""
     return _row(f"EEB{i + 1:03d}", name, brand, (*_A, "Earbuds"), "Earbuds", price, "earbuds",
                 f"{'Earbuds' if form == 'buds' else 'Headphones'} with {note}.", colors,
