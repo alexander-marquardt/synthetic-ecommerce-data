@@ -16,6 +16,7 @@ import pytest
 from retail_ceiling import ceiling_build
 from synthetic_ecommerce_data.domains.retail import baseline_rank, build_preview, real_brands, scale
 from synthetic_ecommerce_data.domains.retail import house_styles as hs
+from synthetic_ecommerce_data.domains.retail.grocery_families import FAMILIES
 
 AMISH = "Amish Oats"
 #: The product types the issue's table names: porridge oats, oat bars, granola, oat drinks.
@@ -52,6 +53,22 @@ def test_amish_oats_sells_porridge_oat_bars_granola_and_oat_drinks(amish: list[d
     assert all(n >= 2 for n in held.values()), held
     drinks = [d for d in amish if d["product_type"] == "Plant Milk"]
     assert all(" Oat " in f" {d['title']} " for d in drinks), [d["title"] for d in drinks]
+
+
+def test_every_declared_amish_oats_flavor_is_built(amish: list[dict]) -> None:
+    """Each flavor a family declares names at least one built style: a flavor the budget never
+    reaches leaves its ingredient row dead (the Chocolate Oat drink, #1381's review)."""
+    missing = []
+    for fam in (f for f in FAMILIES if AMISH in f.brands):
+        tails = set()
+        for d in amish:
+            if d["product_id"].startswith(f"GRC-{fam.code}-"):
+                tail = d["title"].removeprefix(f"{AMISH} ").split(" ", 1)[1]
+                tails.add(tail.removeprefix("Organic "))
+        for flavor in fam.flavors:
+            if fam.title.format(line="", flavor=flavor.name).strip() not in tails:
+                missing.append((fam.code, flavor.name))
+    assert missing == [], missing
 
 
 def test_every_amish_oats_product_lists_oats_in_its_ingredients(amish: list[dict]) -> None:
