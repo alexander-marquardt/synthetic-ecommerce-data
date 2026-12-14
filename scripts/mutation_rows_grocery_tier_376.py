@@ -25,8 +25,8 @@ _ROWS: list[tuple[str, str, str, str, str, str]] = [
     (
         "the tier shares the target over the core families only",
         "grocery.py",
-        "if skus > TARGET or not f.depth)",
-        "if not f.depth)",
+        "if (skus > TARGET or not f.depth) and not f.models)",
+        "if not f.depth and not f.models)",
         f"{_T} -k reaches_its_target",
         "the tier's budgets add up to its target, depth families included",
     ),
