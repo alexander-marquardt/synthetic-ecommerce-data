@@ -358,6 +358,11 @@ summary and the log first:
 baseline index over it (95 s alone, 875 MB peak), and a seed was killed (`pytest exited 137`) on
 #1378. It leaves the list once the runner image starts one seed at a time (#1051).
 
+`tests/test_grocery_50k_tier_376.py` (1.38 GB peak) and `tests/test_amish_oats_1380.py` (868 MB)
+are on it for memory too: with `tests/test_food_titles_729.py` (690 MB), 8 seeds at once were killed
+on #1381, on a runner (seed 150378) and again under a 6 GB, 4 CPU cgroup. Without the two, the same
+8 seeds passed there, peaking at 5.57 GiB. Same terms.
+
 ```
 shuffled pass: left out (over the seed budget): tests/test_merge_pr.py tests/test_merge_pr_github_ci_348.py tests/test_merge_pr_local_ci_guard_366.py tests/test_merge_pr_red_log_453.py tests/test_type_seam.py tests/test_nails_751.py
 ```
