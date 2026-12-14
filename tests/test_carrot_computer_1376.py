@@ -1,0 +1,152 @@
+"""Carrot Computer sells the cPhone, cPad and cBook beside an unchanged Grape Computer (#1376, slice 1).
+
+The maintainer (2026-12-13): "what about carrot computer with a bit out of the carrot ... and the a
+cPhone, cPad, different series of computer cPhone pro, cPhone XL, etc. ?" and "we'll have both carrot
+computer and the previous grape computer". ``carrot`` is a grocery word (loose carrots, carrot cake,
+baby food), so the brand is ambiguous with a food at once, without naming a real brand.
+"""
+
+# ruff: noqa: E501 -- data rows read better whole than wrapped.
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from retail_ceiling import ceiling_build
+from synthetic_ecommerce_data.domains.retail import (
+    baseline_rank,
+    build_preview,
+    real_brands,
+    scale,
+)
+from synthetic_ecommerce_data.domains.retail import house_styles as hs
+
+CARROT = "Carrot Computer"
+GRAPE = "Grape Computer"
+#: The issue's table, the devices this slice adds: product type -> model lines.
+LINES = {
+    "Smartphone": {"cPhone", "cPhone Pro", "cPhone XL"},
+    "Tablet": {"cPad", "cPad Pro"},
+    "Laptop": {"cBook 13", "cBook 15"},
+}
+#: Grape Computer's rows before this change: product id -> (title, price). They stay as they are.
+GRAPE_ROWS = {
+    "BRD-ECS015": ("Grape Computer Clear Case for GrapePhone 16", 29),
+    "BRD-ECS016": ("Grape Computer Clear Case for GrapePhone 15", 27),
+    "BRD-ECS017": ("Grape Computer Wallet Case for GrapePhone 15 Pro", 49),
+    "BRD-ECS018": ("Grape Computer Folio Case for GrapePad Air", 69),
+    "BRD-ECS019": ("Grape Computer Folio Case for GrapePad Pro", 89),
+    "BRD-EDK010": ("Grape Computer Cube Desktop Computer", 699.0),
+    "BRD-EDK011": ("Grape Computer Vista 24 Desktop Computer", 1299.0),
+    "BRD-EKB009": ("Grape Computer Pocket Keyboard for GrapePhone 16", 59),
+    "BRD-EKB010": ("Grape Computer Slim Keyboard for GrapePad Pro", 129),
+    "BRD-ELP012": ("Grape Computer Folio 13 Laptop", 1099.0),
+    "BRD-ELP013": ("Grape Computer Folio Max 15 Laptop", 1899.0),
+    "BRD-EPH001": ("GrapePhone 15 Smartphone", 799.0),
+    "BRD-EPH002": ("GrapePhone 15 Plus Smartphone", 899.0),
+    "BRD-EPH003": ("GrapePhone 15 Pro Smartphone", 999.0),
+    "BRD-EPH004": ("GrapePhone 14 Smartphone", 649.0),
+    "BRD-EPH005": ("GrapePhone 13 Smartphone", 549.0),
+    "BRD-EPH006": ("GrapePhone SE Smartphone", 429.0),
+    "BRD-EPH027": ("GrapePhone 16 Smartphone", 899.0),
+    "BRD-ETB001": ("GrapePad Tablet", 349.0),
+    "BRD-ETB002": ("GrapePad Air Tablet", 599.0),
+    "BRD-ETB003": ("GrapePad Pro Tablet", 1099.0),
+    "BRD-ETB004": ("GrapePad mini Tablet", 499.0),
+}  # fmt: skip
+#: The grocery product types a ``carrot`` food row has in the build.
+FOOD_TYPES = {"Fresh Vegetables", "Cake", "Baby Food", "Tinned Food"}
+
+
+@pytest.fixture(scope="module")
+def templates() -> list[dict]:
+    return scale.templates()
+
+
+@pytest.fixture(scope="module")
+def carrot(templates: list[dict]) -> list[dict]:
+    return [d for d in templates if d["brand"] == CARROT]
+
+
+@pytest.fixture(scope="module")
+def ceiling() -> list[dict]:
+    return ceiling_build().records
+
+
+def _attrs(d: dict) -> dict[str, str]:
+    return {a["key"]: str(a["value"]) for a in d["attributes"]}
+
+
+def _text(d: dict) -> str:
+    return " ".join([d["brand"], d["title"], d["description"], *(_attrs(d).values())])
+
+
+def test_carrot_computer_sells_each_model_line_of_the_table(carrot: list[dict]) -> None:
+    held: dict[str, set[str]] = {}
+    for d in carrot:
+        held.setdefault(d["product_type"], set()).add(_attrs(d)["model_line"])
+    assert held == LINES
+
+
+def test_a_carrot_device_runs_carrot_os_and_comes_in_carrot_orange(carrot: list[dict]) -> None:
+    mobile = [d for d in carrot if d["product_type"] in {"Smartphone", "Tablet"}]
+    assert {_attrs(d)["operating_system"] for d in mobile} == {"Carrot OS"}
+    assert any("Orange" in {s["color"] for s in d["skus"]} for d in carrot)
+
+
+def test_grape_computer_is_unchanged(templates: list[dict]) -> None:
+    grape = {d["product_id"]: (d["title"], d["price"]) for d in templates if d["brand"] == GRAPE}
+    assert grape == GRAPE_ROWS
+
+
+def test_no_carrot_name_borrows_a_real_name_or_suffix(carrot: list[dict]) -> None:
+    assert real_brands.check(carrot) == []
+    for d in carrot:
+        text = _text(d)
+        assert not re.search(r"\bi[A-Z]|Mac|\bMax\b|\bPlus\b|\bAir\b|\bmini\b", text), text
+
+
+def test_real_brands_check_passes_on_the_whole_build(ceiling: list[dict]) -> None:
+    assert real_brands.check(ceiling) == []
+    assert {CARROT, GRAPE} <= {d["brand"] for d in ceiling}
+
+
+def test_carrot_computer_draws_a_bitten_carrot_no_other_brand_uses(carrot: list[dict]) -> None:
+    style = hs.HOUSE_STYLES.get(CARROT)
+    assert style is not None, "Carrot Computer has a house style"
+    mark = style.mark
+    assert mark == "bitten_carrot"
+    assert [b for b, s in hs.HOUSE_STYLES.items() if s.mark == mark] == [CARROT]
+    for ptype in LINES:
+        doc = next(d for d in carrot if d["product_type"] == ptype)
+        brand_layer = build_preview.drawing_svg(doc).split('<g class="brand">', 1)[1]
+        assert 'class="mark"' in brand_layer, ptype
+
+
+def test_carrot_meets_a_computer_brand_and_a_food(templates: list[dict]) -> None:
+    hits = [d for d in templates if {"carrot", "carrots"} & set(re.findall(r"[a-z]+", _text(d).lower()))]
+    types = {d["product_type"] for d in hits}
+    assert {"Smartphone", "Tablet", "Laptop"} <= types
+    assert types & FOOD_TYPES == FOOD_TYPES
+
+
+def _top(ceiling: list[dict], query: str) -> list[dict]:
+    """The baseline's top 12 by text score alone: popularity is drawn from one seeded stream, so
+    adding rows moves every later product's draw (#432)."""
+    return baseline_rank.rank(baseline_rank.Index(ceiling), query, 12, popular=False)
+
+
+def test_carrot_phone_returns_carrot_computer_phones(ceiling: list[dict]) -> None:
+    top = _top(ceiling, "carrot phone")
+    assert len(top) == 12
+    phones = [d["title"] for d in top if (d["brand"], d["product_type"]) == (CARROT, "Smartphone")]
+    assert len(phones) >= 2, [d["title"] for d in top]
+
+
+def test_carrot_cake_returns_food_and_no_computer(ceiling: list[dict]) -> None:
+    top = _top(ceiling, "carrot cake")
+    assert len(top) == 12
+    assert {d["product_type"] for d in top} == {"Cake"}
+    assert CARROT not in {d["brand"] for d in top}
