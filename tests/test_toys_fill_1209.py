@@ -7,7 +7,10 @@ build at one pack each, apart from a box of 100 card sleeves, so each SKU is eac
 Slice 1 is ``kit_toys_play``: a marble run, a water gun, a kite and a trading card game's
 products, every form of each. Slice 2 is ``kit_toys_craft``'s ride-ons (a balance bike, a scooter,
 a trike and a ride-on car), at every rung of a bike's or a trike's wheel sizes, and
-``kit_toy_word_decoys``' glue gun, caulking gun and kitchen scales."""
+``kit_toy_word_decoys``' glue gun, caulking gun and kitchen scales. Slice 3 is ``kit_toys``' dolls
+(a fashion, baby or rag doll, or a doll's house family) and wooden toys (stacking rings, a shape
+sorter, a train, a peg puzzle and a pull-along animal), and ``kit_toys_learning``'s remote-control
+car, truck, boat and helicopter."""
 
 from __future__ import annotations
 
@@ -39,6 +42,9 @@ TYPES = {
     ("Glue Gun", "glue_gun"): 2,
     ("Caulking Gun", "caulking_gun"): 2,
     ("Kitchen Scales", "kitchen_scales"): 2,
+    ("Doll", "doll"): 24,
+    ("Wooden Toy", "wooden_toy"): 17,
+    ("Remote-Control Vehicle", "rc_vehicle"): 122,
 }
 #: The forms each shape is sold in: every one is drawn and measured.
 FORMS = {
@@ -58,6 +64,15 @@ FORMS = {
     "glue_gun": {"none"},
     "caulking_gun": {"none"},
     "kitchen_scales": {"none"},
+    "doll": {"fashion", "baby", "rag", "house"},
+    # "none": the clockwork robot decoy names no kind and draws the default, stacking rings.
+    "wooden_toy": {"stacking", "sorter", "train", "puzzle", "pull_along", "none"},
+    "rc_vehicle": {
+        "remote-control car",
+        "remote-control truck",
+        "remote-control boat",
+        "remote-control helicopter",
+    },
 }
 #: The size rungs a shape's SKUs draw at (``size_ladder``): a balance bike's three wheel sizes,
 #: so the smallest is measured too. A shape not named here has one size.
