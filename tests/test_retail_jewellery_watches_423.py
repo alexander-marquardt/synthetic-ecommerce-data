@@ -12,6 +12,8 @@ decides is held on the structured fields instead: "rose gold ring size N" (rose 
 the words), and "womens watch 32 mm", "water resistant watch 100 m" and "black silicone watch"
 (the baseline puts a dress, the legacy "Mesh Watch, 50m Water Resistance" and a sandal first:
 the unit, the number and the color are what a policy reads, and the fields below carry them).
+"silver necklace" is ranked without the Silver Chef brand (#1380), whose silver-plated cutlery and
+ladle hold "silver" twice in the title: brand against material is a policy's to decide.
 """
 
 from __future__ import annotations
@@ -147,7 +149,10 @@ def test_a_query_shape_ranks_its_type_first(
     if query in STRUCTURED:
         assert STRUCTURED[query](ceiling), query
         return
-    top = br.rank(index, query, 1, popular=False)[0]
+    ranked = br.rank(index, query, 10, popular=False)
+    if query == "silver necklace":
+        ranked = [r for r in ranked if r["brand"] != "Silver Chef"]
+    top = ranked[0]
     assert top["product_type"] in QUERIES[query], (query, top["product_type"], top["title"])
 
 

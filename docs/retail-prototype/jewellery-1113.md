@@ -179,7 +179,9 @@ word's weight on the text baseline. With "necklace" in each set's description to
 silver keyring ranked first for "silver necklace" (`tests/test_retail_jewellery_watches_423.py`).
 A set's description now says "a pendant on a fine chain", and only the 2-piece titles say
 "necklace". A Necklace ranks first again, but by a margin of 0.18 (20.35 against 20.17), so a
-later cut that adds necklace text should run that test.
+later cut that adds necklace text should run that test. Since #1380 the Silver Chef silver-plated
+pieces lead this query, and the test ranks it without that brand
+([silver-chef-1380](silver-chef-1380.md)).
 
 **Other record changes.** A diff of every ceiling record against main shows 91 records added
 (38 Jewellery Set, 26 Kids Watch, 21 Analog Watch, 6 Digital Watch) and none lost. 40 existing

@@ -37,7 +37,9 @@ title leading with the brand:
   returns the nine Silver Chef styles first; `silver chef frying pan` returns the brand's frying pan
   first. `silver` and `silver cutlery` lead with the three silver-plated pieces, ahead of the
   sterling silver keyrings and the `Silver Sedge` sugars: the baseline cannot tell the brand from
-  the material, which is the case elastic/prism#18262 has to ask about.
+  the material, which is the case elastic/prism#18262 has to ask about. `silver necklace` leads with
+  the same three pieces for the same reason, so `tests/test_retail_jewellery_watches_423.py` ranks
+  that query without the Silver Chef brand.
 
 Slice 3 (`Cotton` plant milks, a brand that is a fabric value and never occurs with it, and the BRAND
 short-name rows in elastic/prism-retail-and-industrial) follows under #1380.
