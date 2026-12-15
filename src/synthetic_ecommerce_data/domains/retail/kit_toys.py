@@ -545,7 +545,7 @@ def doll(
         out += [_rect(cx - 58, 262, 50, 82, SKIN, 24), _rect(cx + 8, 262, 50, 82, SKIN, 24),
                 _rect(cx - r, 170, 46, 96, SKIN, 23), _rect(cx + r - 46, 170, 46, 96, SKIN, 23),
                 _rect(cx - bw, 158, bw * 2, 152, paint, 46),
-                _lit(f"M{cx - bw + 12:.1f},{190:.1f} Q{cx - bw + 14:.1f},{168:.1f} {cx - bw + 40:.1f},{166:.1f} L{cx - bw + 40:.1f},{290:.1f} Q{cx - bw + 16:.1f},{280:.1f} {cx - bw + 12:.1f},{250:.1f} Z", 0.3),
+                _lit(f"M{cx - bw + 12:.1f},{190:.1f} Q{cx - bw + 14:.1f},{168:.1f} {cx - bw + 40:.1f},{166:.1f} L{cx - bw + 40:.1f},{290:.1f} Q{16 + cx - bw:.1f},{280:.1f} {cx - bw + 12:.1f},{250:.1f} Z", 0.3),
                 _dim(f"M{cx + bw - 40:.1f},{166:.1f} Q{cx + bw - 12:.1f},{170:.1f} {cx + bw - 8:.1f},{200:.1f} L{cx + bw - 8:.1f},{270:.1f} Q{cx + bw - 14:.1f},{300:.1f} {cx + bw - 40:.1f},{302:.1f} Z", 0.15),
                 _rect(cx - 30, 196, 60, 54, _tint(fill.base, 0.5), 10, LW_DETAIL),
                 _ell(cx, 102, 66, 64, SKIN),
