@@ -283,8 +283,8 @@ hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bag
 pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers,
 blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers and anti-vibration mats
 ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),
-kites, marble runs, water guns, trading card products, ride-on toys, glue guns, caulking guns and
-kitchen scales
+kites, marble runs, water guns, trading card products, ride-on toys, glue guns, caulking guns,
+kitchen scales, dolls, wooden toys and remote-control vehicles
 ([toys-fill-1209](retail-prototype/toys-fill-1209.md)), and
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
 devices, pens, pencils, calculators, school backpacks, desk organizers, printers and ink cartridges
