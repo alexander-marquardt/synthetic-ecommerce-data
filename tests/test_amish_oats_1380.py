@@ -85,7 +85,12 @@ def test_every_amish_oats_title_leads_with_its_brand(amish: list[dict]) -> None:
 
 def test_no_existing_oat_type_product_moves(templates: list[dict]) -> None:
     before = json.loads(BEFORE.read_text())
-    now = {d["product_id"]: d["title"] for d in templates if d["product_type"] in TYPES}
+    # Cotton's plant milks (#1380, slice 3) are new ids of another brand: its own test holds them.
+    now = {
+        d["product_id"]: d["title"]
+        for d in templates
+        if d["product_type"] in TYPES and d["brand"] != "Cotton"
+    }
     assert {pid: now.get(pid) for pid in before} == before
     assert {now[pid] for pid in set(now) - set(before)} == {
         d["title"] for d in templates if d["brand"] == AMISH

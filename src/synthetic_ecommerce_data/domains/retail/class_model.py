@@ -444,6 +444,8 @@ _THIRD_PARTY = ("Kestlewood Cosmetics", "Stridewell", "Calderby & Lune", "Brambl
                 "Amish Oats",
                 # A made-up cookware brand whose name holds a material (#1380).
                 "Silver Chef",
+                # A made-up plant-milk brand that is a fabric value (#1380).
+                "Cotton",
                 # The bicycle-only brands (gen#718).
                 "Gorsecliff", "Rindlemoor", "Tolvaney", "Ostlebury", "Wattlebrook",
                 "Pipkinford", "Hessenby")  # fmt: skip

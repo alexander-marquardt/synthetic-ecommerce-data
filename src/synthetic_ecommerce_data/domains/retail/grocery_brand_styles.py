@@ -1,6 +1,6 @@
-"""Marks and house styles of the 22 invented grocery brands of the 50K tier (gen#376) and of Amish Oats (#1380).
+"""Marks and house styles of the 22 invented grocery brands of the 50K tier (gen#376) and of Amish Oats and Cotton (#1380).
 
-Each brand of :data:`grocery_rows.TIER_BRANDS`, and Amish Oats, has a mark no other brand uses and a literal style row
+Each brand of :data:`grocery_rows.TIER_BRANDS`, Amish Oats and Cotton, has a mark no other brand uses and a literal style row
 (a lockup or a mark in a corner with a tag). :mod:`house_styles` imports this module last, so the marks
 join ``MARKS`` and the styles join ``HOUSE_STYLES`` whichever module is imported first.
 """
@@ -194,6 +194,17 @@ def m_oat_spray(c: str) -> list[str]:
     ]
 
 
+def m_cotton_boll(c: str) -> list[str]:
+    """A cotton boll: three round puffs over a three-pointed husk on a short stem."""
+    return [
+        f'<circle cx="-.32" cy="-.25" r=".3" fill="{c}"/>',
+        f'<circle cx=".32" cy="-.25" r=".3" fill="{c}"/>',
+        f'<circle cx="0" cy="-.55" r=".3" fill="{c}"/>',
+        _stroke("M-.55,.05 L-.25,.3 L0,.1 L.25,.3 L.55,.05", 0.1, c),
+        _stroke("M0,.3 L0,.9", 0.1, c),
+    ]
+
+
 hs.MARKS.update(
     {
         "furrow": m_furrow,
@@ -219,6 +230,7 @@ hs.MARKS.update(
         "tea_leaves": m_tea_leaves,
         "roast_ring": m_roast_ring,
         "oat_spray": m_oat_spray,
+        "cotton_boll": m_cotton_boll,
     }
 )
 
@@ -248,6 +260,8 @@ STYLES = {
     "Marrowdale Tea Co.": H("ticks", "#37538c", "#171935", 0.99, False, "sharp", "tea_leaves", "mark_right", "top_left", "none", "sans", 700, "smallcaps", 2.0, True),
     # A made-up brand whose name holds an ingredient of all it sells (#1380): an oat stalk, no figure.
     "Amish Oats": H("rounded", "#8a6a2e", "#3a2c14", 1.15, False, "round", "oat_spray", "mark_above", "top_center", "none", "serif", 700, "title", 1.0),
+    # A made-up plant-milk brand that is a fabric value (#1380): a cotton boll, no figure.
+    "Cotton": H("thin", "#5a7a9a", "#1e2c3a", 1.05, False, "round", "cotton_boll", "mark_left", "top_left", "none", "humanist", 700, "title", 1.0),
     "Fellbeck Roasters": H("ticks", "#ba635f", "#1d1f31", 1.06, True, "sharp", "roast_ring", "mark_only", "bottom_left", "flag", "serif", 700, "lower", 2.0),
 }
 # fmt: on

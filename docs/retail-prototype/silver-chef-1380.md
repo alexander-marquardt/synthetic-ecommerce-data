@@ -41,5 +41,6 @@ title leading with the brand:
   the same three pieces for the same reason, so `tests/test_retail_jewellery_watches_423.py` ranks
   that query without the Silver Chef brand.
 
-Slice 3 (`Cotton` plant milks, a brand that is a fabric value and never occurs with it, and the BRAND
-short-name rows in elastic/prism-retail-and-industrial) follows under #1380.
+Slice 3, `Cotton` plant milks (a brand that is a fabric value and never occurs with it), is
+[cotton-plant-milk-1380.md](cotton-plant-milk-1380.md); the BRAND short-name rows are
+elastic/prism-retail-and-industrial#2904.
