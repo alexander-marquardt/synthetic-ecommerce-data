@@ -108,3 +108,55 @@ measured floor:
   long as the product area allows, and a fatter one would be a different tool.
 
 ![Each form and the smallest and largest rung, before and after](../images/toys-fill-1209-slice2.png)
+
+## Slice 3: dolls, wooden toys and remote-control vehicles
+
+**Each doll is drawn to the product area's height**, in the outfit's color, lit on its left and
+shaded on its right, on a ground shadow (`kit_toys.doll`):
+
+- **Fashion doll**: long hair over the shoulders and a full gown flaring to the floor.
+- **Baby doll**: a round head in its bonnet and a plump romper with arms and feet.
+- **Rag doll**: yarn hair in bunches, button eyes, arms held out and a stitched, patched dress.
+- **Doll's house family**: the set's figures in a row, grown-ups first, each a chunky bendy
+  figure with its hair, lit and shaded.
+
+A doll's accessories (a bag, a hat, shoes, a brush) each sit on their own card, stacked down the
+product area's right side; they were small tiles in its corner.
+
+**Each wooden toy is drawn across the product area** in the record's paint, or in bare wood with its
+grain for a Natural colorway, its blocks lit along the top and shaded along the foot
+(`kit_toys.wooden_toy`): stacking rings on a peg and its base (also the drawing of a toy with no
+kind), a shape sorter cube with its holes and the loose shapes beside it, a train of an engine and
+its wagons on a track, a peg puzzle board with each piece in its well, and a pull-along dog or whale
+on its wheels with its string.
+
+**Each remote-control vehicle is seen from its side across the product area**, in the body's
+color, lit on its upper left and shaded below (`kit_toys_learning.rc_vehicle`): a car and a truck
+on big glossy tyres, a boat on its water line with a cabin and flag, a helicopter with its rotor,
+skids and tail. The theme's name is on a panel and the handset with its aerial is at the top right;
+the vehicle was small under a wide panel and unshaded.
+
+| type | shape | form | SKUs | before | now |
+|---|---|---|---|---|---|
+| Doll | doll | baby | 5 | 33.6%, flat, no highlight, no shadow | 66.1% |
+| Doll | doll | fashion | 13 | 28.8%, no highlight | 58.2% |
+| Doll | doll | house | 2 | 34.2% | 52.1% |
+| Doll | doll | rag | 4 | 22.0%, flat, no shadow | 53.7% |
+| Wooden Toy | wooden_toy | stacking | 3 | 27.0%, no shadow | 57.3% |
+| Wooden Toy | wooden_toy | no kind | 1 | 27.0%, no shadow | 57.3% |
+| Wooden Toy | wooden_toy | sorter | 2 | 38.3%, flat | 59.6% |
+| Wooden Toy | wooden_toy | train | 3 | 30.2% | 53.7% |
+| Wooden Toy | wooden_toy | puzzle | 2 | 67.2%, flat, no shadow | 82.4% |
+| Wooden Toy | wooden_toy | pull_along | 6 | 19.5%, flat | 52.7% |
+| Remote-Control Vehicle | rc_vehicle | car | 31 | 30.5%, no highlight | 55.3% |
+| Remote-Control Vehicle | rc_vehicle | truck | 30 | 39.0%, no highlight | 57.4% |
+| Remote-Control Vehicle | rc_vehicle | boat | 30 | 32.2%, no highlight | 56.9% |
+| Remote-Control Vehicle | rc_vehicle | helicopter | 31 | 29.9%, no highlight | 51.9% |
+
+Each figure is the form's lowest SKU (a pull-along's is a dog; a whale draws at 54.7%).
+`tests/test_toys_fill_1209.py` holds every SKU of the three types at 50%, with a highlight, a
+shadow and more than one tone, and every form each is sold in. None is a named exception, so the
+11 pairs of the issue's list now all fill half of the product area, but for the kick scooter and
+the caulking gun of slice 2.
+
+![Each form's lowest SKU, before and after](../images/toys-fill-1209-slice3.png)
