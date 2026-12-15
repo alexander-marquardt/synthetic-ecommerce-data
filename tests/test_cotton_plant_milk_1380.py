@@ -44,7 +44,8 @@ def ceiling() -> list[dict]:
 
 def _drink(d: dict) -> str:
     """The drink a Cotton title names: ``Cotton Fairlea Oat Drink`` -> ``Oat``."""
-    return d["title"].removesuffix(" Drink").split(" ", 2)[2].removeprefix("Organic ")
+    drink: str = d["title"].removesuffix(" Drink").split(" ", 2)[2]
+    return drink.removeprefix("Organic ")
 
 
 def test_cotton_sells_oat_almond_and_soya_drinks(cotton: list[dict]) -> None:
