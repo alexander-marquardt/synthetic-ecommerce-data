@@ -43,6 +43,8 @@ BASE, HEAD = "73fb676d40e6", "391c047b3d0c"
 #: peaks at 875 MB (95 s alone) and a seed was killed at exit 137 on #1378 (seed 3477589); the same
 #: terms (#1051). test_grocery_50k_tier_376.py peaks at 1.38 GB and test_amish_oats_1380.py at
 #: 868 MB, and a seed holding them was killed at exit 137 on #1381 (seed 150378); the same terms.
+#: test_silver_chef_1380.py holds the same ceiling catalogue and index (864 MB, 93 s alone); the
+#: same terms.
 OVER_BUDGET = [
     "tests/test_merge_pr.py",
     "tests/test_merge_pr_github_ci_348.py",
@@ -57,6 +59,7 @@ OVER_BUDGET = [
     "tests/test_carrot_computer_1376.py",
     "tests/test_grocery_50k_tier_376.py",
     "tests/test_amish_oats_1380.py",
+    "tests/test_silver_chef_1380.py",
 ]
 LEFT_OUT = "shuffled pass: left out (over the seed budget): " + " ".join(OVER_BUDGET)
 PYTEST = "uv run -q --locked pytest -p file_times --file-times-at=540" + "".join(

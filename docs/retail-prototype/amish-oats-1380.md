@@ -38,5 +38,6 @@ appended last to `grocery_families.FAMILIES`:
   `granola without oats` has no negation in the baseline, so the brand's granola leads it: the case
   elastic/prism#18262 has to turn around.
 
-Slices 2 (`Silver Chef` cookware, a brand and a material together on some products) and 3 (`Cotton`
-plant milks, a brand that is a fabric value and never occurs with it) follow under #1380.
+Slice 2, `Silver Chef` cookware (a brand and a material together on some products), is
+[silver-chef-1380.md](silver-chef-1380.md). Slice 3 (`Cotton` plant milks, a brand that is a fabric
+value and never occurs with it) follows under #1380.

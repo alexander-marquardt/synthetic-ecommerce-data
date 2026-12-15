@@ -1,12 +1,14 @@
-"""Marks and house styles of the eight invented large appliance brands (gen#334, #721).
+"""Marks and house styles of the eight invented large appliance brands (gen#334, #721) and Silver Chef (#1380).
 
 Frostholm, Brimwell, Tavorne, Hollinmere, Cleavewick and Lunden & Voss sell the fridges,
 dishwashers and laundry appliances of :mod:`large_appliance_rows`. Each draws its own name on its
 product images: three lockups (the name beside, above or in a badge with the mark) and three marks
 alone with a text tag, each with a mark no other brand uses. GoodLook and SingingSam (#721) also
-sell the TVs of Electronics, and SingingSam its phones and a laptop.
+sell the TVs of Electronics, and SingingSam its phones and a laptop. Silver Chef (#1380) sells the
+stainless steel and silver-plated cookware, utensils and cutlery of :mod:`household_rows`, under a
+chef's hat mark.
 
-:mod:`house_styles` imports this module last, so the eight marks join ``MARKS`` and the eight styles
+:mod:`house_styles` imports this module last, so the nine marks join ``MARKS`` and the nine styles
 join ``HOUSE_STYLES`` whichever module is imported first.
 """
 
@@ -88,8 +90,20 @@ def m_note_pair(c: str) -> list[str]:
     ]
 
 
+def m_toque(c: str) -> list[str]:
+    """A chef's hat: three puffs over a band, a gap between them."""
+    return [
+        _dot(-0.45, -0.25, 0.33, c),
+        _dot(0, -0.5, 0.4, c),
+        _dot(0.45, -0.25, 0.33, c),
+        f'<rect x="-.55" y="-.2" width="1.1" height=".6" fill="{c}"/>',
+        _stroke("M-.55,.68 L.55,.68", 0.14, c),
+    ]
+
+
 hs.MARKS.update(
     {
+        "toque": m_toque,
         "frost_star": m_frost_star,
         "brim_bowl": m_brim_bowl,
         "pennant": m_pennant,
@@ -102,7 +116,7 @@ hs.MARKS.update(
 )
 
 # fmt: off
-#: Brand -> house style: five lockups (the wordmark is the brand field), three marks with a tag.
+#: Brand -> house style: six lockups (the wordmark is the brand field), three marks with a tag.
 STYLES = {
     "Frostholm":      H("thin",    "#2f6f9a", "#17364d", 1.0,  False, "sharp", "frost_star",   "mark_left",  "top_left",      "none",      "sans",     700, "caps",      3.5),
     "Brimwell":       H("rounded", "#a2562f", "#43251a", 1.1,  False, "round", "brim_bowl",    "mark_only",  "bottom_left",   "rect",      "humanist", 400, "title",     0.5),
@@ -112,6 +126,7 @@ STYLES = {
     "Lunden & Voss":  H("ticks",   "#3b4a5a", "#161c24", 1.2,  False, "round", "double_slash", "badge",      "top_center",    "none",      "sans",     400, "smallcaps", 4.0, True),
     "GoodLook":       H("thin",    "#b33a3a", "#431616", 1.0,  False, "round", "lens_eye",     "mark_left",  "top_left",      "none",      "serif",    700, "title",     1.3, True),
     "SingingSam":     H("double",  "#0f7c85", "#0a3034", 1.15, False, "round", "note_pair",    "band_bottom", "bottom_center", "none",     "humanist", 400, "caps",      2.0),
+    "Silver Chef":    H("thin",    "#6c7a86", "#222a31", 1.25, True,  "round", "toque",        "mark_above", "top_center",    "none",      "serif",    700, "caps",      1.5),
 }
 # fmt: on
 hs.HOUSE_STYLES.update(STYLES)

@@ -28,8 +28,8 @@ the older rule: its hero shade alone, named in its title. Now it follows the rul
 brand's lipstick line sells its shades as SKUs. A beauty retailer splits a line into products by
 finish or formula, never by shade. The breadth rows (`breadth_beauty.py`) add the lipstick
 finishes Cream, Sheer and Metallic and the foundation formulas Cream, Mousse, Liquid and Serum,
-so a derived lipstick or foundation varies its finish or formula. Beauty then holds 163 styles at
-the ceiling, above `breadth_rows.DEPARTMENT_FLOOR` (150), so the floor is unchanged.
+so a derived lipstick or foundation varies its finish or formula. Beauty then still holds more
+than `breadth_rows.DEPARTMENT_FLOOR` at the ceiling, so the floor is unchanged.
 `kit_home.LIPSTICK_FINISHES` draws the cream and metallic finishes. `lipstick_looks.SALT` and
 `pack_looks.BASES["Foundation"]` were searched again, so a brand's lines still differ in look.
 

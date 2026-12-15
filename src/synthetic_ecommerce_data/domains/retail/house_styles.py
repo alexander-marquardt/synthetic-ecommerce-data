@@ -742,7 +742,7 @@ def differing(a: HouseStyle, b: HouseStyle) -> int:
 
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
-    appliance_brand_styles,  # noqa: E402,F401 -- gen#334, #721: eight marks and styles join the tables
+    appliance_brand_styles,  # noqa: E402,F401 -- gen#334, #721, #1380: nine marks and styles join the tables
     bicycle_brand_styles,  # noqa: E402,F401 -- gen#718: seven marks and styles join the tables
     book_brand_styles,  # noqa: E402,F401 -- gen#1119: nine marks and styles of the Books publishers join the tables
     color_word_brand_styles,  # noqa: E402,F401 -- gen#312: six marks and styles join the tables

@@ -798,7 +798,9 @@ canonical value (gen#225, `tests/test_retail_seating_225.py`); no derived style 
 saucepans, frying pans, casserole dishes, kitchen bins, storage boxes, laundry baskets,
 clothes airers and mops, each drawn by `kit_household.py` with the count its record states
 (pans in a set, bin lids, basket compartments, airer tiers); no derived style copies one,
-and `tests/test_retail_household_200.py` holds them), then the lower-body styles (`lowerbody_rows.py`,
+and `tests/test_retail_household_200.py` holds them; Silver Chef's stainless steel and silver-plated
+cookware, utensils and cutlery sit there too, a brand that shares a word with a material (#1380):
+[retail-prototype/silver-chef-1380.md](retail-prototype/silver-chef-1380.md)), then the lower-body styles (`lowerbody_rows.py`,
 gen#206: leggings, joggers, shorts, cycling shorts, tracksuits and skirts, each drawn by `kit_lowerbody.py`
 with the marks its record states (pockets, cargo pockets, belt loops, pieces, tiers, a pad); no derived
 style copies one, and `tests/test_retail_lowerbody_206.py` holds them), then the small appliances (`appliance_rows.py`, gen#202:

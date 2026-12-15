@@ -6,6 +6,11 @@ mop found a cleaning spray or nothing. Each type here is a leaf with its own dra
 (:mod:`kit_household`), its shopper attributes as structured entries, and SKUs over the
 color and the type's own axis: a pan's diameter, a bin's or a box's capacity.
 
+Silver Chef (#1380) is a made-up brand whose name holds a material word: it sells stainless steel
+frying pans, saucepans, utensils and cutlery, and a few silver-plated pieces whose finish is
+``Silver``, so ``silver`` meets the brand and the material on one product (:data:`SILVER_CHEF`).
+Its cutlery and utensils are of the tableware types, held here so they stay templates too.
+
 A measured axis (``diameter_cm``, ``capacity_l``) is on the SKUs alone, which the export
 states with its unit (``export.OPTIONS``), as a knife's blade length is; a saucepan's
 capacity follows its diameter on each SKU (:class:`HRow`). A fixed size is a product
@@ -20,6 +25,7 @@ from dataclasses import dataclass
 from synthetic_ecommerce_data.domains.retail import (
     dark_blues,
     kit_household,  # noqa: F401 -- registers saucepan, frying_pan, casserole, ...
+    kit_tableware,  # noqa: F401 -- registers cutlery_piece, kitchen_utensil for Silver Chef
 )
 from synthetic_ecommerce_data.domains.retail.breadth_rows import Contents, Row
 from synthetic_ecommerce_data.domains.retail.variants import cw
@@ -450,10 +456,90 @@ MOPS = (
         _mb("Mop Bucket", None, 20), params=(("kind", "bucket"),)),
 )  # fmt: skip
 
+# --------------------------------------------------------------------------
+# Silver Chef (#1380): a brand that shares a word with a material. Most pieces are stainless
+# steel; the silver-plated ones carry finish ``silver``,
+# spelt as the metal goods' SKUs spell it (:mod:`class_model`). Every title leads with the brand.
+# --------------------------------------------------------------------------
+
+SILVER_CHEF_BRAND = "Silver Chef"
+_SC = SILVER_CHEF_BRAND
+_UT = (*_KD, "Kitchen Utensils")
+_CUT = (*_KD, "Cutlery")
+_PLATED = "Silver-Plated Brass"
+_DISHWASHER = _a("dishwasher_safe", "Dishwasher safe", YES)
+
+
+def _sc_utensil(code: str, title: str, desc: str, kind: str, material: str, price: float,
+                finish: str) -> Row:  # fmt: skip
+    return Row(code, f"{_SC} {title}", _SC, _HW, _UT, "Kitchen Utensil", price,
+               "kitchen_utensil", desc, (SILVER,),
+               (_a("utensil_type", "Utensil type", kind), _a("material", "Material", material),
+                _a("finish", "Finish", finish)),
+               params=(("kind", kind.lower()), ("material", material.lower())))  # fmt: skip
+
+
+def _sc_cutlery(code: str, title: str, desc: str, piece: str, material: str, finish: str,
+                packs: tuple[tuple[int, float], ...], *more: tuple) -> Row:  # fmt: skip
+    sizes = tuple(("Single" if n == 1 else f"{n} pack", p) for n, p in packs)
+    return Row(code, f"{_SC} {title}", _SC, _HW, _CUT, "Cutlery", sizes[0][1], "cutlery_piece",
+               desc, (SILVER,),
+               (_a("cutlery_type", "Cutlery type", piece), _a("material", "Material", material),
+                _a("handle", "Handle", "Plain"), _a("finish", "Finish", finish), *more,
+                _a("pack_size", "Pack size", ", ".join(s for s, _ in sizes))),
+               sizes, params=(("piece", piece.lower()), ("handle", "plain")),
+               size_key="pack_size")  # fmt: skip
+
+
+#: Silver Chef's frying pan and saucepan: household types, so they are :data:`ROWS` with the rest.
+SILVER_CHEF_COOKWARE = (
+    Row("SLCFRY", f"{_SC} Tri-Ply Stainless Steel Frying Pan", _SC, _HW, _FP, "Frying Pan", 34.0,
+        "frying_pan", "An uncoated tri-ply frying pan that sears and browns on every hob, "
+        "induction included, with a riveted steel handle. Oven safe to 260 degrees.",
+        (SILVER,), (*_fp("Frying Pan", "Stainless Steel", "Uncoated", ALL_HOBS, 260),
+                    _a("finish", "Finish", "Polished")),
+        _cm((20, 34.0), (24, 40.0), (28, 46.0)), params=_fpp("frying", "uncoated"),
+        size_key="diameter_cm"),
+    HRow("SLCSPN", f"{_SC} Stainless Steel Saucepan with Glass Lid", _SC, _HW, _SP, "Saucepan",
+         29.0, "saucepan", "A deep saucepan with a pouring rim, measuring marks inside and a "
+         "vented glass lid, on every hob. Dishwasher safe.",
+         (SILVER,), (*_sp("Stainless Steel", "Uncoated", "Glass", ALL_HOBS), *_oven(220),
+                     _a("finish", "Finish", "Brushed")),
+         _cm((16, 29.0), (18, 34.0), (20, 39.0)), params=(("count", "1"), ("lid", "glass")),
+         size_key="diameter_cm", extra=_pan_caps((16, 1.5), (18, 2.0), (20, 2.8))),
+)  # fmt: skip
+
+#: Silver Chef's utensils and cutlery: tableware types, which :func:`docs` adds after :data:`ROWS`.
+SILVER_CHEF_TABLEWARE = (
+    _sc_utensil("SLCLDL", "Stainless Steel Ladle", "A one-piece ladle with a pouring lip and a "
+                "hook on the handle. Dishwasher safe.", "Ladle", "Stainless Steel", 11.0,
+                "Polished"),
+    _sc_utensil("SLCWHK", "Stainless Steel Balloon Whisk", "A balloon whisk with twelve "
+                "springy wires for beating eggs and batters.", "Whisk", "Stainless Steel",
+                9.0, "Polished"),
+    _sc_utensil("SLCTRN", "Stainless Steel Slotted Turner", "A thin slotted turner with a "
+                "bevelled edge for fish, eggs and fritters.", "Turner", "Stainless Steel", 9.5,
+                "Brushed"),
+    _sc_cutlery("SLCKNF", "Stainless Steel Dinner Knives", "Dinner knives with a rounded tip "
+                "and a weighted plain handle. Dishwasher safe.", "Dinner Knife",
+                "Stainless Steel", "Polished", ((4, 15.0), (6, 21.0)), _DISHWASHER),
+    _sc_cutlery("SLCFRK", "Silver-Plated Dinner Forks", "Four-tine dinner forks plated in "
+                "silver over brass, for the table on a special day. Hand wash and dry at once.",
+                "Dinner Fork", _PLATED, "silver", ((4, 38.0), (6, 54.0))),
+    _sc_cutlery("SLCSRV", "Silver-Plated Serving Spoon", "A long serving spoon with a deep "
+                "bowl, plated in silver over brass. Hand wash.", "Serving Spoon", _PLATED,
+                "silver", ((1, 18.0), (2, 33.0))),
+    _sc_utensil("SLCSLD", "Silver-Plated Soup Ladle", "A soup ladle for the table, plated in "
+                "silver over brass, with a deep bowl and a pouring lip. Hand wash.", "Ladle",
+                _PLATED, 32.0, "silver"),
+)  # fmt: skip
+
+SILVER_CHEF = (*SILVER_CHEF_COOKWARE, *SILVER_CHEF_TABLEWARE)
+
 ROWS = (*SAUCEPANS, *FRYING_PANS, *CASSEROLES, *KITCHEN_BINS, *STORAGE_BOXES, *LAUNDRY_BASKETS,
-        *CLOTHES_AIRERS, *MOPS)  # fmt: skip
+        *CLOTHES_AIRERS, *MOPS, *SILVER_CHEF_COOKWARE)  # fmt: skip
 
 
 def docs() -> list[dict]:
-    """Every household row's catalog document, type by type."""
-    return [r.doc() for r in ROWS]
+    """Every household row's catalog document, type by type, then Silver Chef's tableware."""
+    return [r.doc() for r in (*ROWS, *SILVER_CHEF_TABLEWARE)]

@@ -16,6 +16,7 @@ SPEC = TypeSpec(
     rows=(),
     homes=(
         Home("breadth_rows", True),
+        Home("household_rows", False),  # Silver Chef's pieces stay templates (#1380)
         Home("distractor_rows", False),
         Home("decor_rows", False),
     ),
