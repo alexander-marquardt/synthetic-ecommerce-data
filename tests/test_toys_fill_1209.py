@@ -26,6 +26,7 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
     image_release,
     kit,
+    kit_toys,
     kit_toys_craft,
     scale,
     size_ladder,
@@ -134,3 +135,47 @@ def test_a_balance_bike_frame_takes_the_paint_or_a_patterns_shaded_ground(patter
     drawn = kit_toys_craft.ride_on("#112233", fill, None, "balance_bike")
     (path,) = [part for part in drawn if 'd="M94,282 ' in part]
     assert f'fill="{frame}"' in path
+
+
+_SOLID = kit.Fill("solid", "#2a6fdb", "#ffffff")
+
+
+def test_a_dolls_house_family_alternates_the_outfit_paint_and_its_tint():
+    parts = kit_toys.doll("#123456", _SOLID, None, "house", "0", "2,2")
+    tint = kit._tint("#2a6fdb", 0.4)
+    figures = [p for p in parts if p.startswith('<g class="piece"')]
+    assert ['fill="#123456"' in f for f in figures] == [True, False, True, False]
+    assert [f'fill="{tint}"' in f for f in figures] == [False, True, False, True]
+
+
+def test_a_rag_dolls_eyes_are_buttons_and_a_fashion_dolls_are_not():
+    assert 'rx="7.3"' in "".join(kit_toys.doll("#123456", _SOLID, None, "rag"))
+    assert 'rx="7.3"' not in "".join(kit_toys.doll("#123456", _SOLID, None, "fashion"))
+
+
+@pytest.mark.parametrize(
+    "shape, marker",
+    [
+        ("circle", "<ellipse"),
+        ("square", 'width="46.0"'),
+        ("triangle", 'd="M73,121 L100,75'),
+        ("star", 'd="M100.0,71.0 L107.7'),
+        ("hexagon", 'd="M125.0,100.0 L112.5'),
+        ("other", 'width="48.0"'),
+    ],
+)
+def test_a_sorter_shape_is_drawn_as_its_own_form(shape, marker):
+    drawn = kit_toys._shape_piece(shape, 100, 100, "#abcdef")
+    assert marker in drawn
+    others = [
+        kit_toys._shape_piece(g, 100, 100, "#abcdef")
+        for g in ("circle", "square", "triangle", "star", "hexagon", "other")
+        if g != shape
+    ]
+    assert drawn not in others
+
+
+def test_a_pull_along_dogs_blocks_alternate_the_paint_and_its_tint():
+    drawn = kit_toys.wooden_toy("#123456", _SOLID, None, "pull_along", "", "dog")
+    blocks = [p for p in drawn if 'height="160.0" rx="16"' in p]
+    assert ['fill="#123456"' in b for b in blocks] == [True, False, True]
