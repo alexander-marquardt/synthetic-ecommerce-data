@@ -117,6 +117,16 @@ def test_a_maker_named_in_another_brands_title_is_foreign_in_any_department():
     ]
 
 
+def test_a_brand_that_is_a_material_word_is_not_named_by_a_title_holding_the_fabric():
+    """Cotton (#1380) is a brand and a fabric: "Cotton Pleated Lampshade" by another brand names
+    the material. Metric: the foreign triples."""
+    rows = [
+        _row("a", "Cotton Fairlea Oat Drink", "Cotton"),
+        _row("b", "Daybreak Cotton Pleated Lampshade", "Emberly Home"),
+    ]
+    assert rr.review(rows, RANGES)["foreign"] == []
+
+
 def test_a_compatibility_reference_is_not_foreign_but_a_second_naming_is():
     rows = [
         _row("a", "Halvern Arc 5", "Halvern"),

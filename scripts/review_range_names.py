@@ -43,6 +43,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 _WORD = re.compile(r"[a-z0-9&]+")
 
+#: Brands that are also a material word (#1380): "Cotton Pleated Lampshade" names the fabric, not
+#: the maker Cotton, so another brand's title holding the word is not foreign. Cotton's own rows
+#: are still checked for every other brand.
+MATERIAL_BRANDS = frozenset({"cotton"})
+
 
 def _words(text: str) -> list[str]:
     return _WORD.findall(text.lower().replace("'", "").replace("\u2019", ""))
@@ -172,6 +177,8 @@ def review(rows: Iterable[dict[str, Any]], ranges: Iterable[str] | None = None) 
         title, own = s["title"].lower(), s["brand"]
         for other, rx in pattern.items():
             if other == own or other.lower() in own.lower() or not rx.search(title):
+                continue
+            if other.lower() in MATERIAL_BRANDS:
                 continue
             if _compatibility(title, other):
                 continue
