@@ -40,11 +40,15 @@ GOODS_1212 = ("plant_pot", "pump", "sewing_thread", "mesh_bag")
 #: kit_toys_play's and kit_toy_word_decoys' shapes that #1209 redraws on a labelled shadow; the
 #: catalogue draws them turned.
 TOYS_1209 = ("marble_run", "water_gun", "glue_gun", "caulking_gun", "kitchen_scales")
-#: kit_audio's, kit_gaming's, kit_gadgets', kit_smart_home's, kit_office's and kit_printers' shapes
-#: that #1210 redraws on a labelled shadow; the catalogue draws them turned.
+#: kit_audio's, kit_gaming's, kit_gadgets', kit_smart_home's, kit_office's, kit_printers' and
+#: kit_electronics' shapes that #1210 redraws on a labelled shadow; the catalogue draws them turned.
 ELECTRONICS_1210 = (
     "doorbell_camera", "game_controller", "gaming_headset", "headphones", "ink_cartridge",
     "power_bank", "school_backpack", "smart_plug", "smartwatch", "webcam",
+    # slice 3: kit_electronics
+    "basic_phone", "cable", "charger", "dishwasher_tablets", "e_reader", "earbuds", "keyboard",
+    "laptop", "laptop_sleeve", "memory_card", "mouse", "phone_case", "screen_protector",
+    "smartphone",
 )  # fmt: skip
 #: Slice 1's shapes, which labelled their shadow already.
 SLICE_1 = (
