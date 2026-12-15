@@ -154,3 +154,49 @@ def test_an_on_ear_band_is_no_heavier_than_an_over_ear_band():
     """An on-ear pair sold with "a slim band" (AUH008) draws a band no thicker than an over-ear
     pair's: the fits differ by their cups, not by a heavier band."""
     assert _band_thickness("on-ear") <= _band_thickness("over-ear")
+
+
+def _kit():
+    from synthetic_ecommerce_data.domains.retail import kit_electronics as ke
+    from synthetic_ecommerce_data.domains.retail.kit import Fill
+
+    return ke, Fill(base="#336699")
+
+
+def test_a_budget_phone_has_a_wide_bezel_and_the_others_a_thin_one(monkeypatch):
+    ke, fill = _kit()
+    seen = []
+    real = ke._glass
+
+    def spy(x, y, w, h, r):
+        seen.append((x, w))
+        return real(x, y, w, h, r)
+
+    monkeypatch.setattr(ke, "_glass", spy)
+    ke.smartphone("#336699", fill, None, "budget")
+    ke.smartphone("#336699", fill, None, "flagship")
+    assert seen == [(92.0 + 18, 204.0 - 36), (92.0 + 9, 204.0 - 18)]
+
+
+def test_a_workstation_laptop_has_wider_key_rows_than_a_clamshell():
+    ke, fill = _kit()
+    keys = {f: sum(ke.PAPER2 in s for s in ke.laptop("#336699", fill, None, f))
+            for f in ("clamshell", "workstation")}  # fmt: skip
+    assert keys == {"clamshell": 4 * 12, "workstation": 4 * 14}
+
+
+def test_a_phone_case_shows_the_phone_only_when_clear_and_a_cover_only_when_wallet():
+    ke, fill = _kit()
+    phone = "#2a2a2e"
+    cases = {s: ke.phone_case("#336699", fill, None, s) for s in ("clear", "rugged", "wallet")}
+    has_phone = {s: any(phone in e for e in o) for s, o in cases.items()}
+    assert has_phone == {"clear": True, "rugged": False, "wallet": False}
+    assert len(cases["wallet"]) - len(cases["rugged"]) == 21 - 19
+    assert len(cases["clear"]) == 17
+    clear_cam, wallet_cam = ke._shade(phone, 0.3), ke._shade(fill.base, 0.4)
+
+    def has(style: str, color: str) -> bool:
+        return any(color in e for e in cases[style])
+
+    assert has("clear", clear_cam) and not has("wallet", clear_cam)
+    assert has("wallet", wallet_cam) and not has("clear", wallet_cam)
