@@ -4,8 +4,8 @@ Every SKU of every built template that draws one of these (type, shape) pairs is
 plain sheet and measured with #1129's sweep (``picture_fill_1129.measure``): the share of the
 product area (``house_styles.TURN_AREA``) it paints, its highlight and its shadow, and whether
 one solid color paints most of it (flat). Slice 1 holds ``kit_audio``, ``kit_gaming`` and
-``kit_gadgets``; slice 2 ``kit_smart_home``, ``kit_office`` and ``kit_printers``:
-docs/retail-prototype/electronics-fill-1210.md."""
+``kit_gadgets``; slice 2 ``kit_smart_home``, ``kit_office`` and ``kit_printers``; slice 3
+``kit_electronics``: docs/retail-prototype/electronics-fill-1210.md."""
 
 from __future__ import annotations
 
@@ -43,13 +43,38 @@ TYPES = {
     ("Desk Organizer", "desk_organizer"): 78,
     ("Ink Cartridge", "ink_cartridge"): 50,
     ("Printer", "printer"): 50,
+    # slice 3: kit_electronics
+    ("Smartphone", "smartphone"): 686,
+    ("Phone Case", "phone_case"): 690,
+    ("Screen Protector", "screen_protector"): 176,
+    ("Cable", "cable"): 141,
+    ("Laptop", "laptop"): 118,
+    ("Charger", "charger"): 98,
+    ("Desktop Computer", "desktop"): 88,
+    ("TV", "tv"): 75,
+    ("Laptop Sleeve", "laptop_sleeve"): 61,
+    ("Car Charger", "charger"): 52,
+    ("Memory Card", "memory_card"): 47,
+    ("Monitor", "monitor"): 46,
+    ("Keyboard", "keyboard"): 33,
+    ("Earbuds", "earbuds"): 29,
+    ("E-reader", "e_reader"): 28,
+    ("Computer Mouse", "mouse"): 26,
+    ("Basic Phone", "basic_phone"): 12,
+    ("Dish Soap", "dishwasher_tablets"): 2,
 }
 FLOOR = 0.50
 #: The named exceptions, each one drawing (its type, shape, and the param and value that draw it)
 #: at its measured floor. A soundbar sold alone (``2.0``) is a bar about five times as wide as it
 #: is deep seen from above, and covers 34.8% across the product area's full width; a set with a
-#: subwoofer is held to 50% (``docs/retail-prototype/electronics-fill-1210.md``).
-FLOORS = {("Soundbar", "soundbar", "channels", "2.0"): 0.34}
+#: subwoofer is held to 50% (``docs/retail-prototype/electronics-fill-1210.md``). A keyboard is
+#: about three times as wide as it is deep: a full layout covers 40.6% and a compact one 45.1%
+#: across the product area's full width.
+FLOORS = {
+    ("Soundbar", "soundbar", "channels", "2.0"): 0.34,
+    ("Keyboard", "keyboard", "layout", "full"): 0.40,
+    ("Keyboard", "keyboard", "layout", "compact"): 0.45,
+}
 
 
 def _floor(rec: dict) -> float:
