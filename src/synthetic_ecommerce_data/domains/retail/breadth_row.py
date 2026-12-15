@@ -41,6 +41,8 @@ OWNERS: Mapping[str, str] = MappingProxyType({
     "Cobble & Kiln": "third_party",
     # The mop rows (household_rows.py, gen#200) sell the cleaning department's extra brands.
     "Clearbrook Household": "third_party", "Soapwell": "third_party",
+    # The made-up cookware brand whose name holds a material (household_rows.py, #1380).
+    "Silver Chef": "third_party",
     # The toy rows (toys_rows.py, gen#201) sell the toy department's extra brand.
     "Pipwick Toys": "third_party",
     # The seasonal rows (seasonal_rows.py, gen#195) sell a make-up brand.

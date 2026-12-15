@@ -363,6 +363,9 @@ are on it for memory too: with `tests/test_food_titles_729.py` (690 MB), 8 seeds
 on #1381, on a runner (seed 150378) and again under a 6 GB, 4 CPU cgroup. Without the two, the same
 8 seeds passed there, peaking at 5.57 GiB. Same terms.
 
+`tests/test_silver_chef_1380.py` (#1380, slice 2) holds the same ceiling catalogue and baseline
+index (93 s alone, 864 MB peak), so it joins them before a seed holding it is killed. Same terms.
+
 ```
 shuffled pass: left out (over the seed budget): tests/test_merge_pr.py tests/test_merge_pr_github_ci_348.py tests/test_merge_pr_local_ci_guard_366.py tests/test_merge_pr_red_log_453.py tests/test_type_seam.py tests/test_nails_751.py
 ```

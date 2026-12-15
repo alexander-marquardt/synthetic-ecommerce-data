@@ -442,6 +442,8 @@ _THIRD_PARTY = ("Kestlewood Cosmetics", "Stridewell", "Calderby & Lune", "Brambl
                 "Carrot Computer",
                 # A made-up grocery brand whose name holds an ingredient (#1380).
                 "Amish Oats",
+                # A made-up cookware brand whose name holds a material (#1380).
+                "Silver Chef",
                 # The bicycle-only brands (gen#718).
                 "Gorsecliff", "Rindlemoor", "Tolvaney", "Ostlebury", "Wattlebrook",
                 "Pipkinford", "Hessenby")  # fmt: skip

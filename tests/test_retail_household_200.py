@@ -164,9 +164,11 @@ def test_no_household_drawing_prints_a_size() -> None:
 def test_every_household_style_reaches_the_100k_build_and_meets_the_standard() -> None:
     docs = scale.documents(scale.build(100_000))
     got = {d["product_id"] for d in docs}
-    assert sorted(f"BRD-{r.code}" for r in ROWS if f"BRD-{r.code}" not in got) == []
+    # Silver Chef's utensils and cutlery (#1380) are tableware types held in this source.
+    every = (*ROWS, *household_rows.SILVER_CHEF_TABLEWARE)
+    assert sorted(f"BRD-{r.code}" for r in every if f"BRD-{r.code}" not in got) == []
     mine = [d for d in docs if d["product_id"] in scale.source_ids("household_rows")]
-    assert len(mine) == len(ROWS)
+    assert len(mine) == len(every)
     assert check_catalog(mine, one_class_per_key=True) == []
 
 

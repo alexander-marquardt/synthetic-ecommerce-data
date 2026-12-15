@@ -17,6 +17,7 @@ import pytest
 from retail_ceiling import ceiling_build
 from synthetic_ecommerce_data.domains.retail import baseline_rank, build_preview, real_brands, scale
 from synthetic_ecommerce_data.domains.retail import house_styles as hs
+from synthetic_ecommerce_data.domains.retail.type_specs import cutlery, kitchen_utensil
 
 SILVER_CHEF = "Silver Chef"
 COOKWARE = {"Frying Pan", "Saucepan"}
@@ -72,7 +73,10 @@ def test_every_silver_chef_title_leads_with_its_brand(silver_chef: list[dict]) -
 
 def test_silver_chef_is_never_derived(silver_chef: list[dict]) -> None:
     """The rows stay templates, so the seeded derivation that draws every other style is what it
-    was and no existing product moves."""
+    was and no existing product moves. The cutlery and kitchen utensil specs name the household
+    source as a templates-only home, which is what leaves those two types' pieces out."""
+    for spec in (cutlery.SPEC, kitchen_utensil.SPEC):
+        assert [h.derivable for h in spec.homes if h.source == "household_rows"] == [False]
     assert {d["product_id"] for d in silver_chef} <= scale.left_out()
 
 
