@@ -445,7 +445,7 @@ def _board(paint: str, fill: Fill, kind: str, character: str) -> list[str]:
 
 def _accessories(n: int, x: float = 282, w: float = 88) -> list[str]:
     """Each accessory on its own card beside the doll (``class="accessory"``), the cards
-    stacked down the product area's right side and centred on it (gen#1209: they were small
+    stacked down the product area's right side and centered on it (gen#1209: they were small
     tiles in its corner)."""
     glyphs = ("bag", "hat", "shoe", "brush")
     out = []
