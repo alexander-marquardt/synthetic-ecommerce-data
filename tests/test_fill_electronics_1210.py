@@ -200,3 +200,10 @@ def test_a_phone_case_shows_the_phone_only_when_clear_and_a_cover_only_when_wall
 
     assert has("clear", clear_cam) and not has("wallet", clear_cam)
     assert has("wallet", wallet_cam) and not has("clear", wallet_cam)
+
+
+def test_a_power_bank_lights_three_of_its_four_lamps():
+    ke, fill = _kit()
+    out = ke.charger("#336699", fill, None, "power_bank")
+    assert sum(ke.LIGHT in e for e in out) == 3
+    assert sum(ke.PAPER2 in e for e in out) == 1
