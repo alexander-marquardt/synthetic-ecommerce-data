@@ -549,6 +549,7 @@ jobs:
       # and tests/test_amish_oats_1380.py (868 MB): a seed holding them was killed at exit 137 on
       # #1381 (seed 150378); the same terms (#1051). tests/test_silver_chef_1380.py holds the same
       # ceiling catalogue and index (93 s alone, 864 MB peak); the same terms (#1051).
+      # tests/test_cotton_plant_milk_1380.py holds them too; the same terms (#1051).
       # docs/ci-sharding.md.
       SHUFFLED_OVER_BUDGET: >-
         tests/test_merge_pr.py
@@ -565,6 +566,7 @@ jobs:
         tests/test_grocery_50k_tier_376.py
         tests/test_amish_oats_1380.py
         tests/test_silver_chef_1380.py
+        tests/test_cotton_plant_milk_1380.py
     steps:
       - uses: actions/checkout@v4
         with:

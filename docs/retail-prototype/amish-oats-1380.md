@@ -39,5 +39,5 @@ appended last to `grocery_families.FAMILIES`:
   elastic/prism#18262 has to turn around.
 
 Slice 2, `Silver Chef` cookware (a brand and a material together on some products), is
-[silver-chef-1380.md](silver-chef-1380.md). Slice 3 (`Cotton` plant milks, a brand that is a fabric
-value and never occurs with it) follows under #1380.
+[silver-chef-1380.md](silver-chef-1380.md). Slice 3, `Cotton` plant milks (a brand that is a fabric
+value and never occurs with it), is [cotton-plant-milk-1380.md](cotton-plant-milk-1380.md).

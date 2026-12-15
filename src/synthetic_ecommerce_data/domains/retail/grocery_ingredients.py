@@ -59,6 +59,8 @@ TAIL: dict[str, str] = {
     "AOB": "emulsifier (sunflower lecithin), natural flavoring",
     "AOG": "salt, antioxidant (rosemary extract)",
     "AOD": "calcium carbonate, sea salt, vitamins (b12, d2), stabiliser (gellan gum)",
+    # Cotton (#1380): its drinks end as the plant milks do, and no item names the fabric.
+    "CTD": "calcium carbonate, sea salt, vitamins (b12, d2), stabiliser (gellan gum)",
 }
 
 #: (family code, flavor name) -> the flavor's main ingredients, heaviest first.
@@ -178,6 +180,10 @@ HEAD: dict[tuple[str, str], str] = {
     ("AOD", "Oat"): "water, oats ({10-12}%), rapeseed oil",
     ("AOD", "Barista Oat"): "water, oats ({10-12}%), rapeseed oil, acidity regulator (dipotassium phosphate)",
     ("AOD", "Chocolate Oat"): "water, oats ({10-12}%), sugar, cocoa powder ({1-2}%), rapeseed oil",
+    # Cotton (#1380): plant milks, so no list names the fabric the brand shares a word with.
+    ("CTD", "Oat"): "water, oats ({10-12}%), rapeseed oil",
+    ("CTD", "Almond"): "water, almonds ({2-3}%)",
+    ("CTD", "Soya"): "water, hulled soya beans ({8-10}%)",
     ("PLM", "Barista Oat"): "water, oats ({10-12}%), rapeseed oil, acidity regulator (dipotassium phosphate)",
     ("YOG", "Natural"): "whole milk, cream, skimmed milk powder, milk protein concentrate",
     ("YOG", "Strawberry"): "whole milk, strawberries ({6-9}%), sugar, skimmed milk powder, maize starch",

@@ -44,6 +44,10 @@ _SKIN_BRANDS = ("Velling Apothecary", "Orrin Skin", "Brightwater Botanics")
 #: A made-up brand whose name holds an ingredient of all it sells (#1380), and its own range words.
 AMISH_OATS = "Amish Oats"
 _AMISH_RANGES = ("Farmstead", "Homestead", "Hayloft")
+#: A made-up one-word brand that is a fabric value and never holds the fabric (#1380), and its own
+#: range words.
+COTTON = "Cotton"
+_COTTON_RANGES = ("Fairlea", "Quillfield", "Sunfold")
 
 
 def _w(name: str, hex_: str, abv: float, grape: str, country: str, style: str) -> F:
@@ -798,4 +802,11 @@ FAMILIES: tuple[Family, ...] = (
            "Plant Milk", _A, "AB", 1.6, ("1L", "500ml", "2L"),
            (F("Oat", "#d8c9a8", "G"), F("Barista Oat", "#a8784a", "G"), F("Chocolate Oat", "#6a4a2e", "G")),
            (AMISH_OATS,), 0.001, depth=True, models=_AMISH_RANGES),
+    # Cotton (#1380): plant milks whose brand is a fabric value of clothes and linens, never of
+    # them: "cotton oat milk" is the brand, "cotton dress" the fabric, and "cotton" alone asks
+    # (elastic/prism#18262). Built as Amish Oats' drinks are, appended last: nothing else moves.
+    Family("CTD", _p("Dairy & Alternatives", "Milk", "Plant Milk"), "{line} {flavor} Drink", "Plant Milk", "milk_carton",
+           "Plant Milk", _A, "AB", 1.5, ("1L", "500ml", "2L"),
+           (F("Oat", "#d8c9a8", "G"), F("Almond", "#c9a96e", "T"), F("Soya", "#efe8d8", "S")),
+           (COTTON,), 0.002, depth=True, models=_COTTON_RANGES),
 )  # fmt: skip
