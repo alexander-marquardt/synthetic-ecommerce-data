@@ -47,7 +47,7 @@ def _values(d: dict, key: str) -> set[str]:
 
 
 def _plated(d: dict) -> bool:
-    return "Silver" in _values(d, "finish")
+    return "silver" in _values(d, "finish")
 
 
 def test_silver_chef_sells_cookware_and_kitchen_utensils(silver_chef: list[dict]) -> None:

@@ -458,7 +458,8 @@ MOPS = (
 
 # --------------------------------------------------------------------------
 # Silver Chef (#1380): a brand that shares a word with a material. Most pieces are stainless
-# steel; the silver-plated ones carry finish ``Silver``. Every title leads with the brand.
+# steel; the silver-plated ones carry finish ``silver``,
+# spelt as the metal goods' SKUs spell it (:mod:`class_model`). Every title leads with the brand.
 # --------------------------------------------------------------------------
 
 SILVER_CHEF_BRAND = "Silver Chef"
@@ -514,7 +515,7 @@ SILVER_CHEF_TABLEWARE = (
                 "hook on the handle. Dishwasher safe.", "Ladle", "Stainless Steel", 11.0,
                 "Polished"),
     _sc_utensil("SLCWHK", "Stainless Steel Balloon Whisk", "A balloon whisk with twelve "
-                "springy wires for cream, egg whites and batters.", "Whisk", "Stainless Steel",
+                "springy wires for beating eggs and batters.", "Whisk", "Stainless Steel",
                 9.0, "Polished"),
     _sc_utensil("SLCTRN", "Stainless Steel Slotted Turner", "A thin slotted turner with a "
                 "bevelled edge for fish, eggs and fritters.", "Turner", "Stainless Steel", 9.5,
@@ -524,13 +525,13 @@ SILVER_CHEF_TABLEWARE = (
                 "Stainless Steel", "Polished", ((4, 15.0), (6, 21.0)), _DISHWASHER),
     _sc_cutlery("SLCFRK", "Silver-Plated Dinner Forks", "Four-tine dinner forks plated in "
                 "silver over brass, for the table on a special day. Hand wash and dry at once.",
-                "Dinner Fork", _PLATED, "Silver", ((4, 38.0), (6, 54.0))),
+                "Dinner Fork", _PLATED, "silver", ((4, 38.0), (6, 54.0))),
     _sc_cutlery("SLCSRV", "Silver-Plated Serving Spoon", "A long serving spoon with a deep "
                 "bowl, plated in silver over brass. Hand wash.", "Serving Spoon", _PLATED,
-                "Silver", ((1, 18.0), (2, 33.0))),
+                "silver", ((1, 18.0), (2, 33.0))),
     _sc_utensil("SLCSLD", "Silver-Plated Soup Ladle", "A soup ladle for the table, plated in "
                 "silver over brass, with a deep bowl and a pouring lip. Hand wash.", "Ladle",
-                _PLATED, 32.0, "Silver"),
+                _PLATED, 32.0, "silver"),
 )  # fmt: skip
 
 SILVER_CHEF = (*SILVER_CHEF_COOKWARE, *SILVER_CHEF_TABLEWARE)

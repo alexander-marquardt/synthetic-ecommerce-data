@@ -17,9 +17,9 @@ title leading with the brand:
 | `SLCWHK` | Kitchen Utensil | Silver Chef Stainless Steel Balloon Whisk | Stainless Steel | Polished |
 | `SLCTRN` | Kitchen Utensil | Silver Chef Stainless Steel Slotted Turner | Stainless Steel | Brushed |
 | `SLCKNF` | Cutlery | Silver Chef Stainless Steel Dinner Knives | Stainless Steel | Polished |
-| `SLCFRK` | Cutlery | Silver Chef Silver-Plated Dinner Forks | Silver-Plated Brass | Silver |
-| `SLCSRV` | Cutlery | Silver Chef Silver-Plated Serving Spoon | Silver-Plated Brass | Silver |
-| `SLCSLD` | Kitchen Utensil | Silver Chef Silver-Plated Soup Ladle | Silver-Plated Brass | Silver |
+| `SLCFRK` | Cutlery | Silver Chef Silver-Plated Dinner Forks | Silver-Plated Brass | silver |
+| `SLCSRV` | Cutlery | Silver Chef Silver-Plated Serving Spoon | Silver-Plated Brass | silver |
+| `SLCSLD` | Kitchen Utensil | Silver Chef Silver-Plated Soup Ladle | Silver-Plated Brass | silver |
 
 - **Nothing else moves.** The rows are household templates (`household_rows.py`), which no derived
   style copies, so the seeded derivation is what it was. The cutlery and utensil specs name
