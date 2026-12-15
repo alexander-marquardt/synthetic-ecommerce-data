@@ -16,7 +16,7 @@ KINDS = (
 )  # fmt: skip
 #: The lead word of a model.
 LEADS = (
-    "Chef", "Cook", "Bake", "Simmer", "Pinch", "Sizzle", "Stir", "Morsel", "Larder", "Prep",
+    "Cook", "Bake", "Simmer", "Pinch", "Sizzle", "Stir", "Morsel", "Larder", "Prep",
     "Galley", "Brew", "Steam", "Poach", "Braise", "Saute", "Knead", "Zest", "Spice", "Season",
     "Baste", "Whip", "Dollop", "Sift",
 )  # fmt: skip
