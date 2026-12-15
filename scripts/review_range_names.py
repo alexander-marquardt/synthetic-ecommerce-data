@@ -35,6 +35,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from synthetic_ecommerce_data.domains.retail.grocery_families import _COTTON_RANGES, COTTON
 from synthetic_ecommerce_data.domains.retail.place_ranges import LINE_KEYS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,10 +44,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 _WORD = re.compile(r"[a-z0-9&]+")
 
-#: Brands that are also a material word (#1380): "Cotton Pleated Lampshade" names the fabric, not
-#: the maker Cotton, so another brand's title holding the word is not foreign. Cotton's own rows
-#: are still checked for every other brand.
-MATERIAL_BRANDS = frozenset({"cotton"})
+#: Brands that are also a material word (#1380), each with its own range words: "Cotton Pleated
+#: Lampshade" names the fabric, not the maker Cotton, so another brand's title holding the word is
+#: not foreign unless it also holds one of the brand's range words ("Cotton Fairlea Oat Drink" under
+#: another brand still names Cotton). The words come from the generator, so the two cannot drift.
+MATERIAL_BRANDS: dict[str, tuple[str, ...]] = {COTTON.lower(): _COTTON_RANGES}
 
 
 def _words(text: str) -> list[str]:
@@ -178,8 +180,9 @@ def review(rows: Iterable[dict[str, Any]], ranges: Iterable[str] | None = None) 
         for other, rx in pattern.items():
             if other == own or other.lower() in own.lower() or not rx.search(title):
                 continue
-            if other.lower() in MATERIAL_BRANDS:
-                continue
+            material = MATERIAL_BRANDS.get(other.lower())
+            if material is not None and not set(_words(title)) & {w.lower() for w in material}:
+                continue  # the fabric word alone, none of the brand's range words
             if _compatibility(title, other):
                 continue
             foreign.append((s["title"], own, other))
