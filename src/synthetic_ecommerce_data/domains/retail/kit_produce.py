@@ -19,8 +19,9 @@ pictures, not its first pack's pile three times (gen#1111). A line's weights are
 heaps, not one 7-grape bag three times (gen#1111, slice 5).
 
 Three or more long fruits are not laid out in :data:`PILES`, whose grid only a round fruit fills:
-bananas hang from one crown as a hand, carrots are tied at their leafy tops as a bunch, and
-cherry pairs lie in a heap (:data:`ARRANGE`), each fitted to the room (gen#1111, slice 3).
+bananas hang from one crown as a hand and cherry pairs lie in a heap (:data:`ARRANGE`), each
+fitted to the room (gen#1111, slice 3); carrots lie as the product's own bunch of its kind
+(:mod:`kit_carrot`, :func:`_bunch`, gen#1387).
 """
 
 # ruff: noqa: E501 -- SVG literals and data rows read better whole (prototype only).
@@ -34,11 +35,13 @@ import re
 import zlib
 
 from synthetic_ecommerce_data.domains.retail import (
+    kit_carrot,
     kit_motifs,  # registers carrot and cherries, drawn in a pile
     produce_variation,
     sheet_cover,
     sheet_extent,
 )
+from synthetic_ecommerce_data.domains.retail.house_styles import TURN_AREA
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -231,16 +234,18 @@ def weight_counts(fruit: str, grams) -> dict[float, int]:
     return out
 
 
-def sku_pile(fruit: str, seed: str, pack: dict, weights=()) -> dict:
+def sku_pile(
+    fruit: str, seed: str, pack: dict, weights: tuple | list = (), kind: str = ""
+) -> dict:
     """The pile ``pack`` (a SKU's ``pack_size`` with its ``net_weight_g`` or ``units_per_pack``)
     draws: its own form and count, so each pack of a line is its own picture (gen#1111).
     ``weights`` are the ``net_weight_g`` of every pack of its line: a weight is counted with
-    them (:func:`weight_counts`)."""
+    them (:func:`weight_counts`). ``kind`` is the kind its title names (``kit_carrot.kind_of``)."""
     grams = pack.get("net_weight_g")
     count = None if grams else pack["units_per_pack"]
     if grams and grams in weights:
         grams, count = None, weight_counts(fruit, weights)[grams]
-    return pile_params(fruit, seed, pack_form(pack["pack_size"]), grams, count)
+    return pile_params(fruit, seed, pack_form(pack["pack_size"]), grams, count, kind)
 
 
 def jitter(seed: str, i: int) -> tuple[float, float, float]:
@@ -249,18 +254,24 @@ def jitter(seed: str, i: int) -> tuple[float, float, float]:
     return (h % 17) - 8, ((h >> 8) % 13) - 6, ((h >> 16) % 41) - 20
 
 
-def pile_params(fruit: str, seed: str, pack: str = "loose", grams=None, count=None) -> dict:
-    """A ``produce_pile`` drawing's params, the count derived from the record."""
+def pile_params(
+    fruit: str, seed: str, pack: str = "loose", grams: float | None = None,
+    count: int | None = None, kind: str = "",
+) -> dict:
+    """A ``produce_pile`` drawing's params, the count derived from the record; a ``kind`` the
+    title names (rainbow carrots, gen#1387) only where there is one."""
     if pack not in PACKS:
         raise ValueError(f"unknown pack {pack!r}; one of {PACKS}")
-    return {"fruit": fruit, "count": fruit_count(fruit, grams, count), "seed": seed, "pack": pack}
+    out = {"fruit": fruit, "count": fruit_count(fruit, grams, count), "seed": seed, "pack": pack}
+    return out | {"kind": kind} if kind else out
 
 
 def produce_pile(
     paint: str, fill: Fill, label: str | None, fruit: str = "orange", count: int = 5,
-    seed: str = "", pack: str = "loose",
+    seed: str = "", pack: str = "loose", kind: str = "",
 ) -> list[str]:  # fmt: skip
-    """``count`` fruits in a pile (loose, netted or bagged); ``label`` goes on the pack's tag."""
+    """``count`` fruits in a pile (loose, netted or bagged); ``label`` goes on the pack's tag.
+    Three or more carrots are the product's own bunch of its ``kind`` (``kit_carrot``, gen#1387)."""
     shape = FRUIT[fruit][0]
     centers, size, (widest, tallest) = PILES[count]
     if count == 2 and _is_wide(shape):
@@ -274,7 +285,9 @@ def produce_pile(
     if pack == "bag":
         out.append(_path(BAG, "#eef6f8", LW_DETAIL, ' fill-opacity=".55"'))
     v = produce_variation.of(seed)
-    if shape in ARRANGE and count >= MIN_FRUIT:
+    if shape == "carrot" and count >= MIN_FRUIT:
+        out += _bunch(kit_carrot.look(seed, kind), count, fill.base, gloss, arranged(v))
+    elif shape in ARRANGE and count >= MIN_FRUIT:
         body = fruit_body(shape, fill.base, gloss, arranged(v))
         out += _arranged(shape, count, seed, body)
     else:
@@ -460,25 +473,50 @@ CARROT_TOPS = (
 def _arranged(shape: str, count: int, seed: str, body: str) -> list[str]:
     """``count`` fruits of ``shape`` in its :data:`ARRANGE` layout, each turned a little by the
     product's :func:`jitter`, the whole scaled to fill :data:`ROOM`."""
-    (px, py), layout = ARRANGE[shape]
+    pivot, layout = ARRANGE[shape]
     sx = ARRANGE_STRETCH.get(shape, 1.0)
     if shape == "carrot":
         body = _path(CARROT_TOPS, kit_motifs.LEAF, LW_DETAIL) + body
-    own = []
+    placed = []
     for i, (x, y, turn) in enumerate(layout(shape, count)):
-        wobble = jitter(seed, i)[2] / 8
-        own.append(
-            f"translate({x:.4g} {y:.4g}) rotate({turn + wobble:.4g}) scale({sx:g} 1) "
-            f"translate({-px:g} {-py:g})"
-        )
-    drawn = "".join(f'<g transform="{t}">{body}</g>' for t in own)
+        placed.append(((x, y, turn + jitter(seed, i)[2] / 8), body))
+    return _fitted(placed, pivot, sx)
+
+
+def _bunch(lk: kit_carrot.Look, count: int, base: str, gloss: str, v: Variation) -> list[str]:
+    """``count`` roots of carrot look ``lk``, fitted to :data:`ROOM` at the first step of
+    ``kit_carrot.STEPS`` whose roots paint ``kit_carrot.FILL`` of the product area (gen#1387):
+    a bunch keeps its own shape unless its roots, lying apart, would leave the picture bare."""
+    for step in kit_carrot.STEPS:
+        fruits = _fitted(kit_carrot.bodies(lk, count, base, gloss, v, step), kit_carrot.CROWN, 1.0)
+        if sheet_cover.cover(_SVG.format("".join(fruits)), TURN_AREA, step=4.0) >= kit_carrot.FILL:
+            break
+    return fruits
+
+
+def _fitted(
+    placed: list[tuple[tuple[float, float, float], str]], pivot: tuple[float, float], sx: float,
+) -> list[str]:  # fmt: skip
+    """Each ``body`` turned about its own ``pivot`` and set at its (dx, dy, turn), ``sx`` times
+    wider, the whole scaled to fill :data:`ROOM`: one ``<g class="fruit">`` each."""
+    px, py = pivot
+    own = [
+        f"translate({x:.4g} {y:.4g}) rotate({turn:.4g}) scale({sx:g} 1) translate({-px:g} {-py:g})"
+        for (x, y, turn), _ in placed
+    ]
+    drawn = "".join(
+        f'<g transform="{t}">{body}</g>' for t, (_, body) in zip(own, placed, strict=True)
+    )
     box = sheet_extent.reach(_SVG.format(drawn))
-    assert box is not None, shape
+    assert box is not None, placed[0][1][:60]
     x0, y0, x1, y1 = box
     s = min((ROOM[2] - ROOM[0]) / (x1 - x0), (ROOM[3] - ROOM[1]) / (y1 - y0))
     cx, cy = (ROOM[0] + ROOM[2]) / 2, (ROOM[1] + ROOM[3]) / 2
     fit = f"translate({cx:.4g} {cy:.4g}) scale({s:.4g}) translate({-(x0 + x1) / 2:.4g} {-(y0 + y1) / 2:.4g})"
-    return [f'<g class="fruit" transform="{fit} {t}">{body}</g>' for t in own]
+    return [
+        f'<g class="fruit" transform="{fit} {t}">{body}</g>'
+        for t, (_, body) in zip(own, placed, strict=True)
+    ]
 
 
 def _glossed(parts: list[str], paint: str, gloss: str) -> list[str]:
