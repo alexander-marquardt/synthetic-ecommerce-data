@@ -10,13 +10,20 @@ from __future__ import annotations
 
 import dataclasses
 import functools
+import math
 import re
 import statistics
 import xml.etree.ElementTree as ET
 
 import pytest
 
-from synthetic_ecommerce_data.domains.retail import grocery, kit, kit_carrot, sheet_cover
+from synthetic_ecommerce_data.domains.retail import (
+    grocery,
+    kit,
+    kit_carrot,
+    sheet_cover,
+    sheet_extent,
+)
 from synthetic_ecommerce_data.domains.retail.house_styles import TURN_AREA
 from synthetic_ecommerce_data.domains.retail.kit import Fill
 
@@ -70,6 +77,29 @@ def test_twenty_carrot_ids_draw_twenty_different_bunches() -> None:
     assert len(girths) >= 4, girths
     assert tops == set(kit_carrot.TOPS), tops
     assert lays == set(kit_carrot.ARRANGEMENTS), lays
+
+
+def _ends(svg: str, point: tuple[float, float]) -> list[tuple[float, float]]:
+    """Where ``point`` of each root's own shape lands on the sheet."""
+    return [
+        sheet_extent._apply(sheet_extent._transform(el.get("transform")), point)
+        for el in ET.fromstring(svg)
+        if el.get("class") == "fruit"
+    ]
+
+
+def _span(points: list[tuple[float, float]]) -> float:
+    return max(math.dist(p, q) for p in points for q in points)
+
+
+def test_a_fans_roots_splay_wider_at_their_tips_than_at_their_crowns() -> None:
+    fans = [pid for pid in IDS if kit_carrot.look(pid).arrangement == "fan"]
+    assert len(fans) >= 3
+    for pid in fans:
+        svg = _tile(pid)
+        assert _roots(svg)[0].key[2].startswith("fan"), pid
+        tip = (kit_carrot.CROWN[0], kit_carrot.CROWN[1] + kit_carrot.look(pid).length)
+        assert _span(_ends(svg, kit_carrot.CROWN)) < _span(_ends(svg, tip)), pid
 
 
 @functools.cache
