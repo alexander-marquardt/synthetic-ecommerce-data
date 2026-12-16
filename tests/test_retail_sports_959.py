@@ -274,7 +274,7 @@ GOLDEN: dict[str, list[tuple]] = {
             "BRD-03A2A43A0DD9",
             "Foxfell Gloss Enamel Wide Mouth Insulated Water Bottle with Straw Lid",
             4,
-            16.0,
+            21.0,
         ),
         (
             "BRD-0697172B2FFD",

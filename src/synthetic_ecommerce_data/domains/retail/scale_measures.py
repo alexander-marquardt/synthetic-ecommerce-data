@@ -68,14 +68,17 @@ PRICE_BAND = (0.75, 1.35)
 JITTER = (0.85, 1.2)
 
 #: The price weight of a word in a value: a premium material costs more, a cheap one less.
-#: A value's weight is the product of its words' (1.0 when none is listed).
+#: A value's weight is the product of its words' (1.0 when none is listed). A weight states a
+#: real price gap, never one only to draw two styles apart: price separates no picture
+#: (:func:`picture_key`, gen#1023). Bone china's premium is on ``china``, as a dog's bone is no
+#: plate, and enamel weighs as stoneware.
 PREMIUM = {
     "cashmere": 1.6, "silk": 1.4, "goose": 1.3, "merino": 1.3, "leather": 1.3,
     "down": 1.25, "suede": 1.25, "wool": 1.2, "egyptian": 1.2, "velvet": 1.15,
     "linen": 1.15, "organic": 1.1, "canvas": 0.9, "faux": 0.85, "rubber": 0.85,
     "nylon": 0.85, "microfibre": 0.85, "synthetic": 0.8, "polyester": 0.8,
     "acrylic": 0.8, "hollowfibre": 0.8, "plastic": 0.8,
-    "bone": 2.0, "porcelain": 1.4, "enamel": 0.75, "melamine": 0.5,
+    "china": 1.6, "porcelain": 1.2, "melamine": 0.6,
 }  # fmt: skip
 
 

@@ -353,14 +353,19 @@ def test_a_premium_value_costs_more_and_a_cheaper_one_less():
     assert scale.price_factor({"wash": ("Rinse", "Stone")}) == 1.0
 
 
-def test_a_plate_material_has_its_own_price_so_plates_of_one_finish_draw_apart():
-    """The picture shows a plate's finish and color but not its material, so the material
-    alone tells two plates apart on a grid through their price (gen#229): bone china costs
-    most, then porcelain, stoneware, enamel and melamine."""
-    order = ["Bone China", "Porcelain", "Stoneware", "Enamel", "Melamine"]
-    factors = [scale.price_factor({"material": ("Stoneware", m)}) for m in order]
-    assert factors == sorted(factors, reverse=True)
-    assert len(set(factors)) == len(order)
+def test_a_plate_material_weighs_only_its_real_price_gap():
+    """A plate's material weighs its price only where real plates price apart (gen#1023): bone
+    china above porcelain above stoneware, melamine below, and enamel as stoneware. Price no
+    longer separates two pictures (``picture_key``), so the weights #419 widened only to draw
+    plates apart (gen#229) are gone, and a plate word weighs nothing outside its own material:
+    a dog's bone toy, a T-bone flavour and an enamel coating cost what they did."""
+    factor = {m: scale.price_factor({"material": ("Stoneware", m)}) for m in
+              ("Bone China", "Porcelain", "Stoneware", "Enamel", "Melamine")}  # fmt: skip
+    assert factor["Bone China"] > factor["Porcelain"] > factor["Stoneware"] > factor["Melamine"]
+    assert factor["Enamel"] == factor["Stoneware"] == 1.0
+    assert scale.price_factor({"toy_kind": ("Ball", "Bone")}) == 1.0
+    assert scale.price_factor({"flavor": ("Chicken", "T-Bone Steak")}) == 1.0
+    assert scale.price_factor({"coating": ("Non-Stick", "Enamel")}) == 1.0
 
 
 def test_a_price_point_is_a_retail_one():
