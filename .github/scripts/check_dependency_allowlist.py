@@ -26,6 +26,13 @@ With ``--core-lock`` (core's ``uv.lock``, which a sister's run checks out), a
 approval and needs no label (#18139); the summary names the core commit, and a
 refusal names each added package core's lock does not hold.
 
+A package on ``OFFICIAL_ELASTIC``, an official, supported Elastic library named
+exactly, needs no label (#18421): neither a new entry naming one nor a lock or
+deployed runtime rise made only of them. The packages such a library pulls in
+are judged as any other, so a rise they make is refused. The set lives here, so
+every sister (which runs this script) and the generator (a byte-for-byte copy)
+read the same one.
+
 In a tree that holds the deployed packages the summary splits each lock into
 ``runtime``, the closure a customer deploys (the headline, #16710), and ``dev``,
 the build, CI and dev packages.
@@ -115,6 +122,45 @@ DEPLOYED_PACKAGES = (
     "prism-studio",
 )
 DEPLOYED_NPM_LOCK = "search-ui/package-lock.json"
+# Official, supported Elastic libraries, by the exact name each registry publishes
+# them under (#18421). The maintainer, 2026-12-10: "Any official / supported
+# Elastic libraries can be used without approval." Names, never a pattern: a name
+# such as ``elastic-*`` can be squatted by anyone. A PyPI name is in its PEP 503
+# form. A package joins by a PR naming its Elastic publisher page.
+OFFICIAL_ELASTIC: dict[str, frozenset[str]] = {
+    "pypi": frozenset(
+        {
+            "ecs-logging",
+            "eland",
+            "elastic-apm",
+            "elastic-opentelemetry",
+            "elastic-transport",
+            "elasticsearch",
+            "elasticsearch-dsl",
+        }
+    ),
+    "npm": frozenset(
+        {
+            "@elastic/apm-rum",
+            "@elastic/apm-rum-react",
+            "@elastic/charts",
+            "@elastic/datemath",
+            "@elastic/ecs-pino-format",
+            "@elastic/ecs-winston-format",
+            "@elastic/elasticsearch",
+            "@elastic/eui",
+            "@elastic/eui-theme-borealis",
+            "@elastic/eui-theme-common",
+            "@elastic/prismjs-esql",
+            "@elastic/react-search-ui",
+            "@elastic/react-search-ui-views",
+            "@elastic/search-ui",
+            "@elastic/search-ui-elasticsearch-connector",
+            "@elastic/transport",
+            "elastic-apm-node",
+        }
+    ),
+}
 _NAME = re.compile(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 # The core PR a relock's title names: ``chore(lock): uv lock after elastic/prism#<n>``.
 _CORE_PR = re.compile(r"\belastic/prism#\d+\b")
@@ -242,22 +288,52 @@ def _npm_groups(data: dict) -> dict[str, list[str]]:
     return {group: sorted(data.get(group, {})) for group in NPM_GROUPS}
 
 
-def _lock_count(path: Path) -> int:
+def official(path: str, name: str) -> bool:
+    """Whether ``name``, in the manifest or lock at ``path``, is an official Elastic library.
+
+    A ``pyproject.toml`` or ``uv.lock`` reads the PyPI set, any other file the npm
+    one, so an npm package named like a PyPI library is judged (#18421).
+    """
+    registry = "pypi" if Path(path).name in {"pyproject.toml", "uv.lock"} else "npm"
+    return name in OFFICIAL_ELASTIC[registry]
+
+
+def _npm_name(key: str) -> str:
+    """The package a ``package-lock.json`` key installs (``node_modules/a/node_modules/@b/c``: ``@b/c``)."""
+    return key.rsplit("node_modules/", 1)[-1]
+
+
+def _lock_packages(path: Path) -> list[str]:
+    """The name of each package a lock holds, a second copy again; none where there is no lock."""
+    if not path.is_file():
+        return []
     if path.name == "uv.lock":
-        return len(tomllib.loads(path.read_text()).get("package", []))
+        return [p["name"] for p in tomllib.loads(path.read_text()).get("package", [])]
     # The "" key of a v2/v3 package-lock is the root project itself.
-    return len([key for key in json.loads(path.read_text()).get("packages", {}) if key])
+    return [
+        _npm_name(key)
+        for key in json.loads(path.read_text()).get("packages", {})
+        if key
+    ]
 
 
-def _uv_split(lock: dict) -> tuple[int, int, bool]:
+def _lock_count(path: Path, plain: bool = False) -> int:
+    """The packages a lock holds; with ``plain``, those that are no official Elastic library."""
+    names = _lock_packages(path)
+    return len([n for n in names if not official(path.name, n)] if plain else names)
+
+
+def _uv_split(lock: dict, skip: Collection[str] = ()) -> tuple[int, int, bool]:
     """``(runtime, dev, deployed)``: a uv lock's third-party packages, by who needs them.
 
-    A workspace member is our own code, so it is in neither count. ``deployed`` is
-    false for a lock whose workspace holds none of ``DEPLOYED_PACKAGES``.
+    A workspace member is our own code, so it is in neither count, and nor is a
+    package of ``skip``. ``deployed`` is false for a lock whose workspace holds
+    none of ``DEPLOYED_PACKAGES``.
     """
     members = set(lock.get("manifest", {}).get("members", []))
     packages = {p["name"]: p for p in lock.get("package", [])}
     third_party = set(packages) - members
+    third_party -= set(skip)
     roots = members.intersection(DEPLOYED_PACKAGES)
     missing = sorted(set(DEPLOYED_PACKAGES) - roots)
     if roots and missing:
@@ -282,12 +358,19 @@ def _uv_split(lock: dict) -> tuple[int, int, bool]:
     return len(runtime), len(third_party - runtime), bool(roots)
 
 
-def _split(root: Path, locks: dict[str, int]) -> tuple[dict[str, int], dict[str, int]]:
-    """Each lock's ``runtime`` and ``dev`` counts; both empty in a tree that deploys nothing."""
+def _split(
+    root: Path, locks: dict[str, int], plain: bool = False
+) -> tuple[dict[str, int], dict[str, int]]:
+    """Each lock's ``runtime`` and ``dev`` counts; both empty in a tree that deploys nothing.
+
+    With ``plain``, ``locks`` are :func:`lock_counts`' plain counts and an official
+    Elastic library is in neither count (#18421).
+    """
     uv_lock = root / DEPLOYED_UV_LOCK
     if not uv_lock.is_file():
         return {}, {}
-    in_uv, dev_in_uv, deployed = _uv_split(tomllib.loads(uv_lock.read_text()))
+    skip = OFFICIAL_ELASTIC["pypi"] if plain else ()
+    in_uv, dev_in_uv, deployed = _uv_split(tomllib.loads(uv_lock.read_text()), skip)
     if not deployed:
         return {}, {}
     # A lock that deploys nothing is a tool's own, so all of it is dev/CI.
@@ -299,7 +382,9 @@ def _split(root: Path, locks: dict[str, int]) -> tuple[dict[str, int], dict[str,
             [
                 key
                 for key, entry in packages.items()
-                if key and not (entry.get("dev") or entry.get("devOptional"))
+                if key
+                and not (entry.get("dev") or entry.get("devOptional"))
+                and not (plain and official(DEPLOYED_NPM_LOCK, _npm_name(key)))
             ]
         )
         dev[DEPLOYED_NPM_LOCK] -= runtime[DEPLOYED_NPM_LOCK]
@@ -323,10 +408,10 @@ def derive(root: Path, command: str = WRITE_COMMAND) -> dict:
     return {"about": about(command), "manifests": manifests}
 
 
-def lock_counts(root: Path) -> dict[str, int]:
-    """The packages each lock of the tree holds."""
+def lock_counts(root: Path, plain: bool = False) -> dict[str, int]:
+    """The packages each lock of the tree holds; with ``plain``, no official Elastic library."""
     return {
-        path.relative_to(root).as_posix(): _lock_count(path)
+        path.relative_to(root).as_posix(): _lock_count(path, plain)
         for path in _files(root)
         if path.name in LOCKS
     }
@@ -346,9 +431,14 @@ def _describe(entry: Entry) -> str:
     return f"`{name}` ({manifest}, {group})"
 
 
-def split_counts(root: Path) -> tuple[dict[str, int], dict[str, int]]:
-    """The tree's ``(runtime, dev)`` counts by lock; both empty where nothing is deployed."""
-    return _split(root, lock_counts(root))
+def split_counts(
+    root: Path, plain: bool = False
+) -> tuple[dict[str, int], dict[str, int]]:
+    """The tree's ``(runtime, dev)`` counts by lock; both empty where nothing is deployed.
+
+    With ``plain``, no official Elastic library is counted (#18421).
+    """
+    return _split(root, lock_counts(root, plain), plain)
 
 
 def runtime_growth(runtime: dict[str, int], base_runtime: dict[str, int]) -> list[str]:
@@ -421,14 +511,16 @@ def growth(
     base: dict,
     allowlist: str = ALLOWLIST,
     held: Collection[Entry] = (),
+    elastic: Collection[Entry] = (),
 ) -> list[str]:
     """Refusals of what the list gained over the base's list: (b) and (c)'s entries.
 
-    ``held`` are the new entries a lock already holds (#18031): neither is refused.
+    ``held`` are the new entries a lock already holds (#18031), ``elastic`` those
+    naming an official Elastic library (#18421): none is refused or counted.
     """
     problems: list[str] = []
     base_entries = entries(base)
-    for entry in sorted(entries(listed) - base_entries - set(held)):
+    for entry in sorted(entries(listed) - base_entries - set(held) - set(elastic)):
         if _made_optional(entry, base_entries):
             continue
         problems.append(
@@ -436,10 +528,15 @@ def growth(
             f"`{APPROVAL_LABEL}` label. Drop the dependency, or ask the maintainer to add the label."
         )
     head_total, base_total = _direct_count(entries(listed)), _direct_count(base_entries)
-    if head_total - len(held) > base_total:
+    if head_total - len(held) - len(elastic) > base_total:
         problems.append(
             f"{allowlist} names {head_total} direct dependencies, up from the base's {base_total}"
             + (f" ({len(held)} of them already locked)" if held else "")
+            + (
+                f" ({len(elastic)} of them official Elastic libraries)"
+                if elastic
+                else ""
+            )
             + f"; the count only goes down without the `{APPROVAL_LABEL}` label."
         )
     return problems
@@ -501,6 +598,71 @@ def locked_lines(held: dict[Entry, list[str]], allowlist: str) -> list[str]:
         + f". It enters no install, so it needs no `{APPROVAL_LABEL}` label (#18031)."
         for entry, where in held.items()
     ]
+
+
+def official_entries(
+    listed: dict, base: dict, held: Collection[Entry] = ()
+) -> list[Entry]:
+    """The new entries naming an official Elastic library that :func:`growth` would count (#18421).
+
+    An entry a base lock holds is ``held``'s, a hard dependency made optional
+    among them; one an extra re-exports is not counted: none is counted twice.
+    """
+    on_list = entries(listed)
+    return [
+        entry
+        for entry in sorted(on_list - entries(base))
+        if official(entry[0], entry[2])
+        and entry not in held
+        and not _re_exported(entry, on_list)
+    ]
+
+
+def official_entry_lines(elastic: Collection[Entry], allowlist: str) -> list[str]:
+    """The summary's line for each new entry naming an official Elastic library (#18421)."""
+    return [
+        f"{_describe(entry)} is a new entry on {allowlist}, an official Elastic library on "
+        f"`OFFICIAL_ELASTIC` in the script: it needs no `{APPROVAL_LABEL}` label (#18421); "
+        "the packages it pulls in are judged as any other."
+        for entry in elastic
+    ]
+
+
+def official_only(
+    counts: dict[str, int],
+    base: dict[str, int],
+    plain: dict[str, int],
+    base_plain: dict[str, int],
+) -> set[str]:
+    """The locks whose count rose while their plain count, no official Elastic library, did not (#18421)."""
+    return {
+        lock
+        for lock, count in counts.items()
+        if count > base.get(lock, 0) and plain.get(lock, 0) <= base_plain.get(lock, 0)
+    }
+
+
+def official_lock_lines(
+    root: Path,
+    base_root: Path,
+    rose: Collection[str],
+    locks: dict[str, int],
+    base_locks: dict[str, int],
+) -> list[str]:
+    """The summary's line for each lock that rose only by official Elastic libraries (#18421)."""
+    lines = []
+    for lock in sorted(rose):
+        base_names = set(_lock_packages(base_root / lock))
+        added = sorted(
+            {n for n in _lock_packages(root / lock) if official(lock, n)} - base_names
+        )
+        lines.append(
+            f"Lock `{lock}` rises from {base_locks.get(lock, 0)} to {locks[lock]} packages, "
+            "and only by official Elastic libraries ("
+            + (", ".join(f"`{n}`" for n in added) or "another copy of one")
+            + f"): it needs no `{APPROVAL_LABEL}` label (#18421)."
+        )
+    return lines
 
 
 def lock_growth(
@@ -658,8 +820,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if compared and APPROVAL_LABEL not in labels:
         base = load(args.base_root, args.allowlist)
         held = already_locked(listed, base, locked(args.base_root, args.core_lock))
-        problems += growth(listed, base, named, held)
-        notes = locked_lines(held, named)
+        elastic = official_entries(listed, base, held)
+        problems += growth(listed, base, named, held, elastic)
+        notes = locked_lines(held, named) + official_entry_lines(elastic, named)
         base_locks = lock_counts(args.base_root)
         inherited: dict[str, list[str]] = {}
         beyond: dict[str, list[str]] = {}
@@ -671,9 +834,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 inherited, locks, base_locks, args.core_commit, args.pr_title
             )
         judged = {lock: n for lock, n in locks.items() if lock not in inherited}
+        plain = (lock_counts(root, True), lock_counts(args.base_root, True))
+        rose = official_only(judged, base_locks, *plain)
+        notes += official_lock_lines(root, args.base_root, rose, locks, base_locks)
+        judged = {lock: n for lock, n in judged.items() if lock not in rose}
         problems += lock_growth(judged, base_locks, beyond)
         runtime = {lock: n for lock, n in split[0].items() if lock not in inherited}
-        problems += runtime_growth(runtime, split_counts(args.base_root)[0])
+        base_runtime = split_counts(args.base_root)[0]
+        plain = (split_counts(root, True)[0], split_counts(args.base_root, True)[0])
+        rose = official_only(runtime, base_runtime, *plain)
+        runtime = {lock: n for lock, n in runtime.items() if lock not in rose}
+        problems += runtime_growth(runtime, base_runtime)
     print(summary(listed, locks, compared, split))
     for note in notes:
         print(f"\n{note}")
