@@ -258,9 +258,10 @@ def pile_params(fruit: str, seed: str, pack: str = "loose", grams=None, count=No
 
 def produce_pile(
     paint: str, fill: Fill, label: str | None, fruit: str = "orange", count: int = 5,
-    seed: str = "", pack: str = "loose",
+    seed: str = "", pack: str = "loose", kind: str = "",
 ) -> list[str]:  # fmt: skip
-    """``count`` fruits in a pile (loose, netted or bagged); ``label`` goes on the pack's tag."""
+    """``count`` fruits in a pile (loose, netted or bagged); ``label`` goes on the pack's tag.
+    ``kind`` is a stub for gen#1387's carrot kinds: not drawn yet."""
     shape = FRUIT[fruit][0]
     centers, size, (widest, tallest) = PILES[count]
     if count == 2 and _is_wide(shape):
