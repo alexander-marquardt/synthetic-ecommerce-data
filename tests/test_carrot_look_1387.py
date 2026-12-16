@@ -191,3 +191,58 @@ def test_every_carrot_look_fills_half_its_product_area(kind: str) -> None:
         if (share := _fill(_tile(pid, kind, count))) < FLOOR
     }
     assert not under, f"{kind or 'plain'}: under {FLOOR:.0%}: {under}"
+
+
+def test_a_kind_and_a_look_are_frozen() -> None:
+    lk = kit_carrot.look(IDS[0])
+    for obj, field in ((lk, "girth"), (kit_carrot.KINDS[""], "girths")):
+        with pytest.raises(dataclasses.FrozenInstanceError):
+            setattr(obj, field, obj)
+
+
+def test_a_cut_top_records_no_spread_and_any_other_top_its_spread() -> None:
+    seen = set()
+    for pid in IDS:
+        _, top, _ = _roots(_tile(pid))[0].key
+        name, _, spread = top.split()
+        seen.add(name)
+        assert (float(spread) == 0.0) == (name == "none"), top
+    assert seen == set(kit_carrot.TOPS), seen
+
+
+def test_a_fans_root_is_wider_than_a_rows_by_its_stoutness_and_shape() -> None:
+    """Same root, five of them: a fan's room is ASPECT times as long across as a row's is
+    short, and its roots are stouter (STOUT)."""
+    base = dataclasses.replace(kit_carrot.look(IDS[0]), girth=1.0, length=100.0, top_height=0.0)
+    fan = kit_carrot.width(dataclasses.replace(base, arrangement="fan"), 5)
+    row = kit_carrot.width(dataclasses.replace(base, arrangement="row"), 5)
+    spaced = (1 + 4 / kit_carrot.OVERLAP) * kit_carrot.OVERLAP
+    assert fan == pytest.approx(kit_carrot.STOUT["fan"] * 100 * kit_carrot.ASPECT / spaced)
+    assert row == pytest.approx(kit_carrot.STOUT["row"] * 100 / kit_carrot.ASPECT / spaced)
+
+
+def _lobe_xs(teeth: int) -> list[float]:
+    path = kit_carrot._lobe(0.0, 100.0, 0.0, 100.0, 20.0, teeth)
+    return [float(x) for x in re.findall(r"L(-?[\d.]+),", path)]
+
+
+def test_a_smooth_blade_is_not_notched_and_a_feathery_one_is() -> None:
+    smooth = _lobe_xs(0)
+    assert smooth[0] == pytest.approx(10 * math.sin(math.pi / 4) ** 0.8, abs=0.01)
+    feathery = _lobe_xs(5)
+    assert feathery[0] == pytest.approx(0.45 * 10 * math.sin(math.pi / 12) ** 0.8, abs=0.01)
+
+
+def test_each_top_draws_its_own_parts() -> None:
+    """None: a stub. Stalks: five stems and two leaflets each. Tuft: five smooth blades.
+    Fern: five feathery blades and a rib line."""
+    base = dataclasses.replace(kit_carrot.look(IDS[0]), top_height=0.4, top_spread=34.0)
+    parts = {t: kit_carrot.tops(dataclasses.replace(base, top=t), 60.0) for t in kit_carrot.TOPS}
+    assert [len(parts[t]) for t in ("none", "stalks", "tuft", "fern")] == [1, 15, 5, 6]
+    assert parts["fern"][0].count(" L") > parts["tuft"][0].count(" L")
+
+
+def test_a_bunch_places_every_root_or_refuses() -> None:
+    assert "translate(" in kit_carrot._place([(0.0, 0.0, 0.0)], ["<g/>"])
+    with pytest.raises(ValueError):
+        kit_carrot._place([(0.0, 0.0, 0.0), (1.0, 1.0, 0.0)], ["<g/>"])

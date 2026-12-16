@@ -180,18 +180,6 @@ class Look:
     tilt: float
     first: int  # the rainbow color its first root takes
 
-    @property
-    def thickness(self) -> tuple[float, float]:
-        return self.girth, self.length
-
-    @property
-    def tops(self) -> tuple[str, float, float]:
-        return self.top, self.top_height, self.top_spread if self.top != "none" else 0.0
-
-    @property
-    def lay(self) -> tuple[str, float, float]:
-        return self.arrangement, self.opening, self.tilt
-
 
 def kind_of(fruit: str, title: str) -> str:
     """The kind ``title`` names for ``fruit`` (``"rainbow"`` for "Crunchy Rainbow Carrots"), or
@@ -438,10 +426,11 @@ def bodies(
     if top != 1.0:
         lk = dataclasses.replace(lk, top_height=round(lk.top_height * top, 3))
     w = width(lk, count) * stout
+    spread = lk.top_spread if lk.top != "none" else 0.0
     colors = paints(lk, base, v, count)
     m = produce_variation.body_matrix(v, *CROWN)
     attrs = (
-        f' data-root="{lk.girth:g} {lk.length:g} {w:.4g}" data-top="{lk.top} {lk.tops[1]:g} {lk.tops[2]:g}"'
+        f' data-root="{lk.girth:g} {lk.length:g} {w:.4g}" data-top="{lk.top} {lk.top_height:g} {spread:g}"'
         f' data-lay="{lk.arrangement} {lk.opening:g} {lk.tilt:g}"'
     )
     out = []
