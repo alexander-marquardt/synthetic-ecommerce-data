@@ -234,7 +234,9 @@ def weight_counts(fruit: str, grams) -> dict[float, int]:
     return out
 
 
-def sku_pile(fruit: str, seed: str, pack: dict, weights=(), kind: str = "") -> dict:
+def sku_pile(
+    fruit: str, seed: str, pack: dict, weights: tuple | list = (), kind: str = ""
+) -> dict:
     """The pile ``pack`` (a SKU's ``pack_size`` with its ``net_weight_g`` or ``units_per_pack``)
     draws: its own form and count, so each pack of a line is its own picture (gen#1111).
     ``weights`` are the ``net_weight_g`` of every pack of its line: a weight is counted with
@@ -253,7 +255,8 @@ def jitter(seed: str, i: int) -> tuple[float, float, float]:
 
 
 def pile_params(
-    fruit: str, seed: str, pack: str = "loose", grams=None, count=None, kind: str = ""
+    fruit: str, seed: str, pack: str = "loose", grams: float | None = None,
+    count: int | None = None, kind: str = "",
 ) -> dict:
     """A ``produce_pile`` drawing's params, the count derived from the record; a ``kind`` the
     title names (rainbow carrots, gen#1387) only where there is one."""
