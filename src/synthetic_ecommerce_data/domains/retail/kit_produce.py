@@ -40,6 +40,7 @@ from synthetic_ecommerce_data.domains.retail import (
     sheet_cover,
     sheet_extent,
 )
+from synthetic_ecommerce_data.domains.retail.house_styles import TURN_AREA
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -281,10 +282,7 @@ def produce_pile(
         out.append(_path(BAG, "#eef6f8", LW_DETAIL, ' fill-opacity=".55"'))
     v = produce_variation.of(seed)
     if shape == "carrot" and count >= MIN_FRUIT:
-        lk = kit_carrot.look(seed, kind)
-        out += _fitted(
-            kit_carrot.bodies(lk, count, fill.base, gloss, arranged(v)), kit_carrot.CROWN, 1.0
-        )
+        out += _bunch(kit_carrot.look(seed, kind), count, fill.base, gloss, arranged(v))
     elif shape in ARRANGE and count >= MIN_FRUIT:
         body = fruit_body(shape, fill.base, gloss, arranged(v))
         out += _arranged(shape, count, seed, body)
@@ -479,6 +477,17 @@ def _arranged(shape: str, count: int, seed: str, body: str) -> list[str]:
     for i, (x, y, turn) in enumerate(layout(shape, count)):
         placed.append(((x, y, turn + jitter(seed, i)[2] / 8), body))
     return _fitted(placed, pivot, sx)
+
+
+def _bunch(lk: kit_carrot.Look, count: int, base: str, gloss: str, v: Variation) -> list[str]:
+    """``count`` roots of carrot look ``lk``, fitted to :data:`ROOM` at the first step of
+    ``kit_carrot.STEPS`` whose roots paint ``kit_carrot.FILL`` of the product area (gen#1387):
+    a bunch keeps its own shape unless its roots, lying apart, would leave the picture bare."""
+    for step in kit_carrot.STEPS:
+        fruits = _fitted(kit_carrot.bodies(lk, count, base, gloss, v, step), kit_carrot.CROWN, 1.0)
+        if sheet_cover.cover(_SVG.format("".join(fruits)), TURN_AREA, step=4.0) >= kit_carrot.FILL:
+            break
+    return fruits
 
 
 def _fitted(

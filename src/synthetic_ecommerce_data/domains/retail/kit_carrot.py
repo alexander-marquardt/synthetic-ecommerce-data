@@ -134,6 +134,14 @@ OPENINGS = {
 #: crossed pile's point either way, so their tapers leave more of the room empty than a row's;
 #: a row's lie apart at their tips.
 STOUT = {"fan": 1.3, "crossed": 1.1, "row": 1.05}
+#: The (widening, share of its tops' height) steps a bunch is tried at, in order, until its roots
+#: paint :data:`FILL` of the product area (``kit_produce``): most bunches hold it as drawn; a few
+#: slender roots lying apart are widened, and a tall sparse top (stalks) is cut back last, as
+#: widening alone stops helping once the bunch's own shape no longer fits the room.
+STEPS = ((1.0, 1.0), (1.1, 1.0), (1.2, 1.0), (1.2, 0.8), (1.2, 0.65))
+#: The share of the product area a bunch's roots are drawn to paint: the gen#1111 floor (0.5)
+#: with a margin for the sampling grid.
+FILL = 0.51
 #: Kind -> the least a root is long for its width: a few roots fill the room by lying apart, not
 #: by swelling into turnips.
 SLENDER = {"": 2.4, "rainbow": 2.4, "large": 2.2, "chantenay": 1.6, "baby": 1.4}
@@ -407,13 +415,18 @@ def spaced(lk: Look, count: int, w: float, bodies: list[str]) -> list[tuple[floa
 
 
 def bodies(
-    lk: Look, count: int, base: str, gloss: str, v: Variation
+    lk: Look, count: int, base: str, gloss: str, v: Variation, step: tuple[float, float] = (1.0, 1.0)
 ) -> list[tuple[tuple[float, float, float], str]]:
     """Each root of the bunch, back first: its (dx, dy, turn) about :data:`CROWN` and its
-    drawing, a top over a glossed root (#1311's shade, ring and highlight levers act on it)."""
+    drawing, a top over a glossed root (#1311's shade, ring and highlight levers act on it).
+    ``step``, one of :data:`STEPS`, widens every root past :func:`width` (and its
+    :data:`SLENDER` cap) and cuts its tops' height: a bunch short of the fill floor is drawn so."""
+    stout, top = step
     if count < FEWEST.get(lk.arrangement, 0):
         lk = dataclasses.replace(lk, arrangement="row")
-    w = width(lk, count)
+    if top != 1.0:
+        lk = dataclasses.replace(lk, top_height=round(lk.top_height * top, 3))
+    w = width(lk, count) * stout
     colours = paints(lk, base, v, count)
     m = produce_variation.body_matrix(v, *CROWN)
     attrs = (
