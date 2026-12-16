@@ -90,10 +90,10 @@ def test_every_pile_fills_half_its_product_area(pack: str) -> None:
 
 #: Fruit -> (the point it is held by, its far end, in the shape's own units; the most the held
 #: points may spread, as a share of how far the far ends spread). A hand of bananas hangs from
-#: one crown, and a bunch of carrots is tied at its tops while its roots fan out.
+#: one crown. A carrot bunch lies in its product's own arrangement since gen#1387 (a fan, a row,
+#: a crossed pile or a heap): tests/test_carrot_look_1387.py holds a fan's roots splaying out.
 HELD = {
     "banana": ((119.0, 112.0), (326.0, 290.0), 0.25),
-    "carrot": ((200.0, 124.0), (200.0, 348.0), 0.75),
 }
 
 
