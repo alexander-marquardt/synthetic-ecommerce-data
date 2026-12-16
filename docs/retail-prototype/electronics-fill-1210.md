@@ -7,7 +7,7 @@ The work is cut into three slices, one per group of kits:
 
 1. `kit_audio`, `kit_gaming` and `kit_gadgets`: nine types (redrawn).
 2. `kit_smart_home`, `kit_office` and `kit_printers`: ten types (redrawn).
-3. `kit_electronics`: eighteen types.
+3. `kit_electronics`: eighteen types (redrawn).
 
 **Each type is drawn large, lit and shaded**, in the record's own fill, so the color still drives
 the drawing. A light from the left is laid over each face (a gradient, `kit_appliances._toned`),
@@ -57,6 +57,37 @@ Slice 2 adds the smart home, office and printer types:
   contacts. An XL one is taller.
 - **Printer**: a box seen from a little above, paper in its feeder and a sheet coming out.
 
+Slice 3 adds `kit_electronics`, every shape but the tablet:
+
+- **Smartphone**: the phone's front, its edge seen at the right, the screen lit from the left
+  under its camera cut-out. A foldable shows its fold.
+- **Basic phone**: a bar, flip or big-button phone with its keypad, drawn as a thick body.
+- **Laptop**: open, its keyboard deck seen from a little above, the screen raised behind it.
+- **Desktop computer**: a tower or a mini box seen from a little above and to its left; an
+  all-in-one is a screen on its stand.
+- **E-reader**: a reader with a page of text.
+- **Phone case**: a phone's back in its case. A clear case shows the phone through it, a rugged
+  one adds corner bumpers, a wallet one a folio cover open to its left with card slots.
+- **Screen protector**: a phone front, its glass sheet lifting off it.
+- **Charger** and **car charger**: a wall plug is a cube on its pins, a car adapter a body on its
+  socket plug, a wireless pad a disc with its cable, and a power bank a brick with charge lights.
+- **Cable**: a cable is sold coiled, so it is drawn coiled and tied, its two connectors hanging
+  below. Drawn straight, a 1 m cable covered 2% of the area.
+- **Earbuds**: the buds in their open case; an over-ear pair is drawn as headphones
+  (`kit_audio.headphones`).
+- **Laptop sleeve**: a padded sleeve with its zip.
+- **Mouse**: a wireless mouse is an oval with two buttons and a wheel, a gaming one adds side
+  buttons and a light strip, and an ergonomic one is a tall vertical grip seen from its thumb side.
+- **Keyboard**: a full or compact keyboard seen from a little above.
+- **Monitor** and **TV**: a flat, curved or ultrawide panel on its stand or its two feet.
+- **Memory card**: an SD or microSD card with its gold contacts.
+- **Dishwasher tablets** (sold as dish soap): a tub seen from a little above, its label showing a
+  tablet, and three tablets stood beside it.
+
+A monitor's and a TV's smallest screen, a cable's shortest length and a laptop sleeve's smallest
+size draw at 0.96 of the largest (`size_ladder.BOTTOMS`, 0.86): an ultrawide monitor drawn at the
+default ladder's 0.55 rung covered 14%.
+
 **Fill is measured against the product area**, `house_styles.TURN_AREA`, by
 `picture_fill_1129.measure`, on every SKU of the built templates (minimum, median, maximum):
 
@@ -81,13 +112,33 @@ Slice 2 adds the smart home, office and printer types:
 | Desk Organizer | 78 | 48.4% / 62.0% / 63.4% | 62.1% / 66.6% / 75.0% |
 | Ink Cartridge | 50 | 27.8% / 27.8% / 37.3% | 62.4% / 62.4% / 74.1% |
 | Printer | 50 | 47.2% / 50.2% / 51.5% | 72.7% / 72.9% / 73.2% |
+| Smartphone | 686 | 27.4% / 38.9% / 40.6% | 54.0% / 59.5% / 76.1% |
+| Phone Case | 690 | 47.5% / 47.5% / 47.6% | 56.4% / 57.3% / 76.4% |
+| Screen Protector | 176 | 42.3% / 42.3% / 42.3% | 62.0% / 62.0% / 62.0% |
+| Cable | 141 | 0.8% / 2.1% / 3.1% | 50.9% / 53.6% / 58.6% |
+| Laptop | 118 | 37.3% / 37.3% / 38.7% | 75.9% / 75.9% / 77.5% |
+| Charger | 98 | 15.7% / 16.3% / 30.8% | 54.8% / 57.1% / 60.8% |
+| Desktop Computer | 88 | 15.4% / 42.6% / 45.2% | 58.0% / 60.0% / 78.4% |
+| TV | 75 | 20.3% / 40.2% / 60.7% | 58.3% / 61.1% / 63.7% |
+| Laptop Sleeve | 61 | 17.4% / 29.7% / 46.9% | 63.3% / 66.9% / 69.1% |
+| Car Charger | 52 | 15.7% / 17.7% / 19.7% | 54.8% / 58.2% / 61.5% |
+| Memory Card | 47 | 16.5% / 16.5% / 43.9% | 61.0% / 61.0% / 69.6% |
+| Monitor | 46 | 14.0% / 37.0% / 41.6% | 52.8% / 63.6% / 70.2% |
+| Keyboard | 33 | 35.7% / 35.7% / 43.7% | 40.6% / 45.1% / 45.1% |
+| Earbuds | 29 | 8.7% / 16.6% / 16.6% | 58.2% / 63.6% / 63.6% |
+| E-reader | 28 | 46.2% / 46.2% / 46.2% | 58.9% / 58.9% / 58.9% |
+| Computer Mouse | 26 | 24.2% / 42.7% / 43.1% | 55.9% / 55.9% / 62.2% |
+| Basic Phone | 12 | 29.5% / 39.9% / 39.9% | 55.2% / 55.9% / 55.9% |
+| Dish Soap | 2 | 28.5% / 43.6% / 58.7% | 63.0% / 64.5% / 66.1% |
 
-**One type is the test's named exception, at its measured floor.** A soundbar sold alone (`2.0`)
-is a bar about five times as wide as it is deep, even seen from above. Drawn across the product
-area's full width it covers 34.8%, while a set with a subwoofer covers 56% to 73%. Making the bar
-taller would draw a different product.
+**Two types are the test's named exceptions, each at its measured floor.** A soundbar sold alone
+(`2.0`) is a bar about five times as wide as it is deep, even seen from above. Drawn across the
+product area's full width it covers 34.8%, while a set with a subwoofer covers 56% to 73%. Making
+the bar taller would draw a different product. A keyboard is about three times as wide as it is
+deep: seen from a little above across the full width, a full layout covers 40.6% and a compact one
+45.1%.
 
-`tests/test_fill_electronics_1210.py` renders every SKU of these nineteen types. It holds each SKU to
+`tests/test_fill_electronics_1210.py` renders every SKU of these 37 types. It holds each SKU to
 50% (or its named floor), with a highlight and a shadow, and checks that no one color paints most
 of it.
 
@@ -98,3 +149,7 @@ Slice 1, before and after:
 Slice 2, before and after:
 
 ![Slice 2: one SKU of each drawn form, and of each pack size, before (left) and after (right)](../images/electronics-fill-1210-slice2.png)
+
+Slice 3, before and after:
+
+![Slice 3: one SKU of each drawn form, before (left) and after (right)](../images/electronics-fill-1210-slice3.png)

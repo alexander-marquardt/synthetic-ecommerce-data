@@ -4,8 +4,8 @@ Every SKU of every built template that draws one of these (type, shape) pairs is
 plain sheet and measured with #1129's sweep (``picture_fill_1129.measure``): the share of the
 product area (``house_styles.TURN_AREA``) it paints, its highlight and its shadow, and whether
 one solid color paints most of it (flat). Slice 1 holds ``kit_audio``, ``kit_gaming`` and
-``kit_gadgets``; slice 2 ``kit_smart_home``, ``kit_office`` and ``kit_printers``:
-docs/retail-prototype/electronics-fill-1210.md."""
+``kit_gadgets``; slice 2 ``kit_smart_home``, ``kit_office`` and ``kit_printers``; slice 3
+``kit_electronics``: docs/retail-prototype/electronics-fill-1210.md."""
 
 from __future__ import annotations
 
@@ -43,13 +43,38 @@ TYPES = {
     ("Desk Organizer", "desk_organizer"): 78,
     ("Ink Cartridge", "ink_cartridge"): 50,
     ("Printer", "printer"): 50,
+    # slice 3: kit_electronics
+    ("Smartphone", "smartphone"): 686,
+    ("Phone Case", "phone_case"): 690,
+    ("Screen Protector", "screen_protector"): 176,
+    ("Cable", "cable"): 141,
+    ("Laptop", "laptop"): 118,
+    ("Charger", "charger"): 98,
+    ("Desktop Computer", "desktop"): 88,
+    ("TV", "tv"): 75,
+    ("Laptop Sleeve", "laptop_sleeve"): 61,
+    ("Car Charger", "charger"): 52,
+    ("Memory Card", "memory_card"): 47,
+    ("Monitor", "monitor"): 46,
+    ("Keyboard", "keyboard"): 33,
+    ("Earbuds", "earbuds"): 29,
+    ("E-reader", "e_reader"): 28,
+    ("Computer Mouse", "mouse"): 26,
+    ("Basic Phone", "basic_phone"): 12,
+    ("Dish Soap", "dishwasher_tablets"): 2,
 }
 FLOOR = 0.50
 #: The named exceptions, each one drawing (its type, shape, and the param and value that draw it)
 #: at its measured floor. A soundbar sold alone (``2.0``) is a bar about five times as wide as it
 #: is deep seen from above, and covers 34.8% across the product area's full width; a set with a
-#: subwoofer is held to 50% (``docs/retail-prototype/electronics-fill-1210.md``).
-FLOORS = {("Soundbar", "soundbar", "channels", "2.0"): 0.34}
+#: subwoofer is held to 50% (``docs/retail-prototype/electronics-fill-1210.md``). A keyboard is
+#: about three times as wide as it is deep: a full layout covers 40.6% and a compact one 45.1%
+#: across the product area's full width.
+FLOORS = {
+    ("Soundbar", "soundbar", "channels", "2.0"): 0.34,
+    ("Keyboard", "keyboard", "layout", "full"): 0.40,
+    ("Keyboard", "keyboard", "layout", "compact"): 0.45,
+}
 
 
 def _floor(rec: dict) -> float:
@@ -129,3 +154,56 @@ def test_an_on_ear_band_is_no_heavier_than_an_over_ear_band():
     """An on-ear pair sold with "a slim band" (AUH008) draws a band no thicker than an over-ear
     pair's: the fits differ by their cups, not by a heavier band."""
     assert _band_thickness("on-ear") <= _band_thickness("over-ear")
+
+
+def _kit():
+    from synthetic_ecommerce_data.domains.retail import kit_electronics as ke
+    from synthetic_ecommerce_data.domains.retail.kit import Fill
+
+    return ke, Fill(base="#336699")
+
+
+def test_a_budget_phone_has_a_wide_bezel_and_the_others_a_thin_one(monkeypatch):
+    ke, fill = _kit()
+    seen = []
+    real = ke._glass
+
+    def spy(x, y, w, h, r):
+        seen.append((x, w))
+        return real(x, y, w, h, r)
+
+    monkeypatch.setattr(ke, "_glass", spy)
+    ke.smartphone("#336699", fill, None, "budget")
+    ke.smartphone("#336699", fill, None, "flagship")
+    assert seen == [(92.0 + 18, 204.0 - 36), (92.0 + 9, 204.0 - 18)]
+
+
+def test_a_workstation_laptop_has_wider_key_rows_than_a_clamshell():
+    ke, fill = _kit()
+    keys = {f: sum(ke.PAPER2 in s for s in ke.laptop("#336699", fill, None, f))
+            for f in ("clamshell", "workstation")}  # fmt: skip
+    assert keys == {"clamshell": 4 * 12, "workstation": 4 * 14}
+
+
+def test_a_phone_case_shows_the_phone_only_when_clear_and_a_cover_only_when_wallet():
+    ke, fill = _kit()
+    phone = "#2a2a2e"
+    cases = {s: ke.phone_case("#336699", fill, None, s) for s in ("clear", "rugged", "wallet")}
+    has_phone = {s: any(phone in e for e in o) for s, o in cases.items()}
+    assert has_phone == {"clear": True, "rugged": False, "wallet": False}
+    assert len(cases["wallet"]) - len(cases["rugged"]) == 21 - 19
+    assert len(cases["clear"]) == 17
+    clear_cam, wallet_cam = ke._shade(phone, 0.3), ke._shade(fill.base, 0.4)
+
+    def has(style: str, color: str) -> bool:
+        return any(color in e for e in cases[style])
+
+    assert has("clear", clear_cam) and not has("wallet", clear_cam)
+    assert has("wallet", wallet_cam) and not has("clear", wallet_cam)
+
+
+def test_a_power_bank_lights_three_of_its_four_lamps():
+    ke, fill = _kit()
+    out = ke.charger("#336699", fill, None, "power_bank")
+    assert sum(ke.LIGHT in e for e in out) == 3
+    assert sum(ke.PAPER2 in e for e in out) == 1

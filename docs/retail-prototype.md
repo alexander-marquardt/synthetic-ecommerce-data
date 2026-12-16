@@ -287,7 +287,8 @@ kites, marble runs, water guns, trading card products, ride-on toys, glue guns, 
 kitchen scales, dolls, wooden toys and remote-control vehicles
 ([toys-fill-1209](retail-prototype/toys-fill-1209.md)), and
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
-devices, pens, pencils, calculators, school backpacks, desk organizers, printers and ink cartridges
+devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges,
+phones, computers, screens, cables, chargers and their accessories
 ([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)). The build makes
 one drawing per style, except the pizza: its `flavor` (the toppings) and
 `pack_size` (the inches, so the diameter) are per-SKU drawing params, so a pizza
