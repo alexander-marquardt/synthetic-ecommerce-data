@@ -81,6 +81,41 @@ single motifs follow in slice 4 below, and distinct heaps for the small-fruit we
 
 ![Banana, carrot and cherry piles of 1 to 7 as a hand, a bunch and a heap](../images/produce-arranged-1111-after.png)
 
+**Each carrot product draws its own bunch of its own kind (gen#1387, slice 1).** The bunch above
+was one figure: every carrot pack is three or more carrots, the fit to `ROOM` undid #1311's size
+and shape levers (`arranged` resets them), the carrot had no leaf to vary and the fan took no
+seed, so every carrot product drew the same bunch in a hue a few degrees apart. `kit_carrot.look`
+now hashes the product id into a `Look`: the root's girth, length, tip and bend; its top (a long
+feathery fern, a short tuft, a few stalks, or cut off) with its own height and spread; and how
+the bunch lies (a fan tied at its tops, a row side by side, or a crossed pile), with its own
+opening and turn. A fan or heap needs five roots; three or four lie in a row.
+
+A kind the title names (`kit_carrot.KIND_WORDS`, read by `kind_of` from the title's words, never
+named per product) sets the ranges the id picks from, so two Chantenay products are two different
+short, broad carrots:
+
+| kind | girth | length | tops | laid as |
+|---|---|---|---|---|
+| plain | 1.0 to 1.4 | 200 to 260 | any | any |
+| rainbow (purple, yellow, white and orange roots) | 1.0 to 1.3 | 200 to 240 | any | any |
+| Chantenay | 1.7 to 2.0 | 120 to 150 | any | any |
+| baby | 1.05 to 1.25 | 110 to 140 | none or a tuft | a heap, two to a tier |
+| large | 1.5 to 1.7 | 280 to 320 | a tuft, stalks or none | any |
+
+A bunch still holds the 0.50 floor. Its roots are spaced to the room's shape (`spaced`), and
+`kit_produce._bunch` measures each drawing with `sheet_cover.cover` and takes the first of
+`kit_carrot.STEPS` that paints `FILL` (0.51) of the product area: as drawn, then the roots up to
+1.2 times wider, then a tall sparse top cut to 0.8 and 0.65 of its height. Most bunches hold it
+as drawn; the steps are fixed, so a product draws the same bunch every build. Over 40 product ids
+x every kind x 3 to 7 roots (the roots alone are measured, so the pack does not change it), none
+is under the floor: the least is 0.50, and the mean by top or by arrangement 0.63 to 0.71.
+`tests/test_carrot_look_1387.py` pins twenty ids drawing twenty different bunches, a fan's roots
+splaying wider at their tips than at their crowns, the build's carrots each drawing their title's
+kind, rainbow roots in three or more colors, the kinds' order (Chantenay the least long for its
+width, baby the shortest, large the biggest) and the floor for every kind and count. A carrot
+bunch is no longer always tied at its tops (a row or a crossed pile is not), so
+`test_produce_fill_1111.py`'s tied-tops check now holds bananas only.
+
 **The punnet and the single motifs fill their picture too (slice 4).** Before it, a punnet
 (`kit_punnet.punnet`, the GRC-VEG lines) drew eight small items peeking over an opaque tray
 under a wide label band, and a fruit or vegetable motif drawn alone (`kit_motifs`: orange,

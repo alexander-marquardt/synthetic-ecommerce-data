@@ -14,13 +14,14 @@ import math
 import re
 import statistics
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 
 import pytest
 
 from synthetic_ecommerce_data.domains.retail import (
     grocery,
-    kit,
     kit_carrot,
+    kit_produce,
     sheet_cover,
     sheet_extent,
 )
@@ -43,7 +44,7 @@ class Root:
 
 
 def _tile(seed: str, kind: str = "", count: int = 5, pack: str = "bag") -> str:
-    parts = kit.shapes()["produce_pile"](
+    parts = kit_produce.produce_pile(
         ORANGE, Fill("solid", ORANGE, "#ffffff"), "Carrots", fruit="carrot", count=count,
         seed=seed, pack=pack, kind=kind,
     )  # fmt: skip
@@ -152,7 +153,7 @@ def test_rainbow_carrots_draw_three_or_more_rainbow_colors_and_plain_ones_one() 
         assert len({r.paint for r in _roots(_tile(pid))}) == 1, pid
 
 
-def _median(kind: str, count: int, measure) -> float:
+def _median(kind: str, count: int, measure: Callable[[Root], float]) -> float:
     return statistics.median([measure(_roots(_tile(pid, kind, count))[0]) for pid in IDS])
 
 

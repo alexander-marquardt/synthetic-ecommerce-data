@@ -14,7 +14,9 @@ product moves no other:
   its own opening and its turn on the sheet.
 
 The bunch is spaced to the room's shape (:func:`spaced`), so a slim root's bunch still fills
-#1111's floor: its roots lie closer, never farther apart than a root's width.
+#1111's floor: its roots lie closer, never farther apart than a root's width. A bunch that still
+falls short is drawn at the first of :data:`STEPS` (wider roots, then a shorter top) that holds it
+(``kit_produce._bunch``).
 
 A kind the title names wins over the id (:data:`KIND_WORDS`): it sets the ranges the id picks
 from, so two Chantenay products are still two different short, broad carrots. Rainbow carrots
@@ -31,6 +33,7 @@ import dataclasses
 import math
 import re
 import zlib
+from typing import TypeVar
 
 from synthetic_ecommerce_data.domains.retail import produce_variation, sheet_extent
 from synthetic_ecommerce_data.domains.retail.kit import (
@@ -134,6 +137,14 @@ OPENINGS = {
 #: crossed pile's point either way, so their tapers leave more of the room empty than a row's;
 #: a row's lie apart at their tips.
 STOUT = {"fan": 1.3, "crossed": 1.1, "row": 1.05}
+#: The (widening, share of its tops' height) steps a bunch is tried at, in order, until its roots
+#: paint :data:`FILL` of the product area (``kit_produce``): most bunches hold it as drawn; a few
+#: slender roots lying apart are widened, and a tall sparse top (stalks) is cut back last, as
+#: widening alone stops helping once the bunch's own shape no longer fits the room.
+STEPS = ((1.0, 1.0), (1.1, 1.0), (1.2, 1.0), (1.2, 0.8), (1.2, 0.65))
+#: The share of the product area a bunch's roots are drawn to paint: the gen#1111 floor (0.5)
+#: with a margin for the sampling grid.
+FILL = 0.51
 #: Kind -> the least a root is long for its width: a few roots fill the room by lying apart, not
 #: by swelling into turnips.
 SLENDER = {"": 2.4, "rainbow": 2.4, "large": 2.2, "chantenay": 1.6, "baby": 1.4}
@@ -189,7 +200,10 @@ def kind_of(fruit: str, title: str) -> str:
     return next((kind for word, kind in KIND_WORDS.get(fruit, ()) if word in words), "")
 
 
-def _pick(seed: str, field: str, levels: tuple):
+_T = TypeVar("_T")
+
+
+def _pick(seed: str, field: str, levels: tuple[_T, ...]) -> _T:
     return levels[zlib.crc32(f"{seed}:carrot:{field}".encode()) % len(levels)]
 
 
@@ -407,13 +421,23 @@ def spaced(lk: Look, count: int, w: float, bodies: list[str]) -> list[tuple[floa
 
 
 def bodies(
-    lk: Look, count: int, base: str, gloss: str, v: Variation
+    lk: Look,
+    count: int,
+    base: str,
+    gloss: str,
+    v: Variation,
+    step: tuple[float, float] = (1.0, 1.0),
 ) -> list[tuple[tuple[float, float, float], str]]:
     """Each root of the bunch, back first: its (dx, dy, turn) about :data:`CROWN` and its
-    drawing, a top over a glossed root (#1311's shade, ring and highlight levers act on it)."""
+    drawing, a top over a glossed root (#1311's shade, ring and highlight levers act on it).
+    ``step``, one of :data:`STEPS`, widens every root past :func:`width` (and its
+    :data:`SLENDER` cap) and cuts its tops' height: a bunch short of the fill floor is drawn so."""
+    stout, top = step
     if count < FEWEST.get(lk.arrangement, 0):
         lk = dataclasses.replace(lk, arrangement="row")
-    w = width(lk, count)
+    if top != 1.0:
+        lk = dataclasses.replace(lk, top_height=round(lk.top_height * top, 3))
+    w = width(lk, count) * stout
     colors = paints(lk, base, v, count)
     m = produce_variation.body_matrix(v, *CROWN)
     attrs = (
