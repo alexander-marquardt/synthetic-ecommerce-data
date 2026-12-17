@@ -134,23 +134,27 @@ def _hero(rec: dict) -> str:
     return json.dumps([drawn, film_emblems.emblem_of_id(rec["product_id"])], sort_keys=True)
 
 
-def picture_sharing(recs: list[dict]) -> dict[str, Any]:
+def picture_sharing(recs: list[dict], among: frozenset[str] | None = None) -> dict[str, Any]:
     """The products that share a picture with another product of their leaf: the same
     :func:`picture_key`, or the same :func:`range_key`. ``leaves`` holds each leaf that has any:
-    its products, those that share, and their share."""
+    its products, those that share, and their share. With ``among``, only the products whose ids
+    it holds are counted, each against every product of ``recs`` (gen#1023: the WANDS share)."""
     keys = [(picture_key(r), range_key(r)) for r in recs]
     pictures = collections.Counter(picture for picture, _ in keys)
     ranges = collections.Counter(in_range for _, in_range in keys)
     styles: collections.Counter[str] = collections.Counter()
     sharing: collections.Counter[str] = collections.Counter()
     for rec, (picture, in_range) in zip(recs, keys, strict=True):
+        if among is not None and rec["product_id"] not in among:
+            continue
         styles[rec["category_leaf"]] += 1
         sharing[rec["category_leaf"]] += pictures[picture] > 1 or ranges[in_range] > 1
     shared = sum(sharing.values())
+    counted = sum(styles.values())
     return {
-        "styles": len(recs),
+        "styles": counted,
         "sharing": shared,
-        "share": round(shared / len(recs), 4) if recs else 0.0,
+        "share": round(shared / counted, 4) if counted else 0.0,
         "largest_group": max([*pictures.values(), *ranges.values()], default=0),
         "leaves": {
             leaf: {"styles": styles[leaf], "sharing": n, "share": round(n / styles[leaf], 4)}
