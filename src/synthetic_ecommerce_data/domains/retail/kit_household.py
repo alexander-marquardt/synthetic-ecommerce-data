@@ -222,7 +222,7 @@ def saucepan(
     unit = min(336 / max(span(row) for row in rows), 310 / (height * (rows[0][0] + 0.75 * rows[1][0])))
     out = [_LIT_DEFS, _shadow(200, 350, 175)]
     bases = (352 - 0.75 * height * unit * rows[1][0], 352.0)
-    for row, base in zip(rows, bases, strict=True):
+    for row, base in ((rows[0], bases[0]), (rows[1], bases[1])):
         x = 200 - span(row) * unit / 2
         for r in row:
             w = r * unit
