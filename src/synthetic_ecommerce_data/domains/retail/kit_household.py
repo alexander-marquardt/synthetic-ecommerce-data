@@ -1,24 +1,27 @@
 """Household shapes for the retail drawing kit (gen#200): cookware, bins, storage, laundry.
 
-Each type of :mod:`household_rows` has its own flat drawing in the kit's house style:
+Each type of :mod:`household_rows` has its own drawing in the kit's house style:
 outlines in the kit's ink, the record's fill (color and pattern) on the product's main
-surface, so a shopper tells a saucepan from a skillet, a pedal bin from a recycling bin
-and a spin mop from a mop bucket at thumbnail size.
+surface, lit on its left and shaded on its right on a ground shadow, filling at least half of
+the product area or its named floor (#1208), so a shopper tells a saucepan from a skillet, a
+pedal bin from a recycling bin and a spin mop from a mop bucket at thumbnail size.
 
 ==============  ==================================================  ========================
 shape           draws                                               params
 ==============  ==================================================  ========================
-saucepan        one pan from the side, or a set's pans in a row     count, lid
-                (one ``class="pan"`` group per piece)
-frying_pan      a pan in three-quarter view: frying, skillet, wok,  kind, coating
-                griddle (ridged) or crepe (shallow)
+saucepan        one pan from above at an angle, or a set's pans in  count, lid
+                two rows (one ``class="pan"`` group per piece)
+frying_pan      a pan from above at an angle: frying, skillet,      kind, coating
+                wok, griddle (ridged) or crepe (shallow)
 casserole       a lidded pot with two loop handles; glass is clear  form, material
 kitchen_bin     a tall bin: a pedal, a touch-top button, a sensor   kind, compartments
                 panel, or a lid split per compartment
 storage_box     a lidded or open box; clear plastic shows inside    form, lid, clear, material
 laundry_basket  a basket, hamper, folding or two-compartment one    kind, material
-mop             a spin mop, flat mop, sponge mop or a mop bucket    kind
-clothes_airer   a folding, tower, heated or wall-mounted airer      kind, tiers
+mop             a spin mop in its bucket, a flat mop with spare     kind
+                pads, a sponge mop or a mop bucket
+clothes_airer   a folding, tower, heated or wall-mounted airer of   kind, tiers
+                filled, lit tubes
 ==============  ==================================================  ========================
 
 A drawing never prints a size: a style's sizes share one image per colorway, so a number
@@ -30,6 +33,8 @@ is drawn as that many marked groups, which ``tests/test_retail_household_200.py`
 # ruff: noqa: E501 -- SVG path literals read better whole than wrapped (prototype only).
 
 from __future__ import annotations
+
+from itertools import pairwise
 
 from synthetic_ecommerce_data.domains.retail import ground_shadow
 from synthetic_ecommerce_data.domains.retail.kit import (
@@ -112,223 +117,194 @@ def _steps(a: float, b: float, step: float) -> list[float]:
     return out
 
 
+#: The light laid over a body (#1208): ``hh-lit`` runs across it, lit on its left, its own color
+#: in the middle and shaded on its right; ``hh-tube`` runs down a bar, lit on top, shaded under.
+#: Both are in the box of the face they lie on, so one definition serves every face.
+_LIT_DEFS = (
+    '<linearGradient id="hh-lit" x1="0" y1="0" x2="1" y2="0">'
+    '<stop offset="0" stop-color="#ffffff" stop-opacity=".36"/>'
+    '<stop offset=".42" stop-color="#ffffff" stop-opacity="0"/>'
+    '<stop offset="1" stop-color="#000000" stop-opacity=".28"/></linearGradient>'
+    '<linearGradient id="hh-tube" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#ffffff" stop-opacity=".5"/>'
+    '<stop offset=".45" stop-color="#ffffff" stop-opacity="0"/>'
+    '<stop offset="1" stop-color="#000000" stop-opacity=".34"/></linearGradient>'
+)
+
+
+def _lit(d: str, light: str = "hh-lit") -> str:
+    """The light over the face ``d`` (its outline is the face's own, so none is drawn)."""
+    return f'<path class="lit" d="{d}" fill="url(#{light})" stroke="none"/>'
+
+
+def _face(d: str, paint: str, extra: str = "") -> list[str]:
+    """A front face in the record's fill, with the light laid over it."""
+    return [_path(d, paint, LW, extra), _lit(d)]
+
+
+def _bar(x0: float, y0: float, x1: float, y1: float, w: float, color: str) -> list[str]:
+    """A tube from (x0, y0) to (x1, y1), ``w`` thick, filled and lit as a round bar."""
+    length = max(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5, 1e-6)
+    nx, ny = -(y1 - y0) / length * w / 2, (x1 - x0) / length * w / 2
+    if ny < 0:
+        nx, ny = -nx, -ny
+    d = (f"M{x0 - nx:.1f},{y0 - ny:.1f} L{x1 - nx:.1f},{y1 - ny:.1f} "
+         f"L{x1 + nx:.1f},{y1 + ny:.1f} L{x0 + nx:.1f},{y0 + ny:.1f} Z")  # fmt: skip
+    return [_path(d, color, 1.0), _lit(d, "hh-tube")]
+
+
+def _rim_ell(cx: float, cy: float, rx: float, ry: float) -> str:
+    """An ellipse as a closed path, for a face the light is laid over."""
+    return (f"M{cx - rx:.1f},{cy:.1f} A{rx:.1f},{ry:.1f} 0 1 0 {cx + rx:.1f},{cy:.1f} "
+            f"A{rx:.1f},{ry:.1f} 0 1 0 {cx - rx:.1f},{cy:.1f} Z")  # fmt: skip
+
+
+def _wall(cx: float, top: float, w: float, wall: float, ry: float) -> str:
+    """A round vessel's wall seen from above at an angle: straight sides ``wall`` deep from its
+    rim's center line, and the near half of its base ellipse (``ry`` deep) below."""
+    left, right = cx - w / 2, cx + w / 2
+    return (f"M{left:.1f},{top:.1f} L{left:.1f},{top + wall:.1f} A{w / 2:.1f},{ry:.1f} 0 0 0 "
+            f"{right:.1f},{top + wall:.1f} L{right:.1f},{top:.1f} Z")  # fmt: skip
+
+
 # --------------------------------------------------------------------------
 # Cookware
 # --------------------------------------------------------------------------
 
+#: A saucepan seen from above at an angle, per unit of its width: the rim's half-depth and the
+#: wall's depth under it (#1208). Its whole height, rim to base, is ``2 * PAN_RY + PAN_WALL``.
+PAN_RY, PAN_WALL = 0.28, 0.42
+
 
 def _pan(cx: float, base: float, w: float, paint: str, fill: Fill, lid: str, handle: bool) -> str:
-    """One saucepan from the side: a straight-walled body, its rim, a long handle, a lid."""
-    h = w * 0.62
-    top = base - h
-    body = (f"M{cx - w / 2:.1f},{top:.1f} L{cx - w / 2:.1f},{base - 12:.1f} Q{cx - w / 2:.1f},{base:.1f} {cx - w / 2 + 12:.1f},{base:.1f} "
-            f"L{cx + w / 2 - 12:.1f},{base:.1f} Q{cx + w / 2:.1f},{base:.1f} {cx + w / 2:.1f},{base - 12:.1f} L{cx + w / 2:.1f},{top:.1f} Z")  # fmt: skip
+    """One saucepan seen from above at an angle: its round wall in the fill, lit on the left
+    and shaded on the right, its rim, a long handle reaching up to the right, and its lid."""
+    ry, wall = w * PAN_RY, w * PAN_WALL
+    top = base - ry - wall
+    right = cx + w / 2
     parts = []
     if handle:
-        hx = cx + w / 2
-        parts.append(
-            _path(
-                f"M{hx:.1f},{top + 8:.1f} L{hx + w * 0.72:.1f},{top - 6:.1f} L{hx + w * 0.74:.1f},{top + 6:.1f} L{hx:.1f},{top + 22:.1f} Z",
-                STEEL_DARK,
-            )
-        )
-    parts += [_path(body, paint), _line(f"M{cx - w / 2 + 6:.1f},{top + 16:.1f} L{cx + w / 2 - 6:.1f},{top + 16:.1f}", 1.2, ' stroke-opacity=".5"'),
-              _ell(cx, top, w / 2 + 2, w * 0.07, _shade(fill.base, 0.25), LW_DETAIL)]  # fmt: skip
-    if lid != "none":
+        parts += _bar(right - w * 0.08, top + ry * 0.2, right + w * 0.3, top - w * 0.2, w * 0.085, STEEL_DARK)
+    parts += _face(_wall(cx, top, w, wall, ry), paint)
+    parts.append(_line(f"M{cx - w / 2 + 4:.1f},{top + wall * 0.32:.1f} A{w / 2 - 4:.1f},{ry:.1f} 0 0 0 {cx + w / 2 - 4:.1f},{top + wall * 0.32:.1f}", 1.2, ' stroke-opacity=".45"'))
+    parts.append(_ell(cx, top, w / 2, ry, _shade(fill.base, 0.4)))
+    if lid == "none":
+        parts.append(_ell(cx, top + ry * 0.12, w / 2 - 8, ry - 6, _shade(fill.base, 0.55), LW_DETAIL))
+    else:
         glass = lid == "glass"
-        dome = f"M{cx - w / 2 - 3:.1f},{top:.1f} Q{cx:.1f},{top - w * 0.36:.1f} {cx + w / 2 + 3:.1f},{top:.1f} Z"
-        parts.append(
-            _path(dome, GLASS if glass else STEEL, LW, ' fill-opacity=".75"' if glass else "")
-        )
-        parts.append(
-            _rect(
-                cx - 10, top - w * 0.18 - 12, 20, 12, BLACK if glass else STEEL_DARK, 3, LW_DETAIL
-            )
-        )
-        if glass:
-            parts.append(
-                _highlight(
-                    f"M{cx - w * 0.3:.1f},{top - 6:.1f} Q{cx - w * 0.15:.1f},{top - w * 0.15:.1f} {cx:.1f},{top - w * 0.17:.1f}",
-                    3,
-                    0.7,
-                )
-            )
+        rim = _rim_ell(cx, top - 3, w / 2 + 2, ry + 1)
+        parts.append(_path(rim, GLASS if glass else STEEL, LW, ' fill-opacity=".8"' if glass else ""))
+        parts.append(_lit(rim))
+        parts.append(_ell(cx, top - 3, w / 2 - 10, ry - 8, "none", 1.2))
+        parts.append(_rect(cx - w * 0.04, top - ry * 0.3 - 4, w * 0.08, ry * 0.3 + 2, STEEL_DARK, 2, LW_DETAIL))
+        parts.append(_ell(cx, top - ry * 0.3 - 4, w * 0.11, w * 0.035, BLACK if glass else STEEL_DARK, LW_DETAIL))
+        parts.append(_highlight(f"M{cx - w * 0.36:.1f},{top - ry * 0.25:.1f} Q{cx - w * 0.22:.1f},{top - ry * 0.75:.1f} {cx - w * 0.02:.1f},{top - ry * 0.8:.1f}", 4, 0.7))
+    parts.append(_highlight(f"M{cx - w * 0.42:.1f},{top + ry * 0.5:.1f} L{cx - w * 0.42:.1f},{top + wall * 0.85:.1f}", 5, 0.4))
     return _group("pan", parts)
 
 
 def saucepan(
     paint: str, fill: Fill, label: str | None, count: str = "1", lid: str = "glass"
 ) -> list[str]:
-    """One saucepan with its handle, or a set's ``count`` pans in a row, largest first.
+    """One saucepan with its handle, or a set's ``count`` pans in two rows, largest at the back
+    left, so the set reads as many pans at the size of the picture (#1208).
 
-    A set's handles tuck behind the next pan, so each pan is drawn left to right."""
+    A pan's handle tucks behind the next pan, so each row is drawn left to right, back first."""
     n = _n(count, 1)
     if n == 1:
-        return [_shadow(160, 318, 120), _pan(160, 312, 190, paint, fill, lid, True)]
-    raw = [1 - 0.1 * i for i in range(n)]
-    gap = 10.0
-    widths = [r * (300 - gap * (n - 1)) / sum(raw) for r in raw]  # the last handle fits too
-    xs, x = [], 12.0
-    for w in widths:
-        xs.append(x + w / 2)
-        x += w + gap
-    out = [_shadow(200, 318, 180)]
-    for cx, w in zip(xs, widths, strict=True):
-        out.append(_pan(cx, 312, w, paint, fill, lid, True))
+        return [_LIT_DEFS, _shadow(170, 350, 140), _pan(170, 350, 270, paint, fill, lid, True)]
+    raw = [1 - 0.07 * i for i in range(n)]
+    back = n // 2  # the fewer, larger pans stand behind
+    rows = [raw[:back], raw[back:]]
+    lap, reach, height = 0.2, 0.28, 2 * PAN_RY + PAN_WALL + 0.1  # knob included
+
+    def span(row: list[float]) -> float:
+        return row[0] + sum(r * (1 - lap) for r in row[1:]) + row[-1] * reach
+
+    unit = min(336 / max(span(row) for row in rows), 310 / (height * (rows[0][0] + 0.75 * rows[1][0])))
+    out = [_LIT_DEFS, _shadow(200, 350, 175)]
+    bases = (352 - 0.75 * height * unit * rows[1][0], 352.0)
+    for row, base in ((rows[0], bases[0]), (rows[1], bases[1])):
+        x = 200 - span(row) * unit / 2
+        for r in row:
+            w = r * unit
+            out.append(_pan(x + w / 2, base, w, paint, fill, lid, True))
+            x += w * (1 - lap)
     return out
 
 
 def frying_pan(
     paint: str, fill: Fill, label: str | None, kind: str = "frying", coating: str = "non-stick"
 ) -> list[str]:
-    """A pan seen from above at an angle: the outside in the fill, the cooking surface in its
-    coating's color. A skillet has pour spouts and a helper handle, a wok a deep bowl, a
-    griddle ridges, a crepe pan a shallow wall."""
+    """A pan seen from above at an angle, its handle reaching up to the right: the outside in
+    the fill, lit on the left and shaded on the right, the cooking surface in its coating's
+    color. A skillet has pour spouts and a helper handle, a wok a deep bowl and a wooden
+    handle, a griddle ridges, a crepe pan a shallow wall."""
     surface = COATINGS.get(coating, COATINGS["non-stick"])
-    cx, cy, rx, ry = 170.0, 200.0, 125.0, 72.0
-    wall = {"crepe": 8, "wok": 0, "skillet": 30, "griddle": 24}.get(kind, 22)
-    out = [_shadow(cx, cy + ry + wall + 16, rx)]
+    wall = {"crepe": 10, "wok": 0, "skillet": 30, "griddle": 26}.get(kind, 24)
+    rx, ry = (150.0, 116.0) if kind == "wok" else (150.0, 126.0)
+    cx = 180.0
+    deep = 80.0 if kind == "wok" else 0.0
+    cy = 348.0 - ry - wall - deep
+    out = [_LIT_DEFS, _shadow(cx, 350, rx * 0.95)]
+    hx0, hy0 = cx + rx * 0.82, cy - ry * 0.42
+    out += _bar(hx0, hy0, 368, cy - ry - 22, 24, WOOD if kind == "wok" else (BLACK if kind != "skillet" else paint))
+    if kind == "skillet":
+        out += _bar(cx - rx * 0.86, cy + ry * 0.3, cx - rx - 6, cy + ry * 0.5, 22, paint)
     if kind == "wok":
-        out.append(
-            _path(
-                f"M{cx + rx - 4},{cy - 4} L{cx + rx + 84},{cy - 44} L{cx + rx + 90},{cy - 30} L{cx + rx},{cy + 14} Z",
-                WOOD,
-            )
-        )
-        out.append(
-            _path(
-                f"M{cx - rx:.1f},{cy:.1f} Q{cx - rx + 20:.1f},{cy + ry + 70:.1f} {cx:.1f},{cy + ry + 74:.1f} Q{cx + rx - 20:.1f},{cy + ry + 70:.1f} {cx + rx:.1f},{cy:.1f} Z",
-                paint,
-            )
-        )
-        out.append(
-            _line(
-                f"M{cx - rx - 2},{cy - 6} Q{cx - rx - 34},{cy - 4} {cx - rx - 6},{cy + 16}",
-                5,
-                stroke=STEEL_DARK,
-            )
-        )
-        out += [
-            _ell(cx, cy, rx, ry, surface),
-            _ell(cx, cy + 6, rx * 0.55, ry * 0.5, _shade(surface, 0.15), LW_DETAIL),
-        ]
-        return out
-    out.append(_path(f"M{cx + rx - 6},{cy - 6} L{cx + rx + 92},{cy - 34} Q{cx + rx + 104},{cy - 26} {cx + rx + 94},{cy - 16} L{cx + rx - 2},{cy + 14} Z",
-                     BLACK if kind != "skillet" else paint))  # fmt: skip
-    if kind == "skillet":
-        out.append(
-            _path(
-                f"M{cx - rx + 4},{cy - 14} Q{cx - rx - 34},{cy - 4} {cx - rx + 6},{cy + 18} Z",
-                paint,
-            )
-        )
-    out.append(
-        _path(
-            f"M{cx - rx:.1f},{cy:.1f} L{cx - rx + 6:.1f},{cy + wall:.1f} A{rx - 6:.1f},{ry - 4:.1f} 0 0 0 {cx + rx - 6:.1f},{cy + wall:.1f} L{cx + rx:.1f},{cy:.1f} Z",
-            paint,
-        )
-    )
+        bowl = f"M{cx - rx:.1f},{cy:.1f} C{cx - rx:.1f},{cy + ry + deep:.1f} {cx + rx:.1f},{cy + ry + deep:.1f} {cx + rx:.1f},{cy:.1f} Z"
+        out += _face(bowl, paint)
+    else:
+        out += _face(_wall(cx, cy, rx * 2, wall, ry), paint)
     out.append(_ell(cx, cy, rx, ry, paint))
-    inner = 0.95 if kind == "crepe" else 0.86
-    out.append(_ell(cx, cy + 3, rx * inner, ry * inner, surface, LW_DETAIL))
+    inner = 0.95 if kind == "crepe" else 0.88
+    cook = _rim_ell(cx, cy + 4, rx * inner, ry * inner)
+    out += [_path(cook, surface, LW_DETAIL), _lit(cook)]
+    if kind == "wok":
+        out.append(_ell(cx, cy + 10, rx * 0.5, ry * 0.42, _shade(surface, 0.15) if surface != "#2b2b2e" else "#3d3d42", LW_DETAIL))
     if kind == "skillet":
-        out += [_path(f"M{cx - 14},{cy - ry + 1} L{cx},{cy - ry - 9} L{cx + 14},{cy - ry + 1} Z", paint, LW_DETAIL),
-                _path(f"M{cx - 14},{cy + ry - 1} L{cx},{cy + ry + 9} L{cx + 14},{cy + ry - 1} Z", paint, LW_DETAIL)]  # fmt: skip
+        out += [_path(f"M{cx - 16},{cy - ry + 1} L{cx},{cy - ry - 11} L{cx + 16},{cy - ry + 1} Z", paint, LW_DETAIL),
+                _path(f"M{cx - 16},{cy + ry - 1} L{cx},{cy + ry + 11} L{cx + 16},{cy + ry - 1} Z", paint, LW_DETAIL)]  # fmt: skip
     if kind == "griddle":
-        for i in range(-5, 6):
-            x = cx + i * rx * 0.15
-            dy = ry * 0.84 * (max(0.0, 1 - ((x - cx) / (rx * 0.86)) ** 2)) ** 0.5
-            out.append(
-                _line(
-                    f"M{x:.1f},{cy + 3 - dy:.1f} L{x:.1f},{cy + 3 + dy:.1f}",
-                    3,
-                    stroke=_tint(surface, 0.3),
-                )
-            )
-    out.append(
-        _highlight(
-            f"M{cx - rx * 0.6:.1f},{cy - ry * 0.35:.1f} Q{cx - rx * 0.3:.1f},{cy - ry * 0.65:.1f} {cx:.1f},{cy - ry * 0.68:.1f}",
-            4,
-            0.35,
-        )
-    )
+        for i in range(-6, 7):
+            x = cx + i * rx * 0.13
+            dy = ry * 0.86 * (max(0.0, 1 - ((x - cx) / (rx * 0.88)) ** 2)) ** 0.5
+            out.append(_line(f"M{x:.1f},{cy + 4 - dy:.1f} L{x:.1f},{cy + 4 + dy:.1f}", 3, stroke=_tint(surface, 0.3)))
+    out.append(_highlight(f"M{cx - rx * 0.62:.1f},{cy - ry * 0.38:.1f} Q{cx - rx * 0.32:.1f},{cy - ry * 0.7:.1f} {cx:.1f},{cy - ry * 0.72:.1f}", 5, 0.4))
     return out
 
 
 def casserole(
     paint: str, fill: Fill, label: str | None, form: str = "round", material: str = "cast iron"
 ) -> list[str]:
-    """A lidded casserole from the side with two loop handles; an oval one is longer and
-    lower. A glass dish is clear: the fill shows faintly, and the inside shows through."""
+    """A lidded casserole seen from above at an angle, with two loop handles and a knob; an
+    oval one is longer and lower. A glass dish is clear: the fill shows faintly over it."""
     oval = form == "oval"
-    w, h = (290.0, 112.0) if oval else (226.0, 132.0)
-    cx, base = 200.0, 320.0
-    top = base - h
+    w, wall = (318.0, 118.0) if oval else (282.0, 146.0)
+    ry = w * (0.15 if oval else 0.18)
+    cx, base = 200.0, 350.0
+    top = base - ry - wall
     glass = material == "glass"
-    body = f"M{cx - w / 2:.1f},{top:.1f} L{cx - w / 2 + 4:.1f},{base - 18:.1f} Q{cx - w / 2 + 8:.1f},{base:.1f} {cx - w / 2 + 30:.1f},{base:.1f} L{cx + w / 2 - 30:.1f},{base:.1f} Q{cx + w / 2 - 8:.1f},{base:.1f} {cx + w / 2 - 4:.1f},{base - 18:.1f} L{cx + w / 2:.1f},{top:.1f} Z"
     op = ' fill-opacity=".45"' if glass else ""
-    out = [_shadow(cx, base + 6, w * 0.55)]
+    out = [_LIT_DEFS, _shadow(cx, base, w * 0.5)]
     for side in (-1, 1):
         x = cx + side * w / 2
-        out.append(
-            _path(
-                f"M{x:.1f},{top + 18:.1f} Q{x + side * 34:.1f},{top + 24:.1f} {x:.1f},{top + 50:.1f}",
-                "none",
-                7,
-                stroke=INK,
-            )
-        )
-        out.append(
-            _path(
-                f"M{x:.1f},{top + 18:.1f} Q{x + side * 34:.1f},{top + 24:.1f} {x:.1f},{top + 50:.1f}",
-                "none",
-                4,
-                stroke=_tint(fill.base, 0.2) if not glass else GLASS,
-            )
-        )
-    out.append(_path(body, paint, LW, op))
+        lug = f"M{x - side * 4:.1f},{top + 10:.1f} Q{x + side * 34:.1f},{top + 6:.1f} {x + side * 26:.1f},{top + 40:.1f} L{x - side * 4:.1f},{top + 48:.1f} Z"
+        out.append(_path(lug, _shade(fill.base, 0.15) if not glass else GLASS, LW, op))
+    out += _face(_wall(cx, top, w, wall, ry), paint, op)
     if glass:
-        out.append(
-            _line(
-                f"M{cx - w / 2 + 14:.1f},{base - 40:.1f} Q{cx:.1f},{base - 22:.1f} {cx + w / 2 - 14:.1f},{base - 40:.1f}",
-                1.6,
-                ' stroke-opacity=".5"',
-            )
-        )
+        out.append(_line(f"M{cx - w / 2 + 14:.1f},{top + wall * 0.55:.1f} A{w / 2 - 14:.1f},{ry:.1f} 0 0 0 {cx + w / 2 - 14:.1f},{top + wall * 0.55:.1f}", 1.6, ' stroke-opacity=".5"'))
     else:
-        out.append(
-            _path(
-                f"M{cx - w / 2 + 2:.1f},{top + 26:.1f} L{cx + w / 2 - 2:.1f},{top + 26:.1f}",
-                "none",
-                1.4,
-                ' stroke-opacity=".45"',
-            )
-        )
-    out.append(_ell(cx, top, w / 2 + 6, 13, paint, LW, op))
-    out.append(
-        _path(
-            f"M{cx - w / 2 + 2:.1f},{top - 4:.1f} Q{cx:.1f},{top - (52 if not oval else 44):.1f} {cx + w / 2 - 2:.1f},{top - 4:.1f} Z",
-            paint,
-            LW,
-            op,
-        )
-    )
-    out.append(
-        _rect(
-            cx - 22,
-            top - (44 if not oval else 37) - 14,
-            44,
-            16,
-            STEEL if not glass else GLASS,
-            6,
-            LW_DETAIL,
-        )
-    )
-    out.append(
-        _highlight(
-            f"M{cx - w * 0.36:.1f},{top + 40:.1f} L{cx - w * 0.36:.1f},{base - 30:.1f}", 6, 0.35
-        )
-    )
+        out.append(_line(f"M{cx - w / 2 + 2:.1f},{top + 24:.1f} A{w / 2 - 2:.1f},{ry:.1f} 0 0 0 {cx + w / 2 - 2:.1f},{top + 24:.1f}", 1.4, ' stroke-opacity=".45"'))
+    lid = _rim_ell(cx, top - 4, w / 2 + 6, ry + 4)
+    out += [_path(lid, paint, LW, op), _lit(lid)]
+    dome = f"M{cx - w * 0.4:.1f},{top - 4:.1f} Q{cx:.1f},{top - ry - 46:.1f} {cx + w * 0.4:.1f},{top - 4:.1f} Q{cx:.1f},{top + ry * 0.55:.1f} {cx - w * 0.4:.1f},{top - 4:.1f} Z"
+    out += [_path(dome, _tint(fill.base, 0.12) if not glass else GLASS, LW_DETAIL, op), _lit(dome)]
+    knob_y = top - ry * 0.5 - 30
+    out += [_rect(cx - 9, knob_y + 4, 18, 18, STEEL if not glass else GLASS, 3, LW_DETAIL),
+            _ell(cx, knob_y + 4, 26, 9, STEEL if not glass else GLASS, LW_DETAIL)]  # fmt: skip
+    out.append(_highlight(f"M{cx - w * 0.4:.1f},{top + ry * 0.6:.1f} L{cx - w * 0.4:.1f},{top + wall * 0.85:.1f}", 6, 0.4))
+    out.append(_highlight(f"M{cx - w * 0.3:.1f},{top - 10:.1f} Q{cx - w * 0.15:.1f},{top - ry - 10:.1f} {cx:.1f},{top - ry - 16:.1f}", 4, 0.6))
     return out
 
 
@@ -343,147 +319,99 @@ RECYCLE_TABS = ("#3f8f4a", "#3f6fb5", "#c8312e", "#d4a32a")
 def kitchen_bin(
     paint: str, fill: Fill, label: str | None, kind: str = "pedal", compartments: str = "1"
 ) -> list[str]:
-    """A tall bin with a lid. A pedal bin has a foot pedal, a touch-top bin a button on the
-    lid, a sensor bin a dark sensor window, a recycling bin one lid per compartment, each
-    with its colored tab (``class="lid-segment"``)."""
-    x0, x1, top, base = 118.0, 282.0, 112.0, 352.0
+    """A tall bin seen from the front and a little to its right, so its side shows in shade,
+    with its lid. A pedal bin has a foot pedal, a touch-top bin a button on the lid, a sensor
+    bin a dark sensor window, a recycling bin one lid per compartment, each with its colored
+    tab (``class="lid-segment"``)."""
     recycling = kind == "recycling"
     n = _n(compartments, 2) if recycling else 1
-    if recycling:
-        x0, x1 = 200 - 52 * n - 30, 200 + 52 * n + 30
-    out = [
-        _shadow(200, base + 4, min((x1 - x0) * 0.6, 190)),  # a 3-bin shadow stays on the sheet
-        _path(
-            f"M{x0},{top} L{x0 + 6},{base - 8} Q{x0 + 6},{base} {x0 + 14},{base} L{x1 - 14},{base} Q{x1 - 6},{base} {x1 - 6},{base - 8} L{x1},{top} Z",
-            paint,
-        ),  # fmt: skip
-        _highlight(f"M{x0 + 22},{top + 24} L{x0 + 26},{base - 26}", 7, 0.3),
-    ]
+    dx, dy = (40.0, -24.0) if recycling else (60.0, -34.0)
+    x0 = 36.0 if recycling and n > 2 else (46.0 if recycling else 64.0)
+    x1 = 368.0 - dx if recycling and n > 2 else (360.0 - dx if recycling else 272.0)
+    top, base = (132.0 if recycling else 112.0), 346.0
+    side = f"M{x1},{top} L{x1 + dx},{top + dy} L{x1 + dx},{base + dy} L{x1},{base} Z"
+    front = f"M{x0},{top} L{x1},{top} L{x1},{base - 8} Q{x1},{base} {x1 - 8},{base} L{x0 + 8},{base} Q{x0},{base} {x0},{base - 8} Z"
+    out = [_LIT_DEFS, _shadow((x0 + x1 + dx) / 2, base, (x1 + dx - x0) * 0.52),
+           _path(side, _shade(fill.base, 0.3)), *_face(front, paint),
+           _highlight(f"M{x0 + 18},{top + 24} L{x0 + 18},{base - 26}", 7, 0.35)]  # fmt: skip
     if kind == "pedal":
-        out += [
-            _path(
-                f"M{184},{base - 6} L{216},{base - 6} L{224},{base + 14} L{176},{base + 14} Z",
-                BLACK,
-                LW_DETAIL,
-            )
-        ]
+        mid = (x0 + x1) / 2
+        out.append(_path(f"M{mid - 30},{base - 4} L{mid + 30},{base - 4} L{mid + 38},{base + 10} L{mid - 38},{base + 10} Z", BLACK, LW_DETAIL))
     if recycling:
-        seg = (x1 - x0 + 8) / n
+        seg = (x1 - x0) / n
         for i in range(n):
-            a = x0 - 4 + i * seg
+            a = x0 + i * seg
             out.append(_group("lid-segment", [
-                _path(f"M{a + 2:.1f},{top} L{a + 6:.1f},{top - 20} L{a + seg - 6:.1f},{top - 20} L{a + seg - 2:.1f},{top} Z", _shade(fill.base, 0.12)),
-                _rect(a + seg / 2 - 16, top - 30, 32, 10, RECYCLE_TABS[i % len(RECYCLE_TABS)], 3, LW_DETAIL)]))  # fmt: skip
+                _path(f"M{a + 2:.1f},{top} L{a + 2 + dx:.1f},{top + dy} L{a + seg - 2 + dx:.1f},{top + dy} L{a + seg - 2:.1f},{top} Z", _shade(fill.base, 0.12)),
+                _rect(a + seg / 2 - 18 + dx / 2, top + dy / 2 - 6, 36, 11, RECYCLE_TABS[i % len(RECYCLE_TABS)], 3, LW_DETAIL)]))  # fmt: skip
             if i:
-                out.append(
-                    _line(f"M{a:.1f},{top} L{a + 2:.1f},{base - 4}", 1.6, ' stroke-opacity=".6"')
-                )
+                out.append(_line(f"M{a:.1f},{top} L{a:.1f},{base - 4}", 1.6, ' stroke-opacity=".6"'))
         return out
-    out.append(
-        _path(
-            f"M{x0 - 4},{top + 2} Q{x0 - 2},{top - 34} 200,{top - 38} Q{x1 + 2},{top - 34} {x1 + 4},{top + 2} Z",
-            _shade(fill.base, 0.1),
-        )
-    )
+    lid = f"M{x0 - 4},{top + 2} L{x0 - 4 + dx},{top + dy + 2} Q{x0 + dx + 10},{top + dy - 34} {(x0 + x1) / 2 + dx / 2},{top + dy - 38} Q{x1 + dx - 10},{top + dy - 34} {x1 + dx + 4},{top + dy + 2} L{x1 + 4},{top + 2} Z"
+    out += [_path(lid, _shade(fill.base, 0.1)), _lit(lid),
+            _path(f"M{x0 - 4},{top + 2} L{x1 + 4},{top + 2} L{x1 + 4},{top + 14} L{x0 - 4},{top + 14} Z", _shade(fill.base, 0.18), LW_DETAIL)]  # fmt: skip
+    cx, cy = (x0 + x1 + dx) / 2, top + dy / 2 - 16
     if kind == "touch-top":
-        out += [
-            _ell(200, top - 22, 26, 9, _tint(fill.base, 0.3), LW_DETAIL),
-            _ell(200, top - 23, 14, 5, STEEL_DARK, LW_DETAIL),
-        ]
+        out += [_ell(cx, cy, 30, 10, _tint(fill.base, 0.3), LW_DETAIL), _ell(cx, cy - 1, 16, 5, STEEL_DARK, LW_DETAIL)]
     elif kind == "sensor":
-        out += [
-            _rect(170, top - 22, 60, 14, BLACK, 7, LW_DETAIL),
-            f'<circle cx="214" cy="{top - 15}" r="2.5" fill="#7fe0a0"/>',
-        ]
+        out += [_rect(cx - 34, cy - 6, 68, 15, BLACK, 7, LW_DETAIL), f'<circle cx="{cx + 18:.1f}" cy="{cy + 1.5:.1f}" r="2.5" fill="#7fe0a0"/>']
     return out
+
+
+#: A storage box's front width and height and the offset of its back edge (across, up) by form:
+#: an underbed box is long and low, seen steeply from above so its lid shows (#1208).
+BOX_FORMS = {"underbed": (296, 86, 40, -128), "crate": (256, 184, 56, -40)}
+BOX_DEFAULT = (254, 196, 56, -40)
 
 
 def storage_box(paint: str, fill: Fill, label: str | None, form: str = "box", lid: str = "yes",
                 clear: str = "no", material: str = "plastic") -> list[str]:  # fmt: skip
-    """A box in three-quarter view. ``form`` sets its proportions (a low ``underbed`` box on
-    wheels, a slatted ``crate``, a ``round`` basket); a lid sits on top as its own slab, else
-    the open top shows the inside. A ``clear`` body is see-through with folded things inside;
-    a woven material draws a weave, and fabric or felt loop handles."""
-    w, h, d = {"underbed": (300, 74, 40), "crate": (220, 130, 50)}.get(form, (230, 170, 52))
-    x0, base = 200 - w / 2 - d / 4, 330
-    y0 = base - h
+    """A box seen from the front and a little above, its front lit and its side in shade.
+    ``form`` sets its proportions (a low ``underbed`` box on wheels, a slatted ``crate``, a
+    ``round`` basket); a lid sits on top as its own slab, else the open top shows the inside.
+    A ``clear`` body is see-through with folded things inside; a woven material draws a weave,
+    and fabric or felt loop handles."""
     clr = clear == "yes"
     op = ' fill-opacity=".38"' if clr else ""
     if form == "round":
-        out = [
-            _shadow(200, base + 4, 140),
-            _path(f"M80,{y0} L92,{base - 8} Q200,{base + 30} 308,{base - 8} L320,{y0} Z", paint),
-        ]
-        out += _weave(84, y0 + 16, 316, base - 4) if material in WOVEN else []
-        out += [
-            _ell(200, y0, 120, 26, _shade(fill.base, 0.3)),
-            _ell(200, y0 + 3, 104, 19, _shade(fill.base, 0.5), LW_DETAIL),
-        ]
-        out += [
-            _rect(70, y0 + 18, 26, 10, _tint(fill.base, 0.2), 4, LW_DETAIL),
-            _rect(304, y0 + 18, 26, 10, _tint(fill.base, 0.2), 4, LW_DETAIL),
-        ]
+        y0, base = 150.0, 340.0
+        body = f"M40,{y0} L58,{base - 14} Q200,{base + 18} 342,{base - 14} L360,{y0} Z"
+        out = [_LIT_DEFS, _shadow(200, base + 2, 150), *_face(body, paint)]
+        out += _weave(48, y0 + 30, 352, base - 6) if material in WOVEN else []
+        out += [_ell(200, y0, 160, 36, _shade(fill.base, 0.3)), _ell(200, y0 + 4, 142, 27, _shade(fill.base, 0.5), LW_DETAIL),
+                _rect(28, y0 + 22, 30, 12, _tint(fill.base, 0.2), 4, LW_DETAIL), _rect(342, y0 + 22, 30, 12, _tint(fill.base, 0.2), 4, LW_DETAIL)]  # fmt: skip
         return out
-    fx0, fx1, top = x0, x0 + w, y0
-    back = [(fx0 + d, top - d * 0.55), (fx1 + d, top - d * 0.55)]
-    out = [_shadow(200, base + 6, w * 0.6)]
-    if clr:  # the far walls and what is inside, seen through the front
-        out += [_rect(fx0 + 30, base - h * 0.62, w * 0.36, h * 0.5, _tint(fill.base, 0.1) if fill.base != "#e3eef0" else "#c9a46a", 3, LW_DETAIL),
-                _rect(fx0 + 34 + w * 0.38, base - h * 0.48, w * 0.4, h * 0.36, "#9bb0c8", 3, LW_DETAIL)]  # fmt: skip
-    out.append(
-        _path(
-            f"M{fx1},{top} L{back[1][0]},{back[1][1]} L{back[1][0]},{base - d * 0.55} L{fx1},{base} Z",
-            _shade(fill.base, 0.22),
-            LW,
-            op,
-        )
-    )
-    out.append(_path(f"M{fx0},{top} L{fx1},{top} L{fx1},{base} L{fx0},{base} Z", paint, LW, op))
+    w, h, dx, dy = BOX_FORMS.get(form, BOX_DEFAULT)
+    base = 334.0 if form == "underbed" else 348.0
+    fx0 = 200 - (w + dx) / 2
+    fx1, top = fx0 + w, base - h
+    out = [_LIT_DEFS, _shadow(200, base, (w + dx) * 0.5)]
+    if clr:  # what is inside, seen through the front
+        out += [_rect(fx0 + 26, base - h * 0.66, w * 0.38, h * 0.56, _tint(fill.base, 0.1) if fill.base != "#e3eef0" else "#c9a46a", 3, LW_DETAIL),
+                _rect(fx0 + 32 + w * 0.4, base - h * 0.52, w * 0.42, h * 0.42, "#9bb0c8", 3, LW_DETAIL)]  # fmt: skip
+    out.append(_path(f"M{fx1},{top} L{fx1 + dx},{top + dy} L{fx1 + dx},{base + dy} L{fx1},{base} Z", _shade(fill.base, 0.28), LW, op))
+    out += _face(f"M{fx0},{top} L{fx1},{top} L{fx1},{base} L{fx0},{base} Z", paint, op)
     if form == "crate":
         for i in range(1, 4):
             y = top + i * h / 4
-            out.append(_line(f"M{fx0},{y:.1f} L{fx1},{y:.1f} L{back[1][0]},{y - d * 0.55:.1f}", 2))
-        out.append(_rect(200 - d / 4 - 26, top + 12, 52, 16, _shade(fill.base, 0.5), 8, LW_DETAIL))
+            out.append(_line(f"M{fx0},{y:.1f} L{fx1},{y:.1f} L{fx1 + dx},{y + dy:.1f}", 2))
+        out.append(_rect(200 - dx / 2 - 28, top + 14, 56, 18, _shade(fill.base, 0.5), 8, LW_DETAIL))
     elif material in WOVEN:
         out += _weave(fx0, top + 4, fx1, base - 2)
     elif material in ("fabric", "felt"):
         out += [_line(f"M{fx0 + 8},{top + 8} L{fx1 - 8},{top + 8} L{fx1 - 8},{base - 8} L{fx0 + 8},{base - 8} Z", 1.2, ' stroke-dasharray="5 4"'),
-                _rect(200 - d / 4 - 24, top + 22, 48, 12, _shade(fill.base, 0.35), 6, LW_DETAIL)]  # fmt: skip
+                _rect(200 - dx / 2 - 26, top + 22, 52, 13, _shade(fill.base, 0.35), 6, LW_DETAIL)]  # fmt: skip
     if form == "underbed":
-        out += [
-            _ell(fx0 + 30, base + 8, 10, 10, BLACK, LW_DETAIL),
-            _ell(fx1 - 30, base + 8, 10, 10, BLACK, LW_DETAIL),
-        ]
+        out += [_ell(fx0 + 30, base + 6, 11, 11, BLACK, LW_DETAIL), _ell(fx1 - 30, base + 6, 11, 11, BLACK, LW_DETAIL)]
     if lid == "yes":
         lip = 12
-        out.append(
-            _path(
-                f"M{fx0 - 6},{top} L{fx0 - 6 + d},{top - d * 0.55} L{fx1 + 6 + d},{top - d * 0.55} L{fx1 + 6},{top} Z",
-                _tint(fill.base, 0.2),
-                LW,
-                op,
-            )
-        )
-        out.append(
-            _path(
-                f"M{fx0 - 6},{top} L{fx1 + 6},{top} L{fx1 + 6},{top + lip} L{fx0 - 6},{top + lip} Z",
-                _shade(fill.base, 0.1),
-                LW,
-                op,
-            )
-        )
+        slab = f"M{fx0 - 6},{top} L{fx0 - 6 + dx},{top + dy} L{fx1 + 6 + dx},{top + dy} L{fx1 + 6},{top} Z"
+        out += [_path(slab, _tint(fill.base, 0.2), LW, op), _lit(slab),
+                _path(f"M{fx0 - 6},{top} L{fx1 + 6},{top} L{fx1 + 6},{top + lip} L{fx0 - 6},{top + lip} Z", _shade(fill.base, 0.1), LW, op)]  # fmt: skip
         if material == "plastic":
-            out += [
-                _rect(fx0 + 14, top + 4, 18, 22, _shade(fill.base, 0.3), 3, LW_DETAIL),
-                _rect(fx1 - 32, top + 4, 18, 22, _shade(fill.base, 0.3), 3, LW_DETAIL),
-            ]
+            out += [_rect(fx0 + 14, top + 4, 18, 22, _shade(fill.base, 0.3), 3, LW_DETAIL), _rect(fx1 - 32, top + 4, 18, 22, _shade(fill.base, 0.3), 3, LW_DETAIL)]
     else:
-        out.append(
-            _path(
-                f"M{fx0},{top} L{fx0 + d},{top - d * 0.55} L{fx1 + d},{top - d * 0.55} L{fx1},{top} Z",
-                _shade(fill.base, 0.45),
-            )
-        )
+        out.append(_path(f"M{fx0},{top} L{fx0 + dx},{top + dy} L{fx1 + dx},{top + dy} L{fx1},{top} Z", _shade(fill.base, 0.45)))
     if clr:
         out.append(_highlight(f"M{fx0 + 14},{top + 24} L{fx0 + 14},{base - 14}", 5, 0.6))
     return out
@@ -499,86 +427,99 @@ def laundry_basket(
 ) -> list[str]:
     """A ``basket`` is an open oval tub with hand holes and air holes; a ``hamper`` is tall
     with a lid; a ``folding`` one is soft fabric on a wire rim; a ``two-compartment``
-    hamper shows two openings (``class="compartment"``) on one frame."""
+    hamper shows two openings (``class="compartment"``) on one frame. Each front is lit on its
+    left and shaded on its right (#1208)."""
     woven = material in WOVEN
     if kind == "basket":
-        out = [_shadow(200, 324, 160), _path("M50,170 L82,312 Q200,332 318,312 L350,170 Z", paint)]
+        body = "M36,150 L68,334 Q200,358 332,334 L364,150 Z"
+        out = [_LIT_DEFS, _shadow(200, 346, 160), *_face(body, paint)]
         if woven:
-            out += _weave(70, 186, 330, 306)
+            out += _weave(56, 168, 344, 330)
         else:
-            out += [f'<circle cx="{x}" cy="{y}" r="5" fill="{_shade(fill.base, 0.45)}" stroke="{INK}" stroke-width="1"/>'
-                    for y in (220, 252, 284) for x in range(100, 310, 26)]  # fmt: skip
-        out += [
-            _ell(200, 170, 150, 34, _shade(fill.base, 0.35)),
-            _rect(64, 180, 40, 14, _shade(fill.base, 0.5), 7, LW_DETAIL),
-            _rect(296, 180, 40, 14, _shade(fill.base, 0.5), 7, LW_DETAIL),
-        ]
+            out += [f'<circle cx="{x}" cy="{y}" r="5.5" fill="{_shade(fill.base, 0.45)}" stroke="{INK}" stroke-width="1"/>'
+                    for y in (214, 250, 286, 318) for x in range(92, 316, 28)]  # fmt: skip
+        out += [_ell(200, 150, 166, 38, _shade(fill.base, 0.35)), _ell(200, 154, 148, 28, _shade(fill.base, 0.55), LW_DETAIL),
+                _rect(56, 168, 46, 15, _shade(fill.base, 0.5), 7, LW_DETAIL), _rect(298, 168, 46, 15, _shade(fill.base, 0.5), 7, LW_DETAIL)]  # fmt: skip
         return out
     if kind == "two-compartment":
-        out = [_shadow(200, 352, 170), _path("M50,140 L60,346 L340,346 L350,140 Z", paint)]
-        out += (
-            _weave(56, 150, 344, 342)
-            if woven
-            else [_line("M66,150 L72,336 L328,336 L334,150", 1.2, ' stroke-dasharray="5 4"')]
-        )
-        out.append(_line("M200,140 L200,346", LW))
-        for x in (125, 275):
-            out.append(
-                _group(
-                    "compartment",
-                    [
-                        _ell(x, 140, 73, 16, _shade(fill.base, 0.45)),
-                        _rect(x - 20, 112, 40, 14, _tint(fill.base, 0.25), 6, LW_DETAIL),
-                    ],
-                )
-            )
+        body = "M40,132 L52,350 L348,350 L360,132 Z"
+        out = [_LIT_DEFS, _shadow(200, 352, 172), *_face(body, paint)]
+        out += (_weave(46, 142, 354, 346) if woven
+                else [_line("M58,142 L66,340 L334,340 L342,142", 1.2, ' stroke-dasharray="5 4"')])  # fmt: skip
+        out.append(_line("M200,132 L200,350", LW))
+        for x in (120, 280):
+            out.append(_group("compartment", [_ell(x, 132, 78, 18, _shade(fill.base, 0.45)),
+                                              _rect(x - 22, 102, 44, 15, _tint(fill.base, 0.25), 6, LW_DETAIL)]))  # fmt: skip
         return out
     if kind == "folding":
-        out = [_shadow(200, 344, 140), _path("M78,120 Q90,230 96,334 L304,334 Q310,230 322,120 Q260,138 200,124 Q140,138 78,120 Z", paint),
-               _line("M110,180 Q200,196 290,180 M104,256 Q200,272 296,256", 1.4, ' stroke-opacity=".45"'),
-               _line("M78,120 Q140,138 200,124 Q260,138 322,120", 4, stroke=STEEL_DARK),
-               _line("M150,128 Q160,84 186,92 M214,92 Q240,84 250,128", 6, stroke=_shade(fill.base, 0.4))]  # fmt: skip
-        return out
+        body = "M56,104 Q70,230 78,350 L322,350 Q330,230 344,104 Q272,126 200,110 Q128,126 56,104 Z"
+        return [_LIT_DEFS, _shadow(200, 352, 150), *_face(body, paint),
+                _line("M90,180 Q200,198 310,180 M84,262 Q200,280 316,262", 1.4, ' stroke-opacity=".45"'),
+                _line("M56,104 Q128,126 200,110 Q272,126 344,104", 4, stroke=STEEL_DARK),
+                _line("M140,114 Q150,64 182,74 M218,74 Q250,64 260,114", 7, stroke=_shade(fill.base, 0.4))]  # fmt: skip
     # hamper
-    out = [_shadow(200, 352, 120), _path("M104,110 L118,346 L282,346 L296,110 Z", paint)]
-    out += (
-        _weave(110, 120, 290, 342)
-        if woven
-        else [_line("M116,124 L128,334 M284,124 L272,334", 1.2, ' stroke-dasharray="5 4"')]
-    )
-    out += [_path("M96,112 Q200,70 304,112 L304,124 Q200,92 96,124 Z", _shade(fill.base, 0.15)),
-            _rect(184, 74, 32, 12, _shade(fill.base, 0.45), 6, LW_DETAIL),
-            _rect(96, 170, 14, 34, _shade(fill.base, 0.45), 6, LW_DETAIL), _rect(290, 170, 14, 34, _shade(fill.base, 0.45), 6, LW_DETAIL)]  # fmt: skip
+    body = "M70,108 L86,350 L314,350 L330,108 Z"
+    out = [_LIT_DEFS, _shadow(200, 352, 130), *_face(body, paint)]
+    out += (_weave(78, 120, 322, 346) if woven
+            else [_line("M84,124 L98,336 M316,124 L302,336", 1.2, ' stroke-dasharray="5 4"')])  # fmt: skip
+    lid = "M60,112 Q200,58 340,112 L340,126 Q200,80 60,126 Z"
+    out += [_path(lid, _shade(fill.base, 0.15)), _lit(lid),
+            _rect(182, 66, 36, 13, _shade(fill.base, 0.45), 6, LW_DETAIL),
+            _rect(76, 176, 16, 38, _shade(fill.base, 0.45), 6, LW_DETAIL), _rect(308, 176, 16, 38, _shade(fill.base, 0.45), 6, LW_DETAIL)]  # fmt: skip
     return out
 
 
+def _pole(x0: float, y0: float, x1: float, y1: float, paint: str, fill: Fill) -> list[str]:
+    """A mop's pole from its grip (x0, y0) down to its head, and its grip."""
+    return [*_bar(x0, y0, x1, y1, 13, paint if fill.pattern == "solid" else STEEL),
+            *_bar(x0, y0, x0 + (x1 - x0) * 0.12, y0 + (y1 - y0) * 0.12, 22, BLACK)]
+
+
 def mop(paint: str, fill: Fill, label: str | None, kind: str = "spin") -> list[str]:
-    """A ``spin`` mop stands in its round bucket with a spinner basket; a ``flat`` mop has a
-    rectangular pad; a ``sponge`` mop a sponge roller and lever; a ``bucket`` is a wheeled
-    janitorial bucket with a wringer."""
+    """A ``spin`` mop stands in its round bucket with a spinner basket; a ``flat`` mop lies
+    across the picture with its swivel pad and the spare pads it is sold with; a ``sponge`` mop
+    lies across it with its sponge roller and wringer lever; a ``bucket`` is a wheeled
+    janitorial bucket with a wringer. Each is lit on its left and shaded on its right (#1208)."""
     if kind == "bucket":
-        return [_shadow(200, 352, 150), _path("M70,190 L90,330 L310,330 L330,190 Z", paint),
-                _line("M84,232 L316,232", 1.4, ' stroke-opacity=".5"'),
-                *[_ell(x, 342, 12, 12, BLACK, LW_DETAIL) for x in (104, 296)],
-                _path("M220,100 L310,100 L320,196 L210,196 Z", _shade(fill.base, 0.35)),
-                _line("M232,120 L300,120 M230,140 L302,140 M228,160 L304,160", 1.6),
-                _line("M300,100 L344,40", 9, stroke=BLACK),
-                _path("M70,190 Q200,150 330,190", "none", 4, stroke=STEEL_DARK)]  # fmt: skip
+        body = "M36,164 L66,330 L334,330 L364,164 Z"
+        press = "M222,72 L330,72 L344,176 L208,176 Z"
+        return [_LIT_DEFS, _shadow(200, 352, 160), *_face(body, paint),
+                _line("M52,214 L348,214", 1.4, ' stroke-opacity=".5"'),
+                *[_ell(x, 340, 13, 13, BLACK, LW_DETAIL) for x in (96, 304)],
+                _path(press, _shade(fill.base, 0.35)), _lit(press),
+                _line("M234,96 L322,96 M232,120 L324,120 M230,144 L326,144", 1.6),
+                *_bar(322, 80, 362, 34, 12, BLACK),
+                _path("M36,164 Q200,124 364,164", "none", 5, stroke=STEEL_DARK),
+                _highlight("M58,188 L82,316", 6, 0.35)]  # fmt: skip
     if kind == "flat":
-        return [_shadow(200, 340, 150), _line("M268,52 L208,300", 10, stroke=paint if fill.pattern == "solid" else STEEL),
-                _line("M268,52 L208,300", 2, stroke=INK), _rect(256, 40, 26, 30, BLACK, 6, LW_DETAIL),
-                _path("M70,304 L330,304 L340,330 L60,330 Z", paint), _line("M70,322 L330,322", 1.2, ' stroke-dasharray="3 3"')]  # fmt: skip
+        out = [_LIT_DEFS, _shadow(200, 350, 165)]
+        for i, y in enumerate((262.0, 286.0)):  # the spare pads, laid flat
+            pad = f"M{150 + i * 12},{y} L{356},{y} L{366},{y + 46} L{142 + i * 12},{y + 46} Z"
+            out += [_path(pad, _tint(fill.base, 0.35) if i else _tint(fill.base, 0.2)), _lit(pad),
+                    _line(f"M{156 + i * 12},{y + 34} L{360},{y + 34}", 1.2, ' stroke-dasharray="3 3"')]  # fmt: skip
+        out += _pole(340, 40, 150, 222, paint, fill)
+        frame = "M36,214 L244,196 L262,236 L40,258 Z"
+        out += [_path(frame, paint), _lit(frame),
+                _path("M38,256 L262,234 L264,252 L42,276 Z", _tint(fill.base, 0.45), LW_DETAIL),
+                _ell(150, 222, 16, 9, STEEL_DARK, LW_DETAIL)]  # fmt: skip
+        return out
     if kind == "sponge":
-        return [_shadow(200, 340, 120), _line("M240,44 L200,276", 10, stroke=STEEL), _line("M240,44 L200,276", 2, stroke=INK),
-                _rect(230, 34, 22, 30, BLACK, 6, LW_DETAIL), _line("M214,190 L244,120 L262,126", 5, stroke=paint),
-                _path("M110,276 L290,276 L290,300 L110,300 Z", STEEL_DARK), _rect(116, 298, 168, 36, paint, 10)]  # fmt: skip
+        out = [_LIT_DEFS, _shadow(190, 350, 160)]
+        out += _pole(350, 36, 196, 214, STEEL, fill)
+        out += _bar(232, 178, 300, 118, 10, paint)  # the wringer lever
+        frame = "M48,214 L332,214 L332,244 L48,244 Z"
+        sponge = "M40,244 L340,244 L340,318 Q340,332 326,332 L54,332 Q40,332 40,318 Z"
+        out += [_path(frame, STEEL_DARK), _lit(frame), *_face(sponge, paint),
+                _line("M52,288 L328,288", 1.2, ' stroke-opacity=".5"'),
+                _highlight("M56,258 L56,318", 6, 0.4)]  # fmt: skip
+        return out
     # spin
-    return [_shadow(200, 352, 140), _line("M228,40 L206,250", 9, stroke=STEEL), _line("M228,40 L206,250", 2, stroke=INK),
-            _rect(218, 30, 22, 28, paint, 6, LW_DETAIL),
-            _path("M80,200 L102,340 L298,340 L320,200 Z", paint), _ell(200, 200, 120, 28, _shade(fill.base, 0.35)),
-            _ell(170, 214, 58, 16, STEEL, LW_DETAIL), _line("M130,214 L210,214 M140,222 L200,222", 1, ' stroke-opacity=".6"'),
-            *[_line(f"M{206 + dx},{250} Q{206 + dx * 1.6},{262} {206 + dx * 2},{276}", 4, stroke="#f1ede4") for dx in range(-24, 25, 8)],
-            _rect(260, 324, 40, 14, BLACK, 4, LW_DETAIL)]  # fmt: skip
+    body = "M44,170 L76,346 L324,346 L356,170 Z"
+    return [_LIT_DEFS, _shadow(200, 352, 160), *_pole(252, 32, 214, 196, paint, fill),
+            *_face(body, paint), _ell(200, 170, 156, 34, _shade(fill.base, 0.35)),
+            _ell(166, 186, 74, 18, STEEL, LW_DETAIL), _line("M112,186 L220,186 M124,195 L208,195", 1, ' stroke-opacity=".6"'),
+            *[_line(f"M{214 + dx},{204} Q{214 + dx * 1.6},{216} {214 + dx * 2},{232}", 5, stroke="#f1ede4") for dx in range(-30, 31, 8)],
+            _rect(262, 326, 48, 16, BLACK, 4, LW_DETAIL), _highlight("M66,192 L92,330", 7, 0.35)]  # fmt: skip
 
 
 def clothes_airer(
@@ -586,70 +527,67 @@ def clothes_airer(
 ) -> list[str]:
     """A ``folding`` wing airer on crossed legs, a ``tower`` of ``tiers`` racks on posts and
     wheels, a ``heated`` one with its plug lead, a ``wall-mounted`` one on its wall plate.
-    Each rack is a ``class="tier"`` group, so the drawing shows the row's tier count."""
+    Each rack is a ``class="tier"`` group, so the drawing shows the row's tier count. Every bar
+    is a filled tube, lit on top and shaded under (#1208): an airer is open between its bars,
+    so it is drawn across the whole picture and held at its own floor."""
     n = _n(tiers, 1)
+    bar = _shade(fill.base, 0.12)
 
     def rack(x0: float, x1: float, y: float, depth: float, bars: int) -> str:
-        parts = [_path(f"M{x0},{y} L{x1},{y} L{x1 + depth},{y - depth * 0.5} L{x0 + depth},{y - depth * 0.5} Z", "none", 5, stroke=paint),
-                 _path(f"M{x0},{y} L{x1},{y} L{x1 + depth},{y - depth * 0.5} L{x0 + depth},{y - depth * 0.5} Z", "none", 1.2, stroke=INK)]  # fmt: skip
+        rise = depth * 0.5
+        parts = [*_bar(x0, y, x1, y, 9, paint), *_bar(x0 + depth, y - rise, x1 + depth, y - rise, 9, paint),
+                 *_bar(x0, y, x0 + depth, y - rise, 9, paint), *_bar(x1, y, x1 + depth, y - rise, 9, paint)]  # fmt: skip
         for i in range(1, bars):
             t = i / bars
-            parts.append(
-                _line(
-                    f"M{x0 + depth * t:.1f},{y - depth * 0.5 * t:.1f} L{x1 + depth * t:.1f},{y - depth * 0.5 * t:.1f}",
-                    2.4,
-                    stroke=_shade(fill.base, 0.45),
-                )
-            )
+            parts += _bar(x0 + depth * t, y - rise * t, x1 + depth * t, y - rise * t, 6, bar)
         return _group("tier", parts)
 
+    out: list[str] = [_LIT_DEFS]
     if kind == "wall-mounted":
-        return [_rect(40, 80, 30, 240, "#e6e2da", 3, LW_DETAIL), rack(70, 330, 200, 0, 1).replace('class="tier"', 'class="tier" data-wall="1"'),
-                *[_line(f"M70,{y} L330,{y}", 5, stroke=paint) for y in (150, 175, 200, 225)],
-                *[_line(f"M70,{y} L330,{y}", 1, stroke=INK) for y in (150, 175, 200, 225)],
-                _line("M70,250 L330,225 M70,130 L330,150", 3, stroke=_shade(fill.base, 0.3))]  # fmt: skip
-    if kind == "tower":
-        top, base = 70.0, 330.0
-        out = [_shadow(200, base + 12, 140)]
-        for x in (90, 290):
-            out += [
-                _line(f"M{x},{top} L{x},{base}", 6, stroke=paint),
-                _line(f"M{x},{top} L{x},{base}", 1.2),
-                _ell(x, base + 6, 9, 9, BLACK, LW_DETAIL),
-            ]
-        step = (base - top - 20) / n
-        out += [rack(80, 290, top + 30 + i * step, 40, 6) for i in range(n)]
+        plate = "M36,60 L76,60 L76,344 L36,344 Z"
+        out += [_path(plate, "#e6e2da", LW_DETAIL), _lit(plate)]
+        bars = [part for i, y in enumerate((112, 150, 188, 226)) for part in _bar(76, y + 60 - i * 6, 360, y, 10, paint)]
+        out.append(_group("tier", bars).replace('class="tier"', 'class="tier" data-wall="1"'))
+        out += _bar(76, 300, 356, 222, 8, _shade(fill.base, 0.3))
+        out += _bar(76, 90, 356, 112, 8, _shade(fill.base, 0.3))
         return out
-    # folding and heated: a wing airer seen from one end, so its gull-wing profile shows:
-    # a flat middle, two wings raised on hinges, and the drying bars running back from the
-    # front profile to the back one. Crossed legs hold it up; each further tier is a flat
-    # rack between the legs, and the heated one is plugged in.
-    dx, dy = 14.0, -40.0
-    front = [(40.0, 125.0), (125.0, 200.0), (245.0, 200.0), (320.0, 125.0)]
+    if kind == "tower":
+        top, base = 44.0, 330.0
+        out.append(_shadow(200, base + 18, 160))
+        for x in (56, 316):
+            out += [*_bar(x, top, x, base, 12, paint), _ell(x, base + 10, 11, 11, BLACK, LW_DETAIL)]
+        step = (base - top - 30) / n
+        out += [rack(56, 316, top + 50 + i * step, 52, 8) for i in range(n)]
+        for x in (108, 368):  # the back posts, behind the racks' far corners
+            out[2:2] = _bar(x, top - 26, x, base - 26, 12, _shade(fill.base, 0.2))
+        return out
+    # folding and heated: a wing airer seen from one end and a little above, so its gull-wing
+    # profile shows: a flat middle, two wings raised on hinges, and the drying bars running
+    # back from the front profile to the back one. Crossed legs hold it up; each further tier
+    # is a flat rack between the legs, and the heated one is plugged in.
+    dx, dy = 24.0, -64.0
+    front = [(34.0, 150.0), (118.0, 222.0), (250.0, 222.0), (334.0, 150.0)]
     back = [(x + dx, y + dy) for x, y in front]
-    bar = _shade(fill.base, 0.45)
-    out = [_shadow(200, 344, 150)]
-    for (x0, y0), (x1, y1) in (((125, 200), (245, 330)), ((245, 200), (125, 330))):
-        out += [_line(f"M{x0 + dx},{y0 + dy} L{x1 + dx},{y1 + dy}", 5, stroke=_shade(fill.base, 0.2)),
-                _line(f"M{x0 + dx},{y0 + dy} L{x1 + dx},{y1 + dy}", 1)]  # fmt: skip
+    out.append(_shadow(200, 350, 160))
+    for (x0, y0), (x1, y1) in (((118, 222), (250, 340)), ((250, 222), (118, 340))):
+        out += _bar(x0 + dx, y0 + dy, x1 + dx, y1 + dy, 10, _shade(fill.base, 0.2))
     wing = []
-    for (ax, ay), (bx, by), bars in zip(front[:-1], front[1:], (5, 6, 5), strict=True):
-        for i in range(bars + 1):
-            t = i / bars
+    for (ax, ay), (bx, by), nbars in ((front[0], front[1], 6), (front[1], front[2], 7), (front[2], front[3], 6)):
+        for i in range(nbars + 1):
+            t = i / nbars
             x, y = ax + (bx - ax) * t, ay + (by - ay) * t
-            wing.append(_line(f"M{x:.1f},{y:.1f} L{x + dx:.1f},{y + dy:.1f}", 2.4, stroke=bar))
+            wing += _bar(x, y, x + dx, y + dy, 7, bar)
     for prof in (back, front):
-        d = "M" + " L".join(f"{x:.0f},{y:.0f}" for x, y in prof)
-        wing += [_path(d, "none", 5, stroke=paint), _path(d, "none", 1.2, stroke=INK)]
+        for (ax, ay), (bx, by) in pairwise(prof):
+            wing += _bar(ax, ay, bx, by, 10, paint)
     out.append(_group("tier", wing))
-    for x0, y0, x1, y1 in ((125, 200, 245, 330), (245, 200, 125, 330)):
-        out += [_line(f"M{x0},{y0} L{x1},{y1}", 6, stroke=paint), _line(f"M{x0},{y0} L{x1},{y1}", 1.2),
-                _ell(x1, y1 + 4, 10, 5, BLACK, LW_DETAIL)]  # fmt: skip
+    for x0, y0, x1, y1 in ((118, 222, 250, 340), (250, 222, 118, 340)):
+        out += [*_bar(x0, y0, x1, y1, 11, paint), _ell(x1, y1 + 4, 12, 6, BLACK, LW_DETAIL)]
     for i in range(1, n):
-        out.append(rack(105, 265, 200 + i * 110 / n, 40, 6))
+        out.append(rack(130, 238, 222 + i * 110 / n, 40, 6))
     if kind == "heated":
-        out += [_line("M320,125 Q360,240 340,350", 3, stroke=BLACK), _rect(330, 346, 22, 16, "#ffffff", 3, LW_DETAIL),
-                _ell(60, 143, 5, 5, "#e0533a", 1)]  # fmt: skip
+        out += [_line("M334,150 Q370,250 352,334", 3, stroke=BLACK), _rect(340, 330, 24, 18, "#ffffff", 3, LW_DETAIL),
+                _ell(52, 166, 6, 6, "#e0533a", 1)]  # fmt: skip
     return out
 
 
