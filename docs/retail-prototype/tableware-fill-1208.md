@@ -1,0 +1,84 @@
+# Tableware and kitchenware that fill their picture (gen#1208)
+
+Before gen#1208 the tableware and kitchenware of row 24 of the sweep
+([picture-fill-1129](picture-fill-1129.md)) were small on the sheet: 28 (type, shape) pairs painted
+under half of the product area, at a median of 22%. The issue cuts them into three slices, worst
+kit first: slice 1 is `kit_household`'s eleven pairs (below); slice 2 is `kit_tableware`'s nine and
+`kit_baking`'s brownie tin; slice 3 is `kit_cups`' seven.
+
+## Slice 1: the household kit
+
+**Each household shape is drawn filled, lit and shaded on a ground shadow**, in the record's own
+fill, so the color still drives the drawing: a gradient over each face, light at its left and
+shade at its right (`hh-lit`), and a round bar lit on top and shaded under (`hh-tube`).
+
+- **Saucepan**: seen from above at an angle, its round wall lit at the left, its rim, its lid and
+  a long handle reaching up to the right. A set's pans stand in two rows, largest at the back
+  left, so a set reads as many pans at the size of the picture; each piece is still a
+  `class="pan"` group, which `tests/test_retail_household_200.py` counts.
+- **Frying pan**: from above at an angle, the outside in the fill and the cooking surface in its
+  coating's color; a skillet has pour spouts and a helper handle, a wok a deep bowl and a wooden
+  handle, a griddle ridges, a crepe pan a shallow wall.
+- **Casserole**: a lidded pot from above at an angle, with two loop handles and a knob; an oval
+  one is longer and lower, and a glass one is clear, the fill faint over it.
+- **Kitchen bin**: a tall bin seen from the front and a little to its right, so its side shows in
+  shade: a pedal, a touch-top button, a sensor window, or one lid per recycling compartment.
+- **Storage box**: a box from the front and a little above, its front lit and its side in shade; a
+  low underbed box on wheels, a slatted crate, a round basket; a lid as its own slab, else the
+  inside shows.
+- **Laundry basket**: an open oval tub with hand holes, a tall lidded hamper, a folding fabric
+  one on its wire rim, a two-compartment hamper; each front lit at its left.
+- **Mop**: a spin mop stands in its round bucket with its spinner basket; a flat mop lies across
+  the picture with its swivel pad and the spare pads it is sold with; a sponge mop lies across it
+  with its roller and wringer lever; a bucket is a wheeled janitorial bucket with a wringer.
+- **Clothes airer**: a folding wing airer, a tower of racks on wheels, a heated one with its plug
+  lead and a wall-mounted one on its plate, each bar a filled, lit tube, drawn across the whole
+  picture; each rack is still a `class="tier"` group.
+
+A saucepan's, a frying pan's, a casserole's, a kitchen bin's and a storage box's smallest size
+draws at 0.96 of its largest (`size_ladder.BOTTOMS`, 0.86 / 0.90), so the smallest rung of a
+size ladder no longer draws at 0.61 of the largest and still holds half of the product area.
+
+**Fill is measured against the product area**, `house_styles.TURN_AREA`, by
+`picture_fill_1129.measure`, on every SKU of the built templates (minimum, median, maximum):
+
+| type (shape) | SKUs | before, % | now, % |
+|---|---|---|---|
+| Drying Racks (clothes_airer) | 5 | 0.3 / 0.3 / 0.3 | 18.6 / 18.6 / 18.6 |
+| Clothes Airer | 12 | 0.3 / 0.4 / 5.9 | 18.6 / 23.4 / 43.6 |
+| Saucepan | 37 | 9.6 / 16.4 / 25.2 | 52.4 / 54.9 / 57.2 |
+| Casserole Dish (casserole) | 27 | 11.3 / 19.4 / 32.8 | 52.5 / 56.4 / 59.2 |
+| Frying Pan | 32 | 10.1 / 19.4 / 38.3 | 51.5 / 56.9 / 62.0 |
+| Kitchen Bin | 30 | 14.0 / 37.4 / 79.0 | 61.6 / 64.3 / 67.6 |
+| Storage Basket (storage_box) | 27 | 14.7 / 46.9 / 47.2 | 52.4 / 62.4 / 62.7 |
+| Storage Box | 32 | 10.2 / 31.2 / 47.2 | 53.3 / 59.3 / 62.7 |
+| Mop and Bucket (mop) | 12 | 6.2 / 32.0 / 37.9 | 27.6 / 51.4 / 54.0 |
+| Storage Boxes (storage_box) | 9 | 39.1 / 39.1 / 47.2 | 57.3 / 57.3 / 62.7 |
+| Laundry Basket | 14 | 40.0 / 40.1 / 55.8 | 54.2 / 55.2 / 63.1 |
+
+Every SKU now draws a highlight and a shadow; before, no airer, mop or laundry basket drew a
+highlight, and no airer a shadow.
+
+**Seven (type, shape, kind) triples are the test's named exceptions, each at its measured floor**
+(`FLOORS` in `tests/test_tableware_fill_1208.py`):
+
+| type | kind | now | floor | why |
+|---|---|---|---|---|
+| Drying Racks | (none: a folding airer) | 18.6% | 18% | open bars with air between them |
+| Clothes Airer | folding | 18.6% | 18% | open bars with air between them |
+| Clothes Airer | heated | 20.9% | 20% | open bars with air between them |
+| Clothes Airer | wall-mounted | 23.4% | 23% | open bars with air between them |
+| Clothes Airer | tower | 35.0% to 43.6% | 34% | open racks, denser as the tiers rise |
+| Mop and Bucket | flat | 27.6% | 27% | a pole and a flat pad, sold with no bucket |
+| Mop and Bucket | sponge | 34.5% | 34% | a pole and a sponge head, sold with no bucket |
+
+An airer is bars with air between them, already drawn across the whole picture; filling the gaps
+would draw a different product, a shelf. A flat mop and a sponge mop are a long pole and a head:
+they lie across the picture, and the flat mop shows the spare pads it is sold with, but
+a pole cannot cover half of a square. The spin mop (51.4%) and the bucket (54.0%) stand at 50%.
+
+`tests/test_tableware_fill_1208.py` renders every SKU of the eleven pairs and holds each to 50%
+(or its named floor), with a highlight and a shadow and more than one tone; it also refuses a
+named exception for a kind the catalogue no longer sells.
+
+![The smallest size of each variant, before (left) and after (right)](../images/tableware-fill-1208-slice1.png)

@@ -279,7 +279,9 @@ ball of segments in its opened foil;
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
-([goods-fill-1212](retail-prototype/goods-fill-1212.md)), and desk,
+([goods-fill-1212](retail-prototype/goods-fill-1212.md)), saucepans, frying pans, casseroles,
+kitchen bins, storage boxes and baskets, laundry baskets, mops and clothes airers
+([tableware-fill-1208](retail-prototype/tableware-fill-1208.md)), and desk,
 pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers,
 blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers and anti-vibration mats
 ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),
