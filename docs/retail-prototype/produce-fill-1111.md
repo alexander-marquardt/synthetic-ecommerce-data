@@ -116,6 +116,45 @@ width, baby the shortest, large the biggest) and the floor for every kind and co
 bunch is no longer always tied at its tops (a row or a crossed pile is not), so
 `test_produce_fill_1111.py`'s tied-tops check now holds bananas only.
 
+**Each potato and onion product draws its own pile of its own kind (gen#1387, slice 2).** Every
+potato pack in the build was a bag of 6 and every onion pack a bag of 3, each one fixed motif on
+`PILES`' one grid, so every potato product drew one picture and every onion product another:
+#1311's levers (a few degrees of hue, under 8% of size and squash, a 3 degree lean) were too
+small to see at tile size. `kit_pile_look.look` now hashes the product id (blake2b: crc32 is
+linear, and moved every field of one name length alike) into a `Look`: the body's form (a potato
+round, oval, long or kidney; an onion a globe, flat or a torpedo), its width over its height and
+its lumps; a potato's skin (smooth, russet, patched or flaky) and eyes, or an onion's neck (long,
+short or trimmed) and root; and how the pile lies (tidy, tumbled each its own way, or turned
+whole), mirrored or not.
+
+A kind the title names (`kit_pile_look.KIND_WORDS`, read by `kind_of` from the title's words)
+sets the ranges the id picks from, its paint and one fruit's weight, so a kilo of baby potatoes
+is more, smaller potatoes and a kilo of baking potatoes fewer, larger ones (`fruit_count`,
+`weight_counts`):
+
+| fruit | kind (title words) | one fruit | forms | skin or neck | most drawn |
+|---|---|---|---|---|---|
+| potato | plain | 180 g | any | any | 7 |
+| potato | baby (baby, new, salad) | 40 g | round, oval | smooth, flaky | 10 |
+| potato | baking (baking, jacket, large) | 300 g | long, oval | russet, smooth | 7 |
+| potato | red | 180 g, red skin | round, oval | smooth, patched | 7 |
+| onion | plain | 150 g | any | any | 7 |
+| onion | shallot | 40 g | a tall shallot | long, short | 10 |
+| onion | large (Spanish, large) | 300 g | globe, flat | short, trimmed | 7 |
+| onion | red | 150 g, red skin | globe, flat | any | 7 |
+
+Past 7 a small kind lies on `SMALL_PILES` (8 to 10). A pile still holds the 0.50 floor:
+`kit_produce._looked` takes the first of `kit_pile_look.STEPS` that paints `FILL` (0.51) of the
+product area: as drawn, then tidy, then a long, flat or tall body drawn half as far from round
+(a long neck short), then round (a neck trimmed). Over 20 product ids x every kind x every count
+it draws, in a bag, none is under the floor: the least is 0.51. In the build, a potato line
+draws 3 (baking), 6 or 8 (baby) and an onion line 2 (Spanish) or 3. `pack_copies.pile_count`
+passes the kind on, so a second SKU keeps its kind's count. `tests/test_pile_look_1387.py` pins
+twenty ids drawing twenty different piles with every skin or neck and lay, the title words, the
+build's piles drawing their title's kind, smaller baby and shallot fruit and larger baking and
+Spanish ones at one weight, red kinds' red paint, the floor for every kind and count, and the
+counts by weight.
+
 **The punnet and the single motifs fill their picture too (slice 4).** Before it, a punnet
 (`kit_punnet.punnet`, the GRC-VEG lines) drew eight small items peeking over an opaque tray
 under a wide label band, and a fruit or vegetable motif drawn alone (`kit_motifs`: orange,
