@@ -19,7 +19,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import image_release, kit_household as kh, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import kit_household as kh
 from synthetic_ecommerce_data.domains.retail.kit import Fill  # noqa: E402
 
 #: Each (product type, shape) of the issue's list this test holds, and the fewest SKUs the
