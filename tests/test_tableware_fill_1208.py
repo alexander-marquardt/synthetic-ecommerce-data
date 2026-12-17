@@ -19,7 +19,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import image_release, kit_household as kh, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail.kit import Fill  # noqa: E402
 
 #: Each (product type, shape) of the issue's list this test holds, and the fewest SKUs the
 #: built templates hold of it, so an emptied type cannot pass unseen.
@@ -80,3 +81,40 @@ def test_an_exception_names_a_kind_the_catalogue_sells():
         for r in scale.templates()
     }
     assert set(FLOORS) <= sold
+
+
+def _first_bar_fill(parts):
+    """The fill of the first tube drawn: the path laid just before its hh-tube light."""
+    i = next(i for i, p in enumerate(parts) if "hh-tube" in p and 'class="lit"' in p)
+    return parts[i - 1]
+
+
+def test_a_bar_is_laid_out_on_the_same_side_whichever_way_it_runs():
+    up = kh._bar(100, 0, 0, 100, 10, "#111111")[0]
+    down = kh._bar(0, 100, 100, 0, 10, "#111111")[0]
+    assert 'd="M96.5,-3.5 L-3.5,96.5 L3.5,103.5 L103.5,3.5 Z"' in up
+    assert 'd="M-3.5,103.5 L96.5,3.5 L103.5,-3.5 L3.5,96.5 Z"' not in up
+    assert 'd="M3.5,96.5' in down or 'd="M-3.5,96.5' in down
+
+
+def test_a_saucepan_lid_none_draws_no_lid_and_glass_draws_one():
+    fill = Fill()
+    bare = "".join(kh.saucepan("#aa5555", fill, None, "1", "none"))
+    glass = "".join(kh.saucepan("#aa5555", fill, None, "1", "glass"))
+    assert kh.GLASS not in bare
+    assert kh.GLASS in glass
+
+
+@pytest.mark.parametrize("count", ["1", "2", "5"])
+def test_every_saucepan_of_a_set_has_its_handle(count):
+    parts = kh.saucepan("#aa5555", Fill(), None, count, "glass")
+    assert sum("hh-tube" in p and 'class="lit"' in p for p in parts) == int(count)
+
+
+@pytest.mark.parametrize(
+    ("kind", "color"),
+    [("wok", kh.WOOD), ("frying", kh.BLACK), ("griddle", kh.BLACK), ("skillet", "#aa5555")],
+)
+def test_a_frying_pan_handle_is_wood_black_or_the_body(kind, color):
+    parts = kh.frying_pan("#aa5555", Fill(), None, kind)
+    assert f'fill="{color}"' in _first_bar_fill(parts)
