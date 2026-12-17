@@ -182,7 +182,9 @@ def banana(paint: str, fill: Fill, label: str | None) -> list[str]:
 register({"tomato": tomato, "onion": onion, "potato": potato, "banana": banana})
 
 
-def fruit_count(fruit: str, grams: float | None = None, count: int | None = None) -> int:
+def fruit_count(
+    fruit: str, grams: float | None = None, count: int | None = None, kind: str = ""
+) -> int:
     """How many fruits a pack shows: its count (a Single is one fruit, gen#1111), else its
     weight over one fruit's, in 3-7; no pack draws more than 7."""
     if fruit not in FRUIT:
@@ -215,7 +217,7 @@ def pack_form(pack_size: str) -> str:
 FEWER_PER_HALVING = 2
 
 
-def weight_counts(fruit: str, grams) -> dict[float, int]:
+def weight_counts(fruit: str, grams, kind: str = "") -> dict[float, int]:
     """Each of a line's weights -> the count it draws, a larger weight always more (gen#1111).
 
     A weight draws its own count (:func:`fruit_count`). Where that count reaches
