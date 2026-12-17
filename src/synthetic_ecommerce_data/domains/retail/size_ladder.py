@@ -53,11 +53,14 @@ __all__ = [
 #: draw at 0.86 / 0.90 = 0.96 of its largest (#1211), and so do a kettle's and an air fryer's
 #: smallest capacity (#1211, slice 2), a balance bike's or a trike's smallest wheel (#1209), and a
 #: monitor's or a TV's smallest screen, a cable's shortest length and a laptop sleeve's smallest
-#: size (#1210, slice 3).
+#: size (#1210, slice 3), and a saucepan's, a frying pan's, a casserole's, a kitchen bin's and a
+#: storage box's smallest size (#1208).
 BOTTOMS: dict[str, float] = {
     "air_fryer": 0.86, "bicycle": 0.74, "bookcase": 0.84, "cable": 0.86, "ceiling_fan": 0.86,
     "desk_fan": 0.86, "dining_table": 0.84, "kettle": 0.86, "laptop_sleeve": 0.86, "mirror": 0.84,
     "monitor": 0.86, "plant_pot": 0.84, "ride_on": 0.86, "sofa_bed": 0.84, "tv": 0.86,
+    "saucepan": 0.86, "frying_pan": 0.86, "casserole": 0.86, "kitchen_bin": 0.86,
+    "storage_box": 0.86,
 }  # fmt: skip
 
 
