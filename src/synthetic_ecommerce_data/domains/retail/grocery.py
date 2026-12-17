@@ -57,10 +57,10 @@ from synthetic_ecommerce_data.domains.retail import (
     kit_beer,  # noqa: E402 -- registers beer (gen#1127)
     kit_biscuits,  # noqa: E402,F401 -- registers sleeve
     kit_bread,  # noqa: E402,F401 -- registers loaf
-    kit_carrot,
     kit_chocolate,  # noqa: E402,F401 -- registers chocolate_box
     kit_drinks,  # noqa: E402,F401 -- registers wine_bottle (gen#1142)
     kit_grocery,  # noqa: E402,F401 -- registers bar and bag
+    kit_pile_look,
     kit_punnet,  # noqa: E402,F401 -- registers punnet
     kit_soft_drinks,  # noqa: E402,F401 -- registers soft_drink (gen#1127)
     line_grammar,
@@ -428,7 +428,7 @@ def _drawing(
         # the first pack's pile; each other SKU draws its own (pack_copies.pile_count, gen#1111)
         weights = [p["net_weight_g"] for p in packs if "net_weight_g" in p]
         fruit = FRUIT[flavor.name]  # the kind its title names wins over the id (gen#1387)
-        params = sku_pile(fruit, pid, pack, weights, kit_carrot.kind_of(fruit, title))
+        params = sku_pile(fruit, pid, pack, weights, kit_pile_look.kind_of(fruit, title))
         return drawing(shape, color, pack_label(title, lead), **params)
     label = LABELS.get((fam.code, flavor.name)) or pack_label(title, lead)
     if shape == "pizza":  # a SKU draws its own flavour and size (export.drawing_spec, gen#604)
