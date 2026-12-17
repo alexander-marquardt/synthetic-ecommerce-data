@@ -21,7 +21,8 @@ heaps, not one 7-grape bag three times (gen#1111, slice 5).
 Three or more long fruits are not laid out in :data:`PILES`, whose grid only a round fruit fills:
 bananas hang from one crown as a hand and cherry pairs lie in a heap (:data:`ARRANGE`), each
 fitted to the room (gen#1111, slice 3); carrots lie as the product's own bunch of its kind
-(:mod:`kit_carrot`, :func:`_bunch`, gen#1387).
+(:mod:`kit_carrot`, :func:`_bunch`, gen#1387). A potato or onion pile is the product's own body,
+skin and lay of its kind (:mod:`kit_pile_look`, :func:`_looked`, gen#1387, slice 2).
 """
 
 # ruff: noqa: E501 -- SVG literals and data rows read better whole (prototype only).
@@ -37,6 +38,7 @@ import zlib
 from synthetic_ecommerce_data.domains.retail import (
     kit_carrot,
     kit_motifs,  # registers carrot and cherries, drawn in a pile
+    kit_pile_look,
     produce_variation,
     sheet_cover,
     sheet_extent,
@@ -100,6 +102,55 @@ PILES = {
         ((140, 104), (260, 104), (82, 200), (200, 194), (318, 200), (140, 286), (260, 286)),
         142,
         (174, 174),
+    ),
+}
+#: Count -> its layout, as :data:`PILES`, for more than 7: only a kind whose one fruit is small
+#: (baby potatoes, shallots) draws so many (``kit_pile_look.Kind.most``, gen#1387, slice 2).
+SMALL_PILES = {
+    8: (
+        (
+            (90, 112),
+            (200, 108),
+            (310, 112),
+            (145, 200),
+            (255, 200),
+            (90, 288),
+            (200, 292),
+            (310, 288),
+        ),
+        134,
+        (164, 164),
+    ),
+    9: (
+        (
+            (90, 104),
+            (200, 100),
+            (310, 104),
+            (90, 200),
+            (200, 200),
+            (310, 200),
+            (90, 296),
+            (200, 300),
+            (310, 296),
+        ),
+        128,
+        (156, 156),
+    ),
+    10: (
+        (
+            (100, 106),
+            (200, 102),
+            (300, 106),
+            (62, 200),
+            (154, 200),
+            (246, 200),
+            (338, 200),
+            (100, 294),
+            (200, 298),
+            (300, 294),
+        ),
+        122,
+        (148, 148),
     ),
 }
 #: A pair of fruits wider than tall (lemons, limes), one above the other.
@@ -182,16 +233,28 @@ def banana(paint: str, fill: Fill, label: str | None) -> list[str]:
 register({"tomato": tomato, "onion": onion, "potato": potato, "banana": banana})
 
 
-def fruit_count(fruit: str, grams: float | None = None, count: int | None = None) -> int:
+def _layout(count: int) -> tuple[tuple[tuple[float, float], ...], float, tuple[float, float]]:
+    """``count``'s layout: :data:`PILES`, or :data:`SMALL_PILES` past 7."""
+    return PILES.get(count) or SMALL_PILES[count]  # type: ignore[return-value]
+
+
+def fruit_count(
+    fruit: str, grams: float | None = None, count: int | None = None, kind: str = ""
+) -> int:
     """How many fruits a pack shows: its count (a Single is one fruit, gen#1111), else its
-    weight over one fruit's, in 3-7; no pack draws more than 7."""
+    weight over one fruit's, in 3-7; no pack draws more than 7. One fruit of a ``kind`` the
+    title names weighs its own (a baby potato less, a Spanish onion more, gen#1387), and a kind
+    whose fruit is small draws up to its own most (``kit_pile_look.most``)."""
     if fruit not in FRUIT:
         raise ValueError(f"unknown fruit {fruit!r}; one of {sorted(FRUIT)}")
+    top = kit_pile_look.most(fruit, kind, MAX_FRUIT)
     if count is not None:
-        return max(1, min(MAX_FRUIT, count))
+        return max(1, min(top, count))
     if grams is None:
         raise ValueError("a produce pack states its count or its weight")
-    return max(MIN_FRUIT, min(MAX_FRUIT, round(grams / FRUIT[fruit][1])))
+    one = kit_pile_look.grams(fruit, kind, FRUIT[fruit][1])
+    least = kit_pile_look.fewest(fruit, kind, MIN_FRUIT)
+    return max(least, min(top, round(grams / one)))
 
 
 _COUNT_PACK = re.compile(r"\d+ pack")
@@ -215,36 +278,38 @@ def pack_form(pack_size: str) -> str:
 FEWER_PER_HALVING = 2
 
 
-def weight_counts(fruit: str, grams) -> dict[float, int]:
+def weight_counts(fruit: str, grams, kind: str = "") -> dict[float, int]:
     """Each of a line's weights -> the count it draws, a larger weight always more (gen#1111).
 
     A weight draws its own count (:func:`fruit_count`). Where that count reaches
     :data:`MAX_FRUIT` (250 g of grapes is 50), it draws :data:`FEWER_PER_HALVING` fewer per
     halving below the line's largest weight instead; and every weight draws at least one fewer
-    than the next size up, in 3-7. A line of one weight draws its own count."""
+    than the next size up, in 3-7. A line of one weight draws its own count. One fruit of
+    ``kind`` weighs its own (:func:`fruit_count`)."""
     top = max(grams)
-    most = fruit_count(fruit, top)
+    most = fruit_count(fruit, top, kind=kind)
+    one = kit_pile_look.grams(fruit, kind, FRUIT[fruit][1])
+    least = kit_pile_look.fewest(fruit, kind, MIN_FRUIT)
+    most_n = kit_pile_look.most(fruit, kind, MAX_FRUIT)
     out: dict[float, int] = {}
-    above = MAX_FRUIT + 1
+    above = most_n + 1
     for g in sorted(set(grams), reverse=True):
-        n = fruit_count(fruit, g)
-        if g / FRUIT[fruit][1] >= MAX_FRUIT:  # its own count reaches 7, or is clamped to it
+        n = fruit_count(fruit, g, kind=kind)
+        if g / one >= most_n:  # its own count reaches its most, or is clamped to it
             n = min(n, round(most - FEWER_PER_HALVING * math.log2(top / g)))
-        above = out[g] = max(MIN_FRUIT, min(n, above - 1))
+        above = out[g] = max(least, min(n, above - 1))
     return out
 
 
-def sku_pile(
-    fruit: str, seed: str, pack: dict, weights: tuple | list = (), kind: str = ""
-) -> dict:
+def sku_pile(fruit: str, seed: str, pack: dict, weights: tuple | list = (), kind: str = "") -> dict:
     """The pile ``pack`` (a SKU's ``pack_size`` with its ``net_weight_g`` or ``units_per_pack``)
     draws: its own form and count, so each pack of a line is its own picture (gen#1111).
     ``weights`` are the ``net_weight_g`` of every pack of its line: a weight is counted with
-    them (:func:`weight_counts`). ``kind`` is the kind its title names (``kit_carrot.kind_of``)."""
+    them (:func:`weight_counts`). ``kind`` is the kind its title names (``kit_pile_look.kind_of``)."""
     grams = pack.get("net_weight_g")
     count = None if grams else pack["units_per_pack"]
     if grams and grams in weights:
-        grams, count = None, weight_counts(fruit, weights)[grams]
+        grams, count = None, weight_counts(fruit, weights, kind)[grams]
     return pile_params(fruit, seed, pack_form(pack["pack_size"]), grams, count, kind)
 
 
@@ -255,14 +320,23 @@ def jitter(seed: str, i: int) -> tuple[float, float, float]:
 
 
 def pile_params(
-    fruit: str, seed: str, pack: str = "loose", grams: float | None = None,
-    count: int | None = None, kind: str = "",
+    fruit: str,
+    seed: str,
+    pack: str = "loose",
+    grams: float | None = None,
+    count: int | None = None,
+    kind: str = "",
 ) -> dict:
     """A ``produce_pile`` drawing's params, the count derived from the record; a ``kind`` the
     title names (rainbow carrots, gen#1387) only where there is one."""
     if pack not in PACKS:
         raise ValueError(f"unknown pack {pack!r}; one of {PACKS}")
-    out = {"fruit": fruit, "count": fruit_count(fruit, grams, count), "seed": seed, "pack": pack}
+    out = {
+        "fruit": fruit,
+        "count": fruit_count(fruit, grams, count, kind),
+        "seed": seed,
+        "pack": pack,
+    }
     return out | {"kind": kind} if kind else out
 
 
@@ -271,9 +345,10 @@ def produce_pile(
     seed: str = "", pack: str = "loose", kind: str = "",
 ) -> list[str]:  # fmt: skip
     """``count`` fruits in a pile (loose, netted or bagged); ``label`` goes on the pack's tag.
-    Three or more carrots are the product's own bunch of its ``kind`` (``kit_carrot``, gen#1387)."""
+    Three or more carrots are the product's own bunch of its ``kind`` (``kit_carrot``, gen#1387);
+    potatoes and onions the product's own body and lay of its ``kind`` (``kit_pile_look``)."""
     shape = FRUIT[fruit][0]
-    centers, size, (widest, tallest) = PILES[count]
+    centers, size, (widest, tallest) = _layout(count)
     if count == 2 and _is_wide(shape):
         centers, size, (widest, tallest) = PAIR_WIDE
     uid = "".join(c for c in seed if c.isalnum())
@@ -287,6 +362,8 @@ def produce_pile(
     v = produce_variation.of(seed)
     if shape == "carrot" and count >= MIN_FRUIT:
         out += _bunch(kit_carrot.look(seed, kind), count, fill.base, gloss, arranged(v))
+    elif fruit in kit_pile_look.FRUITS:
+        out += _looked(kit_pile_look.look(seed, fruit, kind), count, seed, fill.base, gloss, v)
     elif shape in ARRANGE and count >= MIN_FRUIT:
         body = fruit_body(shape, fill.base, gloss, arranged(v))
         out += _arranged(shape, count, seed, body)
@@ -399,15 +476,18 @@ def _room(pile: tuple[float, float, float, float] | None) -> float:
 
 def _place(
     centers: tuple[tuple[float, float], ...], seed: str, box: tuple[float, ...], k: float,
-    sx: float, body: str,
+    sx: float, body: str, turns: list[float] | None = None,
 ) -> list[str]:  # fmt: skip
     """One ``<g class="fruit">`` per center: ``body`` (drawn in ``box``) scaled by ``k`` (``sx``
-    times wider), nudged and turned by the product's :func:`jitter`. One fruit stands level."""
+    times wider), nudged and turned by the product's :func:`jitter`, or turned by ``turns``.
+    One fruit stands level."""
     cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
     out = []
     for i, (x, y) in enumerate(centers):
         dx, dy, turn = jitter(seed, i)
         turn = turn / 2 if len(centers) > 1 else 0
+        if turns is not None:
+            turn = turns[i]
         out.append(
             f'<g class="fruit" transform="translate({x + dx:.4g} {y + dy:.4g}) rotate({turn:g}) '
             f'scale({k * sx:.4g} {k:.4g}) translate({-cx:g} {-cy:g})">{body}</g>'
@@ -491,6 +571,78 @@ def _bunch(lk: kit_carrot.Look, count: int, base: str, gloss: str, v: Variation)
         fruits = _fitted(kit_carrot.bodies(lk, count, base, gloss, v, step), kit_carrot.CROWN, 1.0)
         if sheet_cover.cover(_SVG.format("".join(fruits)), TURN_AREA, step=4.0) >= kit_carrot.FILL:
             break
+    return fruits
+
+
+def _looked(
+    lk: kit_pile_look.Look, count: int, seed: str, base: str, gloss: str, v: Variation
+) -> list[str]:
+    """``count`` potatoes or onions of look ``lk`` (gen#1387, slice 2): each its own body, laid
+    on :data:`PILES`' layout mirrored, turned or tumbled as ``lk`` lies, at the first of
+    ``kit_pile_look.STEPS`` whose fruit paint ``kit_pile_look.FILL`` of the product area."""
+    fruits: list[str] = []
+    for step in kit_pile_look.STEPS:
+        drawn = kit_pile_look.stepped(lk, step)
+        fruits = _lay(drawn, count, seed, _look_body(drawn, base, gloss, v))
+        if (
+            sheet_cover.cover(_SVG.format("".join(fruits)), TURN_AREA, step=4.0)
+            >= kit_pile_look.FILL
+        ):
+            break
+    return fruits
+
+
+def _look_body(lk: kit_pile_look.Look, base: str, gloss: str, v: Variation) -> str:
+    """One fruit of look ``lk``, as :func:`fruit_body` draws a motif's: painted its kind's own
+    skin or ``base``, moved by ``v``'s shade, its marked parts varied, glossed, sized and shaped."""
+    paint = produce_variation.shade(lk.paint or base, v)
+    parts = produce_variation.vary(kit_pile_look.parts(lk, paint), v)
+    m = produce_variation.body_matrix(v, *kit_pile_look.CENTER)
+    return f'<g{kit_pile_look.attrs(lk)}><g transform="{m}">{"".join(_glossed(parts, paint, gloss))}</g></g>'
+
+
+@functools.cache
+def _look_box(lk: kit_pile_look.Look) -> tuple[tuple[float, float, float, float], float]:
+    """The box one fruit of body ``lk`` (``Look.body``) covers on its own sheet, and the share
+    of it it paints."""
+    svg = _SVG.format("".join(kit_pile_look.parts(lk, "#888888")))
+    box = sheet_extent.reach(svg)
+    assert box is not None, lk
+    return box, sheet_cover.cover(svg, box)
+
+
+def _lay(lk: kit_pile_look.Look, count: int, seed: str, body: str) -> list[str]:
+    """``body`` on :data:`PILES`' layout for ``count`` (a wide pair one above the other), sized
+    as :func:`_fit` sizes a motif, the layout mirrored and turned as ``lk`` lies, each fruit
+    turned its own way in a tumbled pile, and shrunk to stay in :data:`ROOM`."""
+    centers, size, (widest, tallest) = _layout(count)
+    box, share = _look_box(lk.body())
+    w, h = box[2] - box[0], box[3] - box[1]
+    if count == 2 and w > 1.24 * h:
+        centers, size, (widest, tallest) = PAIR_WIDE
+    reach = kit_pile_look.REACH
+    k = min(size * math.sqrt(AREA / (share * w * h)), reach * widest / w, reach * tallest / h)
+    a = math.radians(lk.turn)
+    centers = tuple(
+        (
+            200 + (x - 200) * math.cos(a) - (y - 200) * math.sin(a),
+            200 + (x - 200) * math.sin(a) + (y - 200) * math.cos(a),
+        )
+        for x, y in ((400 - x if lk.mirror else x, y) for x, y in centers)
+    )
+    turns = [
+        0.0
+        if count == 1
+        else kit_pile_look.tumble(seed, i)
+        if lk.lay == "tumbled"
+        else jitter(seed, i)[2] / 2 + lk.turn
+        for i in range(count)
+    ]
+    fruits = _place(centers, seed, box, k, 1.0, body, turns)
+    f = _room(sheet_extent.reach(_SVG.format("".join(fruits))))
+    if f < 1.0:
+        centers = tuple((200 + (x - 200) * f, 200 + (y - 200) * f) for x, y in centers)
+        fruits = _place(centers, seed, box, k * f, 1.0, body, turns)
     return fruits
 
 
