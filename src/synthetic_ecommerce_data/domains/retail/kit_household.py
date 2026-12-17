@@ -34,6 +34,8 @@ is drawn as that many marked groups, which ``tests/test_retail_household_200.py`
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 from synthetic_ecommerce_data.domains.retail import ground_shadow
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
@@ -570,13 +572,13 @@ def clothes_airer(
     for (x0, y0), (x1, y1) in (((118, 222), (250, 340)), ((250, 222), (118, 340))):
         out += _bar(x0 + dx, y0 + dy, x1 + dx, y1 + dy, 10, _shade(fill.base, 0.2))
     wing = []
-    for (ax, ay), (bx, by), nbars in zip(front[:-1], front[1:], (6, 7, 6), strict=True):
+    for (ax, ay), (bx, by), nbars in ((front[0], front[1], 6), (front[1], front[2], 7), (front[2], front[3], 6)):
         for i in range(nbars + 1):
             t = i / nbars
             x, y = ax + (bx - ax) * t, ay + (by - ay) * t
             wing += _bar(x, y, x + dx, y + dy, 7, bar)
     for prof in (back, front):
-        for (ax, ay), (bx, by) in zip(prof[:-1], prof[1:], strict=True):
+        for (ax, ay), (bx, by) in pairwise(prof):
             wing += _bar(ax, ay, bx, by, 10, paint)
     out.append(_group("tier", wing))
     for x0, y0, x1, y1 in ((118, 222, 250, 340), (250, 222, 118, 340)):
