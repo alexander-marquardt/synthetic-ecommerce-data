@@ -570,9 +570,9 @@ def clothes_airer(
     for (x0, y0), (x1, y1) in (((118, 222), (250, 340)), ((250, 222), (118, 340))):
         out += _bar(x0 + dx, y0 + dy, x1 + dx, y1 + dy, 10, _shade(fill.base, 0.2))
     wing = []
-    for (ax, ay), (bx, by), bars in zip(front[:-1], front[1:], (6, 7, 6), strict=True):
-        for i in range(bars + 1):
-            t = i / bars
+    for (ax, ay), (bx, by), nbars in zip(front[:-1], front[1:], (6, 7, 6), strict=True):
+        for i in range(nbars + 1):
+            t = i / nbars
             x, y = ax + (bx - ax) * t, ay + (by - ay) * t
             wing += _bar(x, y, x + dx, y + dy, 7, bar)
     for prof in (back, front):
