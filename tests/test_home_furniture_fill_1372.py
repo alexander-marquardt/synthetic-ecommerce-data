@@ -62,7 +62,7 @@ def _forms(shape: str) -> list[dict]:
 
 def _id(rec: dict) -> str:
     params = rec["drawing"].get("params") or {}
-    return rec["drawing"]["shape"] + "-" + "-".join(params[k] for k in sorted(params))
+    return str(rec["drawing"]["shape"]) + "-" + "-".join(params[k] for k in sorted(params))
 
 
 @pytest.mark.parametrize("rec", [r for shape in STANDING for r in _forms(shape)], ids=_id)
