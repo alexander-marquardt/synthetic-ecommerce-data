@@ -1,8 +1,9 @@
 """Own-kind shapes for the storage furniture the kit could not draw (gen#1022, slice 2).
 
 Sideboards, bar cabinets, office storage cabinets, shoe storage and wall shelves, each a front
-drawing in the kit's house style with the record's fill on the main surface (a sideboard also
-shows its top and right side, lit and shaded, on a ground shadow: gen#1214), drawn from
+drawing in the kit's house style with the record's fill on the main surface (a sideboard, a
+storage cabinet and shoe storage also show their top and right side, lit and shaded, on a ground
+shadow, gen#1214 and gen#1372; a wall shelf shows each board's top), drawn from
 the attributes a record states, as slice 1's shapes (:mod:`kit_home_furniture`) are: the variant
 axis that changes how the piece looks is a param, and the drawn count of doors, drawers,
 shelves, tiers and stools is the stated count.
@@ -54,6 +55,8 @@ from synthetic_ecommerce_data.domains.retail.kit_furniture import (
     BOOKS,
     GLASS,
     METAL,
+    _bar,
+    _cabinet,
     _dim,
     _drawer_fronts,
     _front,
@@ -105,11 +108,6 @@ def _bottle(cx: float, base: float, height: float, color: str) -> list[str]:
 def _file(x: float, base: float, w: float, h: float, color: str) -> str:
     """A box file or binder standing on a shelf, its spine facing out."""
     return _rect(x, base - h, w, h, color, 1.0, rx=1)
-
-
-def _shoe(x: float, base: float, color: str) -> str:
-    """One shoe on a tier, toe to the right."""
-    return _path(f"M{x:.1f},{base:.1f} L{x:.1f},{base - 16:.1f} L{x + 12:.1f},{base - 16:.1f} Q{x + 18:.1f},{base - 8:.1f} {x + 34:.1f},{base - 7:.1f} Q{x + 40:.1f},{base - 5:.1f} {x + 40:.1f},{base:.1f} Z", color, 1.0)
 
 
 #: The sideboard's front (width, height), the depth its top and right side recede, and its legs' height.
@@ -215,92 +213,224 @@ def bar_cabinet(paint: str, fill: Fill, label: str | None, doors: str = "2", gla
     return out
 
 
+#: A storage cabinet's front (width, height) and the depth its top and right side recede (gen#1372).
+CABINET = (204.0, 276.0, 44.0)
+
+
 def storage_cabinet(paint: str, fill: Fill, label: str | None, front: str = "open", shelves: str = "3", drawers: str = "0", lock: str = "no") -> list[str]:
-    """A tall office cabinet: exactly ``shelves`` shelves (``class="shelf"``) of files, open or
-    behind two ``glass`` doors (``class="glass"``), over exactly ``drawers`` filing drawers
+    """A tall office cabinet seen from in front, a little above and to the right, as a sideboard
+    is: its top and right side show, lit from the left, on a plinth and a ground shadow
+    (gen#1372). Exactly ``shelves`` shelves (``class="shelf"``) of files, open or behind two
+    ``glass`` doors (``class="glass"``), over exactly ``drawers`` filing drawers
     (``class="drawer"``), with a lock (``class="lock"``) when ``lock`` is yes."""
     _valid("storage_cabinet", front=front, shelves=shelves, drawers=drawers, lock=lock)
     ns, nr = int(shelves), int(drawers)
-    x0, w, y0, y1 = 116, 168, 34, FLOOR - 12
-    out = [_rect(x0, y0, w, y1 - y0, paint), _slab(x0 - 6, y0 - 10, w + 12, 10, paint), _rect(x0 + 8, y1, w - 16, 12, _shade(paint, 0.1), LW_DETAIL)]
-    band = 46 * nr
-    bay_bottom = y1 - 6 - band
-    out.append(_rect(x0 + 8, y0 + 8, w - 16, bay_bottom - y0 - 10, _shade(paint, 0.1), LW_DETAIL))
-    pitch = (bay_bottom - y0 - 8) / ns
+    w, h, d = CABINET
+    x0 = 200 - (w + d) / 2
+    y1 = FLOOR - 12
+    y0 = y1 - h
+    out = [ground_shadow.ellipse(x0 + (w + d) / 2, FLOOR, (w + d) / 2 + 6, 9.0)]
+    out += _cabinet(x0, y0, w, h, d, paint)
+    out.append(_path(_quad((x0 + w, y1), (x0 + w + d * 0.6, y1 - d * 0.24), (x0 + w + d * 0.6, FLOOR - d * 0.24), (x0 + w, FLOOR)), _shade(paint, 0.17), LW_DETAIL))
+    out.append(_rect(x0 + 8, y1, w - 16, FLOOR - y1, _shade(paint, 0.1), LW_DETAIL))
+    band = 44 * nr
+    bay_bottom = y1 - 8 - band
+    bx, bw, by = x0 + 10, w - 20, y0 + 10
+    out.append(_rect(bx, by, bw, bay_bottom - by, _shade(paint, 0.12), LW_DETAIL))
+    out.append(_dim(_quad((bx, by), (bx + bw, by), (bx + bw, by + 14), (bx, by + 22)), 0.18))  # the shade under the top
+    pitch = (bay_bottom - by) / ns
     for k in range(ns):
-        sy = y0 + 8 + pitch * (k + 1)
-        for j, fx in enumerate(range(x0 + 14, x0 + w - 24, 16)):
-            out.append(_file(fx, sy - 6, 12, min(pitch - 14, 58) - 4 * ((j + k) % 3), BOOKS[(j + 2 * k) % len(BOOKS)]))
-        out.append(_rect(x0 + 8, sy - 6, w - 16, 6, paint, 1.0, cls="shelf"))
+        sy = by + pitch * (k + 1)
+        tall = min(pitch - 12, 72)
+        for j, fx in enumerate(range(int(bx) + 6, int(bx + bw) - 18, 17)):
+            out.append(_file(fx, sy - 6, 15, tall - 5 * ((j + k) % 3), BOOKS[(j + 2 * k) % len(BOOKS)]))
+        out.append(_rect(bx, sy - 7, bw, 7, paint, 1.0, cls="shelf"))
     if front == "glass":
-        for gx in (x0 + 8, x0 + w / 2):
-            out.append(f'<rect class="glass" x="{gx + 2:.1f}" y="{y0 + 10:.1f}" width="{w / 2 - 12:.1f}" height="{bay_bottom - y0 - 14:.1f}" rx="2" fill="{GLASS}" fill-opacity=".35" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
-        out += [_knob(x0 + w / 2 - 8, (y0 + bay_bottom) / 2), _knob(x0 + w / 2 + 8, (y0 + bay_bottom) / 2)]
+        for gx in (bx, bx + bw / 2):
+            out.append(f'<rect class="glass" x="{gx + 1:.1f}" y="{by + 1:.1f}" width="{bw / 2 - 2:.1f}" height="{bay_bottom - by - 2:.1f}" rx="2" fill="{GLASS}" fill-opacity=".35" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
+            out.append(_highlight(f"M{gx + 12:.1f},{by + 40:.1f} L{gx + 40:.1f},{by + 12:.1f}", 3, 0.7))
+        out += [_knob(bx + bw / 2 - 8, (by + bay_bottom) / 2), _knob(bx + bw / 2 + 8, (by + bay_bottom) / 2)]
     if nr:
-        out += _drawer_fronts(x0 + 4, bay_bottom + 2, w - 8, band, nr, paint)
+        out += _drawer_fronts(x0 + 6, bay_bottom + 2, w - 12, band, nr, paint)
+    out += _front(x0, y0, w, h)
     if lock == "yes":
-        out.append(f'<circle class="lock" cx="{x0 + w / 2:.1f}" cy="{y0 + 4:.1f}" r="4" fill="{METAL}" stroke="{INK}" stroke-width="1"/>')
+        out.append(f'<circle class="lock" cx="{x0 + w / 2:.1f}" cy="{y0 + 5:.1f}" r="4" fill="{METAL}" stroke="{INK}" stroke-width="1"/>')
     return out
+
+
+def _shoe(x: float, base: float, length: float, color: str, height: float) -> list[str]:
+    """One shoe on a tier, seen from its side, toe to the right: an upper ``height`` tall over a
+    pale sole, lit at its heel and shaded at its toe."""
+    ln, ht = length, height
+    upper = f"M{x:.1f},{base - 6:.1f} L{x + 2:.1f},{base - ht:.1f} Q{x + ln * 0.2:.1f},{base - ht - 4:.1f} {x + ln * 0.36:.1f},{base - ht + 2:.1f} Q{x + ln * 0.55:.1f},{base - ht * 0.5:.1f} {x + ln * 0.84:.1f},{base - ht * 0.42:.1f} Q{x + ln:.1f},{base - ht * 0.36:.1f} {x + ln:.1f},{base - 6:.1f} Z"
+    sole = _quad((x - 1, base - 7), (x + ln + 1, base - 7), (x + ln + 1, base), (x - 1, base))
+    lit = f"M{x + 5:.1f},{base - ht + 6:.1f} Q{x + ln * 0.2:.1f},{base - ht + 2:.1f} {x + ln * 0.3:.1f},{base - ht + 6:.1f} L{x + ln * 0.22:.1f},{base - 12:.1f} L{x + 6:.1f},{base - 12:.1f} Z"
+    toe = _quad((x + ln * 0.62, base - ht * 0.44), (x + ln - 2, base - ht * 0.34), (x + ln - 2, base - 8), (x + ln * 0.62, base - 8))
+    return [_path(upper, color, 1.0), _lit(lit, 0.3), _dim(toe, 0.14), _path(sole, "#e8e4dc", 1.0)]
+
+
+def _shoe_pair(x: float, base: float, length: float, color: str, height: float) -> list[str]:
+    """A pair: the far shoe a little behind and darker, the near one in front of it."""
+    return [*_shoe(x + length * 0.18, base - 5, length, _shade(color, 0.18), height), *_shoe(x, base, length, color, height)]
+
+
+def _board(x: float, y: float, w: float, d: float, t: float, paint: str, cls: str = "") -> list[str]:
+    """A board seen from a little above: its top receding ``d`` up and to the right, lit from the
+    left, over its front edge ``t`` thick (``cls`` marks the edge)."""
+    rise = d * 0.4
+    top = _quad((x, y), (x + d, y - rise), (x + w + d, y - rise), (x + w, y))
+    return [_path(top, _tint(paint, 0.06), LW_DETAIL), _lit(_quad((x + 4, y - 1), (x + d * 0.7, y - rise + 2), (x + w * 0.4, y - rise + 2), (x + w * 0.3, y - 1)), 0.3), _rect(x, y, w, t, paint, LW_DETAIL, cls=cls), _dim(_quad((x + w * 0.7, y + 1), (x + w - 1, y + 1), (x + w - 1, y + t - 1), (x + w * 0.62, y + t - 1)), 0.12)]
+
+
+#: A shoe rack's and a shoe bench's front width, the depth its tiers recede, and how high it stands.
+SHOE_STORAGE = {"rack": (276.0, 56.0, 236.0), "bench": (288.0, 52.0, 250.0)}
 
 
 def shoe_storage(paint: str, fill: Fill, label: str | None, tiers: str = "3", form: str = "rack", frame: str = "wood") -> list[str]:
     """Exactly ``tiers`` tiers (``class="tier"``) of shoes between two side frames of ``wood``
     or ``metal``: an open ``rack``, or a ``bench`` with a cushioned seat (``class="seat"``) on
-    top."""
+    top. Seen from in front, a little above and to the right, each tier's top shows, lit from the
+    left, with a pair of shoes on it, and the piece stands on a ground shadow (gen#1372)."""
     _valid("shoe_storage", tiers=tiers, form=form, frame=frame)
     n = int(tiers)
-    pitch = 44 if form == "rack" else 34
-    x0, w = (96, 208) if form == "rack" else (64, 272)
-    top = FLOOR - 16 - n * pitch
-    side = METAL if frame == "metal" else paint
-    out: list[str] = []
+    w, d, tall = SHOE_STORAGE[form]
+    rise = d * 0.4
+    x0 = 200 - (w + d) / 2
+    x1 = x0 + w
+    top = FLOOR - tall
+    seat = 40 if form == "bench" else 0
+    pitch = (FLOOR - 10 - (top + seat)) / n
+    post = 8 if frame == "metal" else 16
+    out = [ground_shadow.ellipse(x0 + (w + d) / 2, FLOOR, (w + d) / 2 + 4, 9.0)]
+    # The back of the right side frame, then the back panel a wood piece has, behind the shoes.
     if frame == "wood":
-        out += [_rect(x0, top, 14, FLOOR - top, side), _rect(x0 + w - 14, top, 14, FLOOR - top, side)]
+        out.append(_path(_quad((x1, top), (x1 + d, top - rise), (x1 + d, FLOOR - rise), (x1, FLOOR)), _shade(paint, 0.17), LW_DETAIL))
+        out.append(_rect(x0 + d, top - rise, w - post, FLOOR - top - 10, _shade(paint, 0.14), LW_DETAIL))
+        out.append(_dim(_quad((x0 + d, top - rise), (x1 + d - post, top - rise), (x1 + d - post, top - rise + 30), (x0 + d, top - rise + 40)), 0.16))
     else:
-        out.append(_line(f"M{x0 + 6},{top} L{x0 + 6},{FLOOR} M{x0 + w - 6},{top} L{x0 + w - 6},{FLOOR}", 5, stroke=METAL))
+        out += [_bar(x1 + d - 4, top - rise, x1 + d - 4, FLOOR - rise, post, post, _shade(METAL, 0.1)), _bar(x0 + d, top - rise, x0 + d, FLOOR - rise, post, post, _shade(METAL, 0.1))]
     for k in range(n):
-        base = FLOOR - 16 - k * pitch
-        for j, sx in enumerate(range(x0 + 20, x0 + w - 56, 46)):
-            out.append(_shoe(sx, base, BOOKS[(j + k) % len(BOOKS)]))
+        base = FLOOR - 10 - k * pitch
         if frame == "wood":
-            out.append(_rect(x0 + 14, base, w - 28, 8, paint, LW_DETAIL, cls="tier"))
+            out += _group("tier", _board(x0, base, w, d, 9, paint))
         else:
-            out += _group("tier", [_line(f"M{x0 + 6},{base + 2} L{x0 + w - 6},{base + 2} M{x0 + 6},{base + 7} L{x0 + w - 6},{base + 7}", 3, stroke=METAL)])
-    lid = _slab(x0 - 6, top - 12, w + 12, 12, paint)
-    out.append(lid)
+            mesh = _quad((x0, base), (x0 + d, base - rise), (x1 + d, base - rise), (x1, base))
+            wires = " ".join(f"M{x0 + t * w:.1f},{base:.1f} L{x0 + d + t * w:.1f},{base - rise:.1f}" for t in (i / 12 for i in range(1, 12)))
+            out += _group("tier", [_path(mesh, _tint(METAL, 0.55), 1.0), _line(wires, 1.0, ' stroke-opacity=".5"'), _bar(x0, base + 3, x1, base + 3, 6, 6, METAL), _bar(x1, base + 3, x1 + d, base - rise + 2, 5, 5, METAL), _highlight(f"M{x0 + 6:.1f},{base + 1:.1f} L{x0 + w * 0.4:.1f},{base + 1:.1f}", 2, 0.7)])
+        ln = min(118.0, pitch * 1.05)
+        pairs = max(3, int((w - 20) // (ln * 0.9)))
+        step = (w - 20 - ln) / max(pairs - 1, 1)
+        for j in range(pairs):
+            # Every other pair is a pair of ankle boots, as tall as the tier leaves room for.
+            high = min(ln * (0.8 if (j + k) % 2 else 0.52), pitch - rise - 10)
+            out += _shoe_pair(x0 + 10 + j * step + d * 0.3, base - rise * 0.6, ln, BOOKS[(j + 2 * k) % len(BOOKS)], high)
     if form == "bench":
-        out.append(_rect(x0 - 2, top - 34, w + 4, 22, _shade(paint, 0.12), LW, rx=10, cls="seat"))
-        out.append(_line(" ".join(f"M{x},{top - 30} L{x},{top - 16}" for x in range(x0 + 40, x0 + w - 20, 48)), 1.2, ' stroke-opacity=".6"'))
+        out += _board(x0 - 4, top + seat, w + 8, d, 10, paint)
+        cushion = _quad((x0 + 2, top + seat - 4), (x0 + d + 2, top + seat - 4 - rise), (x1 + d - 6, top + seat - 4 - rise), (x1 - 6, top + seat - 4))
+        out.append(_path(cushion, _tint(paint, 0.3), LW))
+        out.append(_rect(x0 + 2, top + seat - 18, w - 8, 18, _tint(paint, 0.2), LW, rx=7, cls="seat"))
+        out.append(_lit(_quad((x0 + 10, top + seat - 6), (x0 + d, top + seat - rise), (x0 + w * 0.45, top + seat - rise), (x0 + w * 0.35, top + seat - 6)), 0.35))
+        out.append(_line(" ".join(f"M{x:.0f},{top + seat - 14} L{x:.0f},{top + seat - 4}" for x in range(int(x0) + 40, int(x1) - 20, 48)), 1.2, ' stroke-opacity=".6"'))
+    if frame == "wood":
+        out += [_rect(x0, top, post, FLOOR - top, paint), _lit(_quad((x0 + 2, top + 2), (x0 + post * 0.5, top + 2), (x0 + post * 0.5, FLOOR - 2), (x0 + 2, FLOOR - 2)), 0.3)]
+        out += [_rect(x1 - post, top, post, FLOOR - top, paint), _dim(_quad((x1 - post * 0.5, top + 2), (x1 - 2, top + 2), (x1 - 2, FLOOR - 2), (x1 - post * 0.5, FLOOR - 2)), 0.12)]
+        out.append(_path(_quad((x0, top), (x0 + d, top - rise), (x1 + d, top - rise), (x1, top)), _tint(paint, 0.06), LW_DETAIL))
+    else:
+        if form == "rack":  # a metal rack's top is a mesh shelf too
+            out += [_path(_quad((x0, top), (x0 + d, top - rise), (x1 + d, top - rise), (x1, top)), _tint(METAL, 0.55), 1.0), _line(" ".join(f"M{x0 + t * w:.1f},{top:.1f} L{x0 + d + t * w:.1f},{top - rise:.1f}" for t in (i / 12 for i in range(1, 12))), 1.0, ' stroke-opacity=".5"')]
+        out += [_bar(x0 + post / 2, top, x0 + post / 2, FLOOR, post, post, METAL), _bar(x1 - post / 2, top, x1 - post / 2, FLOOR, post, post, METAL)]
+        out += [_bar(x0 + post / 2, top, x1 - post / 2, top, 6, 6, METAL), _highlight(f"M{x0 + 2:.1f},{top + 6:.1f} L{x0 + 2:.1f},{FLOOR - 8:.1f}", 2, 0.7)]
     return out
 
 
+#: The things that stand on a wall shelf, in turn from its left end: (kind, width, height share).
+SHELF_THINGS = (("books", 92, 0.92), ("plant", 74, 0.9), ("frame", 84, 1.0), ("box", 70, 0.62), ("vase", 50, 0.76))
+
+
+def _thing(kind: str, x: float, base: float, w: float, h: float, k: int) -> list[str]:
+    """One thing on a wall shelf, ``w`` wide and ``h`` tall, standing on ``base``."""
+    if kind == "books":
+        out: list[str] = []
+        bw = w / 6
+        for j in range(6):
+            bh = h * (1 - 0.08 * ((j + k) % 3))
+            out.append(_file(x + j * bw, base, bw - 1, bh, BOOKS[(j + k) % len(BOOKS)]))
+        out.append(_lit(_quad((x + 1, base - h * 0.9), (x + bw * 0.5, base - h * 0.9), (x + bw * 0.5, base - 2), (x + 1, base - 2)), 0.3))
+        return out
+    if kind == "plant":
+        pot = BOOKS[0]
+        ph = h * 0.36
+        leaves = " ".join(f"M{x + w / 2:.1f},{base - ph:.1f} Q{x + w / 2 + dx * 0.4:.1f},{base - h * 0.95:.1f} {x + w / 2 + dx:.1f},{base - ph - h * hy:.1f} Q{x + w / 2 + dx * 0.05:.1f},{base - ph - h * hy * 0.2:.1f} {x + w / 2:.1f},{base - ph:.1f} Z" for dx, hy in ((-w * 0.75, 0.36), (-w * 0.55, 0.5), (-w * 0.3, 0.62), (0, 0.66), (w * 0.32, 0.62), (w * 0.55, 0.5), (w * 0.78, 0.36)))
+        return [_path(leaves, BOOKS[3], 1.0), _highlight(f"M{x + w * 0.3:.1f},{base - h * 0.8:.1f} L{x + w * 0.42:.1f},{base - ph - 8:.1f}", 2, 0.6), _path(_quad((x + 6, base - ph), (x + w - 6, base - ph), (x + w - 14, base), (x + 14, base)), pot, 1.0), _dim(_quad((x + w * 0.6, base - ph + 1), (x + w - 7, base - ph + 1), (x + w - 14, base - 1), (x + w * 0.62, base - 1)), 0.16)]
+    if kind == "frame":
+        lean = 6
+        return [_path(_quad((x + lean, base - h), (x + w + lean, base - h), (x + w, base), (x, base)), METAL, 1.0), _path(_quad((x + lean + 9, base - h + 9), (x + w + lean - 9, base - h + 9), (x + w - 9, base - 9), (x + 9, base - 9)), "#e9e2d0", 1.0), _path(_quad((x + 16, base - 16), (x + w * 0.45, base - h * 0.5), (x + w - 14, base - 16)), BOOKS[1], 0.8), _lit(_quad((x + lean + 12, base - h + 12), (x + w * 0.5, base - h + 12), (x + 14, base - h * 0.4)), 0.4)]
+    if kind == "vase":
+        c = BOOKS[(k + 1) % len(BOOKS)]
+        body = f"M{x + w * 0.35:.1f},{base - h:.1f} L{x + w * 0.65:.1f},{base - h:.1f} Q{x + w * 0.6:.1f},{base - h * 0.7:.1f} {x + w:.1f},{base - h * 0.35:.1f} Q{x + w:.1f},{base:.1f} {x + w * 0.5:.1f},{base:.1f} Q{x:.1f},{base:.1f} {x:.1f},{base - h * 0.35:.1f} Q{x + w * 0.4:.1f},{base - h * 0.7:.1f} {x + w * 0.35:.1f},{base - h:.1f} Z"
+        return [_path(body, c, 1.0), _highlight(f"M{x + w * 0.22:.1f},{base - h * 0.4:.1f} Q{x + w * 0.2:.1f},{base - h * 0.15:.1f} {x + w * 0.35:.1f},{base - 5:.1f}", 3, 0.7)]
+    c = BOOKS[(k + 4) % len(BOOKS)]
+    return [_rect(x, base - h, w, h, c, 1.0, rx=3), _dim(_quad((x + w * 0.65, base - h + 1), (x + w - 1, base - h + 1), (x + w - 1, base - 1), (x + w * 0.65, base - 1)), 0.16), _rect(x + w * 0.3, base - h * 0.6, w * 0.4, 8, "#e9e2d0", 0.8, rx=2)]
+
+
+def _things(x: float, base: float, w: float, h: float, k: int) -> list[str]:
+    """What stands along one shelf ``w`` wide, ``h`` high at most: the kit's things in turn from
+    the left end, widened together so they run the shelf's length."""
+    picked: list[tuple[str, int, float]] = []
+    for j in range(len(SHELF_THINGS)):
+        picked.append(SHELF_THINGS[(j + 2 * k) % len(SHELF_THINGS)])
+        if sum(t[1] for t in picked) >= w * 0.8:
+            break
+    gap = 6.0
+    grow = (w - 8 - gap * (len(picked) - 1)) / sum(t[1] for t in picked)
+    out: list[str] = []
+    at = x + 4
+    for j, (kind, tw, share) in enumerate(picked):
+        out += _thing(kind, at, base, tw * grow, h * share, k + j)
+        at += tw * grow + gap
+    return out
+
+
+def _trail(x: float, y: float, h: float) -> list[str]:
+    """A trailing plant hanging over the front edge of the lowest shelf, ``h`` long."""
+    vine = " ".join(f"M{x + dx:.1f},{y:.1f} Q{x + dx + 18:.1f},{y + h * r * 0.5:.1f} {x + dx + 6:.1f},{y + h * r:.1f} L{x + dx - 12:.1f},{y + h * r - 8:.1f} Q{x + dx + 2:.1f},{y + h * r * 0.5:.1f} {x + dx - 14:.1f},{y:.1f} Z" for dx, r in ((0, 1.0), (24, 0.82), (-24, 0.74), (48, 0.62), (-48, 0.56), (72, 0.42), (-72, 0.36)))
+    return [_path(vine, BOOKS[3], 1.0), _highlight(f"M{x - 6:.1f},{y + 8:.1f} L{x - 2:.1f},{y + h * 0.6:.1f}", 2, 0.6), _dim(_quad((x + 30, y + 2), (x + 56, y + 2), (x + 50, y + h * 0.5), (x + 30, y + h * 0.7)), 0.14)]
+
+
 def wall_shelf(paint: str, fill: Fill, label: str | None, shelves: str = "2", mount: str = "floating", layout: str = "stacked") -> list[str]:
-    """Exactly ``shelves`` boards (``class="shelf"``) on a wall with books and a pot on them:
-    ``floating`` (no fixing shows), on two brackets each (``class="bracket"``), or hung from two
-    ``rail`` uprights (``class="rail"``); ``stacked`` one above the other or ``staggered``."""
+    """Exactly ``shelves`` boards (``class="shelf"``) on a wall with books, a plant, a frame and a
+    vase on them, seen from a little above so each board's top shows, lit from the left
+    (gen#1372): ``floating`` (no fixing shows), on two brackets each (``class="bracket"``), or hung
+    from two ``rail`` uprights (``class="rail"``); ``stacked`` one above the other or
+    ``staggered``. A shelf hangs on the wall, so it throws no ground shadow; a plant trails over
+    the lowest board's edge."""
     _valid("wall_shelf", shelves=shelves, mount=mount, layout=layout)
     n = int(shelves)
-    bw, th = 220, 14
-    pitch = min(88, 290 / n)
-    bottom = 200 + n * pitch / 2
+    d, th = 70.0, 18.0
+    rise = d * 0.4
+    bw = 334 - d if layout == "stacked" or n == 1 else 270 - d
+    hang = 46.0
+    bottom = 362 - 8 - hang - th
+    pitch = (bottom - 34) / n
     out: list[str] = []
     boards = []
     for k in range(n):
-        y = bottom - k * pitch
-        shift = (-40 if k % 2 == 0 else 40) if layout == "staggered" else 0
-        boards.append((200 - bw / 2 + shift, y))
+        shift = (-32 if k % 2 == 0 else 32) if layout == "staggered" and n > 1 else 0
+        boards.append((200 - (bw + d) / 2 + shift, bottom - k * pitch))
     if mount == "rail":
-        xs = (200 - bw / 2 + 40, 200 + bw / 2 - 40)
-        rail_top, rail_bottom = boards[-1][1] - pitch + 30, bottom + th + 10
-        out += [_rect(x - 5, rail_top, 10, rail_bottom - rail_top, METAL, 1.0, cls="rail") for x in xs]
+        xs = (200 - (bw + d) / 2 + 50, 200 + (bw + d) / 2 - d - 40)
+        rail_top, rail_bottom = boards[-1][1] - rise - 30, bottom + th + 24
+        out += [_rect(x - 6, rail_top, 12, rail_bottom - rail_top, METAL, 1.0, cls="rail") for x in xs]
+        out += [_highlight(f"M{x - 3},{rail_top + 4:.1f} L{x - 3},{rail_bottom - 4:.1f}", 1.6, 0.6) for x in xs]
     for k, (x, y) in enumerate(boards):
-        for j, bx in enumerate(range(int(x) + 16, int(x) + 96, 13)):
-            out.append(_file(bx, y, 11, 46 - 6 * ((j + k) % 3), BOOKS[(j + k) % len(BOOKS)]))
-        out.append(_path(f"M{x + 150:.1f},{y:.1f} L{x + 144:.1f},{y - 30:.1f} L{x + 180:.1f},{y - 30:.1f} L{x + 174:.1f},{y:.1f} Z", BOOKS[(k + 3) % len(BOOKS)], 1.0))
-        out += [_rect(x, y, bw, th, paint, LW, cls="shelf"), _grain(x, y, bw, th, paint)]
+        out += _board(x, y, bw, d, th, paint, cls="shelf")
+        out += _things(x + d * 0.2, y - rise * 0.4, bw + d * 0.6, pitch - rise * 0.6 - 4, k)
+        out.append(_grain(x, y, bw, th, paint))
         if mount == "bracket":
-            for bx in (x + 30, x + bw - 30):
-                out.append(_path(f"M{bx - 4:.1f},{y + th:.1f} L{bx + 4:.1f},{y + th:.1f} L{bx + 4:.1f},{y + th + 30:.1f} L{bx - 4:.1f},{y + th + 30:.1f} Z M{bx - 4:.1f},{y + th:.1f} L{bx + 22:.1f},{y + th:.1f}", METAL, 1.0).replace("<path", '<path class="bracket"', 1))
+            for bx in (x + 36, x + bw - 36):
+                out.append(_path(f"M{bx - 5:.1f},{y + th:.1f} L{bx + 5:.1f},{y + th:.1f} L{bx + 5:.1f},{y + th + 40:.1f} L{bx - 5:.1f},{y + th + 40:.1f} Z M{bx - 5:.1f},{y + th:.1f} L{bx + 30:.1f},{y + th:.1f} L{bx + 30:.1f},{y + th + 5:.1f} L{bx - 5:.1f},{y + th + 5:.1f} Z", METAL, 1.0).replace("<path", '<path class="bracket"', 1))
+    x, y = boards[0]
+    out += _trail(x + bw * 0.72, y + th - 2, hang + 4)
     return out
 
 
