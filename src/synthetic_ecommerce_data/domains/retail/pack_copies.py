@@ -304,7 +304,9 @@ def pile_count(rec: dict[str, Any], sku: dict[str, Any]) -> dict[str, int | str]
     skus = rec.get("skus", ())
     if "pack_size" in sku and len({s.get("pack_size") for s in skus}) > 1:
         weights = [s["net_weight_g"] for s in skus if "net_weight_g" in s]
-        own = kit_produce.sku_pile(params["fruit"], str(params.get("seed", "")), sku, weights)
+        own = kit_produce.sku_pile(
+            params["fruit"], str(params.get("seed", "")), sku, weights, str(params.get("kind", ""))
+        )
         return {k: own[k] for k in ("count", "pack") if str(params.get(k)) != str(own[k])}
     n = count(rec, sku)
     if n == 1:
@@ -333,9 +335,7 @@ def rows(n: int, width: float, height: float) -> list[int]:
 
 def _file(n: int, width: float, height: float) -> list[Place]:
     """A file of ``n`` copies, front first: each behind the last, smaller, up and to the right."""
-    return [
-        (i * FILE_STEP_X * width, -i * FILE_STEP_Y * height, FILE_SHRINK**i) for i in range(n)
-    ]
+    return [(i * FILE_STEP_X * width, -i * FILE_STEP_Y * height, FILE_SHRINK**i) for i in range(n)]
 
 
 def _rows(n: int, width: float, height: float) -> list[Place]:
