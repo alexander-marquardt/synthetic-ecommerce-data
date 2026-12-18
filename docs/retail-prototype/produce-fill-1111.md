@@ -155,6 +155,33 @@ build's piles drawing their title's kind, smaller baby and shallot fruit and lar
 Spanish ones at one weight, red kinds' red paint, the floor for every kind and count, and the
 counts by weight.
 
+**The released carrots, potatoes and onions, before and after (gen#1387, slice 3).** The tiles
+below are released images, not new renders. Before is `images-572935-20261216` (generator
+44b5e9b0, before #1390); after is `images-572931-20261218` (generator 7700e23a, the merge of
+#1391, which contains #1390). elastic/prism-retail-and-industrial publishes both, from v3's
+catalogue load. Each sheet covers one search word: carrot (`GRC-CAR-`), potato (`GRC-POT-`) or
+onion (`GRC-ONI-`). It shows the first 12 products by id, and for each product its first SKU
+file by name, read unchanged from each `images.tar.gz`, as gen#1311's sheets above. Across the
+two bundles' `images.manifest.gz`, every file of the three types changed and none was added or
+dropped: 46 carrot files (`GRC-CAR-0001` to `GRC-CAR-0023`, two SKUs each), and 46 potato and
+46 onion files the same way. Before, every carrot product drew one upright bunch under one fern,
+only tilted and tinted. After, each draws its own bunch: the two rainbow bunches (GRC-CAR-0002
+and 0003) have purple, yellow, white and orange roots, the baby bunches small topless roots, and
+the roots' thickness, top and lay differ from tile to tile. Each potato and onion product draws its
+own pile, and red, new, white and Spanish draw their kind.
+
+![Carrot products before gen#1387: one bunch, one fern, one tilt](../images/produce-search-1387-carrot-before.png)
+
+![Carrot products after gen#1387: each product its own roots, top and arrangement, rainbow and baby drawn as named](../images/produce-search-1387-carrot-after.png)
+
+![Potato products before gen#1387](../images/produce-search-1387-potato-before.png)
+
+![Potato products after gen#1387](../images/produce-search-1387-potato-after.png)
+
+![Onion products before gen#1387](../images/produce-search-1387-onion-before.png)
+
+![Onion products after gen#1387](../images/produce-search-1387-onion-after.png)
+
 **The punnet and the single motifs fill their picture too (slice 4).** Before it, a punnet
 (`kit_punnet.punnet`, the GRC-VEG lines) drew eight small items peeking over an opaque tray
 under a wide label band, and a fruit or vegetable motif drawn alone (`kit_motifs`: orange,
