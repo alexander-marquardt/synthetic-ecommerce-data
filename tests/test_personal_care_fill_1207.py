@@ -40,7 +40,29 @@ FLOOR = 0.50
 #: The named exceptions, by (type, shape, a drawing param, its value) or (type, shape, None,
 #: None) for every SKU of the pair, each at its measured floor
 #: (``docs/retail-prototype/personal-care-fill-1207.md``).
-FLOORS: dict[tuple[str, str, str | None, str | None], float] = {}
+#: A toothbrush, a razor, a straightener and a hairbrush are a long thin outline: laid on the
+#: diagonal at full length, they cover their own width of it and no more. A toothpaste tube and a
+#: shave gel can are drawn at the true aspect of the pack sold.
+FLOORS: dict[tuple[str, str, str | None, str | None], float] = {
+    ("Toothbrush", "toothbrush", "power", "manual"): 0.13,
+    ("Toothbrush", "toothbrush", "power", "battery"): 0.14,
+    ("Toothbrush", "toothbrush", "power", "sonic"): 0.15,
+    ("Toothbrush", "toothbrush", "power", "electric"): 0.16,
+    ("Razor", "razor", "handle", "slim"): 0.14,
+    ("Razor", "razor", "handle", "ergonomic"): 0.18,
+    ("Razor", "razor", "handle", "rubber grip"): 0.18,
+    ("Razor", "razor", "handle", "weighted"): 0.20,
+    ("Hair Straightener", "hair_straightener", "kind", "mini"): 0.19,
+    ("Hair Straightener", "hair_straightener", "kind", "cordless"): 0.25,
+    ("Hair Straightener", "hair_straightener", "kind", "salon"): 0.25,
+    ("Hair Straightener", "hair_straightener", "kind", "travel"): 0.25,
+    ("Hairbrush", "hairbrush", "head", "round"): 0.23,
+    ("Hairbrush", "hairbrush", "head", "vent"): 0.23,
+    ("Hairbrush", "hairbrush", "head", "paddle"): 0.26,
+    ("Hairbrush", "hairbrush", "head", "detangling"): 0.26,
+    ("Toothpaste", "toothpaste", None, None): 0.32,
+    ("Shave Gel", "shave_gel_can", None, None): 0.33,
+}
 
 
 def _floor(rec: dict, drawing: dict) -> float:
