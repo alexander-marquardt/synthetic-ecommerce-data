@@ -1,8 +1,9 @@
 """Own-kind shapes for the storage furniture the kit could not draw (gen#1022, slice 2).
 
 Sideboards, bar cabinets, office storage cabinets, shoe storage and wall shelves, each a front
-drawing in the kit's house style with the record's fill on the main surface (a sideboard also
-shows its top and right side, lit and shaded, on a ground shadow: gen#1214), drawn from
+drawing in the kit's house style with the record's fill on the main surface (a sideboard, a
+storage cabinet and shoe storage also show their top and right side, lit and shaded, on a ground
+shadow, gen#1214 and gen#1372; a wall shelf shows each board's top), drawn from
 the attributes a record states, as slice 1's shapes (:mod:`kit_home_furniture`) are: the variant
 axis that changes how the piece looks is a param, and the drawn count of doors, drawers,
 shelves, tiers and stools is the stated count.
@@ -54,9 +55,9 @@ from synthetic_ecommerce_data.domains.retail.kit_furniture import (
     BOOKS,
     GLASS,
     METAL,
-    _dim,
     _bar,
     _cabinet,
+    _dim,
     _drawer_fronts,
     _front,
     _grain,
@@ -299,7 +300,6 @@ def shoe_storage(paint: str, fill: Fill, label: str | None, tiers: str = "3", fo
     top = FLOOR - tall
     seat = 40 if form == "bench" else 0
     pitch = (FLOOR - 10 - (top + seat)) / n
-    side = METAL if frame == "metal" else paint
     post = 8 if frame == "metal" else 16
     out = [ground_shadow.ellipse(x0 + (w + d) / 2, FLOOR, (w + d) / 2 + 4, 9.0)]
     # The back of the right side frame, then the back panel a wood piece has, behind the shoes.

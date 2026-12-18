@@ -277,7 +277,9 @@ lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolat
 ball of segments in its opened foil;
 [chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
-([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do hangers, laces, jump leads,
+([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do bar stools, office
+chairs, TV units, shoe storage, wall shelves and storage cabinets
+([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops and clothes airers
