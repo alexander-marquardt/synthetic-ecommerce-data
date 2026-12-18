@@ -54,13 +54,13 @@ __all__ = [
 #: smallest capacity (#1211, slice 2), a balance bike's or a trike's smallest wheel (#1209), and a
 #: monitor's or a TV's smallest screen, a cable's shortest length and a laptop sleeve's smallest
 #: size (#1210, slice 3), and a saucepan's, a frying pan's, a casserole's, a kitchen bin's and a
-#: storage box's smallest size (#1208).
+#: storage box's smallest size (#1208), and a hairbrush's smallest head (#1207).
 BOTTOMS: dict[str, float] = {
     "air_fryer": 0.86, "bicycle": 0.74, "bookcase": 0.84, "cable": 0.86, "ceiling_fan": 0.86,
     "desk_fan": 0.86, "dining_table": 0.84, "kettle": 0.86, "laptop_sleeve": 0.86, "mirror": 0.84,
     "monitor": 0.86, "plant_pot": 0.84, "ride_on": 0.86, "sofa_bed": 0.84, "tv": 0.86,
     "saucepan": 0.86, "frying_pan": 0.86, "casserole": 0.86, "kitchen_bin": 0.86,
-    "storage_box": 0.86,
+    "storage_box": 0.86, "hairbrush": 0.86,
 }  # fmt: skip
 
 
@@ -79,8 +79,12 @@ SOCK_BANDS = ("UK 6-8.5", "UK 9-12", "UK 12.5-3.5", "UK 4-7")
 WORDS = {
     **{word: float(rank) for rank, word in enumerate(("Small", "Medium", "Large"))},
     **{word: float(rank) for rank, word in enumerate(SOCK_BANDS)},
-    **{word: float(rank) for rank, word in enumerate(
-        ("Single", "Small Double", "Double", "King Size", "Super King Size"))},  # fmt: skip
+    **{
+        word: float(rank)
+        for rank, word in enumerate(
+            ("Single", "Small Double", "Double", "King Size", "Super King Size")
+        )
+    },  # fmt: skip
     **{word: float(rank) for rank, word in enumerate(("Hand Towel", "Bath Towel", "Bath Sheet"))},
 }
 _LEADING = re.compile(r"\d+(?:\.\d+)?")

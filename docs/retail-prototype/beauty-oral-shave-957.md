@@ -43,7 +43,8 @@ depth types to `derivable=False`. Three styles are added: Rosemary and Cedar Aft
 
 `kit_grooming.py` draws three shapes: `toothbrush`, `toothpaste` and `razor`. The SKU's color
 fills the handle or the tube. Each title-shown value changes the figure, so a derived style that
-swaps a value is drawn the way its title reads (gen#512):
+swaps a value is drawn the way its title reads (gen#512). Each is lit and shaded, laid on the
+product area's diagonal ([personal-care-fill-1207](personal-care-fill-1207.md)):
 
 - a toothbrush's `power` draws the body (a slim manual stick, a thick electric body with a round
   head, a tall sonic body with a ring, a battery body with an end cap); its `bristle` colors the
