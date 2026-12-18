@@ -5,6 +5,7 @@ within one: a product's own SKUs share its picture.
 
 from __future__ import annotations
 
+import inspect
 import json
 from pathlib import Path
 from typing import Any
@@ -12,7 +13,14 @@ from typing import Any
 import pytest
 
 from retail_ceiling import ceiling_build
-from synthetic_ecommerce_data.domains.retail import film_emblems, image_release, orientation, scale
+from synthetic_ecommerce_data.domains.retail import (
+    film_emblems,
+    image_release,
+    orientation,
+    picture_products,
+    retail_figures,
+    scale,
+)
 from synthetic_ecommerce_data.domains.retail.house_styles import HOUSE_STYLES
 
 #: The share of all products that may share a picture with another of their leaf at the ceiling,
@@ -131,3 +139,24 @@ def test_each_listed_leaf_is_sold_and_says_its_cap_reason_and_fix(ceiling):
     for leaf, entry in LEAVES.items():
         assert LEAF_SHARING < entry["cap"] <= 1, leaf
         assert entry["fix"] in ("a", "b") and entry["reason"], leaf
+
+
+def test_among_counts_only_its_products_against_every_product_of_their_leaf():
+    rec = _product()
+    twin = _twin(rec, False, title="Another title")
+    assert "among" in inspect.signature(scale.picture_sharing).parameters
+    report = scale.picture_sharing([rec, twin], among=frozenset({twin["product_id"]}))
+    assert (report["styles"], report["sharing"], report["share"]) == (1, 1, 1.0)
+    assert scale.picture_sharing([rec], among=frozenset())["styles"] == 0
+
+
+def test_the_figures_report_the_wands_share_uncapped(retail_figures_measured, ceiling):
+    """Item 6: the WANDS-manifest products' share is reported, not capped (gen#1023 slice 3)."""
+    assert "wands_picture_sharing" in retail_figures_measured
+    got = retail_figures_measured["wands_picture_sharing"]
+    want = scale.picture_sharing(ceiling.records, among=picture_products.ids())
+    assert got == {key: want[key] for key in ("styles", "sharing", "share")}
+    assert got["styles"] > 0
+    assert "WANDS-manifest products sharing a picture" in retail_figures.markdown(
+        retail_figures_measured
+    )
