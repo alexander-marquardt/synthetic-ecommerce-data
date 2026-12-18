@@ -32,6 +32,7 @@ the products that use them.
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import ground_shadow
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -45,10 +46,14 @@ from synthetic_ecommerce_data.domains.retail.kit import (
 )
 from synthetic_ecommerce_data.domains.retail.kit_furniture import (
     METAL,
+    _bar,
+    _dim,
     _drawer_fronts,
     _grain,
     _knob,
     _legs,
+    _lit,
+    _quad,
     _rect,
     _veins,
 )
@@ -83,30 +88,69 @@ def _slab(x: float, y: float, w: float, h: float, paint: str) -> str:
     return _path(f"M{x:.1f},{y:.1f} L{x + w:.1f},{y:.1f} L{x + w:.1f},{y + h:.1f} L{x:.1f},{y + h:.1f} Z", paint, LW_DETAIL)
 
 
+#: A bar stool's seat: its half-width, and the half-height of its top seen from above, by back
+#: (a backless stool is seen from higher up, so its top reads as a surface: gen#1372).
+STOOL_SEAT = {"none": (150.0, 74.0), "low": (146.0, 54.0), "full": (140.0, 48.0)}
+#: Where a stool's seat stands, by its back and its ``seat_height`` (a bar seat 32 units higher).
+STOOL_Y = {"none": 104.0, "low": 150.0, "full": 196.0}
+
+
+def _stool_top(seat: str, sy: float, rx: float, ry: float, paint: str) -> list[str]:
+    """A stool's seat from above its front edge: its cushion edge, its top, lit from the left."""
+    if seat == "round":
+        cy = ry * 0.75
+        edge = f'<rect class="seat" x="{200 - rx:.1f}" y="{sy - cy:.1f}" width="{2 * rx:.1f}" height="{30 + 2 * cy:.1f}" rx="{rx:.1f}" ry="{cy:.1f}" fill="{_shade(paint, 0.14)}" stroke="{INK}" stroke-width="{LW}"/>'
+        top = f"M{200 - rx:.1f},{sy:.1f} C{200 - rx:.1f},{sy - ry * 1.33:.1f} {200 + rx:.1f},{sy - ry * 1.33:.1f} {200 + rx:.1f},{sy:.1f} C{200 + rx:.1f},{sy + ry * 1.33:.1f} {200 - rx:.1f},{sy + ry * 1.33:.1f} {200 - rx:.1f},{sy:.1f} Z"
+        lit = f"M{200 - rx + 10:.1f},{sy:.1f} C{200 - rx + 10:.1f},{sy - ry:.1f} {200 - rx * 0.2:.1f},{sy - ry + 6:.1f} {200 - rx * 0.1:.1f},{sy - ry + 8:.1f} C{200 - rx * 0.6:.1f},{sy - ry * 0.4:.1f} {200 - rx * 0.6:.1f},{sy + ry * 0.4:.1f} {200 - rx * 0.4:.1f},{sy + ry - 8:.1f} C{200 - rx * 0.8:.1f},{sy + ry * 0.7:.1f} {200 - rx + 10:.1f},{sy + ry * 0.4:.1f} {200 - rx + 10:.1f},{sy:.1f} Z"
+        shade = f"M{200 + rx * 0.3:.1f},{sy + ry - 4:.1f} C{200 + rx * 0.8:.1f},{sy + ry * 0.8:.1f} {200 + rx - 6:.1f},{sy + ry * 0.4:.1f} {200 + rx - 6:.1f},{sy:.1f} C{200 + rx * 0.8:.1f},{sy + ry * 0.4:.1f} {200 + rx * 0.6:.1f},{sy + ry * 0.7:.1f} {200 + rx * 0.3:.1f},{sy + ry - 4:.1f} Z"
+        return [edge, _path(top, paint, LW), _lit(lit, 0.3), _dim(shade, 0.12)]
+    back, front = rx * 0.86, rx
+    top = _quad((200 - back, sy - ry), (200 + back, sy - ry), (200 + front, sy + ry * 0.7), (200 - front, sy + ry * 0.7))
+    lit = _quad((200 - back + 8, sy - ry + 6), (200 - back * 0.15, sy - ry + 6), (200 - front * 0.45, sy + ry * 0.7 - 6), (200 - front + 10, sy + ry * 0.7 - 6))
+    return [_rect(200 - front, sy + ry * 0.7, 2 * front, 30, _shade(paint, 0.08), LW, rx=6, cls="seat"), _dim(_quad((200 - front, sy + ry * 0.7 + 16), (200 + front, sy + ry * 0.7 + 16), (200 + front, sy + ry * 0.7 + 30), (200 - front, sy + ry * 0.7 + 30)), 0.14), _path(top, paint, LW), _lit(lit, 0.3), _dim(_quad((200 + back * 0.4, sy - ry + 4), (200 + back - 4, sy - ry + 4), (200 + front - 6, sy + ry * 0.7 - 4), (200 + front * 0.5, sy + ry * 0.7 - 4)), 0.1)]
+
+
 def bar_stool(paint: str, fill: Fill, label: str | None, seat_height: str = "bar", back: str = "low", seat: str = "round", base: str = "four_leg") -> list[str]:
     """A stool whose seat (``class="seat"``) stands at ``counter`` or ``bar`` ``seat_height``, with no
     back, a ``low`` or a ``full`` back, a ``round`` or ``square`` seat, on four legs, a pedestal
-    or a sled frame."""
+    or a sled frame. Seen from in front and above, close up, as a dining chair is: its seat's top,
+    lit from the left, its legs splayed to the floor, on a ground shadow (gen#1372)."""
     _valid("bar_stool", seat_height=seat_height, back=back, seat=seat, base=base)
-    sy = {"counter": 172, "bar": 120}[seat_height]
-    out: list[str] = []
-    if back != "none":
-        top = sy - (54 if back == "low" else 120)
-        out += [_rect(150, top, 100, 26, paint, LW_DETAIL, rx=8), _rect(160, top + 26, 10, sy - top - 26, paint, LW_DETAIL), _rect(230, top + 26, 10, sy - top - 26, paint, LW_DETAIL)]
-        if back == "full":
-            out += [_rect(186, top + 26, 8, sy - top - 26, paint, 1.0), _rect(206, top + 26, 8, sy - top - 26, paint, 1.0)]
+    rx, ry = STOOL_SEAT[back]
+    sy = STOOL_Y[back] + (32 if seat_height == "counter" else 0)
+    under = sy + (30 + ry * 0.75 if seat == "round" else ry * 0.7 + 30)
+    under = min(under, FLOOR - 120)
+    out = [ground_shadow.ellipse(200, FLOOR, 150, 10)]
+    far = _shade(paint, 0.15)
     if base == "four_leg":
-        out += [_path(f"M146,{sy + 20} L158,{sy + 20} L134,{FLOOR} L122,{FLOOR} Z", paint, LW_DETAIL), _path(f"M242,{sy + 20} L254,{sy + 20} L278,{FLOOR} L266,{FLOOR} Z", paint, LW_DETAIL), _path(f"M174,{sy + 20} L184,{sy + 20} L180,{FLOOR - 6} L172,{FLOOR - 6} Z", _shade(paint, 0.1), 1.0), _path(f"M216,{sy + 20} L226,{sy + 20} L228,{FLOOR - 6} L220,{FLOOR - 6} Z", _shade(paint, 0.1), 1.0)]
-        rung = (sy + 20 + FLOOR) / 2 + 20
-        out.append(_line(f"M{140 - (rung - sy) * 0.08:.1f},{rung:.1f} L{260 + (rung - sy) * 0.08:.1f},{rung:.1f}", 6, stroke=METAL))
+        out += [_bar(x0, under - 6, x1, FLOOR - 10, 22, 16, far) for x0, x1 in ((200 - rx * 0.5, 200 - rx * 0.72), (200 + rx * 0.5, 200 + rx * 0.72))]
+        rung = under + (FLOOR - under) * 0.62
+        out.append(_bar(200 - rx * 0.62, rung - 10, 200 + rx * 0.62, rung - 10, 9, 9, far))
+        out += [_bar(x0, under - 4, x1, FLOOR, 30, 22, paint) for x0, x1 in ((200 - rx * 0.78, 200 - rx * 1.0), (200 + rx * 0.78, 200 + rx * 1.0))]
+        out += [_bar(200 - rx * 0.92, rung, 200 + rx * 0.92, rung, 12, 12, METAL), _highlight(f"M{200 - rx * 0.86:.1f},{rung - 3:.1f} L{200 - rx * 0.2:.1f},{rung - 3:.1f}", 2, 0.7)]
+        out.append(_lit(_quad((200 - rx * 0.78 - 10, under), (200 - rx * 0.78 - 2, under), (200 - rx - 2, FLOOR - 2), (200 - rx - 8, FLOOR - 2)), 0.3))
     elif base == "pedestal":
-        ring = (sy + FLOOR) / 2 + 16
-        out += [_rect(192, sy + 20, 16, FLOOR - sy - 28, METAL, LW_DETAIL), f'<ellipse cx="200" cy="{ring:.1f}" rx="40" ry="8" fill="none" stroke="{METAL}" stroke-width="5"/>', f'<ellipse cx="200" cy="{FLOOR - 6}" rx="58" ry="10" fill="{METAL}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>']
-    else:  # sled: two side frames that run along the floor
-        out += [_line(f"M150,{sy + 20} L136,{FLOOR - 4} L264,{FLOOR - 4} L250,{sy + 20}", 7, stroke=METAL), _line(f"M143,{(sy + FLOOR) / 2 + 24:.1f} L257,{(sy + FLOOR) / 2 + 24:.1f}", 5, stroke=METAL)]
-    out.append(_rect(136, sy, 128, 22, paint, LW, rx=11 if seat == "round" else 2, cls="seat"))
-    if seat == "round":
-        out.append(f'<ellipse cx="200" cy="{sy + 2}" rx="60" ry="7" fill="{paint}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
+        ring = under + (FLOOR - under) * 0.55
+        out += [f'<ellipse cx="200" cy="{FLOOR - 12}" rx="{rx * 0.82:.1f}" ry="22" fill="{METAL}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>', _lit(f"M{200 - rx * 0.7:.1f},{FLOOR - 14} Q{200 - rx * 0.5:.1f},{FLOOR - 30} {200 - rx * 0.1:.1f},{FLOOR - 30} Q{200 - rx * 0.4:.1f},{FLOOR - 22} {200 - rx * 0.7:.1f},{FLOOR - 14} Z", 0.35)]
+        out += [_bar(200, under - 4, 200, FLOOR - 16, 44, 52, METAL), _highlight(f"M190,{under + 4:.1f} L188,{FLOOR - 28}", 4, 0.6)]
+        out += [f'<ellipse cx="200" cy="{ring:.1f}" rx="{rx * 0.72:.1f}" ry="{ry * 0.42:.1f}" fill="none" stroke="{METAL}" stroke-width="12"/>', _bar(200 - rx * 0.4, ring - 4, 200 - rx * 0.1, under + 10, 9, 9, METAL), _bar(200 + rx * 0.4, ring - 4, 200 + rx * 0.1, under + 10, 9, 9, METAL)]
+        out.append(f'<ellipse cx="200" cy="{ring + ry * 0.42:.1f}" rx="{rx * 0.6:.1f}" ry="8" fill="{_shade(METAL, 0.1)}" stroke="none"/>')
+    else:  # sled: two side frames that run along the floor, joined by a footrest
+        for s in (-1, 1):
+            out += [_bar(200 + s * rx * 0.72, under - 4, 200 + s * rx * 0.98, FLOOR - 6, 18, 18, METAL), _bar(200 + s * rx * 0.98, FLOOR - 6, 200 + s * rx * 0.55, FLOOR - 16, 16, 16, METAL)]
+        rung = under + (FLOOR - under) * 0.6
+        out += [_bar(200 - rx * 0.9, rung, 200 + rx * 0.9, rung, 14, 14, METAL), _bar(200 - rx * 0.6, FLOOR - 16, 200 + rx * 0.6, FLOOR - 16, 14, 14, _shade(METAL, 0.1)), _highlight(f"M{200 - rx * 0.84:.1f},{rung - 3:.1f} L{200 - rx * 0.2:.1f},{rung - 3:.1f}", 2, 0.7)]
+    if back != "none":
+        tall = 66 if back == "low" else 150
+        top = sy - ry - tall
+        bw = rx * 0.9
+        posts = [_bar(200 + s * bw * 0.7, top + 30, 200 + s * bw * 0.74, sy - 6, 14, 14, _shade(paint, 0.1)) for s in (-1, 1)]
+        panel = f"M{200 - bw:.1f},{top + 14:.1f} Q200,{top - 10:.1f} {200 + bw:.1f},{top + 14:.1f} L{200 + bw * 0.94:.1f},{top + (tall * 0.55 if back == 'low' else tall - 10):.1f} Q200,{top + (tall * 0.55 if back == 'low' else tall - 10) - 14:.1f} {200 - bw * 0.94:.1f},{top + (tall * 0.55 if back == 'low' else tall - 10):.1f} Z"
+        lit = f"M{200 - bw + 8:.1f},{top + 16:.1f} Q{200 - bw * 0.5:.1f},{top + 4:.1f} {200 - bw * 0.1:.1f},{top + 4:.1f} L{200 - bw * 0.45:.1f},{top + (tall * 0.5 if back == 'low' else tall - 16):.1f} L{200 - bw * 0.9:.1f},{top + (tall * 0.5 if back == 'low' else tall - 16):.1f} Z"
+        out += [*posts, _path(panel, paint, LW), _lit(lit, 0.28), _dim(f"M{200 + bw * 0.45:.1f},{top + 6:.1f} Q{200 + bw * 0.8:.1f},{top + 8:.1f} {200 + bw - 4:.1f},{top + 16:.1f} L{200 + bw * 0.92:.1f},{top + (tall * 0.5 if back == 'low' else tall - 16):.1f} L{200 + bw * 0.5:.1f},{top + (tall * 0.5 if back == 'low' else tall - 16):.1f} Z", 0.12)]
+        if back == "full":
+            out.append(_line(f"M{200 - bw * 0.8:.1f},{top + tall * 0.45:.1f} Q200,{top + tall * 0.45 - 12:.1f} {200 + bw * 0.8:.1f},{top + tall * 0.45:.1f}", 1.0, ' stroke-dasharray="4 3" stroke-opacity=".6"'))
+    out += _stool_top(seat, sy, rx, ry, paint)
     return out
 
 
