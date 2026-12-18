@@ -38,6 +38,7 @@ from synthetic_ecommerce_data.domains.retail import (
     grocery,
     kit,
     main_colors,
+    picture_products,
     scale,
     sku_prices,
     type_registry,
@@ -196,6 +197,7 @@ def measure() -> dict[str, Any]:
     main_food = [r for r in before_grocery if r["department"][0] == "Food & Drink"]
     checked, wrong = unheld_named_values(groc)
     drawings = {export.drawing_id(r, s) for r in built.records for s in r["skus"]}
+    wands = scale.picture_sharing(built.records, among=picture_products.ids())
     return {
         "templates": {
             **{name: _count(recs) for name, recs in parts.items()},
@@ -236,6 +238,9 @@ def measure() -> dict[str, Any]:
             "non_grocery_picture_share": scale.picture_sharing(main)["share"],
             "grocery_picture_sharing": scale.picture_sharing(groc)["sharing"],
         },
+        # The WANDS-manifest products whose picture another product of their leaf draws: reported,
+        # never capped, as Wayfair's products cannot be merged (gen#1023 item 6).
+        "wands_picture_sharing": {key: wands[key] for key in ("styles", "sharing", "share")},
     }
 
 
@@ -270,6 +275,11 @@ def markdown(data: dict[str, Any]) -> str:
         "",
         f"Multi-SKU products at one price: {ceiling['sku_prices']['one_price']:,} of "
         f"{ceiling['sku_prices']['multi_sku']:,} (the rest price by variant).",
+        "",
+        f"WANDS-manifest products sharing a picture in their leaf: "
+        f"{data['wands_picture_sharing']['sharing']:,} of "
+        f"{data['wands_picture_sharing']['styles']:,} "
+        f"({data['wands_picture_sharing']['share']:.1%}), reported and not capped.",
         "",
         "## Top-level departments",
         "",
