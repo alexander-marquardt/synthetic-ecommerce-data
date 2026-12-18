@@ -61,7 +61,7 @@ floor** (`FLOORS` in `tests/test_personal_care_fill_1207.py`):
 
 | type | param | now (minimum) | floor | why |
 |---|---|---|---|---|
-| Toothbrush | power: manual, battery, sonic, electric | 13.3%, 14.1%, 15.9%, 16.6% | 13%, 14%, 15%, 16% | a long thin stick: laid on the diagonal at full length it covers its own width and no more |
+| Toothbrush | power: manual, battery, sonic, electric | 13.3, 14.1, 15.9, 16.6 percent | 13%, 14%, 15%, 16% | a long thin stick: laid on the diagonal at full length it covers its own width and no more |
 | Razor | handle: slim, ergonomic, rubber grip, weighted | 14.6%, 18.6%, 18.8%, 20.9% | 14%, 18%, 18%, 20% | a thin handle under a head, on the diagonal |
 | Hair Straightener | kind: mini; cordless, salon, travel | 19.6%; 25.2% to 25.3% | 19%; 25% | two thin arms, open; a mini is short |
 | Hairbrush | head: round, vent; paddle, detangling | 23.5%, 23.8%; 26.0%, 26.3% | 23%; 26% | a handle and a head no wider than a hand, on the diagonal |
