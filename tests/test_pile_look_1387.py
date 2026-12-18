@@ -10,7 +10,9 @@ onion product another: #1311's levers were too small to see at tile size."""
 from __future__ import annotations
 
 import colorsys
+import dataclasses
 import functools
+import re
 import statistics
 import xml.etree.ElementTree as ET
 
@@ -25,7 +27,7 @@ from synthetic_ecommerce_data.domains.retail import (
     sheet_extent,
 )
 from synthetic_ecommerce_data.domains.retail.house_styles import TURN_AREA
-from synthetic_ecommerce_data.domains.retail.kit import Fill
+from synthetic_ecommerce_data.domains.retail.kit import Fill, _shade
 
 #: A potato's tan and an onion's gold: neither is red.
 BASE = {"potato": "#c8a064", "onion": "#d9a441"}
@@ -193,3 +195,125 @@ def test_a_second_sku_keeps_its_kinds_count() -> None:
     want = kit_produce.weight_counts("potato", [1000, 2000], "baby")[2000]
     assert pack_copies.pile_count(rec, other).get("count", params["count"]) == want
     assert want > kit_produce.weight_counts("potato", [1000, 2000])[2000]
+
+
+def _looks(fruit: str, n: int = 20) -> list[kit_pile_look.Look]:
+    return [kit_pile_look.look(pid, fruit) for pid in _ids(fruit, n)]
+
+
+def test_a_kind_cannot_be_changed_after_it_is_made() -> None:
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        kit_pile_look.KINDS["potato"]["baby"].grams = 1.0  # type: ignore[misc]
+
+
+@pytest.mark.parametrize("fruit", ["potato", "onion"])
+def test_a_looks_fields_belong_to_its_fruit_and_its_lay(fruit: str) -> None:
+    looks = _looks(fruit)
+    for lk in looks:
+        if fruit == "potato":
+            assert lk.eyes in kit_pile_look.EYES and lk.root == "", lk
+        else:
+            assert lk.eyes == 0 and lk.root in kit_pile_look.ROOTS, lk
+        if lk.lay == "turned":
+            assert lk.turn in kit_pile_look.TURNS, lk
+        else:
+            assert lk.turn == 0.0, lk
+        body = lk.body()
+        assert (body.kind, body.lay, body.turn, body.mirror) == ("", "tidy", 0.0, False), body
+        assert (body.form, body.aspect, body.skin) == (lk.form, lk.aspect, lk.skin), body
+    assert {lk.mirror for lk in looks} == {False, True}
+
+
+@pytest.mark.parametrize("fruit", ["potato", "onion"])
+def test_each_step_keeps_or_rounds_the_body_as_it_says(fruit: str) -> None:
+    onion = fruit == "onion"
+    for lk in _looks(fruit):
+        tidy = kit_pile_look.stepped(lk, "tidy")
+        assert (tidy.lay, tidy.turn, tidy.aspect, tidy.skin) == ("tidy", 0.0, lk.aspect, lk.skin)
+        rounder = kit_pile_look.stepped(lk, "rounder")
+        assert rounder.aspect == round(1 + (lk.aspect - 1) / 2, 3), rounder
+        assert rounder.skin == ("short" if onion and lk.skin == "long" else lk.skin), rounder
+        rnd = kit_pile_look.stepped(lk, "round")
+        assert (rnd.aspect, rnd.skin) == (1.0, "trimmed" if onion else lk.skin), rnd
+
+
+def _pairs(d: str) -> list[tuple[float, float]]:
+    return [(float(x), float(y)) for x, y in re.findall(r"(-?[\d.]+),(-?[\d.]+)", d)]
+
+
+def _ends(d: str) -> list[tuple[float, float]]:
+    """A closed curve's on-curve points: its M point and each C's end."""
+    pairs = _pairs(d)
+    return pairs[0:1] + pairs[3::3]
+
+
+def test_only_a_kidney_potato_is_dented_along_its_top(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(kit_pile_look, "LUMPS", dict.fromkeys(kit_pile_look.LUMPS, 0.0))
+    cy = kit_pile_look.CENTER[1]
+    base = kit_pile_look.look("GRC-POT-0001", "potato")
+    for form, aspect, low, high in (("kidney", 1.46, 0.8, 0.9), ("oval", 1.34, 0.99, 1.01)):
+        ys = [
+            y
+            for _, y in _ends(
+                kit_pile_look.potato_outline(dataclasses.replace(base, form=form, aspect=aspect))
+            )
+        ]
+        ratio = (cy - min(ys)) / (max(ys) - cy)
+        assert low < ratio < high, (form, ratio)
+
+
+def _attrs(part: str) -> dict[str, str]:
+    return ET.fromstring(part).attrib
+
+
+def test_a_potatos_skin_draws_its_own_specks_patches_or_flakes() -> None:
+    paint = BASE["potato"]
+    base = kit_pile_look.look("GRC-POT-0001", "potato")
+    drawn: dict[str, tuple[int, int, set[str], float, float]] = {}
+    for skin in kit_pile_look.SKINS:
+        parts = [
+            _attrs(p) for p in kit_pile_look.parts(dataclasses.replace(base, skin=skin), paint)
+        ]
+        specks = [p for p in parts if p.get("stroke-width") == "3.2"]
+        blots = [p for p in parts if p.get("fill-opacity") == ".7"]
+        widths = [max(xs) - min(xs) for xs in ([x for x, _ in _pairs(p["d"])] for p in blots)]
+        fills = {p["fill"] for p in blots}
+        drawn[skin] = (
+            len(specks),
+            len(blots),
+            fills,
+            min(widths, default=0.0),
+            max(widths, default=0.0),
+        )
+    assert drawn["smooth"][:2] == (0, 0), drawn
+    assert drawn["russet"][:2] == (1, 0), drawn
+    assert drawn["patched"][:3] == (0, 3, {_shade(paint, 0.22)}), drawn
+    assert drawn["flaky"][:3] == (0, 5, {"#f4e8cc"}), drawn
+    assert drawn["patched"][3] > drawn["flaky"][4], drawn  # a patch is larger than any flake
+
+
+def test_an_onions_neck_and_root_draw_their_own_cut_and_tuft() -> None:
+    paint = BASE["onion"]
+    base = kit_pile_look.look("GRC-ONI-0001", "onion")
+    cut = re.compile(r"^M[\d.,-]+ L[\d.,-]+$")
+    for neck in kit_pile_look.NECKS:
+        for root in kit_pile_look.ROOTS:
+            parts = [
+                _attrs(p)
+                for p in kit_pile_look.parts(dataclasses.replace(base, skin=neck, root=root), paint)
+            ]
+            cuts = [p for p in parts if p.get("fill") == "none" and cut.match(p["d"])]
+            tufts = [p for p in parts if p["d"].count("L") == 5]
+            trimmed_roots = [p for p in parts if p.get("fill") == _shade(paint, 0.35)]
+            assert len(cuts) == (neck == "trimmed"), (neck, root)
+            assert (len(tufts), len(trimmed_roots)) == ((1, 0) if root == "tuft" else (0, 1)), (
+                neck,
+                root,
+            )
+
+
+@pytest.mark.parametrize("fruit", ["potato", "onion"])
+def test_a_drawings_skin_names_a_potatos_eyes_or_an_onions_root(fruit: str) -> None:
+    for lk in _looks(fruit, 4):
+        top = f"{lk.skin} {lk.eyes}" if fruit == "potato" else f"{lk.skin} {lk.root}"
+        assert f'data-skin="{top}"' in kit_pile_look.attrs(lk), lk
