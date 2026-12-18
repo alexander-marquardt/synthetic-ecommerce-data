@@ -283,7 +283,9 @@ chairs, TV units, shoe storage, wall shelves and storage cabinets
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops and clothes airers
-([tableware-fill-1208](retail-prototype/tableware-fill-1208.md)), and desk,
+([tableware-fill-1208](retail-prototype/tableware-fill-1208.md)), toothbrushes, razors, toothpaste,
+hairbrushes, hair straighteners, hair dryers, shampoo, conditioner, shower gel, shave gel and
+razor cartridges ([personal-care-fill-1207](retail-prototype/personal-care-fill-1207.md)), and desk,
 pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers,
 blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers and anti-vibration mats
 ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),

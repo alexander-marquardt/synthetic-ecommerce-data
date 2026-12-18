@@ -27,11 +27,14 @@ invented brands (gen#720).
 
 `kit_hair.py` draws three shapes: `hair_dryer`, `hair_straightener` and `hairbrush`. The SKU's
 color fills the body, the arms or the handle. Each title-shown value changes the figure, so a
-derived style that swaps a value is drawn the way its title reads (gen#512):
+derived style that swaps a value is drawn the way its title reads (gen#512). Each is lit and
+shaded on a ground shadow, and the straightener and the brush lie on the diagonal
+([personal-care-fill-1207](personal-care-fill-1207.md)):
 
 - A dryer's technology picks the color of its badge, and its form picks the handle. A folding
-  handle is drawn with a hinge. A salon dryer gets a long handle and a cord. A compact or travel
-  dryer is drawn smaller, and a travel dryer has a hanging loop.
+  handle is drawn with a hinge. A salon dryer gets a long handle and a cord, and a travel dryer has
+  a hanging loop. Every form is drawn at the same size, side on, over half of the product area
+  (gen#1207).
 - A straightener's plate material picks the tone of its plates. A mini is drawn short. A salon
   model has a cord, and a cordless one has a battery.
 - A brush's head picks its outline. A vent head has slots, a round head is a barrel with pins on
@@ -46,7 +49,8 @@ Each type gains four templates and now spans six hair types and six ingredients,
 build draws more styles from the wider pools. Shampoo's new rows sit in its spec. Conditioner's
 two original rows stay in `breadth_beauty.py`, and its four new rows are the spec's own.
 
-Both are drawn as a `wash_bottle` (`kit_hair.py`). It is the kit's bottle, with the product word
+Both are drawn as a `wash_bottle` (`kit_hair.py`): a bottle in three-quarter view over half of
+the product area at every size (gen#1207), with the product word
 over the ingredient on its label and a cap in one tone per hair type. On the plain `bottle`, every
 derived wash of a template drew one picture, and the derived prices fall on a few price points.
 At the ceiling build 319 of the 348 derived washes shared a results-grid tile with another style,
