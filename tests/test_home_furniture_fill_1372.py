@@ -107,8 +107,10 @@ def test_a_round_seat_and_a_square_seat_have_different_geometry():
     assert s["rx"] == 6.0 and s["height"] == 30.0
     # the legs hang from the seat's underside: 0.75 ry below a round seat, 0.7 ry below a square one
     first_leg = re.compile(r'<path d="M[\d.]+,([\d.]+) ')
-    assert float(first_leg.search(round_).group(1)) == 211.8
-    assert float(first_leg.search(square).group(1)) == 209.2
+    round_leg, square_leg = first_leg.search(round_), first_leg.search(square)
+    assert round_leg is not None and square_leg is not None
+    assert float(round_leg.group(1)) == 211.8
+    assert float(square_leg.group(1)) == 209.2
 
 
 def test_a_low_back_has_no_headrest_seam_and_a_full_back_has_one():
