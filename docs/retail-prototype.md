@@ -323,6 +323,10 @@ product of their leaf draws too, whatever the price and title: over the derivabl
 (`CEILING_PICTURE_SHARING`), over grocery (`GROCERY_PICTURE_SHARING`), and over the whole catalog
 and each leaf (`tests/test_picture_sharing_1023.py`; a leaf over the leaf cap is in
 `tests/picture_sharing_leaves.json` with its own cap, its reason and its fix).
+The figures also report `wands_picture_sharing`: the share of the WANDS-manifest products
+(`picture_products.ids()`) whose picture another product of their leaf draws. It is reported and
+never capped, since Wayfair's products cannot be merged (gen#1023 item 6); the whole-catalog cap
+still counts them.
 `tests/test_retail_grocery_in_scale_154.py` pins it. A derived style whose leaf, hero picture,
 brand and range (`scale.range_key`) an earlier derived style already holds is no product of its
 own: `fold_variants.fold` makes it SKUs of that product when they differ only in plain values (a
