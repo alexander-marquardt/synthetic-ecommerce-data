@@ -101,3 +101,37 @@ def test_an_exception_names_a_pair_and_a_param_the_catalogue_sells():
             sold.add((kind, shape, key, str(value)))
     assert set(FLOORS) <= sold
     assert all(floor < FLOOR for floor in FLOORS.values())
+
+
+def _fill():
+    from synthetic_ecommerce_data.domains.retail import kit
+
+    return kit.Fill("solid", "#8a5a3a", "#333333", "#f2d14b")
+
+
+def test_a_shave_gel_scent_prints_in_white_on_a_dark_band_and_grey_on_a_light_one():
+    from synthetic_ecommerce_data.domains.retail import kit_bath_shave as kb
+
+    dark = "".join(kb.shave_gel_can("#cccccc", _fill(), None, scent="sandalwood"))
+    light = "".join(kb.shave_gel_can("#cccccc", _fill(), None, scent="citrus"))
+    assert dark.count("#ffffff") == light.count("#ffffff") + 1
+
+
+def test_a_travel_straightener_draws_its_own_small_plate_and_others_do_not():
+    from synthetic_ecommerce_data.domains.retail import kit_hair as kh
+
+    travel = kh.hair_straightener("#cccccc", _fill(), None, kind="travel")
+    salon = kh.hair_straightener("#cccccc", _fill(), None, kind="salon")
+    mini = kh.hair_straightener("#cccccc", _fill(), None, kind="mini")
+    plate = '<rect x="186.0" y="324.0"'
+    assert plate in "".join(travel)
+    assert plate not in "".join(salon) + "".join(mini)
+
+
+def test_a_round_brush_head_tints_its_bristles_except_a_mixed_one_drawn_grey():
+    from synthetic_ecommerce_data.domains.retail import kit_hair as kh
+
+    mixed = "".join(kh.hairbrush("#cccccc", _fill(), None, head="round", bristle="mixed"))
+    nylon = "".join(kh.hairbrush("#cccccc", _fill(), None, head="round", bristle="nylon"))
+    assert "#8f8a84" in mixed
+    assert "#8f8a84" not in nylon
