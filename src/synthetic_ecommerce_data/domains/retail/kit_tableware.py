@@ -179,11 +179,11 @@ def plate(paint: str, fill: Fill, label: str | None, kind: str = "dinner", diame
 
 #: Bowl kind -> (half the rim's width, depth, half the foot's width, half the rim's depth on the sheet).
 BOWL_KINDS = {
-    "cereal": (158, 196, 72, 82),
-    "soup": (156, 184, 66, 88),
-    "pasta": (168, 164, 84, 118),
-    "salad": (168, 200, 86, 88),
-    "serving": (170, 204, 92, 92),
+    "cereal": (158, 178, 72, 82),
+    "soup": (156, 172, 66, 88),
+    "pasta": (168, 152, 84, 118),
+    "salad": (168, 182, 86, 88),
+    "serving": (170, 184, 92, 92),
     "mixing": (150, 234, 78, 74),
 }
 
@@ -339,10 +339,13 @@ def _cutlery_handle(handle: str, y0: float, y1: float, paint: str, fill: Fill) -
     return out
 
 
-def _laid(parts: list[str], top: float, foot: float, length: float, wide: float = 1.0) -> str:
+def _laid(
+    parts: list[str], top: float, foot: float, length: float, wide: float = 1.0, across: float = 0.0
+) -> str:
     """A long thing drawn upright on x = 0 from ``top`` to ``foot``, laid corner to corner across
-    the product area at ``length`` (#1208), ``wide`` times its own width."""
-    k = length / (foot - top)
+    the product area at ``length`` (#1208), ``wide`` times its own width. One whose head is
+    ``across`` wide is drawn shorter where that head would leave the area."""
+    k = min(length / (foot - top), DIAGONAL / (foot - top + across * wide))
     return (
         f'<g class="laid" transform="translate(200 195) rotate(45) scale({k * wide:.3f} {k:.3f}) '
         f'translate(0 {-(top + foot) / 2:.1f})">{"".join(parts)}</g>'
@@ -391,8 +394,6 @@ def cutlery_piece(paint: str, fill: Fill, label: str | None, piece: str = "dinne
             _laid(parts, 340 - length, 340, 380 + (length - 200) * 0.3, 1.15),
         ]
     out = [
-        defs,
-        _shadow(200, 360, 160),
         *_face(
             "M44,30 L356,30 Q368,30 368,42 L368,344 Q368,356 356,356 L44,356 Q32,356 32,344 L32,42 Q32,30 44,30 Z",
             CASE,
@@ -412,7 +413,11 @@ def cutlery_piece(paint: str, fill: Fill, label: str | None, piece: str = "dinne
     out.append(
         _path("M50,206 L350,206 L350,222 L50,222 Z", CASE, LW_DETAIL, extra=' fill-opacity=".85"')
     )
-    return out
+    return [
+        defs,
+        _shadow(200, 348, 145),
+        f'<g class="case" transform="translate(200 193) scale(.9) translate(-200 -193)">{"".join(out)}</g>',
+    ]
 
 
 #: Kitchen knife kind -> (blade height at the heel, the tip's shape, a serrated edge).
@@ -426,8 +431,11 @@ KNIFE_KINDS = {
 }
 #: Sheet units per cm of blade: a 25 cm blade and its handle fill the width.
 KNIFE_SCALE = 9.6
-#: A knife's length, handle and blade, laid corner to corner.
-KNIFE_LENGTH = 420.0
+#: What a long thing laid corner to corner may measure, its length and its width together, and
+#: stay on the product area; and the most a short knife is enlarged.
+DIAGONAL, KNIFE_LARGEST = 472.0, 1.9
+#: A knife's dimension line, below its edge, and what the line and its chip take there.
+KNIFE_DIM, KNIFE_BELOW = 26, 36
 
 
 def _knife(x0: float, y: float, kind: str, blade_cm: float, paint: str, fill: Fill) -> list[str]:
@@ -506,13 +514,13 @@ def kitchen_knife(
     hi = _num(blade_max, cm) if blade_max else cm
     span = f"{cm:g}-{hi:g}" if hi != cm else f"{cm:g}"
     text = f"{span} cm blade" if 10 + 7 * len(f"{span} cm blade") + 20 <= bl else f"{span} cm"
-    k = min(KNIFE_LENGTH / (116 + bl), 1.9)
-    parts = [*_knife(0, 0, kind, cm, paint, fill), *_dim(116, 30, 116 + bl, 30, text)]
+    k = min((DIAGONAL + 60) / (116 + bl + h + KNIFE_BELOW), KNIFE_LARGEST)
+    parts = [*_knife(0, 0, kind, cm, paint, fill), *_dim(116, KNIFE_DIM, 116 + bl, KNIFE_DIM, text)]
     return [
         f"<defs>{_LIT_DEFS}</defs>",
         _shadow(200, 352, 130),
         f'<g class="laid" transform="translate(200 195) rotate(-44) scale({k:.3f}) '
-        f'translate({-(116 + bl) / 2:.1f} {h / 2 - 8:.1f})">{"".join(parts)}</g>',
+        f'translate({-(116 + bl) / 2:.1f} {(h - KNIFE_BELOW) / 2:.1f})">{"".join(parts)}</g>',
     ]
 
 
@@ -658,6 +666,8 @@ def drinking_glass(
 # --------------------------------------------------------------------------
 
 
+#: How wide a utensil's head is where its corners would leave the product area.
+UTENSIL_ACROSS = {"tongs": 104.0, "masher": 80.0, "turner": 76.0, "peeler": 68.0, "spatula": 60.0}
 #: Where a short utensil's handle ends, upright: a peeler is stubby.
 UTENSIL_FOOT = {"peeler": 220.0, "masher": 270.0, "turner": 290.0, "spatula": 290.0}
 
@@ -874,7 +884,7 @@ def kitchen_utensil(paint: str, fill: Fill, label: str | None, kind: str = "spat
     return [
         f"<defs>{_LIT_DEFS}</defs>",
         _shadow(200, 352, 120),
-        _laid(parts, top, foot, 385 if start > 0 else 360, 1.2),
+        _laid(parts, top, foot, 385, 1.2, UTENSIL_ACROSS.get(kind, 0.0)),
     ]
 
 

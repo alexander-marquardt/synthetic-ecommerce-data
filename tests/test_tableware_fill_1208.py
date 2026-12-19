@@ -20,7 +20,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import image_release, pack_copies, scale  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import kit_household as kh
 from synthetic_ecommerce_data.domains.retail.kit import Fill, _shade, _tint  # noqa: E402
 
@@ -51,9 +51,11 @@ TYPES = {
     ("Brownie Tin", "brownie_tin"): 26,
 }
 FLOOR = 0.50
-#: The named exceptions, by (type, shape, the drawing's ``kind``), each at its measured floor.
+#: The named exceptions, by (type, shape, the drawing's ``kind`` or ``piece``), each at its measured
+#: floor.
 #: An airer is open bars with air between them, drawn across the whole picture; a flat mop and a
-#: sponge mop are a pole and a head with no bucket, laid across it
+#: sponge mop are a pole and a head with no bucket, laid across it; a knife, a utensil and a lone
+#: piece of cutlery are long and thin, laid corner to corner; a stemmed glass is a bowl on a stem
 #: (``docs/retail-prototype/tableware-fill-1208.md``).
 FLOORS = {
     ("Drying Racks", "clothes_airer", None): 0.18,
@@ -63,12 +65,42 @@ FLOORS = {
     ("Clothes Airer", "clothes_airer", "wall-mounted"): 0.23,
     ("Mop and Bucket", "mop", "flat"): 0.27,
     ("Mop and Bucket", "mop", "sponge"): 0.34,
+    # slice 2
+    ("Cutlery", "cutlery_piece", "serving spoon"): 0.13,
+    ("Cutlery", "cutlery_piece", "steak knife"): 0.11,
+    ("Glassware", "drinking_glass", "champagne flute"): 0.23,
+    ("Glassware", "drinking_glass", "gin"): 0.40,
+    ("Glassware", "drinking_glass", "wine"): 0.32,
+    ("Glassware", "drinking_glass", None): 0.26,
+    ("Kitchen Knife", "kitchen_knife", "chef's"): 0.25,
+    ("Kitchen Knife", "kitchen_knife", "bread"): 0.20,
+    ("Kitchen Knife", "kitchen_knife", "carving"): 0.17,
+    ("Kitchen Knife", "kitchen_knife", "paring"): 0.19,
+    ("Kitchen Knife", "kitchen_knife", "santoku"): 0.24,
+    ("Kitchen Knife", "kitchen_knife", "utility"): 0.21,
+    ("Kitchen Utensil", "kitchen_utensil", "ladle"): 0.18,
+    ("Kitchen Utensil", "kitchen_utensil", "masher"): 0.08,
+    ("Kitchen Utensil", "kitchen_utensil", "peeler"): 0.12,
+    ("Kitchen Utensil", "kitchen_utensil", "slotted spoon"): 0.16,
+    ("Kitchen Utensil", "kitchen_utensil", "spatula"): 0.17,
+    ("Kitchen Utensil", "kitchen_utensil", "tongs"): 0.11,
+    ("Kitchen Utensil", "kitchen_utensil", "turner"): 0.17,
+    ("Kitchen Utensil", "kitchen_utensil", "whisk"): 0.04,
+    ("Kitchen Utensil", "kitchen_utensil", None): 0.17,
 }
 
 
-def _floor(rec: dict) -> float:
-    d = rec["drawing"]
-    return FLOORS.get((rec["product_type"], d["shape"], d.get("params", {}).get("kind")), FLOOR)
+def _kind(rec: dict) -> str | None:
+    params = rec["drawing"].get("params", {})
+    return params.get("kind") or params.get("piece")
+
+
+def _floor(rec: dict, sku: dict) -> float:
+    """The SKU's floor. A pack of cutlery is drawn on its card, so only a lone piece is thin."""
+    shape = rec["drawing"]["shape"]
+    if shape == "cutlery_piece" and pack_copies.copies(rec, sku) > 1:
+        return FLOOR
+    return FLOORS.get((rec["product_type"], shape, _kind(rec)), FLOOR)
 
 
 @pytest.mark.parametrize("pair", TYPES, ids=lambda p: f"{p[0]}-{p[1]}")
@@ -78,8 +110,8 @@ def test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow(pair):
     for rec in scale.templates():
         if rec["product_type"] != kind or rec["drawing"]["shape"] != shape:
             continue
-        floor = _floor(rec)
         for sku in rec["skus"]:
+            floor = _floor(rec, sku)
             got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
             checked += 1
             if got.cover < floor or not got.highlight or not got.shadow or got.flat:
@@ -89,10 +121,7 @@ def test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow(pair):
 
 
 def test_an_exception_names_a_kind_the_catalogue_sells():
-    sold = {
-        (r["product_type"], r["drawing"]["shape"], r["drawing"].get("params", {}).get("kind"))
-        for r in scale.templates()
-    }
+    sold = {(r["product_type"], r["drawing"]["shape"], _kind(r)) for r in scale.templates()}
     assert set(FLOORS) <= sold
 
 
