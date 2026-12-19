@@ -34,12 +34,8 @@ a default, so each shape also draws bare (as a motif does).
 
 from __future__ import annotations
 
-import re
-
 from synthetic_ecommerce_data.domains.retail import ground_shadow
 from synthetic_ecommerce_data.domains.retail.kit import (
-    INK,
-    LW,
     LW_DETAIL,
     Fill,
     _highlight,
@@ -52,10 +48,20 @@ from synthetic_ecommerce_data.domains.retail.kit import (
 from synthetic_ecommerce_data.domains.retail.kit_garments import _dark
 from synthetic_ecommerce_data.domains.retail.kit_home import _dim
 from synthetic_ecommerce_data.domains.retail.kit_household import _LIT_DEFS, _face, _lit, _rim_ell
+from synthetic_ecommerce_data.domains.retail.kit_utensils import (
+    DIAGONAL,
+    KNIFE_LARGEST,
+    STEEL,
+    STEEL_DARK,
+    WOOD,
+    _circle,
+    _ellipse,
+    _laid,
+    _lit_over,
+    _shadow,
+    kitchen_utensil,  # noqa: F401 -- re-exported: SHAPES names it
+)
 
-STEEL = "#cfd5da"
-STEEL_DARK = "#8f989f"
-WOOD = "#b8875a"
 WOOD_DARK = "#7d5634"
 BLACK = "#2f2f35"
 
@@ -66,46 +72,6 @@ def _num(value: str, default: float) -> float:
         return float(str(value).split()[0])
     except (ValueError, IndexError):
         return default
-
-
-def _ellipse(
-    cx: float, cy: float, rx: float, ry: float, fill: str, width: float = LW, extra: str = ""
-) -> str:
-    return (
-        f'<ellipse{extra} cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" '
-        f'fill="{fill}" stroke="{INK}" stroke-width="{width}"/>'
-    )
-
-
-def _circle(
-    cx: float, cy: float, r: float, fill: str, width: float = LW_DETAIL, extra: str = ""
-) -> str:
-    return (
-        f'<circle{extra} cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{fill}" '
-        f'stroke="{INK}" stroke-width="{width}"/>'
-    )
-
-
-def _shadow(cx: float, cy: float, rx: float) -> str:
-    return ground_shadow.ellipse(cx, cy, rx, rx * 0.08)
-
-
-_D = re.compile(r' d="([^"]+)" fill="(?!none)')
-_OVAL = re.compile(
-    r'<ellipse[^>]* cx="([^"]+)" cy="([^"]+)" rx="([^"]+)" ry="([^"]+)" fill="(?!none)'
-)
-
-
-def _lit_over(parts: list[str]) -> list[str]:
-    """``parts`` with the light laid over each filled path and ellipse (#1208)."""
-    out = []
-    for part in parts:
-        out.append(part)
-        if (path := _D.search(part)) is not None:
-            out.append(_lit(path[1]))
-        elif (oval := _OVAL.match(part)) is not None:
-            out.append(_lit(_rim_ell(*map(float, oval.groups()))))
-    return out
 
 
 # --------------------------------------------------------------------------
@@ -343,19 +309,6 @@ def _cutlery_handle(handle: str, y0: float, y1: float, paint: str, fill: Fill) -
     return out
 
 
-def _laid(
-    parts: list[str], top: float, foot: float, length: float, wide: float = 1.0, across: float = 0.0
-) -> str:
-    """A long thing drawn upright on x = 0 from ``top`` to ``foot``, laid corner to corner across
-    the product area at ``length`` (#1208), ``wide`` times its own width. One whose head is
-    ``across`` wide is drawn shorter where that head would leave the area."""
-    k = min(length / (foot - top), DIAGONAL / (foot - top + across * wide))
-    return (
-        f'<g class="laid" transform="translate(200 195) rotate(45) scale({k * wide:.3f} {k:.3f}) '
-        f'translate(0 {-(top + foot) / 2:.1f})">{"".join(parts)}</g>'
-    )
-
-
 def _cutlery_parts(
     h: str, ln: float, sc: float, handle: str, paint: str, fill: Fill, edge: str
 ) -> list[str]:
@@ -435,9 +388,6 @@ KNIFE_KINDS = {
 }
 #: Sheet units per cm of blade: a 25 cm blade and its handle fill the width.
 KNIFE_SCALE = 9.6
-#: What a long thing laid corner to corner may measure, its length and its width together, and
-#: stay on the product area; and the most a short knife is enlarged.
-DIAGONAL, KNIFE_LARGEST = 472.0, 1.9
 #: A knife's dimension line, below its edge, and what the line and its chip take there.
 KNIFE_DIM, KNIFE_BELOW = 26, 36
 
@@ -816,6 +766,3 @@ register({
 #: The shapes this module adds, in its table's order.
 SHAPES = ("plate", "bowl", "cutlery_piece", "kitchen_knife", "drinking_glass",
           "kitchen_utensil", "chopping_board", "colander", "grill_press")  # fmt: skip
-
-# Registers ``kitchen_utensil``; imported last, as it takes this module's helpers.
-from synthetic_ecommerce_data.domains.retail.kit_utensils import kitchen_utensil  # noqa: E402, F401

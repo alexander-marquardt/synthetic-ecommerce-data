@@ -8,6 +8,5 @@ UPRIGHT: tuple[str, ...] = (
     "drinking_glass",
     "grill_press",
     "kitchen_knife",
-    "kitchen_utensil",
     "plate",
 )

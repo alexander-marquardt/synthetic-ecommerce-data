@@ -10,7 +10,11 @@ registered with the rest of the tableware.
 
 from __future__ import annotations
 
+import re
+
+from synthetic_ecommerce_data.domains.retail import ground_shadow
 from synthetic_ecommerce_data.domains.retail.kit import (
+    INK,
     LW,
     LW_DETAIL,
     Fill,
@@ -22,17 +26,69 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     register,
 )
 from synthetic_ecommerce_data.domains.retail.kit_garments import _dark
-from synthetic_ecommerce_data.domains.retail.kit_household import _LIT_DEFS, _face
-from synthetic_ecommerce_data.domains.retail.kit_tableware import (
-    STEEL,
-    STEEL_DARK,
-    WOOD,
-    _circle,
-    _ellipse,
-    _laid,
-    _lit_over,
-    _shadow,
+from synthetic_ecommerce_data.domains.retail.kit_household import _LIT_DEFS, _face, _lit, _rim_ell
+
+STEEL = "#cfd5da"
+STEEL_DARK = "#8f989f"
+WOOD = "#b8875a"
+
+
+def _ellipse(
+    cx: float, cy: float, rx: float, ry: float, fill: str, width: float = LW, extra: str = ""
+) -> str:
+    return (
+        f'<ellipse{extra} cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" '
+        f'fill="{fill}" stroke="{INK}" stroke-width="{width}"/>'
+    )
+
+
+def _circle(
+    cx: float, cy: float, r: float, fill: str, width: float = LW_DETAIL, extra: str = ""
+) -> str:
+    return (
+        f'<circle{extra} cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{fill}" '
+        f'stroke="{INK}" stroke-width="{width}"/>'
+    )
+
+
+def _shadow(cx: float, cy: float, rx: float) -> str:
+    return ground_shadow.ellipse(cx, cy, rx, rx * 0.08)
+
+
+_D = re.compile(r' d="([^"]+)" fill="(?!none)')
+_OVAL = re.compile(
+    r'<ellipse[^>]* cx="([^"]+)" cy="([^"]+)" rx="([^"]+)" ry="([^"]+)" fill="(?!none)'
 )
+
+
+def _lit_over(parts: list[str]) -> list[str]:
+    """``parts`` with the light laid over each filled path and ellipse (#1208)."""
+    out = []
+    for part in parts:
+        out.append(part)
+        if (path := _D.search(part)) is not None:
+            out.append(_lit(path[1]))
+        elif (oval := _OVAL.match(part)) is not None:
+            out.append(_lit(_rim_ell(*map(float, oval.groups()))))
+    return out
+
+
+def _laid(
+    parts: list[str], top: float, foot: float, length: float, wide: float = 1.0, across: float = 0.0
+) -> str:
+    """A long thing drawn upright on x = 0 from ``top`` to ``foot``, laid corner to corner across
+    the product area at ``length`` (#1208), ``wide`` times its own width. One whose head is
+    ``across`` wide is drawn shorter where that head would leave the area."""
+    k = min(length / (foot - top), DIAGONAL / (foot - top + across * wide))
+    return (
+        f'<g class="laid" transform="translate(200 195) rotate(45) scale({k * wide:.3f} {k:.3f}) '
+        f'translate(0 {-(top + foot) / 2:.1f})">{"".join(parts)}</g>'
+    )
+
+
+#: What a long thing laid corner to corner may measure, its length and its width together, and
+#: stay on the product area; and the most a short knife is enlarged.
+DIAGONAL, KNIFE_LARGEST = 472.0, 1.9
 
 #: How wide a utensil's head is where its corners would leave the product area.
 UTENSIL_ACROSS = {"tongs": 104.0, "masher": 80.0, "turner": 76.0, "peeler": 68.0, "spatula": 60.0}
