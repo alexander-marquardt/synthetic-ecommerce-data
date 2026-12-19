@@ -156,7 +156,7 @@ GROUPS = (
     Group("Picture motifs", ("kit_motifs",), 1197),
     Group(
         "Tableware and kitchenware",
-        ("kit_tableware", "kit_cups", "kit_household", "kit_baking:brownie_tin"),
+        ("kit_tableware", "kit_utensils", "kit_cups", "kit_household", "kit_baking:brownie_tin"),
         1208,
     ),
     Group(

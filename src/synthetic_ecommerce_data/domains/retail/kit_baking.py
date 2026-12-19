@@ -20,6 +20,7 @@ Every params value is a string and every param has a default, so each shape draw
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import ground_shadow
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW_DETAIL,
     Fill,
@@ -31,6 +32,7 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_household import _LIT_DEFS, _face
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
 #: A baked brownie's crumb, its crust and a foil tray.
@@ -113,21 +115,24 @@ def brownie_tin(
 ) -> list[str]:
     """A baking tin seen from above its front edge: the rim, the floor inside and the front wall."""
     wide = outline == "rectangular"
-    half, back, front = (162, 142, 126) if wide else (124, 106, 144)
-    wall = 62 if depth == "deep" else 34
-    top, bottom = 194 - front / 2, 194 + front / 2  # the rim's back and front edges
+    half, back, front = (168, 148, 196) if wide else (158, 138, 226)
+    wall = 72 if depth == "deep" else 44
+    above, below = (92, 0) if lid == "yes" else (0, 34 if base == "loose" else 0)
+    front -= 46 if lid == "yes" else 0
+    top = 195 + (above - front - wall - below) / 2  # the rim's back edge
+    bottom = top + front  # and its front edge
     dark, floor = _shade(fill.base, 0.3), _shade(fill.base, 0.14)
-    out: list[str] = []
+    out: list[str] = [f"<defs>{_LIT_DEFS}</defs>", ground_shadow.ellipse(200, bottom + wall + below + 8, half * 0.92, 11)]
     if lid == "yes":
         out += [
-            _path(f"M{200 - back},{top - 10} L{200 - back + 8},{top - 92} L{200 + back - 8},{top - 92} L{200 + back},{top - 10} Z", _tint(fill.base, 0.35)),
+            *_face(f"M{200 - back},{top - 10} L{200 - back + 8},{top - 92} L{200 + back - 8},{top - 92} L{200 + back},{top - 10} Z", _tint(fill.base, 0.35)),
             _rect(182, top - 70, 36, 14, _shade(fill.base, 0.2), 6, 2),
         ]
     out += [
         # the front wall below the rim, narrower at its foot
-        _path(f"M{200 - half},{bottom} L{200 + half},{bottom} L{200 + half - 16},{bottom + wall} L{200 - half + 16},{bottom + wall} Z", dark),
+        *_face(f"M{200 - half},{bottom} L{200 + half},{bottom} L{200 + half - 16},{bottom + wall} L{200 - half + 16},{bottom + wall} Z", dark),
         # the rim
-        _path(f"M{200 - back},{top} L{200 + back},{top} L{200 + half},{bottom} L{200 - half},{bottom} Z", paint),
+        *_face(f"M{200 - back},{top} L{200 + back},{top} L{200 + half},{bottom} L{200 - half},{bottom} Z", paint),
     ]
     # the walls inside, falling to the floor
     inset = 12
@@ -139,7 +144,7 @@ def brownie_tin(
     fx0, fx1 = ix0 + 8, ix1 - 8
     gx0, gx1 = jx0 + 12, jx1 - 12
     fy0, fy1 = iy0 + drop, iy1 - 5
-    out.append(_path(f"M{fx0},{fy0} L{fx1},{fy0} L{gx1},{fy1} L{gx0},{fy1} Z", floor, 2))
+    out += _face(f"M{fx0},{fy0} L{fx1},{fy0} L{gx1},{fy1} L{gx0},{fy1} Z", floor)
     if base == "loose":
         out.append(_path(f"M{fx0 + 12},{fy0 + 8} L{fx1 - 12},{fy0 + 8} L{gx1 - 13},{fy1 - 8} L{gx0 + 13},{fy1 - 8} Z", _tint(floor, 0.25), 1.8))
         # the base's edge, lifted out below the tin
