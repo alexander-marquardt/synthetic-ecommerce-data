@@ -100,7 +100,8 @@ FLOORS = {
 
 def _kind(rec: dict) -> str | None:
     params = rec["drawing"].get("params", {})
-    return params.get("kind") or params.get("piece")
+    kind: str | None = params.get("kind") or params.get("piece")
+    return kind
 
 
 def _floor(rec: dict, sku: dict) -> float:
