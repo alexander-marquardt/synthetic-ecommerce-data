@@ -51,7 +51,7 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     ),
     (
         "the utensil set darkens its heads again",
-        "kit_tableware.py",
+        "kit_utensils.py",
         "        head, start = _utensil_head(kind, 0, top, paint)",
         "        head, start = _utensil_head(kind, 0, top, _shade(fill.base, 0.3))",
         f'{_TEST} -k "utensil_set_paints_its_heads"',
