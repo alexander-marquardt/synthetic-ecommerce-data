@@ -50,6 +50,15 @@ def own_peak_mb() -> int | None:
         return None
 
 
+def resident_mb(status: str) -> int | None:
+    """The resident memory a ``/proc/<pid>/status`` text states now, in MB (#1318: not yet)."""
+    return None
+
+
+#: The file the controller writes every module's residue to (#1318: not yet).
+MODULE_RESIDUE_OUT_ENV = ""
+
+
 def summary(peaks: dict[str, int]) -> str:
     """The line the run prints: the largest worker, then each by name."""
     each = ", ".join(f"{name} {mb}" for name, mb in sorted(peaks.items()))
