@@ -391,6 +391,17 @@ def _split(
     return dict(sorted(runtime.items())), dict(sorted(dev.items()))
 
 
+def declared_groups(name: str, text: str) -> dict[str, list[str]]:
+    """The names each group of manifest ``name`` (one of ``MANIFESTS``) declares.
+
+    Shared with check_dependency_lines.py, which reads a manifest's text out of
+    git at a PR's base and head (#16294).
+    """
+    if name == "pyproject.toml":
+        return _python_groups(tomllib.loads(text))
+    return _npm_groups(json.loads(text))
+
+
 def derive(root: Path, command: str = WRITE_COMMAND) -> dict:
     """The list as the tree has it: only non-empty groups and manifests."""
     manifests: dict[str, dict[str, list[str]]] = {}
@@ -398,10 +409,7 @@ def derive(root: Path, command: str = WRITE_COMMAND) -> dict:
         if path.name in LOCKS:
             continue
         rel = path.relative_to(root).as_posix()
-        if path.name == "pyproject.toml":
-            groups = _python_groups(tomllib.loads(path.read_text()))
-        else:
-            groups = _npm_groups(json.loads(path.read_text()))
+        groups = declared_groups(path.name, path.read_text())
         kept = {group: names for group, names in sorted(groups.items()) if names}
         if kept:
             manifests[rel] = kept
