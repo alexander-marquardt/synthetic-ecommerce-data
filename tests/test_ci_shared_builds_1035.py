@@ -521,6 +521,7 @@ def test_a_download_cut_partway_is_asked_again_on_the_next_poll(tmp_path: Path) 
 RUNNER = """
 import json, os, sys
 names = ("RETAIL_FIGURES_CACHE", "SHARED_BUILDS_DIR", "MODULE_PEAKS_OUT", "TYPE_READS_OUT",
+         "MODULE_RESIDUE_OUT",
          "PYTEST_ADDOPTS", "PYTEST_XDIST_AUTO_NUM_WORKERS", "ARTIFACTS_TOKEN", "GH_TOKEN")
 with open("sessions", "a") as out:
     out.write(json.dumps({"files": sys.argv[6:], **{n: os.environ.get(n) for n in names}}) + "\\n")
@@ -564,7 +565,7 @@ def _run_tests_step(
     (temp / "test-plans" / "test-plan-1.txt").write_text(
         "shards=1\n" + "".join(f + "\n" for f in files)
     )
-    drop = ("GITHUB_", "GH_TOKEN", "RETAIL_", "SHARED_", "MODULE_PEAKS", "TYPE_READS", "PYTEST_")
+    drop = ("GITHUB_", "GH_TOKEN", "RETAIL_", "SHARED_", "MODULE_", "TYPE_READS", "PYTEST_")
     env = {k: v for k, v in os.environ.items() if not k.startswith(drop)}
     env.update(
         {
@@ -615,6 +616,8 @@ def test_a_hosted_shard_runs_the_free_files_first_and_the_readers_with_the_build
     temp = tmp_path / "temp"
     assert first["MODULE_PEAKS_OUT"] == f"{temp}/module-peaks-1.json"
     assert second["MODULE_PEAKS_OUT"] == f"{temp}/module-peaks-1-builds.json"
+    assert first["MODULE_RESIDUE_OUT"] == f"{temp}/module-residue-1.json"
+    assert second["MODULE_RESIDUE_OUT"] == f"{temp}/module-residue-1-builds.json"
     assert second["TYPE_READS_OUT"] == f"{temp}/type-reads-1-builds.json"
     assert first["PYTEST_ADDOPTS"] == "-n auto --junitxml=J1"
     assert second["PYTEST_ADDOPTS"].endswith(f"--junitxml={temp}/junit-1-builds.xml")
@@ -701,9 +704,10 @@ def test_each_shard_uploads_both_sessions_reports() -> None:
         for s in TESTS["steps"]
         if s.get("uses", "").startswith("actions/upload-artifact")
     }
-    for kind, ext in (("junit", "xml"), ("module-peaks", "json"), ("type-reads", "json")):
+    kinds = {"junit": "xml", "module-peaks": "json", "module-residue": "json", "type-reads": "json"}
+    for kind, ext in kinds.items():
         name = f"{kind}-${{{{ matrix.shard }}}}"
-        assert paths[name] == f"${{{{ runner.temp }}}}/{name}*.{ext}"
+        assert paths.get(name) == f"${{{{ runner.temp }}}}/{name}*.{ext}"
 
 
 def test_the_token_reaches_the_waiter_only() -> None:
