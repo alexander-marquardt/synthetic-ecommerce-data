@@ -144,7 +144,7 @@ def plate(paint: str, fill: Fill, label: str | None, kind: str = "dinner", diame
     ry = rx * squash
     cx, cy = 200.0, 36 + ry
     out = [
-        f"<defs>{_LIT_DEFS}</defs>",
+        _LIT_DEFS,
         _shadow(cx, cy + ry + 14, rx * 0.95),
         _ellipse(cx, cy + 10, rx * 0.98, ry * 0.98, _shade(fill.base, 0.25)),
         _ellipse(cx, cy, rx, ry, paint, extra=' class="rim"'),
@@ -206,7 +206,7 @@ def bowl(paint: str, fill: Fill, label: str | None, kind: str = "cereal") -> lis
         f"L{cx + foot:.1f},{bottom:.1f} C{cx + foot + 34:.1f},{bottom:.1f} {cx + w * swell:.1f},{top + h * 0.7:.1f} {cx + w:.1f},{top:.1f} Z"
     )
     out = [
-        f"<defs>{_LIT_DEFS}</defs>",
+        _LIT_DEFS,
         _shadow(cx, bottom + 16, w * 0.85),
         _path(
             f"M{cx - foot:.1f},{bottom - 2:.1f} L{cx - foot + 6:.1f},{bottom + 12:.1f} L{cx + foot - 6:.1f},{bottom + 12:.1f} L{cx + foot:.1f},{bottom - 2:.1f} Z",
@@ -383,7 +383,7 @@ def cutlery_piece(paint: str, fill: Fill, label: str | None, piece: str = "dinne
     the one piece up, as a pack's card holds it."""
     head, length, s = PIECES.get(piece, PIECES["dinner fork"])
     n = max(1, min(int(_num(count, 1)), 12))
-    defs = f"<defs>{_LIT_DEFS}</defs>"
+    defs = _LIT_DEFS
     if n == 1:
         parts = [
             '<g class="piece">',
@@ -521,7 +521,7 @@ def kitchen_knife(
     k = min((DIAGONAL + 60) / (116 + bl + h + KNIFE_BELOW), KNIFE_LARGEST)
     parts = [*_knife(0, 0, kind, cm, paint, fill), *_dim(116, KNIFE_DIM, 116 + bl, KNIFE_DIM, text)]
     return [
-        f"<defs>{_LIT_DEFS}</defs>",
+        _LIT_DEFS,
         _shadow(200, 352, 130),
         f'<g class="laid" transform="translate(200 195) rotate(-44) scale({k:.3f}) '
         f'translate({-(116 + bl) / 2:.1f} {(h - KNIFE_BELOW) / 2:.1f})">{"".join(parts)}</g>',
@@ -546,7 +546,7 @@ def _knife_block(paint: str, fill: Fill) -> list[str]:
         _highlight("M126,196 L148,322", 5, 0.4),
     ]
     return [
-        f"<defs>{_LIT_DEFS}</defs>",
+        _LIT_DEFS,
         _shadow(200, 354, 150),
         f'<g transform="translate(200 195) scale(1.36 1.3) translate(-218 -216)">{"".join(out)}</g>',
     ]
@@ -586,7 +586,7 @@ def drinking_glass(
     cx = 200.0
     glaze = ' class="glass" fill-opacity=".55"'
     rim_tint = _tint(fill.base, 0.6)
-    defs = f"<defs>{_LIT_DEFS}</defs>"
+    defs = _LIT_DEFS
     if kind in STEMMED:
         w, h, flare = STEMMED[kind]
         top = 50.0 if kind != "gin" else 58.0
@@ -827,7 +827,7 @@ def _grater(paint: str, fill: Fill) -> list[str]:
         ),
     ]
     return [
-        f"<defs>{_LIT_DEFS}</defs>",
+        _LIT_DEFS,
         _shadow(200, 358, 130),
         f'<g transform="translate(200 195) scale(1.85 1.14) translate(-200 -194)">{"".join(parts)}</g>',
     ]
@@ -855,7 +855,7 @@ def _utensil_set(paint: str, fill: Fill) -> list[str]:
         _highlight("M122,200 L130,318", 7, 0.5),
     ]
     return [
-        f"<defs>{_LIT_DEFS}</defs>",
+        _LIT_DEFS,
         _shadow(200, 358, 150),
         f'<g transform="translate(200 195) scale(1.3 1.06) translate(-200 -187)">{"".join(out)}</g>',
     ]
@@ -886,7 +886,7 @@ def kitchen_utensil(paint: str, fill: Fill, label: str | None, kind: str = "spat
         foot = UTENSIL_FOOT.get(kind, 300.0)
         parts = [*_lit_over(_utensil_handle(0, start - 4, foot, handle)), *parts]
     return [
-        f"<defs>{_LIT_DEFS}</defs>",
+        _LIT_DEFS,
         _shadow(200, 352, 120),
         _laid(parts, top, foot, 385, 1.2, UTENSIL_ACROSS.get(kind, 0.0)),
     ]
@@ -906,7 +906,7 @@ def chopping_board(
     mat = material.lower()
     top = "M70,52 L330,52 L368,312 L32,312 Z"
     out = [
-        f"<defs>{_LIT_DEFS}</defs>",
+        _LIT_DEFS,
         ground_shadow.ellipse(200, 346, 160, 12),
         *_face("M32,312 L368,312 L364,338 L36,338 Z", _shade(fill.base, 0.22)),
         *_face(top, paint, ' class="board"' + (' fill-opacity=".6"' if mat == "glass" else "")),
@@ -961,7 +961,7 @@ def colander(
     bottom = top + h
     body = f"M{cx - w:.1f},{top:.1f} C{cx - w:.1f},{top + h * 0.8:.1f} {cx - 90:.1f},{bottom:.1f} {cx - 64:.1f},{bottom:.1f} L{cx + 64:.1f},{bottom:.1f} C{cx + 90:.1f},{bottom:.1f} {cx + w:.1f},{top + h * 0.8:.1f} {cx + w:.1f},{top:.1f} Z"
     out = [
-        f"<defs>{_LIT_DEFS}</defs>",
+        _LIT_DEFS,
         _shadow(cx, bottom + 30, 110),
         _path(
             f"M{cx - 64:.1f},{bottom - 2:.1f} L{cx - 74:.1f},{bottom + 22:.1f} L{cx + 74:.1f},{bottom + 22:.1f} L{cx + 64:.1f},{bottom - 2:.1f} Z",
@@ -1016,7 +1016,7 @@ def grill_press(paint: str, fill: Fill, label: str | None) -> list[str]:
         for t in (i / 8 for i in range(1, 8))
     )
     return [
-        f"<defs>{_LIT_DEFS}</defs>",
+        _LIT_DEFS,
         _shadow(200, 344, 160),
         *_face("M30,300 L370,300 L366,334 L34,334 Z", _shade(fill.base, 0.25)),
         *_face("M62,130 L338,130 L370,300 L30,300 Z", paint, ' class="slab"'),
