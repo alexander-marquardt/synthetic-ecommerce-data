@@ -6,7 +6,7 @@ shape            draws                                        params
 facial_cleanser  a cleanser's pack, upright, in the pack's    texture (foaming, gel, oil, micellar,
                  color: the ``texture`` draws the pack (a     balm, clay), skin_type (any word:
                  foam pump bottle, a tube on its flip cap,    printed)
-                 a slim oil pump bottle, a tall bottle with
+                 a square oil pump bottle, a bottle with
                  a flip cap, a low jar, a tall jar with
                  grains), and the label prints the product
                  word over the ``skin_type``
@@ -26,6 +26,9 @@ nail_polish      a nail polish bottle, upright, the polish    finish (gloss, mat
                  with a ring)
 ===============  ===========================================  =====================================
 
+Each is drawn large, lit on its left and shaded on its right over a ground shadow, so it fills over
+half the product area (#1207); a spray deodorant's can is too slim to, at its measured floor.
+
 Each param's values are the lower-cased attribute values of the spec rows, so a derived style
 that changes a cleanser's ``texture``, a deodorant's ``applicator`` or a polish's ``finish``
 draws what its title states (gen#512).
@@ -34,7 +37,9 @@ draws what its title states (gen#512).
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail.kit import (
+    INK,
     LW_DETAIL,
+    PAPER,
     Fill,
     _highlight,
     _line,
@@ -44,6 +49,9 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _word,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_bath_shave import _lit_path
+from synthetic_ecommerce_data.domains.retail.kit_beauty import _box, _pump, _quarter, _round
+from synthetic_ecommerce_data.domains.retail.kit_household import _LIT_DEFS, _shadow
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
 #: The grey of a pump, a cap and a printed word.
@@ -54,16 +62,8 @@ BAND = {"unscented": "#e8e8e4", "citrus": "#f2b53a", "sandalwood": "#a8714a",
         "aloe vera": "#7fbf6a", "sea breeze": "#5fa8d0", "cedarwood": "#7a5a3a"}  # fmt: skip
 #: The bands dark enough that the scent is printed on them in white.
 DARK_BANDS = frozenset({"sandalwood", "cedarwood"})
-
-
-def _pump(x: float, top: float, nozzle: float) -> list[str]:
-    """A pump on a bottle whose shoulder is at ``top``: a collar, a stem and a nozzle
-    ``nozzle`` wide reaching right."""
-    return [
-        _rect(x - 20, top - 26, 40, 28, GREY, 4, LW_DETAIL),
-        _rect(x - 6, top - 56, 12, 32, STEEL, 2, LW_DETAIL),
-        _rect(x - 24, top - 72, 48 + nozzle, 16, GREY, 4, LW_DETAIL),
-    ]
+#: A pack whose red, green and blue add up to less than this prints its product word in white.
+DARK_PACK = 300
 
 
 def facial_cleanser(
@@ -76,44 +76,58 @@ def facial_cleanser(
     """A facial cleanser's pack, upright: its form by ``texture``, its label printing the
     product word over the ``skin_type``."""
     lid = _shade(fill.base, 0.3)
+    out = [_LIT_DEFS, _shadow(200, 354, 135)]
     if texture == "gel":  # a squeeze tube standing on its flip cap
-        out = [
-            _path("M146,44 L254,44 L246,300 Q244,312 230,314 L170,314 Q156,312 154,300 Z", paint),
-            _rect(144, 36, 112, 14, _shade(fill.base, 0.15), 2, LW_DETAIL),
-            _rect(166, 314, 68, 44, lid, 10),
+        out += [
+            *_lit_path(
+                "M82,44 L318,44 L292,300 Q290,310 280,310 L120,310 Q110,310 108,300 Z", paint
+            ),
+            *_lit_path(_box(78, 30, 322, 54, 3), _shade(fill.base, 0.15), LW_DETAIL),
+            _line(" ".join(f"M{x},34 L{x},50" for x in range(90, 316, 12)), LW_DETAIL),
+            *_lit_path(_box(112, 306, 288, 358, 12), lid),
         ]
-        out += [_line(f"M{x},38 L{x},48", LW_DETAIL) for x in range(154, 250, 12)]
-        text = (180, 92)
-    elif texture == "oil":  # a slim bottle under a long-nozzled pump
-        out = [_rect(162, 140, 76, 220, paint, 14),
-               _rect(184, 118, 32, 24, _tint(fill.base, 0.4), 4)]  # fmt: skip
-        out += _pump(200, 120, 30)
-        text = (240, 64)
+        cx, cy, width = 200, 160, 170
+    elif texture == "oil":  # a square glass bottle under a long-nozzled pump
+        out += [
+            *_pump(186, 110, GREY),
+            *_quarter(paint, fill, 92, 264, 46, 110, 358, 18),
+            _path("M92,128 L264,128 L264,150 L92,150 Z", _tint(fill.base, 0.4), LW_DETAIL),
+        ]
+        cx, cy, width = 178, 226, 144
     elif texture == "micellar":  # a tall bottle under a flip cap
-        out = [
-            _rect(146, 100, 108, 260, paint, 24),
-            _rect(162, 62, 76, 42, lid, 8),
-            _rect(170, 56, 30, 8, GREY, 2, LW_DETAIL),
+        out += [
+            *_lit_path(_box(126, 32, 246, 104, 10), lid),
+            _line("M126,74 L246,74", LW_DETAIL),
+            *_lit_path(_box(140, 28, 196, 38, 3), GREY, LW_DETAIL),
+            *_quarter(paint, fill, 92, 264, 46, 98, 358, 46),
         ]
-        text = (230, 92)
+        cx, cy, width = 178, 220, 144
     elif texture == "balm":  # a low jar under its lid
-        out = [_rect(110, 230, 180, 130, paint, 16), _rect(104, 190, 192, 46, lid, 10)]
-        text = (290, 150)
+        out += [
+            *_lit_path(_round(46, 354, 180, 360, 10), paint),
+            *_lit_path(_box(34, 118, 366, 196, 14), lid),
+            _line("M34,180 L366,180", LW_DETAIL),
+        ]
+        cx, cy, width = 200, 256, 220
     elif texture == "clay":  # a tall jar, its lid, the grains of the clay at the rim
-        out = [_rect(124, 170, 152, 190, paint, 14), _rect(118, 128, 164, 46, lid, 10)]
-        out += [_ell(134 + 13 * i, 182 + 6 * (i % 2), 3, 3, GREY, 1) for i in range(11)]
-        text = (270, 128)
-    else:  # foaming: a round-shouldered bottle under a foam pump
-        out = [_rect(148, 130, 104, 230, paint, 22)]
-        out += _pump(200, 132, 18)
-        text = (240, 88)
-    cy, width = text
+        out += [
+            *_lit_path(_round(72, 328, 116, 360, 10), paint),
+            *_lit_path(_box(62, 52, 338, 124, 14), lid),
+            _line("M62,108 L338,108", LW_DETAIL),
+            *(_ell(88 + 22.4 * i, 138 + 9 * (i % 2), 4.5, 4.5, GREY, 1) for i in range(11)),
+        ]
+        cx, cy, width = 200, 222, 200
+    else:  # foaming: a round-shouldered bottle under a wide foam pump
+        out += [
+            *_pump(192, 110, GREY),
+            *_lit_path(_round(90, 310, 110, 360, 50), paint),
+        ]
+        cx, cy, width = 200, 222, 176
+    out.append(_rect(cx - width / 2, cy - 34, width, 92, PAPER, 8, LW_DETAIL))
     if label:
-        out.append(_word(label, 200, cy, width, 18))
+        out.append(_word(label, cx, cy, width - 16, 24))
     if skin_type:
-        out.append(_word(f"{skin_type.title()} Skin", 200, cy + 30, width, 13, GREY))
-    x = 120 if texture == "balm" else 160
-    out.append(_highlight(f"M{x},{cy - 60} L{x + 6},{cy + 50}", 5, 0.45))
+        out.append(_word(f"{skin_type.title()} Skin", cx, cy + 34, width - 16, 18, GREY))
     return out
 
 
@@ -129,36 +143,48 @@ def deodorant(
     a mark for its ``protection`` when it states one (a drop, or a struck-out 'Al')."""
     band = BAND.get(scent, BAND["unscented"])
     lid = _shade(fill.base, 0.3)
+    out = [_LIT_DEFS, _shadow(200, 354, 115)]
     if applicator == "stick":  # an oval stick on its twist base
-        x, w, top = 146, 108, 100
-        out = [_rect(x, top, w, 250, paint, 20), _rect(x, 64, w, 44, lid, 16),
-               _ell(200, 352, 46, 9, GREY, LW_DETAIL)]  # fmt: skip
+        x0, x1 = 106, 294
+        out += [
+            *_lit_path(_box(128, 330, 272, 360, 8), GREY, LW_DETAIL),
+            *_lit_path(_box(x0, 112, x1, 344, 26), paint),
+            *_lit_path("M106,122 L106,84 Q106,30 160,30 L240,30 Q294,30 294,84 L294,122 Z", lid),
+        ]
     elif applicator == "spray":  # a can under its actuator
-        x, w, top = 156, 88, 120
-        out = [_rect(x, top, w, 240, paint, 10),
-               _path("M156,128 Q160,98 186,94 L214,94 Q240,98 244,128 Z", STEEL, LW_DETAIL),
-               _rect(172, 50, 56, 46, lid, 8),
-               _rect(222, 62, 12, 8, GREY, 2, LW_DETAIL)]  # fmt: skip
+        x0, x1 = 130, 270
+        out += [
+            *_lit_path(_box(158, 30, 242, 90, 12), lid),
+            _rect(238, 46, 14, 10, GREY, 2, LW_DETAIL),
+            *_lit_path(_round(x0, x1, 112, 360, 6), paint),
+            *_lit_path("M130,122 Q134,86 170,82 L230,82 Q266,86 270,122 Z", STEEL, LW_DETAIL),
+        ]
     elif applicator == "gel":  # a clear stick, the gel seen through a window
-        x, w, top = 150, 100, 110
-        out = [_rect(x, top, w, 250, paint, 12), _rect(x, 70, w, 44, lid, 10),
-               _rect(176, 130, 48, 70, _tint("#9fd4e8", 0.3), 8, LW_DETAIL)]  # fmt: skip
-    else:  # roll-on: a bottle under a tall domed cap
-        x, w, top = 160, 80, 170
-        out = [_rect(x, top, w, 190, paint, 30), _rect(x - 4, 60, w + 8, 116, lid, 40),
-               _ell(200, 176, 30, 6, STEEL, LW_DETAIL)]  # fmt: skip
-    out.append(_rect(x, 238, w, 34, band, 2, LW_DETAIL))
+        x0, x1 = 106, 294
+        out += [
+            *_lit_path(_box(x0, 108, x1, 358, 16), paint),
+            *_lit_path(_box(x0, 32, x1, 118, 18), lid),
+            *_lit_path(_box(150, 130, 250, 184, 10), _tint("#9fd4e8", 0.3), LW_DETAIL),
+        ]
+    else:  # roll-on: a rounded bottle under a tall domed cap
+        x0, x1 = 104, 296
+        out += [
+            *_lit_path(_box(x0, 150, x1, 358, 36), paint),
+            *_lit_path(_box(134, 146, 266, 162, 3), STEEL, LW_DETAIL),
+            *_lit_path("M108,152 L108,98 Q108,30 200,30 Q292,30 292,98 L292,152 Z", lid),
+        ]
+    out += _lit_path(f"M{x0},232 L{x1},232 L{x1},278 L{x0},278 Z", band, LW_DETAIL)
     if protection == "antiperspirant":  # a drop
-        out.append(_path("M200,194 Q188,212 188,218 A12,12 0 0 0 212,218 Q212,212 200,194 Z",
+        out.append(_path("M200,188 Q184,212 184,216 A16,14 0 0 0 216,216 Q216,212 200,188 Z",
                          "#5fa8d0", LW_DETAIL))  # fmt: skip
     elif protection == "aluminum-free":  # 'Al' struck out in a circle
-        out += [_ell(200, 214, 15, 15, "#ffffff", LW_DETAIL), _word("Al", 200, 214, 18, 12, GREY),
-                _line("M190,226 L210,202", LW_DETAIL)]  # fmt: skip
+        out += [_ell(200, 208, 19, 19, "#ffffff", LW_DETAIL), _word("Al", 200, 208, 24, 16, GREY),
+                _line("M187,223 L213,193", LW_DETAIL)]  # fmt: skip
     ink = "#ffffff" if scent in DARK_BANDS else GREY
-    out.append(_word(scent.title(), 200, 255, w - 12, 13, ink))
+    out.append(_word(scent.title(), 200, 255, x1 - x0 - 16, 19, ink))
     if label:
-        out.append(_word(label, 200, 300, w - 12, 15))
-    out.append(_highlight(f"M{x + 10},{top + 20} L{x + 10},340", 5, 0.45))
+        on_dark = sum(int(fill.base[i : i + 2], 16) for i in (1, 3, 5)) < DARK_PACK
+        out.append(_word(label, 200, 304, x1 - x0 - 16, 21, "#ffffff" if on_dark else INK))
     return out
 
 
@@ -170,31 +196,40 @@ def nail_polish(
     wear: str = "long wear",
 ) -> list[str]:
     """A nail polish bottle, upright: the glass's sheen by ``finish``, the cap by ``wear``."""
-    out = [_rect(140, 196, 120, 160, paint, 22), _rect(176, 176, 48, 24, _tint(fill.base, 0.5), 4)]
-    if wear == "quick dry":
-        out.append(_rect(160, 120, 80, 58, GREY, 10))
-    elif wear == "chip resistant":
-        out.append(_rect(172, 70, 56, 108, GREY, 8))
-        out += [_line(f"M{x},76 L{x},172", LW_DETAIL, "", STEEL) for x in range(182, 224, 9)]
-    elif wear == "strengthening":
-        out += [_rect(174, 80, 52, 98, GREY, 8), _rect(170, 150, 60, 12, STEEL, 3, LW_DETAIL)]
+    out = [_LIT_DEFS, _shadow(200, 354, 135)]
+    if wear == "quick dry":  # a short wide cap
+        out += _lit_path(_box(128, 56, 272, 140, 16), GREY)
+    elif wear == "chip resistant":  # a ribbed cap
+        out += _lit_path(_box(146, 32, 254, 140, 10), GREY)
+        out.append(
+            _line(" ".join(f"M{x},42 L{x},134" for x in range(158, 250, 12)), LW_DETAIL, "", STEEL)
+        )
+    elif wear == "strengthening":  # a cap with a steel ring
+        out += _lit_path(_box(148, 32, 252, 140, 10), GREY)
+        out += _lit_path(_box(142, 104, 258, 124, 4), STEEL, LW_DETAIL)
     else:  # long wear: a tall slim cap
-        out.append(_rect(180, 52, 40, 126, GREY, 10))
-    if finish == "matte":
-        out.append(_rect(148, 206, 104, 140, _shade(fill.base, 0.12), 18, 0))
+        out += _lit_path(_box(156, 30, 244, 140, 18), GREY)
+    glass = _box(80, 148, 320, 358, 40)
+    out += [
+        *_lit_path(_box(152, 134, 248, 156, 4), _tint(fill.base, 0.5), LW_DETAIL),
+        *_lit_path(glass, paint),
+    ]
+    if finish == "matte":  # a flat coat, lit but with no streak
+        out += _lit_path(_box(94, 162, 306, 344, 30), _shade(fill.base, 0.12), 0)
     elif finish == "shimmer":
-        out += [_ell(166 + 17 * i, 236 + 22 * (i % 3), 3, 3, "#ffffff", 0.5) for i in range(5)]
+        out += [_ell(130 + 35 * i, 216 + 40 * (i % 3), 5.5, 5.5, "#ffffff", 0.5) for i in range(5)]
     elif finish == "glitter":
         tones = ("#ffffff", "#f2d24a", "#c0c6ce")
-        out += [_ell(152 + 9 * (i % 11), 216 + 11 * (i // 11) * 3 + 4 * (i % 3), 2.2, 2.2,
+        out += [_ell(104 + 19 * (i % 11), 196 + 22 * (i // 11) * 2 + 8 * (i % 3), 4.4, 4.4,
                      tones[i % 3], 0.4) for i in range(33)]  # fmt: skip
     elif finish == "metallic":
-        out += [_rect(140, y, 120, 10, _tint(fill.base, 0.55), 2, 0) for y in (226, 266, 306)]
+        out += [_path(f"M81,{y} L319,{y} L319,{y + 18} L81,{y + 18} Z", _tint(fill.base, 0.55), 0)
+                for y in (200, 250, 300)]  # fmt: skip
     elif finish == "gel effect":
-        out += [_ell(200, 206, 58, 14, _tint(fill.base, 0.35), LW_DETAIL),
-                _highlight("M154,226 Q200,214 246,226", 6, 0.7)]  # fmt: skip
+        out += [_ell(200, 176, 104, 20, _tint(fill.base, 0.35), LW_DETAIL),
+                _highlight("M108,212 Q200,192 292,212", 9, 0.7)]  # fmt: skip
     if finish not in ("matte",):
-        out.append(_highlight("M154,218 L156,336", 5, 0.5))
+        out.append(_highlight("M102,196 L104,312", 9, 0.5))
     return _label(out, label)
 
 
