@@ -40,7 +40,7 @@ cleanser's or deodorant's pack color fills its bottle; a polish's SKU color fill
 title-shown value changes the figure, so a derived style that swaps a value is drawn the way its
 title reads (gen#512):
 
-- a cleanser's `texture` draws the pack (a foam pump bottle, a tube on its flip cap, a slim oil
+- a cleanser's `texture` draws the pack (a foam pump bottle, a tube on its flip cap, a square oil
   pump bottle, a tall bottle with a flip cap, a low jar, a tall jar with grains); its `skin_type`
   is printed under the product word;
 - a deodorant's `applicator` draws the pack (a domed roll-on, an oval stick on its twist base, a
@@ -49,6 +49,10 @@ title reads (gen#512):
 - a polish's `finish` draws the glass's sheen (a gloss streak, a flat coat, sparkles, glitter
   flecks, metal bands, a domed gel top); its `wear` draws the cap (short and wide, tall and slim,
   ribbed, ringed).
+
+Each is drawn large, lit and shaded, and at one size whatever the pack holds, so it fills over half
+the product area, but for the spray deodorant's can
+([personal-care-fill-1207.md](personal-care-fill-1207.md)).
 
 ## Measured
 

@@ -285,8 +285,10 @@ hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bag
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
 cutlery, kitchen knives and utensils, glasses, chopping boards, colanders and brownie tins
 ([tableware-fill-1208](retail-prototype/tableware-fill-1208.md)), toothbrushes, razors, toothpaste,
-hairbrushes, hair straighteners, hair dryers, shampoo, conditioner, shower gel, shave gel and
-razor cartridges ([personal-care-fill-1207](retail-prototype/personal-care-fill-1207.md)), and desk,
+hairbrushes, hair straighteners, hair dryers, shampoo, conditioner, shower gel, shave gel,
+razor cartridges, mascara, face primers, setting sprays, serums, face masks, body mists,
+aftershaves, talc, sun creams, cotton buds, facial cleansers, deodorants and nail polish
+([personal-care-fill-1207](retail-prototype/personal-care-fill-1207.md)), and desk,
 pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers,
 blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers and anti-vibration mats
 ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),

@@ -24,13 +24,15 @@ the range grows by authored rows. `tests/test_retail_beauty_214.py` holds the ta
 Every type has at least three styles from three or more invented brands. A body mist's scent
 is a third SKU axis (`LRow`), exported as the `scent` option beside the size. A mascara's
 shades are a declared exception to the six main colors (`main_colors.EXCEPTIONS`); every other
-type is sold in one pack and carries no color. A drawing never prints a size or a count.
+type is sold in one pack and carries no color. A drawing never prints a size or a count. Each type but
+the eye patches is drawn at one size whatever the pack holds, filling over half the product area
+([personal-care-fill-1207.md](retail-prototype/personal-care-fill-1207.md)).
 
 A sun cream's SPF (15, 30 and 50) is a second SKU axis (`LRow`), exported as the `spf` option
 beside the size, and its area (face or body) is an attribute and its leaf, so `SPF 30 body sun
 cream` is a filter on two entries and a node. The one-style `SPF 50 Face Sun Cream` of
-`class_rows.py` (`PLT-SPFFCE`) stays beside the range: it is the near-type distractor of the "face
-cream" demo (class 12), and the committed Elasticsearch proof (`real_classes_proof.json`, rebuilt
+`class_rows.py` (`PLT-SPFFCE`) stays beside the range, drawn as a `sun_cream` with a pump: it is
+the near-type distractor of the "face cream" demo (class 12), and the committed Elasticsearch proof (`real_classes_proof.json`, rebuilt
 only by an `es_proof.py` run) names its id. `PROOF_PINNED_CLASS_ROWS` in
 `tests/test_retail_type_specs_351.py` exempts that one id from the rule that a spec's type has no
 row outside the spec.
@@ -137,7 +139,7 @@ them, and each value draws a different figure:
 | Type | Shape | Axes the title shows | SKUs | At the ceiling |
 |---|---|---|---|---:|
 | Cotton Pads | `cotton_pad_pack`: a clear bag with a stack of pads seen through its front, the front pad round, oval or square, quilted with a grid, smooth, or dotted | `pad_shape` (Round, Oval, Square), `pad_texture` (Quilted, Smooth, Exfoliating) | a bag of 50 to 150 (`piece_count`) | 121 |
-| Cotton Buds | `cotton_bud_tub`: a round tub with a fan of buds, each on a white paper or a ringed bamboo stem, with a rounded, a pointed or a bulb tip | `bud_stem` (Paper, Bamboo), `bud_tip` (Standard, Precision, Safety) | a tub of 56 to 500 (`piece_count`) | 84 |
+| Cotton Buds | `cotton_bud_tub`: a round tub with two rows of buds, each on a white paper or a ringed bamboo stem, with a rounded, a pointed or a bulb tip | `bud_stem` (Paper, Bamboo), `bud_tip` (Standard, Precision, Safety) | a tub of 56 to 500 (`piece_count`) | 84 |
 | Cotton Wool | `cotton_wool_bag`: a soft bag with balls, a folded pleat or a rolled sheet in its window, and a leaf for organic | `wool_form` (Balls, Pleat, Roll), `cotton_grade` (Pure, Organic) | a bag of 50 g to 400 g (`net_weight_g`) | 55 |
 
 The 260 SKUs meet the issue's 250 for the three (`tests/test_retail_cotton_1112.py`). The
