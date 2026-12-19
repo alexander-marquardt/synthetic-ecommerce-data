@@ -7,7 +7,8 @@ product area (``house_styles.TURN_AREA``) it paints, its highlight and its shado
 casserole, a bin or a box sold in several sizes draws each size at its own scale
 (``size_ladder``), so every rung of its ladder is measured. Slice 1 is ``kit_household``'s eleven
 pairs: the clothes airers, saucepans, casseroles, frying pans, kitchen bins, storage boxes and
-baskets, mops and buckets, and laundry baskets."""
+baskets, mops and buckets, and laundry baskets. Slice 2 is ``kit_tableware``'s nine pairs and
+``kit_baking``'s brownie tin."""
 
 from __future__ import annotations
 
@@ -37,6 +38,17 @@ TYPES = {
     ("Mop and Bucket", "mop"): 12,
     ("Storage Boxes", "storage_box"): 9,
     ("Laundry Basket", "laundry_basket"): 14,
+    # slice 2: kit_tableware and kit_baking
+    ("Kitchen Knife", "kitchen_knife"): 30,
+    ("Kitchen Utensil", "kitchen_utensil"): 24,
+    ("Chopping Board", "chopping_board"): 23,
+    ("Cutlery", "cutlery_piece"): 49,
+    ("Kitchen Utensil", "grill_press"): 1,
+    ("Bowl", "bowl"): 34,
+    ("Plate", "plate"): 43,
+    ("Glassware", "drinking_glass"): 51,
+    ("Colander", "colander"): 10,
+    ("Brownie Tin", "brownie_tin"): 26,
 }
 FLOOR = 0.50
 #: The named exceptions, by (type, shape, the drawing's ``kind``), each at its measured floor.
