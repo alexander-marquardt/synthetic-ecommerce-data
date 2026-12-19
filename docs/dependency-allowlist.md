@@ -24,7 +24,7 @@ runs the check again. Until main holds the list there is no base to compare with
 added it passed on the first two rules alone.
 
 Two changes are not new entries and need no label (core's script since elastic/prism
-`6ab62f78e700`). A new `pyproject.toml` entry whose package the base's `uv.lock` already holds
+`dee7338108f2`). A new `pyproject.toml` entry whose package the base's `uv.lock` already holds
 enters no install, so it passes without the label (elastic/prism#18031): adding `packaging`,
 already in `uv.lock`, passes, and the summary names the lock and the packages that pull it in. A
 hard dependency moved into an extra of its own manifest, or an extra that names a hard dependency
