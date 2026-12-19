@@ -190,3 +190,25 @@ def test_a_serum_stands_in_front_of_its_carton_under_either_head():
     carton = 'd="M52,52 L196,52 L196,356 L52,356 Z"'
     for form in ("dropper", "pump"):
         assert carton in "".join(kb.serum("#cccccc", _fill(), None, form=form))
+
+
+def test_a_setting_spray_draws_a_pump_head_or_a_mist_atomizer_by_its_nozzle():
+    from synthetic_ecommerce_data.domains.retail import kit_beauty as kb
+
+    pump = "".join(kb.setting_spray("#cccccc", _fill(), None, nozzle="Pump"))
+    mist = "".join(kb.setting_spray("#cccccc", _fill(), None, nozzle="mist"))
+    assert "".join(kb._pump(192, 110)) in pump
+    assert "".join(kb._atomizer(200, 110)) not in pump
+    assert "".join(kb._atomizer(200, 110)) in mist
+    assert "".join(kb._pump(192, 110)) not in mist
+
+
+def test_a_talc_puff_lid_draws_its_powder_puff_and_a_shaker_lid_its_holes():
+    from synthetic_ecommerce_data.domains.retail import kit_beauty as kb
+
+    puff = "".join(kb.talc("#cccccc", _fill(), None, lid="Puff"))
+    shaker = "".join(kb.talc("#cccccc", _fill(), None, lid="shaker"))
+    assert "#f7f1e6" in puff
+    assert "#f7f1e6" not in shaker
+    assert "M70,78 A130,34" in shaker
+    assert "M70,78 A130,34" not in puff
