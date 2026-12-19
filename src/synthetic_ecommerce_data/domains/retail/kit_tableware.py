@@ -8,19 +8,23 @@ and a chef's knife from a bread knife at thumbnail size.
 ==============  ==================================================  =======================
 shape           draws                                               params
 ==============  ==================================================  =======================
-plate           a plate in three-quarter view, its rim and well,    kind, diameter, finish
-                drawn to scale over a dimension line
-bowl            a bowl from the side, its rim showing the inside    kind
-cutlery_piece   one piece, or a pack's count fanned from one point  piece, handle, count, edge
-kitchen_knife   a knife lying flat, its blade drawn to scale; a     kind, blade, blade_max
-                block set draws the block and its handles
+plate           a plate seen from well above, its rim and well,     kind, diameter, finish
+                over a dimension line
+bowl            a deep bowl, its rim showing the inside             kind
+cutlery_piece   one piece laid corner to corner, or a set side by   piece, handle, count, edge,
+                side in its case; ``upright`` on a pack's card      upright
+kitchen_knife   a knife laid corner to corner by its dimension      kind, blade, blade_max
+                line; a block set draws the block and its handles
 drinking_glass  a glass in the record's tint: stemmed or tumbler    kind
-kitchen_utensil one utensil standing up, or a set in its pot        kind, material
-chopping_board  a board in three-quarter view with a handle hole    material
+kitchen_utensil one utensil laid corner to corner, a grater or a    kind, material
+                set in its pot standing
+chopping_board  a board from above its front edge, a hanging hole   material, groove
 grill_press     a cast-iron steak weight: a ribbed slab under a     --
                 wooden bar handle
 colander        a perforated bowl on a foot ring, with handles      material
 ==============  ==================================================  =======================
+
+Each is lit on its left, shaded on its right and stands on a ground shadow (#1208).
 
 Every params value is a string, as a style row's ``params`` carry it, and every param has
 a default, so each shape also draws bare (as a motif does).

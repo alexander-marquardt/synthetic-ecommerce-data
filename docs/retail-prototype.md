@@ -282,7 +282,8 @@ chairs, TV units, shoe storage, wall shelves and storage cabinets
 ([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), saucepans, frying pans, casseroles,
-kitchen bins, storage boxes and baskets, laundry baskets, mops and clothes airers
+kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
+cutlery, kitchen knives and utensils, glasses, chopping boards, colanders and brownie tins
 ([tableware-fill-1208](retail-prototype/tableware-fill-1208.md)), toothbrushes, razors, toothpaste,
 hairbrushes, hair straighteners, hair dryers, shampoo, conditioner, shower gel, shave gel and
 razor cartridges ([personal-care-fill-1207](retail-prototype/personal-care-fill-1207.md)), and desk,

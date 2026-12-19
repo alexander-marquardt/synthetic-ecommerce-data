@@ -28,9 +28,10 @@ family uses: a new family needs no drawing of its own to show its pack.
   and mug, a tool kit), or more than :data:`MOST_DRAWN`, carries the count printed on its image
   (:func:`printed`, :func:`count_tag`). :func:`shown` is the count a drawing shows by itself.
 
-- PENS AND PENCILS STAND ON THEIR CARD (:data:`CARDED`, gen#1210): rows of a thin thing lying at
-  a slant left most of the area bare, so a pack's pens stand side by side (two rows above
-  :data:`CARD_ACROSS`) on the hang card they are sold on, its header in the product's paint.
+- PENS, PENCILS AND CUTLERY STAND ON THEIR CARD (:data:`CARDED`, gen#1210, gen#1208): rows of a
+  thin thing lying at a slant left most of the area bare, so a pack's items stand side by side
+  (two rows above :data:`CARD_ACROSS`) on the hang card they are sold on, its header in the
+  product's paint.
 - SOCKS AND KNICKERS FAN (:data:`FANS`, gen#734): rows of them read as a heap, so they lie flat in
   one sweep, as a shop's listing shows them, each turned about a point below the pack and each with
   a light edge (:func:`_edge`), so that even black ones on black can be counted.
