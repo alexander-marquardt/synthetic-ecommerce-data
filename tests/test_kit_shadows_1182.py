@@ -50,10 +50,13 @@ ELECTRONICS_1210 = (
     "laptop", "laptop_sleeve", "memory_card", "mouse", "phone_case", "screen_protector",
     "smartphone",
 )  # fmt: skip
-#: kit_hair's, kit_grooming's and kit_bath_shave's shapes that #1207 redraws on a labelled shadow;
-#: the catalogue draws them turned.
+#: kit_hair's, kit_grooming's, kit_bath_shave's, kit_beauty's and kit_skin's shapes that #1207
+#: redraws on a labelled shadow; the catalogue draws them turned.
 PERSONAL_CARE_1207 = (
     "hair_dryer", "hair_straightener", "hairbrush", "razor", "toothpaste", "wash_bottle",
+    # slice 2: kit_beauty and kit_skin
+    "aftershave", "body_mist", "facial_cleanser", "mascara", "nail_polish", "primer", "serum",
+    "setting_spray", "sun_cream", "talc",
 )  # fmt: skip
 #: Slice 1's shapes, which labelled their shadow already.
 SLICE_1 = (

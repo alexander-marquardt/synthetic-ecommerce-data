@@ -44,6 +44,17 @@ SELF_SIZED_BEFORE = frozenset(
         "toothbrush",
         "toothpaste",
         "shave_gel_can",
+        "primer",
+        "setting_spray",
+        "serum",
+        "face_mask",
+        "body_mist",
+        "aftershave",
+        "talc",
+        "sun_cream",
+        "facial_cleanser",
+        "deodorant",
+        "nail_polish",
     }
 )
 SHAPE_FLOORS_BEFORE = {"loaf": 0.9, "jug": 0.93, "rim_block": 0.89}
