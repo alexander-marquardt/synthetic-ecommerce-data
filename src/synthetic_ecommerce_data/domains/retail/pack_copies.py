@@ -106,7 +106,7 @@ FANS = {
 #: The thin families sold on a hang card, their items upright side by side (gen#1210); the most in
 #: one row; how far apart, as a share of the item's width; how far a rear row stands above the
 #: front one, as a share of its height.
-CARDED = frozenset({"pen", "pencil"})
+CARDED = frozenset({"cutlery_piece", "pen", "pencil"})
 CARD_ACROSS = 12
 CARD_PITCH = 1.1
 CARD_RISE = 0.3
@@ -152,6 +152,7 @@ TAG = (376.0, 28.0, 120.0, 80.0)
 #: What a shape that draws several in one drawing is told, so that a copy is one item.
 ONE_ITEM = {
     "bath_towel": {"folded": "1"},
+    "cutlery_piece": {"upright": "1"},
     "hangers": {"nested": "1"},
     "knickers": {"flat": "1"},
     "pen": {"upright": "1"},
