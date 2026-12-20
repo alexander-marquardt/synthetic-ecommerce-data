@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -276,7 +277,8 @@ def test_a_health_shape_draws_the_mark_of_its_own_value_and_of_no_other(shape, k
     kit.register_all()
     marks = HEALTH_MARKS[(shape, key)]
     for value in marks:
-        drawn = "".join(kit.SHAPES[shape]("#cccccc", _fill(), None, **{key: value}))
+        draw: Any = kit.SHAPES[shape]
+        drawn = "".join(draw("#cccccc", _fill(), None, **{key: value}))
         assert [v for v, mark in marks.items() if mark in drawn] == [value]
 
 
@@ -296,7 +298,9 @@ def test_a_reading_fits_inside_its_display(digits):
     from synthetic_ecommerce_data.domains.retail import kit_health as kh
 
     text = kh._screen(0, 0, 100, 200, digits)[1]
-    size = float(re.search(r'font-size="([\d.]+)"', text).group(1))
+    found = re.search(r'font-size="([\d.]+)"', text)
+    assert found is not None
+    size = float(found.group(1))
     assert 80 < size * 0.62 * len(digits) <= 91
     wide = kh._screen(0, 0, 900, 50, digits)[1]
     assert 'font-size="31.0"' in wide
