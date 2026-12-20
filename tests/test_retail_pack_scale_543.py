@@ -39,7 +39,8 @@ def line_30_50_100() -> dict:
     return next(
         r
         for r in scale.templates()
-        if r["drawing"]["shape"] == "aftershave"
+        if r["drawing"]["shape"] == "moisturiser_jar"
+        and all("net_volume_ml" in s for s in r["skus"])
         and {float(s["net_volume_ml"]) for s in r["skus"]} == {30.0, 50.0, 100.0}
     )
 
@@ -79,10 +80,10 @@ def test_the_30_ml_pack_is_visibly_smaller_than_the_100_ml_pack() -> None:
 
 def test_the_largest_size_is_the_drawing_unchanged() -> None:
     rec = line_30_50_100()
+    sku = _sku(rec, 100.0)
+    own = rec | {"drawing": image_release.colorway_drawing(rec, sku)}  # the jar's own look
     for styled in (True, False):
-        assert (
-            image_release.render(rec, _sku(rec, 100.0), styled) == drawing_svg(rec, styled).encode()
-        )
+        assert image_release.render(rec, sku, styled) == drawing_svg(own, styled).encode()
 
 
 def test_the_packs_stand_on_one_baseline_and_one_center_line() -> None:

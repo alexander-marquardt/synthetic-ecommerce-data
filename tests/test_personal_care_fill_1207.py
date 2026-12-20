@@ -7,6 +7,9 @@ product area (``house_styles.TURN_AREA``) it paints, its highlight and its shado
 several sizes draws each size, so every size is measured. Slice 1 is ``kit_grooming``,
 ``kit_hair`` and ``kit_bath_shave``: toothbrushes, razors, toothpaste, hairbrushes, hair
 straighteners, hair dryers, shampoo and conditioner, shower gel, shave gel and razor cartridges.
+Slice 2 is ``kit_beauty``, ``kit_beauty_cotton`` and ``kit_skin``: mascara, face primer, setting
+spray, serum, face masks, body mist, aftershave, talc, sun cream, cotton buds, facial cleansers,
+deodorants and nail polish.
 """
 
 from __future__ import annotations
@@ -35,6 +38,20 @@ TYPES = {
     ("Shower Gel", "body_wash_bottle"): 21,
     ("Shave Gel", "shave_gel_can"): 21,
     ("Razor Cartridges", "razor_cartridge_pack"): 18,
+    # slice 2: kit_beauty, kit_beauty_cotton and kit_skin
+    ("Mascara", "mascara"): 17,
+    ("Face Primer", "primer"): 14,
+    ("Setting Spray", "setting_spray"): 13,
+    ("Serum", "serum"): 15,
+    ("Face Mask", "face_mask"): 17,
+    ("Body Mist", "body_mist"): 54,
+    ("Aftershave", "aftershave"): 27,
+    ("Talc", "talc"): 12,
+    ("Sun Cream", "sun_cream"): 57,
+    ("Cotton Buds", "cotton_bud_tub"): 19,
+    ("Facial Cleanser", "facial_cleanser"): 24,
+    ("Deodorant", "deodorant"): 33,
+    ("Nail Polish", "nail_polish"): 114,
 }
 FLOOR = 0.50
 #: The named exceptions, by (type, shape, a drawing param, its value) or (type, shape, None,
@@ -42,7 +59,7 @@ FLOOR = 0.50
 #: (``docs/retail-prototype/personal-care-fill-1207.md``).
 #: A toothbrush, a razor, a straightener and a hairbrush are a long thin outline: laid on the
 #: diagonal at full length, they cover their own width of it and no more. A toothpaste tube and a
-#: shave gel can are drawn at the true aspect of the pack sold.
+#: shave gel can are drawn at the true aspect of the pack sold, and so is a spray deodorant's can.
 FLOORS: dict[tuple[str, str, str | None, str | None], float] = {
     ("Toothbrush", "toothbrush", "power", "manual"): 0.13,
     ("Toothbrush", "toothbrush", "power", "battery"): 0.14,
@@ -62,6 +79,7 @@ FLOORS: dict[tuple[str, str, str | None, str | None], float] = {
     ("Hairbrush", "hairbrush", "head", "detangling"): 0.26,
     ("Toothpaste", "toothpaste", None, None): 0.32,
     ("Shave Gel", "shave_gel_can", None, None): 0.33,
+    ("Deodorant", "deodorant", "applicator", "spray"): 0.37,
 }
 
 
@@ -135,3 +153,62 @@ def test_a_round_brush_head_tints_its_bristles_except_a_mixed_one_drawn_grey():
     nylon = "".join(kh.hairbrush("#cccccc", _fill(), None, head="round", bristle="nylon"))
     assert "#8f8a84" in mixed
     assert "#8f8a84" not in nylon
+
+
+def test_a_sun_cream_is_drawn_as_a_sun_cream_and_not_as_a_plain_bottle():
+    shapes = {
+        rec["drawing"]["shape"] for rec in scale.templates() if rec["product_type"] == "Sun Cream"
+    }
+    assert shapes == {"sun_cream"}
+
+
+def test_a_deodorant_prints_its_name_in_white_on_a_dark_pack_and_in_ink_on_a_light_one():
+    from synthetic_ecommerce_data.domains.retail import kit
+    from synthetic_ecommerce_data.domains.retail import kit_skin as ks
+
+    def word(base: str) -> str:
+        fill = kit.Fill("solid", base, "#333333", "#f2d14b")
+        return next(p for p in ks.deodorant(base, fill, "Deodorant") if ">Deodorant<" in p)
+
+    assert 'fill="#ffffff"' in word("#2a3a50")
+    assert f'fill="{kit.INK}"' in word("#e6ddc6")
+
+
+def test_a_matte_polish_is_lit_with_no_streak_and_a_gloss_one_has_its_streak():
+    from synthetic_ecommerce_data.domains.retail import kit_skin as ks
+
+    matte = "".join(ks.nail_polish("#cccccc", _fill(), None, finish="matte"))
+    gloss = "".join(ks.nail_polish("#cccccc", _fill(), None, finish="gloss"))
+    assert matte.count('class="lit"') == gloss.count('class="lit"') + 1
+    assert "M102,196" in gloss
+    assert "M102,196" not in matte
+
+
+def test_a_serum_stands_in_front_of_its_carton_under_either_head():
+    from synthetic_ecommerce_data.domains.retail import kit_beauty as kb
+
+    carton = 'd="M52,52 L196,52 L196,356 L52,356 Z"'
+    for form in ("dropper", "pump"):
+        assert carton in "".join(kb.serum("#cccccc", _fill(), None, form=form))
+
+
+def test_a_setting_spray_draws_a_pump_head_or_a_mist_atomizer_by_its_nozzle():
+    from synthetic_ecommerce_data.domains.retail import kit_beauty as kb
+
+    pump = "".join(kb.setting_spray("#cccccc", _fill(), None, nozzle="Pump"))
+    mist = "".join(kb.setting_spray("#cccccc", _fill(), None, nozzle="mist"))
+    assert "".join(kb._pump(192, 110)) in pump
+    assert "".join(kb._atomizer(200, 110)) not in pump
+    assert "".join(kb._atomizer(200, 110)) in mist
+    assert "".join(kb._pump(192, 110)) not in mist
+
+
+def test_a_talc_puff_lid_draws_its_powder_puff_and_a_shaker_lid_its_holes():
+    from synthetic_ecommerce_data.domains.retail import kit_beauty as kb
+
+    puff = "".join(kb.talc("#cccccc", _fill(), None, lid="Puff"))
+    shaker = "".join(kb.talc("#cccccc", _fill(), None, lid="shaker"))
+    assert "#f7f1e6" in puff
+    assert "#f7f1e6" not in shaker
+    assert "M70,78 A130,34" in shaker
+    assert "M70,78 A130,34" not in puff

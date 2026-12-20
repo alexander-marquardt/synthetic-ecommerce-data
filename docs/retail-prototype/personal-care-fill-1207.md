@@ -3,8 +3,8 @@
 Before gen#1207 the beauty, hair, grooming and health products of row 25 of the sweep
 ([picture-fill-1129](picture-fill-1129.md)) were small on the sheet: 32 (type, shape) pairs painted
 under half of the product area, at a median of 24%. The issue cuts them into three slices: slice 1
-is `kit_grooming`, `kit_hair` and `kit_bath_shave` (below); slice 2 is `kit_beauty`,
-`kit_beauty_cotton` and `kit_skin`; slice 3 is `kit_health`, `kit_health_care` and
+is `kit_grooming`, `kit_hair` and `kit_bath_shave`; slice 2 is `kit_beauty`,
+`kit_beauty_cotton` and `kit_skin` (both below); slice 3, not drawn yet, is `kit_health`, `kit_health_care` and
 `kit_health_feminine`.
 
 ## Slice 1: grooming, hair and bath and shave
@@ -70,8 +70,60 @@ floor** (`FLOORS` in `tests/test_personal_care_fill_1207.py`):
 
 A floor stops a redraw from shrinking any of them again; a later redraw that fills more raises it.
 
-**The test**: `tests/test_personal_care_fill_1207.py` renders every SKU of the eleven pairs and holds
+**The test**: `tests/test_personal_care_fill_1207.py` renders every SKU of both slices' pairs and holds
 each to 50% of the product area, or its named floor, with a highlight, a shadow and a drawing that
 is not flat; a second test refuses a floor for a pair or a param value the catalogue does not sell.
 
 ![Each pair's lowest-filling SKU, before (left) and after (right)](../images/personal-care-fill-1207-slice1.png)
+
+## Slice 2: beauty, cotton buds and skin
+
+**Each shape is drawn large, lit on its left and shaded on its right over a ground shadow**, in the
+record's own fill. The param a title reads still chooses the figure.
+
+- **Face primer, body mist, aftershave, sun cream and facial cleanser** in a bottle stand in
+  three-quarter view, the front lit and the side in shade, under a long pump head or their own cap.
+  A primer or a cleanser sold in a tube stands on its cap, a foaming cleanser is a round bottle under
+  a foam pump, and a balm or a clay cleanser is a jar.
+- **Setting spray** is a round bottle under a fine-mist atomizer or a pump.
+- **Serum** stands in front of the carton it is sold in, under a dropper or a pump.
+- **Mascara** is the open tube beside its cap, which holds the wand up; the effect draws the brush.
+- **Face mask** is a foil sachet with a face, a clay tub with a spatula or a wide overnight pot.
+- **Talc** is a round tin under a shaker lid or a powder puff.
+- **Cotton buds** are a round tub with two rows of buds standing out of its open top.
+- **Deodorant** is a wide roll-on, a stick, a gel stick or a spray can. Its name prints in white on
+  a dark pack.
+- **Nail polish** is a wide glass bottle under its cap. A matte polish is lit with no streak.
+
+`SPF 50 Face Sun Cream` (`PLT-SPFFCE`) drew a plain bottle; it now draws the `sun_cream` shape with
+a pump, as the rest of the sun creams do.
+
+**A pack size no longer shrinks these packs.** `pack_scale_families/beauty.py` holds eleven of the
+shapes as self-sized, so a 30 ml and a 100 ml aftershave draw at the same size, and so do one sheet
+mask and a pack of ten; the size is in the title. Mascara and cotton buds are not in it, and every
+SKU of them is over the floor.
+
+Measured as slice 1 is (minimum, median, maximum):
+
+| type (shape) | SKUs | before, % | now, % |
+|---|---|---|---|
+| Mascara | 17 | 17.9 / 19.3 / 23.9 | 53.5 / 55.2 / 58.6 |
+| Face Primer (primer) | 14 | 12.1 / 20.7 / 32.8 | 51.8 / 58.0 / 58.0 |
+| Setting Spray | 13 | 12.1 / 19.5 / 24.6 | 52.7 / 52.7 / 53.6 |
+| Serum | 15 | 9.1 / 14.1 / 20.3 | 72.1 / 73.0 / 73.0 |
+| Face Mask | 17 | 14.6 / 55.0 / 69.5 | 58.8 / 66.9 / 79.0 |
+| Body Mist | 54 | 7.5 / 13.3 / 24.4 | 53.0 / 54.2 / 54.2 |
+| Aftershave | 27 | 13.2 / 20.7 / 32.7 | 61.7 / 62.1 / 62.1 |
+| Talc | 12 | 22.1 / 31.9 / 37.2 | 65.7 / 66.6 / 66.6 |
+| Sun Cream (sun_cream; before, 3 of the 57 drew `bottle`) | 57 | 10.3 / 21.0 / 33.0; `bottle` 10.3 / 17.2 / 26.8 | 54.5 / 63.2 / 63.2 |
+| Cotton Buds (cotton_bud_tub) | 19 | 28.0 / 28.5 / 30.0 | 66.5 / 67.3 / 69.7 |
+| Facial Cleanser | 24 | 11.1 / 22.3 / 31.3 | 53.7 / 59.1 / 69.7 |
+| Deodorant | 33 | 10.8 / 27.0 / 38.3 | 37.2 / 52.6 / 66.1 |
+| Nail Polish | 114 | 10.0 / 16.6 / 22.9 | 52.0 / 53.6 / 54.0 |
+
+Every one of the 416 SKUs draws a highlight and a shadow.
+
+**One entry is a named exception**: a spray deodorant (`applicator` spray) fills 37.2% at its
+lowest and is held at 37%. It is a tall can at its true aspect, upright as sold, as a shave gel is.
+
+![Each slice 2 pair's lowest-filling SKU, before (left) and after (right)](../images/personal-care-fill-1207-slice2.png)

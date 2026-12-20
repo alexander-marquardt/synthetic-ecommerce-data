@@ -35,6 +35,8 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_bath_shave import _lit_path
+from synthetic_ecommerce_data.domains.retail.kit_household import _LIT_DEFS, _shadow
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
 #: The white of cotton, the tan of a bamboo stem and the green of an organic leaf.
@@ -94,25 +96,29 @@ def cotton_pad_pack(
 
 
 def _bud(x: float, top: float, stem: str, tip: str) -> list[str]:
-    """One bud standing up from the tub: its stem from ``top`` down, a tip at each end."""
+    """One bud standing up from the tub: its stem from ``top`` down, a tip at its head."""
     color = BAMBOO if stem == "bamboo" else COTTON
-    out = [_rect(x - 3, top, 6, 120, color, 2, LW_DETAIL)]
+    out = _lit_path(
+        f"M{x - 5:g},{top:g} L{x + 5:g},{top:g} L{x + 5:g},180 L{x - 5:g},180 Z", color, LW_DETAIL
+    )
     if stem == "bamboo":  # the nodes of a bamboo stem
-        out.append(
-            _line(
-                f"M{x - 3},{top + 40} L{x + 3},{top + 40} M{x - 3},{top + 80} L{x + 3},{top + 80}",
-                LW_DETAIL,
-            )
-        )
+        nodes = range(int(top) + 40, 170, 34)
+        out.append(_line(" ".join(f"M{x - 5:g},{y} L{x + 5:g},{y}" for y in nodes), LW_DETAIL))
     if tip == "precision":  # a pointed tip for make-up
-        out.append(
-            _path(f"M{x - 8},{top + 4} Q{x},{top - 30} {x + 8},{top + 4} Z", COTTON, LW_DETAIL)
-        )
+        head = f"M{x - 12:g},{top + 14:g} Q{x - 12:g},{top - 4:g} {x:g},{top - 34:g} Q{x + 12:g},{top - 4:g} {x + 12:g},{top + 14:g} Z"
     elif tip == "safety":  # a wide bulb that stops short of a baby's ear
-        out.append(_ell(x, top - 4, 13, 16, COTTON, LW_DETAIL))
+        head = _oval(x, top, 17, 24)
     else:
-        out.append(_ell(x, top - 2, 8, 13, COTTON, LW_DETAIL))
-    return out
+        head = _oval(x, top, 12.5, 22)
+    return out + _lit_path(head, COTTON, LW_DETAIL)
+
+
+def _oval(cx: float, cy: float, rx: float, ry: float) -> str:
+    """An ellipse as a closed path, for a face the light is laid over."""
+    return (
+        f"M{cx - rx:g},{cy:g} A{rx:g},{ry:g} 0 1 0 {cx + rx:g},{cy:g} "
+        f"A{rx:g},{ry:g} 0 1 0 {cx - rx:g},{cy:g} Z"
+    )
 
 
 def cotton_bud_tub(
@@ -122,15 +128,19 @@ def cotton_bud_tub(
     bud_stem: str = "paper",
     bud_tip: str = "standard",
 ) -> list[str]:
-    """A round tub of cotton buds, a fan of buds standing out of its open top."""
-    out: list[str] = []
-    for i, x in enumerate((140, 170, 200, 230, 260)):
-        out += _bud(x, 120 + abs(i - 2) * 14, bud_stem, bud_tip)
+    """A round tub of cotton buds, two rows of buds standing out of its open top (#1207)."""
+    out = [
+        _LIT_DEFS,
+        _shadow(200, 352, 135),
+        *_lit_path(_oval(200, 168, 152, 24), _shade(fill.base, 0.3)),
+    ]
+    for x in range(88, 320, 32):  # the back row, then the front one between its buds
+        out += _bud(x, 66 + abs(x - 200) * 0.08, bud_stem, bud_tip)
+    for x in range(72, 336, 32):
+        out += _bud(x, 92 + abs(x - 200) * 0.08, bud_stem, bud_tip)
     out += [
-        _path("M104,200 L296,200 L284,346 Q200,360 116,346 Z", paint),
-        _ell(200, 200, 96, 18, _shade(fill.base, 0.2)),
-        _rect(140, 250, 120, 40, PAPER, 4, LW_DETAIL),
-        _highlight("M120,222 L130,334", 5, 0.4),
+        *_lit_path("M48,168 A152,24 0 0 0 352,168 L328,340 A128,18 0 0 1 72,340 Z", paint),
+        _rect(128, 228, 144, 72, PAPER, 6, LW_DETAIL),
     ]
     return _label(out, label)
 
