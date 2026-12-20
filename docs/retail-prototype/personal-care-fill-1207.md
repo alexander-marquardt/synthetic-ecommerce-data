@@ -4,8 +4,8 @@ Before gen#1207 the beauty, hair, grooming and health products of row 25 of the 
 ([picture-fill-1129](picture-fill-1129.md)) were small on the sheet: 32 (type, shape) pairs painted
 under half of the product area, at a median of 24%. The issue cuts them into three slices: slice 1
 is `kit_grooming`, `kit_hair` and `kit_bath_shave`; slice 2 is `kit_beauty`,
-`kit_beauty_cotton` and `kit_skin` (both below); slice 3, not drawn yet, is `kit_health`, `kit_health_care` and
-`kit_health_feminine`.
+`kit_beauty_cotton` and `kit_skin`; slice 3 is `kit_health`, `kit_health_care` and
+`kit_health_feminine`. All three are drawn, each below.
 
 ## Slice 1: grooming, hair and bath and shave
 
@@ -127,3 +127,48 @@ Every one of the 416 SKUs draws a highlight and a shadow.
 lowest and is held at 37%. It is a tall can at its true aspect, upright as sold, as a shave gel is.
 
 ![Each slice 2 pair's lowest-filling SKU, before (left) and after (right)](../images/personal-care-fill-1207-slice2.png)
+
+## Slice 3: health, eye care, mobility and feminine care
+
+Each shape is drawn as slice 1's are: lit, shaded and on a ground shadow.
+
+- **Supplement bottle** (vitamins, minerals, omega oils and herbal supplements) is a wide packer
+  bottle under a ribbed cap. Its wrapped label is larger, with the nutrient's band and name and the
+  form's glyph on it.
+- **Plasters** are a wide carton with one large plaster in front, drawn by its type.
+- **First aid kits** are a zipped pouch or a hard case with its handle and catches, at full width.
+- **Thermometers**: a digital stick lies across its carton and an ear thermometer stands before
+  its own; a forehead thermometer is its wide head on its grip. The carton is a pale blue, which a
+  white thermometer stands out against.
+- **Blood pressure monitors** are the desk unit before its arm cuff, or the wrist unit on its cuff.
+  A display's reading is sized to fit the display.
+- **Eye drops and tampons** stand in front of a larger carton: the dropper bottle, the strip of
+  vials or the eye wash with its cup; the tampon in its applicator or bare with its cord.
+- **Walking sticks** are laid on the slant from the rubber tip to the handle: 45° for a T handle,
+  which reaches to both sides, and 36° for a crook, a derby and an offset one.
+
+None of these shapes is shrunk by its pack size, so `pack_scale_families` needs no entry for them.
+
+Measured as slice 1 is (minimum, median, maximum):
+
+| type (shape) | SKUs | before, % | now, % |
+|---|---|---|---|
+| Blood Pressure Monitors (bp_monitor) | 7 | 29.3 / 40.0 / 40.0 | 61.7 / 67.8 / 67.8 |
+| Eye Drops (eye_drop_bottle) | 11 | 42.1 / 44.0 / 44.0 | 64.8 / 68.8 / 70.5 |
+| First Aid Kits (first_aid_kit) | 14 | 48.7 / 48.7 / 50.1 | 65.6 / 70.8 / 70.8 |
+| Herbal Supplements (supplement_bottle) | 44 | 33.4 / 33.4 / 33.4 | 59.5 / 59.5 / 59.5 |
+| Minerals (supplement_bottle) | 60 | 33.4 / 33.4 / 33.4 | 59.5 / 59.5 / 59.5 |
+| Omega Oils (supplement_bottle) | 28 | 33.4 / 33.4 / 33.4 | 59.5 / 59.5 / 59.5 |
+| Plasters (plaster_box) | 18 | 45.4 / 46.7 / 46.7 | 69.7 / 69.7 / 71.2 |
+| Tampons (tampon_box) | 23 | 38.9 / 40.3 / 40.5 | 66.3 / 69.2 / 69.8 |
+| Thermometers (thermometer) | 7 | 9.2 / 9.2 / 27.6 | 58.5 / 60.0 / 71.4 |
+| Vitamins (supplement_bottle) | 87 | 33.4 / 33.4 / 33.4 | 59.5 / 59.5 / 59.5 |
+| Walking Sticks (walking_stick) | 7 | 7.5 / 8.5 / 9.4 | 14.3 / 15.7 / 16.1 |
+
+Every one of these SKUs draws a highlight and a shadow.
+
+**Walking sticks are the named exception**, held by `handle`: offset at 14%, derby and T handle at
+15%, crook at 16%. A stick is a rod: laid on the slant at the full length the area holds, it covers
+its own width of it and no more, as a toothbrush does. It is sold with no carton to stand before.
+
+![Before and after, for each type the SKU that filled least before](../images/personal-care-fill-1207-slice3.png)

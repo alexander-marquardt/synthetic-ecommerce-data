@@ -16,6 +16,9 @@ Each param's values are the lower-cased attribute values of the spec rows (``typ
 eye_drops.py``, ``incontinence_pads.py`` and ``walking_sticks.py``), so a derived style that
 swaps the pack, the absorbency or the handle draws what it states (gen#512). The shapes join
 :data:`kit.SHAPES` when :func:`kit.register_all` imports this module, as every ``kit_*`` module.
+
+The eye drops fill at least half of the product area, lit and shaded on a ground shadow (#1207).
+A walking stick is a rod, so it is laid on the slant at the full length the area holds.
 """
 
 # ruff: noqa: E501 -- SVG path literals read better whole than wrapped (prototype only).
@@ -33,23 +36,32 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
     register,
 )
-from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
+from synthetic_ecommerce_data.domains.retail.kit_beauty import _box, _lit_path
+from synthetic_ecommerce_data.domains.retail.kit_household import _LIT_DEFS, _shadow
+from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect, _tilted
 
 #: The white of a dropper bottle and a pad, the blue of a drop, the grey of a stick's rubber tip.
 BOTTLE = "#f6f6f3"
 DROP = "#5aa3d8"
 RUBBER = "#3a3d42"
+#: The slant a walking stick lies at: the one that fits the longest stick with its handle in the
+#: product area, steeper for a handle that reaches to one side than for the T's two.
+STICK_SLANT = {"t-handle": 45}
+SIDE_SLANT = 36
 #: How many drops a pack shows for each absorbency step.
 DROPS = {"light": 1, "medium": 2, "heavy": 3, "overnight": 4}
 
 
 def _carton(paint: str, fill: Fill) -> list[str]:
-    """A tall carton with its top and side faces and a paper panel on its front."""
+    """A tall lit carton on its ground shadow, with its top and side faces and a paper panel."""
     return [
-        _path("M80,110 L230,110 L258,88 L108,88 Z", _tint(fill.base, 0.35)),
-        _path("M230,110 L258,88 L258,300 L230,322 Z", _shade(fill.base, 0.2)),
-        _rect(80, 110, 150, 212, paint, 4),
-        _rect(94, 130, 122, 36, PAPER, 4, LW_DETAIL),
+        _LIT_DEFS,
+        _shadow(200, 354, 152),
+        _path("M44,82 L250,82 L284,56 L78,56 Z", _tint(fill.base, 0.35)),
+        *_lit_path("M250,82 L284,56 L284,324 L250,350 Z", _shade(fill.base, 0.2)),
+        *_lit_path(_box(44, 82, 250, 350, 5), paint),
+        _rect(64, 106, 166, 50, PAPER, 5, LW_DETAIL),
+        _highlight("M55,98 L55,336", 6, 0.4),
     ]
 
 
@@ -68,41 +80,39 @@ def eye_drop_bottle(
 ) -> list[str]:
     """A carton of eye care and, in front of it, what the ``pack`` holds."""
     out = _carton(paint, fill)
+    cap = _tint(fill.base, 0.5)
     if pack == "single-dose vials":  # a strip of five twist-top vials
         for i in range(5):
-            x = 150 + i * 38
+            x = 124 + i * 47
             out += [
-                _rect(x, 236, 30, 96, BOTTLE, 8),
-                _path(
-                    f"M{x + 8},236 L{x + 8},214 L{x + 22},214 L{x + 22},236",
-                    _tint(fill.base, 0.5),
-                    LW_DETAIL,
-                ),
+                _path(f"M{x + 10},232 L{x + 8},196 L{x + 32},196 L{x + 30},232", cap, LW_DETAIL),
+                *_lit_path(_box(x, 230, x + 40, 354, 10), BOTTLE),
             ]
-        out.append(_line("M150,300 L332,300", LW_DETAIL))
+        out.append(_line("M124,314 L352,314", LW_DETAIL))
     elif pack == "eye wash":  # a tall wash bottle and its eye bath cup
         out += [
-            _path(
-                "M236,200 L236,172 L276,172 L276,200 Q300,210 300,236 L300,340 L212,340 L212,236 Q212,210 236,200 Z",
+            *_lit_path(
+                "M198,172 L198,140 L254,140 L254,172 Q286,184 286,218 L286,354 L166,354 L166,218 "
+                "Q166,184 198,172 Z",
                 BOTTLE,
             ),
-            _rect(230, 150, 52, 26, paint, 4),
-            _rect(222, 254, 68, 50, _tint(fill.base, 0.6), 4, LW_DETAIL),
-            _path("M310,300 L356,300 L346,344 L320,344 Z", _tint(DROP, 0.5)),
-            _ell(333, 300, 23, 6, _tint(DROP, 0.7), LW_DETAIL),
+            *_lit_path(_box(190, 112, 262, 148, 5), paint),
+            _rect(178, 236, 96, 74, _tint(fill.base, 0.6), 5, LW_DETAIL),
+            *_lit_path("M290,294 L362,294 L348,354 L304,354 Z", _tint(DROP, 0.5)),
+            _ell(326, 294, 36, 9, _tint(DROP, 0.7), LW_DETAIL),
         ]
     else:  # a squat dropper bottle with a tapered nozzle and a drop falling from it
         out += [
-            _path(
-                "M228,236 Q228,220 248,216 L292,216 Q312,220 312,236 L312,334 Q312,344 302,344 L238,344 Q228,344 228,334 Z",
+            *_lit_path(
+                "M206,220 Q206,194 234,190 L314,190 Q342,194 342,220 L342,340 Q342,354 328,354 "
+                "L220,354 Q206,354 206,340 Z",
                 BOTTLE,
             ),
-            _rect(246, 186, 48, 32, paint, 4),
-            _path("M258,186 L264,150 L276,150 L282,186 Z", BOTTLE, LW_DETAIL),
-            _rect(236, 262, 68, 44, _tint(fill.base, 0.6), 4, LW_DETAIL),
-            _drop(270, 128, 7),
+            _path("M258,152 L266,104 L282,104 L290,152 Z", BOTTLE, LW_DETAIL),
+            *_lit_path(_box(238, 146, 310, 194, 6), paint),
+            _rect(218, 246, 112, 66, _tint(fill.base, 0.6), 5, LW_DETAIL),
+            _drop(316, 92, 11),
         ]
-    out.append(_highlight("M88,122 L88,310", 5, 0.4))
     return _label(out, label)
 
 
@@ -135,38 +145,47 @@ def pad_pack(paint: str, fill: Fill, label: str | None, absorbency: str = "light
 
 
 def walking_stick(paint: str, fill: Fill, label: str | None, handle: str = "crook") -> list[str]:
-    """A walking stick on its rubber tip, with a crook, derby, offset or T handle."""
+    """A walking stick laid on the slant, from its rubber tip to its crook, derby, offset or T
+    handle."""
     grip = _shade(fill.base, 0.3)
+    mid, top = 169, 54  # the shaft's middle and where it meets the handle
     if handle == "derby":  # a shaped handle with a short tail under the hand
-        top = [
-            _path(
-                "M196,110 Q196,74 236,74 L292,74 Q316,74 316,96 Q316,112 300,112 L254,112 Q240,112 232,126 L232,138 L196,138 Z",
-                grip,
-            )
-        ]
+        head = _lit_path(
+            "M152,60 L152,46 Q152,4 200,4 L248,4 Q280,4 280,30 Q280,52 258,52 "
+            "L222,52 Q204,52 194,66 L186,78 L152,78 Z",
+            grip,
+        )
     elif handle == "offset":  # the shaft bends out so the grip sits over it
-        top = [
-            _path(
-                "M196,190 L196,160 Q196,130 226,120 L240,116 L240,136 L232,140 Q222,146 222,166 L222,190 Z",
+        top = 128
+        head = [
+            *_lit_path(
+                "M152,130 L152,94 Q152,52 190,40 L212,32 L212,60 L202,66 Q186,74 186,100 "
+                "L186,130 Z",
                 paint,
             ),
-            _rect(226, 100, 104, 26, grip, 13),
+            *_lit_path(_box(180, 10, 284, 48, 19), grip, light="hh-tube"),
         ]
     elif handle == "t-handle":  # a straight grip across the top
-        top = [_rect(140, 96, 140, 28, grip, 14), _rect(196, 120, 26, 24, grip, 4, LW_DETAIL)]
-    else:  # a crook: the round hook of a classic cane
-        top = [
-            _path(
-                "M196,150 L196,120 A50,50 0 0 1 296,120 L296,150 L270,150 L270,120 A24,24 0 0 0 222,120 L222,150 Z",
-                paint,
-            )
+        head = [
+            *_lit_path(_box(128, 28, 272, 68, 19), grip, light="hh-tube"),
+            _rect(181, 66, 38, 30, grip, 5, LW_DETAIL),
         ]
-    out = [
-        *top,
-        _rect(196, 136, 26, 196, paint, 6),
-        _rect(192, 330, 34, 26, RUBBER, 6),
-        _highlight("M203,150 L203,320", 4, 0.45),
+        mid, top = 200, 94
+    else:  # a crook: the round hook of a classic cane
+        top = 78
+        head = _lit_path(
+            "M152,80 L152,50 A64,64 0 0 1 280,50 L280,92 L246,92 L246,50 "
+            "A30,30 0 0 0 186,50 L186,80 Z",
+            paint,
+        )
+    parts = [
+        *head,
+        *_lit_path(_box(mid - 17, top, mid + 17, 372, 1), paint),
+        *_lit_path(_box(mid - 23, 368, mid + 23, 400, 8), RUBBER),
+        _highlight(f"M{mid - 9},{top + 12} L{mid - 9},358", 5, 0.45),
     ]
+    slant = STICK_SLANT.get(handle, SIDE_SLANT)
+    out = [_LIT_DEFS, _shadow(200, 354, 150), *_tilted(parts, slant, 200, 195)]
     return _label(out, label)
 
 
