@@ -38,6 +38,7 @@ from pathlib import Path
 
 from synthetic_ecommerce_data.core.entry import published
 from synthetic_ecommerce_data.core.letter_case import AUTHORED_NAMES_FILE
+from synthetic_ecommerce_data.core.thread_rows import authored_rows
 
 
 class BundleMismatchError(Exception):
@@ -57,7 +58,8 @@ def _record(
     it drew the same SKU, which is what makes the digests comparable.
     """
     record: dict[str, str] = {}
-    for name, value in published([*parent["attributes"], *variant["attributes"]], facets):
+    entries = [*parent["attributes"], *variant["attributes"]]
+    for name, value in authored_rows(published(entries, facets)):
         name = (authored or {}).get(name, name)
         record[name] = f"{record[name]}, {value}" if name in record else value
     return record

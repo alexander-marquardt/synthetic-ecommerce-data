@@ -375,11 +375,6 @@ fields:
   - name: decimal_equivalent
     type: terms
     source: facets.decimal_equivalent
-  # Dia./thread size -- 51 distinct values over 1297 product-value pairs is 0.04 per product, below the 0.50 identifier threshold, so the values repeat
-  #   present on 2750 documents across 7 product type(s); 51 distinct values
-  - name: dia_thread_size
-    type: terms
-    source: facets.dia_thread_size
   # Dia. tolerance -- 2 distinct values over 36 product-value pairs is 0.06 per product, below the 0.50 identifier threshold, so the values repeat
   #   present on 60 documents across 1 product type(s); 2 distinct values
   - name: dia_tolerance
@@ -873,6 +868,11 @@ fields:
   - name: thickness
     type: terms
     source: facets.thickness
+  # Thread designation -- 65 distinct values over 3794 product-value pairs is 0.02 per product, below the 0.50 identifier threshold, so the values repeat
+  #   present on 5281 documents across 24 product type(s); 65 distinct values
+  - name: thread_designation
+    type: terms
+    source: facets.thread_designation
   # Thread direction -- single-valued: clicking it cannot narrow the result set
   #   present on 3175 documents across 12 product type(s); 1 distinct values
   - name: thread_direction
@@ -890,8 +890,8 @@ fields:
     type: terms
     source: facets.thread_pitch
     facet: false
-  # Thread size -- 67 distinct values over 2590 product-value pairs is 0.03 per product, below the 0.50 identifier threshold, so the values repeat
-  #   present on 2624 documents across 21 product type(s); 67 distinct values
+  # Thread size -- a discrete list: the generator declares its values tabled, a standard's list of sizes, so they are offered as a list rather than an interval whatever the ratio; 40 distinct values over 3883 product-value pairs is 0.01 per product
+  #   present on 5374 documents across 28 product type(s); 40 distinct values
   - name: thread_size
     type: terms
     source: facets.thread_size

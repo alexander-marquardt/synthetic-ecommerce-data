@@ -53,11 +53,11 @@
   "Head type": "Head Type"
  },
  "bolt_hex": {
-  "Dia./thread size": "Dia./Thread Size",
   "Head dia.": "Head Dia.",
   "Head height": "Head Height",
   "Head type": "Head Type",
   "Measurement system": "Measurement System",
+  "Thread designation": "Dia./Thread Size",
   "Thread direction": "Thread Direction",
   "Thread length": "Thread Length",
   "Thread type": "Thread Type",
@@ -84,7 +84,7 @@
   "Head dia.": "Head Dia.",
   "Measurement system": "Measurement System",
   "Overall height": "Overall Height",
-  "Thread size": "Thread Size",
+  "Thread designation": "Thread Size",
   "Thread type": "Thread Type",
   "Width across flats": "Width Across Flats"
  },
@@ -93,7 +93,7 @@
   "Head height": "Head Height",
   "Head type": "Head Type",
   "Measurement system": "Measurement System",
-  "Thread size": "Thread Size",
+  "Thread designation": "Thread Size",
   "Thread type": "Thread Type",
   "Units per pack": "Units per Pack"
  },
@@ -126,7 +126,7 @@
  },
  "coupling_nuts": {
   "Measurement system": "Measurement System",
-  "Thread size": "Thread Size",
+  "Thread designation": "Thread Size",
   "Thread type": "Thread Type",
   "Width across flats": "Width Across Flats"
  },
@@ -210,7 +210,7 @@
   "Overall length": "Overall Length"
  },
  "eye_bolts": {
-  "Thread size": "Thread Size"
+  "Thread designation": "Thread Size"
  },
  "fastener_extractors": {
   "Piece count": "Piece Count"
@@ -218,7 +218,7 @@
  "flange_nuts": {
   "Flange dia.": "Flange Dia.",
   "Measurement system": "Measurement System",
-  "Thread size": "Thread Size",
+  "Thread designation": "Thread Size",
   "Thread type": "Thread Type",
   "Width across flats": "Width Across Flats"
  },
@@ -360,8 +360,8 @@
  },
  "lock_nuts_nylon_insert": {
   "Measurement system": "Measurement System",
+  "Thread designation": "Thread Size",
   "Thread direction": "Thread Direction",
-  "Thread size": "Thread Size",
   "Thread type": "Thread Type",
   "Width across flats": "Width Across Flats"
  },
@@ -388,8 +388,8 @@
  },
  "nut_hex": {
   "Measurement system": "Measurement System",
+  "Thread designation": "Thread Size",
   "Thread direction": "Thread Direction",
-  "Thread size": "Thread Size",
   "Thread type": "Thread Type",
   "Units per pack": "Units per Pack",
   "Width across flats": "Width Across Flats"
@@ -408,7 +408,7 @@
   "Width tolerance": "Width Tolerance"
  },
  "orb_hydraulic_fittings": {
-  "Thread size": "Thread Size"
+  "Thread designation": "Thread Size"
  },
  "picture_hangers": {
   "Load capacity": "Load Capacity",
@@ -481,13 +481,13 @@
   "Measurement system": "Measurement System"
  },
  "screw_button_head": {
-  "Dia./thread size": "Dia./Thread Size",
   "Drive size": "Drive Size",
   "Drive type": "Drive Type",
   "Head dia.": "Head Dia.",
   "Head height": "Head Height",
   "Head type": "Head Type",
   "Measurement system": "Measurement System",
+  "Thread designation": "Dia./Thread Size",
   "Thread direction": "Thread Direction",
   "Thread length": "Thread Length",
   "Thread type": "Thread Type",
@@ -506,24 +506,24 @@
   "Units per pack": "Units per Pack"
  },
  "screw_flat_head": {
-  "Dia./thread size": "Dia./Thread Size",
   "Drive size": "Drive Size",
   "Drive type": "Drive Type",
   "Head dia.": "Head Dia.",
   "Head height": "Head Height",
   "Head type": "Head Type",
   "Measurement system": "Measurement System",
+  "Thread designation": "Dia./Thread Size",
   "Thread direction": "Thread Direction",
   "Thread length": "Thread Length",
   "Thread type": "Thread Type",
   "Units per pack": "Units per Pack"
  },
  "screw_hex_head": {
-  "Dia./thread size": "Dia./Thread Size",
   "Drive type": "Drive Type",
   "Head height": "Head Height",
   "Head type": "Head Type",
   "Measurement system": "Measurement System",
+  "Thread designation": "Dia./Thread Size",
   "Thread direction": "Thread Direction",
   "Thread length": "Thread Length",
   "Thread type": "Thread Type",
@@ -532,13 +532,13 @@
   "Width across flats": "Width Across Flats"
  },
  "screw_low_head": {
-  "Dia./thread size": "Dia./Thread Size",
   "Drive size": "Drive Size",
   "Drive type": "Drive Type",
   "Head dia.": "Head Dia.",
   "Head height": "Head Height",
   "Head type": "Head Type",
   "Measurement system": "Measurement System",
+  "Thread designation": "Dia./Thread Size",
   "Thread direction": "Thread Direction",
   "Thread length": "Thread Length",
   "Thread type": "Thread Type",
@@ -548,7 +548,7 @@
   "Drive type": "Drive Type",
   "Head type": "Head Type",
   "Measurement system": "Measurement System",
-  "Thread size": "Thread Size",
+  "Thread designation": "Thread Size",
   "Units per pack": "Units per Pack"
  },
  "screw_sheet_metal": {
@@ -558,13 +558,13 @@
   "Units per pack": "Units per Pack"
  },
  "screw_socket_head": {
-  "Dia./thread size": "Dia./Thread Size",
   "Drive size": "Drive Size",
   "Drive type": "Drive Type",
   "Head dia.": "Head Dia.",
   "Head height": "Head Height",
   "Head type": "Head Type",
   "Measurement system": "Measurement System",
+  "Thread designation": "Dia./Thread Size",
   "Thread direction": "Thread Direction",
   "Thread length": "Thread Length",
   "Thread type": "Thread Type",
@@ -587,12 +587,12 @@
   "Thread size": "Thread Size"
  },
  "set_screws_hex_socket": {
-  "Dia./thread size": "Dia./Thread Size",
   "Drive size": "Drive Size",
   "Drive type": "Drive Type",
   "Measurement system": "Measurement System",
   "Point dia.": "Point Dia.",
   "Point type": "Point Type",
+  "Thread designation": "Dia./Thread Size",
   "Thread direction": "Thread Direction",
   "Thread type": "Thread Type"
  },
@@ -631,12 +631,12 @@
  },
  "studs_double_end": {
   "Measurement system": "Measurement System",
+  "Thread designation": "Thread Size",
   "Thread direction": "Thread Direction",
-  "Thread size": "Thread Size",
   "Thread type": "Thread Type"
  },
  "t_slot_nuts": {
-  "Thread size": "Thread Size"
+  "Thread designation": "Thread Size"
  },
  "tap_spiral_point": {
   "Measurement system": "Measurement System",
@@ -645,10 +645,10 @@
   "Shank dia.": "Shank Dia.",
   "Square size": "Square Size",
   "Tap chamfer": "Tap Chamfer",
+  "Thread designation": "Thread Size",
   "Thread direction": "Thread Direction",
   "Thread length": "Thread Length",
   "Thread pitch": "Thread Pitch",
-  "Thread size": "Thread Size",
   "Thread type": "Thread Type",
   "Threads per inch": "Threads per Inch"
  },
@@ -659,21 +659,21 @@
   "Container size": "Container Size"
  },
  "thread_chasers": {
-  "Thread size": "Thread Size"
+  "Thread designation": "Thread Size"
  },
  "thread_plug_gages": {
   "Thread size": "Thread Size"
  },
  "thread_repair_kits": {
-  "Thread size": "Thread Size"
+  "Thread designation": "Thread Size"
  },
  "thread_restoring_files": {
-  "Thread size": "Thread Size"
+  "Thread designation": "Thread Size"
  },
  "threaded_rod": {
   "Measurement system": "Measurement System",
+  "Thread designation": "Thread Size",
   "Thread direction": "Thread Direction",
-  "Thread size": "Thread Size",
   "Thread type": "Thread Type"
  },
  "timing_pulleys": {
@@ -715,6 +715,6 @@
   "Shank diameter": "Shank Diameter"
  },
  "zerk_grease_fittings": {
-  "Thread size": "Thread Size"
+  "Thread designation": "Thread Size"
  }
 }

@@ -10,7 +10,9 @@ engine side is elastic/prism#9938:
   with no unit marker, ``unit_code`` is the only place the unit lives, and
   ``value_canonical`` is derived from the pair. A count is measured too (``C62``);
 * one shape across the whole catalog: no ``1/2"`` / ``1/2 in`` / ``1/2 in.`` inside a
-  nested value. Composite designators (``1/4-20``, ``M10x1.5``) stay unitless text.
+  nested value. Composite designators (``1/4-20``, ``M10x1.5``) stay unitless text;
+* one exception (#1408): a ``thread_size`` that is a name, ``#10`` or ``M12``, is measured
+  and keeps its spelling, because ``10`` and ``12`` alone name no thread.
 
 Checked on a fresh SMALL build (both serialisations) AND on the committed
 ``golden-catalog/nested.jsonl``, so a regeneration from a broken generator is red too.
@@ -18,18 +20,20 @@ Checked on a fresh SMALL build (both serialisations) AND on the committed
 
 from __future__ import annotations
 
+import functools
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from default_build import default_build
 from industrial_units import Unit, pinned
 from synthetic_ecommerce_data.core import emit
-from synthetic_ecommerce_data.core.config import SMALL, GeneratorConfig
+from synthetic_ecommerce_data.core.config import SMALL
 from synthetic_ecommerce_data.core.entry import published, split
 from synthetic_ecommerce_data.domains.industrial.generate import generate
 
@@ -86,6 +90,33 @@ COUNTS = ("Number of Flutes", "Grit", "Units per Pack", "Piece Count")
 TOP_LEVEL_NAMES = frozenset({"series", "brand", "title", "description", "sku", "product_id"})
 
 
+#: The thread diameters that are names, under ``thread_size`` alone. The gauge sizes are written
+#: out from ASME B1.1's table, apart from the rule the generator computes them by.
+METRIC_THREAD = re.compile(r"^M([0-9]+(?:\.[0-9]+)?)$")
+GAUGE_INCHES = {
+    "#0": "0.060",
+    "#1": "0.073",
+    "#2": "0.086",
+    "#3": "0.099",
+    "#4": "0.112",
+    "#5": "0.125",
+    "#6": "0.138",
+    "#8": "0.164",
+    "#10": "0.190",
+    "#12": "0.216",
+}
+
+
+def _named_thread(key: str, value: str) -> tuple[str, str] | None:
+    """``(magnitude, unit)`` of a ``thread_size`` that is a name, else ``None``."""
+    if key != "thread_size":
+        return None
+    if value in GAUGE_INCHES:
+        return GAUGE_INCHES[value], "INH"
+    metric = METRIC_THREAD.fullmatch(value)
+    return (metric[1], "MMT") if metric else None
+
+
 def _exact(magnitude: str) -> Fraction:
     if "-" in magnitude:
         whole, frac = magnitude.split("-")
@@ -99,17 +130,27 @@ def _entries(doc: dict[str, Any]) -> Iterator[dict[str, Any]]:
         yield from variant["attributes"]
 
 
-def _fresh() -> list[dict[str, Any]]:
+# Each generated build is made once per process: a shuffled order rebuilds a module
+# fixture on every switch. The lists are shared, so no test may change one.
+@functools.cache
+def _fresh_pair() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     catalog = generate(SMALL)
-    return list(emit.iter_nested(catalog)) + list(emit.iter_flat(catalog))
+    return list(emit.iter_nested(catalog)), list(emit.iter_flat(catalog))
 
 
+@functools.cache
+def _fresh() -> list[dict[str, Any]]:
+    nested, flat = _fresh_pair()
+    return nested + flat
+
+
+@functools.cache
 def _fresh_default() -> list[dict[str, Any]]:
     # The default size, built fresh rather than read from the golden: a defect
     # rare enough to miss SMALL (a rare row) still
     # reaches a fresh build, and a mutant of the generator reaches no golden.
-    catalog = generate(GeneratorConfig())
-    return list(emit.iter_nested(catalog)) + list(emit.iter_flat(catalog))
+    flat, nested = default_build()
+    return nested + flat
 
 
 def _golden() -> list[dict[str, Any]]:
@@ -117,7 +158,7 @@ def _golden() -> list[dict[str, Any]]:
         return [json.loads(line) for line in handle]
 
 
-SOURCES = {
+SOURCES: dict[str, Callable[[], list[dict[str, Any]]]] = {
     "fresh SMALL build": _fresh,
     "fresh default build": _fresh_default,
     "committed golden nested.jsonl": _golden,
@@ -156,9 +197,13 @@ def test_a_measured_value_carries_magnitude_unit_code_and_value_canonical(entrie
     measured = [e for e in entries if "unit_code" in e or "value_canonical" in e]
     assert measured, "no entry carries a unit code: the measurements were not split"
     for entry in measured:
-        assert MAGNITUDE.fullmatch(entry["value"]), entry
+        magnitude = entry["value"]
+        if named := _named_thread(entry["key"], magnitude):
+            magnitude, unit = named
+            assert entry["unit_code"] == unit, entry
+        assert MAGNITUDE.fullmatch(magnitude), entry
         assert entry["unit_code"] in UNITS, entry
-        expected = float(UNITS[entry["unit_code"]].canonical(_exact(entry["value"])))
+        expected = float(UNITS[entry["unit_code"]].canonical(_exact(magnitude)))
         assert entry["value_canonical"] == expected, entry
 
 
@@ -329,6 +374,9 @@ SPLIT_ORACLE: tuple[tuple[str, str, str | None, dict[str, Any]], ...] = (
     ("Thread Size", "1/4-20", None, {"value": "1/4-20"}),
     ("Thread Size", "M10x1.5", None, {"value": "M10x1.5"}),
     ("Size", "M6", None, {"value": "M6"}),
+    # A thread size that is a name is measured and keeps its spelling (#1408).
+    ("Thread Size", "M6", None, {"value": "M6", "unit_code": "MMT", "value_canonical": 6.0}),
+    ("Thread Size", "#10", None, {"value": "#10", "unit_code": "INH", "value_canonical": 4.826}),
     # A bare number whose unit nothing states stays text: no unit is guessed.
     ("Thread Pitch", "32", None, {"value": "32"}),
 )
@@ -385,29 +433,28 @@ PARTS = ("value", "unit_code", "value_canonical")
 
 def _oracle_parts(key: str, spelling: str) -> dict[str, Any]:
     """The parts a published spelling must split into, worked out without ``split()``."""
+    if named := _named_thread(key, spelling):
+        number, unit = named
+        size = UNITS[unit].canonical(_exact(number))
+        return {"value": spelling, "unit_code": unit, "value_canonical": float(size)}
     match = _ORACLE_SPELLING.fullmatch(spelling)
     if match is None:
         return {"value": spelling}
     suffix = match["suffix"]
-    unit = ORACLE_UNIT_FOR_SUFFIX[suffix] if suffix else ORACLE_BARE_UNIT_FOR_KEY.get(key)
-    if unit is None:
+    bare_unit = ORACLE_UNIT_FOR_SUFFIX[suffix] if suffix else ORACLE_BARE_UNIT_FOR_KEY.get(key)
+    if bare_unit is None:
         return {"value": spelling}
     magnitude = match["number"].replace(",", "")
     if " " in magnitude:
         magnitude = magnitude.replace(" ", "-")
-    exact = UNITS[unit].canonical(_exact(magnitude))
-    return {"value": magnitude, "unit_code": unit, "value_canonical": float(exact)}
+    exact = UNITS[bare_unit].canonical(_exact(magnitude))
+    return {"value": magnitude, "unit_code": bare_unit, "value_canonical": float(exact)}
 
 
 def _golden_pair() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     flat = GOLDEN_NESTED.with_name("flat.jsonl")
     with flat.open(encoding="utf-8") as handle:
         return _golden(), [json.loads(line) for line in handle]
-
-
-def _fresh_pair() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    catalog = generate(SMALL)
-    return list(emit.iter_nested(catalog)), list(emit.iter_flat(catalog))
 
 
 @pytest.mark.parametrize("source", [_golden_pair, _fresh_pair], ids=["golden", "fresh SMALL"])

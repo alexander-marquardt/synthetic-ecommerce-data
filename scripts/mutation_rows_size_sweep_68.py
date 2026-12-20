@@ -1,8 +1,8 @@
 """Mutation rows for the thread-size sweep over the lock nut (gen#68).
 
 Kept out of ``mutation_check.py``.
-Each row drops a row from a lock nut table, or stops the sweep reading ``thread_size``, and names
-the test that must go red. ``mutation_check.py`` turns them into ``Mutation`` rows named
+Each row drops a row from a lock nut table, or stops the sweep reading a ``Thread Size``, and
+names the test that must go red. ``mutation_check.py`` turns them into ``Mutation`` rows named
 ``size sweep: ...`` (``--only "size sweep:"`` re-runs them). A row is
 ``(name, file, old, new, property, root)``; every row runs the same sweep test.
 """
@@ -40,10 +40,10 @@ ROWS: list[tuple[str, str, str, str, str]] = [
         GENERATOR,
     ),
     (
-        "stop reading thread_size, so the lock nut is unswept again",
+        "stop reading an authored Thread Size, so the lock nut is unswept again",
         "tests/test_catalog_coverage.py",
-        '        values += facets.get("thread_size", [])',
-        "        pass",
+        '    if authored == "Dia./Thread Size" or (spec is not None and spec.sizes):',
+        '    if authored == "Dia./Thread Size":',
         ".",
     ),
 ]

@@ -81,6 +81,14 @@ HEX_BOLT_TYPE = "bolt_hex"
 SOURCES = ("committed", "generated")
 
 
+@functools.cache
+def _generated_catalog() -> tuple[list[dict], list[dict]]:
+    """One fresh build per process: a shuffled order rebuilds a module fixture on every switch."""
+    from default_build import default_build
+
+    return default_build()
+
+
 @pytest.fixture(scope="module", params=SOURCES)
 def catalog(request) -> tuple[list[dict], list[dict]]:
     if request.param == "committed":
@@ -91,12 +99,7 @@ def catalog(request) -> tuple[list[dict], list[dict]]:
 
         return read("flat.jsonl"), read("nested.jsonl")
 
-    from synthetic_ecommerce_data.core import emit
-    from synthetic_ecommerce_data.core.config import GeneratorConfig
-    from synthetic_ecommerce_data.domains.industrial.generate import generate
-
-    built = generate(GeneratorConfig())
-    return list(emit.iter_flat(built)), list(emit.iter_nested(built))
+    return _generated_catalog()
 
 
 @pytest.fixture(scope="module")
@@ -286,7 +289,8 @@ def test_a_declared_size_no_line_reaches_is_a_problem(flat_docs: list[dict]) -> 
         for doc in flat_docs
         if not (
             type_key_of(doc) == "set_screws_hex_socket"
-            and doc["facets"]["dia_thread_size"][0].split("x")[0].rsplit("-", 1)[0] in ("M24", "1")
+            and doc["facets"]["thread_designation"][0].split("x")[0].rsplit("-", 1)[0]
+            in ("M24", "1")
         )
     ]
     assert _coverage_problems(dropped) == [
@@ -326,14 +330,14 @@ LOCK_NUT = "lock_nuts_nylon_insert"
 def _lock_nuts(docs: list[dict], *, built_to: str = "", sizes: tuple[str, ...] = ()) -> list[dict]:
     """The lock nut lines, optionally those built to ``built_to`` or of ``sizes``.
 
-    A lock nut publishes its size as ``thread_size``, not ``dia_thread_size``.
+    ``sizes`` are whole designations (``M24x3``), as ``thread_designation`` publishes them.
     """
     return [
         doc
         for doc in docs
         if type_key_of(doc) == LOCK_NUT
         and built_to in doc["dimension_provenance"]
-        and (not sizes or any(v in sizes for v in doc["facets"]["thread_size"]))
+        and (not sizes or any(v in sizes for v in doc["facets"]["thread_designation"]))
     ]
 
 
@@ -385,17 +389,18 @@ def test_a_lock_nut_standard_no_line_was_built_to_is_swept_whole(flat_docs: list
 def _thread_sizes(doc: dict) -> list[str]:
     """The thread designations ``doc`` publishes for the sweep to read.
 
-    ``dia_thread_size`` is read from every line. ``thread_size`` is read only
-    from a type that declares the sizes it builds to (``TypeSpec.sizes``): the
-    breadth rows and the conventional-series types publish it too, built to no
+    Every designation is published as ``thread_designation`` (#1408), so the name its type
+    authored tells them apart. A ``Dia./Thread Size`` is read from every line. A ``Thread Size``
+    is read only from a type that declares the sizes it builds to (``TypeSpec.sizes``): the
+    breadth rows and the conventional-series types author it too, built to no
     standard, and the sweep fails closed on a standard it cannot look up.
     """
-    facets = doc["facets"]
-    values = list(facets.get("dia_thread_size", []))
-    spec = SPECS.get(type_key_of(doc))
-    if spec is not None and spec.sizes:
-        values += facets.get("thread_size", [])
-    return values
+    type_key = type_key_of(doc)
+    authored = authored_name(type_key, "Thread designation")
+    spec = SPECS.get(type_key)
+    if authored == "Dia./Thread Size" or (spec is not None and spec.sizes):
+        return list(doc["facets"].get("thread_designation", []))
+    return []
 
 
 def _sizes_by_standard(docs: list[dict]) -> dict[str, set[str]]:
@@ -448,7 +453,7 @@ def test_the_thread_size_the_reference_parametric_query_names_exists(
     flat_docs: list[dict],
 ) -> None:
     rows = [
-        doc for doc in flat_docs if REFERENCE_THREAD in doc["facets"].get("dia_thread_size", [])
+        doc for doc in flat_docs if REFERENCE_THREAD in doc["facets"].get("thread_designation", [])
     ]
     assert rows, f"no document publishes {REFERENCE_THREAD}"
     hex_rows = [doc for doc in rows if type_key_of(doc) == HEX_BOLT_TYPE]
@@ -476,7 +481,7 @@ def test_the_lengths_published_for_that_size_are_the_standards_own(
     for doc in flat_docs:
         if type_key_of(doc) != HEX_BOLT_TYPE:
             continue
-        if REFERENCE_THREAD not in doc["facets"].get("dia_thread_size", []):
+        if REFERENCE_THREAD not in doc["facets"].get("thread_designation", []):
             continue
         for value in doc["facets"].get("length", []):
             try:
@@ -510,7 +515,7 @@ def test_the_reference_parametric_query_has_an_answer(flat_docs: list[dict]) -> 
         doc
         for doc in flat_docs
         if type_key_of(doc) == HEX_BOLT_TYPE
-        and REFERENCE_THREAD in doc["facets"].get("dia_thread_size", [])
+        and REFERENCE_THREAD in doc["facets"].get("thread_designation", [])
         and "Grade 8" in doc["facets"].get("grade", [])
         and "Zinc Plated" in doc["facets"].get("finish", [])
         and doc["facets"].get("length")
@@ -556,7 +561,7 @@ def test_one_thread_size_is_not_locked_to_one_grading_or_one_finish(
     for doc in flat_docs:
         if type_key_of(doc) != HEX_BOLT_TYPE:
             continue
-        sizes = doc["facets"].get("dia_thread_size", [])
+        sizes = doc["facets"].get("thread_designation", [])
         if not sizes:
             continue
         lines.setdefault(sizes[0], {}).setdefault(doc["product_id"], set()).update(
@@ -595,7 +600,7 @@ SAE_GRADE = re.compile(r"\bGrade\s+(?:2|5|8)(?![\d]|\.\d)")
 #: A thread designation: ``M8x1.25`` is metric, ``5/16-18`` and ``#10-32`` are not.
 #: Read off the facet every fastener family publishes it under, so the families
 #: are found by their data and a new one is covered the day it is added.
-THREAD_SIZE_FACETS = ("thread_size", "dia_thread_size")
+THREAD_SIZE_FACETS = ("thread_size", "thread_designation")
 
 
 def _published_strings(value: object) -> list[str]:
