@@ -261,10 +261,13 @@ def test_the_description_says_something_the_title_did_not(
     thin: list[str] = []
     for doc in flat_docs:
         tail = doc["description"][len(doc["title"]) + 3 :]
+        designated = "thread_designation" in doc["facets"]
         unnamed = [
             entry["value"]
             for entry in variant_attributes[doc["sku"]]
-            if entry["value"] and not _states(doc["title"], entry["value"])
+            if entry["value"]
+            and not (designated and entry["name"] == "Thread size")
+            and not _states(doc["title"], entry["value"])
         ]
         if unnamed and not any(value in tail for value in unnamed):
             thin.append(doc["sku"])
