@@ -274,10 +274,9 @@ HEALTH_MARKS = {
 def test_a_health_shape_draws_the_mark_of_its_own_value_and_of_no_other(shape, key):
     from synthetic_ecommerce_data.domains.retail import kit
 
-    kit.register_all()
     marks = HEALTH_MARKS[(shape, key)]
     for value in marks:
-        draw: Any = kit.SHAPES[shape]
+        draw: Any = kit.shapes()[shape]
         drawn = "".join(draw("#cccccc", _fill(), None, **{key: value}))
         assert [v for v, mark in marks.items() if mark in drawn] == [value]
 
