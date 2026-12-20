@@ -208,8 +208,8 @@ MUTATIONS: list[Mutation] = [
     Mutation(
         "carry a null unit code instead of omitting it",
         "core/entry.py",
-        '    if match is None or unit is None:\n        return {"value": published}',
-        '    if match is None or unit is None:\n        return {"value": published, "unit_code": None}',
+        '        return named or {"value": published}',
+        '        return named or {"value": published, "unit_code": None}',
         "tests/test_catalog_emit.py",
         "A",
         "an unmeasured attribute omits the unit parts rather than nulling them",
