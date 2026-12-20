@@ -219,7 +219,7 @@ def vanity(paint: str, fill: Fill, label: str | None, sinks: str = "1", doors: s
     top = _quad((x0 - 8, deck), (x0 + d - 8, deck - rise), (x0 + w + d + 8, deck - rise), (x0 + w + 8, deck))
     out += [_path(top, COUNTER, LW_DETAIL), _lit(_quad((x0, deck - 2), (x0 + d - 6, deck - rise + 2), (x0 + w * 0.5, deck - rise + 2), (x0 + w * 0.36, deck - 2)), 0.5)]
     out.append(_path(_quad((x0 + w + 8, deck), (x0 + w + d + 8, deck - rise), (x0 + w + d + 8, deck - rise + 14), (x0 + w + 8, y0)), _shade(COUNTER, 0.15), LW_DETAIL))
-    out.append(_slab(x0 - 8, deck, w + 16, 14, COUNTER))
+    out.append(_slab(x0 - 8, deck, w + 2 * 8, 14, COUNTER))
     half = 92.0 if ns == 1 else 70.0
     sit = deck - 8  # where a basin stands: on the worktop, behind its front edge
     for i in range(ns):
