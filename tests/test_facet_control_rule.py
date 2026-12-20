@@ -57,7 +57,9 @@ MEASURED_DISPERSION: dict = json.loads(
 @functools.cache
 def _default_flat_rows() -> list[dict]:
     """One default build per process: a shuffled order rebuilds a module fixture on every switch."""
-    return list(emit.iter_flat(generate(GeneratorConfig())))
+    from default_build import default_build
+
+    return default_build()[0]
 
 
 @pytest.fixture(scope="module")

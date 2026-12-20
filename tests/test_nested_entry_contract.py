@@ -30,9 +30,10 @@ from typing import Any
 
 import pytest
 
+from default_build import default_build
 from industrial_units import Unit, pinned
 from synthetic_ecommerce_data.core import emit
-from synthetic_ecommerce_data.core.config import SMALL, GeneratorConfig
+from synthetic_ecommerce_data.core.config import SMALL
 from synthetic_ecommerce_data.core.entry import published, split
 from synthetic_ecommerce_data.domains.industrial.generate import generate
 
@@ -148,8 +149,8 @@ def _fresh_default() -> list[dict[str, Any]]:
     # The default size, built fresh rather than read from the golden: a defect
     # rare enough to miss SMALL (a rare row) still
     # reaches a fresh build, and a mutant of the generator reaches no golden.
-    catalog = generate(GeneratorConfig())
-    return list(emit.iter_nested(catalog)) + list(emit.iter_flat(catalog))
+    flat, nested = default_build()
+    return nested + flat
 
 
 def _golden() -> list[dict[str, Any]]:

@@ -120,12 +120,9 @@ SOURCES = ("committed", "generated")
 @functools.cache
 def _generated_catalog() -> tuple[list[dict], list[dict]]:
     """One fresh build per process: a shuffled order rebuilds a module fixture on every switch."""
-    from synthetic_ecommerce_data.core import emit
-    from synthetic_ecommerce_data.core.config import GeneratorConfig
-    from synthetic_ecommerce_data.domains.industrial.generate import generate
+    from default_build import default_build
 
-    built = generate(GeneratorConfig())
-    return list(emit.iter_flat(built)), list(emit.iter_nested(built))
+    return default_build()
 
 
 @pytest.fixture(scope="module", params=SOURCES)
