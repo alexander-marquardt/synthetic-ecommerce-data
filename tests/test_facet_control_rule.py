@@ -21,6 +21,7 @@ test:
 
 from __future__ import annotations
 
+import functools
 import json
 from pathlib import Path
 
@@ -53,9 +54,15 @@ MEASURED_DISPERSION: dict = json.loads(
 )["figures"]["dispersion"]
 
 
+@functools.cache
+def _default_flat_rows() -> list[dict]:
+    """One default build per process: a shuffled order rebuilds a module fixture on every switch."""
+    return list(emit.iter_flat(generate(GeneratorConfig())))
+
+
 @pytest.fixture(scope="module")
 def flat_rows() -> list[dict]:
-    return list(emit.iter_flat(generate(GeneratorConfig())))
+    return _default_flat_rows()
 
 
 @pytest.fixture(scope="module")

@@ -81,6 +81,17 @@ HEX_BOLT_TYPE = "bolt_hex"
 SOURCES = ("committed", "generated")
 
 
+@functools.cache
+def _generated_catalog() -> tuple[list[dict], list[dict]]:
+    """One fresh build per process: a shuffled order rebuilds a module fixture on every switch."""
+    from synthetic_ecommerce_data.core import emit
+    from synthetic_ecommerce_data.core.config import GeneratorConfig
+    from synthetic_ecommerce_data.domains.industrial.generate import generate
+
+    built = generate(GeneratorConfig())
+    return list(emit.iter_flat(built)), list(emit.iter_nested(built))
+
+
 @pytest.fixture(scope="module", params=SOURCES)
 def catalog(request) -> tuple[list[dict], list[dict]]:
     if request.param == "committed":
@@ -91,12 +102,7 @@ def catalog(request) -> tuple[list[dict], list[dict]]:
 
         return read("flat.jsonl"), read("nested.jsonl")
 
-    from synthetic_ecommerce_data.core import emit
-    from synthetic_ecommerce_data.core.config import GeneratorConfig
-    from synthetic_ecommerce_data.domains.industrial.generate import generate
-
-    built = generate(GeneratorConfig())
-    return list(emit.iter_flat(built)), list(emit.iter_nested(built))
+    return _generated_catalog()
 
 
 @pytest.fixture(scope="module")
