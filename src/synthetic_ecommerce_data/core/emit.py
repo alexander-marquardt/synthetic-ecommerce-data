@@ -43,6 +43,11 @@ from synthetic_ecommerce_data.core.entry import (
 from synthetic_ecommerce_data.core.merchandising import SEED as MERCHANDISING_SEED
 from synthetic_ecommerce_data.core.merchandising import log_signal, merchandising_score
 from synthetic_ecommerce_data.core.model import Attribute, Catalog, ProductLine, Sku
+from synthetic_ecommerce_data.core.thread_rows import (
+    DESIGNATION_NAME,
+    is_designation,
+    published_rows,
+)
 from synthetic_ecommerce_data.core.variant_axes import variant_axes
 
 #: Where a record's image is served from: the bundle's folder, as the demo
@@ -267,7 +272,7 @@ def line_variant_axes(catalog: Catalog, line: ProductLine) -> list[str]:
         [
             {
                 a.facet_key: tuple(sorted(set(a.values or (a.value,))))
-                for a in catalog.merged_attributes(line, child)
+                for a in published_rows(catalog.merged_attributes(line, child))
             }
             for child in line.children
         ]
@@ -300,7 +305,7 @@ def _nested_document(catalog: Catalog, line: ProductLine, base_url: str) -> dict
         "image_detail_url": image_url(line.image_id, base_url),
         "merchandising_score": line_merchandising_score(line),
         "variant_axes": line_variant_axes(catalog, line),
-        "attributes": _attribute_entries(line.attributes),
+        "attributes": _attribute_entries(published_rows(line.attributes)),
         "variant_count": len(line.children),
         "variants": [
             {
@@ -317,7 +322,7 @@ def _nested_document(catalog: Catalog, line: ProductLine, base_url: str) -> dict
                 "image_id": child.image_id,
                 "image_url": image_url(child.image_id, base_url),
                 "image_detail_url": image_url(child.detail_image_id or child.image_id, base_url),
-                "attributes": _attribute_entries(child.attributes),
+                "attributes": _attribute_entries(published_rows(child.attributes)),
             }
             for child in line.children
         ],
@@ -333,9 +338,10 @@ def flat_documents(
     axes = line_variant_axes(catalog, line)
     for child in line.children:
         merged = catalog.merged_attributes(line, child)
+        rows = published_rows(merged)
         facets: dict[str, list[str]] = {}
         numeric: dict[str, float] = {}
-        for attribute in merged:
+        for attribute in rows:
             key = attribute.facet_key
             values = list(attribute.values or (attribute.value,))
             facets.setdefault(key, []).extend(values)
@@ -379,8 +385,8 @@ def flat_documents(
             "image_id": child.image_id,
             "image_url": image_url(child.image_id, base_url),
             "image_detail_url": image_url(child.detail_image_id or child.image_id, base_url),
-            "attributes": _attribute_entries(merged),
-            "attribute_names": sorted({a.name for a in merged}),
+            "attributes": _attribute_entries(rows),
+            "attribute_names": sorted({a.name for a in rows}),
             "facets": facets,
             "facets_num": numeric,
             "text": _searchable_text(line, child, merged),
@@ -578,16 +584,23 @@ FLAT_MAPPING: dict[str, Any] = {
 def authored_name_map(catalog: Catalog) -> dict[str, dict[str, str]]:
     """``{product_type: {published name: authored name}}`` for each attribute name whose
     published sentence case differs from the name its type authored (gen#499): the bundle
-    rebuild reads the drawing input back through it (:func:`.letter_case.authored_names`)."""
+    rebuild reads the drawing input back through it (:func:`.letter_case.authored_names`).
+    A thread designation maps to the name its type authored it under (:mod:`.thread_rows`)."""
     names: dict[str, set[str]] = {}
+    threads: dict[str, dict[str, str]] = {}
     for line in catalog.lines:
         held = names.setdefault(line.type_key, set())
         for child in line.children:
-            held.update(a.name for a in catalog.merged_attributes(line, child))
+            for a in catalog.merged_attributes(line, child):
+                if is_designation(a):
+                    published = letter_case.sentence_case(DESIGNATION_NAME)
+                    threads.setdefault(line.type_key, {})[published] = a.name
+                else:
+                    held.add(a.name)
     return {
         type_key: mapped
         for type_key, held in sorted(names.items())
-        if (mapped := letter_case.authored_names(held))
+        if (mapped := letter_case.authored_names(held) | threads.get(type_key, {}))
     }
 
 

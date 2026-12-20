@@ -4773,8 +4773,8 @@
    "largest_product_type": "bearing_pullers"
   },
   "dispersion": {
-   "quantitative_attributes": 66,
-   "faceted_attributes": 59,
+   "quantitative_attributes": 67,
+   "faceted_attributes": 60,
    "faceted_low": 0.004,
    "faceted_high": 0.6944,
    "densest_faceted": "Dowel dia.",
@@ -4800,7 +4800,7 @@
   "flat_overmatch": {
    "attribute": "Shank dia.",
    "value": "3/8",
-   "matching": 384,
+   "matching": 409,
    "publishing": 202
   }
  }

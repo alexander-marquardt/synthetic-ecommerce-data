@@ -21,6 +21,7 @@ test:
 
 from __future__ import annotations
 
+import functools
 import json
 from pathlib import Path
 
@@ -53,9 +54,17 @@ MEASURED_DISPERSION: dict = json.loads(
 )["figures"]["dispersion"]
 
 
+@functools.cache
+def _default_flat_rows() -> list[dict]:
+    """One default build per process: a shuffled order rebuilds a module fixture on every switch."""
+    from default_build import default_build
+
+    return default_build()[0]
+
+
 @pytest.fixture(scope="module")
 def flat_rows() -> list[dict]:
-    return list(emit.iter_flat(generate(GeneratorConfig())))
+    return _default_flat_rows()
 
 
 @pytest.fixture(scope="module")
@@ -482,7 +491,7 @@ RETIRED_TERMS_CAP = 25
 
 #: What the default build gains under the relative rule: every one is a terms
 #: attribute the retired cap withheld for its count alone. Measured on the
-#: default build and on ``--lines 39000``: these eleven at both, and the
+#: default build and on ``--lines 39000``: these ten at both, and the
 #: large build gains two more, an O-ring's Inside Dia. Tolerance and a drill
 #: bushing's Drill Size.
 #: The O-rings (#53) brought the ninth and tenth: their Dash Number (41 values)
@@ -498,18 +507,19 @@ RETIRED_TERMS_CAP = 25
 #: values to 27, and the utility knives (#971) add their four styles to the others'.
 #: The cabinet knobs (#958) add their four styles (round, mushroom, square,
 #: drop ring), which repeat across the makers' lines too.
+#: A thread's whole designation (#1408) took the place of ``dia_thread_size``. Thread Size left
+#: the list: it holds diameters now, which are numbers, and the retired cap never held those.
 NEWLY_OFFERED = frozenset(
     {
         "ansi_number",
         "bearing_number",
         "dash_number",
-        "dia_thread_size",
         "grip_range",
         "material",
         "sizes_included",
         "standards",
         "style",
-        "thread_size",
+        "thread_designation",
         "type",
     }
 )

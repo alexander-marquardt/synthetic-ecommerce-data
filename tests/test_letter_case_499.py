@@ -15,6 +15,7 @@ the published names.
 
 from __future__ import annotations
 
+import functools
 import importlib
 import json
 import os
@@ -133,19 +134,32 @@ def _golden(name: str) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text("utf-8").splitlines()]
 
 
+# Each generated build is made once per process: a shuffled order rebuilds a module
+# fixture on every switch. The lists are shared, so no test may change one.
+@functools.cache
+def _industrial_build() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    catalog = generate(SMALL)
+    return list(emit.iter_nested(catalog)), list(emit.iter_flat(catalog))
+
+
+@functools.cache
+def _retail_build() -> list[dict[str, Any]]:
+    return export.documents()
+
+
 @pytest.fixture(scope="module")
 def industrial_nested() -> list[dict[str, Any]]:
-    return list(emit.iter_nested(generate(SMALL)))
+    return _industrial_build()[0]
 
 
 @pytest.fixture(scope="module")
 def industrial_flat() -> list[dict[str, Any]]:
-    return list(emit.iter_flat(generate(SMALL)))
+    return _industrial_build()[1]
 
 
 @pytest.fixture(scope="module")
 def retail_nested() -> list[dict[str, Any]]:
-    return export.documents()
+    return _retail_build()
 
 
 def test_one_key_has_one_display_name_across_both_catalogues(
@@ -192,6 +206,7 @@ _AUTHORED_NAME_FIXTURES = {
     "tests/test_rules_538.py": "a planted defect of the sentence_case rule, never read back",
     "tests/test_nested_entry_contract.py": "a planted defect built by hand, never read back",
     "tests/test_signals_and_paths.py": "reads the unexported class build",
+    "tests/test_thread_rows_1408.py": "the rows before the writer applies the rule",
 }
 
 #: Scripts and shipped config that read published documents or Elasticsearch: a quoted
@@ -218,15 +233,11 @@ def _display_strings(docs: list[dict[str, Any]]) -> set[str]:
     return out
 
 
-@pytest.fixture(scope="module")
-def old_display_names(
-    industrial_nested: list[dict[str, Any]],
-    industrial_flat: list[dict[str, Any]],
-    retail_nested: list[dict[str, Any]],
-) -> list[str]:
-    """Each display name the export changes: what the build authored with the rule off,
-    less what it still publishes under that spelling."""
-    published = _display_strings([*industrial_nested, *industrial_flat, *retail_nested])
+@functools.cache
+def _old_display_names() -> list[str]:
+    # The published builds are read before the patch, so no cached one is made under it.
+    industrial_nested, industrial_flat = _industrial_build()
+    published = _display_strings([*industrial_nested, *industrial_flat, *_retail_build()])
     published |= _display_strings(export.flat_documents())
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(letter_case, "apply", lambda doc: doc)
@@ -235,6 +246,13 @@ def old_display_names(
         authored |= _display_strings(export.documents())
         authored |= _display_strings(export.flat_documents())
     return sorted(name for name in authored - published if sentence_case(name) != name)
+
+
+@pytest.fixture(scope="module")
+def old_display_names() -> list[str]:
+    """Each display name the export changes: what the build authored with the rule off,
+    less what it still publishes under that spelling."""
+    return _old_display_names()
 
 
 def _repo_text_files() -> list[tuple[str, str]]:
@@ -327,10 +345,15 @@ def _verify_elasticsearch() -> Any:
         sys.path.remove(scripts)
 
 
-@pytest.fixture(scope="module")
-def truth_and_catalog() -> tuple[dict[str, Any], Any]:
+@functools.cache
+def _truth_and_catalog() -> tuple[dict[str, Any], Any]:
     catalog = generate(_PUBLISHED_TYPES_SEED)
     return _verify_elasticsearch().ground_truth(catalog), catalog
+
+
+@pytest.fixture(scope="module")
+def truth_and_catalog() -> tuple[dict[str, Any], Any]:
+    return _truth_and_catalog()
 
 
 def _published_names(docs: Any) -> dict[str, set[str]]:

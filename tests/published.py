@@ -21,6 +21,7 @@ from pathlib import Path
 
 from synthetic_ecommerce_data.core.entry import published
 from synthetic_ecommerce_data.core.letter_case import AUTHORED_NAMES_FILE
+from synthetic_ecommerce_data.core.thread_rows import authored_rows
 from type_key import type_key_of
 
 _AUTHORED = Path(__file__).resolve().parents[1] / "golden-catalog" / AUTHORED_NAMES_FILE
@@ -59,6 +60,6 @@ def authored_attributes(doc: dict) -> list[dict[str, str]]:
     """:func:`published_attributes` with each name mapped back to the one its type authored,
     for a test that feeds the attributes to type code or compares them with a type's literals."""
     return [
-        {"name": authored_name(type_key_of(doc), a["name"]), "value": a["value"]}
-        for a in published_attributes(doc)
+        {"name": authored_name(type_key_of(doc), name), "value": value}
+        for name, value in authored_rows(published(doc["attributes"], doc["facets"]))
     ]

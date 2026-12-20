@@ -49,6 +49,7 @@ why neither alone is enough.
 from __future__ import annotations
 
 import collections
+import functools
 import json
 import re
 import sys
@@ -116,6 +117,14 @@ def _states(text: str, value: str) -> bool:
 SOURCES = ("committed", "generated")
 
 
+@functools.cache
+def _generated_catalog() -> tuple[list[dict], list[dict]]:
+    """One fresh build per process: a shuffled order rebuilds a module fixture on every switch."""
+    from default_build import default_build
+
+    return default_build()
+
+
 @pytest.fixture(scope="module", params=SOURCES)
 def catalog(request) -> tuple[list[dict], list[dict]]:
     if request.param == "committed":
@@ -126,12 +135,7 @@ def catalog(request) -> tuple[list[dict], list[dict]]:
 
         return read("flat.jsonl"), read("nested.jsonl")
 
-    from synthetic_ecommerce_data.core import emit
-    from synthetic_ecommerce_data.core.config import GeneratorConfig
-    from synthetic_ecommerce_data.domains.industrial.generate import generate
-
-    built = generate(GeneratorConfig())
-    return list(emit.iter_flat(built)), list(emit.iter_nested(built))
+    return _generated_catalog()
 
 
 @pytest.fixture(scope="module")
@@ -261,10 +265,13 @@ def test_the_description_says_something_the_title_did_not(
     thin: list[str] = []
     for doc in flat_docs:
         tail = doc["description"][len(doc["title"]) + 3 :]
+        designated = "thread_designation" in doc["facets"]
         unnamed = [
             entry["value"]
             for entry in variant_attributes[doc["sku"]]
-            if entry["value"] and not _states(doc["title"], entry["value"])
+            if entry["value"]
+            and not (designated and entry["name"] == "Thread size")
+            and not _states(doc["title"], entry["value"])
         ]
         if unnamed and not any(value in tail for value in unnamed):
             thin.append(doc["sku"])
