@@ -10,6 +10,7 @@ combination of its params is drawn and measured too, and each form's geometry is
 
 from __future__ import annotations
 
+import functools
 import itertools
 import re
 import sys
@@ -62,7 +63,7 @@ NO_GROUND = {
 @pytest.mark.parametrize("shape", TYPES)
 def test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow(shape):
     short, checked = [], 0
-    for rec in scale.templates():
+    for rec in _templates():
         if rec["drawing"]["shape"] != shape or rec["product_type"] != TYPES[shape]:
             continue
         for sku in rec["skus"]:
@@ -82,13 +83,23 @@ def _combinations(shape: str) -> list[dict[str, str]]:
     ]
 
 
-def _drawn(shape: str, **params: str) -> str:
-    """``shape`` drawn on the plain sheet with exactly ``params``, over its first built template."""
-    rec = next(
+@functools.cache
+def _templates() -> list[dict]:
+    return list(scale.templates())
+
+
+def _first_template(shape: str) -> dict:
+    """The first built template of ``shape``; the catalogue is built once."""
+    return next(
         r
-        for r in scale.templates()
+        for r in _templates()
         if r["drawing"]["shape"] == shape and r["product_type"] == TYPES[shape]
     )
+
+
+def _drawn(shape: str, **params: str) -> str:
+    """``shape`` drawn on the plain sheet with exactly ``params``, over its first built template."""
+    rec = _first_template(shape)
     rec = rec | {"drawing": rec["drawing"] | {"params": params}}
     return image_release.render(rec, rec["skus"][0], styled=False).decode()
 
