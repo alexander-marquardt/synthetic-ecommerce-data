@@ -4,7 +4,8 @@ gen#1372 redraws the 48 retail types that fill under half of the product area an
 #1129 redraw issue named. Slice 1 redraws the bar stool, the office chair and the TV unit of
 `kit_home_furniture`, and the shoe storage, the wall shelf and the storage cabinet of
 `kit_storage_furniture`. Before it, all 2,779 SKUs of the six types painted under half of the
-product area, a bar stool as little as 2%: they were flat front views, small on the sheet.
+product area, a bar stool as little as 2%: they were flat front views, small on the sheet. The
+second round redraws [ten bathroom, decor, bench and vanity light types](#bathroom-decor-bench-and-vanity-light).
 
 **Each piece is drawn as it is sold**, as #1214 drew the rest of the furniture
 ([furniture-fill-1214](furniture-fill-1214.md)): from in front and a little above, each surface

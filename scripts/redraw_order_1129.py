@@ -252,18 +252,18 @@ GROUPS = (
 )
 
 #: The retail shapes no redraw issue covers (a whole kit, or ``kit:shape``): they fill half the
-#: product area already, or no catalogue template draws them. tests/test_redraw_order_1129.py
-#: refuses a shape that is in no group and not here.
+#: product area already, no catalogue template draws them, or gen#1372 redraws their kit.
+#: tests/test_redraw_order_1129.py refuses a shape that is in no group and not here.
 NO_REDRAW = {
     "kit_books": "fills 55% or more",
     "kit_cooking": "fills 59% or more",
     "kit:trainer": "no template draws it",
     "kit:sandal": "no template draws it",
     "kit:round_produce": "no template draws it",
-    "kit_home_furniture": "no template draws it",
-    "kit_bath_kitchen": "no template draws it",
-    "kit_decor_pieces": "no template draws it",
-    "kit_home_variants": "no template draws it",
+    "kit_home_furniture": "gen#1372 redraws three of its types",
+    "kit_bath_kitchen": "gen#1372 redraws it",
+    "kit_decor_pieces": "gen#1372 redraws it",
+    "kit_home_variants": "gen#1372 redraws it",
 }
 
 

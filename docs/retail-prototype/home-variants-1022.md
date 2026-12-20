@@ -4,7 +4,8 @@ Some of WANDS's large classes are variants of drawings the kit already makes: ki
 products), doormats (280) and kids' rugs come from `rug`; vanity lighting (211) comes from
 `wall_light`; benches (210) come from the dining-chair bench. This slice draws each of them. Each
 one draws through `drawings.render` ([slice 2](render-and-finishes-1022.md)) in both finishes, at
-a product's own width, height and depth. No generator product uses the new values or types yet.
+a product's own width, height and depth. The built templates draw `vanity_light` and `bench`
+(gen#1093), and no rug with a new form or motif.
 
 ## Kitchen mats, doormats and kids' rugs: new values of `rug`
 
@@ -29,14 +30,14 @@ unknown form drew a rectangle without saying so.
 `drawings.PROPORTIONS` holds one row per type. A vanity bar is wide where a sconce is tall, and a
 bench is wide where a chair is tall, so neither variant fits its kin's row. Each one is a type of
 its own in `src/synthetic_ecommerce_data/domains/retail/kit_home_variants.py`, built from its
-kin's parts: the wall light's plate, arm and drum, and the dining bench's padded seat
-(`kit_furniture.BENCH_SEAT`, which `dining_chair` draws too). `kit_home_variants.PARAMS` is the
-table:
+kin's parts at first, and redrawn larger, lit and shaded by gen#1372
+([home-furniture-fill-1372](home-furniture-fill-1372.md#bathroom-decor-bench-and-vanity-light)).
+`kit_home_variants.PARAMS` is the table:
 
 | Shape | Draws | Params (values) |
 |---|---|---|
 | `vanity_light` | a bar of shades on one wall plate, over the top of a bathroom mirror | `lights` (1 to 5), `shade` (cone, drum, globe), `aim` (up, down), `finish` (the wall light's nine finishes) |
-| `bench` | the bench seat on four legs, three-quarters front | `back` (no, yes), `seat` (upholstered, wood), `storage` (none, shelf, drawers) |
+| `bench` | a padded or wooden seat on four legs, seen from in front and a little above | `back` (no, yes), `seat` (upholstered, wood), `storage` (none, shelf, drawers) |
 
 The record's color fills the shades and the bench. The plate and arms are drawn in the light's
 finish (chrome when none is stated), and the mirror and a shelf's baskets keep colors of their own.

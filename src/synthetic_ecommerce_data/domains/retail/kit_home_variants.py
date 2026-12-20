@@ -2,10 +2,11 @@
 
 WANDS sells vanity lighting and benches, and the kit already draws their nearest kin: the wall
 light (:mod:`kit_lighting`) and the dining-chair bench (:mod:`kit_furniture`). Each variant here is
-a type of its own, built from those parts, because ``drawings.PROPORTIONS`` holds one row per
-type: a vanity bar is wide where a sconce is tall, and a bench is wide where a chair is tall, so
-neither fits its kin's row. (Kitchen mats, doormats and kids' rugs fit the rug's row: they are new
-values of ``rug`` in :mod:`kit_softfurn`.)
+a type of its own, because ``drawings.PROPORTIONS`` holds one row per type: a vanity bar is wide
+where a sconce is tall, and a bench is wide where a chair is tall, so neither fits its kin's row.
+Both are drawn close up, lit from the left and shaded to the right, and fill half the product area
+(gen#1372). (Kitchen mats, doormats and kids' rugs fit the rug's row: they are new values of
+``rug`` in :mod:`kit_softfurn`.)
 
 ============  ==============================================  ==================================
 shape         draws                                           params
@@ -13,7 +14,7 @@ shape         draws                                           params
 vanity_light  a bar of ``lights`` shades on a wall plate      lights, shade, aim, finish
               over the top of a mirror, the shades a cone,
               a drum or a globe, aimed up or down
-bench         the dining bench's padded seat (or a wooden     back, seat, storage
+bench         a padded, buttoned seat (or a wooden            back, seat, storage
               slab) on four legs, with or without a back,
               over nothing, a shelf of baskets or two drawers
 ============  ==============================================  ==================================
@@ -21,8 +22,8 @@ bench         the dining bench's padded seat (or a wooden     back, seat, storag
 :data:`PARAMS` is each shape's table of params and the values it draws; any other value is refused
 with a ``ValueError`` naming the param. The record's color fills the shades and the bench; the
 plate and arms are drawn in the light's ``finish``, and the mirror stays light, so a White piece
-reads white (gen#226). ``drawings.render`` draws both in a finish; no generator product uses them
-yet.
+reads white (gen#226). ``drawings.render`` draws both in a finish, and the built templates
+draw both (gen#1093).
 """
 
 # ruff: noqa: E501 -- param tables and SVG path literals read better whole than wrapped.
@@ -194,16 +195,16 @@ def bench(
         out += [_rect(52, y2 - 4, 296, tall, rear, LW_DETAIL), *_drawer_fronts(56, y2, 288, tall - 8, BENCH_DRAWERS, paint, cols=BENCH_DRAWERS), *_front(56, y2, 288, tall - 8)]
     out += [p for x in (48, 352) for p in (*_legs([x], y2 - 6, FLOOR, paint, 28), _dim(_quad((x + 4, y2), (x + 12, y2), (x + 11, FLOOR - 2), (x + 4, FLOOR - 2)), 0.14))]
     pad = 12.0 if seat == "upholstered" else 0.0
-    top = f"M{200 - far + pad:.1f},{y0:.1f} L{200 + far - pad:.1f},{y0:.1f} Q{200 + far:.1f},{y0:.1f} {200 + far + pad * 0.2:.1f},{y0 + pad:.1f} L{200 + near:.1f},{y1:.1f} L{200 - near:.1f},{y1:.1f} L{200 - far - pad * 0.2:.1f},{y0 + pad:.1f} Q{200 - far:.1f},{y0:.1f} {200 - far + pad:.1f},{y0:.1f} Z"
+    face = f"M{200 - far + pad:.1f},{y0:.1f} L{200 + far - pad:.1f},{y0:.1f} Q{200 + far:.1f},{y0:.1f} {200 + far + pad * 0.2:.1f},{y0 + pad:.1f} L{200 + near:.1f},{y1:.1f} L{200 - near:.1f},{y1:.1f} L{200 - far - pad * 0.2:.1f},{y0 + pad:.1f} Q{200 - far:.1f},{y0:.1f} {200 - far + pad:.1f},{y0:.1f} Z"
     light = _quad((200 - far + 8, y0 + 4), (190, y0 + 4), (150, y1 - 3), (204 - near, y1 - 3))
     if seat == "upholstered":
         puff = f"M{200 - near:.1f},{y1:.1f} L{200 + near:.1f},{y1:.1f} Q{206 + near:.1f},{(y1 + y2) / 2:.1f} {200 + near - 4:.1f},{y2:.1f} L{204 - near:.1f},{y2:.1f} Q{194 - near:.1f},{(y1 + y2) / 2:.1f} {200 - near:.1f},{y1:.1f} Z"
         mid = (y0 + y1) / 2
-        out += [_path(puff, _shade(paint, 0.1), LW), _path(top, paint, LW), _lit(light, 0.3), _dim(_quad((300, y0 + 4), (194 + far, y0 + 4), (196 + near, y1 - 3), (310, y1 - 3)), 0.1),
+        out += [_path(puff, _shade(paint, 0.1), LW), _path(face, paint, LW), _lit(light, 0.3), _dim(_quad((300, y0 + 4), (194 + far, y0 + 4), (196 + near, y1 - 3), (310, y1 - 3)), 0.1),
                 *(_ellipse(72 + 64 * k, mid, 6, 4, rear) for k in range(5)),
                 _line(f"M{206 - near:.1f},{y1 + 7:.1f} L{194 + near:.1f},{y1 + 7:.1f} M{206 - near:.1f},{y2 - 7:.1f} L{194 + near:.1f},{y2 - 7:.1f}", 1.0, ' stroke-dasharray="4 3" stroke-opacity=".6"')]  # fmt: skip
     else:
-        out += [_path(top, paint, LW), _lit(light, 0.3), _dim(_quad((300, y0 + 4), (194 + far, y0 + 4), (196 + near, y1 - 3), (310, y1 - 3)), 0.1), _grain(200 - far, y0, 2 * far, y1 - y0, paint),
+        out += [_path(face, paint, LW), _lit(light, 0.3), _dim(_quad((300, y0 + 4), (194 + far, y0 + 4), (196 + near, y1 - 3), (310, y1 - 3)), 0.1), _grain(200 - far, y0, 2 * far, y1 - y0, paint),
                 _rect(200 - near, y1, 2 * near, (y2 - y1) * 0.6, _shade(paint, 0.1), LW), _rect(206 - near, y1 + (y2 - y1) * 0.6, 2 * near - 12, (y2 - y1) * 0.4, rear, LW_DETAIL)]  # fmt: skip
     return out
 

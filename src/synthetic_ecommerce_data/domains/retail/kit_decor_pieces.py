@@ -1,12 +1,13 @@
 """Own-kind shapes for the décor types the kit could not draw (gen#1022, slice 6).
 
-Wall art, decorative objects, garden statues, faux florals and fountains, each a flat front
-drawing in the kit's house style with the record's fill on the product itself, drawn from the
-attributes a record states, as slices 1, 2 and 4's shapes (:mod:`kit_home_furniture`,
-:mod:`kit_storage_furniture`, :mod:`kit_bath_kitchen`) are: the variant axis that changes how the
-piece looks is a param, the drawn count of panels, pieces and basins is the stated count, and the
-material shows as a texture of its own (stone speckled, metal and resin with a sheen, a glaze, wood
-grain, see-through glass).
+Wall art, decorative objects, garden statues, faux florals and fountains, each in the kit's house
+style with the record's fill on the product itself. Wall art is a flat front drawing; the other
+four are drawn close up, lit from the left and shaded to the right, and fill half the product area
+(gen#1372). Each is drawn from the attributes a record states, as slices 1, 2 and 4's shapes
+(:mod:`kit_home_furniture`, :mod:`kit_storage_furniture`, :mod:`kit_bath_kitchen`) are: the variant
+axis that changes how the piece looks is a param, the drawn count of panels, pieces and basins is
+the stated count, and the material shows as a texture of its own (stone speckled, metal and resin
+with a sheen, a glaze, wood grain, see-through glass).
 
 =============  ============================================  ====================================
 shape          draws                                         params
@@ -34,7 +35,7 @@ against (a mat, a shelf, the ground) stays light. The kit's own ``ornament`` and
 (:mod:`kit_decor`) are unchanged, so no product drawn with them changes picture.
 
 ``drawings.render`` (:mod:`synthetic_ecommerce_data.drawings`) is the public call that draws
-these shapes in a finish; no generator product uses them yet.
+these shapes in a finish, and the built templates draw each of them (gen#1093).
 """
 
 # ruff: noqa: E501 -- param tables and SVG path literals read better whole than wrapped.
@@ -659,7 +660,7 @@ def faux_floral(
         out += _spray(200, 232, 178, 66, 25, [-188 + 14 * k for k in range(15)], flat=1.06)
         out += _spray(200, 236, 122, 52, 23, [-190 + 20 * k for k in range(11)], 1)
         out += _spray(200, 240, 72, 40, 20, [-170 + 32 * k for k in range(6)], 2)
-        tips = [(200 + x, y) for x, y in ((-118, 176), (-74, 104), (0, 78), (74, 104), (118, 176), (-42, 172), (44, 170))]
+        tips: list[tuple[float, float]] = [(200 + x, y) for x, y in ((-118, 176), (-74, 104), (0, 78), (74, 104), (118, 176), (-42, 172), (44, 170))]
         size = 36.0
     elif form == "topiary":
         out += [_rect(188, 200, 24, pot_top - 200, TRUNK, LW_DETAIL), _dot(200, 148, 116, LEAF, width=LW)]

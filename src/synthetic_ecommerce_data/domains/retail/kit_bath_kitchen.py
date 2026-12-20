@@ -1,11 +1,12 @@
 """Own-kind shapes for the bath and kitchen types the kit could not draw (gen#1022, slice 4).
 
-Floor and wall tile, bathroom vanities, cabinet and drawer pulls, bathroom sink faucets,
-bathroom storage and kitchen canisters, each a flat front drawing in the kit's house style with
-the record's fill on the product itself, drawn from the attributes a record states, as slices 1
-and 2's shapes (:mod:`kit_home_furniture`, :mod:`kit_storage_furniture`) are: the variant axis
-that changes how the piece looks is a param, and the drawn count of sinks, doors, drawers,
-handles, shelves and canisters is the stated count.
+Floor and wall tile, bathroom vanities, cabinet and drawer pulls, bathroom sink faucets, bathroom
+storage and kitchen canisters, each in the kit's house style with the record's fill on the product
+itself. Tile and pulls are flat front drawings; the other four are seen from in front and a little
+above, lit from the left, and fill half the product area (gen#1372). Each is drawn from the
+attributes a record states, as slices 1 and 2's shapes (:mod:`kit_home_furniture`,
+:mod:`kit_storage_furniture`) are: the variant axis that changes how the piece looks is a param,
+and the drawn count of sinks, doors, drawers, handles, shelves and canisters is the stated count.
 
 ============  ==============================================  ==================================
 shape         draws                                           params
@@ -37,7 +38,7 @@ parts in its metal, and what the product is drawn against (a worktop, a door, a 
 stays light.
 
 ``drawings.render`` (:mod:`synthetic_ecommerce_data.drawings`) is the public call that draws
-these shapes in a finish; no generator product uses them yet.
+these shapes in a finish, and the built templates draw each of them (gen#1093).
 """
 
 # ruff: noqa: E501 -- param tables and SVG path literals read better whole than wrapped.
