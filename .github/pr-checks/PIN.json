@@ -1,8 +1,8 @@
 {
   "source": "elastic/prism",
-  "commit": "53e41bef18f024db84a6e9398f9fcf330f1775ce",
+  "commit": "18061dd1e1e9a537f90ec3ce18991cbf07575a1d",
   "sha256": {
-    ".github/scripts/pr_quality.py": "8a09745cf4e4f99c050c8b7ff4f67e384fa922ac6a760cd9dbce219ea5925685",
+    ".github/scripts/pr_quality.py": "bed8b06eb47e33dd2324c3b45c85f779e6bc7132727e197ae84ba2d7fe67e76e",
     "scripts/added_lines.py": "81fa94547ab4a227ee6445229736d0c0ee7be9eff4c00ffd85bbc64d16427ce8",
     "scripts/changed_line_mutants.py": "d24d518dda62e06e68aa54861de610a77fbad6271497b3e791ead035309f88e7",
     "scripts/working_tree_subject.py": "344068799ea31290479b5fff4f3ed68bb910883174886b1c6a9d7e94940ec2d3",
