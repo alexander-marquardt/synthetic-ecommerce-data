@@ -357,3 +357,81 @@ def test_small_globes_aimed_down_hang_close_over_the_mirror():
         cy, r = re.findall(r'<circle cx="[\d.]+" cy="([\d.]+)" r="([\d.]+)"', group)[0]
         feet.add((float(cy) + float(r), float(r)))
     assert feet == {(224.0, 28.0)}
+
+
+# ------------------------------------------------------------------ what one branch decides
+
+
+def _calls(monkeypatch, module, name: str) -> list[tuple]:
+    """Every call of ``module.name`` from now on, which still draws."""
+    real, seen = getattr(module, name), []
+
+    def spy(*args, **kwargs):
+        seen.append(args)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(module, name, spy)
+    return seen
+
+
+@pytest.mark.parametrize(
+    ("spout", "top", "columns"),
+    [("arc", 128.0, 1), ("straight", 168.0, 0), ("waterfall", 172.0, 0)],
+)
+def test_only_a_wall_taps_arc_spout_rises_on_a_column(monkeypatch, spout, top, columns):
+    tubes = _calls(monkeypatch, kit_bath_kitchen, "_tube")
+    _drawn("sink_faucet", handles="1", spout=spout, mount="wall")
+    assert [t[:4] for t in tubes].count((144.0, top, 52.0, 40)) == columns
+
+
+def test_a_tower_stands_on_three_legs_and_a_wall_unit_on_none(monkeypatch):
+    legs = _calls(monkeypatch, kit_bath_kitchen, "_legs")
+    _drawn("bath_storage", form="wall", shelves="3", cabinet="none")
+    assert legs == []
+    _drawn("bath_storage", form="tower", shelves="3", cabinet="none")
+    assert [x for call in legs for x in call[0]] == [308.0, 94.0, 270.0]
+
+
+def test_towels_and_bottles_take_turns_on_a_tall_shelf_and_a_low_one_holds_towels(monkeypatch):
+    towels = _calls(monkeypatch, kit_bath_kitchen, "_towel")
+    bottles = _calls(monkeypatch, kit_bath_kitchen, "_bottle")
+    _drawn("bath_storage", form="tower", shelves="3", cabinet="none")
+    assert [t[0] for t in towels] == [126.0, 238.0] * 3
+    assert [b[0] for b in bottles] == [182.0] * 3
+    bottles.clear()
+    _drawn("bath_storage", form="over_toilet", shelves="3", cabinet="none")
+    assert bottles == []
+
+
+@pytest.mark.parametrize(("lid", "height", "wooden"), [("flat", 22.0, 0), ("wood", 30.0, 1)])
+def test_a_wood_lid_is_thicker_than_a_flat_one_and_grained(monkeypatch, lid, height, wooden):
+    rects = _calls(monkeypatch, kit_bath_kitchen, "_rect")
+    grain = _calls(monkeypatch, kit_bath_kitchen, "_grain")
+    _drawn("canister", count="1", body="ceramic", lid=lid)
+    assert [(r[3], r[4] == kit_bath_kitchen.WOOD_LID) for r in rects] == [(height, bool(wooden))]
+    assert len(grain) == wooden
+
+
+def test_wood_grain_runs_across_a_pieces_foot_and_another_texture_up_its_left_side(monkeypatch):
+    seen = _calls(monkeypatch, kit_decor_pieces, "_texture")
+    for form in ("sculpture", "lantern"):
+        for material in ("wood", "ceramic"):
+            _drawn("decor_object", form=form, material=material, pieces="1")
+    boxes = [(x, w, h) for _, x, _, w, h, *_ in seen]
+    assert [w > h for _, w, h in boxes] == [True, False, True, False]
+    assert [round(x + w, 1) <= 200 for x, w, _ in boxes] == [False, True, False, True]
+
+
+def test_a_lanterns_ring_is_open():
+    """The ring's inner oval runs the other way, so the fill leaves it open."""
+    svg = _drawn("decor_object", form="lantern", material="metal", pieces="1")
+    assert len(re.findall(r'd="M185\.0,[^"]*Z M208\.0,', svg)) == 1
+
+
+def test_a_single_box_is_wider_than_tall_and_a_single_sculpture_taller_than_wide(monkeypatch):
+    pieces = _calls(monkeypatch, kit_decor_pieces, "_piece")
+    for form in ("box", "sculpture"):
+        _drawn("decor_object", form=form, material="ceramic", pieces="1")
+    (box, sculpture) = [(p[4], p[5]) for p in pieces]
+    assert box[1] == pytest.approx(box[0] * 0.82)
+    assert sculpture[1] == pytest.approx(min(kit_decor_pieces.PIECE_H, sculpture[0] * 1.22))
