@@ -20,6 +20,7 @@ Checked on a fresh SMALL build (both serialisations) AND on the committed
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 from collections.abc import Iterator
@@ -128,11 +129,21 @@ def _entries(doc: dict[str, Any]) -> Iterator[dict[str, Any]]:
         yield from variant["attributes"]
 
 
-def _fresh() -> list[dict[str, Any]]:
+# Each generated build is made once per process: a shuffled order rebuilds a module
+# fixture on every switch. The lists are shared, so no test may change one.
+@functools.cache
+def _fresh_pair() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     catalog = generate(SMALL)
-    return list(emit.iter_nested(catalog)) + list(emit.iter_flat(catalog))
+    return list(emit.iter_nested(catalog)), list(emit.iter_flat(catalog))
 
 
+@functools.cache
+def _fresh() -> list[dict[str, Any]]:
+    nested, flat = _fresh_pair()
+    return nested + flat
+
+
+@functools.cache
 def _fresh_default() -> list[dict[str, Any]]:
     # The default size, built fresh rather than read from the golden: a defect
     # rare enough to miss SMALL (a rare row) still
@@ -443,11 +454,6 @@ def _golden_pair() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     flat = GOLDEN_NESTED.with_name("flat.jsonl")
     with flat.open(encoding="utf-8") as handle:
         return _golden(), [json.loads(line) for line in handle]
-
-
-def _fresh_pair() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    catalog = generate(SMALL)
-    return list(emit.iter_nested(catalog)), list(emit.iter_flat(catalog))
 
 
 @pytest.mark.parametrize("source", [_golden_pair, _fresh_pair], ids=["golden", "fresh SMALL"])
