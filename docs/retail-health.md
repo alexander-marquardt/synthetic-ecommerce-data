@@ -65,9 +65,9 @@ and a `row` helper. Each type has its own spec (`plasters.py`, `first_aid_kits.p
 
 | Type | Shape | Param, from the attribute | SKUs |
 |---|---|---|---|
-| Plasters | `plaster_box`: a carton with one plaster in front | `plaster` (`plaster_type`: Fabric, Waterproof, Clear, Blister, Sensitive) | a box of 6 to 80 (`piece_count`) |
+| Plasters | `plaster_box`: a wide carton with one large plaster in front | `plaster` (`plaster_type`: Fabric, Waterproof, Clear, Blister, Sensitive) | a box of 6 to 80 (`piece_count`) |
 | First Aid Kits | `first_aid_kit`, in green with the white cross of the first-aid sign | `case` (Soft Pouch, Hard case) | the kit's piece count |
-| Thermometers | `thermometer` | `kind` (`thermometer_type`: Digital Stick, Ear, Forehead) | one per style |
+| Thermometers | `thermometer`: a stick laid across its carton, an ear probe before its carton, or a forehead head on its grip | `kind` (`thermometer_type`: Digital Stick, Ear, Forehead) | one per style |
 | Blood Pressure Monitors | `bp_monitor`: a desk unit with an arm cuff, or a wrist unit | `fit` (Upper Arm, Wrist) | one per style |
 
 A row's drawing param is the lower-cased value of its attribute. A derived style that swaps the
@@ -84,7 +84,7 @@ brands and `row` helper. Each type has its own spec (`eye_drops.py`, `incontinen
 |---|---|---|---|
 | Eye Drops | `eye_drop_bottle`: a carton with the pack in front | `pack` (`eye_care_pack`: Dropper Bottle, Single-Dose Vials, Eye Wash) | a box of 20 to 60 vials (`piece_count`), else one per style |
 | Incontinence Pads | `pad_pack`: a soft pack with a pad on its front, one drop per absorbency step and a moon for overnight | `pad_absorbency` (Light, Medium, Heavy, Overnight) | a pack of 10 to 48 (`piece_count`) |
-| Walking Sticks | `walking_stick` on its rubber tip | `handle` (`handle_style`, shown as Handle style: Crook, Derby, Offset, T-Handle) | one per style |
+| Walking Sticks | `walking_stick`, laid on the slant from its rubber tip to its handle | `handle` (`handle_style`, shown as Handle style: Crook, Derby, Offset, T-Handle) | one per style |
 
 Each value of these params draws a different figure too (`tests/test_retail_health_care_968.py`).
 No walking stick is white: a white cane signals sight loss and is not a product color.

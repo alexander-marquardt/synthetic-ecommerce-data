@@ -287,7 +287,9 @@ cutlery, kitchen knives and utensils, glasses, chopping boards, colanders and br
 ([tableware-fill-1208](retail-prototype/tableware-fill-1208.md)), toothbrushes, razors, toothpaste,
 hairbrushes, hair straighteners, hair dryers, shampoo, conditioner, shower gel, shave gel,
 razor cartridges, mascara, face primers, setting sprays, serums, face masks, body mists,
-aftershaves, talc, sun creams, cotton buds, facial cleansers, deodorants and nail polish
+aftershaves, talc, sun creams, cotton buds, facial cleansers, deodorants, nail polish,
+supplement bottles, plasters, first-aid kits, thermometers, blood-pressure monitors, eye drops,
+walking sticks and tampons
 ([personal-care-fill-1207](retail-prototype/personal-care-fill-1207.md)), and desk,
 pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers,
 blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers and anti-vibration mats

@@ -20,6 +20,8 @@ Each param's values are the lower-cased attribute values of the spec rows (``typ
 sanitary_pads.py``, ``tampons.py`` and ``panty_liners.py``), so a derived style that swaps the
 absorbency, the wings, the applicator or the length draws what it states (gen#512). The shapes join
 :data:`kit.SHAPES` when :func:`kit.register_all` imports this module, as every ``kit_*`` module.
+
+The tampons fill at least half of the product area, lit and shaded on a ground shadow (#1207).
 """
 
 # ruff: noqa: E501 -- SVG path literals read better whole than wrapped (prototype only).
@@ -37,6 +39,7 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_beauty import _box, _lit_path
 from synthetic_ecommerce_data.domains.retail.kit_health_care import BOTTLE, DROP, _carton, _drop
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
@@ -105,27 +108,32 @@ def tampon_box(
 ) -> list[str]:
     """A carton of tampons and, in front of it, one tampon as the pack sells it."""
     out = _carton(paint, fill)
-    out += [_drop(110 + i * 30, 200, 8) for i in range(TAMPON_DROPS.get(absorbency, 2))]
+    out += [_drop(84 + i * 42, 206, 13) for i in range(TAMPON_DROPS.get(absorbency, 2))]
     if applicator == "non-applicator":  # a bare cotton tampon and its cord
         out += [
-            _rect(262, 196, 40, 104, BOTTLE, 18),
-            _line("M270,220 L294,220 M270,244 L294,244 M270,268 L294,268", LW_DETAIL),
-            _line("M282,300 Q276,326 286,350", 2.4, stroke=CORD),
+            *_lit_path(_box(266, 136, 330, 288, 28), BOTTLE),
+            _line("M278,172 L318,172 M278,208 L318,208 M278,244 L318,244", LW_DETAIL),
+            _line("M298,288 Q288,324 304,354", 4, stroke=CORD),
+            _highlight("M276,162 L276,264", 4, 0.5),
         ]
     elif applicator == "cardboard applicator":  # two straight card tubes, one in the other
         out += [
-            _rect(262, 170, 40, 100, CARD, 4),
-            _rect(268, 268, 28, 70, _shade(CARD, 0.12), 3),
-            _line("M262,206 L302,206", LW_DETAIL),
-            _line("M282,338 L282,356", 2.4, stroke=CORD),
+            *_lit_path(_box(276, 226, 320, 334, 4), _shade(CARD, 0.12)),
+            *_lit_path(_box(266, 92, 330, 240, 6), CARD),
+            _line("M266,142 L330,142", LW_DETAIL),
+            _line("M298,334 L298,356", 4, stroke=CORD),
+            _highlight("M275,104 L275,228", 4, 0.5),
         ]
     else:  # a smooth plastic barrel with a rounded tip, a ringed grip and a plunger
         out += [
-            _path("M262,270 L262,186 Q262,164 282,160 Q302,164 302,186 L302,270 Z", _tint(fill.base, 0.55)),
-            _rect(266, 268, 32, 30, _tint(fill.base, 0.3), 6),
-            _line("M268,276 L296,276 M268,284 L296,284 M268,292 L296,292", LW_DETAIL),
-            _rect(274, 296, 16, 46, _tint(fill.base, 0.65), 4),
-            _highlight("M270,186 L270,262", 4, 0.5),
+            *_lit_path(_box(284, 272, 312, 352, 6), _tint(fill.base, 0.65)),
+            *_lit_path(
+                "M266,232 L266,118 Q266,84 298,76 Q330,84 330,118 L330,232 Z",
+                _tint(fill.base, 0.55),
+            ),
+            *_lit_path(_box(272, 230, 324, 278, 8), _tint(fill.base, 0.3)),
+            _line("M275,242 L321,242 M275,254 L321,254 M275,266 L321,266", LW_DETAIL),
+            _highlight("M278,118 L278,220", 5, 0.5),
         ]
     return _label(out, label)
 

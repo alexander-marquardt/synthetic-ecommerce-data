@@ -57,6 +57,9 @@ PERSONAL_CARE_1207 = (
     # slice 2: kit_beauty and kit_skin
     "aftershave", "body_mist", "facial_cleanser", "mascara", "nail_polish", "primer", "serum",
     "setting_spray", "sun_cream", "talc",
+    # slice 3: kit_health and kit_health_care
+    "bp_monitor", "eye_drop_bottle", "first_aid_kit", "plaster_box", "supplement_bottle",
+    "thermometer", "walking_stick",
 )  # fmt: skip
 #: Slice 1's shapes, which labelled their shadow already.
 SLICE_1 = (
