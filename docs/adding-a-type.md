@@ -163,14 +163,17 @@ with `StandardsDataError: no extraction for '<standard>'`. A module may
 instead carry the table itself, as the lock nut does (see
 [Sources](#sources-and-provenance)).
 
-A threaded type that publishes `dia_thread_size` or `thread_size` and whose
+A threaded type that authors `Dia./Thread Size` or `Thread Size` and whose
 standard has no extraction declares the sizes that standard offers in its
 `SPEC`, as `sizes={standard: (size, ...)}`, stated apart from its table. The
 thread-size sweep in `tests/test_catalog_coverage.py` holds every declared size
 to reaching a document, and it fails, rather than skips, a standard that has
-neither an extraction nor a declaration. It reads `dia_thread_size` from
-every type, and `thread_size` only from a type that declares `sizes`: the
-breadth rows publish `thread_size` too and are built to no standard. A coarse
+neither an extraction nor a declaration. Both names are published as
+`thread_designation` (`1/4-20`) and `thread_size` (its diameter, `1/4`; #1408), so
+the sweep tells them apart by the name the type authored: it reads a
+`Dia./Thread Size` from every type, and a `Thread Size` only from a type that
+declares `sizes`, because the breadth rows author `Thread Size` too and are built
+to no standard. A coarse
 row is declared by its diameter (`M24`, `1/4`); a fine-pitch row by its whole
 designation (`M10x1`, `1/4-28`), because it is a size of its own. When the
 type's `dimension_provenance` is a sentence rather than a bare standard name,

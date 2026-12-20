@@ -182,6 +182,29 @@ def _exact(magnitude: str) -> Fraction:
     return Fraction(magnitude)
 
 
+#: A thread diameter written as a name: a gauge number (``#10``) or a metric size (``M12``).
+_THREAD_DIAMETER = re.compile(r"#(?P<gauge>[0-9]+)|M(?P<mm>[0-9]+(?:\.[0-9]+)?)")
+
+
+def _thread_diameter(published: str) -> dict[str, Any] | None:
+    """The value parts of a ``thread_size`` spelled ``#10`` or ``M12``, else ``None`` (gen#1408).
+
+    The spelling stays the value, because ``10`` and ``12`` alone name no thread. The gauge's
+    diameter is ASME B1.1's: 0.060 in plus 0.013 in a number."""
+    match = _THREAD_DIAMETER.fullmatch(published)
+    if match is None:
+        return None
+    if match["mm"]:
+        size, unit = Fraction(match["mm"]), "MMT"
+    else:
+        size, unit = Fraction(60 + 13 * int(match["gauge"]), 1000), "INH"
+    return {
+        "value": published,
+        "unit_code": unit,
+        "value_canonical": float(size * CANONICAL_PER_UNIT[unit]),
+    }
+
+
 def split(name: str, published: str, bare_unit: str | None = None) -> dict[str, Any]:
     """The value parts of one entry: ``value``, and when measured the unit and canonical.
 
@@ -205,7 +228,8 @@ def split(name: str, published: str, bare_unit: str | None = None) -> dict[str, 
         if match is not None:
             unit = bare_unit or UNIT_FOR_BARE_NAME.get(name)
     if match is None or unit is None:
-        return {"value": published}
+        named = _thread_diameter(published) if sanitize(name) == "thread_size" else None
+        return named or {"value": published}
     magnitude = _magnitude(match["number"])
     return {"value": magnitude, "unit_code": unit, "value_canonical": canonical(magnitude, unit)}
 

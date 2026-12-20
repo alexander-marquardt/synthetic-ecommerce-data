@@ -88,6 +88,13 @@ of elastic/prism#9935:
   SMALL build, a fresh default build and the committed golden (#79).
 * Anything else stays unitless text, including composite designators such as
   `1/4-20` and `M10x1.5`.
+* A thread is published as two rows (#1408): the whole designation under
+  `thread_designation` (`1/4-20`, unitless text), and its diameter under
+  `thread_size` in the unit it is written in (`1/4` in `INH`, `M12` in `MMT`). A
+  gauge number keeps its spelling: `#10` is `INH`, with the canonical 4.826 mm. A
+  type authors one name, `Dia./Thread Size` or `Thread Size`, which its titles,
+  copy and drawings read; `core/thread_rows.py` splits it as the document is
+  written, and no document carries `dia_thread_size`.
 
 The split is **read back out of** the published string, never computed from
 the generator's magnitude, so the two can never disagree: `3/8"` has no exact
