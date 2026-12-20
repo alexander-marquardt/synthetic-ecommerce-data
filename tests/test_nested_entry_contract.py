@@ -429,14 +429,14 @@ def _oracle_parts(key: str, spelling: str) -> dict[str, Any]:
     if match is None:
         return {"value": spelling}
     suffix = match["suffix"]
-    unit = ORACLE_UNIT_FOR_SUFFIX[suffix] if suffix else ORACLE_BARE_UNIT_FOR_KEY.get(key)
-    if unit is None:
+    bare_unit = ORACLE_UNIT_FOR_SUFFIX[suffix] if suffix else ORACLE_BARE_UNIT_FOR_KEY.get(key)
+    if bare_unit is None:
         return {"value": spelling}
     magnitude = match["number"].replace(",", "")
     if " " in magnitude:
         magnitude = magnitude.replace(" ", "-")
-    exact = UNITS[unit].canonical(_exact(magnitude))
-    return {"value": magnitude, "unit_code": unit, "value_canonical": float(exact)}
+    exact = UNITS[bare_unit].canonical(_exact(magnitude))
+    return {"value": magnitude, "unit_code": bare_unit, "value_canonical": float(exact)}
 
 
 def _golden_pair() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
