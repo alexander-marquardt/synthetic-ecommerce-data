@@ -7,7 +7,9 @@ The data contract is elastic/prism#9935's ruling (tracked here as #42):
 * a MEASURED value is fully split. ``value`` is the bare magnitude (``1/2``),
   ``unit_code`` is the only place the unit lives, and ``value_canonical`` is
   derived from the pair. A count is measured too (``C62``);
-* a composite designator (``1/4-20``, ``M10x1.5``) stays unitless text.
+* a composite designator (``1/4-20``, ``M10x1.5``) stays unitless text;
+* a thread diameter that is a name (``#10``, ``M12``) is measured and keeps its spelling
+  as ``value``, under ``thread_size`` alone (gen#1408).
 
 The split reads the PUBLISHED string, for the reason :mod:`.model` gives for
 ``value_num``: a number computed from the generator's own magnitude can disagree
@@ -175,34 +177,34 @@ def _magnitude(number: str) -> str:
     return re.sub(r"^([0-9]+) ([0-9]+/[0-9]+)$", r"\1-\2", number)
 
 
+#: A thread diameter written as a name: a gauge number (``#10``) or a metric size (``M12``).
+THREAD_DIAMETER = re.compile(r"#(?P<gauge>[0-9]+)|M(?P<mm>[0-9]+(?:\.[0-9]+)?)")
+
+
 def _exact(magnitude: str) -> Fraction:
+    """The number a measured entry's ``value`` states, in the entry's own unit.
+
+    A named thread diameter states one too: ``M12`` is 12 (mm), and ``#10`` is 0.190 (in) by
+    ASME B1.1, 0.060 in plus 0.013 in a number."""
+    if named := THREAD_DIAMETER.fullmatch(magnitude):
+        if named["mm"]:
+            return Fraction(named["mm"])
+        return Fraction(60 + 13 * int(named["gauge"]), 1000)
     if "-" in magnitude:
         whole, frac = magnitude.split("-")
         return int(whole) + Fraction(frac)
     return Fraction(magnitude)
 
 
-#: A thread diameter written as a name: a gauge number (``#10``) or a metric size (``M12``).
-_THREAD_DIAMETER = re.compile(r"#(?P<gauge>[0-9]+)|M(?P<mm>[0-9]+(?:\.[0-9]+)?)")
-
-
 def _thread_diameter(published: str) -> dict[str, Any] | None:
     """The value parts of a ``thread_size`` spelled ``#10`` or ``M12``, else ``None`` (gen#1408).
 
-    The spelling stays the value, because ``10`` and ``12`` alone name no thread. The gauge's
-    diameter is ASME B1.1's: 0.060 in plus 0.013 in a number."""
-    match = _THREAD_DIAMETER.fullmatch(published)
+    The spelling stays the value, because ``10`` and ``12`` alone name no thread."""
+    match = THREAD_DIAMETER.fullmatch(published)
     if match is None:
         return None
-    if match["mm"]:
-        size, unit = Fraction(match["mm"]), "MMT"
-    else:
-        size, unit = Fraction(60 + 13 * int(match["gauge"]), 1000), "INH"
-    return {
-        "value": published,
-        "unit_code": unit,
-        "value_canonical": float(size * CANONICAL_PER_UNIT[unit]),
-    }
+    unit = "MMT" if match["mm"] else "INH"
+    return {"value": published, "unit_code": unit, "value_canonical": canonical(published, unit)}
 
 
 def split(name: str, published: str, bare_unit: str | None = None) -> dict[str, Any]:

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from synthetic_ecommerce_data.core import thread_rows
+from synthetic_ecommerce_data.core import standard, thread_rows
 from synthetic_ecommerce_data.core.model import keyword_attribute, length_attribute
 
 GOLDEN = Path(__file__).resolve().parents[1] / "golden-catalog"
@@ -134,3 +134,38 @@ def test_a_dia_thread_size_that_names_no_pitch_is_refused() -> None:
     except ValueError as error:
         refused = "Dia./Thread Size" in str(error) and "M10" in str(error)
     assert refused
+
+
+@pytest.mark.parametrize(
+    ("value", "unit", "canonical", "number"),
+    [("M3", "MMT", 3.0, 3.0), ("#10", "INH", 4.826, 0.19), ("1/4", "INH", 6.35, 0.25)],
+)
+def test_the_standard_reads_a_thread_size_that_is_a_name(
+    value: str, unit: str, canonical: float, number: float
+) -> None:
+    """The stress build flattens documents through ``core/standard.py``, which read ``M3`` as a
+    bare number and crashed."""
+    entry = {
+        "key": "thread_size",
+        "name": "Thread size",
+        "value": value,
+        "unit_code": unit,
+        "value_canonical": canonical,
+    }
+    assert standard.check_entry("plant", entry) == []
+    assert standard._number(entry, frozenset()) == pytest.approx(number)
+    wrong = standard.check_entry("plant", entry | {"value_canonical": canonical + 1})
+    assert len(wrong) == 1 and "canonical" in wrong[0], wrong
+
+
+def test_the_standard_refuses_a_thread_name_under_another_key() -> None:
+    entry = {
+        "key": "length",
+        "name": "Length",
+        "value": "M3",
+        "unit_code": "MMT",
+        "value_canonical": 3.0,
+    }
+    assert standard.check_entry("plant", entry) == [
+        "plant: entry 'length' value 'M3' is not a bare number"
+    ]

@@ -44,7 +44,12 @@ from functools import lru_cache
 from typing import Any
 
 from synthetic_ecommerce_data.core import departments, size_charts
-from synthetic_ecommerce_data.core.entry import CANONICAL_PER_UNIT, RECIPROCAL_PER_UNIT, canonical
+from synthetic_ecommerce_data.core.entry import (
+    CANONICAL_PER_UNIT,
+    RECIPROCAL_PER_UNIT,
+    THREAD_DIAMETER,
+    canonical,
+)
 
 _STR, _INT, _NUM, _BOOL, _LIST = "str", "int", "number", "bool", "list"
 
@@ -162,7 +167,10 @@ def check_entry(where: str, entry: Any) -> list[str]:
         value = str(entry.get("value"))
         if unit not in CANONICAL_PER_UNIT and unit not in RECIPROCAL_PER_UNIT:
             out.append(f"{where}: entry {entry.get('key')!r} unit {unit!r} is not a known code")
-        elif not MAGNITUDE.fullmatch(value):
+        elif not (
+            MAGNITUDE.fullmatch(value)
+            or (entry.get("key") == "thread_size" and THREAD_DIAMETER.fullmatch(value))
+        ):
             out.append(f"{where}: entry {entry.get('key')!r} value {value!r} is not a bare number")
         elif canon != canonical(value, unit):
             out.append(
@@ -427,7 +435,8 @@ _DECIMAL = re.compile(r"^[0-9]+(?:\.[0-9]+)?$")
 
 def _number(entry: Mapping[str, Any], numeric_keys: frozenset[str]) -> float | None:
     """The entry's value as a number in its own unit: a measured entry's magnitude
-    (``28`` inches, as industrial's ``facets_num`` holds it), or a unitless one the
+    (``28`` inches, as industrial's ``facets_num`` holds it; a thread size ``M12`` is 12 and
+    ``#10`` is 0.19), or a unitless one the
     domain names numeric (a rating). ``None`` for anything else (a UK size "4")."""
     value = str(entry.get("value"))
     if entry.get("unit_code") is not None:
