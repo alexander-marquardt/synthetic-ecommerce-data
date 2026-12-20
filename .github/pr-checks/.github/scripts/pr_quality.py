@@ -3,7 +3,7 @@
 
     python3 <core>/.github/scripts/pr_quality.py plan <check> [--off TEXT]
     python3 <core>/.github/scripts/pr_quality.py run <check> --range A..B \\
-        [--path P ...] [--repo OWNER/NAME --pr N] [--off TEXT]
+        [--path P ...] [--repo OWNER/NAME --pr N] [--pr-body-file FILE] [--off TEXT]
     python3 <core>/.github/scripts/pr_quality.py pin <ruff|mypy>
     python3 <core>/.github/scripts/pr_quality.py baseline <ruff|mypy> \\
         --baseline FILE [--path P ...]
@@ -38,6 +38,10 @@ override core's. Each leg prints which one it read.
   ``--pr`` of ``--repo``, its tier routes read from the caller's
   ``.github/review_verdict_tiers.json``: a head with no ARM verdict at the tier
   its paths need fails the check.
+* ``dependency-lines``: ``.github/scripts/check_dependency_lines.py`` over the range
+  and the pull request's body in ``--pr-body-file``: an added direct dependency or a
+  changed base image with no ``Dependency:`` line citing a ruled name fails the check
+  (#16294). The names are core's, from ``contributing/dependencies.md``.
 
 A caller whose tree already has ruff or mypy findings lists them in a baseline
 file instead of turning the check off (#16701). ``baseline <check>`` writes that
@@ -90,6 +94,7 @@ CHECKS = (
     "prettier",
     "mutants",
     "review-verdict",
+    "dependency-lines",
 )
 
 #: Core's checkout: this file is ``<core>/.github/scripts/pr_quality.py``.
@@ -121,7 +126,7 @@ TOOL_CONFIGS = {
 TOOL_PINS = "tool-pins.lock"
 
 #: The checks that read the commit range.
-RANGED = ("commit-message", "no-ai", "mutants")
+RANGED = ("commit-message", "no-ai", "mutants", "dependency-lines")
 
 #: The directories ``mutants`` mutates when the caller names none.
 MUTANT_DIRS = ("src", "scripts")
@@ -335,6 +340,21 @@ def _review_verdict(repo: str, pr: str) -> int:
         [sys.executable, str(script), "--repo", repo, "--pr", pr]
         + ["--root", ".", "--tiers", TIERS_FILE]
     )
+
+
+def _dependency_lines(rng: str, body_file: str) -> int:
+    _commit_count(rng)
+    base, _sep, head = rng.partition("..")
+    script = CORE / ".github" / "scripts" / "check_dependency_lines.py"
+    status = _call(
+        [sys.executable, str(script), "--diff-range", f"{base}...{head}"]
+        + ["--pr-body-file", body_file, "--tree", "."]
+    )
+    if status not in (0, 1):
+        raise UsageError(
+            f"dependency-lines judged nothing (exit {status}); the line above says why"
+        )
+    return status
 
 
 class Finding(NamedTuple):
@@ -750,12 +770,15 @@ def run(
     repo: str = "",
     pr: str = "",
     baseline: str = "",
+    body_file: str = "",
 ) -> int:
     """Run ``check`` on the tree in the working directory; its exit status."""
     if check == "mutants":
         return _mutants(rng, paths)
     if check == "review-verdict":
         return _review_verdict(repo, pr)
+    if check == "dependency-lines":
+        return _dependency_lines(rng, body_file)
     paths = paths or ["."]
     if baseline:
         return judge(check, paths, rng, baseline)
@@ -810,6 +833,7 @@ def _parser() -> argparse.ArgumentParser:
             cmd.add_argument("--path", action="append", default=[], dest="paths")
             cmd.add_argument("--repo", default="")
             cmd.add_argument("--pr", default="")
+            cmd.add_argument("--pr-body-file", default="", help="dependency-lines only")
             cmd.add_argument("--baseline", default="", help="ruff and mypy only")
     sub.add_parser("pin").add_argument("tool", choices=PINNED)
     written = sub.add_parser("baseline")
@@ -852,8 +876,20 @@ def main(argv: list[str] | None = None) -> int:
             )
         if args.check == "review-verdict" and not (args.repo and args.pr):
             raise UsageError("review-verdict needs --repo and --pr")
+        if args.check == "dependency-lines" and not args.pr_body_file:
+            raise UsageError(
+                "dependency-lines needs --pr-body-file: the event names no pull request"
+            )
         baseline = _tree_path(args.baseline) if args.baseline else ""
-        status = run(args.check, args.rng, args.paths, args.repo, args.pr, baseline)
+        status = run(
+            args.check,
+            args.rng,
+            args.paths,
+            args.repo,
+            args.pr,
+            baseline,
+            args.pr_body_file,
+        )
     except UsageError as err:
         print(f"pr-quality: {err}", file=sys.stderr)
         return 2
