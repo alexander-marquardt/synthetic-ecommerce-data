@@ -23,7 +23,7 @@ from __future__ import annotations
 import functools
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -157,7 +157,7 @@ def _golden() -> list[dict[str, Any]]:
         return [json.loads(line) for line in handle]
 
 
-SOURCES = {
+SOURCES: dict[str, Callable[[], list[dict[str, Any]]]] = {
     "fresh SMALL build": _fresh,
     "fresh default build": _fresh_default,
     "committed golden nested.jsonl": _golden,
