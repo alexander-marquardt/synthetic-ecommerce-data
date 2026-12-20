@@ -10,6 +10,9 @@ straighteners, hair dryers, shampoo and conditioner, shower gel, shave gel and r
 Slice 2 is ``kit_beauty``, ``kit_beauty_cotton`` and ``kit_skin``: mascara, face primer, setting
 spray, serum, face masks, body mist, aftershave, talc, sun cream, cotton buds, facial cleansers,
 deodorants and nail polish.
+Slice 3 is ``kit_health``, ``kit_health_care`` and ``kit_health_feminine``: supplement bottles,
+plasters, first-aid kits, thermometers, blood-pressure monitors, eye drops, walking sticks and
+tampons.
 """
 
 from __future__ import annotations
@@ -52,6 +55,18 @@ TYPES = {
     ("Facial Cleanser", "facial_cleanser"): 24,
     ("Deodorant", "deodorant"): 33,
     ("Nail Polish", "nail_polish"): 114,
+    # slice 3: kit_health, kit_health_care and kit_health_feminine
+    ("Vitamins", "supplement_bottle"): 87,
+    ("Minerals", "supplement_bottle"): 60,
+    ("Omega Oils", "supplement_bottle"): 28,
+    ("Herbal Supplements", "supplement_bottle"): 44,
+    ("Plasters", "plaster_box"): 18,
+    ("First Aid Kits", "first_aid_kit"): 14,
+    ("Thermometers", "thermometer"): 7,
+    ("Blood Pressure Monitors", "bp_monitor"): 7,
+    ("Eye Drops", "eye_drop_bottle"): 11,
+    ("Walking Sticks", "walking_stick"): 7,
+    ("Tampons", "tampon_box"): 23,
 }
 FLOOR = 0.50
 #: The named exceptions, by (type, shape, a drawing param, its value) or (type, shape, None,
@@ -60,6 +75,7 @@ FLOOR = 0.50
 #: A toothbrush, a razor, a straightener and a hairbrush are a long thin outline: laid on the
 #: diagonal at full length, they cover their own width of it and no more. A toothpaste tube and a
 #: shave gel can are drawn at the true aspect of the pack sold, and so is a spray deodorant's can.
+#: A walking stick is a rod, laid on the slant like the toothbrush.
 FLOORS: dict[tuple[str, str, str | None, str | None], float] = {
     ("Toothbrush", "toothbrush", "power", "manual"): 0.13,
     ("Toothbrush", "toothbrush", "power", "battery"): 0.14,
@@ -80,6 +96,10 @@ FLOORS: dict[tuple[str, str, str | None, str | None], float] = {
     ("Toothpaste", "toothpaste", None, None): 0.32,
     ("Shave Gel", "shave_gel_can", None, None): 0.33,
     ("Deodorant", "deodorant", "applicator", "spray"): 0.37,
+    ("Walking Sticks", "walking_stick", "handle", "offset"): 0.14,
+    ("Walking Sticks", "walking_stick", "handle", "t-handle"): 0.15,
+    ("Walking Sticks", "walking_stick", "handle", "derby"): 0.15,
+    ("Walking Sticks", "walking_stick", "handle", "crook"): 0.16,
 }
 
 
@@ -212,3 +232,71 @@ def test_a_talc_puff_lid_draws_its_powder_puff_and_a_shaker_lid_its_holes():
     assert "#f7f1e6" not in shaker
     assert "M70,78 A130,34" in shaker
     assert "M70,78 A130,34" not in puff
+
+
+#: A mark only one value of a slice 3 shape's param draws, so a swapped branch is caught.
+HEALTH_MARKS = {
+    ("plaster_box", "plaster"): {
+        "fabric": 'cx="122.0" cy="274.0"',
+        "waterproof": "M322,212",
+        "clear": 'fill-opacity="0.55"',
+        "blister": 'rx="102.0"',
+        "sensitive": 'cx="134.0" cy="250.0"',
+    },
+    ("first_aid_kit", "case"): {"soft pouch": "M56,106", "hard case": "M46,152"},
+    ("thermometer", "kind"): {
+        "digital stick": ">36<",
+        "ear": ">37.1<",
+        "forehead": ">36.8<",
+    },
+    ("bp_monitor", "fit"): {"upper arm": ">118/76<", "wrist": ">118<"},
+    ("eye_drop_bottle", "pack"): {
+        "dropper bottle": "M258,152",
+        "single-dose vials": "M124,314",
+        "eye wash": "M290,294",
+    },
+    ("walking_stick", "handle"): {
+        "crook": "A64,64",
+        "derby": "Q152,4 200,4",
+        "offset": "Q152,52 190,40",
+        "t-handle": "rotate(45 ",
+    },
+    ("tampon_box", "applicator"): {
+        "plastic applicator": "M266,232",
+        "cardboard applicator": "M266,142",
+        "non-applicator": "M278,172",
+    },
+}
+
+
+@pytest.mark.parametrize("shape,key", HEALTH_MARKS, ids=lambda v: v)
+def test_a_health_shape_draws_the_mark_of_its_own_value_and_of_no_other(shape, key):
+    from synthetic_ecommerce_data.domains.retail import kit
+
+    kit.register_all()
+    marks = HEALTH_MARKS[(shape, key)]
+    for value in marks:
+        drawn = "".join(kit.SHAPES[shape]("#cccccc", _fill(), None, **{key: value}))
+        assert [v for v, mark in marks.items() if mark in drawn] == [value]
+
+
+def test_a_supplement_label_prints_only_the_name_and_the_form_it_is_given():
+    from synthetic_ecommerce_data.domains.retail import kit_health as kh
+
+    full = "".join(kh.supplement_bottle("#cccccc", _fill(), None, "Zinc", "Tablets"))
+    bare = "".join(kh.supplement_bottle("#cccccc", _fill(), None))
+    assert ">Zinc<" in full and ">Tablets<" in full and "scale(1.7)" in full
+    assert "<text" not in bare and "scale(1.7)" not in bare
+
+
+@pytest.mark.parametrize("digits", ["36", "118", "118/76"])
+def test_a_reading_fits_inside_its_display(digits):
+    import re
+
+    from synthetic_ecommerce_data.domains.retail import kit_health as kh
+
+    text = kh._screen(0, 0, 100, 200, digits)[1]
+    size = float(re.search(r'font-size="([\d.]+)"', text).group(1))
+    assert 80 < size * 0.62 * len(digits) <= 91
+    wide = kh._screen(0, 0, 900, 50, digits)[1]
+    assert 'font-size="31.0"' in wide
