@@ -72,8 +72,8 @@ close up in the same way, lit from the left and shaded to the right.
 | Storage Canister | 194 | 30.8%, 30.8% | 71.1%, 71.1% |
 | Bathroom Storage | 233 | 33.6%, 33.6% | 63.9%, 63.9% |
 | Vanity Unit | 670 | 44.6%, 44.6% | 67.8%, 67.8% |
-| Artificial Flowers | 217 | 15.9%, 15.9% | 66.2%, 66.2% |
-| Water Feature | 212 | 15.9%, 15.9% | 58.0%, 58.0% |
+| Artificial Flowers | 217 | 16%, 16% | 66.2%, 66.2% |
+| Water Feature | 212 | 16%, 16% | 58.0%, 58.0% |
 | Decorative Accessory | 344 | 29.5%, 29.5% | 54.5%, 54.5% |
 | Garden Statue | 263 | 36.6%, 36.6% | 52.8%, 52.8% |
 | Bench | 185 | 18.0%, 18.0% | 53.3%, 53.3% |
