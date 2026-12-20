@@ -61,6 +61,9 @@ PERSONAL_CARE_1207 = (
     "bp_monitor", "eye_drop_bottle", "first_aid_kit", "plaster_box", "supplement_bottle",
     "thermometer", "walking_stick",
 )  # fmt: skip
+#: kit_decor_pieces' shape that #1372 redraws standing on a labelled shadow; the catalogue draws
+#: it turned.
+DECOR_1372 = ("faux_floral",)
 #: Slice 1's shapes, which labelled their shadow already.
 SLICE_1 = (
     "produce_pile", "punnet", "loaf", "chocolate_box", "hot_chocolate", "milk_carton", "milk_jug",
@@ -164,13 +167,19 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
         in "".join(kit._drawn(kit.shapes()[shape], _FILL.base, _FILL, None, None))
     }
     labelled = set(NEWLY_LABELLED) | set(CLEANING_1213) | set(GOODS_1212) | set(TOYS_1209)
-    expected = labelled | set(ELECTRONICS_1210) | set(PERSONAL_CARE_1207)
+    expected = labelled | set(ELECTRONICS_1210) | set(PERSONAL_CARE_1207) | set(DECOR_1372)
     assert shadowed - set(SLICE_1) == expected
 
 
 @pytest.mark.parametrize(
     "shape",
-    NEWLY_LABELLED + CLEANING_1213 + GOODS_1212 + TOYS_1209 + ELECTRONICS_1210 + PERSONAL_CARE_1207,
+    NEWLY_LABELLED
+    + CLEANING_1213
+    + GOODS_1212
+    + TOYS_1209
+    + ELECTRONICS_1210
+    + PERSONAL_CARE_1207
+    + DECOR_1372,
 )
 def test_a_turned_product_of_each_newly_labelled_shape_stands_on_a_flat_shadow(shape: str) -> None:
     rec = _turned()[shape]

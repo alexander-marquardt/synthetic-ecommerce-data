@@ -55,8 +55,6 @@ CHAIR_STYLES = ("upholstered", "spindle", "cantilever", "bench")
 SIDE_KINDS = ("side", "bedside", "console", "nest")
 MIRROR_SHAPES = ("round", "arched", "rectangular", "sunburst")
 MIRROR_KINDS = ("wall", "full_length", "floor", "bathroom", "vanity")
-#: The dining bench's padded seat, three-quarters front: ``kit_home_variants.bench`` sits on it too.
-BENCH_SEAT = "M66,190 Q200,176 334,190 Q352,192 350,214 L346,244 L54,244 L50,214 Q48,192 66,190 Z"
 
 
 def _rect(x: float, y: float, w: float, h: float, fill: str, width: float = LW, rx: float = 0, cls: str = "") -> str:

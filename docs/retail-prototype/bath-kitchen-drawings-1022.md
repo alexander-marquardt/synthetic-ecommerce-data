@@ -6,7 +6,9 @@ kitchen classes the WANDS persona still lacked a drawing for, in order of produc
 slice adds them as kit shapes in
 `src/synthetic_ecommerce_data/domains/retail/kit_bath_kitchen.py`. Each one draws through
 `drawings.render` ([slice 2](render-and-finishes-1022.md)) in both finishes, at a product's own
-width, height and depth. No generator product uses them yet.
+width, height and depth. The built templates draw each of them (gen#1093). gen#1372 redrew
+all but `tile` and `cabinet_pull` larger, lit and shaded
+([home-furniture-fill-1372](home-furniture-fill-1372.md#bathroom-decor-bench-and-vanity-light)).
 
 Each shape is drawn from the attributes a record states. `kit_bath_kitchen.PARAMS` is each
 shape's table of params and the values it draws:

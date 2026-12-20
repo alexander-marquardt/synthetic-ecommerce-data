@@ -278,7 +278,9 @@ ball of segments in its opened foil;
 [chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do bar stools, office
-chairs, TV units, shoe storage, wall shelves and storage cabinets
+chairs, TV units, shoe storage, wall shelves, storage cabinets, faucets, storage canisters,
+bathroom storage, vanity units, artificial flowers, water features, decorative accessories, garden
+statues, benches and vanity lights
 ([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), saucepans, frying pans, casseroles,
