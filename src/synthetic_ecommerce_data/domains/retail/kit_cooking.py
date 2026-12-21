@@ -50,6 +50,7 @@ from synthetic_ecommerce_data.domains.retail.kit_appliances import (
     _rect,
     _shadow,
 )
+from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
 
 _FLOOR = 352
 _RING = "#c8463a"  # a ceramic zone's heating ring
@@ -162,23 +163,29 @@ def hob(paint: str, fill: Fill, label: str | None, kind: str = "induction", widt
 
 
 def cooker_hood(paint: str, fill: Fill, label: str | None, kind: str = "chimney", width: str = "60") -> list[str]:
-    """A cooker hood seen front on: a chimney over a flared canopy, or a slim hood in a wall cabinet."""
+    """A cooker hood seen front on and a little from below, across the product area: a chimney
+    over a flared canopy, or a slim hood under a wall cabinet; its lip, then its filters and lamps
+    underneath. A wider hood is drawn wider, from 284 units at 50 cm to the area's width at 100 cm
+    (gen#1372); it hangs on a wall, so no shadow falls on a floor."""
     cm = _int(width, 60)
-    w = 220 + (max(50, min(100, cm)) - 50) * 2.4
-    x, y = 200 - w / 2, 236
+    w = 284 + (max(50, min(100, cm)) - 50) * 1.2
+    x, y = 200 - w / 2, 226
     out: list[str] = []
     if kind == "integrated":
-        out += [_rect(x, 48, w, y - 48, WOOD, 3), _line(f"M200,56 L200,{y - 8}", LW_DETAIL)]
-        out += [_circle(190, y - 40, 4, STEEL, 1), _circle(210, y - 40, 4, STEEL, 1)]
+        out += [_rect(x, 30, w, y - 30, WOOD, 3), _line(f"M200,38 L200,{y - 8}", LW_DETAIL)]
+        out += [_lit(f"M{x + 8},38 L{x + w * 0.3},38 L{x + w * 0.16},{y - 8} L{x + 8},{y - 8} Z", 0.25), _dim(f"M{x + 4},{y - 30} L{x + w - 4},{y - 30} L{x + w - 4},{y - 4} L{x + 4},{y - 4} Z", 0.16)]
+        out += [_circle(186, y - 50, 5, STEEL, 1), _circle(214, y - 50, 5, STEEL, 1)]
     else:
-        out += [_rect(148, 40, 104, 132, paint, 2), _line("M148,132 L252,132"), _highlight("M160,52 L160,160", 4, 0.4)]
-        out.append(_path(f"M148,172 L252,172 L{x + w},{y} L{x},{y} Z", _tint(fill.base, 0.06)))
+        out += [_rect(130, 28, 140, 130, paint, 2), _line("M130,128 L270,128"), _lit("M138,34 L176,34 L176,152 L138,152 Z", 0.3), _dim("M236,34 L264,34 L264,152 L236,152 Z", 0.14)]
+        canopy = f"M122,158 L278,158 L{x + w},{y} L{x},{y} Z"
+        out += [_path(canopy, _tint(fill.base, 0.06)), _lit(f"M126,162 L170,162 L{x + w * 0.22},{y - 4} L{x + 6},{y - 4} Z", 0.3), _dim(f"M240,162 L274,162 L{x + w - 6},{y - 4} L{x + w * 0.8},{y - 4} Z", 0.14)]
     # the canopy's lip with its buttons, then the filters and lamps underneath it
-    out += [_rect(x, y, w, 34, paint, 3), _highlight(f"M{x + 10},{y + 8} L{x + w * 0.5},{y + 8}", 3, 0.4)]
-    out += [_circle(x + w * (0.4 + i * 0.05), y + 19, 4, STEEL_DARK, 1) for i in range(5)]
-    out.append(_path(f"M{x + 8},{y + 34} L{x + w - 8},{y + 34} L{x + w - 26},{y + 78} L{x + 26},{y + 78} Z", STEEL))
-    out += [_line(f"M{x + 30},{y + 44 + i * 9} L{x + w - 30},{y + 44 + i * 9}", 1.5) for i in range(4)]
-    out += [_circle(x + w * 0.25, y + 72, 7, "#fff3c4", LW_DETAIL), _circle(x + w * 0.75, y + 72, 7, "#fff3c4", LW_DETAIL)]
+    out += [_rect(x, y, w, 42, paint, 3), _highlight(f"M{x + 10},{y + 9} L{x + w * 0.5},{y + 9}", 3, 0.4), _dim(f"M{x + 3},{y + 30} L{x + w - 3},{y + 30} L{x + w - 3},{y + 40} L{x + 3},{y + 40} Z", 0.16)]
+    out += [_circle(x + w * (0.4 + i * 0.05), y + 20, 4, STEEL_DARK, 1) for i in range(5)]
+    out.append(_path(f"M{x + 8},{y + 42} L{x + w - 8},{y + 42} L{x + w - 28},{y + 104} L{x + 28},{y + 104} Z", STEEL))
+    out.append(_dim(f"M{x + 40},{y + 84} L{x + w - 40},{y + 84} L{x + w - 30},{y + 102} L{x + 30},{y + 102} Z", 0.12))
+    out += [_line(f"M{x + 34},{y + 54 + i * 11} L{x + w - 34},{y + 54 + i * 11}", 1.5) for i in range(4)]
+    out += [_circle(x + w * 0.25, y + 92, 7, "#fff3c4", LW_DETAIL), _circle(x + w * 0.75, y + 92, 7, "#fff3c4", LW_DETAIL)]
     return out
 
 
