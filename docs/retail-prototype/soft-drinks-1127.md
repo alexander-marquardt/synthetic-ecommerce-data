@@ -27,12 +27,15 @@ drawing params), and `kit_soft_drinks.container` reads what that pack is sold in
 Sizes are real (height, diameter) in mm (`kit_soft_drinks.DIMENSIONS`). A bottle's drink is its
 flavor's color as poured (`LIQUIDS`: a cola dark, a cloudy lemonade pale), seen through the
 clear wall; a can is printed in it. The elements carry classes: `bottle`, `can`, `drink`,
-`cap`, `ring`, `foot`, `wrap`, `livery`, `carrier`, `shade` and `ground` (the shadow).
+`cap`, `ring`, `foot`, `wrap`, `livery`, `carrier`, `shade`, `body-sheen` and `body-shade` (a
+white band down a bottle's or can's body and a dark one, `kit_drinks.lit_bands`, gen#1372) and
+`ground` (the shadow).
 
 **The size.** A bottle follows the wine bottle's rule: the line's largest single (the `largest`
 param, a multipack left out) spans `FULL_SHARE` 0.97 of the product area's height, and a smaller
 one steps down by its real height ratio to the power `STEP_POWER`, never below `MIN_SHARE` 0.8
-of it. A can is short and wide, so it is drawn at the full height, and a multipack's cans fill
+of it. A can is short and wide, so it stands from the baseline to the area's top (`CAN_HEIGHT`,
+gen#1372: a 330ml can then covers 0.502 of the area), and a multipack's cans fill
 the area's width. No `pack_scale` factor applies (`pack_scale.SELF_SIZED`), and the multipack
 draws its own count, so `pack_copies` lays out no copies (`pack_copies.SELF_DRAWN_SHAPES`).
 
