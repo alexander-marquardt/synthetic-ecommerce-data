@@ -13,6 +13,10 @@ go first on ``PATH``:
   is how a case makes something change mid-run. With ``FAKE_UV_DNS_DOWN`` it
   also plays a network whose lookups fail: a build that is not offline
   (``UV_OFFLINE=1``) stops on the error uv printed when that happened (#178).
+  Once all of that has run, an ``ecom-generate build`` on a tree whose inputs
+  (``src/``, ``pyproject.toml``, ``uv.lock``) this worker has built before
+  writes that build's files and prints its output instead of building again
+  (``tests/merge_pr_build_store.py``, #790): about 18 s off each case.
 
 The script's own checks are narrowed to one test (``MERGE_PR_CHECKS``): what is
 under test is the script's order of operations, not the suite.
@@ -42,6 +46,7 @@ SCRIPT = REPO / "scripts" / "merge_pr.sh"
 SCRIPT_PARTS = REPO / "scripts" / "merge_pr"
 JOBS_SCRIPT = REPO / "scripts" / "local_ci_jobs.py"
 GUARD_SCRIPT = REPO / "scripts" / "local_ci_guard.py"
+BUILD_STORE = Path(__file__).resolve().parent / "merge_pr_build_store.py"
 sys.path.insert(0, str(REPO / "scripts"))
 import local_ci_jobs  # noqa: E402 -- the parser the test reads NOT_A_CHECK from
 
@@ -167,6 +172,10 @@ MSG
     touch "$FAKE_GH_LOG.skipped"
     exit 0
   fi
+  # A tree whose inputs this worker has built before gets that build's files and output (#790).
+  if [ -n "${FAKE_UV_BUILD_STORE:-}" ] && [[ " $* " == *" ecom-generate build "* ]]; then
+    exec "$FAKE_UV_PYTHON" -I "$FAKE_UV_BUILD_STORE_TOOL" "$FAKE_UV_BUILD_STORE" -- "$REAL_UV" "$@"
+  fi
 fi
 # A case about one of the two rebuilds below runs its real module on the merged tree, with
 # only the slow part read from a committed file (#790): the command's last words are swapped
@@ -218,8 +227,8 @@ exec "$REAL_UV" "$@"
 """
 )
 
-#: Each case builds its own throwaway origin (30 to 80 s) and shares no fixture, so the
-#: cases spread over the xdist workers instead of sharing one (tests/xdist_groups.py).
+#: Each case builds its own throwaway origin (about 10 s once a worker has stored the build) and
+#: shares no fixture, so the cases spread over the xdist workers (tests/xdist_groups.py).
 XDIST_SPREAD = True
 
 pytestmark = pytest.mark.skipif(shutil.which("uv") is None, reason="the script runs uv")
@@ -320,6 +329,10 @@ def world(tmp_path: Path, tmp_path_factory: pytest.TempPathFactory) -> dict:
         (bin_dir / name).chmod(0o755)
     env.update(
         REAL_UV=str(shutil.which("uv")),
+        # Each worker's builds, by their inputs (tests/merge_pr_build_store.py, #790).
+        FAKE_UV_BUILD_STORE=str(tmp_path_factory.getbasetemp() / "merge-pr-builds"),
+        FAKE_UV_BUILD_STORE_TOOL=str(BUILD_STORE),
+        FAKE_UV_PYTHON=sys.executable,
         PATH=f"{bin_dir}{os.pathsep}{env['PATH']}",
         FAKE_ORIGIN=str(origin),
         FAKE_GH_LOG=str(tmp_path / "gh.log"),

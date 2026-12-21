@@ -14,8 +14,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import merge_pr_build_store as store
 import pytest
+
+import merge_pr_build_store as store
 
 #: The stand-in build: what it writes depends on every byte of ``src/``, as the real build's does.
 _BUILD = r"""
