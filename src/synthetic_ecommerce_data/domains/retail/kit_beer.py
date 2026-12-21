@@ -25,7 +25,7 @@ A drawing that shows its count takes no copies (``pack_copies.SELF_DRAWN_SHAPES`
 THE SIZE. A bottle follows the wine bottle's rule (:mod:`kit_drinks`): the line's ``largest``
 single bottle spans ``FULL_SHARE`` of the product area's height and a smaller one steps down
 by its real height ratio to the power ``STEP_POWER``, never below ``MIN_SHARE`` of it. A can
-stands at the full height wherever it is sold. A 4-pack fills the area's width. No
+stands from the baseline to the area's top wherever it is sold. A 4-pack fills the area's width. No
 ``pack_scale`` factor applies.
 
 THE COLOR. The beer's color is its flavor's (``fill.base``: a lager gold, a stout dark, a fruit
@@ -52,6 +52,7 @@ from synthetic_ecommerce_data.domains.retail.kit_drinks import (
     pack_of,
 )
 from synthetic_ecommerce_data.domains.retail.kit_soft_drinks import (
+    CAN_HEIGHT,
     CLEAR,
     CLEAR_HIDES,
     _ground,
@@ -132,11 +133,11 @@ def dimensions(form: str, ml: float) -> tuple[float, float]:
 def drawn_height(pack_size: str, largest: str, sold_in: str = "can") -> float:
     """The container's drawn height in kit units: a glass or PET bottle against the line's
     ``largest`` single bottle as a wine bottle is (:func:`kit_drinks.drawn_height`), a can always
-    at the full height."""
+    from the baseline to the area's top (``kit_soft_drinks.CAN_HEIGHT``)."""
     full = FULL_SHARE * PRODUCT_SPAN
     form, _, ml = container(pack_size, sold_in)
     if form == "can":
-        return full
+        return CAN_HEIGHT
     top_form, _, top_ml = container(largest, sold_in) if largest else (form, 1, ml)
     ratio = min(1.0, dimensions(form, ml)[0] / dimensions(top_form, top_ml)[0])
     return full * max(MIN_SHARE, ratio**STEP_POWER)

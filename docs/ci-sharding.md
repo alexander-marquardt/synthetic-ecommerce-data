@@ -807,7 +807,8 @@ runs two pytest sessions:
    `Content-Length` is asked again, not opened as a broken zip. Run 47822504152's `tests (2)` lost
    its 2147 passed tests to one 404 so. Each such answer is said with its URL and asked again on the next poll; a
    401, 403 or other 4xx is red at once. The wait is red when a leg ended without success, or
-   after 900 s, and its line names each leg's state. Then the files that read a build
+   after 900 s, and its line names each leg's state and, when a request failed, the URL that
+   failed last with its last error (`last failed: <url> answered 503, ...`). Then the files that read a build
    (`--reads`) run with `RETAIL_FIGURES_CACHE` and `SHARED_BUILDS_DIR` set, as before. A red wait
    is a red step, and those files do not run.
 
@@ -873,6 +874,30 @@ from `test_catalog_brands_voice`. A file it takes in that reads nothing only wai
 the first session already outlasts. On main the two free collections fell to about 40 s and 2 s.
 `tests/test_templates_memo_1035.py` and `tests/test_ci_shared_builds_1035.py` pin both. Done-when
 2 is measured again on the push runs after this merges.
+
+## The merged-tree job holds a slot (#1035)
+
+The 40 push runs after #1336 (47925590170 to 50719346659) took a median 15.8 min, 10 of 40 under
+15. Their slowest Tests step was 610 to 755 s (median 693 s), under 670 s in 12 of 40, and the
+shard that ended a run was the last to start, a median 6.3 min in. A push run has 15 runner jobs
+(the 12 `tests` shards, the two `ceiling-catalogue` legs and `main-merged-tree`) on 12 slots, so
+three shards wait for a slot. The third waits for `main-merged-tree`, which held its slot 5.8 to
+6.2 min: its check step took 335 to 349 s, mostly `tests/test_type_seam.py`, whose 300 s of
+weights ran on one of the runner's 2 workers, since `--dist loadgroup` keeps a module's tests on
+one worker.
+
+Two changes shorten it. `tests/test_type_seam.py` sets `XDIST_SPREAD = True`
+(`tests/xdist_groups.py`): its 11 slow cases (18 to 43 s each) are independent and share only the
+per-process small build, so they spread over the workers. And `main-merged-tree` runs
+`PYTEST_ADDOPTS="-n 4 --dist loadgroup"`, one worker per CPU of its `--cpus 4` container, in
+place of `-n auto`, which the runner caps at 2 for the shards' memory: the checks' recorded peaks
+(`scripts/ci_module_peaks.json`) come to about 3,455 MB on 4 workers, under
+`ci_shards.SHARD_PEAK_MB` (4,944 MB). Locally, `pytest -q -n N --dist loadgroup $(scripts/merge_pr.sh
+--print-checks)` took 282 s on main on 2 workers, 226 s with the spread on 2, and 122 s with the
+spread on 4 (peak 391 MB a worker); CI ran about 1.2 times the local time (345 s to 282 s).
+`tests/test_ci_merged_tree_1035.py` pins both: a check file over the group budget spreads, and the
+job's workers match its CPUs while their peaks fit. Done-when 2 is measured again on the push runs
+after this merges.
 
 ## Where the jobs run (#596)
 

@@ -32,8 +32,9 @@ A form is a profile of `(height share, radius share)` points joined by a monoton
 point. The record's color is the wine's own. Below the fill line it is drawn through the glass
 (`through_glass`: mixed with the glass's color by how much that glass hides), so a white in
 flint glass shows its straw and a red in green glass shows dark. The elements carry classes:
-`bottle` (the glass, and a sparkling bottle's cork), `wine`, `capsule` (the foil) and `ground`
-(the shadow).
+`bottle` (the glass, and a sparkling bottle's cork), `wine`, `capsule` (the foil), `body-sheen`
+and `body-shade` (a white band down the body's left and a dark one down its right,
+`kit_drinks.lit_bands`, gen#1372) and `ground` (the shadow).
 
 **The size is the bottle's own.** Each SKU draws its own `pack_size` (a per-SKU drawing param)
 at that size's real height and diameter (`DIMENSIONS`, mm), so a magnum is stouter than a 750ml.

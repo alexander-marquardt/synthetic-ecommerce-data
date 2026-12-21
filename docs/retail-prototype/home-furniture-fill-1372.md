@@ -86,4 +86,54 @@ shadow, and where the parts of each form are drawn.
 
 ![The first SKU of each of the ten types, before (top) and after (bottom)](../images/bath-decor-fill-1372.png)
 
-The issue's other kits (plants, appliances, drinks, bags and small goods) are still to be redrawn.
+## Wine, beer and soft drinks
+
+The third round is the drinks: the wine, Champagne and fortified wine of `kit_drinks`, the beer,
+cider and perry of `kit_beer`, and the soft drink, ginger beer and root beer of
+`kit_soft_drinks`. Each bottle and can was drawn as one flat color, with nothing to light or
+shade it. Now each body has two bands across it, a white one down the left at 22% opacity and a
+dark one down the right at 16% (`kit_drinks.lit_bands`), so it reads as rounded. A can now
+stands from the baseline to the product area's top (`kit_soft_drinks.CAN_HEIGHT`), not at 0.97 of
+it, so a 330ml can covers just over half the area.
+
+A single bottle cannot fill half the area. It is drawn at its real proportions (the 2026-11-15
+ruling, as on the [wine bottle](wine-bottles-1127.md), [beer](beer-1127.md) and
+[soft drinks](soft-drinks-1127.md) pages), and a wine bottle's height is about four times its
+width. Drawing it wider would show a different product. So each container has its own measured
+floor, as the dish soap and toilet cleaner do on gen#1213:
+
+| container | sizes, floor |
+|---|---|
+| Bordeaux wine bottle | 375ml 14%, 500ml 15%, 750ml 17%, 1l 20%, 1.5l 22% |
+| Burgundy wine bottle | 375ml 16%, 750ml 18%, 1.5l 23% |
+| sparkling wine bottle | 200ml 19%, 375ml 15%, 750ml 17%, 1.5l 20% |
+| beer bottle | 330ml 18%, 500ml 18%, 750ml 22% |
+| beer PET bottle | 2l 24% |
+| 440ml can | 39% (a tall can, 66 by 148 mm) |
+| soft drink glass bottle | 200ml 15%, 330ml 16% |
+| soft drink PET bottle | 500ml 18%, 1l 21%, 1.5l 22% |
+
+A 330ml can and every multipack (a beer 4-pack or basket, a soft drink multipack) are held to
+50%.
+
+| type | SKUs | before, smallest and median | now, smallest and median |
+|---|---|---|---|
+| Wine | 318 | 18.7%, 22.4%, flat | 18.7%, 22.4% |
+| Champagne | 36 | 15.7%, 17.2% | 15.7%, 17.2% |
+| Fortified Wine | 100 | 15.5%, 17.6%, flat | 15.5%, 17.6% |
+| Beer | 420 | 39.4%, 49.96%, flat | 39.6%, 50.2% |
+| Cider | 90 | 18.9%, 18.9%, flat | 18.9%, 18.9% |
+| Perry | 36 | 18.9%, 18.9%, flat | 18.9%, 18.9% |
+| Soft Drink | 357 | 22.7%, 57.1%, flat | 22.7%, 57.1% |
+| Ginger Beer | 3 | 16.7%, 16.7%, flat | 16.7%, 16.7% |
+| Root Beer | 3 | 49.96%, 49.96%, flat | 50.2%, 50.2% |
+
+These are the sweep's rows, which measure the built templates. Eight of the nine types were flat
+by #1129's measure before, and none is now. `tests/test_drinks_fill_1372.py` measures all 1,363
+SKUs of the nine types. Each one must reach 50%, or its container's floor for a single bottle or
+a 440ml can, and must have a highlight and a shadow and not be flat. It also checks that every
+named floor is under half, and that it belongs to a container the built templates draw.
+
+![The first SKU of each of the nine types, before (top) and after (bottom)](../images/drinks-fill-1372.png)
+
+The issue's other kits (plants, appliances, bags and small goods) are still to be redrawn.

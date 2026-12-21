@@ -14,7 +14,7 @@ wine_bottle     a wine bottle of its style: Bordeaux (high            wine, pack
                 sparkling bottle with a mushroom cork under a wire
                 cage (sparkling, Champagne). A foil capsule, the
                 glass of the style, the wine's color through it,
-                a front label, a highlight and a ground shadow.
+                a front label, a sheen and a shade, a ground shadow.
 ==============  ===================================================  ==================
 
 THE SIZE. Each SKU draws its own ``pack_size`` (a per-SKU drawing param, as a pizza's is), at the
@@ -65,6 +65,20 @@ FULL_SHARE = 0.97
 MIN_SHARE = 0.8
 #: How much of the real height step between two sizes is drawn: the real ratio to this power.
 STEP_POWER = 0.3
+#: A round body lit from the left (gen#1372): a sheen band and a shade band down it, each from
+#: and to a share of its half width either side of its center, so no one color paints most of it.
+SHEEN, SHADE = (-0.8, -0.45), (0.4, 0.97)
+
+
+def lit_bands(cx: float, half: float, top: float, foot: float) -> list[str]:
+    """A white sheen on the left and a dark shade on the right of a bottle's or can's round body
+    ``half`` wide either side of ``cx``, from ``top`` down to ``foot``, over its label too."""
+
+    def band(span: tuple[float, float], fill: str, alpha: float, cls: str) -> str:
+        x0, x1 = (cx + k * half for k in span)
+        return f'<path class="{cls}" d="M{x0:.1f},{top:.1f} L{x1:.1f},{top:.1f} L{x1:.1f},{foot:.1f} L{x0:.1f},{foot:.1f} Z" fill="{fill}" fill-opacity="{alpha:g}" stroke="none"/>'
+
+    return [band(SHEEN, "#ffffff", 0.22, "body-sheen"), band(SHADE, "#000000", 0.16, "body-shade")]
 
 
 @dataclass(frozen=True)
@@ -372,6 +386,7 @@ def wine_bottle(paint: str, fill: Fill, label: str | None, wine: str = "red", pa
             _shade(glass, 0.6),
         ),
         *_panel(CX - width / 2, label_y, width, label_top - label_y, label, 30, rim=_rim(half)),
+        *lit_bands(CX, half, BASE_Y - body_top * glass_h, BASE_Y - 0.02 * glass_h),
         _path(
             _outline(form, glass_h, half, form.capsule, lip, 1.2),
             style.foil,
