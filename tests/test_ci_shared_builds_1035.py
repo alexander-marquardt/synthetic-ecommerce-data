@@ -226,7 +226,7 @@ class FakeApi:
         self.now += seconds
 
 
-RUNNING = {
+RUNNING: dict[str, tuple[str, str | None]] = {
     "ceiling-catalogue (ceiling)": ("in_progress", None),
     "ceiling-catalogue (hundred_k)": ("in_progress", None),
 }
