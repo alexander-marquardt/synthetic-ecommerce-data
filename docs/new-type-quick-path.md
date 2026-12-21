@@ -141,7 +141,11 @@ registry finds the module and feeds the scaled build; the decoy tables find `fea
    whatever was imported first, so `tests/test_kit_shapes_1039.py` refuses one (#1039). Look at
    it (import the kit module first, with `src/synthetic_ecommerce_data/domains/retail` on
    `sys.path`): `kit.render("name", kit.Fill("solid", "#c8312e"), params={...})`, write the SVG
-   to a file and `rsvg-convert -o shape.png shape.svg`.
+   to a file and `rsvg-convert -o shape.png shape.svg`. The drawing must paint at least 50% of the
+   product area (`house_styles.TURN_AREA`) at the type's most common pack:
+   `tests/test_fill_floor_1373.py` measures every retail type and fails one under 50% that
+   `tests/data/picture_fill_exceptions_1373.json` does not list with its area and an open issue
+   owning its redraw ([fill-floor-1373](retail-prototype/fill-floor-1373.md)).
 2. **Write the rows** in the spec: each style is a `Row` of colors times a SKU axis (`sizes`, or
    the measured `size_key` axis with its unit in the spec's `options=`). The six main colors are spread
    across the styles (every type has red, blue, green, yellow, black and white somewhere, gen#275;
