@@ -41,6 +41,7 @@ from synthetic_ecommerce_data.domains.retail import (
     picture_products,
     scale,
     sku_prices,
+    templates_hold,
     type_registry,
 )
 from synthetic_ecommerce_data.domains.retail.build_preview4 import samples
@@ -165,7 +166,13 @@ def tier_figures() -> dict[str, Any]:
 
 
 def measure() -> dict[str, Any]:
-    """Every total, from the seed-0 build run to its ceiling."""
+    """Every total, from the seed-0 build run to its ceiling, with the templates built once a
+    ``baseline`` (:func:`templates_hold.held`, #1035)."""
+    with templates_hold.held():
+        return _measured()
+
+
+def _measured() -> dict[str, Any]:
     authored = [r for recs in samples().values() for r in recs]
     parts = {
         "authored": authored,

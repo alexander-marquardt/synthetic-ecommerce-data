@@ -169,6 +169,7 @@ from synthetic_ecommerce_data.domains.retail import (
     smart_home_rows,
     stable_ids,
     style_table,
+    templates_hold,
     tilt_audit,
     type_registry,
 )
@@ -203,6 +204,7 @@ from synthetic_ecommerce_data.domains.retail.scale_text import (
     _sku_values,
     _swap,
     _title,
+    state_lines,
     twin_key,
     value_pools,
     variable_keys,
@@ -378,6 +380,7 @@ def exempt_problems() -> list[str]:
 PLANTED_SECTIONS = ("Observed failure classes", "Planted distractors", "Gift bag distractors")
 
 
+@templates_hold.shared
 def templates(baseline: bool = True) -> list[dict]:
     """The authored styles, then every shared row module and the specs (:func:`family_docs`, in
     the order of :data:`type_registry.BUILD_SOURCES`), then the plain styles of
@@ -409,7 +412,7 @@ def templates(baseline: bool = True) -> list[dict]:
     body = neckline_rows.complete(body)  # gen#181: every top, dress and knit states its neckline
     body = dress_features.apply(body)  # gen#922: a Wrap Dress draws its wrap, decoys included
     body = net_volume.state_title_volumes(body)  # gen#347: a volume the title states is the field
-    body = _state_lines(body)  # gen#623: a range a row carries is also its Line
+    body = state_lines(body)  # gen#623: a range a row carries is also its Line
     body = line_grammar.lead_with_brand(body, _line)  # gen#664: a model follows its brand
     if baseline:
         body = main_colors.author_plain(body)
@@ -432,7 +435,8 @@ def templates(baseline: bool = True) -> list[dict]:
     # The wands-inspired products (gen#1093) are left out of both passes too, and take their own
     # below, so no style above them loses a main color or a sale price to one of them.
     pictured = picture_products.ids()
-    seeded = [r for r in tpls if r["product_id"] not in kids | films | pictured]
+    apart = kids | films | pictured  # once, not once a template (#1035)
+    seeded = [r for r in tpls if r["product_id"] not in apart]
     done = main_colors.complete(seeded, skip) if baseline else seeded
     done = sale_share.apply_all(done, DECOY_IDS | skip | planted)
     # The Kids rows then take a sale pass of their own, so their leaves hold sale products and the
@@ -461,16 +465,6 @@ def templates(baseline: bool = True) -> list[dict]:
     # share (above), take one more pass; every other row keeps its price.
     shod = shoe_grid.apply([by_id.get(r["product_id"], r) for r in tpls])
     return sale_share.apply_all(shod, {r["product_id"] for r in shod} - kids)
-
-
-def _state_lines(recs: list[dict]) -> list[dict]:
-    """A row with a ``product_line`` states it as a ``Line`` attribute too (gen#623): the
-    export keeps the first as ``series``, and a shopper filters on the second."""
-    for rec in recs:
-        line = rec.get("product_line")
-        if line and not any(a["key"] == "line" for a in rec["attributes"]):
-            rec["attributes"].append(attr("line", "Line", str(line)))
-    return recs
 
 
 def derivable(tpls: list[dict]) -> list[dict]:
@@ -689,10 +683,12 @@ def build(skus: int, seed: int = 0) -> Scaled:
     ones out past the target, and moves nothing else (gen#626)."""
     tpls = templates()
     records: list[dict] = []
+    held = 0  # the records' SKUs, kept as they come, not summed again a template (#1035)
     for r in tpls:
-        if sum(x["sku_count"] for x in records) >= skus:
+        if held >= skus:
             return Scaled(records, {})
         records.append(r)
+        held += r["sku_count"]
     base = derivable(tpls)
     pools = value_pools(base)
     # Every template, grocery too: a derived style that draws a grocery brand (EXTRA_BRANDS)
