@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+import type_gates
 from synthetic_ecommerce_data.core import emit, typespec
 from synthetic_ecommerce_data.core.config import SMALL, GeneratorConfig, small
 from synthetic_ecommerce_data.core.model import Catalog
@@ -652,17 +653,48 @@ def test_every_type_built_alone_is_its_slice_of_the_whole_build(size: str) -> No
     )
 
 
-#: The two tests each type gate file carried before #790. Each rebuilt the whole catalogue once
-#: per type, 2,566 s of push-to-main run 45957873124; the test above checks that seam once.
+def test_every_type_builds_as_the_committed_golden_has_it() -> None:
+    """Every type builds today as ``golden-catalog/flat.jsonl`` has it, and a red names the types
+    that moved (#790).
+
+    This sees what the seam test above cannot: a shared helper edited for one type moves the
+    other types on both sides of that comparison alike, but not on the committed golden's side.
+    ``tests/test_catalog_golden.py`` holds the whole file to a fresh build; this names the moved
+    types. Each type gate file carried a copy of it before #790, one whole default build per
+    worker and module: 49 items, 491 s of push-to-main run 45957873124.
+    """
+    report = type_gates.others_moved_from_the_golden(None)
+    assert report is None, report
+
+
+def test_the_golden_check_names_every_moved_type_and_spares_only_the_key_it_is_given(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    golden = {"a": ['{"sku": "a-1"}'], "b": ['{"sku": "b-1"}'], "c": ['{"sku": "c-1"}']}
+    fresh = {**golden, "b": ['{"sku": "b-2"}'], "c": ['{"sku": "c-2"}']}
+    monkeypatch.setattr(type_gates, "_golden_by_type", lambda: golden)
+    monkeypatch.setattr(type_gates, "_fresh_by_type", lambda: fresh)
+    report = type_gates.others_moved_from_the_golden(None)
+    assert report is not None and report.startswith("2 other type(s) differ"), report
+    assert "['b', 'c']" in report, report
+    assert "['c']" in (type_gates.others_moved_from_the_golden("b") or ""), "b was not spared"
+    monkeypatch.setattr(type_gates, "_fresh_by_type", lambda: golden)
+    assert type_gates.others_moved_from_the_golden(None) is None
+
+
+#: The tests each type gate file carried before #790. The first two rebuilt the whole catalogue
+#: once per type, 2,566 s of push-to-main run 45957873124; the third made a whole default build
+#: per worker and module, 491 s. The three tests above check each once, for every type.
 _PER_TYPE_REBUILDS = (
     "test_every_other_type_is_byte_identical_with_this_type_left_out",
     "test_the_whole_build_carries_exactly_this_types_own_build",
+    "test_every_other_type_builds_as_the_committed_golden_has_it",
 )
 
 
 def _per_type_rebuilds(source: str) -> list[str]:
     """Each place in ``source`` that rebuilds the whole catalogue for one type's seam (#790): a
-    def of either test in :data:`_PER_TYPE_REBUILDS`, or an import or use of
+    def of any test in :data:`_PER_TYPE_REBUILDS`, or an import or use of
     :func:`_moved_by_removing`, which builds the whole small catalogue less one type."""
     found = []
     for node in ast.walk(ast.parse(source)):
@@ -688,7 +720,8 @@ def test_no_other_test_module_rebuilds_the_catalogue_for_one_types_seam() -> Non
     }
     assert not found, (
         f"{len(found)} test module(s) rebuild the whole catalogue for one type's seam, which"
-        f" test_every_type_built_alone_is_its_slice_of_the_whole_build checks once for every"
+        f" test_every_type_built_alone_is_its_slice_of_the_whole_build and"
+        f" test_every_type_builds_as_the_committed_golden_has_it check once for every"
         f" type (#790); remove them: {dict(list(found.items())[:8])}"
     )
 
@@ -709,6 +742,7 @@ def test_the_rebuild_scan_catches_a_gate_file_from_the_old_template() -> None:
         "line 3: defines test_every_other_type_is_byte_identical_with_this_type_left_out",
         "line 4: uses _moved_by_removing",
         "line 5: defines test_the_whole_build_carries_exactly_this_types_own_build",
+        "line 7: defines test_every_other_type_builds_as_the_committed_golden_has_it",
     ]
 
 
