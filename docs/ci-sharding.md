@@ -807,7 +807,8 @@ runs two pytest sessions:
    `Content-Length` is asked again, not opened as a broken zip. Run 47822504152's `tests (2)` lost
    its 2147 passed tests to one 404 so. Each such answer is said with its URL and asked again on the next poll; a
    401, 403 or other 4xx is red at once. The wait is red when a leg ended without success, or
-   after 900 s, and its line names each leg's state. Then the files that read a build
+   after 900 s, and its line names each leg's state and, when a request failed, the URL that
+   failed last with its last error (`last failed: <url> answered 503, ...`). Then the files that read a build
    (`--reads`) run with `RETAIL_FIGURES_CACHE` and `SHARED_BUILDS_DIR` set, as before. A red wait
    is a red step, and those files do not run.
 
