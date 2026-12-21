@@ -108,3 +108,9 @@ def test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow(sh
 
 def test_a_microwaves_smallest_capacity_draws_near_its_largest():
     assert size_ladder.BOTTOMS["microwave"] == 0.86
+
+
+def test_a_travel_iron_has_no_cord_and_a_standard_iron_has_one():
+    cord = "M30,290 Q6,300 10,346"
+    assert cord not in _drawn("steam_iron", kind="travel")
+    assert cord in _drawn("steam_iron", kind="standard")
