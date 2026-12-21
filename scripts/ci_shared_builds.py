@@ -247,17 +247,17 @@ def wait(
     pending = list(builds)
     traced = _Traced(http)
     legs: dict[str, tuple[str, str]] = {}
+    last = ""  # the request that failed last, its error and when, for the deadline line
 
     def again(what: str, error: BaseException) -> None:
+        nonlocal last
         # GitHub lists an artifact while its leg still finalizes the upload, and its archive
         # answers 404 until then: run 47846911294 lost three shards so (#1350); run 47822504152's
         # tests (2) lost its 2147 passed tests to one 404 (#1349).
         if not transient(error):
             raise error
-        say(
-            f"ci_shared_builds: {what}: {traced.url} {_why(error)}, {clock() - started:.0f} s "
-            "after this shard asked: polling again"
-        )
+        last = f"{traced.url} {_why(error)}, {clock() - started:.0f} s after this shard asked"
+        say(f"ci_shared_builds: {what}: {last}: polling again")
 
     while pending:
         for build in list(pending):
@@ -295,10 +295,12 @@ def wait(
         if clock() - started >= deadline_s:
             names = ", ".join(b.artifact for b in pending)
             where = "; ".join(f"{name}: {state}" for name, (state, _) in sorted(legs.items()))
+            # A request that kept failing is likelier the cause than a stuck leg: name it (#1349)
+            failed = f"; last failed: {last}" if last else ""
             say(
                 f"ci_shared_builds: {names} not uploaded {deadline_s:.0f} s after this shard asked "
-                f"({where or 'no such leg in the run'}): the leg is queued, stuck or its upload "
-                "failed"
+                f"({where or 'no such leg in the run'}{failed}): the leg is queued, stuck or its "
+                "upload failed"
             )
             return 1
         sleep(poll_s)
