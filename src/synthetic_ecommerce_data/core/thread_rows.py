@@ -22,6 +22,7 @@ from synthetic_ecommerce_data.core.dimensions import (
 )
 from synthetic_ecommerce_data.core.letter_case import sentence_case
 from synthetic_ecommerce_data.core.model import Attribute, keyword_attribute
+from synthetic_ecommerce_data.core.system_of_measurement import SYSTEM_NAME
 
 #: The names a type authors a thread under.
 FUSED_NAME = "Dia./Thread Size"
@@ -75,8 +76,10 @@ def authored_rows(pairs: Iterable[tuple[str, str]]) -> list[tuple[str, str]]:
     """A document's ``(published name, value)`` pairs less the diameter a designation gave it.
 
     The way back from :func:`published_rows`: the drawing code reads the one row the type
-    authored, whose name the build's authored-name map gives for ``Thread designation``."""
-    rows = list(pairs)
+    authored, whose name the build's authored-name map gives for ``Thread designation``. The
+    ``System of measurement`` row no type authors is dropped too
+    (:mod:`.system_of_measurement`)."""
+    rows = [row for row in pairs if row[0] != sentence_case(SYSTEM_NAME)]
     if not any(name == sentence_case(DESIGNATION_NAME) for name, _ in rows):
         return rows
     return [row for row in rows if row[0] != sentence_case(SIZE_NAME)]

@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from synthetic_ecommerce_data.core import emit  # noqa: E402
 from synthetic_ecommerce_data.core.config import GeneratorConfig  # noqa: E402
 from synthetic_ecommerce_data.core.letter_case import sentence_case  # noqa: E402
+from synthetic_ecommerce_data.core.system_of_measurement import sku_rows  # noqa: E402
 from synthetic_ecommerce_data.core.thread_rows import published_rows  # noqa: E402
 from synthetic_ecommerce_data.domains.industrial.generate import generate  # noqa: E402
 from synthetic_ecommerce_data.domains.industrial.vocab import STANDARDS_NAME  # noqa: E402
@@ -120,7 +121,7 @@ def ground_truth(catalog) -> dict[str, Any]:
             name_products[sentence_case(attribute.name)].add(line.product_id)
             names_by_type[line.type_key].add(sentence_case(attribute.name))
         for child in line.children:
-            for attribute in published_rows(catalog.merged_attributes(line, child)):
+            for attribute in sku_rows(published_rows(catalog.merged_attributes(line, child))):
                 flat_names_by_type[line.type_key].add(sentence_case(attribute.name))
 
     return {

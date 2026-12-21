@@ -95,6 +95,13 @@ of elastic/prism#9935:
   type authors one name, `Dia./Thread Size` or `Thread Size`, which its titles,
   copy and drawings read; `core/thread_rows.py` splits it as the document is
   written, and no document carries `dia_thread_size`.
+* A SKU states its system of measurement under `system_of_measurement`
+  (#1408): `Inch` or `Metric`, from its thread diameter's unit (`thread_size` in
+  `INH` or `MMT`), else from `measurement_system` (`Fractional Inch`,
+  `Decimal Inch` and `Inch` give `Inch`). A SKU with neither has no row, and
+  `measurement_system` keeps its four values. `core/system_of_measurement.py`
+  writes it from the SKU's merged rows: on the flat document, and in nested on
+  the variant, never the parent. No type authors it, so no drawing reads it.
 
 The split is **read back out of** the published string, never computed from
 the generator's magnitude, so the two can never disagree: `3/8"` has no exact

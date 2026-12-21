@@ -227,10 +227,11 @@ def sentence_case(doc: Doc) -> list[str] | None:
 #: Keys that restate the product type (the shopper reads the type in the title and the category),
 #: or that were two or three spellings of one fact.
 REMOVED_KEYS = frozenset({"item", "end_mill_style", "tap_style", "lock_type", "insert_material"})
-#: Merged-away key -> the one key that now carries its values.
+#: Merged-away key -> the one key that now carries its values. ``system_of_measurement`` is
+#: not one: since gen#1408 it is a key of its own, ``Inch`` or ``Metric``, written from the
+#: thread diameter's unit or ``measurement_system`` (:mod:`...core.system_of_measurement`).
 MERGED_AWAY = {
     "dimension_type": "measurement_system",
-    "system_of_measurement": "measurement_system",
     "meets_exceeds": "standards",
     "rockwell_hardness": "hardness",
     "length_under_head": "length",

@@ -125,11 +125,15 @@ def test_sanitize_produces_a_legal_field_name():
 
 
 def test_the_measurement_system_is_one_facet_key():
-    """#497 merged the three spellings into ``Measurement System``: one key, and no other."""
+    """#497 merged the three spellings into ``Measurement System``: one key, and no other.
+    ``system_of_measurement`` is a second fact, ``Inch`` or ``Metric`` only (gen#1408)."""
     keys = set()
+    systems = set()
     for doc in emit.iter_flat(CATALOG):
         keys |= {k for k in doc["facets"] if "measurement" in k or "dimension_type" in k}
-    assert keys == {"measurement_system"}, keys
+        systems |= set(doc["facets"].get("system_of_measurement", ()))
+    assert keys == {"measurement_system", "system_of_measurement"}, keys
+    assert systems == {"Inch", "Metric"}, systems
 
 
 def test_the_searchable_text_reaches_attribute_values():
