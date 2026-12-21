@@ -408,7 +408,8 @@ def templates(baseline: bool = True) -> list[dict]:
     held = _HELD[0]
     if baseline not in held:
         held[baseline] = pickle.dumps(_built_templates(baseline), pickle.HIGHEST_PROTOCOL)
-    return pickle.loads(held[baseline])  # bytes this process pickled
+    copied: list[dict] = pickle.loads(held[baseline])  # bytes this process pickled
+    return copied
 
 
 def _built_templates(baseline: bool = True) -> list[dict]:
