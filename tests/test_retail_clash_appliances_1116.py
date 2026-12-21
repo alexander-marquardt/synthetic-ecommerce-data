@@ -15,7 +15,7 @@ from collections import Counter
 import pytest
 
 from synthetic_ecommerce_data.domains.retail import baseline_rank as br
-from synthetic_ecommerce_data.domains.retail import kit, scale
+from synthetic_ecommerce_data.domains.retail import kit, kit_appliances, scale
 
 ROOT = ["Home", "Small Appliances"]
 #: product type -> (its leaf, its drawing shape, its type key, its kinds)
@@ -68,6 +68,12 @@ def test_a_kind_changes_the_drawing(shape, one, other):
     a = kit.render(shape, fill, params={"kind": one})
     b = kit.render(shape, fill, params={"kind": other})
     assert "<svg" in a and a != b
+
+
+@pytest.mark.parametrize("kind, lit", [("cordless", True), ("standard", False)])
+def test_only_the_cordless_iron_stands_on_a_lit_base(kind, lit):
+    svg = kit.render("steam_iron", kit.Fill("solid", "#3f6fb5"), params={"kind": kind})
+    assert (kit_appliances.GLOW in svg) is lit
 
 
 def test_steam_iron_finds_only_steam_irons_without_a_policy(index):
