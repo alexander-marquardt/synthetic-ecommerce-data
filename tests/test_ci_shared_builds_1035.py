@@ -391,6 +391,28 @@ def test_an_answer_that_is_not_transient_ends_the_wait_at_once(tmp_path: Path, c
     assert api.now == 0.0, "it polled on after a non-transient answer"
 
 
+def test_a_listing_that_answers_503_until_the_deadline_is_named_in_the_deadline_line(
+    tmp_path: Path,
+) -> None:
+    """A listing that answers 503 on every poll ends the wait at the deadline (#1349's slice 2):
+    the red line names the URL that last failed and its error, so the log's last line says why
+    the builds never arrived, not only that the legs were still running."""
+    api = FlakyApi({}, "artifacts", [_http(503) for _ in range(100)])
+    status, said = _wait(tmp_path, api, deadline_s=60.0, poll_s=10.0)
+    assert status == 1, said
+    assert api.now == 60.0, "it gave up before the deadline, or polled on past it"
+    assert "not uploaded 60 s" in said[-1], said
+    url = f"{RUN}artifacts?name=hundred-k-builds"
+    assert url in said[-1] and "answered 503" in said[-1], "the line does not name the URL or 503"
+
+
+def test_a_deadline_with_no_failed_request_names_none(tmp_path: Path) -> None:
+    api = FakeApi({"ceiling-catalogue": 0.0}, RUNNING)
+    status, said = _wait(tmp_path, api, deadline_s=60.0, poll_s=10.0)
+    assert status == 1, said
+    assert "last failed" not in said[-1], said
+
+
 def test_the_command_refuses_to_wait_with_no_run_to_wait_on(tmp_path: Path) -> None:
     env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_RUN_ID")}
     env["GITHUB_REPOSITORY"] = "o/r"
