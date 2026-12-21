@@ -119,3 +119,10 @@ def test_an_unknown_measurement_system_is_refused() -> None:
 
     with pytest.raises(ValueError, match="Imperial"):
         system_of_measurement.system_rows(_rows(("Measurement System", "Imperial")))
+
+
+def test_authored_rows_drop_the_system_row_no_type_authors_and_keep_the_rest() -> None:
+    from synthetic_ecommerce_data.core.thread_rows import authored_rows
+
+    pairs = [("Material", "Steel"), ("System of measurement", "Inch"), ("Finish", "Zinc")]
+    assert authored_rows(pairs) == [("Material", "Steel"), ("Finish", "Zinc")]
