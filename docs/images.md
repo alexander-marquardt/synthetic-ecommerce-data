@@ -426,6 +426,26 @@ of it) or a SKU. The file is not an archive member: the archive holds one file p
 count names the images release. `tests/test_drawing_manifest_924.py` pins that a retail row
 re-renders its image byte for byte and that an industrial row redraws the recorded sha256.
 
+**Which factor shrank a picture** (gen#1406). A retail SKU's drawing is scaled down by up to
+three factors, each the transform of its own group in the served SVG: the size-ladder rung
+(`<g class="size">`, `size_ladder.stand`), the product's turn and the fit-scale that keeps the
+turned drawing inside `house_styles.TURN_AREA` (`<g class="turn">`, `house_styles.turn`), and the
+house style's scale (`<g class="product">`, `house_styles.product_transform`: the style's own
+0.86 or 0.78, or less to clear the logo). One command prints them by name, read from the bytes
+`image_release.render` serves, so nothing it prints moves an image id or content digest:
+
+```sh
+uv run python -m synthetic_ecommerce_data.domains.retail.picture_factors JEA-ROOKLEY-831F59A4
+JEA-ROOKLEY-831F59A4 (product JEA-ROOKLEY)
+  size_rung_scale: 0.55 of the largest 0.9, drawn at 0.6111
+  turn_angle: -15
+  turn_fit_scale: 0.878
+  house_style_scale: 0.805 (the style's own 0.86)
+```
+
+It takes SKUs or product ids (every SKU of one), looked up in the 352 authored styles and then
+in the scaled build's templates. `tests/test_picture_factors_1406.py` pins the printed values.
+
 A `v*` tag builds the retail ceiling and the industrial large build, composes them into one catalog, builds this bundle, uploads them to a release with their
 `.content-sha256`, and prints their pins. It opens no pull request and needs no secret: v3's
 catalogue load publishes and pins the images ([docs/releasing.md](releasing.md), gen#536, gen#1246); a manual run of the workflow is the dry run.

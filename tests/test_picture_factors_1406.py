@@ -14,7 +14,7 @@ from synthetic_ecommerce_data.domains.retail import picture_factors
 
 #: Trousers turned -15 degrees, on the smallest of their size ladder's rungs (0.55 of 0.90).
 TURNED_SMALL = "JEA-ROOKLEY-831F59A4"
-#: A bottle drawn upright, on no ladder, its house scale cut below the style's 0.86 by its logo.
+#: A bottle drawn upright, on no ladder, its house scale cut below its lockup's 0.78 by the logo.
 UPRIGHT_UNSCALED = "BEA-FNDSRM-7593EBBF"
 
 
@@ -39,7 +39,7 @@ def test_an_upright_sku_on_no_ladder_prints_no_rung_and_no_turn(capsys):
         "  size_rung_scale: none, drawn at 1",
         "  turn_angle: 0",
         "  turn_fit_scale: 1",
-        "  house_style_scale: 0.662 (the style's own 0.86)",
+        "  house_style_scale: 0.662 (the style's own 0.78)",
     ]
 
 
@@ -63,3 +63,12 @@ def test_a_picture_with_two_different_turns_is_refused():
     )
     with pytest.raises(ValueError, match="turn"):
         picture_factors.read(svg)
+
+
+def test_a_picture_with_none_of_the_groups_reads_as_unscaled_upright_and_unplaced():
+    assert picture_factors.read('<svg xmlns="http://www.w3.org/2000/svg"><g/></svg>') == {
+        "size_drawn": 1.0,
+        "turn_angle": 0.0,
+        "turn_fit_scale": 1.0,
+        "house_style_scale": None,
+    }
