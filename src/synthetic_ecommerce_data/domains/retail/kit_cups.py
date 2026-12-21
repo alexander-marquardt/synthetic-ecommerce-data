@@ -118,7 +118,7 @@ def travel_cup(paint: str, fill: Fill, label: str | None, grip: str = "band") ->
 
 
 def _small_cup(cx: float, k: float, paint: str, base: str) -> list[str]:
-    """One espresso cup on its saucer, centred on ``cx``, its saucer's foot on the ground line
+    """One espresso cup on its saucer, centered on ``cx``, its saucer's foot on the ground line
     and ``k`` times the size of a lone cup. A lone cup is about as wide as it is tall, so a set's
     copies, laid two across, still fill the picture (#1208)."""
 
