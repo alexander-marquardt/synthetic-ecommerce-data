@@ -478,6 +478,12 @@ def _box(defs: str, drawing: str) -> sheet_extent.Box | None:
     return sheet_extent.reach(_MEASURED.format(SIZE, defs, drawing))
 
 
+def style_scale(style: HouseStyle) -> float:
+    """The product scale a style sets before its logo's reach can cut it: 0.86 for a corner
+    mark, 0.78 for a lockup (``picture_factors`` prints it beside the scale used, gen#1406)."""
+    return 0.86 if style.layout == "mark_only" else 0.78
+
+
 def product_transform(
     style: HouseStyle,
     brand: str,
@@ -495,7 +501,7 @@ def product_transform(
     ``extra`` adds to the reach (top, bottom): the licence line a film product sets beside
     the logo (:mod:`film_emblems`, gen#904).
     """
-    s0 = 0.86 if style.layout == "mark_only" else 0.78
+    s0 = style_scale(style)
     if style.mark == NO_MARK:  # no logo to clear: the product sits where it always did
         dy = 0.0 if style.layout == "mark_only" else (10.0 if style.top_logo else -10.0)
         t = SIZE / 2 * (1 - s0)
