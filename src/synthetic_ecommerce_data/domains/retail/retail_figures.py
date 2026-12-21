@@ -165,7 +165,13 @@ def tier_figures() -> dict[str, Any]:
 
 
 def measure() -> dict[str, Any]:
-    """Every total, from the seed-0 build run to its ceiling."""
+    """Every total, from the seed-0 build run to its ceiling, with the templates built once a
+    ``baseline`` (:func:`scale.templates_held`, #1035)."""
+    with scale.templates_held():
+        return _measured()
+
+
+def _measured() -> dict[str, Any]:
     authored = [r for recs in samples().values() for r in recs]
     parts = {
         "authored": authored,

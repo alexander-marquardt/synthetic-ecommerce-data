@@ -116,17 +116,20 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
 import copy
 import functools
 import heapq
 import importlib
 import json
 import math
+import pickle
 import random
 import re
 import resource
 import sys
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -378,7 +381,37 @@ def exempt_problems() -> list[str]:
 PLANTED_SECTIONS = ("Observed failure classes", "Planted distractors", "Gift bag distractors")
 
 
+#: Inside :func:`templates_held`: each ``baseline``'s templates, pickled when first built.
+_HELD: list[dict[bool, bytes]] = []
+
+
+@contextlib.contextmanager
+def templates_held() -> Iterator[None]:
+    """Inside it, :func:`templates` builds each ``baseline``'s list once and hands every caller
+    its own copy (#1035). The ceiling measurement asks for the templates five times, about 19 s
+    a build; a nested hold shares the outer one, and outside any hold each call builds."""
+    if _HELD:
+        yield
+        return
+    _HELD.append({})
+    try:
+        yield
+    finally:
+        _HELD.clear()
+
+
 def templates(baseline: bool = True) -> list[dict]:
+    """The templates of :func:`_built_templates`, built once a ``baseline`` inside
+    :func:`templates_held`; the caller may edit what it gets."""
+    if not _HELD:
+        return _built_templates(baseline)
+    held = _HELD[0]
+    if baseline not in held:
+        held[baseline] = pickle.dumps(_built_templates(baseline), pickle.HIGHEST_PROTOCOL)
+    return pickle.loads(held[baseline])  # bytes this process pickled
+
+
+def _built_templates(baseline: bool = True) -> list[dict]:
     """The authored styles, then every shared row module and the specs (:func:`family_docs`, in
     the order of :data:`type_registry.BUILD_SOURCES`), then the plain styles of
     :mod:`main_colors`, then the :mod:`grocery` styles (gen#154), in build order.
@@ -432,7 +465,8 @@ def templates(baseline: bool = True) -> list[dict]:
     # The wands-inspired products (gen#1093) are left out of both passes too, and take their own
     # below, so no style above them loses a main color or a sale price to one of them.
     pictured = picture_products.ids()
-    seeded = [r for r in tpls if r["product_id"] not in kids | films | pictured]
+    apart = kids | films | pictured  # once, not once a template (#1035)
+    seeded = [r for r in tpls if r["product_id"] not in apart]
     done = main_colors.complete(seeded, skip) if baseline else seeded
     done = sale_share.apply_all(done, DECOY_IDS | skip | planted)
     # The Kids rows then take a sale pass of their own, so their leaves hold sale products and the
@@ -689,10 +723,12 @@ def build(skus: int, seed: int = 0) -> Scaled:
     ones out past the target, and moves nothing else (gen#626)."""
     tpls = templates()
     records: list[dict] = []
+    held = 0  # the records' SKUs, kept as they come, not summed again a template (#1035)
     for r in tpls:
-        if sum(x["sku_count"] for x in records) >= skus:
+        if held >= skus:
             return Scaled(records, {})
         records.append(r)
+        held += r["sku_count"]
     base = derivable(tpls)
     pools = value_pools(base)
     # Every template, grocery too: a derived style that draws a grocery brand (EXTRA_BRANDS)

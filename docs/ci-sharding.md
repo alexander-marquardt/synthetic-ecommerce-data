@@ -914,6 +914,32 @@ spread on 4 (peak 391 MB a worker); CI ran about 1.2 times the local time (345 s
 job's workers match its CPUs while their peaks fit. Done-when 2 is measured again on the push runs
 after this merges.
 
+## The ceiling build does its work once (#1035)
+
+On the three green push runs after #1417 (50782942953, 50798728418, 50810558808: 14.1, 17.9 and
+15.9 min), the last shards waited 4.1 to 4.7 min for the `ceiling-catalogue (ceiling)` leg's slot.
+Its build step took 272 s on 50810558808, against 131 s on 45800458450 (#1273), when the 670 s
+budget above was set. Part of that is the build and part is the host: on one idle machine,
+`scripts/build_ceiling.py` took 142 s at 392ace80 (#1273) and 194 s at 40bbe676. A profile of the
+second showed two loops that grow with the square of the template count:
+- `scale.build` summed the SKUs of every record so far before it took each of the 27,808
+  templates (386M generator steps);
+- `scale.templates()` built the set of styles kept out of its main-color and sale passes again
+  for each template.
+
+It also showed that `scale.templates()`, about 19 s a build, ran five times in one measurement:
+three from `retail_figures.measure`, one from `_motif_inks` and one from `build`.
+
+`build` now keeps a running total, and `templates()` builds that set once. `retail_figures.measure`
+runs inside `scale.templates_held()`, where `templates()` builds each `baseline` list once and
+hands each caller its own copy (a pickle round trip, about 1 s), so the measurement builds the
+templates twice, not five times. Outside a hold every call builds, as before, so a test that
+patches a row module still sees its change. Timed side by side on one loaded machine,
+`build_ceiling.py` took 225 s on main and 142 s with the change. `figures.json` is byte for byte
+the same, and the unpickled ceiling is equal (its 49,143 records and their templates).
+`tests/test_ci_ceiling_build_1035.py` counts the work on stand-in templates and builds no
+catalogue. Done-when 2 is measured again on the push runs after this merges.
+
 ## Where the jobs run (#596)
 
 Every job's `runs-on` (but a `cancel-on-red-*` job's, #1175) is one expression: `[self-hosted, synth-ci]` when the repository variable
