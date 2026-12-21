@@ -9,10 +9,9 @@ Copied from the carriage bolt's gate file; each gate is about this type alone:
 * byte-determinism: two builds of the type, in two processes under two hash
   seeds, serialise identically;
 * a golden slice: the type's committed records, reviewed in its own file;
-* independence: every other type still builds as the committed golden has it.
-  That this type builds the same alone as in the whole build, so building it or
-  leaving it out moves no other type, is checked once for every type, in
-  ``test_type_seam`` (#790).
+* independence: that this type builds the same alone as in the whole build, and
+  that every type builds as the committed golden has it, is checked once for
+  every type, in ``test_type_seam`` (#790).
 
 And this type's own: a metric nut's thread, width across flats, flange
 diameter and height are a row of the ISO 4161 table; an inch nut's are a row
@@ -224,12 +223,6 @@ def test_the_committed_golden_slice_is_a_fresh_build():
     report = type_gates.difference(committed, type_gates.default_records(KEY))
     if report:
         pytest.fail(f"{SLICE.name} is not a fresh build: {report}")
-
-
-def test_every_other_type_builds_as_the_committed_golden_has_it():
-    report = type_gates.others_moved_from_the_golden(KEY)
-    if report:
-        pytest.fail(report)
 
 
 if __name__ == "__main__":

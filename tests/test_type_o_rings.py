@@ -185,12 +185,6 @@ def test_the_committed_golden_slice_is_a_fresh_build():
         pytest.fail(f"{SLICE.name} is not a fresh build: {report}")
 
 
-def test_every_other_type_builds_as_the_committed_golden_has_it():
-    report = type_gates.others_moved_from_the_golden(KEY)
-    if report:
-        pytest.fail(report)
-
-
 if __name__ == "__main__":
     SLICE.parent.mkdir(parents=True, exist_ok=True)
     SLICE.write_text(

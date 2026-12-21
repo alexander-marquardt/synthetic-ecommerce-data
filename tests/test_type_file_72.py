@@ -87,7 +87,7 @@ print(json.dumps({
     "skus": len({d["sku"] for d in docs}),
     "in_whole_build": sum(1 for r in whole if emit.flat_type_key(json.loads(r)) == key),
     "hash_seeds": type_gates.difference(first, second),
-    "others_moved": type_gates.others_moved_from_the_golden(key),
+    "others_moved": type_gates.moved_from_the_golden(key),
     "provenance_problems": problems[:5],
     "provenance_checked": checked,
 }))

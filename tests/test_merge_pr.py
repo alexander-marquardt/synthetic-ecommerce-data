@@ -13,6 +13,12 @@ go first on ``PATH``:
   is how a case makes something change mid-run. With ``FAKE_UV_DNS_DOWN`` it
   also plays a network whose lookups fail: a build that is not offline
   (``UV_OFFLINE=1``) stops on the error uv printed when that happened (#178).
+  Its ``ecom-generate build`` goes through the worker's store of builds
+  (``FAKE_UV_BUILD_STORE``, :mod:`merge_pr_build_store`): a tree whose
+  ``src/``, ``pyproject.toml`` and ``uv.lock`` a green build already read gets
+  that build's files and output, byte for byte, and any other tree, or a build
+  that fails, runs the real one. Most worlds build the same inputs, and the
+  real build was about 18 s of a 25 s case (#790).
 
 The script's own checks are narrowed to one test (``MERGE_PR_CHECKS``): what is
 under test is the script's order of operations, not the suite.
@@ -167,6 +173,11 @@ MSG
     touch "$FAKE_GH_LOG.skipped"
     exit 0
   fi
+  # The worker's store of builds (#790, tests/merge_pr_build_store.py): a tree whose inputs a
+  # green build already read gets what it wrote and printed; any other runs the real one.
+  if [ -n "${FAKE_UV_BUILD_STORE:-}" ] && [[ " $* " == *" ecom-generate build "* ]]; then
+    exec "$FAKE_UV_PYTHON" -I "$FAKE_UV_BUILD_STORE_PY" "$FAKE_UV_BUILD_STORE" "$REAL_UV" "$@"
+  fi
 fi
 # A case about one of the two rebuilds below runs its real module on the merged tree, with
 # only the slow part read from a committed file (#790): the command's last words are swapped
@@ -320,6 +331,10 @@ def world(tmp_path: Path, tmp_path_factory: pytest.TempPathFactory) -> dict:
         (bin_dir / name).chmod(0o755)
     env.update(
         REAL_UV=str(shutil.which("uv")),
+        FAKE_UV_PYTHON=sys.executable,
+        FAKE_UV_BUILD_STORE_PY=str(Path(__file__).resolve().parent / "merge_pr_build_store.py"),
+        # One store a worker: its basetemp, as the seed (#790).
+        FAKE_UV_BUILD_STORE=str(tmp_path_factory.getbasetemp() / "merge-pr-builds"),
         PATH=f"{bin_dir}{os.pathsep}{env['PATH']}",
         FAKE_ORIGIN=str(origin),
         FAKE_GH_LOG=str(tmp_path / "gh.log"),

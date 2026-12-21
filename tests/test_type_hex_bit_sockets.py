@@ -8,10 +8,9 @@ The gates of ``test_type_lock_nuts_nylon_insert.py``, the template (#53 step 3):
 * byte-determinism: two builds of the type, in two processes under two hash
   seeds, serialise identically;
 * a golden slice: the type's committed records, reviewed in its own file;
-* independence: every other type still builds as the committed golden has it.
-  That this type builds the same alone as in the whole build, so building it or
-  leaving it out moves no other type, is checked once for every type, in
-  ``test_type_seam`` (#790).
+* independence: that this type builds the same alone as in the whole build, and
+  that every type builds as the committed golden has it, is checked once for
+  every type, in ``test_type_seam`` (#790).
 
 And this type's own: every hex size a record publishes is a size of the hex
 key table its line reads, on a drive that carries it.
@@ -145,12 +144,6 @@ def test_the_committed_golden_slice_is_a_fresh_build():
     report = type_gates.difference(committed, type_gates.default_records(KEY))
     if report:
         pytest.fail(f"{SLICE.name} is not a fresh build: {report}")
-
-
-def test_every_other_type_builds_as_the_committed_golden_has_it():
-    report = type_gates.others_moved_from_the_golden(KEY)
-    if report:
-        pytest.fail(report)
 
 
 if __name__ == "__main__":
