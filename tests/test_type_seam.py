@@ -26,6 +26,12 @@ from synthetic_ecommerce_data.core.config import SMALL, GeneratorConfig, small
 from synthetic_ecommerce_data.core.model import Catalog
 from synthetic_ecommerce_data.domains.industrial import DOMAIN, TYPES_PACKAGE, breadth, generate
 
+#: Spread over the xdist workers (tests/xdist_groups.py, #1035): its 11 slow cases (18 to 43 s
+#: each) are independent and share only the per-process ``_small_build()``, so on one worker
+#: they were 300 s of ``main-merged-tree``'s check step, and the shard waiting for its runner
+#: slot ended the push run (docs/ci-sharding.md, tests/test_ci_merged_tree_1035.py).
+XDIST_SPREAD = True
+
 #: The two types this seam was proven on: a depth type with its own figure,
 #: and a breadth type.
 MIGRATED = {

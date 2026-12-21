@@ -369,8 +369,13 @@ jobs:
     # whole suite.
     if: github.event_name == 'push'
     runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON((github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'ci/batch-')) || (github.event_name == 'pull_request' && (startsWith(github.event.pull_request.title, 'fix(main-red)') || contains(github.event.pull_request.labels.*.name, 'main-red-fix') || contains(github.event.pull_request.labels.*.name, 'ci-first')))) && vars.SYNTH_CI_MAIN_RUNNER == 'true' && '["self-hosted","synth-ci-main"]' || '["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
+    # Four workers, the container's `--cpus 4`, not `-n auto`, which the runner caps at 2 for the
+    # shards' memory (PYTEST_XDIST_AUTO_NUM_WORKERS): these checks peak at about 3.5 GB on four
+    # (scripts/ci_module_peaks.json). On 2 the job held its runner slot about 6 minutes of every
+    # push run, and the shard waiting for that slot ended the run (#1035, docs/ci-sharding.md,
+    # tests/test_ci_merged_tree_1035.py).
     env:
-      PYTEST_ADDOPTS: "-n auto --dist loadgroup"
+      PYTEST_ADDOPTS: "-n 4 --dist loadgroup"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
