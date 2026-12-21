@@ -46,6 +46,10 @@ def published_attributes(doc: dict) -> list[dict[str, str]]:
     ]
 
 
+# The export derives this row from the thread unit or measurement_system (#1408).
+DERIVED_SYSTEM_ROW = "system_of_measurement"
+
+
 def authored_entries(doc: dict) -> list[dict]:
     """A document's attribute entries as published (``key``, ``value``, ``value_canonical`` ...)
     with each ``name`` mapped back to the one its type authored: for a test that reads a
@@ -53,6 +57,7 @@ def authored_entries(doc: dict) -> list[dict]:
     return [
         entry | {"name": authored_name(type_key_of(doc), entry["name"])}
         for entry in doc["attributes"]
+        if entry.get("key") != DERIVED_SYSTEM_ROW
     ]
 
 
