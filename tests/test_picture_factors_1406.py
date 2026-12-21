@@ -72,3 +72,14 @@ def test_a_picture_with_none_of_the_groups_reads_as_unscaled_upright_and_unplace
         "turn_fit_scale": 1.0,
         "house_style_scale": None,
     }
+
+
+def test_find_prefers_the_authored_styles_and_falls_back_to_the_scaled_templates(monkeypatch):
+    authored = {"product_id": "P-A", "skus": [{"sku": "S-1"}], "from": "authored"}
+    scaled = {"product_id": "P-A", "skus": [{"sku": "S-1"}], "from": "scaled"}
+    only_scaled = {"product_id": "P-B", "skus": [{"sku": "S-2"}], "from": "scaled"}
+    monkeypatch.setattr(picture_factors.image_release, "records", lambda: [authored])
+    monkeypatch.setattr(picture_factors.scale, "templates", lambda: [scaled, only_scaled])
+    assert picture_factors.find("S-1") == [(authored, {"sku": "S-1"})]
+    assert picture_factors.find("S-2") == [(only_scaled, {"sku": "S-2"})]
+    assert picture_factors.find("S-3") == []
