@@ -564,6 +564,9 @@ jobs:
       # (72 s alone, 303 MB peak; 610 MB with test_catalog_titles.py, test_catalog_emit.py and
       # test_system_of_measurement_1408.py in one run): a seed holding it was killed at exit 137
       # on #1414 (seed 886800) with the seeds running at once; the same terms (#1051).
+      # tests/test_catalog_titles.py builds the same catalogue (130 s on a runner, 914 MB peak with
+      # test_catalog_emit.py and test_system_of_measurement_1408.py in one seed): a seed holding it
+      # was killed at exit 137 on #1414 (seed 7540630); the same terms (#1051).
       # docs/ci-sharding.md.
       SHUFFLED_OVER_BUDGET: >-
         tests/test_merge_pr.py
@@ -582,6 +585,7 @@ jobs:
         tests/test_silver_chef_1380.py
         tests/test_cotton_plant_milk_1380.py
         tests/test_letter_case_499.py
+        tests/test_catalog_titles.py
     steps:
       - uses: actions/checkout@v4
         with:

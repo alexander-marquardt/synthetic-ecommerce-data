@@ -61,6 +61,8 @@ OVER_BUDGET = [
     "tests/test_amish_oats_1380.py",
     "tests/test_silver_chef_1380.py",
     "tests/test_cotton_plant_milk_1380.py",
+    "tests/test_letter_case_499.py",
+    "tests/test_catalog_titles.py",
 ]
 LEFT_OUT = "shuffled pass: left out (over the seed budget): " + " ".join(OVER_BUDGET)
 PYTEST = "uv run -q --locked pytest -p file_times --file-times-at=540" + "".join(
