@@ -683,6 +683,27 @@ shard's: run 45084861912 had `red-commit-proof` red and five `tests` shards red 
 cancel at the first would have shown only the first. Such a pull request can take one more fix
 round; count fix rounds per red pull request before and after this change.
 
+## A pull request's shard stops at its first failing test (#1331)
+
+The cancel above fires when a leg goes red, and a `tests` shard went red only when its whole
+pytest run ended. Run 47147900446: `tests (1)` red at 11.9 min, its siblings cancelled at 10 to
+12 min, 2.0 runner-min freed of 126.4. A red pull request run cost about what a green one did:
+1,051 runner-min over 10 red runs in the 24 h to 2026-12-04T03:50Z.
+
+- On a `pull_request` run the Tests step adds `--maxfail=1` to its pytest options: xdist stops
+  the shard's session at its first failure (exit 2, `Interrupted: stopping after 1 failures`).
+  That is no lost worker, so `scripts/ci_run_pytest.py` does not rerun it.
+- A shard whose first session (the files that read no shared build) is red skips its second
+  session and stops waiting for the builds.
+- A push to main and a dispatched run (`merge_pr.sh --github-ci`, the batch train) add nothing:
+  every shard runs to its end, so a red main lists every failure. A local run takes this machine's
+  options and runs whole too.
+- What this costs: a red shard's log names its first failure only, and a pull request's junit,
+  module-peak and residue reports stop there. The refresh commands above read green runs, and a
+  green run has no failure to stop at, so it runs whole.
+- `tests/test_ci_maxfail_1331.py` pins the option, the event it is added on and the skipped
+  session. Running a pull request's changed test files first in their shard is #1331's next slice.
+
 ## The metric: `gen-merge-minutes`
 
 Wall minutes from the start of `merge_pr.sh <N>` to the squash merge, printed as
