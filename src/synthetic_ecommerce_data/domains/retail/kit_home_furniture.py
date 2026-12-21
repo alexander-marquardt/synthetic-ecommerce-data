@@ -311,12 +311,14 @@ def tv_stand(paint: str, fill: Fill, label: str | None, doors: str = "2", shelve
 def kitchen_island(paint: str, fill: Fill, label: str | None, doors: str = "2", drawers: str = "2", top: str = "wood", wheels: str = "no") -> list[str]:
     """A kitchen island: a ``top`` worktop (wood grain, marble-effect veins or brushed steel) over
     a row of exactly ``drawers`` drawer fronts (``class="drawer"``) and exactly ``doors`` door
-    fronts (``class="door"``) below it (no door: open shelves), on a plinth or on castors."""
+    fronts (``class="door"``) below it (no door: open shelves), on a plinth or on castors. Drawn
+    across the product area on a ground shadow, lit from the left and shaded under its worktop's
+    overhang (gen#1372)."""
     _valid("kitchen_island", doors=doors, drawers=drawers, top=top, wheels=wheels)
     nd, nr = int(doors), int(drawers)
-    x0, w, y0 = 68, 264, 152
+    x0, w, y0 = 52, 296, 116
     y1 = FLOOR - (22 if wheels == "yes" else 14)
-    out = [_rect(x0, y0, w, y1 - y0, paint)]
+    out = [ground_shadow.ellipse(200, FLOOR, 170, 10), _rect(x0, y0, w, y1 - y0, paint)]
     band = 46 if nr else 0
     if nr:
         out += _drawer_fronts(x0 + 4, y0 + 4, w - 8, band, nr, paint, cols=nr)
@@ -333,13 +335,17 @@ def kitchen_island(paint: str, fill: Fill, label: str | None, doors: str = "2", 
         out += [f'<circle class="castor" cx="{x}" cy="{FLOOR - 10}" r="10" fill="{METAL}" stroke="{INK}" stroke-width="1"/>' for x in (x0 + 20, x0 + w - 20)]
     else:
         out.append(_rect(x0 + 8, y1, w - 16, 14, _shade(paint, 0.1), LW_DETAIL))
+    # the light falls from the upper left across the fronts; the right end and the foot are in shade
+    out += [_lit(_quad((x0 + 3, y0 + 12), (x0 + w * 0.5, y0 + 12), (x0 + w * 0.3, y1 - 3), (x0 + 3, y1 - 3)), 0.2), _dim(_quad((x0 + w - 44, y0 + 12), (x0 + w - 3, y0 + 12), (x0 + w - 3, y1 - 3), (x0 + w - 44, y1 - 3)), 0.12)]
+    out.append(_dim(_quad((x0 + w * 0.3, y1 - 40), (x0 + w - 44, y1 - 40), (x0 + w - 44, y1 - 3), (x0 + w * 0.3, y1 - 3)), 0.08))
+    out.append(_dim(_quad((x0, y0), (x0 + w, y0), (x0 + w, y0 + 12), (x0, y0 + 12)), 0.2))
     worktop = WORKTOPS[top]
-    tx, tw, ty = x0 - 16, w + 32, y0 - 18
-    out.append(_slab(tx, ty, tw, 18, worktop).replace("<path", '<path class="top"', 1))
+    tx, tw, ty = x0 - 20, w + 40, y0 - 20
+    out.append(_slab(tx, ty, tw, 20, worktop).replace("<path", '<path class="top"', 1))
     if top == "wood":
-        out.append(_grain(tx, ty, tw, 18, worktop))
+        out.append(_grain(tx, ty, tw, 20, worktop))
     elif top == "marble_effect":
-        out += _veins(tx + tw / 2, ty + 9, tw / 2, 9, worktop)
+        out += _veins(tx + tw / 2, ty + 10, tw / 2, 10, worktop)
     else:
         out.append(_highlight(f"M{tx + 20},{ty + 6} L{tx + tw - 20},{ty + 6}", 3, 0.8))
     return out
