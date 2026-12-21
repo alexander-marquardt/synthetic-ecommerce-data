@@ -39,7 +39,8 @@ REASONS = {
     ),
     "tests/test_type_seam.py": (
         "255 s: it builds the small catalogue whole once per worker, and again for each left-out, "
-        "resized and edited case, since the difference between two builds is what it tests."
+        "resized and edited case, since the difference between two builds is what it tests. Its "
+        "cases spread over the workers (XDIST_SPREAD), so no worker holds all of it."
     ),
 }
 
