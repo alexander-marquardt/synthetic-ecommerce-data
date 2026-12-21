@@ -261,6 +261,9 @@ def test_the_description_says_something_the_title_did_not(
     tap whose optional dimensions all fell to sparsity publishes a thread size
     and an overall length its title already carries. Demanding a new value
     from those would be demanding the description invent one.
+
+    System of Measurement is derived from the thread unit or measurement_system (#1408), not
+    authored for the description to state, so it is left out of what the description owes.
     """
     thin: list[str] = []
     for doc in flat_docs:
@@ -271,6 +274,7 @@ def test_the_description_says_something_the_title_did_not(
             for entry in variant_attributes[doc["sku"]]
             if entry["value"]
             and not (designated and entry["name"] == "Thread size")
+            and entry["name"].lower() != "system of measurement"
             and not _states(doc["title"], entry["value"])
         ]
         if unnamed and not any(value in tail for value in unnamed):

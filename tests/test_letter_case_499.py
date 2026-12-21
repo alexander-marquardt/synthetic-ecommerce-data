@@ -207,6 +207,7 @@ _AUTHORED_NAME_FIXTURES = {
     "tests/test_nested_entry_contract.py": "a planted defect built by hand, never read back",
     "tests/test_signals_and_paths.py": "reads the unexported class build",
     "tests/test_thread_rows_1408.py": "the rows before the writer applies the rule",
+    "tests/test_system_of_measurement_1408.py": "the rows before the writer applies the rule",
 }
 
 #: Scripts and shipped config that read published documents or Elasticsearch: a quoted

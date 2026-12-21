@@ -43,6 +43,7 @@ from synthetic_ecommerce_data.core.entry import (
 from synthetic_ecommerce_data.core.merchandising import SEED as MERCHANDISING_SEED
 from synthetic_ecommerce_data.core.merchandising import log_signal, merchandising_score
 from synthetic_ecommerce_data.core.model import Attribute, Catalog, ProductLine, Sku
+from synthetic_ecommerce_data.core.system_of_measurement import sku_rows, system_rows
 from synthetic_ecommerce_data.core.thread_rows import (
     DESIGNATION_NAME,
     is_designation,
@@ -322,7 +323,10 @@ def _nested_document(catalog: Catalog, line: ProductLine, base_url: str) -> dict
                 "image_id": child.image_id,
                 "image_url": image_url(child.image_id, base_url),
                 "image_detail_url": image_url(child.detail_image_id or child.image_id, base_url),
-                "attributes": _attribute_entries(published_rows(child.attributes)),
+                "attributes": _attribute_entries(
+                    published_rows(child.attributes)
+                    + system_rows(published_rows(catalog.merged_attributes(line, child)))
+                ),
             }
             for child in line.children
         ],
@@ -338,7 +342,7 @@ def flat_documents(
     axes = line_variant_axes(catalog, line)
     for child in line.children:
         merged = catalog.merged_attributes(line, child)
-        rows = published_rows(merged)
+        rows = sku_rows(published_rows(merged))
         facets: dict[str, list[str]] = {}
         numeric: dict[str, float] = {}
         for attribute in rows:
