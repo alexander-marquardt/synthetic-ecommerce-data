@@ -18,8 +18,10 @@ N x 330ml           N ring-pull cans in two rows under a card carrier, so the pa
 THE SIZE. A bottle follows the wine bottle's rule (:mod:`kit_drinks`): the line's ``largest``
 single spans ``FULL_SHARE`` of the product area's height and a smaller one steps down by its
 real height ratio to the power ``STEP_POWER``, never below ``MIN_SHARE`` of it. A can is short
-and wide, so it is drawn at the full height wherever it stands, and a multipack's cans fill the
-area's width: each paints half the product area or more. No ``pack_scale`` factor applies.
+and wide, so it is drawn from the baseline to the area's top wherever it stands
+(``CAN_HEIGHT``), and a multipack's cans fill the area's width: each paints half the product
+area or more. A bottle and a can are lit from the left: a sheen and a shade band run down the
+round body (:func:`kit_drinks.lit_bands`). No ``pack_scale`` factor applies.
 
 THE COLOR. :data:`LIQUIDS` is each flavor's drink as it is poured (a cola dark, a cloudy
 lemonade pale). A bottle shows it through its clear wall (:data:`CLEAR`); a can is printed in it.
@@ -32,7 +34,11 @@ from __future__ import annotations
 import math
 import re
 
-from synthetic_ecommerce_data.domains.retail.house_styles import PRODUCT_SPAN, TURN_AREA
+from synthetic_ecommerce_data.domains.retail.house_styles import (
+    PRODUCT_SPAN,
+    PRODUCT_TOP,
+    TURN_AREA,
+)
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -58,6 +64,7 @@ from synthetic_ecommerce_data.domains.retail.kit_drinks import (
     Form,
     _outline,
     _radius,
+    lit_bands,
     millilitres,
     pack_of,
 )
@@ -136,6 +143,9 @@ _MULTI = re.compile(r"^(\d+) x (.+)$")
 REAR_RISE = 0.32
 #: The card carrier's top, as a share of the front cans' height from their foot.
 CARRIER = 0.42
+#: A single can's drawn height: from the baseline to the product area's top, so a 330ml can,
+#: 115 by 66 mm, covers half the area (gen#1372).
+CAN_HEIGHT = BASE_Y - PRODUCT_TOP
 
 
 def dimensions(form: str, ml: float) -> tuple[float, float]:
@@ -171,7 +181,7 @@ def drawn_height(pack_size: str, largest: str, small: str = "can") -> float:
     full = FULL_SHARE * PRODUCT_SPAN
     form, _, ml = container(pack_size, small)
     if form == "can":
-        return full
+        return CAN_HEIGHT
     top_form, _, top_ml = container(largest, small)
     ratio = min(1.0, dimensions(form, ml)[0] / dimensions(top_form, top_ml)[0])
     return full * max(MIN_SHARE, ratio**STEP_POWER)
@@ -232,6 +242,7 @@ def bottle(form_name: str, h: float, d_over_h: float, liquid: str, label: str | 
         out += _panel(
             CX - half * 0.86, label_y, half * 1.72, label_bot - label_y, label, 30, rim=_rim(half)
         )
+    out += lit_bands(CX, half, BASE_Y - body_top * h, BASE_Y - 0.02 * h)
     out += [
         _highlight(
             f"M{CX - half * 0.62:.1f},{BASE_Y - 0.06 * h:.1f} L{CX - half * 0.62:.1f},{BASE_Y - (body_top - 0.02) * h:.1f}",
@@ -305,6 +316,7 @@ def can(
     ]
     if word and label:
         out.append(_word(label, cx, (neck + chime) / 2, w * 0.8, w * 0.22, ink))
+    out += lit_bands(cx, a, neck + 3, chime - 3)
     out += [
         _highlight(
             f"M{cx - a * 0.6:.1f},{neck + 6:.1f} L{cx - a * 0.6:.1f},{chime - 6:.1f}",
