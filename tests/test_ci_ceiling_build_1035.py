@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from synthetic_ecommerce_data.domains.retail import retail_figures, scale
+from synthetic_ecommerce_data.domains.retail import retail_figures, scale, templates_hold
 
 
 class _Counted(dict):
@@ -49,25 +49,23 @@ def _stand_in(calls: list[bool]):
     return built
 
 
-def test_templates_are_built_once_a_baseline_inside_the_hold(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Inside ``templates_held()`` each ``baseline`` is built once and every caller gets its own
-    copy; outside it ``templates()`` builds each time, as before."""
+def test_templates_are_built_once_a_baseline_inside_the_hold() -> None:
+    """Inside ``templates_hold.held()`` each ``baseline`` is built once and every caller gets
+    its own copy; outside it ``templates()`` builds each time, as before."""
     calls: list[bool] = []
-    monkeypatch.setattr(scale, "_built_templates", _stand_in(calls))
-    with scale.templates_held():
-        first = scale.templates()
+    templates = templates_hold.shared(_stand_in(calls))
+    with templates_hold.held():
+        first = templates()
         first[0]["sku_count"] = 9
         first[0]["skus"].append({"sku": "a-2"})
-        again = scale.templates()
-        plain = scale.templates(baseline=False)
-        with scale.templates_held():
-            nested = scale.templates()
+        again = templates()
+        plain = templates(baseline=False)
+        with templates_hold.held():
+            nested = templates()
     assert calls == [True, False]
     built = [{"product_id": "a", "sku_count": 1, "skus": [{"sku": "a-1"}]}]
     assert again == nested == plain == built
-    scale.templates()
+    templates()
     assert calls == [True, False, True]
 
 
@@ -79,7 +77,7 @@ def test_the_ceiling_measurement_runs_inside_the_hold(monkeypatch: pytest.Monkey
     """``retail_figures.measure`` (the ceiling, its figures and the template counts) asks for the
     templates five times; inside the hold they are built once a baseline."""
     calls: list[bool] = []
-    monkeypatch.setattr(scale, "_built_templates", _stand_in(calls))
+    monkeypatch.setattr(scale, "templates", templates_hold.shared(_stand_in(calls)))
 
     def samples() -> dict:
         scale.templates()

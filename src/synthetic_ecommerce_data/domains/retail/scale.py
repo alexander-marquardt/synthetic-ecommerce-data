@@ -116,20 +116,17 @@ from __future__ import annotations
 
 import argparse
 import collections
-import contextlib
 import copy
 import functools
 import heapq
 import importlib
 import json
 import math
-import pickle
 import random
 import re
 import resource
 import sys
 import time
-from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -172,6 +169,7 @@ from synthetic_ecommerce_data.domains.retail import (
     smart_home_rows,
     stable_ids,
     style_table,
+    templates_hold,
     tilt_audit,
     type_registry,
 )
@@ -206,6 +204,7 @@ from synthetic_ecommerce_data.domains.retail.scale_text import (
     _sku_values,
     _swap,
     _title,
+    state_lines,
     twin_key,
     value_pools,
     variable_keys,
@@ -381,38 +380,8 @@ def exempt_problems() -> list[str]:
 PLANTED_SECTIONS = ("Observed failure classes", "Planted distractors", "Gift bag distractors")
 
 
-#: Inside :func:`templates_held`: each ``baseline``'s templates, pickled when first built.
-_HELD: list[dict[bool, bytes]] = []
-
-
-@contextlib.contextmanager
-def templates_held() -> Iterator[None]:
-    """Inside it, :func:`templates` builds each ``baseline``'s list once and hands every caller
-    its own copy (#1035). The ceiling measurement asks for the templates five times, about 19 s
-    a build; a nested hold shares the outer one, and outside any hold each call builds."""
-    if _HELD:
-        yield
-        return
-    _HELD.append({})
-    try:
-        yield
-    finally:
-        _HELD.clear()
-
-
+@templates_hold.shared
 def templates(baseline: bool = True) -> list[dict]:
-    """The templates of :func:`_built_templates`, built once a ``baseline`` inside
-    :func:`templates_held`; the caller may edit what it gets."""
-    if not _HELD:
-        return _built_templates(baseline)
-    held = _HELD[0]
-    if baseline not in held:
-        held[baseline] = pickle.dumps(_built_templates(baseline), pickle.HIGHEST_PROTOCOL)
-    copied: list[dict] = pickle.loads(held[baseline])  # bytes this process pickled
-    return copied
-
-
-def _built_templates(baseline: bool = True) -> list[dict]:
     """The authored styles, then every shared row module and the specs (:func:`family_docs`, in
     the order of :data:`type_registry.BUILD_SOURCES`), then the plain styles of
     :mod:`main_colors`, then the :mod:`grocery` styles (gen#154), in build order.
@@ -443,7 +412,7 @@ def _built_templates(baseline: bool = True) -> list[dict]:
     body = neckline_rows.complete(body)  # gen#181: every top, dress and knit states its neckline
     body = dress_features.apply(body)  # gen#922: a Wrap Dress draws its wrap, decoys included
     body = net_volume.state_title_volumes(body)  # gen#347: a volume the title states is the field
-    body = _state_lines(body)  # gen#623: a range a row carries is also its Line
+    body = state_lines(body)  # gen#623: a range a row carries is also its Line
     body = line_grammar.lead_with_brand(body, _line)  # gen#664: a model follows its brand
     if baseline:
         body = main_colors.author_plain(body)
@@ -496,16 +465,6 @@ def _built_templates(baseline: bool = True) -> list[dict]:
     # share (above), take one more pass; every other row keeps its price.
     shod = shoe_grid.apply([by_id.get(r["product_id"], r) for r in tpls])
     return sale_share.apply_all(shod, {r["product_id"] for r in shod} - kids)
-
-
-def _state_lines(recs: list[dict]) -> list[dict]:
-    """A row with a ``product_line`` states it as a ``Line`` attribute too (gen#623): the
-    export keeps the first as ``series``, and a shopper filters on the second."""
-    for rec in recs:
-        line = rec.get("product_line")
-        if line and not any(a["key"] == "line" for a in rec["attributes"]):
-            rec["attributes"].append(attr("line", "Line", str(line)))
-    return recs
 
 
 def derivable(tpls: list[dict]) -> list[dict]:

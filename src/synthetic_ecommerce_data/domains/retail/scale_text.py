@@ -7,6 +7,7 @@ import re
 
 from synthetic_ecommerce_data.core.standard import words
 from synthetic_ecommerce_data.domains.retail import line_grammar
+from synthetic_ecommerce_data.domains.retail.variants import attr
 
 #: Keys whose value never changes: who it is for, its name, its size range, the
 #: pattern the drawing shows, how many motifs it prints where (the drawing's
@@ -255,3 +256,13 @@ def _restate_color_count(text: str, n: int) -> str:
 
 def _department(rec: dict) -> str:
     return str(rec["department"][0])
+
+
+def state_lines(recs: list[dict]) -> list[dict]:
+    """A row with a ``product_line`` states it as a ``Line`` attribute too (gen#623): the
+    export keeps the first as ``series``, and a shopper filters on the second."""
+    for rec in recs:
+        line = rec.get("product_line")
+        if line and not any(a["key"] == "line" for a in rec["attributes"]):
+            rec["attributes"].append(attr("line", "Line", str(line)))
+    return recs

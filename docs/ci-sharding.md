@@ -931,7 +931,7 @@ It also showed that `scale.templates()`, about 19 s a build, ran five times in o
 three from `retail_figures.measure`, one from `_motif_inks` and one from `build`.
 
 `build` now keeps a running total, and `templates()` builds that set once. `retail_figures.measure`
-runs inside `scale.templates_held()`, where `templates()` builds each `baseline` list once and
+runs inside `templates_hold.held()`, where `templates()` builds each `baseline` list once and
 hands each caller its own copy (a pickle round trip, about 1 s), so the measurement builds the
 templates twice, not five times. Outside a hold every call builds, as before, so a test that
 patches a row module still sees its change. Timed side by side on one loaded machine,
