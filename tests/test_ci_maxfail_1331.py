@@ -35,7 +35,7 @@ def _tests_step() -> dict:
 
 def _addopts_on(event: str) -> str:
     """The Tests step's pytest options with its event's expressions as GitHub evaluates them."""
-    text = _tests_step()["env"]["PYTEST_ADDOPTS"]
+    text: str = str(_tests_step()["env"]["PYTEST_ADDOPTS"])
     return text.replace(STOP, "--maxfail=1" if event == "pull_request" else "")
 
 
