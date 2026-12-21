@@ -256,11 +256,13 @@ its published attributes (`set_screws_hex_socket`), or names its one table as
 - **Gate test.** A modelled type only: copy `tests/test_type_lock_nuts_nylon_insert.py` to
    `tests/test_type_<type_key>.py` and change `KEY` and `DEFAULT_SKU_FLOOR`
    ([SKU floor](#sku-floor)). It is the per-type gate template: uniqueness,
-   census names, determinism, a committed golden slice, and every other type
-   still building as the committed golden has it. That the type builds the same
-   alone as in the whole build, so building it or leaving it out moves no other
-   type, needs no line here: `tests/test_type_seam.py` checks it once for every
-   type (`test_every_type_built_alone_is_its_slice_of_the_whole_build`, #790).
+   census names, determinism and a committed golden slice. Two whole-build
+   checks need no line here: `tests/test_type_seam.py` runs each once for every
+   type (#790). That the type builds the same alone as in the whole build, so
+   building it or leaving it out moves no other type, is
+   `test_every_type_built_alone_is_its_slice_of_the_whole_build`; that every
+   type still builds as the committed golden has it, naming each type that
+   moved, is `test_every_type_builds_as_the_committed_golden_has_it`.
    Write the slice with
    `uv run python tests/test_type_<type_key>.py`.
 - **Price.** Declare a price model (`price=` on the `TypeSpec`; `register` refuses a
@@ -353,7 +355,7 @@ Use a table type (`domains/industrial/tabletype.py`, #101) when a type does not 
 * **Fields.** `columns` (the published name of each chart column, the size first) and `rows` (one real size per row, rising); `variants` (material, finish, price factor, cheapest first at 1.0); `packs`; `base_price`, `size_slope`, `pack_slope`; `draw` and `extent`; `share`; `unit` (`"mm"`, or `"in"` for an inch chart). `spec(TABLE)` refuses a table that breaks an order.
 * **Facts.** Publish only what the chart gives, and cite the chart and the day it was read in the module docstring. Say so if the standard itself was not read. A column the chart lacks (a cotter pin's length) is not published.
 * **A chart that names no standard.** Leave `standard` empty and state `source`, the supplier's chart: the provenance names it, and a record claims no standard (`Standards` is not published). `spec(TABLE)` refuses a table that states both or neither. The nails do this (gen#751, below).
-* **A column another type publishes.** Use that type's name and spelling (a sprocket's `Pitch` is the roller chain's). Every column is a length of this type only: the unit-mixing defect reads a type's own lengths, so a name that is a length here and not there moves nothing there. `others_moved_from_the_golden` in `tests/type_gates.py` is the gate. The defect restates the published figure in the other system, so a builder whose spelling rounds a table value (a nut's 7/16" height published as `0.438"`) records the value in `ChildDraft.exact`; restated from the rounded figure, it reads `11.13mm` where the table's 7/16" is 11.11 mm (#50).
+* **A column another type publishes.** Use that type's name and spelling (a sprocket's `Pitch` is the roller chain's). Every column is a length of this type only: the unit-mixing defect reads a type's own lengths, so a name that is a length here and not there moves nothing there. `moved_from_the_golden` in `tests/type_gates.py`, run once by `test_every_type_builds_as_the_committed_golden_has_it` in `tests/test_type_seam.py`, is the gate. The defect restates the published figure in the other system, so a builder whose spelling rounds a table value (a nut's 7/16" height published as `0.438"`) records the value in `ChildDraft.exact`; restated from the rounded figure, it reads `11.13mm` where the table's 7/16" is 11.11 mm (#50).
 * **Attributes the table cannot state.** A `Variant` is a material. For a style with its own columns (a turnbuckle's end fittings, a shackle's body), wrap the `make` of `spec(TABLE)` with `dataclasses.replace` and add the attributes there, as `turnbuckles.py` does. The type is still a table type: `tabletype.tables()` records it by its key, so nothing else is written. A measurement two types publish under one name carries one unit in both (`Load Capacity` is in lbf): `tests/test_nested_entry_contract.py` is the gate.
 * **A quantity drawn from a range.** Every quantity a type publishes is `tabled` unless its `AttrSpec` says `source="drawn"` (`vocab.py`): the facet rule reads that word, not the dispersion ratio, to offer a list or a range (gen#95). The one tabled quantity offered as a range is `Units per Pack`, a threshold (`RANGE_QUANTITIES`, [package quantity](package-quantity.md)). A table type's columns are tabled. Declare `drawn` only for a value the builder draws from an interval (none does since an end mill's Neck Length became a standard reach, #859); `test_every_declaration_agrees_with_the_data_it_describes` reds if the data disagrees.
 * **Price.** A declared estimate, not a measurement: `base_price` is the first row in the first material and pack, a larger size costs more, a later material costs its factor, and a larger pack costs more in total and less a piece. There is no census row, no borrowed model, no noise and no fit.
