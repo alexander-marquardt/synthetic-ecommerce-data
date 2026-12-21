@@ -250,7 +250,10 @@ jobs:
           # The junit path: `runner` is available in a step's env, not in the job's.
           # --durations=10 names the slowest tests in the log, so a shard that stalls is read, not guessed (#704).
           # A dispatched random_seed turns random order on (#539): docs/ci-sharding.md.
-          PYTEST_ADDOPTS: ${{ env.PYTEST_ADDOPTS }} --durations=10 --junitxml=${{ runner.temp }}/junit-${{ matrix.shard }}.xml ${{ inputs.random_seed && format('--order-seed={0}', inputs.random_seed) || '' }}
+          # A pull request's shard stops at its first failing test (#1331), so it goes red, and
+          # fail-fast cancels its siblings, minutes in rather than at its run's end. A push and a
+          # dispatched run keep the whole run: a red main lists every failure.
+          PYTEST_ADDOPTS: ${{ env.PYTEST_ADDOPTS }} --durations=10 --junitxml=${{ runner.temp }}/junit-${{ matrix.shard }}.xml ${{ inputs.random_seed && format('--order-seed={0}', inputs.random_seed) || '' }} ${{ github.event_name == 'pull_request' && '--maxfail=1' || '' }}
         run: |
           # The plan the run made (#1035); a local run is the shard `all`, and plans here.
           saved="${RUNNER_TEMP:-}/test-plans/test-plan-${{ matrix.shard }}.txt"
@@ -313,6 +316,13 @@ jobs:
           if [ -n "${PYTEST_XDIST_AUTO_NUM_WORKERS+x}" ]; then runner_cap="$PYTEST_XDIST_AUTO_NUM_WORKERS"; fi
           status=0
           if [ "${#free[@]}" -gt 0 ]; then session "" "${free[@]}" || status=$?; fi
+          # A run that stops at its first failure (a pull request's, #1331) stops at a red first
+          # session too: the second would only add minutes to a red step.
+          if [ "$status" -ne 0 ] && [ "${#reads[@]}" -gt 0 ] && [[ " $base_addopts " == *" --maxfail="* ]]; then
+            echo "the first session is red and this run stops at its first failure (--maxfail, #1331): ${#reads[@]} files that read a shared build did not run"
+            if [ -n "$waiter" ]; then kill "$waiter" 2>/dev/null || true; fi
+            exit "$status"
+          fi
           if [ "${#reads[@]}" -gt 0 ]; then
             if [ -n "$waiter" ] && ! wait "$waiter"; then
               echo "the shared builds did not arrive (the lines above say why): ${#reads[@]} files that read them did not run"
