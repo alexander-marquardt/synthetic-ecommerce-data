@@ -29,18 +29,16 @@ FILE_BUDGET_SECONDS = 180.0
 #: refresh measures the cut; then the line goes, or says what is left.
 REASONS = {
     "tests/test_merge_pr.py": (
-        "1544 s: each case clones the repository and runs a real build of scripts/merge_pr.sh, "
-        "which gen_train still calls for a conflicted PR. Selected only by a change to the merge "
-        "path (#1037) and split over every shard (SPLIT_FILES)."
-    ),
-    "tests/test_merge_pr_github_ci_348.py": (
-        "353 s: as tests/test_merge_pr.py, the --github-ci mode of the same script. Selected only "
-        "by a change to the merge path (#1037) and split over every shard."
+        "965 s: each case clones the repository and runs scripts/merge_pr.sh, which gen_train "
+        "still calls for a conflicted PR; a worker's store of builds replays a build whose inputs "
+        "it already built (#790). Selected only by a change to the merge path (#1037) and split "
+        "over every shard (SPLIT_FILES)."
     ),
     "tests/test_type_seam.py": (
-        "255 s: it builds the small catalogue whole once per worker, and again for each left-out, "
-        "resized and edited case, since the difference between two builds is what it tests. Its "
-        "cases spread over the workers (XDIST_SPREAD), so no worker holds all of it."
+        "310 s: it builds the small catalogue whole once per worker, and again for each left-out, "
+        "resized and edited case, since the difference between two builds is what it tests; it "
+        "also compares the default build with the committed golden once for every type (#790). "
+        "Its cases spread over the workers (XDIST_SPREAD), so no worker holds all of it."
     ),
 }
 

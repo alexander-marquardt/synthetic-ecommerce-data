@@ -169,12 +169,6 @@ def test_the_committed_golden_slice_is_a_fresh_build():
         pytest.fail(f"{SLICE.name} is not a fresh build: {report}")
 
 
-def test_every_other_type_builds_as_the_committed_golden_has_it():
-    report = type_gates.others_moved_from_the_golden(KEY)
-    if report:
-        pytest.fail(report)
-
-
 def test_every_point_style_and_both_systems_are_built(clean_docs):
     values = {(a["name"], a["value"]) for doc in clean_docs for a in authored_entries(doc)}
     for point in ("Cup Point", "Flat Point", "Cone Point", "Dog Point"):

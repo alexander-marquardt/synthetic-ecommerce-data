@@ -145,26 +145,36 @@ def _fresh_by_type() -> dict[str, list[str]]:
     return _by_type(records(generate().lines))
 
 
-def others_moved_from_the_golden(key: str) -> str | None:
-    """``None`` when every type but ``key`` builds today as ``golden-catalog/`` has it.
+def moved_from_the_golden(*besides: str) -> str | None:
+    """``None`` when every type but ``besides`` builds today as ``golden-catalog/`` has it.
 
-    This sees what leaving ``key`` out cannot: a shared helper edited for
-    ``key`` moves the other types on both sides of that comparison alike. It
-    compares against the committed golden, so a PR that also regenerates the
-    golden shows the moved types in its diff rather than here.
+    This sees what building a type alone cannot: a shared helper edited for one
+    type moves the other types in the whole build and alone alike. It compares
+    against the committed golden, so a PR that also regenerates the golden shows
+    the moved types in its diff rather than here. ``test_type_seam`` calls it once
+    for every type (#790); a type not yet in the golden is named in ``besides``.
     """
-    golden, fresh = _golden_by_type(), _fresh_by_type()
+    return golden_difference(_golden_by_type(), _fresh_by_type(), besides)
+
+
+def golden_difference(
+    golden: dict[str, list[str]], fresh: dict[str, list[str]], besides: Iterable[str] = ()
+) -> str | None:
+    """Every type whose records in ``fresh`` differ from ``golden`` (each a type's flat
+    records), but those in ``besides``, and the first differing record of the first;
+    ``None`` when none differs."""
+    skip = set(besides)
     moved = sorted(
         k
         for k in golden.keys() | fresh.keys()
-        if k != key and _digest(golden.get(k, [])) != _digest(fresh.get(k, []))
+        if k not in skip and _digest(golden.get(k, [])) != _digest(fresh.get(k, []))
     )
     if not moved:
         return None
     first = moved[0]
     return (
-        f"{len(moved)} other type(s) differ from {GOLDEN_FLAT.parent.name}/{GOLDEN_FLAT.name}: "
-        f"{moved[:8]}\n{first}: {difference(golden.get(first, []), fresh.get(first, []))}"
+        f"{len(moved)} type(s) differ from {GOLDEN_FLAT.parent.name}/{GOLDEN_FLAT.name}: "
+        f"{moved}\n{first}: {difference(golden.get(first, []), fresh.get(first, []))}"
     )
 
 

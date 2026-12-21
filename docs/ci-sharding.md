@@ -572,6 +572,18 @@ What a heavy file most often repeats is a build the worker could share:
   push-to-main run 45957873124. `test_type_seam.py` now checks the property they share once,
   for every type at both sizes: every type built alone is its slice of the whole build
   (`test_every_type_built_alone_is_its_slice_of_the_whole_build`, #790).
+* The same 49 files each also rebuilt the default catalogue and compared every other type with
+  `golden-catalog/flat.jsonl` (about 10 s an item, 491 s of that run). `test_type_seam.py` now
+  makes that comparison once (`test_every_type_builds_as_the_committed_golden_has_it`), naming
+  each type that moved; `type_gates.golden_difference` is the pure comparison and
+  `test_the_golden_check_names_every_type_a_change_moves` pins it on planted rows. The rebuild
+  scan refuses a type file that defines or calls the golden helper again (#790).
+* `tests/test_merge_pr.py` runs `ecom-generate build` through its fake `uv` many times on the
+  same tree. `tests/merge_pr_build_store.py` keys a build on its arguments (less the
+  `--directory` path) and the content of `src/`, `pyproject.toml` and `uv.lock`, the only repo
+  files a build opens; a hit writes the files and output the first, real build wrote, and a
+  failed build is never kept, so a case that changes the source still builds it
+  (`tests/test_merge_pr_build_store_790.py`, #790).
 
 A shared object is read, never edited. A test that edits one leaks the edit into every later
 test on that worker. Copy the object before editing it.

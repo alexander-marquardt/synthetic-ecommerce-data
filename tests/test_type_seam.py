@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+import type_gates
 from synthetic_ecommerce_data.core import emit, typespec
 from synthetic_ecommerce_data.core.config import SMALL, GeneratorConfig, small
 from synthetic_ecommerce_data.core.model import Catalog
@@ -658,43 +659,88 @@ def test_every_type_built_alone_is_its_slice_of_the_whole_build(size: str) -> No
     )
 
 
-#: The two tests each type gate file carried before #790. Each rebuilt the whole catalogue once
-#: per type, 2,566 s of push-to-main run 45957873124; the test above checks that seam once.
+def test_every_type_builds_as_the_committed_golden_has_it() -> None:
+    """Every type's records in a fresh default build are those of ``golden-catalog/flat.jsonl``,
+    and the failure names each type that differs (#790).
+
+    Building a type alone cannot see a shared helper edited for one type: it moves the others in
+    the whole build and alone alike. The committed golden sees it. Before #790 each type gate
+    file and ``test_nails_751.py`` checked every type but its own here: 49 copies of one check,
+    each a default build in a fresh worker, 491 s of push-to-main run 45957873124.
+    """
+    report = type_gates.moved_from_the_golden()
+    if report:
+        pytest.fail(report)
+
+
+def test_the_golden_check_names_every_type_a_change_moves() -> None:
+    """A change that moves two types, one record each, is named for both, not just the first."""
+    golden = type_gates._golden_by_type()
+    moved = sorted(golden)[:2]
+    fresh = {k: [*lines[:-1], lines[-1].replace('"', "'", 1)] if k in moved else lines
+             for k, lines in golden.items()}  # fmt: skip
+    assert type_gates.golden_difference(golden, golden) is None
+    report = type_gates.golden_difference(golden, fresh)
+    assert report is not None and report.startswith("2 type(s) differ"), report
+    assert all(repr(k) in report for k in moved), report
+    assert type_gates.golden_difference(golden, fresh, besides=moved) is None
+
+
+#: The tests each type gate file carried before #790. The first two rebuilt the whole catalogue
+#: once per type, 2,566 s of push-to-main run 45957873124, and the test above them checks that
+#: seam once; the third is one check copied 49 times, now
+#: :func:`test_every_type_builds_as_the_committed_golden_has_it`.
 _PER_TYPE_REBUILDS = (
     "test_every_other_type_is_byte_identical_with_this_type_left_out",
     "test_the_whole_build_carries_exactly_this_types_own_build",
+    "test_every_other_type_builds_as_the_committed_golden_has_it",
 )
+
+#: The helpers whose use outside this module is one of those per-type copies: the small build
+#: less one type, and the golden check.
+_PER_TYPE_HELPERS = ("_moved_by_removing", "moved_from_the_golden", "others_moved_from_the_golden")
 
 
 def _per_type_rebuilds(source: str) -> list[str]:
-    """Each place in ``source`` that rebuilds the whole catalogue for one type's seam (#790): a
-    def of either test in :data:`_PER_TYPE_REBUILDS`, or an import or use of
-    :func:`_moved_by_removing`, which builds the whole small catalogue less one type."""
+    """Each place in ``source`` that repeats a whole-catalogue check for one type (#790): a def of
+    a test in :data:`_PER_TYPE_REBUILDS`, or an import or use of a :data:`_PER_TYPE_HELPERS`
+    helper. ``test_type_file_72.py`` is the one other caller of the golden check: a sibling type
+    that is in no golden, built in a copy of ``src``."""
     found = []
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             if node.name in _PER_TYPE_REBUILDS:
                 found.append(f"line {node.lineno}: defines {node.name}")
         elif isinstance(node, ast.ImportFrom):
-            if any(alias.name == "_moved_by_removing" for alias in node.names):
-                found.append(f"line {node.lineno}: imports _moved_by_removing")
-        elif isinstance(node, ast.Attribute) and node.attr == "_moved_by_removing":
-            found.append(f"line {node.lineno}: uses _moved_by_removing")
+            found += [
+                f"line {node.lineno}: imports {alias.name}"
+                for alias in node.names
+                if alias.name in _PER_TYPE_HELPERS
+            ]
+        elif isinstance(node, ast.Attribute) and node.attr in _PER_TYPE_HELPERS:
+            found.append(f"line {node.lineno}: uses {node.attr}")
     return found
 
 
+#: Modules allowed one of the uses above, and why (see :func:`_per_type_rebuilds`).
+_REBUILD_SCAN_EXEMPT = {"test_type_file_72.py": "its sibling type is in no golden"}
+
+
 def test_no_other_test_module_rebuilds_the_catalogue_for_one_types_seam() -> None:
-    """A type gate file copied from the pre-#790 template brings back a whole-catalogue build per
-    type: the seam is checked here, once for every type."""
+    """A type gate file copied from the pre-#790 template brings back a whole-catalogue build or
+    the golden check per type: both are checked here, once for every type."""
     here = Path(__file__).resolve()
     found = {
         str(path.relative_to(here.parent)): hits
         for path in sorted(here.parent.rglob("test_*.py"))
-        if path.resolve() != here and (hits := _per_type_rebuilds(path.read_text(encoding="utf-8")))
+        if path.resolve() != here
+        and path.name not in _REBUILD_SCAN_EXEMPT
+        and (hits := _per_type_rebuilds(path.read_text(encoding="utf-8")))
     }
     assert not found, (
-        f"{len(found)} test module(s) rebuild the whole catalogue for one type's seam, which"
-        f" test_every_type_built_alone_is_its_slice_of_the_whole_build checks once for every"
+        f"{len(found)} test module(s) repeat a whole-catalogue check for one type, which"
+        f" test_every_type_built_alone_is_its_slice_of_the_whole_build and"
+        f" test_every_type_builds_as_the_committed_golden_has_it check once for every"
         f" type (#790); remove them: {dict(list(found.items())[:8])}"
     )
 
@@ -708,14 +754,21 @@ def test_the_rebuild_scan_catches_a_gate_file_from_the_old_template() -> None:
         "def test_the_whole_build_carries_exactly_this_types_own_build():\n"
         "    pass\n"
         "def test_every_other_type_builds_as_the_committed_golden_has_it():\n"
-        "    pass\n"
+        "    assert not type_gates.others_moved_from_the_golden(KEY)\n"
+        "def test_a_new_copy():\n"
+        "    assert not type_gates.moved_from_the_golden(KEY)\n"
     )
-    assert sorted(_per_type_rebuilds(old)) == [
-        "line 2: imports _moved_by_removing",
-        "line 3: defines test_every_other_type_is_byte_identical_with_this_type_left_out",
-        "line 4: uses _moved_by_removing",
-        "line 5: defines test_the_whole_build_carries_exactly_this_types_own_build",
-    ]
+    assert sorted(_per_type_rebuilds(old)) == sorted(
+        [
+            "line 2: imports _moved_by_removing",
+            "line 3: defines test_every_other_type_is_byte_identical_with_this_type_left_out",
+            "line 4: uses _moved_by_removing",
+            "line 5: defines test_the_whole_build_carries_exactly_this_types_own_build",
+            "line 7: defines test_every_other_type_builds_as_the_committed_golden_has_it",
+            "line 8: uses others_moved_from_the_golden",
+            "line 10: uses moved_from_the_golden",
+        ]
+    )
 
 
 @pytest.mark.parametrize(

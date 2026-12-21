@@ -213,13 +213,6 @@ def test_the_committed_golden_slice_is_a_fresh_build(key):
 
 
 @pytest.mark.parametrize("key", KEYS)
-def test_every_other_type_builds_as_the_committed_golden_has_it(key):
-    report = type_gates.others_moved_from_the_golden(key)
-    if report:
-        pytest.fail(report)
-
-
-@pytest.mark.parametrize("key", KEYS)
 def test_every_row_of_the_table_is_built_and_nothing_else(key, large_docs):
     *_, rows = HARDWARE[key]
     built_rows = sorted({table_gates.row(doc, COLUMNS) for doc in large_docs[key]})
