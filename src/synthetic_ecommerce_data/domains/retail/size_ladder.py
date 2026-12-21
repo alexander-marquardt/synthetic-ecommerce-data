@@ -56,14 +56,14 @@ __all__ = [
 #: size (#1210, slice 3), and a saucepan's, a frying pan's, a casserole's, a kitchen bin's and a
 #: storage box's smallest size, a kitchen knife's shortest blade, and a chopping board's and a
 #: brownie tin's smallest size, and a tumbler's and a travel cup's smallest capacity (#1208), and a
-#: hairbrush's smallest head (#1207), and a microwave's smallest capacity (#1372).
+#: hairbrush's smallest head (#1207).
 BOTTOMS: dict[str, float] = {
     "air_fryer": 0.86, "bicycle": 0.74, "bookcase": 0.84, "cable": 0.86, "ceiling_fan": 0.86,
     "desk_fan": 0.86, "dining_table": 0.84, "kettle": 0.86, "laptop_sleeve": 0.86, "mirror": 0.84,
     "monitor": 0.86, "plant_pot": 0.84, "ride_on": 0.86, "sofa_bed": 0.84, "tv": 0.86,
     "saucepan": 0.86, "frying_pan": 0.86, "casserole": 0.86, "kitchen_bin": 0.86,
     "storage_box": 0.86, "hairbrush": 0.86, "kitchen_knife": 0.86, "chopping_board": 0.86,
-    "brownie_tin": 0.86, "tumbler": 0.86, "travel_cup": 0.86, "microwave": 0.86,
+    "brownie_tin": 0.86, "tumbler": 0.86, "travel_cup": 0.86,
 }  # fmt: skip
 
 

@@ -136,45 +136,4 @@ named floor is under half, and that it belongs to a container the built template
 
 ![The first SKU of each of the nine types, before (top) and after (bottom)](../images/drinks-fill-1372.png)
 
-## Cooker hoods, irons, vacuums, microwaves and kitchen islands
-
-The fourth round is the appliances and the kitchen island: the cooker hood of `kit_cooking`, the
-steam iron, vacuum cleaner and microwave of `kit_household_appliances`, and the kitchen island of
-`kit_home_furniture`. Each is now drawn across the product area, with a white band where the light
-falls (`_lit`) and a dark one where it does not (`_dim`):
-
-- **Cooker hood.** It is 284 units wide at 50 cm and grows to the area's width at 100 cm. The
-  chimney is wider and taller, and the filters and lamps are seen a little from below. It hangs on
-  a wall, so no ground shadow is drawn.
-- **Steam iron.** It is seen side on and a little from above, from heel to point across the area.
-  It has a deep body, a closed handle, a clear tank at the front and a steel soleplate. The
-  cordless iron stands on its charging base, and the steam generator's iron rests on its tank.
-  The travel iron has its voltage switch.
-- **Vacuum cleaner.** The upright has a wide floor head. The cylinder is a large canister with its
-  wand standing beside it. The handheld is a motor body with its clear bin and nozzle. The robot is
-  seen from the front and above.
-- **Microwave.** Its case is lit along the top and shaded at the foot. Its smallest capacity
-  draws at 0.86 / 0.90 = 0.96 of its largest (`size_ladder.BOTTOMS`), as a kettle's does, so a
-  20 l microwave fills 60%, where before it filled 25%.
-- **Kitchen island.** It is wider and taller, on a ground shadow. The light falls across its fronts
-  from the left, its right end is in shade, and its worktop's overhang casts a shadow.
-
-One form has a floor. A cordless stick vacuum stands about four times as tall as its floor head is
-wide, so drawn as tall as the area it covers about a third of it (34%), as a single bottle does in
-the round above. It is held at 33%.
-
-| type | SKUs | before, smallest and median | now, smallest and median |
-|---|---|---|---|
-| Kitchen Island | 273 | 51.2%, 51.2%, flat | 66.8%, 66.8% |
-| Cooker Hood | 89 | 36.8%, 36.8%, flat | 54.2%, 54.2% |
-| Microwave | 84 | 24.8%, 24.8% | 59.7%, 59.7% |
-| Steam Iron | 42 | 11.7%, 11.7%, flat | 52.1%, 52.1% |
-| Vacuum Cleaner | 42 | 27.4%, 27.4% | 55.9%, 55.9% |
-
-These are the sweep's rows, which measure the built templates. `tests/test_appliances_fill_1372.py`
-measures every SKU of the five types, and every combination of each shape's params as well. Each one
-must reach 50% (the stick vacuum 33%), have a highlight and a shadow, and not be flat.
-
-![The first SKU of each of the five types, before (top) and after (bottom)](../images/appliances-fill-1372.png)
-
-The plants (`kit_flowers`), the bags and the small goods are still to be redrawn.
+The issue's other kits (plants, appliances, bags and small goods) are still to be redrawn.

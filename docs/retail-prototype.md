@@ -280,8 +280,7 @@ wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their pictu
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do bar stools, office
 chairs, TV units, shoe storage, wall shelves, storage cabinets, faucets, storage canisters,
 bathroom storage, vanity units, artificial flowers, water features, decorative accessories, garden
-statues, benches and vanity lights, wine, beer and soft drinks lit and shaded, and cooker hoods,
-steam irons, vacuum cleaners, microwaves and kitchen islands
+statues, benches and vanity lights, and wine, beer and soft drinks lit and shaded
 ([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), saucepans, frying pans, casseroles,
