@@ -20,8 +20,11 @@ transform of its own group, and until this command nothing printed them by name:
 
 The values are read from the bytes :func:`.image_release.render` serves, so they are the ones the
 picture holds; nothing on the render path changes, so no image id or content digest moves. A key
-is looked up in the 352 authored styles, then in the scaled build's templates
-(:func:`.scale.templates`, about 16 s). A product id prints every SKU of it.
+is looked up in the catalog a ``v*`` release renders (``--skus ceiling``): first in its templates
+(:func:`.scale.templates`, about 20 s), which that build holds unchanged, then, for a derived
+style, in the build itself (:func:`.retail_figures.ceiling`, about 2 min). The authored styles
+alone are not read: a release gives some of them more sizes, which moves a SKU's rung. A product
+id prints every SKU of it.
 """
 
 from __future__ import annotations
@@ -30,11 +33,11 @@ import argparse
 import re
 import sys
 import xml.etree.ElementTree as ET
-from collections.abc import Iterator
 
 from synthetic_ecommerce_data.domains.retail import (
     house_styles,
     image_release,
+    retail_figures,
     scale,
     size_ladder,
 )
@@ -88,32 +91,33 @@ def lines(rec: dict, sku: dict) -> list[str]:
     ]
 
 
-def _matches(recs: list[dict], key: str) -> Iterator[tuple[dict, dict]]:
-    for rec in recs:
-        for sku in rec["skus"]:
-            if key in (sku["sku"], rec["product_id"]):
-                yield rec, sku
+def _matches(recs: list[dict], key: str) -> list[tuple[dict, dict]]:
+    return [(r, s) for r in recs for s in r["skus"] if key in (s["sku"], r["product_id"])]
 
 
-def find(key: str) -> list[tuple[dict, dict]]:
-    """``(record, sku)`` of each SKU ``key`` names, as a SKU or a product id: in the authored
-    styles, else in the scaled build's templates."""
-    return list(_matches(image_release.records(), key)) or list(_matches(scale.templates(), key))
+def find(keys: list[str]) -> dict[str, list[tuple[dict, dict]]]:
+    """``(record, sku)`` of each SKU a key names, as a SKU or a product id, in the released
+    catalog. The ceiling build is made only for a key the templates do not hold."""
+    tpls = scale.templates()
+    found = {key: _matches(tpls, key) for key in keys}
+    missing = [key for key, hits in found.items() if not hits]
+    if missing:
+        built = retail_figures.ceiling().records
+        found.update((key, _matches(built, key)) for key in missing)
+    return found
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="picture_factors.py", description=__doc__.split("\n")[0])
     parser.add_argument("keys", nargs="+", help="a retail SKU or product id")
     args = parser.parse_args(argv)
-    missing = []
-    for key in args.keys:
-        found = find(key)
-        if not found:
-            missing.append(key)
-        for rec, sku in found:
+    found = find(args.keys)
+    for hits in found.values():
+        for rec, sku in hits:
             print("\n".join(lines(rec, sku)))
+    missing = [key for key, hits in found.items() if not hits]
     for key in missing:
-        print(f"no retail SKU or product id is {key!r}", file=sys.stderr)
+        print(f"no retail SKU or product id in the release is {key!r}", file=sys.stderr)
     return 1 if missing else 0
 
 

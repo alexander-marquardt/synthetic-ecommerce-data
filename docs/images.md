@@ -443,8 +443,10 @@ JEA-ROOKLEY-831F59A4 (product JEA-ROOKLEY)
   house_style_scale: 0.805 (the style's own 0.86)
 ```
 
-It takes SKUs or product ids (every SKU of one), looked up in the 352 authored styles and then
-in the scaled build's templates. `tests/test_picture_factors_1406.py` pins the printed values.
+It takes SKUs or product ids (every SKU of one) of the catalog a `v*` release renders
+(`--skus ceiling`), so a SKU only an authored style holds is reported as not found. A template's
+SKU prints in about 20 s; a derived style's needs the ceiling build, about 2 min.
+`tests/test_picture_factors_1406.py` pins the printed values.
 
 A `v*` tag builds the retail ceiling and the industrial large build, composes them into one catalog, builds this bundle, uploads them to a release with their
 `.content-sha256`, and prints their pins. It opens no pull request and needs no secret: v3's
