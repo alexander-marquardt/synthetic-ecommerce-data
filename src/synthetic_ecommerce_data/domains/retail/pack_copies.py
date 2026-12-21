@@ -154,6 +154,7 @@ TAG = (376.0, 28.0, 120.0, 80.0)
 ONE_ITEM = {
     "bath_towel": {"folded": "1"},
     "cutlery_piece": {"upright": "1"},
+    "espresso_cup": {"cups": "1"},
     "hangers": {"nested": "1"},
     "knickers": {"flat": "1"},
     "pen": {"upright": "1"},

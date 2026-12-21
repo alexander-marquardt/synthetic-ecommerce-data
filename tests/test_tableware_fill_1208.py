@@ -8,7 +8,8 @@ casserole, a bin or a box sold in several sizes draws each size at its own scale
 (``size_ladder``), so every rung of its ladder is measured. Slice 1 is ``kit_household``'s eleven
 pairs: the clothes airers, saucepans, casseroles, frying pans, kitchen bins, storage boxes and
 baskets, mops and buckets, and laundry baskets. Slice 2 is ``kit_tableware``'s nine pairs and
-``kit_baking``'s brownie tin."""
+``kit_baking``'s brownie tin. Slice 3 is ``kit_cups``' seven pairs: the tumbler, the espresso cup
+set, the tea cup, the travel cup, the sippy cup, the measuring jug and the party cup."""
 
 from __future__ import annotations
 
@@ -25,8 +26,10 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     ground_shadow,
     image_release,
     kit_baking,
+    kit_cups,
     pack_copies,
     scale,
+    size_ladder,
 )
 from synthetic_ecommerce_data.domains.retail import kit_household as kh  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import kit_tableware as kt  # noqa: E402
@@ -57,6 +60,14 @@ TYPES = {
     ("Glassware", "drinking_glass"): 51,
     ("Colander", "colander"): 10,
     ("Brownie Tin", "brownie_tin"): 26,
+    # slice 3: kit_cups
+    ("Tumbler", "tumbler"): 22,
+    ("Cup Set", "espresso_cup"): 21,
+    ("Cup", "tea_cup"): 6,
+    ("Travel Cup", "travel_cup"): 54,
+    ("Sippy Cup", "sippy_cup"): 11,
+    ("Measuring Cup", "measuring_cup"): 11,
+    ("Party Cup", "party_cup"): 33,
 }
 FLOOR = 0.50
 #: The named exceptions, by (type, shape, the drawing's ``kind`` or ``piece``), each at its measured
@@ -412,3 +423,24 @@ def test_a_brownie_tin_is_centred_with_its_wall_lid_and_loose_base(params, groun
     half = 168 if params.get("outline") == "rectangular" else 158
     shadow = ground_shadow.ellipse(200, ground, half * 0.92, 11)
     assert shadow in kit_baking.brownie_tin(RED, Fill(base=RED), None, **params)
+
+
+@pytest.mark.parametrize(("cups", "drawn"), [("1", 1), ("2", 2)])
+def test_a_cup_set_copy_is_one_espresso_cup_so_a_set_of_4_draws_four(cups, drawn):
+    parts = kit_cups.espresso_cup(RED, Fill(base=RED), None, cups=cups)
+    assert sum('class="cup"' in p for p in parts) == drawn
+    assert pack_copies.one_item("espresso_cup", {}) == {"cups": "1"}
+
+
+@pytest.mark.parametrize("shape", ["tumbler", "travel_cup"])
+def test_a_cups_smallest_capacity_draws_at_096_of_its_largest(shape):
+    rec = {"drawing": {"shape": shape}}
+    assert size_ladder.bottom(rec) / size_ladder.TOP == pytest.approx(0.86 / 0.90)
+
+
+def test_a_measuring_jugs_marks_alternate_long_and_short_and_a_plain_one_has_none():
+    metric = "".join(kit_cups.measuring_cup(RED, Fill(base=RED), None, marks="metric"))
+    assert 'd="M130,178 L170,178"' in metric  # a long mark at the top
+    assert 'd="M127,226 L151,226"' in metric  # then a short one
+    plain = "".join(kit_cups.measuring_cup(RED, Fill(base=RED), None, marks="plain"))
+    assert "M130,178" not in plain

@@ -64,6 +64,9 @@ PERSONAL_CARE_1207 = (
 #: kit_decor_pieces' shape that #1372 redraws standing on a labelled shadow; the catalogue draws
 #: it turned.
 DECOR_1372 = ("faux_floral",)
+#: kit_cups' shapes that #1208 (slice 3) redraws standing on a labelled shadow; the catalogue draws
+#: them turned (the espresso cup set is a pack, drawn level).
+CUPS_1208 = ("measuring_cup", "party_cup", "sippy_cup", "tea_cup", "travel_cup", "tumbler")
 #: Slice 1's shapes, which labelled their shadow already.
 SLICE_1 = (
     "produce_pile", "punnet", "loaf", "chocolate_box", "hot_chocolate", "milk_carton", "milk_jug",
@@ -159,7 +162,7 @@ def _turned() -> dict[str, dict]:
 def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> None:
     """Every shape drawn turned whose kit draws a shadow is one of slice 1's or listed here
     (``NEWLY_LABELLED``, ``CLEANING_1213``, ``GOODS_1212``, ``TOYS_1209`` or
-    ``ELECTRONICS_1210`` or ``PERSONAL_CARE_1207``)."""
+    ``ELECTRONICS_1210``, ``PERSONAL_CARE_1207``, ``DECOR_1372`` or ``CUPS_1208``)."""
     shadowed = {
         shape
         for shape in _turned()
@@ -168,6 +171,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     }
     labelled = set(NEWLY_LABELLED) | set(CLEANING_1213) | set(GOODS_1212) | set(TOYS_1209)
     expected = labelled | set(ELECTRONICS_1210) | set(PERSONAL_CARE_1207) | set(DECOR_1372)
+    expected |= set(CUPS_1208)
     assert shadowed - set(SLICE_1) == expected
 
 
@@ -179,7 +183,8 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     + TOYS_1209
     + ELECTRONICS_1210
     + PERSONAL_CARE_1207
-    + DECOR_1372,
+    + DECOR_1372
+    + CUPS_1208,
 )
 def test_a_turned_product_of_each_newly_labelled_shape_stands_on_a_flat_shadow(shape: str) -> None:
     rec = _turned()[shape]

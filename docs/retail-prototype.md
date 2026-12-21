@@ -285,7 +285,8 @@ statues, benches and vanity lights
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
-cutlery, kitchen knives and utensils, glasses, chopping boards, colanders and brownie tins
+cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers,
+tea cups, espresso cup sets, travel cups, sippy cups, measuring jugs and party cups
 ([tableware-fill-1208](retail-prototype/tableware-fill-1208.md)), toothbrushes, razors, toothpaste,
 hairbrushes, hair straighteners, hair dryers, shampoo, conditioner, shower gel, shave gel,
 razor cartridges, mascara, face primers, setting sprays, serums, face masks, body mists,
