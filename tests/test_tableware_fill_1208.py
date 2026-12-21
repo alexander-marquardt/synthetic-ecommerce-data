@@ -436,3 +436,11 @@ def test_a_cup_set_copy_is_one_espresso_cup_so_a_set_of_4_draws_four(cups, drawn
 def test_a_cups_smallest_capacity_draws_at_096_of_its_largest(shape):
     rec = {"drawing": {"shape": shape}}
     assert size_ladder.bottom(rec) / size_ladder.TOP == pytest.approx(0.86 / 0.90)
+
+
+def test_a_measuring_jugs_marks_alternate_long_and_short_and_a_plain_one_has_none():
+    metric = "".join(kit_cups.measuring_cup(RED, Fill(base=RED), None, marks="metric"))
+    assert 'd="M130,178 L170,178"' in metric  # a long mark at the top
+    assert 'd="M127,226 L151,226"' in metric  # then a short one
+    plain = "".join(kit_cups.measuring_cup(RED, Fill(base=RED), None, marks="plain"))
+    assert "M130,178" not in plain

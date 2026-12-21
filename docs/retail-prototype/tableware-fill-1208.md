@@ -132,3 +132,35 @@ least-filled SKU of the kind:
 | Glassware | gin 40.2% (40%), wine 33.0% (32%), long stem wine 26.7% (26%), champagne flute 23.2% (23%) | a bowl on a thin stem, with air on both sides of it |
 
 ![The least-filled SKU of each variant, before (left) and after (right)](../images/tableware-fill-1208-slice2.png)
+
+## Slice 3: tumblers, cups, travel cups, sippy cups, measuring jugs and party cups
+
+Each cup in `kit_cups` is drawn large, its body lit at the left and shaded at the right
+(`hh-lit`), its lid, saucer and handle lit the same way, and it stands on a ground shadow.
+
+- **Tumbler and travel cup**: a tall tapered body under its lid (a sliding lid, a domed sip lid);
+  the travel cup keeps its grip band. A tumbler's and a travel cup's smallest capacity draws at
+  0.96 of its largest (`size_ladder.BOTTOMS`, 0.86 / 0.90), so 350 ml still holds half of the
+  product area.
+- **Tea cup**: a wide cup with its ring handle, on a saucer as wide as the picture.
+- **Espresso cup set**: each copy of a set's pack is one cup on its saucer
+  (`pack_copies.ONE_ITEM`, `cups="1"`), so a set of 4 draws four cups. Before, each copy was the
+  two-cup drawing, and a set of 4 showed eight. A lone cup is about as wide as it is tall, so
+  that two copies side by side still fill the picture.
+- **Sippy cup, measuring jug and party cup**: the body is wider and taller. The sippy cup's
+  handles and the jug's handle are filled loops, not strokes, which this measure counts as 0.
+
+| type (shape) | SKUs | before, % | now, % |
+|---|---|---|---|
+| Tumbler | 22 | 14.1 / 25.0 / 38.3 | 52.6 / 54.5 / 57.2 |
+| Cup Set (espresso_cup) | 21 | 20.9 / 29.9 / 30.4 | 56.0 / 57.6 / 64.8 |
+| Cup (tea_cup) | 6 | 33.7 / 33.7 / 33.7 | 62.7 / 62.7 / 62.7 |
+| Travel Cup | 54 | 12.7 / 33.9 / 33.9 | 55.9 / 61.4 / 61.4 |
+| Sippy Cup | 11 | 35.3 / 35.3 / 35.3 | 58.1 / 65.3 / 65.3 |
+| Measuring Cup | 11 | 38.2 / 38.2 / 38.2 | 54.6 / 54.6 / 54.6 |
+| Party Cup | 33 | 45.7 / 45.7 / 62.7 | 52.0 / 67.9 / 67.9 |
+
+Every SKU now draws a highlight and a shadow, and none is painted in one flat tone; before, every
+SKU of six of the seven types was flat. No cup needs a named exception.
+
+![The least-filled SKU of each variant, before (left) and after (right)](../images/tableware-fill-1208-slice3.png)
