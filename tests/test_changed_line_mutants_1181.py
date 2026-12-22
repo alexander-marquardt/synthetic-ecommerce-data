@@ -225,6 +225,34 @@ def test_under_src_a_number_or_a_sum_is_not_mutated(repo: Path, capsys) -> None:
     assert "`4` -> `5`" in out and "`+` -> `-`" in out
 
 
+def test_the_mutants_left_out_are_printed_for_each_file_and_counted(repo: Path, capsys) -> None:
+    files = {"src/pen.py": "def draw(n):\n    return n + 4\n", "src/step.py": "STEP = 5\n"}
+    names = "# pen, step\ndef test_pen():\n    pass\n"
+    _commit(repo, {**files, "tests/test_pen.py": names})
+    status, out = _run(repo, capsys)
+    assert status == 1, out
+    lines = out.splitlines()
+    assert "LEFT OUT src/pen.py: 2 number and sign mutants" in lines
+    assert "LEFT OUT src/step.py: 1 number and sign mutants" in lines
+    assert lines[-1] == "mutants: FAIL: 1 run, 0 killed, 1 survived, 3 left out"
+
+
+def test_a_passing_run_counts_the_mutants_left_out(repo: Path, capsys) -> None:
+    _commit(repo, {"src/step.py": "STEP = 5\n"})
+    status, out = _run(repo, capsys)
+    assert status == 0, out
+    lines = out.splitlines()
+    assert "LEFT OUT src/step.py: 1 number and sign mutants" in lines
+    assert lines[-1] == "mutants: PASS: 0 run, 0 killed, 0 survived, 1 left out"
+
+
+def test_a_run_that_leaves_nothing_out_says_zero(repo: Path, capsys) -> None:
+    _commit(repo, {"scripts/widget.py": WIDGET, "tests/test_widget.py": KILLS})
+    _, out = _run(repo, capsys)
+    assert "LEFT OUT" not in out
+    assert out.splitlines()[-1] == "mutants: PASS: 3 run, 3 killed, 0 survived, 0 left out"
+
+
 def _fake_gh(tmp_path: Path, monkeypatch, body: str, status: int = 0) -> None:
     bin_ = tmp_path / "bin"
     bin_.mkdir()
