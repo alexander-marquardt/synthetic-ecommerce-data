@@ -33,7 +33,7 @@ from synthetic_ecommerce_data.domains.retail.kit_accessories import HARDWARE, _b
 from synthetic_ecommerce_data.domains.retail.kit_bags import _label, _surface
 
 #: The belt of every belt bag form and the strap of every messenger form.
-_BELT = "M52,150 C-10,20 410,20 348,150"
+_BELT = "M52,150 C0,20 400,20 348,150"
 _STRAP = "M76,126 C62,14 338,14 324,126"
 
 
@@ -131,8 +131,8 @@ details.register_parts(
     "belt_bag",
     {
         "strap": details.free(
-            ("M52,150 C24.7,92.8 90.8,60.8 168,53.9", 20.0),
-            ("M348,150 C375.3,92.8 309.2,60.8 232,53.9", 20.0),
+            ("M52,150 C29.1,92.8 93.8,60.8 168.9,53.9", 20.0),
+            ("M348,150 C370.9,92.8 306.2,60.8 231.1,53.9", 20.0),
         )
     },
 )
