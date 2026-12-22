@@ -74,26 +74,47 @@ DRAWINGS = (
     "domains/industrial/drawing/plain_screw.py",
     "domains/industrial/drawing/primitives.py",
 )
-#: The kits the ``kit_*.py`` pattern matches that are no drawing: each decides how many items a pack
-#: or set holds or shows, or reads a pack size as a count, weight or volume, or is a type's row. One
-#: that draws only the parts of a single item (a fan's blades, a roll's plies) stays a drawing.
+#: The kits the ``kit_*.py`` pattern matches that are no drawing: each caps, defaults, limits or
+#: branches on how many items a pack or set holds or shows, or reads a pack size as a count, weight
+#: or volume, or is a type's row. A kit stays a drawing when it draws exactly the record's count
+#: (``kit_plain_goods.py``), the same items every time, or only the parts of a single item (a fan's
+#: blades, a roll's plies).
 JUDGED_KITS = (
     "domains/industrial/product_types/hand_tools/kit_assortment.py",
+    "domains/retail/kit_accessories.py",
     "domains/retail/kit_beer.py",
     "domains/retail/kit_books.py",
     "domains/retail/kit_bread.py",
     "domains/retail/kit_carrot.py",
     "domains/retail/kit_chocolate.py",
+    "domains/retail/kit_cleaning.py",
+    "domains/retail/kit_cups.py",
+    "domains/retail/kit_dairy.py",
     "domains/retail/kit_drills.py",
     "domains/retail/kit_drinks.py",
+    "domains/retail/kit_flowers.py",
+    "domains/retail/kit_furniture.py",
+    "domains/retail/kit_health_care.py",
+    "domains/retail/kit_home.py",
+    "domains/retail/kit_household.py",
+    "domains/retail/kit_jewellery.py",
+    "domains/retail/kit_lowerbody.py",
+    "domains/retail/kit_luggage.py",
+    "domains/retail/kit_more.py",
     "domains/retail/kit_office.py",
+    "domains/retail/kit_outdoor.py",
+    "domains/retail/kit_outdoor_winter.py",
     "domains/retail/kit_pile_look.py",
     "domains/retail/kit_produce.py",
     "domains/retail/kit_seating.py",
     "domains/retail/kit_sewing_notions.py",
     "domains/retail/kit_soft_drinks.py",
+    "domains/retail/kit_sports.py",
+    "domains/retail/kit_suit_sets.py",
     "domains/retail/kit_tableware.py",
+    "domains/retail/kit_toy_parts.py",
     "domains/retail/kit_toys.py",
+    "domains/retail/kit_toys_craft.py",
 )
 VERDICT = re.compile(r"^(KILLED|SURVIVED|ERROR|NOT-TESTED|REFUSED)\s+(\S+?):", re.M)
 BASELINE_RED = re.compile(r"^BASELINE FAILED:", re.M)
