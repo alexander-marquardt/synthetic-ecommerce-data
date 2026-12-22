@@ -177,4 +177,40 @@ must reach 50% (the stick vacuum 33%), have a highlight and a shadow, and not be
 
 ![The first SKU of each of the five types, before (top) and after (bottom)](../images/appliances-fill-1372.png)
 
-The plants (`kit_flowers`), the bags and the small goods are still to be redrawn.
+## House plants, bouquets and plant food
+
+The fifth round is the plants of `kit_flowers`. Each was small on the sheet and flat; each is now
+drawn close up, lit from the upper left and shaded to the right, on a ground shadow (a letterbox is
+seen from above, so it has none):
+
+- **House plant.** A broad pot, in the record's fill, takes the lower half of the area, and the
+  plant fills the rest. Each of the ten kinds is drawn as it grows: a monstera's cut leaves, a
+  snake plant's banded blades, a pothos's vines and a spider plant's plantlets over the pot's rim.
+- **Bouquet.** Twelve heads over their leaves in a wide kraft cone, or ten on their stems in a
+  letterbox box with its lid open. Every bloom is in the record's fill.
+- **Plant food.** The liquid is a broad handled bottle, as a 1 l feed is sold, with its measuring cap
+  beside it. The feed sticks stand out of an open carton seen from the front and a side, and the
+  granules' tub has its scoop on the lid.
+
+A smaller size is still drawn smaller. The smallest pot and the fewest stems draw at
+0.86 / 0.90 = 0.96 of the largest (`size_ladder.BOTTOMS`), and a plant food pack at 0.93 or more
+(`pack_scale_families/flowers.py`), so each holds half of the area.
+
+| type | SKUs | before, smallest and median | now, smallest and median |
+|---|---|---|---|
+| House Plant | 120 | 7%, 7%, flat | 60%, 60% |
+| Bouquet | 82 | 15%, 15%, flat | 59%, 59% |
+| Plant Food | 17 | 10%, 27%, flat | 54%, 54% |
+
+These are the sweep's rows, which measure the built templates. `tests/test_plants_fill_1372.py`
+measures every SKU drawn by the three `kit_flowers` shapes (`house_plant`, `cut_flowers` and
+`plant_food`), and every kind, pot, flower, pack, form and motif. Each one must reach 50%, have a
+highlight and a shadow, and not be flat. None needs a floor of its own; the closest is the smallest
+snake plant or spider plant, at 51%.
+
+The table leaves out five more Bouquet SKUs. They are drawn by `kit_more`'s `bouquet` shape, which
+is not redrawn here: they still fill 43%, and stay on the fill exceptions list under gen#1192.
+
+![The first SKU of each of the three `kit_flowers` shapes, before (top) and after (bottom)](../images/plants-fill-1372.png)
+
+The bags and the small goods are still to be redrawn.

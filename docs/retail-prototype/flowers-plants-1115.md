@@ -37,7 +37,9 @@ flower) and `pack` (bouquet, letterbox). `house_plant` takes `kind` (the ten pla
 (ceramic, plastic, metal). `plant_food` takes `form` (liquid, feed sticks, granules) and `plant`
 (house plant, orchid, rose, cactus, tomato, citrus tree). Each param is the lower-cased attribute
 value (gen#512), and each value draws apart
-(`tests/test_retail_flowers_plants_1115.py::test_a_param_changes_the_drawing`).
+(`tests/test_retail_flowers_plants_1115.py::test_a_param_changes_the_drawing`). gen#1372 redrew the
+three shapes close up, so each fills at least half of its picture
+([home-furniture-fill-1372](home-furniture-fill-1372.md#house-plants-bouquets-and-plant-food)).
 
 **Count.** At the ceiling build the three types hold 1,343 SKUs, against 5 before: +1,338 against
 the issue's target of about +1,200 (floor 1,140). That is Bouquet 653 (103 styles), House Plant

@@ -57,7 +57,7 @@ SELF_SIZED_BEFORE = frozenset(
         "nail_polish",
     }
 )
-SHAPE_FLOORS_BEFORE = {"loaf": 0.9, "jug": 0.93, "rim_block": 0.89}
+SHAPE_FLOORS_BEFORE = {"loaf": 0.9, "jug": 0.93, "rim_block": 0.89, "plant_food": 0.93}
 
 REPORT = """
 import json
