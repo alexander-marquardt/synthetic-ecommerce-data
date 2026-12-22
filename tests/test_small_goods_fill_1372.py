@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import functools
 import itertools
+import math
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -152,6 +154,32 @@ def test_every_form_lies_on_a_shadow(shape: str) -> None:
         form for form in PARAMS[shape][key] if 'class="ground"' not in _drawn(shape, **{key: form})
     ]
     assert bare == []
+
+
+def _runs(outline: list[tuple[float, float]], inset: float) -> int:
+    """How many pieces of ``outline`` a line along its length crosses, ``inset`` of its thickness
+    in from an edge: the most over its two edges. A plain bar is one piece at both."""
+    (x0, y0), (x1, y1) = max(itertools.combinations(outline, 2), key=lambda ends: math.dist(*ends))
+    length = math.dist((x0, y0), (x1, y1))
+    across = [((y - y0) * (x1 - x0) - (x - x0) * (y1 - y0)) / length for x, y in outline]
+    low, high = min(across), max(across)
+    lines = (low + inset * (high - low), high - inset * (high - low))
+    return max(
+        sum((a < at) != (b < at) for a, b in itertools.pairwise([*across, across[0]])) // 2
+        for at in lines
+    )
+
+
+@pytest.mark.parametrize("handle", PARAMS["crochet_hook"]["handle"])
+def test_the_hook_is_cut_into_the_shafts_own_outline(handle: str) -> None:
+    """A hook's silhouette has a throat behind its barb. A patch of paper laid on a plain bar
+    looks like a label, and shows white on any other ground."""
+    root = ET.fromstring(_drawn("crochet_hook", handle=handle, material="aluminum"))
+    faces = [el for el in root.iter() if el.get("class") == "lit"]
+    [outline] = pf._polygons(faces[0], "path")
+    assert _runs(outline, 0.35) == 2
+    painted = [el.get("d") for el in root.iter() if el.get("class") != "lit"]
+    assert faces[0].get("d") in painted
 
 
 def test_the_largest_carton_of_every_brownie_mix_fills_half_the_product_area() -> None:
