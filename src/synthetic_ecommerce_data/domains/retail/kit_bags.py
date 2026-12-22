@@ -13,6 +13,9 @@ shoulder_bag   hobo, baguette, crescent (short strap)      leather, faux leather
 clutch_bag     envelope, foldover, frame (no strap)        satin, velvet, faux leather
 =============  ==========================================  ================================
 
+The table's strap lengths are the products'. In the drawing every strap is short, a crossbody's no
+longer than a shoulder bag's, so the bag itself can be large.
+
 Every param is a string with a default, so each shape also draws bare. Each bag is drawn close up,
 lit from the left (:mod:`bag_light`), and fills at least half of the product area at every size it
 sells (gen#1372, ``tests/test_bags_fill_1372.py``).
@@ -84,13 +87,14 @@ def _label(out: list[str], label: str | None) -> list[str]:
     return out
 
 
-#: The one long strap of every crossbody form, down to the rings on the bag's top edge.
+#: The strap of every crossbody form, down to the rings on the bag's top edge: long on the product,
+#: drawn short so the bag fills the picture.
 _CROSS_STRAP = "M86,132 C86,8 314,8 314,132"
 
 
 def crossbody_bag(paint: str, fill: Fill, label: str | None, bag_shape: str = "saddle", material: str = "leather") -> list[str]:  # fmt: skip
-    """A small bag on a long strap: a ``saddle`` with a round flap, a zipped ``camera`` bag with a
-    front pocket, or a ``satchel`` with two buckled straps."""
+    """A small bag, its long strap drawn short: a ``saddle`` with a round flap, a zipped ``camera``
+    bag with a front pocket, or a ``satchel`` with two buckled straps."""
     dark, ink = _shade(fill.base, 0.3), _shade(fill.base, 0.45)
     out = [light.ground(356, 146), *_band(_CROSS_STRAP, dark, 12)]
     if bag_shape == "camera":
