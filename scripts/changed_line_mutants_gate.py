@@ -99,8 +99,9 @@ def affordable(
     return tuple(tests), secs
 
 
-def plan(root: Path, base: str, budget: float) -> tuple[list[Mutant], list[str]]:
-    """The mutants to run, and one line for each file whose mutants are not all run."""
+def plan(root: Path, base: str, budget: float) -> tuple[list[Mutant], list[str], dict[str, int]]:
+    """The mutants to run, one line for each file whose mutants are not all run, and by file how
+    many mutants :data:`COORDINATES` leaves out."""
     since = planner.added_lines.merge_base(root, base)
     added = planner.added_lines.added_lines
     own = sorted(added(root, since, planner.is_test_path))
@@ -108,17 +109,21 @@ def plan(root: Path, base: str, budget: float) -> tuple[list[Mutant], list[str]]
     weights = json.loads(table.read_text(encoding="utf-8")) if table.is_file() else {}
     mutants: list[Mutant] = []
     not_run: list[str] = []
+    coordinates: dict[str, int] = {}
     left = budget
     changed = added(root, since, lambda path: planner.is_mutable_path(path, DIRS))
     for path, lines in sorted(changed.items()):
         if not lines:
             continue
         text = (root / path).read_bytes().decode("utf-8")
+        planned = planner.mutations(text, lines)
         found = [
             mutation
-            for mutation in planner.mutations(text, lines)
+            for mutation in planned
             if not (path.startswith("src/") and COORDINATES.match(mutation.description))
         ]
+        if len(found) < len(planned):
+            coordinates[path] = len(planned) - len(found)
         if not found:
             continue
         named = planner.covering_tests(root, path, own, sys.maxsize)
@@ -137,7 +142,7 @@ def plan(root: Path, base: str, budget: float) -> tuple[list[Mutant], list[str]]
         if fit < len(found):
             over = f"past the {budget:.0f} s budget"
             not_run.append(f"NOT RUN {path}: {len(found) - fit} mutants, {over}")
-    return mutants, not_run
+    return mutants, not_run, coordinates
 
 
 def run_file(root: Path, mutants: list[Mutant], secs: float) -> tuple[dict[str, str], str]:
@@ -195,7 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root = args.root.resolve()
     base = start_of_the_change(root, args.base, args.head)
-    mutants, not_run = plan(root, base, args.budget)
+    mutants, not_run, coordinates = plan(root, base, args.budget)
     deadline = time.monotonic() + CAP_SECS
     failed: list[str] = []
     survived: list[Mutant] = []
@@ -223,7 +228,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             held.append(mutant)
             print(f"SURVIVED {mutant.ident} {mutant.place}")
-    print("\n".join([*not_run, *failed]))
+    left_out = [f"LEFT OUT {p}: {n} number and sign mutants" for p, n in coordinates.items()]
+    print("\n".join([*left_out, *not_run, *failed]))
     if held:
         print(
             "Make a test fail on each SURVIVED mutant (docs/type-and-mutant-gates.md). One no test"
@@ -231,7 +237,10 @@ def main(argv: list[str] | None = None) -> int:
             "  Mutant-Survivor: <id> - <reason>"
         )
     word = "FAIL" if held or failed else "PASS"
-    print(f"mutants: {word}: {len(mutants)} run, {killed} killed, {len(survived)} survived")
+    print(
+        f"mutants: {word}: {len(mutants)} run, {killed} killed, {len(survived)} survived,"
+        f" {sum(coordinates.values())} left out"
+    )
     return 1 if held or failed else 0
 
 
