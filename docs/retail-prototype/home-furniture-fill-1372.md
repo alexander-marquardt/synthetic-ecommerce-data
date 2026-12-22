@@ -213,4 +213,38 @@ is not redrawn here: they still fill 43%, and stay on the fill exceptions list u
 
 ![The first SKU of each of the three `kit_flowers` shapes, before (top) and after (bottom)](../images/plants-fill-1372.png)
 
-The bags and the small goods are still to be redrawn.
+## Bags and card holders
+
+The sixth round is the crossbody, shoulder and clutch bags of `kit_bags`, the messenger, laptop and
+belt bags of `kit_bags_carry`, and the card holder (`type_specs/card_holder.py`). Each was small or
+flat; each is now drawn close up on a ground shadow, and keeps its form, its closure and the surface
+its material gives it.
+
+`bag_light.py` holds what they share. `body` paints a bag's outline in the record's own fill, lights
+it from the left and shades it to the right and along the bottom. The bands are cut out of the
+outline itself (`cut`), so they follow a slouched or rounded bag to its edge, and a pattern in the
+fill still shows. A flap or a pocket (`panel`) throws a shadow on the bag. The zips, locks, buckles
+and strap rings are metal parts of their own.
+
+A strap is drawn short, so the bag itself can be large. "With Red Strap" still colors all of it:
+the named part is on the path the shape draws. The smallest crossbody, shoulder, messenger and
+laptop bag draws at 0.86 / 0.90 = 0.96 of the largest (`size_ladder.BOTTOMS`).
+
+| type | SKUs | before, smallest and median | now, smallest and median |
+|---|---|---|---|
+| Crossbody Bag | 38 | 10%, 20%, flat | 54%, 59% |
+| Shoulder Bag | 38 | 9%, 20%, flat | 53%, 57% |
+| Clutch Bag | 19 | 41%, 43%, flat | 60%, 62% |
+| Messenger Bag | 38 | 16%, 30%, flat | 60%, 64% |
+| Laptop Bag | 57 | 18%, 36%, flat | 61%, 73% |
+| Belt Bag | 19 | 38%, 39%, flat | 59%, 64% |
+| Card Holder | 23 | 45%, 57%, flat | 65%, 66% |
+
+These are every SKU of the built templates, measured with the sweep's own measure
+(`picture_fill_1129.measure`). "Flat" says most of a type's SKUs were. `tests/test_bags_fill_1372.py`
+measures them all, and every form in every material: each one must reach 50%, have a highlight and
+a shadow, and not be flat. None needs a floor of its own.
+
+![The first SKU of each of the seven types, before (top) and after (bottom)](../images/bags-fill-1372.png)
+
+The small goods are still to be redrawn.

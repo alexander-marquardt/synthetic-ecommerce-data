@@ -12,6 +12,7 @@ and leave a pattern in the fill showing through.
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 
 from synthetic_ecommerce_data.domains.retail import ground_shadow
 from synthetic_ecommerce_data.domains.retail.kit import INK, _highlight, _line, _path
@@ -64,7 +65,7 @@ def cut(poly: list[Point], axis: int, low: float, high: float) -> str:
     span = max(p[axis] for p in poly) - start
     for edge, side in ((start + low * span, 1), (start + high * span, -1)):
         kept: list[Point] = []
-        for a, b in zip(poly, poly[1:] + poly[:1], strict=True):
+        for a, b in pairwise([*poly, *poly[:1]]):
             da, db = side * (a[axis] - edge), side * (b[axis] - edge)
             if da >= 0:
                 kept.append(a)

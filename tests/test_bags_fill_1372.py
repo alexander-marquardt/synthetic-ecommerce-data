@@ -12,7 +12,10 @@ from __future__ import annotations
 
 import functools
 import itertools
+import math
+import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -21,7 +24,12 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    bag_light,
+    details,
     image_release,
+    kit,
+    kit_bags,
+    kit_bags_carry,
     scale,
     size_ladder,
 )
@@ -114,3 +122,60 @@ def test_every_form_stands_on_a_shadow(shape: str) -> None:
         form for form in PARAMS[shape][key] if 'class="ground"' not in _drawn(shape, **{key: form})
     ]
     assert bare == []
+
+
+@pytest.mark.parametrize("draw", [kit_bags.crossbody_bag, kit_bags_carry.messenger_bag])
+def test_a_named_strap_is_the_path_every_form_draws(draw: Callable[..., list[str]]) -> None:
+    """A "with Red Strap" title colors the strap the picture shows, not one beside it."""
+    shape = draw.__name__
+    [(path, width)] = details.PARTS[shape]["strap"]["strokes"]
+    fill = kit.Fill("solid", "#1f1f22")
+    for form in PARAMS[shape]["bag_shape"]:
+        drawn = draw(fill.base, fill, None, bag_shape=form)
+        assert [el for el in drawn if f'd="{path}"' in el and f'stroke-width="{width:g}"' in el]
+
+
+def test_a_named_belt_lies_on_the_belt_either_side_of_its_buckle() -> None:
+    pairs = re.findall(r"([-\d.]+),([-\d.]+)", kit_bags_carry._BELT)
+    hull = [(float(x), float(y)) for x, y in pairs]
+    belt = [bag_light._on_curve(hull, i / 400) for i in range(401)]
+    left, right = (bag_light.points(d) for d, _ in details.PARTS["belt_bag"]["strap"]["strokes"])
+    assert left[0] == belt[0] and right[0] == belt[-1]
+    assert left[-1][0] < 200 < right[-1][0], "each half stops at the buckle"
+    for x, y in left + right:
+        off = min(math.dist((x, y), p) for p in belt)
+        assert off < 1.5, (x, y, off)
+
+
+def test_an_outline_is_read_as_its_corners_and_the_points_along_its_curves() -> None:
+    assert bag_light.points("M0,0 L10,0 L10,-5.5 Z") == [(0, 0), (10, 0), (10, -5.5)]
+    quad = bag_light.points("M0,0 Q10,0 10,10 Z")
+    assert len(quad) == 1 + bag_light.STEPS and quad[-1] == (10, 10)
+    assert quad[bag_light.STEPS // 2] == pytest.approx((7.5, 2.5))
+    cubic = bag_light.points("M0,0 C0,8 8,8 8,0 Z")
+    assert len(cubic) == 1 + bag_light.STEPS and cubic[-1] == (8, 0)
+    assert cubic[bag_light.STEPS // 2] == pytest.approx((4, 6))
+
+
+def test_an_outline_with_half_a_point_is_refused() -> None:
+    with pytest.raises(ValueError, match="zip"):
+        bag_light.points("M0,0 L10,0 L10 Z")
+
+
+@pytest.mark.parametrize(
+    ("axis", "low", "high", "box"),
+    [
+        (0, 0.0, 0.25, (0, 0, 25, 40)),
+        (0, 0.75, 1.0, (75, 0, 100, 40)),
+        (1, 0.5, 1.0, (0, 20, 100, 40)),
+    ],
+)
+def test_a_band_of_light_is_the_share_of_the_outline_it_names(axis, low, high, box) -> None:
+    band = bag_light.points(bag_light.cut([(0, 0), (100, 0), (100, 40), (0, 40)], axis, low, high))
+    xs, ys = zip(*band, strict=True)
+    assert (min(xs), min(ys), max(xs), max(ys)) == box
+
+
+def test_a_band_of_light_ends_at_a_slanted_bags_own_edge() -> None:
+    band = bag_light.points(bag_light.cut([(0, 0), (100, 0), (50, 100)], 1, 0.5, 1.0))
+    assert sorted(band) == [(25, 50), (50, 100), (75, 50)]

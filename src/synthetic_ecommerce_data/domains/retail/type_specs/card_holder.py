@@ -14,8 +14,11 @@ form        drawn as
 ==========  ==========================================================
 slim        an upright case, a card in its top pocket, two curved pockets
 zip         a square case zipped round three sides, a pull and a ring
-bifold      open flat: two panels, a crease, angled slots and a snap tab
+bifold      open flat: two panels, a crease, four pockets and a snap tab
 ==========  ==========================================================
+
+Each is drawn close up, lit from the left (:mod:`bag_light`), and fills at least half of the product
+area (gen#1372, ``tests/test_bags_fill_1372.py``).
 """
 
 # ruff: noqa: E501 -- data rows and SVG path literals read better whole than wrapped (prototype only).
