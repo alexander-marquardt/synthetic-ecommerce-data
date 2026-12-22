@@ -47,10 +47,14 @@ uv run python scripts/changed_line_mutants_gate.py --base origin/main
 | `LISTED <place>` | It survived, but some test files that name the module did not run. | passes |
 | `NOT RUN <file>` | No test that runs here names the module, or the mutants are past the budget. | passes |
 | `NOT JUDGED <place>` | Its run ended on no assertion: a crash, a skip, the time cap. | passes |
+| `LEFT OUT <file>` | How many number and sign mutants of the file were not planted. | passes |
+
+The closing `mutants:` line counts the mutants run, killed, survived and left out.
 
 What it leaves out:
 
 - Under `src/`, a number and a `+` or `-`: a drawing is coordinates, and no test holds each one.
+  The `LEFT OUT` lines count them.
 - A test file that reads a shared build (`scripts/ci_shared_builds.py`), which this job does not
   have, and one that takes a mutant's tests past 60 seconds (`scripts/ci_shard_weights.json`).
 - Mutants past 600 planned seconds in all. A run past 1,200 seconds is stopped.
