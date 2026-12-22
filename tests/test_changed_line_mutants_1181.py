@@ -212,38 +212,122 @@ def test_a_file_s_runs_are_taken_from_the_budget_of_the_next(
     assert out.count("NOT RUN") == (run < 6) + (run < 3)
 
 
-def test_under_src_a_number_or_a_sum_is_not_mutated(repo: Path, capsys) -> None:
+def test_in_a_drawing_file_a_number_or_a_sum_is_not_mutated(repo: Path, capsys) -> None:
     drawing = "def draw(n):\n    x = n + 4\n    return x\n"
     _commit(
-        repo, {"src/pen.py": drawing, "tests/test_pen.py": "# pen\ndef test_pen():\n    pass\n"}
+        repo,
+        {"src/kit_pen.py": drawing, "tests/test_pen.py": "# kit_pen\ndef test_pen():\n    pass\n"},
     )
     _, out = _run(repo, capsys)
     assert "FAIL: 1 run" in out
     assert "`4`" not in out and "`+`" not in out and "`return` value" in out
-    _commit(repo, {"scripts/pen.py": drawing})
+    _commit(repo, {"scripts/kit_pen.py": drawing})
     _, out = _run(repo, capsys)
     assert "`4` -> `5`" in out and "`+` -> `-`" in out
 
 
 def test_the_mutants_left_out_are_printed_for_each_file_and_counted(repo: Path, capsys) -> None:
-    files = {"src/pen.py": "def draw(n):\n    return n + 4\n", "src/step.py": "STEP = 5\n"}
-    names = "# pen, step\ndef test_pen():\n    pass\n"
+    files = {"src/kit_pen.py": "def draw(n):\n    return n + 4\n", "src/kit_step.py": "STEP = 5\n"}
+    names = "# kit_pen, kit_step\ndef test_pen():\n    pass\n"
     _commit(repo, {**files, "tests/test_pen.py": names})
     status, out = _run(repo, capsys)
     assert status == 1, out
     lines = out.splitlines()
-    assert "LEFT OUT src/pen.py: 2 number and sign mutants" in lines
-    assert "LEFT OUT src/step.py: 1 number and sign mutants" in lines
+    assert "LEFT OUT src/kit_pen.py: 2 number and sign mutants" in lines
+    assert "LEFT OUT src/kit_step.py: 1 number and sign mutants" in lines
     assert lines[-1] == "mutants: FAIL: 1 run, 0 killed, 1 survived, 3 left out"
 
 
 def test_a_passing_run_counts_the_mutants_left_out(repo: Path, capsys) -> None:
-    _commit(repo, {"src/step.py": "STEP = 5\n"})
+    _commit(repo, {"src/kit_step.py": "STEP = 5\n"})
     status, out = _run(repo, capsys)
     assert status == 0, out
     lines = out.splitlines()
-    assert "LEFT OUT src/step.py: 1 number and sign mutants" in lines
+    assert "LEFT OUT src/kit_step.py: 1 number and sign mutants" in lines
     assert lines[-1] == "mutants: PASS: 0 run, 0 killed, 0 survived, 1 left out"
+
+
+def test_a_number_in_a_module_under_src_that_draws_nothing_is_mutated(repo: Path) -> None:
+    names = "# step, toolkit_step\ndef test_step():\n    pass\n"
+    files = {"src/step.py": "STEP = 5\n", "src/toolkit_step.py": "STEP = 5\n"}
+    _commit(repo, {**files, "tests/test_step.py": names})
+    mutants, not_run, left_out = _gate().plan(repo, "base", 600.0)
+    assert [(m.path, m.mutation.description) for m in mutants] == [
+        ("src/step.py", "`5` -> `6`"),
+        ("src/toolkit_step.py", "`5` -> `6`"),
+    ]
+    assert not_run == [] and left_out == {}
+
+
+def test_each_drawing_pattern_names_a_file_under_src() -> None:
+    gate = _gate()
+    under_src = [path.relative_to(ROOT) for path in sorted((ROOT / "src").rglob("*.py"))]
+    unused = [one for one in gate.DRAWINGS if not any(path.match(one) for path in under_src)]
+    assert unused == [], "DRAWINGS names no file by these"
+
+
+def test_each_judged_kit_is_a_file_the_drawing_patterns_would_leave_out() -> None:
+    gate = _gate()
+    under_src = [path.relative_to(ROOT) for path in sorted((ROOT / "src").rglob("*.py"))]
+    drawn = [path for path in under_src if any(path.match(one) for one in gate.DRAWINGS)]
+    unused = [one for one in gate.JUDGED_KITS if not any(path.match(one) for path in drawn)]
+    assert unused == [], "JUDGED_KITS holds back no file by these"
+
+
+@pytest.mark.parametrize(
+    "name, draws",
+    [
+        ("kit.py", True),
+        ("kit_punnet.py", True),
+        ("kit_plain_goods.py", True),  # draws exactly the record's count
+        ("bag_light.py", True),
+        ("diy_brand_styles.py", True),
+        ("sku_prices.py", False),
+        ("pack_copies.py", False),
+        ("fold_variants.py", False),
+        ("kitchen_appliance_rows.py", False),
+        ("type_specs/card_holder.py", False),
+        ("kit_accessories.py", False),
+        ("kit_beer.py", False),
+        ("kit_books.py", False),
+        ("kit_bread.py", False),
+        ("kit_carrot.py", False),
+        ("kit_chocolate.py", False),
+        ("kit_cleaning.py", False),
+        ("kit_cups.py", False),
+        ("kit_dairy.py", False),
+        ("kit_drills.py", False),
+        ("kit_drinks.py", False),
+        ("kit_flowers.py", False),
+        ("kit_furniture.py", False),
+        ("kit_health_care.py", False),
+        ("kit_home.py", False),
+        ("kit_household.py", False),
+        ("kit_jewellery.py", False),
+        ("kit_lowerbody.py", False),
+        ("kit_luggage.py", False),
+        ("kit_more.py", False),
+        ("kit_office.py", False),
+        ("kit_outdoor.py", False),
+        ("kit_outdoor_winter.py", False),
+        ("kit_pile_look.py", False),
+        ("kit_produce.py", False),
+        ("kit_seating.py", False),
+        ("kit_sewing_notions.py", False),
+        ("kit_soft_drinks.py", False),
+        ("kit_sports.py", False),
+        ("kit_suit_sets.py", False),
+        ("kit_tableware.py", False),
+        ("kit_toy_parts.py", False),
+        ("kit_toys.py", False),
+        ("kit_toys_craft.py", False),
+        ("../industrial/product_types/hand_tools/kit_assortment.py", False),
+    ],
+)
+def test_a_module_that_holds_more_than_a_drawing_is_no_drawing(name: str, draws: bool) -> None:
+    path = os.path.normpath(f"src/synthetic_ecommerce_data/domains/retail/{name}")
+    assert (ROOT / path).is_file()
+    assert _gate().is_drawing(path) is draws
 
 
 def test_a_run_that_leaves_nothing_out_says_zero(repo: Path, capsys) -> None:

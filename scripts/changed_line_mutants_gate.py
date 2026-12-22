@@ -24,7 +24,7 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 REPO = Path(__file__).resolve().parents[1]
@@ -46,8 +46,76 @@ UNWEIGHED_SECS = 5.0
 #: The wall clock past which the runner is stopped, and what it then has to restore the file.
 CAP_SECS = 1200.0
 GRACE_SECS = 60.0
-#: The mutants left out under src/: a drawing is coordinates, and no test holds each of them.
+#: The number and sign mutants, left out of the :data:`DRAWINGS`.
 COORDINATES = re.compile(r"`(?:[+-]|\d\w*)` -> ")
+#: Every drawing file under src/, as ``Path.match`` patterns, but the :data:`JUDGED_KITS`: a
+#: drawing is coordinates, and no test holds each of them. A module that also holds prices, counts,
+#: rows or rules is no drawing.
+DRAWINGS = (
+    "kit_*.py",
+    "*_brand_styles.py",
+    "domains/retail/kit.py",
+    "domains/retail/bag_light.py",
+    "domains/retail/barry_plotter_emblems.py",
+    "domains/retail/film_emblems.py",
+    "domains/retail/house_marks.py",
+    "domains/industrial/drawing/brand_marks.py",
+    "domains/industrial/drawing/breadth_hardware.py",
+    "domains/industrial/drawing/breadth_light.py",
+    "domains/industrial/drawing/breadth_products.py",
+    "domains/industrial/drawing/breadth_shapes.py",
+    "domains/industrial/drawing/breadth_shop.py",
+    "domains/industrial/drawing/case_figures.py",
+    "domains/industrial/drawing/figures.py",
+    "domains/industrial/drawing/hammer_figures.py",
+    "domains/industrial/drawing/hanger_figures.py",
+    "domains/industrial/drawing/headless.py",
+    "domains/industrial/drawing/lit.py",
+    "domains/industrial/drawing/plain_screw.py",
+    "domains/industrial/drawing/primitives.py",
+)
+#: The kits the ``kit_*.py`` pattern matches that are no drawing: each caps, defaults, limits or
+#: branches on how many items a pack or set holds or shows, or reads a pack size as a count, weight
+#: or volume, or is a type's row. A kit stays a drawing when it draws exactly the record's count
+#: (``kit_plain_goods.py``), the same items every time, or only the parts of a single item (a fan's
+#: blades, a roll's plies).
+JUDGED_KITS = (
+    "domains/industrial/product_types/hand_tools/kit_assortment.py",
+    "domains/retail/kit_accessories.py",
+    "domains/retail/kit_beer.py",
+    "domains/retail/kit_books.py",
+    "domains/retail/kit_bread.py",
+    "domains/retail/kit_carrot.py",
+    "domains/retail/kit_chocolate.py",
+    "domains/retail/kit_cleaning.py",
+    "domains/retail/kit_cups.py",
+    "domains/retail/kit_dairy.py",
+    "domains/retail/kit_drills.py",
+    "domains/retail/kit_drinks.py",
+    "domains/retail/kit_flowers.py",
+    "domains/retail/kit_furniture.py",
+    "domains/retail/kit_health_care.py",
+    "domains/retail/kit_home.py",
+    "domains/retail/kit_household.py",
+    "domains/retail/kit_jewellery.py",
+    "domains/retail/kit_lowerbody.py",
+    "domains/retail/kit_luggage.py",
+    "domains/retail/kit_more.py",
+    "domains/retail/kit_office.py",
+    "domains/retail/kit_outdoor.py",
+    "domains/retail/kit_outdoor_winter.py",
+    "domains/retail/kit_pile_look.py",
+    "domains/retail/kit_produce.py",
+    "domains/retail/kit_seating.py",
+    "domains/retail/kit_sewing_notions.py",
+    "domains/retail/kit_soft_drinks.py",
+    "domains/retail/kit_sports.py",
+    "domains/retail/kit_suit_sets.py",
+    "domains/retail/kit_tableware.py",
+    "domains/retail/kit_toy_parts.py",
+    "domains/retail/kit_toys.py",
+    "domains/retail/kit_toys_craft.py",
+)
 VERDICT = re.compile(r"^(KILLED|SURVIVED|ERROR|NOT-TESTED|REFUSED)\s+(\S+?):", re.M)
 BASELINE_RED = re.compile(r"^BASELINE FAILED:", re.M)
 WAIVER = re.compile(r"^Mutant-Survivor:[ \t]*`?([0-9a-f]{8})`?[ \t]+-[ \t]+[^\s<]", re.M)
@@ -86,6 +154,15 @@ def start_of_the_change(root: Path, base: str, head: str) -> str:
     return others[0] if head in parents and others else base
 
 
+def is_drawing(path: str) -> bool:
+    """Whether the repository path is a module under src/ that :data:`DRAWINGS` names and
+    :data:`JUDGED_KITS` does not."""
+    module = PurePosixPath(path)
+    if not path.startswith("src/") or any(module.match(one) for one in JUDGED_KITS):
+        return False
+    return any(module.match(one) for one in DRAWINGS)
+
+
 def affordable(
     root: Path, named: list[str], weights: dict[str, float]
 ) -> tuple[tuple[str, ...], float]:
@@ -101,7 +178,7 @@ def affordable(
 
 def plan(root: Path, base: str, budget: float) -> tuple[list[Mutant], list[str], dict[str, int]]:
     """The mutants to run, one line for each file whose mutants are not all run, and by file how
-    many mutants :data:`COORDINATES` leaves out."""
+    many mutants :data:`COORDINATES` leaves out of a drawing."""
     since = planner.added_lines.merge_base(root, base)
     added = planner.added_lines.added_lines
     own = sorted(added(root, since, planner.is_test_path))
@@ -117,11 +194,8 @@ def plan(root: Path, base: str, budget: float) -> tuple[list[Mutant], list[str],
             continue
         text = (root / path).read_bytes().decode("utf-8")
         planned = planner.mutations(text, lines)
-        found = [
-            mutation
-            for mutation in planned
-            if not (path.startswith("src/") and COORDINATES.match(mutation.description))
-        ]
+        drawing = is_drawing(path)
+        found = [m for m in planned if not (drawing and COORDINATES.match(m.description))]
         if len(found) < len(planned):
             coordinates[path] = len(planned) - len(found)
         if not found:
