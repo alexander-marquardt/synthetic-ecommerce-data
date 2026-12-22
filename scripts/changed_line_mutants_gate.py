@@ -48,8 +48,9 @@ CAP_SECS = 1200.0
 GRACE_SECS = 60.0
 #: The number and sign mutants, left out of the :data:`DRAWINGS`.
 COORDINATES = re.compile(r"`(?:[+-]|\d\w*)` -> ")
-#: Every drawing file under src/, as ``Path.match`` patterns: a drawing is coordinates, and no test
-#: holds each of them. A module that also holds prices, counts, rows or rules is no drawing.
+#: Every drawing file under src/, as ``Path.match`` patterns, but the :data:`JUDGED_KITS`: a
+#: drawing is coordinates, and no test holds each of them. A module that also holds prices, counts,
+#: rows or rules is no drawing.
 DRAWINGS = (
     "kit_*.py",
     "*_brand_styles.py",
@@ -72,6 +73,27 @@ DRAWINGS = (
     "domains/industrial/drawing/lit.py",
     "domains/industrial/drawing/plain_screw.py",
     "domains/industrial/drawing/primitives.py",
+)
+#: The kits the ``kit_*.py`` pattern matches that are no drawing: each decides how many items a pack
+#: or set holds or shows, or reads a pack size as a count, weight or volume, or is a type's row. One
+#: that draws only the parts of a single item (a fan's blades, a roll's plies) stays a drawing.
+JUDGED_KITS = (
+    "domains/industrial/product_types/hand_tools/kit_assortment.py",
+    "domains/retail/kit_beer.py",
+    "domains/retail/kit_books.py",
+    "domains/retail/kit_bread.py",
+    "domains/retail/kit_carrot.py",
+    "domains/retail/kit_chocolate.py",
+    "domains/retail/kit_drills.py",
+    "domains/retail/kit_drinks.py",
+    "domains/retail/kit_office.py",
+    "domains/retail/kit_pile_look.py",
+    "domains/retail/kit_produce.py",
+    "domains/retail/kit_seating.py",
+    "domains/retail/kit_sewing_notions.py",
+    "domains/retail/kit_soft_drinks.py",
+    "domains/retail/kit_tableware.py",
+    "domains/retail/kit_toys.py",
 )
 VERDICT = re.compile(r"^(KILLED|SURVIVED|ERROR|NOT-TESTED|REFUSED)\s+(\S+?):", re.M)
 BASELINE_RED = re.compile(r"^BASELINE FAILED:", re.M)
@@ -112,8 +134,12 @@ def start_of_the_change(root: Path, base: str, head: str) -> str:
 
 
 def is_drawing(path: str) -> bool:
-    """Whether the repository path is a module under src/ that :data:`DRAWINGS` names."""
-    return path.startswith("src/") and any(PurePosixPath(path).match(one) for one in DRAWINGS)
+    """Whether the repository path is a module under src/ that :data:`DRAWINGS` names and
+    :data:`JUDGED_KITS` does not."""
+    module = PurePosixPath(path)
+    if not path.startswith("src/") or any(module.match(one) for one in JUDGED_KITS):
+        return False
+    return any(module.match(one) for one in DRAWINGS)
 
 
 def affordable(
