@@ -203,10 +203,14 @@ A smaller size is still drawn smaller. The smallest pot and the fewest stems dra
 | Plant Food | 17 | 10%, 27%, flat | 54%, 54% |
 
 These are the sweep's rows, which measure the built templates. `tests/test_plants_fill_1372.py`
-measures every SKU of the three types, and every kind, pot, flower, pack, form and motif. Each one
-must reach 50%, have a highlight and a shadow, and not be flat. None needs a floor of its own; the
-closest is the smallest snake plant or spider plant, at 51%.
+measures every SKU drawn by the three `kit_flowers` shapes (`house_plant`, `cut_flowers` and
+`plant_food`), and every kind, pot, flower, pack, form and motif. Each one must reach 50%, have a
+highlight and a shadow, and not be flat. None needs a floor of its own; the closest is the smallest
+snake plant or spider plant, at 51%.
 
-![The first SKU of each of the three types, before (top) and after (bottom)](../images/plants-fill-1372.png)
+The table leaves out five more Bouquet SKUs. They are drawn by `kit_more`'s `bouquet` shape, which
+is not redrawn here: they still fill 43%, and stay on the fill exceptions list under gen#1192.
+
+![The first SKU of each of the three `kit_flowers` shapes, before (top) and after (bottom)](../images/plants-fill-1372.png)
 
 The bags and the small goods are still to be redrawn.

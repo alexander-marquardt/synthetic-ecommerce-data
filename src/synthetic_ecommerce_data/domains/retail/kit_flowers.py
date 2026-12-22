@@ -120,7 +120,7 @@ def _head(flower: str, cx: float, cy: float, r: float, paint: str, base: str) ->
             _dim(f"M{cx + 0.9 * r:.1f},{cy - 0.4 * r:.1f} Q{cx + 0.9 * r:.1f},{cy + 0.8 * r:.1f} {cx:.1f},{cy + 0.9 * r:.1f} Q{cx + 0.5 * r:.1f},{cy + 0.4 * r:.1f} {cx + 0.45 * r:.1f},{cy:.1f} Z", 0.18),
             _line(f"M{cx:.1f},{cy - 0.7 * r:.1f} L{cx:.1f},{cy + 0.8 * r:.1f}", 1.4, stroke=dark),
         ]  # fmt: skip
-    if flower == "lily":  # six pointed petals, the shaded three behind, and three stamens
+    if flower == "lily":  # six pointed petals, the lower three dimmed, and three stamens
         out = [_petal(cx, cy, r, 30 + 60 * i, 1.25, 0.6, paint) for i in (0, 1, 2, 3, 4, 5)]
         out += [_line(f"M{cx:.1f},{cy:.1f} L{x:.1f},{y:.1f}", 1.0, stroke=dark) for x, y in (_ray(cx, cy, 0.9 * r, 30 + 60 * i) for i in range(6))]
         out += [_line(f"M{cx:.1f},{cy:.1f} L{x:.1f},{y:.1f}", 1.8, stroke="#7a4a2a") for x, y in (_ray(cx, cy, 0.6 * r, a) for a in (-120, -90, -60))]
