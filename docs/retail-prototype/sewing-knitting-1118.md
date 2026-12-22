@@ -75,10 +75,14 @@ colors at three sizes would have doubled the size of a style.
 **Drawings.** `sewing_machine` draws the bed, the pillar and the arm in the body color. The head
 holds the needle over the plate, with a handwheel and a spool pin. The pillar shows the
 `machine_type`: two dials for a mechanical machine, a screen and buttons for a computerized one,
-and a steel face plate and a large handwheel for a heavy duty one. A mini is drawn at two thirds
-of the size, with one dial. `knitting_needles` draws a crossed straight pair, two tips on a looped
-cable for circular needles, or a set of four double pointed needles. `crochet_hook` draws the
-hook's notch and its thumb rest, and adds a ribbed soft grip handle for a soft grip hook. A metal
+and a steel face plate and a large handwheel for a heavy duty one. A mini is a squat body with a
+deep arm, a short throat and one large dial. `knitting_needles` draws a crossed straight pair, two
+tips on a looped cable for circular needles, or a set of four double pointed needles.
+`crochet_hook` cuts the hook's throat and barb into the shaft's outline, draws its thumb rest, and
+adds a ribbed soft grip handle for a soft grip hook. Each is drawn as large as the product area holds, lit across and on a ground
+shadow: a machine fills more than half of the area, and needles and a hook reach from corner to
+corner and are held at measured floors
+([home-furniture-fill-1372](home-furniture-fill-1372.md#pliers-sewing-machines-needles-and-hooks)). A metal
 needle or hook shines. The orientations are in `orientations/sewing_tools.py`: needles and hooks
 have no up, and a machine stands level.
 

@@ -13,6 +13,11 @@ slip_joint     a blunt jaw with a two-position pivot
 locking        a wide jaw with a lever and an adjusting screw
 =============  ==============================================
 
+The pair is drawn as large as the product area holds (gen#1372): the handles reach the two
+lower corners and the jaw the top, the light lies across both, and the pair lies on a ground
+shadow. Two handles around open space cannot paint half of the area, so each jaw is held at
+its own measured floor in ``tests/test_small_goods_fill_1372.py``.
+
 Every param is a string with a default, so the shape also draws bare.
 """
 
@@ -20,87 +25,90 @@ Every param is a string with a default, so the shape also draws bare.
 
 from __future__ import annotations
 
-from synthetic_ecommerce_data.domains.retail.kit import Fill, _line, _path, _tint, register
+from synthetic_ecommerce_data.domains.retail.kit import Fill, _highlight, _line, _path, register
+from synthetic_ecommerce_data.domains.retail.kit_household import _LIT_DEFS, _lit, _shadow
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
 METAL = "#aeb4bb"
-PIVOT = (200, 176)
+PIVOT = (200, 150)
 
 #: The pivot-to-tip outline of each jaw, left and right halves mirrored about x=200.
 JAWS = {
-    "combination": "M{a},176 L{b},120 L{b},76 L{c},60 L200,60 L200,176 Z",
-    "long_nose": "M{a},176 L{b},130 L{c},44 L{c},38 L200,38 L200,176 Z",
-    "side_cutter": "M{a},176 L{b},140 L{b},106 L{c},88 L200,88 L200,176 Z",
-    "pump": "M{a},176 L{b},120 L{c},72 L{c},54 L200,48 L200,176 Z",
-    "slip_joint": "M{a},176 L{b},128 L{b},92 L{c},74 L200,74 L200,176 Z",
-    "locking": "M{a},176 L{b},118 L{b},74 L{c},58 L200,58 L200,176 Z",
+    "combination": "M{a},150 L{b},103 L{b},66 L{c},53 L200,53 L200,150 Z",
+    "long_nose": "M{a},150 L{b},111 L{c},39 L{c},34 L200,34 L200,150 Z",
+    "side_cutter": "M{a},150 L{b},120 L{b},91 L{c},76 L200,76 L200,150 Z",
+    "pump": "M{a},150 L{b},103 L{c},63 L{c},48 L200,42 L200,150 Z",
+    "slip_joint": "M{a},150 L{b},110 L{b},79 L{c},64 L200,64 L200,150 Z",
+    "locking": "M{a},150 L{b},101 L{b},66 L{c},51 L200,51 L200,150 Z",
 }
 #: Half-widths (a at the pivot, b at the shoulder, c at the tip) per jaw.
 WIDTHS = {
-    "combination": (30, 34, 18),
-    "long_nose": (26, 24, 5),
-    "side_cutter": (30, 34, 10),
-    "pump": (24, 40, 30),
-    "slip_joint": (28, 32, 16),
-    "locking": (34, 40, 26),
+    "combination": (54, 61, 32),
+    "long_nose": (47, 43, 9),
+    "side_cutter": (54, 61, 18),
+    "pump": (43, 72, 54),
+    "slip_joint": (50, 58, 29),
+    "locking": (61, 72, 47),
 }
+#: The y of each jaw's tip.
+TIPS = {
+    "combination": 53,
+    "long_nose": 34,
+    "side_cutter": 76,
+    "pump": 42,
+    "slip_joint": 64,
+    "locking": 51,
+}
+#: The y the handles end at, by the length the title names.
+FEET = {"short": 318, "standard": 334, "long": 350}
 
 
 def pliers(
     paint: str, fill: Fill, label: str | None, jaw: str = "combination", size: str = "standard"
 ) -> list[str]:
-    """A pair of pliers: two handles in the record's fill and a jaw of the kind ``jaw`` names.
+    """A pair of pliers: two thick handles in the record's fill, splayed to the lower corners,
+    and a steel jaw of the kind ``jaw`` names, lit across and lying on a ground shadow.
     ``size`` is the length in the title (``short``, ``standard``, ``long``): the handles' length."""
     kind = jaw if jaw in JAWS else "combination"
-    foot = {"short": 310, "standard": 340, "long": 366}.get(size, 340)
+    foot = FEET.get(size, FEET["standard"])
     a, b, c = WIDTHS[kind]
-    out: list[str] = []
+    tip = TIPS[kind]
+    out: list[str] = [_LIT_DEFS, _shadow(200, foot, 150)]
     for side in (-1, 1):
+        grip = (
+            f"M{200 + side * 6},158 C{200 + side * 96},176 {200 + side * 158},232 {200 + side * 158},{foot - 22} "
+            f"Q{200 + side * 158},{foot} {200 + side * 138},{foot} L{200 + side * 108},{foot} "
+            f"Q{200 + side * 88},{foot} {200 + side * 88},{foot - 22} "
+            f"C{200 + side * 88},262 {200 + side * 52},222 {200 - side * 2},200 Z"
+        )
+        out += [_path(grip, paint), _lit(grip)]
         out.append(
-            _path(
-                JAWS[kind].format(a=200 + side * a, b=200 + side * b, c=200 + side * c), METAL, 1.8
+            _highlight(
+                f"M{200 + side * 72},208 Q{200 + side * 128},250 {200 + side * 126},{foot - 30}",
+                6,
+                0.45,
             )
         )
-        out.append(
-            _path(
-                f"M{200 + side * 10},188 C{200 + side * 70},214 {200 + side * 96},262 {200 + side * 88},{foot - 14} Q{200 + side * 86},{foot} {200 + side * 70},{foot} L{200 + side * 64},{foot} "
-                f"C{200 + side * 64},{foot - 60} {200 + side * 46},236 {200 + side * 2},200 Z",
-                paint,
-            )
-        )
-        out.append(
-            _line(
-                f"M{200 + side * 44},222 Q{200 + side * 76},262 {200 + side * 74},{foot - 24}",
-                3.4,
-                stroke=_tint(fill.base, 0.4),
-            )
-        )
-    tip = {
-        "combination": 60,
-        "long_nose": 38,
-        "side_cutter": 88,
-        "pump": 48,
-        "slip_joint": 74,
-        "locking": 58,
-    }[kind]
+    for side in (-1, 1):
+        half = JAWS[kind].format(a=200 + side * a, b=200 + side * b, c=200 + side * c)
+        out += [_path(half, METAL, 1.8), _lit(half)]
     if kind == "side_cutter":
-        out += [_path(f"M{194},{tip} L206,{tip} L203,158 L197,158 Z", "#6f767e", 1.4)]
+        out += [_path(f"M193,{tip} L207,{tip} L203,134 L197,134 Z", "#6f767e", 1.4)]
     elif kind != "long_nose":
         out += [
-            _line(f"M{200 - c + 3},{y} L{200 + c - 3},{y}", 1.8) for y in range(tip + 14, 112, 12)
+            _line(f"M{200 - c + 5},{y} L{200 + c - 5},{y}", 1.8) for y in range(tip + 12, 100, 10)
         ]
     if kind == "pump":
-        out.append(_rect(188, 124, 24, 46, "none", 8, 2))
-        out += [_line(f"M188,{y} L212,{y}", 1.4) for y in (136, 148, 160)]
+        out.append(_rect(186, 84, 28, 44, "none", 8, 2))
+        out += [_line(f"M186,{y} L214,{y}", 1.4) for y in (96, 108, 120)]
     elif kind == "slip_joint":
-        out += [_ell(200, 148, 8, 8, "#ffffff", 1.8)]
+        out += [_ell(200, 116, 9, 9, "#ffffff", 1.8)]
     elif kind == "locking":
         out += [
-            _path(f"M196,200 L204,200 L176,{foot - 62} L150,{foot - 90} Z", METAL, 1.8),
-            _rect(200 + 60, foot - 6, 20, 16, METAL, 4, 1.6),
-            _line(f"M270,{foot + 10} L270,{foot + 16}", 5),
+            _path(f"M195,196 L205,196 L170,{foot - 56} L138,{foot - 86} Z", METAL, 1.8),
+            _rect(313, foot - 6, 20, 14, METAL, 4, 1.6),
         ]
-    out += [_ell(*PIVOT, 14, 14, METAL, 2), _ell(*PIVOT, 4, 4, "none", 1.6)]
+    out += [_ell(*PIVOT, 20, 20, METAL, 2), _ell(*PIVOT, 6, 6, "none", 1.6)]
     return _label(out, label)
 
 
