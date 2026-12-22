@@ -247,4 +247,39 @@ a shadow, and not be flat. None needs a floor of its own.
 
 ![The first SKU of each of the seven types, before (top) and after (bottom)](../images/bags-fill-1372.png)
 
-The small goods are still to be redrawn.
+## Pliers, sewing machines, needles and hooks
+
+The small goods are the last slice. Six of their ten shapes needed no new drawing. Shower gel
+(50%), razor cartridges (66%) and brownie tins (61% to 78%) already fill half of the product area.
+Shave gel (33%), grab adhesive (34%) and brownie mix (33% for the smallest carton, 67% for the
+largest) were already drawn as tall or as wide as the area holds, lit and shaded, and each keeps a
+named floor. The other four shapes were flat, had no shadow and were drawn small. They are redrawn:
+
+| shape | before | after | what changed |
+| --- | --- | --- | --- |
+| `pliers` | 10% to 19% | 27% to 38% | thick handles spread to the two lower corners, a wider jaw, light across both, a ground shadow |
+| `sewing_machine` | 44% (a mini 19%) | 58% (a mini 54%) | the bed, pillar and arm reach the sides of the area; a mini is a squat body, not a small copy |
+| `knitting_needles` | 2% to 10% | 9% to 20% | needles twice as thick, from corner to corner, lit, on a ground shadow |
+| `crochet_hook` | 2% to 9% | 10% to 16% | the hook lies from corner to corner, its shaft and grip thicker, lit, on a ground shadow |
+
+A needle's or a hook's smallest size is drawn at 0.86 of the largest (`size_ladder.BOTTOMS`), so the
+smallest size is no longer a speck.
+
+`tests/test_small_goods_fill_1372.py` measures every SKU of the ten shapes, and every form of the
+four redrawn ones: each must reach 50% or its named floor, have a highlight and a shadow, and not
+be flat. The named floors, each under what the drawing measures:
+
+| shape | form | floor | why it cannot fill half |
+| --- | --- | --- | --- |
+| `pliers` | combination, long nose, side cutter, pump, slip joint, locking | 30%, 27%, 27%, 31%, 28%, 33% | two handles around open space, under a jaw much narrower than the handles' spread |
+| `knitting_needles` | straight, double pointed, circular | 17%, 18%, 8% | a needle is many times as long as it is thick; a circular pair is two short tips and a thin cable |
+| `crochet_hook` | inline, soft grip | 10%, 14% | one thin shaft |
+| `shave_gel_can` | | 33% | a 1:3 can, already as tall as the area (the floor of [personal-care-fill-1207](personal-care-fill-1207.md)) |
+| `squeeze_bottle` | | 33% | a 1:3 bottle, already as tall as the area (the floor Dish Soap has in `tests/test_fill_cleaning_1213.py`) |
+| `brownie_mix` | | 33% | a line's smaller cartons are drawn smaller than its largest, which fills 67% |
+
+![One SKU of each form, before (top) and after (bottom)](../images/small-goods-fill-1372.png)
+
+With this slice, `scripts/picture_fill_1129.py` puts none of the 48 types of #1372 under 50% other
+than a named floor, and `tests/data/picture_fill_exceptions_1373.json` lists none of them under
+`redraw`.

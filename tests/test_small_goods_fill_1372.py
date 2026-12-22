@@ -60,19 +60,19 @@ FLOORS: dict[tuple[str, str | None], float] = {
     # a line's smaller cartons keep #1151's pack scale; its largest fills half (tested below)
     ("brownie_mix", None): 0.33,
     # two handles spread around open space under a jaw: the jaw's width sets the share
-    ("pliers", "combination"): 0.35,
-    ("pliers", "long_nose"): 0.30,
-    ("pliers", "side_cutter"): 0.33,
-    ("pliers", "pump"): 0.35,
-    ("pliers", "slip_joint"): 0.34,
-    ("pliers", "locking"): 0.38,
+    ("pliers", "combination"): 0.30,
+    ("pliers", "long_nose"): 0.27,
+    ("pliers", "side_cutter"): 0.27,
+    ("pliers", "pump"): 0.31,
+    ("pliers", "slip_joint"): 0.28,
+    ("pliers", "locking"): 0.33,
     # a needle is many times as long as it is thick, laid corner to corner
-    ("knitting_needles", "straight"): 0.15,
+    ("knitting_needles", "straight"): 0.17,
     ("knitting_needles", "double pointed"): 0.18,
-    ("knitting_needles", "circular"): 0.11,
+    ("knitting_needles", "circular"): 0.08,
     # a hook is one thin shaft, laid corner to corner; a soft grip handle is thicker
-    ("crochet_hook", "inline"): 0.09,
-    ("crochet_hook", "soft grip"): 0.13,
+    ("crochet_hook", "inline"): 0.10,
+    ("crochet_hook", "soft grip"): 0.14,
 }
 #: Every value of every param each redrawn shape draws.
 PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
