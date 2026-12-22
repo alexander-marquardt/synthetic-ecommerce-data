@@ -266,6 +266,14 @@ def test_each_drawing_pattern_names_a_file_under_src() -> None:
     assert unused == [], "DRAWINGS names no file by these"
 
 
+def test_each_judged_kit_is_a_file_the_drawing_patterns_would_leave_out() -> None:
+    gate = _gate()
+    under_src = [path.relative_to(ROOT) for path in sorted((ROOT / "src").rglob("*.py"))]
+    drawn = [path for path in under_src if any(path.match(one) for one in gate.DRAWINGS)]
+    unused = [one for one in gate.JUDGED_KITS if not any(path.match(one) for path in drawn)]
+    assert unused == [], "JUDGED_KITS holds back no file by these"
+
+
 @pytest.mark.parametrize(
     "name, draws",
     [
@@ -278,10 +286,26 @@ def test_each_drawing_pattern_names_a_file_under_src() -> None:
         ("fold_variants.py", False),
         ("kitchen_appliance_rows.py", False),
         ("type_specs/card_holder.py", False),
+        ("kit_beer.py", False),
+        ("kit_books.py", False),
+        ("kit_bread.py", False),
+        ("kit_carrot.py", False),
+        ("kit_chocolate.py", False),
+        ("kit_drills.py", False),
+        ("kit_drinks.py", False),
+        ("kit_office.py", False),
+        ("kit_pile_look.py", False),
+        ("kit_produce.py", False),
+        ("kit_seating.py", False),
+        ("kit_sewing_notions.py", False),
+        ("kit_soft_drinks.py", False),
+        ("kit_tableware.py", False),
+        ("kit_toys.py", False),
+        ("../industrial/product_types/hand_tools/kit_assortment.py", False),
     ],
 )
 def test_a_module_that_holds_more_than_a_drawing_is_no_drawing(name: str, draws: bool) -> None:
-    path = f"src/synthetic_ecommerce_data/domains/retail/{name}"
+    path = os.path.normpath(f"src/synthetic_ecommerce_data/domains/retail/{name}")
     assert (ROOT / path).is_file()
     assert _gate().is_drawing(path) is draws
 
