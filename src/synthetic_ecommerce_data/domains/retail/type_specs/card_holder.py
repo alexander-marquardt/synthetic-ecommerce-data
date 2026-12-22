@@ -22,6 +22,7 @@ bifold      open flat: two panels, a crease, angled slots and a snap tab
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import bag_light as light
 from synthetic_ecommerce_data.domains.retail import bags_common as bc
 from synthetic_ecommerce_data.domains.retail.accessory_rows import ARow, _a, _count, _who
 from synthetic_ecommerce_data.domains.retail.audience import WOMENS
@@ -29,50 +30,52 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
     Fill,
+    _highlight,
     _line,
     _path,
     _shade,
-    _tint,
     register,
 )
 from synthetic_ecommerce_data.domains.retail.kit_accessories import HARDWARE, _band, _circle, _rect
 from synthetic_ecommerce_data.domains.retail.kit_bags import _label, _surface
+from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim
 from synthetic_ecommerce_data.domains.retail.type_registry import TypeSpec
 
 PT = "Card Holder"
 PATH = ("Womens", "Accessories", "Purses & Wallets", "Card Holders")
-_ZIP = ' stroke-dasharray="7 3"'
-
-
-def _slots(fill: Fill, x0: int, x1: int, ys: tuple[int, ...]) -> list[str]:
-    """Card pockets cut on a shallow slant across a panel."""
-    return [_line(f"M{x0},{y} L{x1},{y + 8}", 2.2, "", _shade(fill.base, 0.4)) for y in ys]
 
 
 def card_holder(paint: str, fill: Fill, label: str | None, holder_style: str = "slim", material: str = "leather") -> list[str]:  # fmt: skip
     """A card holder as a shop lays it out: a ``slim`` upright case with a card in it, a square
     ``zip`` case with a pull and a key ring, or a ``bifold`` case open flat with a snap tab."""
+    ink = _shade(fill.base, 0.45)
     if holder_style == "zip":
-        out = [_path("M76,92 Q76,72 96,72 L304,72 Q324,72 324,92 L324,316 Q324,336 304,336 L96,336 Q76,336 76,316 Z", paint),
-               *_surface(material, fill, 104, 118, 296, 310),
-               _line("M88,336 L88,96 Q88,84 100,84 L300,84 Q312,84 312,96 L312,336", 2.6, _ZIP),
-               _rect(298, 116, 28, 16, HARDWARE, 4, 1.6),
-               *_band("M48,318 A22,22 0 1,1 92,318 A22,22 0 1,1 48,318", HARDWARE, 5)]  # fmt: skip
+        zip_line = "M74,340 L74,82 Q74,66 90,66 L326,66 Q342,66 342,82 L342,340"
+        out = [light.ground(340, 136),
+               *light.body("M80,50 L336,50 Q358,50 358,72 L358,318 Q358,340 336,340 L80,340 Q58,340 58,318 L58,72 Q58,50 80,50 Z", paint),
+               *_surface(material, fill, 104, 100, 312, 312),
+               _line(zip_line, 9), _line(zip_line, 4, light.ZIP, HARDWARE), *light.pull(312, 66),
+               *_band("M34,312 A24,24 0 1,1 82,312 A24,24 0 1,1 34,312", HARDWARE, 6)]  # fmt: skip
     elif holder_style == "bifold":
-        out = [_path("M44,104 L356,104 L356,312 L44,312 Z", paint),
-               *_surface(material, fill, 58, 118, 186, 298),
-               _line("M200,104 L200,312", 2.6, "", _shade(fill.base, 0.45)),
-               _path("M212,120 L344,120 L344,300 L212,300 Z", _tint(fill.base, 0.14)),
-               *_slots(fill, 214, 342, (150, 190, 230, 270)),
-               _path("M356,168 L384,168 Q392,168 392,176 L392,240 Q392,248 384,248 L356,248 Z", _shade(fill.base, 0.2)),
-               _circle(376, 208, 9, HARDWARE, 1.6)]  # fmt: skip
+        out = [light.ground(316, 146),
+               *light.body("M44,84 L332,84 Q344,84 344,96 L344,304 Q344,316 332,316 L44,316 Q32,316 32,304 L32,96 Q32,84 44,84 Z", paint),
+               *_surface(material, fill, 46, 98, 176, 302),
+               _dim("M180,84 L196,84 L196,316 L180,316 Z", 0.2), _line("M188,84 L188,316", 2.6, "", ink)]  # fmt: skip
+        for y in (112, 156, 200, 244):  # four pockets, each over the one behind it
+            out += light.panel(f"M200,{y} L334,{y + 8} L334,306 L200,306 Z", paint, -6)
+        out += [_path("M342,164 L366,164 Q376,164 376,174 L376,226 Q376,236 366,236 L342,236 Z", _shade(fill.base, 0.2)),
+                _circle(359, 200, 9, HARDWARE, 1.6), _highlight("M354,197 Q356,193 360,193", 2, 0.9)]  # fmt: skip
     else:
-        out = ['<rect x="128" y="58" width="144" height="92" rx="7" fill="#f4f1ea" '
+        out = [light.ground(356, 114),
+               '<rect x="98" y="34" width="204" height="130" rx="10" fill="#f4f1ea" '
                f'stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
-               _line("M142,80 L226,80 M142,94 L190,94", LW_DETAIL),
-               _path("M104,108 Q200,136 296,108 L296,330 Q200,344 104,330 Z", paint),
-               *_surface(material, fill, 120, 210, 280, 322),
-               _line("M104,176 Q200,204 296,176 M104,246 Q200,274 296,246", 2.4, "", _shade(fill.base, 0.45))]  # fmt: skip
+               _rect(116, 52, 34, 26, HARDWARE, 5, 1.6), _line("M166,58 L270,58 M166,72 L232,72", LW_DETAIL),
+               *light.body("M78,92 Q200,126 322,92 L322,338 Q322,346 314,348 Q200,362 86,348 Q78,346 78,338 Z", paint),
+               *_surface(material, fill, 100, 262, 300, 336)]  # fmt: skip
+        for y in (156, 224):  # two curved pockets, the lower one over the upper
+            out += [_dim(f"M78,{y - 7} Q200,{y + 27} 322,{y - 7} L322,{y} Q200,{y + 34} 78,{y} Z", 0.24),
+                    _line(f"M78,{y} Q200,{y + 34} 322,{y}", 2.6, "", ink),
+                    light.stitch(f"M82,{y + 9} Q200,{y + 42} 318,{y + 9}", ink)]  # fmt: skip
     return _label(out, label)
 
 
