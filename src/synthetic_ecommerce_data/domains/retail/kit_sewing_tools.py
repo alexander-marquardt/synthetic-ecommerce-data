@@ -12,7 +12,7 @@ sewing_machine    a machine's arm, pillar and bed in the        machine_type (me
 knitting_needles  a pair of straight needles crossed, two       needle_type (straight,
                   tips joined by a cable, or a set of four      circular, double pointed),
                   double pointed needles, a sheen for metal     material (aluminum, plastic)
-crochet_hook      a hook with its notch at the tip and a flat   handle (inline, soft grip),
+crochet_hook      a hook with a throat cut at its tip, a flat   handle (inline, soft grip),
                   thumb rest, or a thick ribbed soft grip       material (aluminum, plastic)
                   handle, a sheen for metal
 ================  ===========================================  =============================
@@ -200,13 +200,13 @@ def crochet_hook(
     material: str = "aluminum",
 ) -> list[str]:
     """A crochet hook lying from corner to corner of the product area in the SKU's color: the
-    shaft with the hook's notch cut at its upper tip and a flat thumb rest at its middle, and
-    for a ``soft grip`` handle a thick ribbed grip over its lower half. The light lies across
-    it, it lies on a ground shadow, and a metal hook shines."""
+    shaft, its outline cut at the upper tip into a throat behind the hook's barb, a flat thumb
+    rest at its middle, and for a ``soft grip`` handle a thick ribbed grip over its lower half.
+    The light lies across it, it lies on a ground shadow, and a metal hook shines."""
     x0, y0, x1, y1 = 344.0, 332.0, 58.0, 52.0
     length = math.hypot(x1 - x0, y1 - y0)
     ux, uy = (x1 - x0) / length, (y1 - y0) / length
-    half = 15.0
+    half = 16.0
 
     def at(t: float, n: float) -> str:
         """The point ``t`` along the hook from its handle end and ``n`` across it."""
@@ -220,21 +220,22 @@ def crochet_hook(
             f"Q{at(t0, -h)} {at(t0 + r, -h)} Z"
         )
 
-    shaft = band(0, length, half, 18)
-    out = [_LIT_DEFS, _shadow(200, 350, 140), _path(shaft, paint), _lit(shaft)]
-    out.append(
-        _path(
-            f"M{at(length - 62, half + 2)} L{at(length - 32, half + 2)} L{at(length - 44, -3)} Z",
-            PAPER,
-            LW_DETAIL,
-        )  # fmt: skip
+    # One outline: up one side, round the head, back to the barb's lip, down into the throat
+    # and out along the sloped cut to the other side.
+    shaft = (
+        f"M{at(18, -half)} L{at(length - 18, -half)} Q{at(length, -half)} {at(length, 0)} "
+        f"Q{at(length, half)} {at(length - 18, half)} L{at(length - 46, half)} "
+        f"L{at(length - 32, 1)} Q{at(length - 32, -5)} {at(length - 40, -5)} "
+        f"L{at(length - 80, half)} L{at(18, half)} Q{at(0, half)} {at(0, 0)} "
+        f"Q{at(0, -half)} {at(18, -half)} Z"
     )
+    out = [_LIT_DEFS, _shadow(200, 350, 140), _path(shaft, paint), _lit(shaft)]
     if handle == "soft grip":
-        grip = band(4, length * 0.55, half * 2, 22)
+        grip = band(0, length * 0.55, 30, 22)
         out += [_path(grip, _shade(fill.base, 0.25)), _lit(grip)]
         t = 34.0
         while t < length * 0.55 - 24:
-            out.append(_line(f"M{at(t, -half * 2 + 6)} L{at(t, half * 2 - 6)}", LW_DETAIL))
+            out.append(_line(f"M{at(t, -24)} L{at(t, 24)}", LW_DETAIL))
             t += 22
     else:
         t0, t1 = length * 0.40, length * 0.58
@@ -244,7 +245,7 @@ def crochet_hook(
         )
         out += [_path(rest, _shade(fill.base, 0.15), LW_DETAIL), _lit(rest)]
     if material in METAL:
-        out.append(_highlight(f"M{at(length * 0.62, -half / 2)} L{at(length - 70, -half / 2)}",
+        out.append(_highlight(f"M{at(length * 0.62, -half / 2)} L{at(length - 84, -half / 2)}",
                               4.0, 0.6))  # fmt: skip
     return _label(out, label)
 

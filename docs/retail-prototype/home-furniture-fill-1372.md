@@ -260,7 +260,7 @@ named floor. The other four shapes were flat, had no shadow and were drawn small
 | `pliers` | 10% to 19% | 27% to 38% | thick handles spread to the two lower corners, a wider jaw, light across both, a ground shadow |
 | `sewing_machine` | 44% (a mini 19%) | 58% (a mini 54%) | the bed, pillar and arm reach the sides of the area; a mini is a squat body, not a small copy |
 | `knitting_needles` | 2% to 10% | 9% to 20% | needles twice as thick, from corner to corner, lit, on a ground shadow |
-| `crochet_hook` | 2% to 9% | 10% to 16% | the hook lies from corner to corner, its shaft and grip thicker, lit, on a ground shadow |
+| `crochet_hook` | 2% to 9% | 11% to 16% | the hook lies from corner to corner, its throat and barb cut into the shaft's outline, its shaft and grip thicker, lit, on a ground shadow |
 
 A needle's or a hook's smallest size is drawn at 0.86 of the largest (`size_ladder.BOTTOMS`), so the
 smallest size is no longer a speck.

@@ -492,7 +492,7 @@
     {"kit": "kit_drinks", "type": "Fortified Wine", "shape": "wine_bottle", "area": 0.1762, "test": "tests/test_drinks_fill_1372.py"},
     {"kit": "kit_drinks", "type": "Wine", "shape": "wine_bottle", "area": 0.2236, "test": "tests/test_drinks_fill_1372.py"},
     {"kit": "kit_pliers", "type": "Pliers", "shape": "pliers", "area": 0.3222, "test": "tests/test_small_goods_fill_1372.py"},
-    {"kit": "kit_sewing_tools", "type": "Crochet Hook", "shape": "crochet_hook", "area": 0.1034, "test": "tests/test_small_goods_fill_1372.py"},
+    {"kit": "kit_sewing_tools", "type": "Crochet Hook", "shape": "crochet_hook", "area": 0.1065, "test": "tests/test_small_goods_fill_1372.py"},
     {"kit": "kit_sewing_tools", "type": "Knitting Needles", "shape": "knitting_needles", "area": 0.1774, "test": "tests/test_small_goods_fill_1372.py"},
     {"kit": "kit_soft_drinks", "type": "Ginger Beer", "shape": "soft_drink", "area": 0.1667, "test": "tests/test_drinks_fill_1372.py"},
     {"kit": "kit_baking", "type": "Brownie Mix", "shape": "brownie_mix", "area": 0.3317, "test": "tests/test_small_goods_fill_1372.py"}
