@@ -24,7 +24,7 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 REPO = Path(__file__).resolve().parents[1]
@@ -46,8 +46,33 @@ UNWEIGHED_SECS = 5.0
 #: The wall clock past which the runner is stopped, and what it then has to restore the file.
 CAP_SECS = 1200.0
 GRACE_SECS = 60.0
-#: The mutants left out under src/: a drawing is coordinates, and no test holds each of them.
+#: The number and sign mutants, left out of the :data:`DRAWINGS`.
 COORDINATES = re.compile(r"`(?:[+-]|\d\w*)` -> ")
+#: Every drawing file under src/, as ``Path.match`` patterns: a drawing is coordinates, and no test
+#: holds each of them. A module that also holds prices, counts, rows or rules is no drawing.
+DRAWINGS = (
+    "kit_*.py",
+    "*_brand_styles.py",
+    "domains/retail/kit.py",
+    "domains/retail/bag_light.py",
+    "domains/retail/barry_plotter_emblems.py",
+    "domains/retail/film_emblems.py",
+    "domains/retail/house_marks.py",
+    "domains/industrial/drawing/brand_marks.py",
+    "domains/industrial/drawing/breadth_hardware.py",
+    "domains/industrial/drawing/breadth_light.py",
+    "domains/industrial/drawing/breadth_products.py",
+    "domains/industrial/drawing/breadth_shapes.py",
+    "domains/industrial/drawing/breadth_shop.py",
+    "domains/industrial/drawing/case_figures.py",
+    "domains/industrial/drawing/figures.py",
+    "domains/industrial/drawing/hammer_figures.py",
+    "domains/industrial/drawing/hanger_figures.py",
+    "domains/industrial/drawing/headless.py",
+    "domains/industrial/drawing/lit.py",
+    "domains/industrial/drawing/plain_screw.py",
+    "domains/industrial/drawing/primitives.py",
+)
 VERDICT = re.compile(r"^(KILLED|SURVIVED|ERROR|NOT-TESTED|REFUSED)\s+(\S+?):", re.M)
 BASELINE_RED = re.compile(r"^BASELINE FAILED:", re.M)
 WAIVER = re.compile(r"^Mutant-Survivor:[ \t]*`?([0-9a-f]{8})`?[ \t]+-[ \t]+[^\s<]", re.M)
@@ -86,6 +111,11 @@ def start_of_the_change(root: Path, base: str, head: str) -> str:
     return others[0] if head in parents and others else base
 
 
+def is_drawing(path: str) -> bool:
+    """Whether the repository path is a module under src/ that :data:`DRAWINGS` names."""
+    return path.startswith("src/") and any(PurePosixPath(path).match(one) for one in DRAWINGS)
+
+
 def affordable(
     root: Path, named: list[str], weights: dict[str, float]
 ) -> tuple[tuple[str, ...], float]:
@@ -101,7 +131,7 @@ def affordable(
 
 def plan(root: Path, base: str, budget: float) -> tuple[list[Mutant], list[str], dict[str, int]]:
     """The mutants to run, one line for each file whose mutants are not all run, and by file how
-    many mutants :data:`COORDINATES` leaves out."""
+    many mutants :data:`COORDINATES` leaves out of a drawing."""
     since = planner.added_lines.merge_base(root, base)
     added = planner.added_lines.added_lines
     own = sorted(added(root, since, planner.is_test_path))
@@ -117,11 +147,8 @@ def plan(root: Path, base: str, budget: float) -> tuple[list[Mutant], list[str],
             continue
         text = (root / path).read_bytes().decode("utf-8")
         planned = planner.mutations(text, lines)
-        found = [
-            mutation
-            for mutation in planned
-            if not (path.startswith("src/") and COORDINATES.match(mutation.description))
-        ]
+        drawing = is_drawing(path)
+        found = [m for m in planned if not (drawing and COORDINATES.match(m.description))]
         if len(found) < len(planned):
             coordinates[path] = len(planned) - len(found)
         if not found:

@@ -53,8 +53,10 @@ The closing `mutants:` line counts the mutants run, killed, survived and left ou
 
 What it leaves out:
 
-- Under `src/`, a number and a `+` or `-`: a drawing is coordinates, and no test holds each one.
-  The `LEFT OUT` lines count them.
+- In a drawing file under `src/`, a number and a `+` or `-`: a drawing is coordinates, and no test
+  holds each one. The `LEFT OUT` lines count them. `DRAWINGS` in the gate names every drawing file;
+  a module that also holds prices, counts, rows or rules is not one, so its numbers are mutated.
+  A new `kit_*.py` or `*_brand_styles.py` is one by its name; any other gets a line there.
 - A test file that reads a shared build (`scripts/ci_shared_builds.py`), which this job does not
   have, and one that takes a mutant's tests past 60 seconds (`scripts/ci_shard_weights.json`).
 - Mutants past 600 planned seconds in all. A run past 1,200 seconds is stopped.
