@@ -495,8 +495,8 @@ TITLE_ATTRIBUTES: dict[str, tuple[tuple[str, str | None], ...]] = {
 }
 
 #: The types whose title shape was measured on the reference (elastic/prism-retail-and-
-#: industrial#1694): a title names EVERY declared attribute the record publishes, in the declared
-#: order, as all 24 measured titles do.
+#: industrial-old#1694): a title names EVERY declared attribute the record publishes, in the
+#: declared order, as all 24 measured titles do.
 MEASURED: frozenset[str] = frozenset({"end_mill_square", "end_mill_ball"})
 
 

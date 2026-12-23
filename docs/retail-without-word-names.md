@@ -1,9 +1,9 @@
 # Names that hold a without word (gen#1293)
 
 A shopper's `without X` or `no X` excludes X from a search
-([R&I#2285](https://github.com/elastic/prism-retail-and-industrial/issues/2285)), so a product
-whose own name holds the word needs a policy that steps aside for it. These rows are the products
-that policy steps aside for, in food, clothing and hardware
+([elastic/prism-retail-and-industrial-old#2285](https://github.com/elastic/prism-retail-and-industrial-old/issues/2285)),
+so a product whose own name holds the word needs a policy that steps aside for it. These rows are
+the products that policy steps aside for, in food, clothing and hardware
 (`src/synthetic_ecommerce_data/domains/retail/without_word_rows.py`).
 
 - Two brands whose name holds `without`, in the `brand` field that R&I's `BRAND` vocabulary is

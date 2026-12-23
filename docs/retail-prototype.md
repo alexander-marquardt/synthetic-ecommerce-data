@@ -733,7 +733,8 @@ The flat `text` holds the primary path and then the nodes each further path adds
 The decoy mugs of `decor_rows.py` (an ornament, a thank-you card) keep their one Home path; other
 drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet filed twice.
 `tests/test_retail_mug_paths_602.py` pins it. The retail loader in
-`elastic/prism-retail-and-industrial` builds `category_path_joined` as the same union (its #772).
+`elastic/prism-retail-and-industrial` builds `category_path_joined` as the same union
+(elastic/prism-retail-and-industrial-old#772).
 
 The court shoes are the second pair (gen#606): a retailer keeps Heels as its own group and treats
 dress as an occasion across types, so every court shoe, the decoys too, has the primary
