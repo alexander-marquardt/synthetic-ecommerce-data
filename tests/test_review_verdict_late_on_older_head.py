@@ -1,7 +1,7 @@
 """A verdict naming an older head does not outrank one at the PR's head (#775).
 
-The fixture holds the two verdict comments of elastic/prism-retail-and-industrial#1047: an ARM at
-the head and a FIX for the older head that carries the later comment time. The check judged the
+The fixture holds the two verdict comments of elastic/prism-retail-and-industrial-old#1047: an ARM
+at the head and a FIX for the older head that carries the later comment time. The check judged the
 FIX and failed. The rule is agent-ops#809's; this file stands apart from
 `test_review_verdict_check.py`, which is the same in every repository that carries the check.
 """

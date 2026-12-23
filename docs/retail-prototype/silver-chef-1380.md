@@ -43,4 +43,4 @@ title leading with the brand:
 
 Slice 3, `Cotton` plant milks (a brand that is a fabric value and never occurs with it), is
 [cotton-plant-milk-1380.md](cotton-plant-milk-1380.md); the BRAND short-name rows are
-elastic/prism-retail-and-industrial#2904.
+elastic/prism-retail-and-industrial#73.

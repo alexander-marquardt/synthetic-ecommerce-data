@@ -1,6 +1,6 @@
 """Names that hold a without word: two brands and three product lines (gen#1293).
 
-A shopper's ``without X`` or ``no X`` excludes X from a search (elastic/prism-retail-and-industrial#2285),
+A shopper's ``without X`` or ``no X`` excludes X from a search (elastic/prism-retail-and-industrial-old#2285),
 so a product whose own NAME holds the word needs a policy that steps aside for it, and that policy
 needs real products to step aside for. These rows are them, in food, clothing and hardware:
 

@@ -5,7 +5,7 @@ are the parts with one answer, now written here so the composed asset needs less
 
 - an industrial flat document states ``price`` in ``currency`` and ``in_stock`` as its nested
   variant already does, with ``stock`` beside them and no ``price_usd`` in either shape: the
-  Combined loader reads ``price`` (prism-retail-and-industrial#2598, slice 2);
+  Combined loader reads ``price`` (prism-retail-and-industrial-old#2598, slice 2);
 - a retail ``rating`` carries its number as ``value_canonical``, with no unit: a score is
   neither a count nor a measurement (``retail_scored``, ind#333);
 - a shoe's fit width is ``fit_width``, never a bare ``width`` label beside industrial's measured

@@ -1,7 +1,8 @@
 """A row with peanuts or a tree nut also carries the allergen and ingredient value ``nuts`` (#909).
 
 "Nuts is an ingredient and allergen .. so is peanuts .. and any product that has peanuts, also
-has an allergen that is nuts" (the maintainer, 2026-11-08, elastic/prism-retail-and-industrial#832).
+has an allergen that is nuts" (the maintainer, 2026-11-08,
+elastic/prism-retail-and-industrial-old#832).
 Without a ``nuts`` value in the three facets the ALLERGEN and INGREDIENT vocabularies have none, so
 ``bread without nuts`` excludes nothing. Read over the default build's flat rows, the ones served.
 The word lists are this module's own: a wrong generator table cannot pass by agreeing with itself.

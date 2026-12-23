@@ -121,7 +121,7 @@ def test_every_record_carries_a_part_number_that_is_not_its_sku(docs: list[dict]
 
 
 def test_the_end_mills_name_the_measured_pair() -> None:
-    """elastic/prism-retail-and-industrial#1694 measured the reference's one family: 24 of
+    """elastic/prism-retail-and-industrial-old#1694 measured the reference's one family: 24 of
     24 square end mill titles name the mill diameter (``Dia``), then the length of cut
     (``LOC``)."""
     measured = (("Milling Dia.", "Dia"), ("Length of Cut", "LOC"))

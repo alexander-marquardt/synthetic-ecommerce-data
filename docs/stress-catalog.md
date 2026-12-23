@@ -2,7 +2,7 @@
 
 The stress catalog shows that PRISM's attribute code works at 10K–50K attribute keys, each with
 several values, and measures how it scales. It is written and loaded **separately** from the
-standard catalog and served by its own persona (elastic/prism-retail-and-industrial#1781). The
+standard catalog and served by its own persona (elastic/prism-retail-and-industrial-old#1781). The
 products do not need to be realistic, so the generator change is one expansion function,
 `src/synthetic_ecommerce_data/stress.py`. It is off unless `--stress-keys` is given.
 

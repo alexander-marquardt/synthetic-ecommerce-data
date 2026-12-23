@@ -1,6 +1,6 @@
 """Names that hold a without word: two brands and three product lines (gen#1293).
 
-elastic/prism-retail-and-industrial#2285's name policy steps aside for a product whose own name
+elastic/prism-retail-and-industrial-old#2285's name policy steps aside for a product whose own name
 holds ``without`` or ``no``; these are the products it steps aside for. The expected names are
 written out here, not read from the rows module, so dropping a brand, a line or a department fails
 this file. The counts are taken over :func:`scale.templates`.
