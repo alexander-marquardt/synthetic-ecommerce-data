@@ -351,7 +351,8 @@ def _swatch_entries(rec: dict, authored: str) -> list[dict[str, Any]]:
     return _color_entries(authored)
 
 
-def _product_attributes(rec: dict) -> list[dict[str, Any]]:
+def product_entries(rec: dict) -> list[dict[str, Any]]:
+    """The style's facts as entries, before :func:`attribute_cleanup.clean`."""
     out = list(rec["attributes"])
     have = {(e["key"], e["value"]) for e in out}
     for field in rec:
@@ -371,8 +372,12 @@ def _product_attributes(rec: dict) -> list[dict[str, Any]]:
         if (e["key"], e["value"]) not in have:
             have.add((e["key"], e["value"]))
             out.append(e)
+    return _one_case(out)
+
+
+def _product_attributes(rec: dict) -> list[dict[str, Any]]:
     return attribute_cleanup.clean(
-        _one_case(out), rec["product_type"], rec["title"], on_product=True
+        product_entries(rec), rec["product_type"], rec["title"], on_product=True
     )
 
 
@@ -417,10 +422,22 @@ def _option(rec: dict, key: str) -> tuple[str, str, str | None]:
     return key, next(a["name"] for a in rec["attributes"] if a["key"] == key), None
 
 
-def _variant(rec: dict, sku: dict) -> dict[str, Any]:
-    image = image_id(rec, sku)
+def sku_entries(rec: dict, sku: dict) -> list[dict[str, Any]]:
+    """The SKU's own facts as entries, before :func:`attribute_cleanup.clean`."""
     options = [k for k in sku if k not in SKU_COLUMNS]
     own = _own_pattern(rec, sku) if _splits(rec) else []
+    return [
+        e
+        for k in options
+        for e in (
+            _swatch_entries(rec, sku[k]) if k == "color" else _entries(_option(rec, k), sku[k])
+        )
+        if not (own and e["key"] == "pattern")
+    ] + _one_case(own)
+
+
+def _variant(rec: dict, sku: dict) -> dict[str, Any]:
+    image = image_id(rec, sku)
     return {
         "sku": sku["sku"],
         # gen#935: a SKU in a color the title does not name carries its own title.
@@ -433,20 +450,7 @@ def _variant(rec: dict, sku: dict) -> dict[str, Any]:
         "image_url": _url(image),
         "image_detail_url": _url(image),
         **({"ingredients": sku["ingredients"]} if "ingredients" in sku else {}),
-        "attributes": attribute_cleanup.clean(
-            [
-                e
-                for k in options
-                for e in (
-                    _swatch_entries(rec, sku[k])
-                    if k == "color"
-                    else _entries(_option(rec, k), sku[k])
-                )
-                if not (own and e["key"] == "pattern")
-            ]
-            + _one_case(own),
-            rec["product_type"],
-        ),
+        "attributes": attribute_cleanup.clean(sku_entries(rec, sku), rec["product_type"]),
     }
 
 
