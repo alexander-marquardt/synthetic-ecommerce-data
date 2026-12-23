@@ -181,8 +181,8 @@ LEG_FOOT = 360
 def _legging_edges(crotch: float, share: float) -> tuple[list[Pt], list[Pt]]:
     """The outer and inner edge of the left leg, cut at ``share`` of the full leg."""
     full = (LEG_FOOT - crotch) / share
-    outer = [(200 - o, crotch + full * t) for t, o, _ in LEG_LINE]
-    inner = [(200 - i, crotch + full * t) for t, _, i in LEG_LINE]
+    outer: list[Pt] = [(200 - o, crotch + full * t) for t, o, _ in LEG_LINE]
+    inner: list[Pt] = [(200 - i, crotch + full * t) for t, _, i in LEG_LINE]
     return _trunc(outer, LEG_FOOT), _trunc(inner, LEG_FOOT)
 
 
