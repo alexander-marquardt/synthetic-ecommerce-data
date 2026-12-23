@@ -132,8 +132,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from synthetic_ecommerce_data.core.emit import write_jsonl
-from synthetic_ecommerce_data.core.ground_truth import FILE as TRUTH_FILE
 from synthetic_ecommerce_data.core.standard import (
     text_contradictions,
 )
@@ -942,7 +940,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--flat",
         type=Path,
-        help=f"write one flat document per SKU here (:func:`flat`), and {TRUTH_FILE} beside it",
+        help=f"one flat document per SKU (:func:`flat`), and {true_facts.FILE} beside it",
     )
     ap.add_argument("--report", type=Path, help="write the report JSON here as well as to stdout")
     args = ap.parse_args(argv)
@@ -956,11 +954,7 @@ def main(argv: list[str] | None = None) -> int:
             for d in docs:
                 handle.write(json.dumps(d, ensure_ascii=False, sort_keys=True) + "\n")
     if args.flat:
-        with args.flat.open("w", encoding="utf-8") as handle:
-            rows = flat(docs)
-            for row in rows:
-                handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
-        write_jsonl(true_facts.iter_rows(scaled.records, rows), args.flat.with_name(TRUTH_FILE))
+        true_facts.write_flat(scaled.records, flat(docs), args.flat)
     ceiling = args.skus == sys.maxsize  # --skus ceiling: the target is what the build made
     report = {
         "target_skus": scaled.skus if ceiling else args.skus,
