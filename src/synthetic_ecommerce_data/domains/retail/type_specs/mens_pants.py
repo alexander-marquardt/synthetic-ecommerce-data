@@ -13,10 +13,10 @@ are templates only (``derivable`` False). The text-match decoys come from the ap
 
 from __future__ import annotations
 
-from synthetic_ecommerce_data.domains.retail import dark_blues, details
-from synthetic_ecommerce_data.domains.retail.kit import Fill, _line, _path, register
+from synthetic_ecommerce_data.domains.retail import bag_light, dark_blues, details
+from synthetic_ecommerce_data.domains.retail.kit import Fill, _highlight, _line, register
 from synthetic_ecommerce_data.domains.retail.kit_garments import _dark
-from synthetic_ecommerce_data.domains.retail.kit_underwear import _band, _g, _hi, _shadow
+from synthetic_ecommerce_data.domains.retail.kit_underwear import _band, _g, _hi
 from synthetic_ecommerce_data.domains.retail.type_registry import (
     ApparelPlan,
     Row,
@@ -33,8 +33,8 @@ from synthetic_ecommerce_data.domains.retail.type_registry import (
 #: cut -> (waist y, waist half-width, hip y, hip half-width, crotch y, crotch half-width,
 #:         leg control x, leg control y, band height)
 BRIEF_CUTS = {
-    "brief": (124, 100, 182, 106, 292, 32, 54, 224, 22),
-    "low_rise": (150, 104, 194, 108, 290, 32, 58, 232, 16),
+    "brief": (44, 154, 164, 170, 342, 62, 108, 256, 38),
+    "low_rise": (66, 164, 176, 171, 342, 62, 112, 266, 26),
 }
 _STITCH = ' stroke-dasharray="4 3"'
 
@@ -46,23 +46,22 @@ def _brief_body(paint: str, fill: Fill, cut: str) -> tuple[list[str], float, flo
     d = (f"M{200 - ww},{wy} L{200 + ww},{wy} Q{200 + mid:.1f},{(wy + hy) / 2:.1f} {200 + hw},{hy} "
          f"Q{200 + qx},{qy} {200 + cwid},{cy} L{200 - cwid},{cy} Q{200 - qx},{qy} {200 - hw},{hy} "
          f"Q{200 - mid:.1f},{(wy + hy) / 2:.1f} {200 - ww},{wy} Z")  # fmt: skip
-    out = [_path(d, paint), _dark(d, 0.04)]
-    out.append(_g("leg-opening", [_line(f"M{200 + hw - 7},{hy + 5} Q{200 + qx - 6},{qy - 7} {200 + cwid - 3},{cy - 7}", 1.2, _STITCH, _hi(fill))]))
-    out.append(_g("leg-opening", [_line(f"M{200 - hw + 7},{hy + 5} Q{200 - qx + 6},{qy - 7} {200 - cwid + 3},{cy - 7}", 1.2, _STITCH, _hi(fill))]))
+    out = bag_light.body(d, paint)
+    out.append(_g("leg-opening", [_line(f"M{200 + hw - 13},{hy + 8} Q{200 + qx - 10},{qy - 12} {200 + cwid - 5},{cy - 12}", 1.8, _STITCH, _hi(fill))]))
+    out.append(_g("leg-opening", [_line(f"M{200 - hw + 13},{hy + 8} Q{200 - qx + 10},{qy - 12} {200 - cwid + 5},{cy - 12}", 1.8, _STITCH, _hi(fill))]))
     out += _band(200 - ww, 200 + ww, wy, wy + bh, paint)
     return out, wy + bh, cy
 
 
 def _hipster_body(paint: str, fill: Fill) -> tuple[list[str], float, float]:
     """A hipster: a low waist and a short square leg, cut straight across."""
-    d = ("M96,148 L304,148 Q312,190 312,248 L230,256 Q214,236 200,232 Q186,236 170,256 "
-         "L88,248 Q88,190 96,148 Z")  # fmt: skip
-    out = [_path(d, paint), _dark(d, 0.04)]
-    out.append(_g("leg-opening", [_line("M94,238 L168,244", 1.3, _STITCH, _hi(fill))]))
-    out.append(_g("leg-opening", [_line("M232,244 L306,238", 1.3, _STITCH, _hi(fill))]))
-    out.append(_line("M170,256 Q186,236 200,232 Q214,236 230,256", 1.2))
-    out += _band(96, 304, 148, 166, paint)
-    return out, 166, 232
+    d = ("M42,74 L358,74 Q370,170 370,296 L240,310 Q222,276 200,270 Q178,276 160,310 "
+         "L30,296 Q30,170 42,74 Z")  # fmt: skip
+    out = bag_light.body(d, paint)
+    out.append(_g("leg-opening", [_line("M33,280 L158,293", 1.8, _STITCH, _hi(fill))]))
+    out.append(_g("leg-opening", [_line("M242,293 L367,280", 1.8, _STITCH, _hi(fill))]))
+    out += _band(42, 358, 74, 104, paint)
+    return out, 104, 270
 
 
 def mens_pants(paint: str, fill: Fill, label: str | None, cut: str = "brief") -> list[str]:
@@ -73,9 +72,11 @@ def mens_pants(paint: str, fill: Fill, label: str | None, cut: str = "brief") ->
         body, top, foot = _hipster_body(paint, fill)
     else:
         body, top, foot = _brief_body(paint, fill, cut if cut in BRIEF_CUTS else "brief")
-    pouch = f"M176,{top} Q166,{(top + foot) / 2 + 6:.1f} 200,{foot - 22} Q234,{(top + foot) / 2 + 6:.1f} 224,{top}"
-    out = [_shadow(330, 110), *body]
-    out.append(_g("pouch", [_dark(pouch + " Z", 0.06), _line(pouch, 1.3, _STITCH, _hi(fill))]))
+    mid = (top + foot) / 2 + 10
+    pouch = f"M160,{top} Q142,{mid:.1f} 200,{foot - 30} Q258,{mid:.1f} 240,{top}"
+    shine = f"M172,{top + 16} Q162,{mid - 14:.1f} 178,{mid + 16:.1f}"
+    out = [bag_light.ground(352, 150), *body]
+    out.append(_g("pouch", [_dark(pouch + " Z", 0.06), _highlight(shine, 5, 0.45), _line(pouch, 2.0, _STITCH, _hi(fill))]))
     return out
 
 
