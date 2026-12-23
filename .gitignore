@@ -30,6 +30,7 @@ __pycache__/
 # Build output (gen#536): scripts/build_derived.py writes these, CI uploads them as an artifact.
 build/
 golden-retail/stats.json
+ground_truth.jsonl
 docs/figures.md
 docs/retail-apparel-decoys.md
 docs/retail-product-word-decoys-table.md

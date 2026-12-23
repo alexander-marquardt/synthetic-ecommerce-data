@@ -75,6 +75,14 @@ def _attribute(quantity: int) -> Attribute:
     return numeric_attribute("Units per Pack", str(quantity), float(quantity))
 
 
+def _made(child: Sku, quantity: int) -> tuple[Attribute, ...] | None:
+    """What ``child`` was made with, sold ``quantity`` to a pack."""
+    if child.made is None:
+        return None
+    pack = _attribute(quantity)
+    return (*(a for a in child.made if a.name != pack.name), pack)
+
+
 def _per_pack(quantity: int) -> str:
     return f" {quantity} per pack."
 
@@ -120,6 +128,7 @@ def _pack(
         description=_described(line, part, lead + title, details, quantity),
         copy=single.copy[: -len(_per_pack(1))] + _per_pack(quantity),
         attributes=(*single.attributes[:-1], _attribute(quantity)),
+        made=_made(single, quantity),
         price_usd=price.pack_price(single.price_usd, quantity, price.ending_draw(seed, sku)),
         stock=rng.choices(stock, weights=(0.08, 0.42, 0.5))[0],
         image_id=image_id_for(line.type_key, line.product_id, sku),
@@ -147,6 +156,7 @@ def widen(
         replace(
             child,
             attributes=(*child.attributes, _attribute(1)),
+            made=_made(child, 1),
             description=_described(line, child, child.title, _details(line, child), 1),
             copy=child.copy + _per_pack(1),
             price_usd=_unit_price(line, child, seed),

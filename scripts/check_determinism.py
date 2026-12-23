@@ -71,6 +71,7 @@ CATALOG_FILES = (
     "nested.jsonl",
     "flat.jsonl",
     "images.jsonl",
+    "ground_truth.jsonl",
     "stats.json",
     "mapping.nested.json",
     "mapping.flat.json",
