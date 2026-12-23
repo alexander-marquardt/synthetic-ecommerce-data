@@ -59,8 +59,11 @@ __all__ = [
 #: hairbrush's smallest head (#1207), and a microwave's smallest capacity, a house plant's
 #: smallest pot, a bouquet's fewest stems, and a crossbody, shoulder, messenger or laptop bag's
 #: smallest size, and a knitting needle's and a crochet hook's smallest size in millimeters
-#: (#1372).
+#: (#1372), and the smallest size of leggings, joggers, shorts, cycling shorts, a tracksuit, a
+#: skirt and men's pants (#1189).
 BOTTOMS: dict[str, float] = {
+    "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
+    "skirt": 0.86, "tracksuit": 0.86,
     "knitting_needles": 0.86, "crochet_hook": 0.86,
     "air_fryer": 0.86, "bicycle": 0.74, "bookcase": 0.84, "cable": 0.86, "ceiling_fan": 0.86,
     "desk_fan": 0.86, "dining_table": 0.84, "kettle": 0.86, "laptop_sleeve": 0.86, "mirror": 0.84,

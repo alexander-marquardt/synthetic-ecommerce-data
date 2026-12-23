@@ -76,6 +76,9 @@ BAGS_1372 = (
 #: The needles and the hook of kit_sewing_tools that #1372 redraws lying on a labelled shadow; the
 #: catalogue draws them turned.
 SEWING_1372 = ("crochet_hook", "knitting_needles")
+#: kit_lowerbody's shapes that #1189 redraws standing on a labelled shadow; the catalogue draws
+#: them turned.
+LOWERBODY_1189 = ("cycling_shorts", "joggers", "leggings", "shorts", "skirt", "tracksuit")
 #: kit_cups' shapes that #1208 (slice 3) redraws standing on a labelled shadow; the catalogue draws
 #: them turned (the espresso cup set is a pack, drawn level).
 CUPS_1208 = ("measuring_cup", "party_cup", "sippy_cup", "tea_cup", "travel_cup", "tumbler")
@@ -175,7 +178,8 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     """Every shape drawn turned whose kit draws a shadow is one of slice 1's or listed here
     (``NEWLY_LABELLED``, ``CLEANING_1213``, ``GOODS_1212``, ``TOYS_1209`` or
     ``ELECTRONICS_1210``, ``PERSONAL_CARE_1207``, ``DECOR_1372``,
-    ``PLANTS_1372``, ``BAGS_1372``, ``SEWING_1372`` or ``CUPS_1208``)."""
+    ``PLANTS_1372``, ``BAGS_1372``, ``SEWING_1372``, ``CUPS_1208`` or
+    ``LOWERBODY_1189``)."""
     shadowed = {
         shape
         for shape in _turned()
@@ -185,6 +189,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     labelled = set(NEWLY_LABELLED) | set(CLEANING_1213) | set(GOODS_1212) | set(TOYS_1209)
     expected = labelled | set(ELECTRONICS_1210) | set(PERSONAL_CARE_1207) | set(DECOR_1372)
     expected |= set(PLANTS_1372) | set(BAGS_1372) | set(SEWING_1372) | set(CUPS_1208)
+    expected |= set(LOWERBODY_1189)
     assert shadowed - set(SLICE_1) == expected
 
 
@@ -200,6 +205,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     + PLANTS_1372
     + BAGS_1372
     + SEWING_1372
+    + LOWERBODY_1189
     + CUPS_1208,
 )
 def test_a_turned_product_of_each_newly_labelled_shape_stands_on_a_flat_shadow(shape: str) -> None:

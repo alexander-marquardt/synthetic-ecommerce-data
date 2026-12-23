@@ -14,6 +14,7 @@ them back. A shape is painted in the record's fill and prints no size.
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail.garment_light import edge, fold, ground, lit
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -75,25 +76,26 @@ def _band(paint: str, bt: float, bb: float, wx: float, cls: str, ribs: bool = Tr
     return _group(cls, parts)
 
 
-def _cords(bb: float, cy: float) -> list[str]:
+def _cords(bb: float, cy: float, size: float = 1.0) -> list[str]:
     """A drawstring tied at the center of the band, the two ends hanging with a knot each."""
+    mid, low = bb + 30 * size, bb + 52 * size
     return [
-        _line(f"M196,{cy} Q186,{bb + 30} 178,{bb + 52} M204,{cy} Q214,{bb + 30} 222,{bb + 52}", 2.4),
-        _circle(178, bb + 54, 3.5), _circle(222, bb + 54, 3.5),
-        _circle(190, cy, 2.4, INK, 1), _circle(210, cy, 2.4, INK, 1),
+        _line(f"M196,{cy} Q186,{mid} 178,{low} M204,{cy} Q214,{mid} 222,{low}", 2.4 * size),
+        _circle(178, low + 2, 3.5 * size), _circle(222, low + 2, 3.5 * size),
+        _circle(190, cy, 2.4 * size, INK, 1), _circle(210, cy, 2.4 * size, INK, 1),
     ]  # fmt: skip
 
 
-def _slant_pocket(side: int, wx: float, bb: float, outer: list[Pt], depth: float = 46) -> str:
-    """A slanted side pocket opening (one ``pocket`` group)."""
+def _slant_pocket(side: int, wx: float, bb: float, outer: list[Pt], depth: float = 46, inset: float = 14) -> str:
+    """A slanted side pocket opening (one ``pocket`` group), ``inset`` in from the waist's end."""
 
     def X(x: float) -> float:
         return x if side == 1 else SIZE - x
 
     py = bb + depth
     ox = _x_at(outer, py)
-    return _group("pocket", [_line(f"M{X(wx + 14):.1f},{bb} Q{X(wx + 8):.1f},{py - 8:.1f} {X(ox + 1):.1f},{py:.1f}", 1.6),
-                             _line(f"M{X(wx + 14):.1f},{bb} Q{X(wx + 20):.1f},{py + 6:.1f} {X(ox + 1):.1f},{py:.1f}", 1.0, ' stroke-opacity=".45"')])  # fmt: skip
+    return _group("pocket", [_line(f"M{X(wx + inset):.1f},{bb} Q{X(wx + inset * 0.57):.1f},{py - 8:.1f} {X(ox + 1):.1f},{py:.1f}", 1.6),
+                             _line(f"M{X(wx + inset):.1f},{bb} Q{X(wx + inset * 1.43):.1f},{py + 6:.1f} {X(ox + 1):.1f},{py:.1f}", 1.0, ' stroke-opacity=".45"')])  # fmt: skip
 
 
 def _cargo_pocket(side: int, x_edge: float, y0: float, w: float = 32, h: float = 46) -> str:
@@ -114,51 +116,103 @@ def _denim_pocket(side: int, wx: float, bb: float, outer: list[Pt]) -> str:
     def X(x: float) -> float:
         return x if side == 1 else SIZE - x
 
-    py = bb + 46
+    py = bb + 74
     ox = _x_at(outer, py)
     return _group("pocket", [
-        _line(f"M{X(wx + 6):.1f},{bb} Q{X(wx + 12):.1f},{py - 4:.1f} {X(ox + 3):.1f},{py - 6:.1f}", 1.8),
-        _line(f"M{X(wx + 11):.1f},{bb + 2} Q{X(wx + 17):.1f},{py + 1:.1f} {X(ox + 8):.1f},{py - 3:.1f}", 1.0, ' stroke-dasharray="3 2" stroke-opacity=".75"'),
-        _circle(X(ox + 3), py - 6, 2.6, GOLD, 0.8)])  # fmt: skip
+        _line(f"M{X(wx + 16):.1f},{bb} Q{X(wx + 26):.1f},{py - 4:.1f} {X(ox + 3):.1f},{py - 6:.1f}", 1.8),
+        _line(f"M{X(wx + 24):.1f},{bb + 2} Q{X(wx + 34):.1f},{py + 1:.1f} {X(ox + 8):.1f},{py - 3:.1f}", 1.0, ' stroke-dasharray="3 2" stroke-opacity=".75"'),
+        _circle(X(ox + 3), py - 6, 4.5, GOLD, 0.8)])  # fmt: skip
 
 
 def _hem_line(o: list[Pt], i: list[Pt], y: float) -> str:
     return _line(f"M{_x_at(o, y):.1f},{y:.1f} L{_x_at(i, y):.1f},{y:.1f}", 1.2)
 
 
+def _leg_edges(oL: list[Pt], iL: list[Pt], bb: float) -> list[tuple[list[Pt], list[Pt]]]:
+    """The left and right edge of each leg, from the waistband at ``bb`` to the hem."""
+    outer, inner = edge(oL), [(SIZE / 2, bb), (SIZE / 2, iL[0][1] - 1), *edge(iL)]
+    return [(outer, inner), (mirror(inner), mirror(outer))]
+
+
+def _pair(cls: str, paint: str, oL: list[Pt], iL: list[Pt], bb: float) -> list[str]:
+    """A pair of legs in ``paint``, each leg lit from the left, with the seam from the waistband to
+    the crotch and the creases that run from it across the thighs."""
+    d = _legs(oL, iL)
+    cy = iL[0][1]
+    out = [_group(cls, [_path(d, paint)])]
+    for left, right in _leg_edges(oL, iL, bb):
+        out += lit(left, right)
+    out += [
+        fold(f"M196,{cy - 3:.1f} Q176,{cy - 2:.1f} 156,{cy - 18:.1f}"),
+        fold(f"M204,{cy - 3:.1f} Q224,{cy - 2:.1f} 244,{cy - 18:.1f}"),
+        _line(f"M200,{bb} L200,{cy:.1f}", 1.6, ' stroke-opacity=".6"'),
+        _line(d, 3.4),
+    ]
+    return out
+
+
+def _sides(oL: list[Pt], iL: list[Pt]) -> tuple[tuple[list[Pt], list[Pt]], ...]:
+    return (oL, iL), (mirror(oL), mirror(iL))
+
+
+def _cuff(paint: str, x0: float, x1: float, top: float, foot: float) -> list[str]:
+    """A ribbed cuff between ``x0`` and ``x1``, a little narrower at its foot."""
+    x0, x1 = sorted((x0, x1))
+    d = f"M{x0:.1f},{top} L{x1:.1f},{top} L{x1 - 3:.1f},{foot} L{x0 + 3:.1f},{foot} Z"
+    ribs = " ".join(f"M{x:.1f},{top + 4} L{x:.1f},{foot - 4}" for x in range(int(x0) + 8, int(x1) - 5, 7))
+    return [_path(d, paint), _dark(d, 0.16), _line(ribs, 1.2, ' stroke-opacity=".55"')]
+
+
 # --------------------------------------------------------------------------
 # Leggings
 # --------------------------------------------------------------------------
 
-LEG_HEM = {"full": 372, "7_8": 338, "cropped": 294}
-RISE_BAND = {"high": (54, 100, 142), "mid": (86, 110, 136)}
+#: length -> the share of the full leg it covers, and how far below the waistband's top the crotch
+#: sits: a cropped pair fills the same height with a shorter leg, so its rise is the larger part.
+LEG_LENGTH = {"full": (1.0, 0), "7_8": (0.86, 14), "cropped": (0.62, 46)}
+#: rise -> the waistband's top and foot, its half width, and the crotch of a full-length pair.
+LEG_RISE = {"high": (28, 74, 92, 134), "mid": (30, 58, 102, 124)}
+#: The left leg from the crotch to the ankle: share of the leg -> outer and inner half width. The
+#: legs are laid apart, so a slim leg keeps its true width and the pair still spans the frame.
+LEG_LINE = ((0.0, 130, 3), (0.18, 140, 22), (0.45, 150, 56), (0.68, 161, 74), (1.0, 164, 102))
+LEG_FOOT = 360
+
+
+def _legging_edges(crotch: float, share: float) -> tuple[list[Pt], list[Pt]]:
+    """The outer and inner edge of the left leg, cut at ``share`` of the full leg."""
+    full = (LEG_FOOT - crotch) / share
+    outer = [(200 - o, crotch + full * t) for t, o, _ in LEG_LINE]
+    inner = [(200 - i, crotch + full * t) for t, _, i in LEG_LINE]
+    return _trunc(outer, LEG_FOOT), _trunc(inner, LEG_FOOT)
 
 
 def leggings(paint: str, fill: Fill, label: str | None, length: str = "full", rise: str = "high",
              pocket: str = "no") -> list[str]:  # fmt: skip
     """Close-fitting leggings: a tapered leg that stops at the ankle (full), above it (7/8) or
     at mid calf (cropped); a high rise shows a deep waistband; side pockets are drawn."""
-    bt, bb, wx = RISE_BAND[rise]
-    hem = LEG_HEM[length]
-    oL = _trunc([(wx, bb), (134, 156), (137, 215), (148, 280), (156, 332), (160, 372)], hem)
-    iL = _trunc([(198, 202), (194, 245), (190, 300), (186, 372)], hem)
-    out = [_group(f"hem-{length}", [_path(_legs(oL, iL), paint)])]
-    for o, i in ((oL, iL), (mirror(oL), mirror(iL))):
-        out.append(_hem_line(o, i, hem - 8))
-        dx = 7 if o is oL else -7
-        shifted = [(x + dx, y) for x, y in o[1:]]
-        out.append(_line(f"M{_f(shifted[0])} {smooth(shifted)}", 1.0, ' stroke-dasharray="4 3" stroke-opacity=".5"'))
-    out.append(_line(f"M200,{bb} L200,202", 1.2, ' stroke-opacity=".5"'))
-    out.append(_band(paint, bt, bb, wx, f"waistband-{rise}"))
+    bt, bb, half = LEG_RISE[rise][:3]
+    share, drop = LEG_LENGTH[length]
+    crotch = LEG_RISE[rise][3] + drop
+    wx = 200 - half
+    thigh, iL = _legging_edges(crotch, share)
+    oL = [(wx, bb), (200 - 118, bb + (crotch - bb) * 0.55), *thigh]
+    out = [ground(366, 160), *_pair(f"hem-{length}", paint, oL, iL, bb)]
+    for (o, i), side in zip(_sides(oL, iL), (1, -1), strict=True):
+        out.append(_hem_line(o, i, LEG_FOOT - 11))
+        seam = [(x + 15 * side, y) for x, y in edge(o)[8:]]
+        out.append(_line("M" + " L".join(_f(p) for p in seam), 1.3, ' stroke-dasharray="5 4" stroke-opacity=".6"'))
+    out.append(_band(paint, bt, bb, wx, f"waistband-{rise}", ribs=False))
+    out.append(_line(f"M{wx + 4},{bb - 7} L{SIZE - wx - 4},{bb - 7}", 1.2, ' stroke-dasharray="4 3" stroke-opacity=".6"'))
     if rise == "high":
-        out.append(_line(f"M{wx + 2},{bt + 14} L{SIZE - wx - 2},{bt + 14}", 1.0, ' stroke-opacity=".5"'))
+        out.append(_line(f"M{wx + 3},{bt + 16} L{SIZE - wx - 3},{bt + 16}", 1.2, ' stroke-opacity=".5"'))
     if pocket == "yes":
+        y = crotch + 14
         for side in (1, -1):
-            x0 = _x_at(oL, 176) + 7
-            x = x0 if side == 1 else SIZE - x0 - 20
+            x0 = _x_at(oL, y) + 24
+            x = x0 if side == 1 else SIZE - x0 - 46
             out.append(_group("pocket", [
-                f'<path d="M{x:.1f},166 L{x + 20:.1f},166 L{x + 20:.1f},210 Q{x + 10:.1f},218 {x:.1f},210 Z" fill="#000000" fill-opacity=".1" stroke="{INK}" stroke-width="1.4"/>',
-                _line(f"M{x:.1f},166 L{x + 20:.1f},166", 2.2)]))  # fmt: skip
+                f'<path d="M{x:.1f},{y} L{x + 46:.1f},{y} L{x + 46:.1f},{y + 66} Q{x + 23:.1f},{y + 80} {x:.1f},{y + 66} Z" fill="#000000" fill-opacity=".1" stroke="{INK}" stroke-width="1.8"/>',
+                _line(f"M{x:.1f},{y} L{x + 46:.1f},{y}", 3.0)]))  # fmt: skip
     return out
 
 
@@ -166,45 +220,47 @@ def leggings(paint: str, fill: Fill, label: str | None, length: str = "full", ri
 # Joggers
 # --------------------------------------------------------------------------
 
-#: fit -> the left leg's outer x at the hip, thigh, knee and calf.
-JOG_FIT = {"slim": (127, 124, 129, 135), "regular": (122, 114, 117, 122),
-           "relaxed": (116, 105, 104, 107), "oversized": (106, 92, 88, 90)}  # fmt: skip
-JOG_RISE = {"high": (44, 76, 136), "mid": (60, 90, 134)}
+#: fit -> the left leg's outer half width at the hip, thigh, knee and calf.
+JOG_FIT = {"slim": (118, 130, 142, 146), "regular": (120, 135, 149, 152),
+           "relaxed": (124, 142, 158, 160), "oversized": (128, 150, 168, 169)}  # fmt: skip
+#: rise -> the waistband's top and foot, its half width, and the crotch.
+JOG_RISE = {"high": (28, 70, 92, 150), "mid": (30, 64, 98, 138)}
+JOG_FOOT = 360
+#: The top of an elastic cuff, and its outer and inner half width.
+JOG_CUFF = (324, 142, 80)
 
 
 def joggers(paint: str, fill: Fill, label: str | None, fit: str = "regular", cuff: str = "elastic",
             rise: str = "mid", pocket: str = "yes", cargo: str = "no") -> list[str]:  # fmt: skip
     """Sweat joggers: a drawstring waist, a leg whose width follows ``fit``, and either a ribbed
     elasticated cuff the leg gathers into or an open hem; ``cargo`` adds thigh pockets."""
-    bt, bb, wx = JOG_RISE[rise]
-    hip, th, kn, ca = JOG_FIT[fit]
-    outer: list[Pt] = [(wx, bb), (hip, 150), (th, 215), (kn, 275), (ca, 322)]
-    inner: list[Pt] = [(198, 198), (197, 240), (196, 290), (195, 328)]
-    if cuff == "elastic":
-        # The leg tapers down into a snug rib cuff, narrower than the leg above it.
-        oL = [(wx, bb), (hip, 150), (th, 215), (th + (150 - th) * 0.5 + (kn - th) * 0.3, 278), (150, 340)]
-        iL = [*inner[:3], (194, 340)]
-        hem_y = 340
+    bt, bb, half, crotch = JOG_RISE[rise]
+    wx = 200 - half
+    hip, thigh, knee, calf = JOG_FIT[fit]
+    elastic = cuff == "elastic"
+    top, cuff_out, cuff_in = JOG_CUFF
+    foot = top + 2 if elastic else JOG_FOOT
+    oL: list[Pt] = [(wx, bb), (200 - hip, bb + 46), (200 - thigh, crotch + 26), (200 - knee, 250)]
+    iL: list[Pt] = [(198, crotch), (184, crotch + 40), (154, 256)]
+    if elastic:
+        # The leg blouses over a snug rib cuff, narrower than the leg above it.
+        oL += [(200 - calf, 300), (200 - cuff_out, foot)]
+        iL += [(134, 302), (200 - cuff_in, foot)]
     else:
-        oL = [*outer, (ca - 3, 368)]
-        iL = [*inner, (194, 368)]
-        hem_y = 368
-    out = [_group(f"hem-{cuff}", [_path(_legs(oL, iL), paint)])]
-    for o, i in ((oL, iL), (mirror(oL), mirror(iL))):
-        if cuff == "elastic":
-            x0, x1 = sorted((o[-1][0], i[-1][0]))
-            d = f"M{x0:.1f},{hem_y - 3} L{x1:.1f},{hem_y - 3} L{x1 - 1:.1f},{hem_y + 28} L{x0 + 1:.1f},{hem_y + 28} Z"
-            ribs = " ".join(f"M{x:.1f},{hem_y} L{x:.1f},{hem_y + 26}" for x in range(int(x0) + 5, int(x1) - 2, 6))
-            out += [_path(d, paint, LW_DETAIL + 0.6), _dark(d, 0.18), _line(ribs, 1.0, ' stroke-opacity=".55"')]
+        oL += [(200 - calf, foot)]
+        iL += [(128, foot)]
+    out = [ground(366, 150), *_pair(f"hem-{cuff}", paint, oL, iL, bb)]
+    for o, i in _sides(oL, iL):
+        if elastic:
+            out += _cuff(paint, o[-1][0], i[-1][0], top, JOG_FOOT)
         else:
-            out.append(_hem_line(o, i, hem_y - 9))
-    out += [_band(paint, bt, bb, wx, f"waistband-{rise}"), *_cords(bb, (bt + bb) / 2),
-            _line(f"M200,{bb} L200,{198 - 4}", 1.2, ' stroke-opacity=".5"')]  # fmt: skip
+            out.append(_hem_line(o, i, foot - 12))
+    out += [_band(paint, bt, bb, wx, f"waistband-{rise}"), *_cords(bb, (bt + bb) / 2, 1.3)]
     if pocket == "yes":
-        out += [_slant_pocket(1, wx, bb, oL, 54), _slant_pocket(-1, wx, bb, oL, 54)]
+        out += [_slant_pocket(1, wx, bb, oL, 84, 26), _slant_pocket(-1, wx, bb, oL, 84, 26)]
     if cargo == "yes":
-        top = 196
-        out += [_cargo_pocket(1, _x_at(oL, top), top), _cargo_pocket(-1, _x_at(oL, top), top)]
+        y = crotch + 40
+        out += [_cargo_pocket(1, _x_at(oL, y), y, 54, 74), _cargo_pocket(-1, _x_at(oL, y), y, 54, 74)]
     return out
 
 
@@ -212,8 +268,15 @@ def joggers(paint: str, fill: Fill, label: str | None, fit: str = "regular", cuf
 # Shorts
 # --------------------------------------------------------------------------
 
-SHORT_HEM = {"mini": 232, "mid": 282, "knee": 332}
 SHORT_STYLES = ("denim", "chino", "cargo", "tailored", "bermuda", "sweat")
+#: length -> the waistband's top and foot, the crotch, the hem, and the half width of the waist, the
+#: hip, the hem's outer and the hem's inner edge. A shorter pair is drawn wider for its height, so
+#: every length fills the frame and the leg below the crotch still tells one from another.
+SHORT_CUT = {
+    "mini": (62, 94, 250, 316, 122, 150, 170, 14),
+    "mid": (44, 80, 208, 336, 112, 142, 162, 16),
+    "knee": (30, 68, 172, 358, 102, 130, 146, 18),
+}
 
 
 def shorts(paint: str, fill: Fill, label: str | None, length: str = "mid", style: str = "chino",
@@ -221,41 +284,40 @@ def shorts(paint: str, fill: Fill, label: str | None, length: str = "mid", style
     """Shorts at one of three lengths in one of :data:`SHORT_STYLES`: denim (rivets, a curved
     pocket), chino and tailored (belt loops, a fly; tailored adds pleats), cargo (belt loops and
     thigh patch pockets), bermuda (a turned-up knee hem) and sweat (an elastic drawstring waist)."""
-    hem = SHORT_HEM[length]
+    bt, bb, crotch, hem, half, hip, out_hem, in_hem = SHORT_CUT[length]
     sweat = style == "sweat"
-    bt, bb, wx = (66, 98, 134) if sweat else (74, 98, 134)
-    spread = (hem - 232) * 0.08
-    oL: list[Pt] = [(wx, bb), (124, 152), (111 - spread, hem)]
-    iL: list[Pt] = [(198, 192), (186 - spread * 0.4, hem)]
-    out = [_group(f"hem-{length}", [_path(_legs(oL, iL), paint)])]
-    turn = style in ("bermuda", "denim")
-    for o, i in ((oL, iL), (mirror(oL), mirror(iL))):
-        if turn:
-            y0 = hem - 22
+    wx = 200 - half
+    oL: list[Pt] = [(wx, bb), (200 - hip, bb + 62), (200 - out_hem, hem)]
+    iL: list[Pt] = [(198, crotch), (200 - in_hem, hem)]
+    out = [ground(hem + 8, out_hem - 4), *_pair(f"hem-{length}", paint, oL, iL, bb)]
+    for o, i in _sides(oL, iL):
+        if style in ("bermuda", "denim"):
+            y0 = hem - 30
             d = f"M{_x_at(o, y0):.1f},{y0} L{_x_at(i, y0):.1f},{y0} L{i[-1][0]:.1f},{hem} L{o[-1][0]:.1f},{hem} Z"
-            out += [_path(d, paint, LW_DETAIL + 0.4), _dark(d, 0.16)]
+            out += [_path(d, paint), _dark(d, 0.14)]
         else:
-            out.append(_hem_line(o, i, hem - 8))
+            out.append(_hem_line(o, i, hem - 12))
     out.append(_band(paint, bt, bb, wx, "waistband", ribs=sweat))
     if sweat:
-        out += _cords(bb, (bt + bb) / 2)
+        out += _cords(bb, (bt + bb) / 2, 1.3)
     else:
-        fly = bb + 62
-        out += [_line(f"M200,{bb} L200,{fly}"), _line(f"M209,{bb} L209,{fly - 12} Q209,{fly} 200,{fly + 6}", 1.2),
-                _circle(200, (bt + bb) / 2, 4.5, GOLD)]  # fmt: skip
+        fly = bb + (crotch - bb) * 0.66
+        out += [_line(f"M200,{bb} L200,{fly:.1f}"), _line(f"M214,{bb} L214,{fly - 18:.1f} Q214,{fly:.1f} 200,{fly + 8:.1f}", 1.5),
+                _circle(200, (bt + bb) / 2, 7, GOLD)]  # fmt: skip
         if style in ("chino", "cargo", "tailored", "bermuda"):
-            for x in (wx + 8, 168, SIZE - 168, SIZE - wx - 8):
-                out.append(_group("belt-loop", [f'<rect x="{x - 3}" y="{bt - 4}" width="6" height="{bb - bt + 9}" fill="none" stroke="{INK}" stroke-width="1.3"/>']))
+            for x in (wx + 14, 150, SIZE - 150, SIZE - wx - 14):
+                out.append(_group("belt-loop", [f'<rect x="{x - 5}" y="{bt - 3}" width="10" height="{bb - bt + 9}" fill="none" stroke="{INK}" stroke-width="1.8"/>']))
         if style == "tailored":
-            for x in (168, SIZE - 168):
-                out.append(_line(f"M{x},{bb} L{x - 1},{bb + 34}", 1.4))
-            for o, i in ((oL, iL), (mirror(oL), mirror(iL))):
-                out.append(_line(f"M{(o[0][0] + i[0][0]) / 2 + (6 if o is oL else -6):.1f},{bb + 30} L{(o[-1][0] + i[-1][0]) / 2:.1f},{hem - 4}", 1.2, ' stroke-opacity=".5"'))
+            for x in (150, SIZE - 150):
+                out.append(_line(f"M{x},{bb + 4} L{x - 2},{bb + 50}", 1.8))
+            for o, i in _sides(oL, iL):
+                x0, x1 = (o[0][0] + i[0][0]) / 2, (o[-1][0] + i[-1][0]) / 2
+                out.append(_line(f"M{x0:.1f},{bb + 56} L{x1:.1f},{hem - 6}", 1.6, ' stroke-opacity=".5"'))
     if style == "cargo":
-        top = max(150, 160 + (hem - 232) * 0.45)
-        out += [_cargo_pocket(1, _x_at(oL, top), top, 30, 44), _cargo_pocket(-1, _x_at(oL, top), top, 30, 44)]
+        y = hem - 122
+        out += [_cargo_pocket(1, _x_at(oL, y), y, 58, 82), _cargo_pocket(-1, _x_at(oL, y), y, 58, 82)]
     if pocket == "yes" and style != "denim":
-        out += [_slant_pocket(1, wx, bb, oL, 50), _slant_pocket(-1, wx, bb, oL, 50)]
+        out += [_slant_pocket(1, wx, bb, oL, 78, 26), _slant_pocket(-1, wx, bb, oL, 78, 26)]
     elif pocket == "yes":
         out += [_denim_pocket(1, wx, bb, oL), _denim_pocket(-1, wx, bb, oL)]
     return out
@@ -265,122 +327,153 @@ def shorts(paint: str, fill: Fill, label: str | None, length: str = "mid", style
 # Cycling shorts
 # --------------------------------------------------------------------------
 
+#: length -> the top of the waistband, the crotch, the hem, and the half width of the waist, the hip,
+#: the hem's outer and the hem's inner edge: closer to the leg than :data:`SHORT_CUT`.
+CYCLE_CUT = {
+    "mini": (52, 236, 322, 112, 146, 150, 14),
+    "mid": (38, 200, 344, 102, 138, 140, 18),
+    "knee": (28, 164, 360, 92, 128, 128, 20),
+}
+#: rise -> the depth of the waistband, and how far the crotch comes up.
+CYCLE_RISE = {"high": (52, 0), "mid": (32, 14)}
+GRIPPER = 30
+
 
 def cycling_shorts(paint: str, fill: Fill, label: str | None, length: str = "mid",
                    rise: str = "high", pad: str = "no", pocket: str = "no") -> list[str]:  # fmt: skip
     """Close-fitting cycling shorts: a tube of a leg with a silicone gripper band at the hem,
     panel seams from the waist down each leg, and, when padded, the chamois pad outlined."""
-    hem = SHORT_HEM[length] + 8
-    bt, bb, wx = (58, 106, 140) if rise == "high" else (82, 112, 136)
-    oL: list[Pt] = [(wx, bb), (132, 160), (134, 220), (136, hem)]
-    iL: list[Pt] = [(198, 204), (194, 250), (190, hem)]
-    out = [_group(f"hem-{length}", [_path(_legs(oL, iL), paint)])]
-    for o, i in ((oL, iL), (mirror(oL), mirror(iL))):
+    bt, crotch, hem, half, hip, out_hem, in_hem = CYCLE_CUT[length]
+    deep, up = CYCLE_RISE[rise]
+    bb, crotch, wx = bt + deep, crotch - up, 200 - half
+    mid = (crotch + hem) / 2
+    oL: list[Pt] = [(wx, bb), (200 - hip, bb + 60), (200 - out_hem - 4, mid), (200 - out_hem, hem)]
+    iL: list[Pt] = [(198, crotch), (200 - in_hem * 0.7, mid), (200 - in_hem, hem)]
+    out = [ground(hem + 6, out_hem), *_pair(f"hem-{length}", paint, oL, iL, bb)]
+    for o, i in _sides(oL, iL):
         x0, x1 = sorted((o[-1][0], i[-1][0]))
-        d = f"M{x0 - 1.5:.1f},{hem - 18} L{x1 + 1.5:.1f},{hem - 18} L{x1:.1f},{hem} L{x0:.1f},{hem} Z"
-        out += [_path(d, paint, LW_DETAIL + 0.4), _dark(d, 0.28),
-                _line(f"M{x0 + 2:.1f},{hem - 9} L{x1 - 2:.1f},{hem - 9}", 1.0, ' stroke-dasharray="3 3" stroke-opacity=".7"')]  # fmt: skip
-    for k in (0, 1):
-        s = (lambda p: p) if k == 0 else mirror
-        panel = s([(wx + 18, bb), (146, 190), (150, 258), (152, hem - 18)])
-        out.append(_line(f"M{_f(panel[0])} {smooth(panel)}", 1.4))
-        seam = s([(193, 206), (176, 250), (170, hem - 18)])
-        out.append(_line(f"M{_f(seam[0])} {smooth(seam)}", 1.2, ' stroke-opacity=".55"'))
+        d = f"M{x0 - 2:.1f},{hem - GRIPPER} L{x1 + 1:.1f},{hem - GRIPPER} L{x1:.1f},{hem} L{x0:.1f},{hem} Z"
+        out += [_path(d, paint), _dark(d, 0.26),
+                _line(f"M{x0 + 4:.1f},{hem - GRIPPER / 2} L{x1 - 4:.1f},{hem - GRIPPER / 2}", 1.6, ' stroke-dasharray="5 4" stroke-opacity=".7"')]  # fmt: skip
+    seam: list[Pt] = [(wx + 26, bb), (200 - hip + 40, bb + 70), (200 - out_hem + 38, mid), (200 - out_hem + 40, hem - GRIPPER)]
+    for s in (seam, mirror(seam)):
+        out.append(_line(f"M{_f(s[0])} {smooth(s)}", 1.8))
     out.append(_band(paint, bt, bb, wx, f"waistband-{rise}", ribs=False))
-    out.append(_line(f"M{wx + 4},{(bt + bb) / 2:g} L{SIZE - wx - 4},{(bt + bb) / 2:g}", 1.0, ' stroke-opacity=".5"'))
+    out.append(_line(f"M{wx + 5},{bb - 8} L{SIZE - wx - 5},{bb - 8}", 1.3, ' stroke-dasharray="4 3" stroke-opacity=".6"'))
     if pocket == "yes":
-        out += [_slant_pocket(1, wx, bb, oL, 44), _slant_pocket(-1, wx, bb, oL, 44)]
+        out += [_slant_pocket(1, wx, bb, oL, 72, 26), _slant_pocket(-1, wx, bb, oL, 72, 26)]
     if pad == "yes":
+        y0, y1 = crotch - 74, crotch - 2
         out.append(_group("pad", [
-            f'<path d="M172,166 Q200,146 228,166 L231,218 Q200,246 169,218 Z" fill="#ffffff" fill-opacity=".18" stroke="{INK}" stroke-width="1.6" stroke-dasharray="5 3"/>',
-            _line("M180,180 L220,212 M220,180 L180,212 M200,158 L200,232", 1.0, ' stroke-opacity=".4"')]))  # fmt: skip
+            f'<path d="M156,{y0 + 10} Q200,{y0 - 22} 244,{y0 + 10} L248,{y1 - 16} Q200,{y1 + 22} 152,{y1 - 16} Z" fill="#ffffff" fill-opacity=".1" stroke="{INK}" stroke-width="2" stroke-dasharray="6 4"/>',
+            _line(f"M168,{y0 + 18} L232,{y1 - 16} M232,{y0 + 18} L168,{y1 - 16} M200,{y0 - 4} L200,{y1 - 2}", 1.3, ' stroke-opacity=".4"')]))  # fmt: skip
     return out
 
 
 # --------------------------------------------------------------------------
-# Tracksuit
+# Tracksuits
 # --------------------------------------------------------------------------
 
-TRACK_FIT = {"slim": 0, "regular": 6, "relaxed": 14}
+#: fit -> how much wider than a slim one the leg is.
+TRACK_FIT = {"slim": 0, "regular": 6, "relaxed": 12}
+#: The jacket's own center line, left of the sheet's: the bottoms lie behind it on the right.
+_JX = 146
 
 
 def _jacket(paint: str, top: str) -> str:
     """The tracksuit jacket from the front: sleeves with rib cuffs, a rib hem, a zip, and a
     hood, a standing collar with a full zip, or a standing collar with a half zip."""
+
+    def flip(pts: list[Pt]) -> list[Pt]:
+        return [(2 * _JX - x, y) for x, y in pts]
+
+    x = _JX
     parts: list[str] = []
     if top == "hooded":
-        hood = "M164,44 Q158,2 200,4 Q242,2 236,44 Z"
-        parts += [_path(hood, paint), _dark(hood, 0.2), _path("M178,44 Q180,18 200,18 Q220,18 222,44 Z", INK, LW_DETAIL)]
-    sleeve = [(146, 44), (100, 124), (86, 178), (114, 190), (130, 142), (148, 104)]
-    for pts in (sleeve, mirror(sleeve)):
-        d = "M" + " L".join(_f(p) for p in pts) + " Z"
-        parts += [_path(d, paint), _dark(d, 0.1)]
-        cuff = [(pts[2][0], pts[2][1] - 10), (pts[3][0], pts[3][1] - 10), pts[3], pts[2]]
-        parts += [_path("M" + " L".join(_f(p) for p in cuff) + " Z", paint, LW_DETAIL), _dark("M" + " L".join(_f(p) for p in cuff) + " Z", 0.2)]
-    body = "M150,44 Q200,60 250,44 L254,188 L146,188 Z"
-    parts += [_path(body, paint), _dark(body, 0.06)]
-    hem = "M146,176 L254,176 L254,196 L146,196 Z"
-    parts += [_path(hem, paint, LW_DETAIL + 0.4), _dark(hem, 0.2),
-              _line(" ".join(f"M{x},179 L{x},193" for x in range(152, 252, 7)), 1.0, ' stroke-opacity=".5"')]  # fmt: skip
+        hood = f"M{x - 46},82 Q{x - 58},26 {x},28 Q{x + 58},26 {x + 46},82 Z"
+        inside = f"M{x - 28},82 Q{x - 32},46 {x},46 Q{x + 32},46 {x + 28},82 Z"
+        parts += [_path(hood, paint), _dark(hood, 0.14), _path(inside, INK, LW_DETAIL)]
+    outer: list[Pt] = [(88, 76), (56, 104), (42, 170), (32, 232)]
+    inner: list[Pt] = [(90, 124), (84, 150), (76, 200), (70, 240)]
+    for left, right in ((outer, inner), (flip(inner), flip(outer))):
+        d = f"M{_f(left[0])} {smooth(left)} L{_f(right[-1])} {smooth(right[::-1])} Z"
+        parts += [_path(d, paint), *lit(edge(left), edge(right)), _line(d, LW),
+                  *_cuff(paint, left[-1][0], right[-1][0], 230, 256)]  # fmt: skip
+    body = f"M86,76 Q{x},96 {2 * x - 86},76 L{2 * x - 84},250 L84,250 Z"
+    side: list[Pt] = [(86, 76), (85, 160), (84, 250)]
+    parts += [_path(body, paint), *lit(edge(side), edge(flip(side))), _line(body, LW)]
+    hem = f"M82,244 L{2 * x - 82},244 L{2 * x - 84},274 L84,274 Z"
+    parts += [_path(hem, paint), _dark(hem, 0.16),
+              _line(" ".join(f"M{r},249 L{r},269" for r in range(91, 2 * x - 86, 8)), 1.2, ' stroke-opacity=".5"')]  # fmt: skip
+    collar = f"M{x - 34},66 L{x + 34},66 L{x + 36},94 L{x - 36},94 Z"
+    pockets = f"M104,186 L98,236 M{2 * x - 104},186 L{2 * x - 98},236"
     if top == "hooded":
-        parts += [_line("M200,52 L200,176", 1.8), _circle(200, 70, 3, GOLD),
-                  _line("M186,50 Q184,80 187,98 M214,50 Q216,80 213,98", 2.0), _circle(187, 100, 3), _circle(213, 100, 3)]  # fmt: skip
+        parts += [_line(f"M{x},86 L{x},274", 2.6), _circle(x, 104, 5, GOLD), _line(pockets, 2.2),
+                  _line(f"M{x - 18},84 Q{x - 24},112 {x - 20},140 M{x + 18},84 Q{x + 24},112 {x + 20},140", 2.6),
+                  _circle(x - 20, 142, 4), _circle(x + 20, 142, 4)]  # fmt: skip
     elif top == "zip":
-        col = "M176,38 L224,38 L224,56 L176,56 Z"
-        parts += [_path(col, paint, LW_DETAIL + 0.4), _dark(col, 0.2), _line("M200,38 L200,176", 1.8), _circle(200, 62, 3, GOLD),
-                  _line("M160,130 L160,166 M240,130 L240,166", 1.6)]  # fmt: skip
+        parts += [_path(collar, paint), _dark(collar, 0.16), _line(f"M{x},66 L{x},274", 2.6),
+                  _circle(x, 100, 5, GOLD), _line(pockets, 2.2)]  # fmt: skip
     else:
-        col = "M174,36 L226,36 L226,56 L174,56 Z"
-        parts += [_path(col, paint, LW_DETAIL + 0.4), _dark(col, 0.2), _line("M200,36 L200,108", 1.8), _circle(200, 60, 3, GOLD),
-                  _line("M200,108 L194,116 L206,116 Z", 1.2),
-                  _path("M168,130 L232,130 L232,164 L168,164 Z", "none", LW_DETAIL), _line("M168,142 L232,142", 1.0, ' stroke-opacity=".5"')]  # fmt: skip
+        pouch = f"M{x - 44},190 L{x + 44},190 L{x + 52},236 L{x - 52},236 Z"
+        parts += [_path(collar, paint), _dark(collar, 0.16), _line(f"M{x},66 L{x},150", 2.6),
+                  _circle(x, 100, 5, GOLD), _line(f"M{x},150 L{x - 8},160 L{x + 8},160 Z", 1.6),
+                  _path(pouch, "none", 2.0), _line(f"M{x - 44},202 L{x + 44},202", 1.3, ' stroke-opacity=".5"')]  # fmt: skip
     return _group("piece", parts)
 
 
-def _jogger_bottoms(paint: str, spread: float, y0: float = 206) -> str:
-    """The matching bottoms, smaller: a drawstring waist and tapered, cuffed legs."""
-    wx = 148 - spread * 0.4
-    oL: list[Pt] = [(wx, y0 + 20), (140 - spread, y0 + 56), (144 - spread * 0.5, y0 + 100), (151, y0 + 142)]
-    iL: list[Pt] = [(198, y0 + 60), (196, y0 + 110), (193, y0 + 142)]
-    parts = [_path(_legs(oL, iL), paint)]
-    for o, i in ((oL, iL), (mirror(oL), mirror(iL))):
-        x0, x1 = sorted((o[-1][0], i[-1][0]))
-        d = f"M{x0:.1f},{y0 + 140} L{x1:.1f},{y0 + 140} L{x1:.1f},{y0 + 170} L{x0:.1f},{y0 + 170} Z"
-        parts += [_path(d, paint, LW_DETAIL + 0.4), _dark(d, 0.2),
-                  _line(" ".join(f"M{x:.1f},{y0 + 142} L{x:.1f},{y0 + 168}" for x in range(int(x0) + 5, int(x1) - 2, 6)), 1.0, ' stroke-opacity=".5"')]  # fmt: skip
-    parts += [_band(paint, y0, y0 + 20, wx, "waistband"), *_cords(y0 + 20, y0 + 10)[:1],
-              _line(f"M196,{y0 + 10} Q190,{y0 + 34} 186,{y0 + 44} M204,{y0 + 10} Q210,{y0 + 34} 214,{y0 + 44}", 2.2),
-              _line(f"M200,{y0 + 20} L200,{y0 + 58}", 1.2, ' stroke-opacity=".5"')]  # fmt: skip
-    return _group("piece", parts)
+def _jogger_bottoms(paint: str, spread: float) -> str:
+    """The matching bottoms, full length: a drawstring waist and tapered, cuffed legs."""
+    wx = 146
+    oL: list[Pt] = [(wx, 62), (132 - spread * 0.3, 110), (126 - spread, 180), (128 - spread, 250), (134 - spread * 0.7, 300), (142, 326)]
+    iL: list[Pt] = [(198, 152), (196, 200), (192, 270), (188, 326)]
+    parts = _pair("legs", paint, oL, iL, 62)
+    for o, i in _sides(oL, iL):
+        parts += _cuff(paint, o[-1][0], i[-1][0], 324, 360)
+    return _group("piece", [*parts, _band(paint, 28, 62, wx, "waistband"), *_cords(62, 45)])
 
 
 def _tee(paint: str, x: float, y: float) -> str:
-    """The third piece, a short-sleeved tee drawn small beside the set."""
-    pts = [(0, 14), (22, 0), (32, 8), (46, 8), (56, 0), (78, 14), (66, 36), (56, 30), (56, 92), (22, 92), (22, 30), (12, 36)]
-    d = "M" + " L".join(f"{x + a:.1f},{y + b:.1f}" for a, b in pts) + " Z"
-    return _group("piece", [_path(d, paint), _dark(d, 0.08), _line(f"M{x + 32},{y + 8} Q{x + 39},{y + 18} {x + 46},{y + 8}", 1.4)])
+    """The third piece, a short-sleeved tee laid over the corner of the set."""
+    pts = [(0, 14), (22, 0), (32, 8), (46, 8), (56, 0), (78, 14), (66, 36), (56, 30), (56, 78), (22, 78), (22, 30), (12, 36)]
+    k = 1.75
+    d = "M" + " L".join(f"{x + a * k:.1f},{y + b * k:.1f}" for a, b in pts) + " Z"
+    left: list[Pt] = [(x + 22 * k, y + 14), (x + 22 * k, y + 78 * k)]
+    right: list[Pt] = [(x + 56 * k, y + 14), (x + 56 * k, y + 78 * k)]
+    return _group("piece", [_path(d, paint), *lit(edge(left), edge(right)), _line(d, LW),
+                            _line(f"M{x + 32 * k},{y + 8 * k} Q{x + 39 * k},{y + 20 * k} {x + 46 * k},{y + 8 * k}", 2.2)])  # fmt: skip
 
 
 def tracksuit(paint: str, fill: Fill, label: str | None, top: str = "zip", pieces: str = "2",
               fit: str = "regular") -> list[str]:  # fmt: skip
-    """A matching set shown together: the jacket (``top``: hooded, zip or half_zip) over its
-    bottoms (``fit`` sets the leg width) and, for three pieces, a tee beside them."""
-    inner = [_jacket(paint, top), _jogger_bottoms(paint, TRACK_FIT[fit])]
-    if int(pieces) == 3:
-        return [f'<g transform="translate(-30 8) scale(.9)">{"".join(inner)}</g>', _tee(paint, 304, 128)]
-    return inner
+    """A matching set shown together: the jacket (``top``: hooded, zip or half_zip) laid over its
+    full-length bottoms (``fit`` sets the leg width) and, for three pieces, a tee on top of them."""
+    three = int(pieces) == 3
+    legs = f'<g transform="translate(90 0)">{_jogger_bottoms(paint, TRACK_FIT[fit])}</g>'
+    jacket = f'<g transform="translate(0 {0 if three else 44})">{_jacket(paint, top)}</g>'
+    return [ground(366, 150), legs, jacket, *([_tee(paint, 34, 216)] if three else [])]
 
 
 # --------------------------------------------------------------------------
 # Skirts
 # --------------------------------------------------------------------------
 
-SKIRT_HEM = {"mini": 204, "midi": 300, "maxi": 376}
 SKIRT_SHAPES = ("a_line", "pleated", "pencil", "wrap", "tiered", "tennis")
+#: length -> the waistband's top and foot, the hem, and the half width of the waist and of a flared
+#: hem. A mini is wide for its height and a maxi is tall for its width, so each fills the frame.
+SKIRT_CUT = {
+    "mini": (62, 92, 318, 104, 158),
+    "midi": (38, 70, 348, 84, 150),
+    "maxi": (28, 58, 356, 72, 148),
+}
+#: length -> the half width of a pencil skirt at the waist, the hip and the hem.
+PENCIL_CUT = {"mini": (112, 144, 136), "midi": (96, 126, 114), "maxi": (86, 114, 106)}
+#: shape -> how much wider than an A-line its hem is.
+SKIRT_FLARE = {"a_line": 0, "wrap": 0, "pleated": 4, "tennis": 4}
 
 
-def _skirt_waist(paint: str, bt: float, bb: float, half: float, cls: str = "waistband") -> str:
-    return _band(paint, bt, bb, 200 - half, cls, ribs=False)
+def _skirt_waist(paint: str, bt: float, bb: float, half: float) -> str:
+    return _band(paint, bt, bb, 200 - half, "waistband", ribs=False)
 
 
 def _panel(paint: str, top: float, bot: float, half_top: float, half_bot: float, frill: bool) -> str:
@@ -396,60 +489,99 @@ def _panel(paint: str, top: float, bot: float, half_top: float, half_bot: float,
     return f"M{xl:.1f},{top:.1f} L{xr:.1f},{top:.1f} L{hr:.1f},{bot:.1f}{hem} Z"
 
 
+def _flare(top: float, bot: float, half_top: float, half_bot: float) -> list[str]:
+    """The light on a panel of :func:`_panel`, down its two sides."""
+    side: list[Pt] = [(200 - half_top, top), (200 - half_bot, bot)]
+    return lit(edge(side), edge(mirror(side)))
+
+
+def _pencil(paint: str, length: str) -> list[str]:
+    bt, bb, hem = SKIRT_CUT[length][:3]
+    half, hip, foot = PENCIL_CUT[length]
+    side: list[Pt] = [(200 - half, bb), (200 - hip, bb + (hem - bb) * 0.34), (200 - foot, hem)]
+    d = f"M{_f(side[0])} {smooth(side)} Q200,{hem + 10} {200 + foot},{hem} {smooth(mirror(side)[::-1])} Z"
+    return [
+        _group(f"hem-{length}", [_path(d, paint)]), *lit(edge(side), edge(mirror(side))), _line(d, 3.4),
+        _line(f"M200,{hem - 74} L200,{hem + 5}", 2.4),
+        _line(f"M{200 - half * 0.42:.1f},{bb} L{200 - half * 0.38:.1f},{bb + 60} M{200 + half * 0.42:.1f},{bb} L{200 + half * 0.38:.1f},{bb + 60}", 1.8, ' stroke-opacity=".7"'),
+        _skirt_waist(paint, bt, bb, half),
+    ]  # fmt: skip
+
+
+def _tiers(paint: str, length: str) -> list[str]:
+    """Three ruffled tiers, the lowest behind, each gathered under the one above it."""
+    bt, bb, hem, half, foot = SKIRT_CUT[length]
+    span = hem - bb
+    gaps = [bb, bb + span * 0.32, bb + span * 0.64, hem]
+    wide = [half + (foot - half) * t for t in (0.0, 0.46, 0.76, 1.0)]
+    out = []
+    for k in (2, 1, 0):
+        top, bot = gaps[k], gaps[k + 1] + (0 if k == 2 else 6)
+        d = _panel(paint, top, bot, wide[k] - (4 if k else 0), wide[k + 1], True)
+        fan = (wide[k + 1] - 8) / wide[k]
+        reach = int(wide[k]) - 12
+        gathers = " ".join(f"M{200 + dx:.1f},{top + 5:.1f} L{200 + dx * fan:.1f},{bot - 14:.1f}" for dx in range(-reach, reach + 1, 20))
+        out.append(_group("tier", [_path(d, paint), *_flare(top, bot, wide[k], wide[k + 1]),
+                                   _line(gathers, 1.4, ' stroke-opacity=".4"'), _line(d, LW)]))  # fmt: skip
+    return [*out, _skirt_waist(paint, bt, bb, half)]
+
+
+def _pleats(length: str, foot: float) -> list[str]:
+    """Knife pleats from the waistband to the hem, every other one in the shade of the next."""
+    _, bb, hem, half, _ = SKIRT_CUT[length]
+    n = 15
+    xs = [(200 - half + 2 * half * k / n, 200 - foot + 2 * foot * k / n) for k in range(n + 1)]
+    out = []
+    for k in range(1, n):
+        (x0, x1), (n0, n1) = xs[k], xs[k + 1]
+        out.append(_line(f"M{x0:.1f},{bb + 2} L{x1:.1f},{hem - 3}", 1.6, ' stroke-opacity=".6"'))
+        if k % 2:
+            out.append(_dark(f"M{x0:.1f},{bb} L{n0:.1f},{bb} L{n1:.1f},{hem - 2} L{x1:.1f},{hem - 2} Z", 0.09))
+    return out
+
+
+def _wrap(paint: str, length: str, foot: float) -> list[str]:
+    """The overlap of a wrap skirt, its edge from the waist to the hem."""
+    _, bb, hem, half, _ = SKIRT_CUT[length]
+    # The overlap's lower edge follows the hem curve (the sub-curve of the hem's own quadratic).
+    t = (1 - 0.55) / 2
+    tip = f"{200 + foot * 0.55:.1f},{hem + 28 * t * (1 - t):.1f}"
+    flap = f"M{200 - half},{bb} L{200 + half * 0.5:.1f},{bb} L{tip} Q{200 - t * foot:.1f},{hem + 14 * (1 - t):.1f} {200 - foot:.1f},{hem} Z"
+    left: list[Pt] = [(200 - half, bb), (200 - foot, hem)]
+    right: list[Pt] = [(200 + half * 0.5, bb), (200 + foot * 0.55, hem)]
+    fallen = f"M{200 + half * 0.5:.1f},{bb} L{200 + foot * 0.55:.1f},{hem} l14,-1 L{200 + half * 0.5 + 8:.1f},{bb} Z"
+    return [_dark(fallen, 0.2), _path(flap, paint), *lit(edge(left), edge(right)), _line(flap, LW),
+            fold(f"M{200 + half * 0.3:.1f},{bb + 8} Q{200 + half * 0.1:.1f},{bb + 60} {200 + half * 0.3:.1f},{bb + 120}")]  # fmt: skip
+
+
 def skirt(paint: str, fill: Fill, label: str | None, shape: str = "a_line", hem: str = "midi") -> list[str]:
     """A skirt in one of :data:`SKIRT_SHAPES` at mini, midi or maxi length: an A-line flare,
     knife pleats, a straight pencil with a slit, a wrap with an overlap and a tie, three
     ruffled tiers, or a short pleated tennis skirt."""
-    length = hem  # the drawing param is ``hem``: ``length`` is a skirt SKU's leg-length axis
-    hem = SKIRT_HEM["mini" if shape == "tennis" else length]
-    bt, bb = 64, 90
-    out: list[str] = []
-    span = hem - bb
+    length = "mini" if shape == "tennis" else hem
+    bt, bb, foot_y, half, foot = SKIRT_CUT[length]
+    shadow = ground(foot_y + 12, foot - 18)
     if shape == "pencil":
-        d = f"M152,{bb} L248,{bb} Q252,150 250,{bb + span * 0.45:.1f} L244,{hem} Q200,{hem + 8} 156,{hem} L150,{bb + span * 0.45:.1f} Q148,150 152,{bb} Z"
-        out += [_group(f"hem-{length}", [_path(d, paint)]), _dark(d, 0.05)]
-        out += [_line(f"M200,{hem - 44} L200,{hem + 4}", 1.4), _line(f"M186,{bb} L188,{bb + 40} M214,{bb} L212,{bb + 40}", 1.2, ' stroke-opacity=".6"')]
-        out.append(_skirt_waist(paint, bt, bb, 52))
-    elif shape == "tiered":
-        n = 3
-        gaps = [bb, bb + span * 0.30, bb + span * 0.62, hem]
-        halves = [(52, 66), (62, 88), (82, 116)]
-        for k in range(n):
-            top, bot = gaps[k], gaps[k + 1] + (0 if k == n - 1 else 6)
-            d = _panel(paint, top, bot, halves[k][0], halves[k][1], True)
-            gathers = " ".join(f"M{200 + dx:.1f},{top + 3:.1f} L{200 + dx * 1.08:.1f},{bot - 8:.1f}" for dx in range(-int(halves[k][0]) + 8, int(halves[k][0]), 14))
-            out.append(_group("tier", [_path(d, paint), _dark(d, 0.04 + 0.04 * k), _line(gathers, 1.0, ' stroke-opacity=".4"')]))
-        out.append(_skirt_waist(paint, bt, bb, 52))
+        return [shadow, *_pencil(paint, hem)]
+    if shape == "tiered":
+        return [shadow, *_tiers(paint, hem)]
+    foot += SKIRT_FLARE[shape]
+    d = _panel(paint, bb, foot_y, half, foot, False)
+    out = [shadow, _group(f"hem-{hem}", [_path(d, paint)]), *_flare(bb, foot_y, half, foot), _line(d, 3.4)]
+    if shape in ("pleated", "tennis"):
+        out += _pleats(length, foot)
     else:
-        half_hem = {"a_line": 54 + span * 0.30, "pleated": 54 + span * 0.36, "wrap": 54 + span * 0.30, "tennis": 54 + span * 0.55}[shape]
-        d = _panel(paint, bb, hem, 52, half_hem, False)
-        out.append(_group(f"hem-{length}", [_path(d, paint)]))
-        if shape in ("pleated", "tennis"):
-            n = 15
-            for k in range(1, n):
-                t = k / n
-                x0, x1 = 148 + 104 * t, 200 - half_hem + 2 * half_hem * t
-                out.append(_line(f"M{x0:.1f},{bb + 2} L{x1:.1f},{hem - 3}", 1.0, ' stroke-opacity=".55"'))
-                if k % 2:
-                    nt = (k + 1) / n
-                    shade = f"M{x0:.1f},{bb} L{148 + 104 * nt:.1f},{bb} L{200 - half_hem + 2 * half_hem * nt:.1f},{hem - 2} L{x1:.1f},{hem - 2} Z"
-                    out.append(_dark(shade, 0.07))
-            if shape == "tennis":
-                out.append(_line(f"M{200 - half_hem + 6:.1f},{hem - 14} Q200,{hem} {200 + half_hem - 6:.1f},{hem - 14}", 1.6))
-        if shape == "wrap":
-            # The overlap's lower edge follows the hem curve (the sub-curve of the hem's own quadratic).
-            t = (1 - 0.55) / 2
-            tip = f"{200 + half_hem * 0.55:.1f},{hem + 28 * t * (1 - t):.1f}"
-            flap = f"M{200 - 52:.1f},{bb} L{200 + 8:.1f},{bb} L{tip} Q{200 - t * half_hem:.1f},{hem + 14 * (1 - t):.1f} {200 - half_hem:.1f},{hem} Z"
-            out += [_path(flap, paint, LW), _dark(flap, 0.1), _circle(236, 98, 4, GOLD)]
-            out += [_line(f"M{204},{bb + 6} Q198,{bb + 40} 206,{bb + 70}", 1.2, ' stroke-opacity=".5"')]
-        if shape == "a_line":
-            out.append(_line(f"M200,{bb} L200,{bb + 40}", 1.2, ' stroke-opacity=".5"'))
-        out.append(_skirt_waist(paint, bt, bb, 52))
+        out += [fold(f"M{200 + dx * half:.1f},{bb + 40} Q{200 + dx * (half + 14):.1f},{(bb + foot_y) / 2} {200 + dx * foot:.1f},{foot_y - 8}") for dx in (-0.55, 0.12, 0.6)]
     if shape == "wrap":
-        out += [_circle(246, 78, 6, "#ffffff", 1.4), _line("M246,84 Q256,104 250,122 M246,84 Q238,106 240,124", 2.4)]
+        out += _wrap(paint, length, foot)
+    out.append(_skirt_waist(paint, bt, bb, half))
+    if shape == "wrap":
+        x, y = 200 + half * 0.5, (bt + bb) / 2
+        out += [_line(f"M{x:.1f},{y} Q{x + 20:.1f},{y + 44} {x + 8:.1f},{y + 88} M{x:.1f},{y} Q{x - 16:.1f},{y + 46} {x - 12:.1f},{y + 92}", 3.6),
+                _circle(x, y, 10, "#ffffff", 1.8)]  # fmt: skip
     if shape == "tennis":
-        out.append(_line(f"M{150},{bt + 9} L{250},{bt + 9}", 1.2, ' stroke-opacity=".6"'))
+        out += [_line(f"M{200 - half + 4},{bt + 10} L{200 + half - 4},{bt + 10}", 1.8, ' stroke-opacity=".6"'),
+                _line(f"M{200 - foot + 8:.1f},{foot_y - 18} Q200,{foot_y - 4} {200 + foot - 8:.1f},{foot_y - 18}", 2.4)]  # fmt: skip
     return out
 
 
