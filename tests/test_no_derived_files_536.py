@@ -24,6 +24,7 @@ RD = "src/synthetic_ecommerce_data/domains/retail"
 #: One concrete path for every glob the guard names, and the ones that were committed.
 PLANTED = (
     "golden-retail/stats.json",
+    "golden-catalog/ground_truth.jsonl",
     "docs/figures.md",
     "docs/retail-apparel-decoys.md",
     "docs/retail-product-word-decoys-table.md",
@@ -110,9 +111,10 @@ def test_every_file_the_build_writes_is_one_the_check_keeps_out_of_git() -> None
     assert guard.offenders(list(build_derived.OUTPUTS)) == list(build_derived.OUTPUTS)
 
 
-def test_every_planted_path_but_the_globs_own_example_is_a_build_output() -> None:
+def test_every_planted_path_but_two_is_an_output_of_build_derived() -> None:
+    """The two: the samples glob's own example, and the file ``ecom-generate build`` writes."""
     extra = [p for p in PLANTED if p not in build_derived.OUTPUTS]
-    assert extra == [f"{RD}/samples_next.ndjson"]
+    assert extra == ["golden-catalog/ground_truth.jsonl", f"{RD}/samples_next.ndjson"]
 
 
 def test_the_ci_job_checks_the_tree_then_builds_and_uploads_the_derived_files() -> None:

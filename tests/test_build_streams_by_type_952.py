@@ -24,14 +24,17 @@ import json
 import subprocess
 import sys
 import weakref
+from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from synthetic_ecommerce_data import generate_cli as cli
 from synthetic_ecommerce_data import stress
-from synthetic_ecommerce_data.core import emit, standard
+from synthetic_ecommerce_data.core import emit, ground_truth, standard
 from synthetic_ecommerce_data.core.config import GeneratorConfig
+from synthetic_ecommerce_data.core.model import Catalog
 from synthetic_ecommerce_data.domains.industrial import generate as gen
 from synthetic_ecommerce_data.domains.industrial.generate import generate
 from synthetic_ecommerce_data.domains.industrial.measure import measure
@@ -53,10 +56,11 @@ STRESS = ("--stress-keys", str(STRESS_KEYS), "--stress-copies", str(STRESS_COPIE
 MODES = {"standard": (), "stress": STRESS}
 
 #: The files the build writes one type at a time, and the writer each comes from.
-WRITERS = {
+WRITERS: dict[str, Callable[[Catalog, str], Iterator[dict[str, Any]]]] = {
     "nested.jsonl": emit.iter_nested,
     "flat.jsonl": emit.iter_flat,
     "images.jsonl": emit.iter_image_manifest,
+    ground_truth.FILE: lambda catalog, _base_url: ground_truth.iter_rows(catalog),
 }
 
 #: Runs one build in a fresh interpreter and prints its own peak RSS, in KiB.

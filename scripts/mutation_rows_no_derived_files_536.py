@@ -28,8 +28,8 @@ def rows() -> list[Row]:
         _row(
             "the stats file is no longer build output",
             _GUARD,
-            '    "golden-retail/stats.json",\n    "docs/figures.md",',
-            '    "docs/figures.md",',
+            '    "golden-retail/stats.json",\n',
+            "",
             f"{_RE_ADD}[golden-retail/stats.json]",
             "a re-added retail stats file fails the check",
         ),
@@ -70,7 +70,7 @@ def rows() -> list[Row]:
             "build_derived.py",
             '    "docs/figures.md",\n    "docs/retail-apparel-decoys.md",',
             '    "docs/retail-apparel-decoys.md",',
-            f"{_T}::test_every_planted_path_but_the_globs_own_example_is_a_build_output",
+            f"{_T}::test_every_planted_path_but_two_is_an_output_of_build_derived",
             "every planted derived path is one the build writes",
         ),
         _row(

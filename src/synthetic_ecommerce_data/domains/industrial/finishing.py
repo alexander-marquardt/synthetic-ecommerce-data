@@ -162,12 +162,10 @@ class FinishMixin:
                 kept.append(attribute)
         return kept, ghosts
 
-    def _standards_attribute(self, type_key: str, draft: LineDraft) -> Attribute | None:
-        """The standards this LINE conforms to, from :mod:`.conformance`'s
-        truth table -- never a draw from a pool of standards for other parts."""
-        if self.rng.random() > STANDARDS_PRESENCE:
-            return None
-        pool = conformance.applicable(
+    @staticmethod
+    def _claimable(type_key: str, draft: LineDraft) -> tuple[str, ...]:
+        """Every standard this line conforms to, whether or not its record says so."""
+        return conformance.applicable(
             type_key,
             {a.name: a.value for a in draft.line_attrs},
             metric=bool(draft.children) and draft.children[0].system == "mm",
@@ -175,6 +173,33 @@ class FinishMixin:
             standard=draft.standard,
             sizes=tuple(c.primary.value for c in draft.children if c.primary is not None),
         )
+
+    def _made(
+        self, type_key: str, draft: LineDraft, child: ChildDraft, system: Attribute
+    ) -> tuple[Attribute, ...]:
+        """Every attribute this SKU was made with, before sparsity and defects (gen#1446).
+
+        It takes no draw. ``Standards`` is what the builder states and every standard the line
+        conforms to, of which the record publishes a sample. What #497 retired is left out:
+        no record publishes it.
+        """
+        authored = [
+            a for a in (*draft.line_attrs, *child.attrs) if not isinstance(a, RetiredAttribute)
+        ]
+        stated = [v for a in authored if a.name == STANDARDS_NAME for v in (a.values or (a.value,))]
+        standards = tuple(dict.fromkeys((*stated, *sorted(self._claimable(type_key, draft)))))
+        return (
+            *(a for a in authored if a.name != STANDARDS_NAME),
+            *([multi_attribute(STANDARDS_NAME, standards)] if standards else []),
+            system,
+        )
+
+    def _standards_attribute(self, type_key: str, draft: LineDraft) -> Attribute | None:
+        """The standards this LINE conforms to, from :mod:`.conformance`'s
+        truth table -- never a draw from a pool of standards for other parts."""
+        if self.rng.random() > STANDARDS_PRESENCE:
+            return None
+        pool = self._claimable(type_key, draft)
         if not pool:
             return None
         how_many = self.rng.choices((1, 2, 3), weights=(0.45, 0.35, 0.20), k=1)[0]
@@ -400,6 +425,7 @@ class FinishMixin:
         # thing that differs is a question about the LINE and cannot be
         # answered one SKU at a time.
         built: list[tuple[str, list[Attribute], float, int]] = []
+        made: list[tuple[Attribute, ...]] = []
         titles: list[Title] = []
         line_system: tuple[Attribute | None] | None = None
         if len({c.system for c in draft.children}) > 1:
@@ -476,6 +502,9 @@ class FinishMixin:
                 (0, rng.randint(1, 40), rng.randint(40, 900)), weights=(0.08, 0.42, 0.5)
             )[0]
             built.append((sku, attrs, shown, stock))
+            # A record that states no system drew no spelling of it: the truth is the plain word.
+            unstated = keyword_attribute(system_name, "Metric" if child.system == "mm" else "Inch")
+            made.append(self._made(type_key, draft, child, system_attr or unstated))
 
         # A (type, brand) that drafts line after line and makes nothing has
         # spent its spec space: after MAX_MISSES in a row it stops getting
@@ -507,7 +536,7 @@ class FinishMixin:
             next((a.value for a in attrs if a.name == axis), "") for _, attrs, _, _ in built
         ]
         children: list[Sku] = []
-        for (sku, attrs, shown, stock), title in zip(built, titles, strict=True):
+        for (sku, attrs, shown, stock), title, truth in zip(built, titles, made, strict=True):
             # From the PUBLISHED values, after sparsity and defects, so the
             # sentence can never disagree with the record it sits on.
             values = {a.name: a.value for a in (*line_attrs, *attrs)}
@@ -540,6 +569,7 @@ class FinishMixin:
                     noise=noise_text,
                     copy=self._description_copy(draft, [*carried, *attrs]),
                     mfr_part_number=part_number,
+                    made=truth,
                     pricing_unit=pricing_unit_for(values.get("Units per Pack")),
                 )
             )

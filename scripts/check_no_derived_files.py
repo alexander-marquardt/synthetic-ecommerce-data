@@ -24,6 +24,7 @@ from pathlib import Path
 #: The build's output paths, as globs over the repository-relative path (``*`` crosses a ``/``).
 DERIVED: tuple[str, ...] = (
     "golden-retail/stats.json",
+    "*ground_truth.jsonl",
     "docs/figures.md",
     "docs/retail-apparel-decoys.md",
     "docs/retail-product-word-decoys-table.md",
