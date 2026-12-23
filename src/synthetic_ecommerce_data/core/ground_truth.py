@@ -88,11 +88,13 @@ def iter_rows(catalog: Catalog) -> Iterator[dict[str, Any]]:
                 raise ValueError(f"{child.sku} {key}: {error}") from None
             # Unchanged, it is written in the order it is published in.
             original = _values(rows if kinds else stated)
-            attributes.append({
-                "key": key,
-                "name": sentence_case(rows[0].name),
-                "values": original,
-            })
+            attributes.append(
+                {
+                    "key": key,
+                    "name": sentence_case(rows[0].name),
+                    "values": original,
+                }
+            )
             changes += [
                 {"change": kind, "key": key, "original": original, "published": _values(stated)}
                 for kind in kinds

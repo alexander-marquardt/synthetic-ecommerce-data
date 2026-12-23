@@ -49,7 +49,7 @@ import shutil
 import sys
 import tempfile
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import ExitStack
 from dataclasses import asdict
 from pathlib import Path
@@ -418,7 +418,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 #: The files the build streams, one type at a time, and the writer each line comes from.
-STREAMED = {
+STREAMED: dict[str, Callable[[Catalog, str], Iterator[dict[str, Any]]]] = {
     "nested.jsonl": emit.iter_nested,
     "flat.jsonl": emit.iter_flat,
     "images.jsonl": emit.iter_image_manifest,

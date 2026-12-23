@@ -221,7 +221,7 @@ refusing the tree; rerun it.
 **What a feature PR commits, and what it never commits (gen#536).** A PR commits its
 sources, its tests and its docs, and the golden files its change moves in `golden-catalog/`
 (`flat.jsonl`, `nested.jsonl`, `images.jsonl`, `stats.json`, the mappings). It
-never commits build output: the retail totals (`golden-retail/stats.json`), the figures page
+never commits build output: each SKU's true facts (`ground_truth.jsonl`), the retail totals (`golden-retail/stats.json`), the figures page
 `docs/figures.md`, the decoy tables `docs/retail-apparel-decoys.md`,
 `docs/retail-product-word-decoys-table.md` and `docs/retail-text-match-decoys-table.md`, the
 feature pages' index `docs/feature-pages.md`, and the sneak-peek samples and previews. They
@@ -785,6 +785,13 @@ The retail prototype's reference (planted distractors, footwear, grocery, the fa
 | `images.jsonl` | 4.0 MB — one row per SKU drawing: its path in the bundle, its URL, the sha256 of its bytes |
 | `authored_names.json` | 16 KB — per product type, each attribute's published sentence-case name beside the name its type authored; the image bundle rebuild reads it ([One letter case](#one-letter-case-for-names)) |
 | `stats.json` | the measured defect rates, and the config that produced them |
+
+The build also writes `ground_truth.jsonl` there, about 15,000 rows, and git ignores it: one row per SKU
+with every attribute value it was made with, before sparsity and defects (`attributes`), and what was
+done to its published record (`changes`: `dropped`, `restated`, `shortened` or `repeated`, with the
+attribute's key, its original values and its published ones). The judged queries are scored on it, so
+it is never committed, never indexed and never put in an image. A stress build does not write it
+([`core/ground_truth.py`](src/synthetic_ecommerce_data/core/ground_truth.py), gen#1446).
 
 About 45 MiB in the working tree. **Plain NDJSON — deliberately not gzipped
 and not git-LFS.** The whole reason to commit generated output is that a

@@ -34,6 +34,7 @@ import catalog_size
 import type_gates
 from prism_synthetic_industrial import FIELD_MAP_PATH
 from synthetic_ecommerce_data import generate_cli as cli
+from synthetic_ecommerce_data.core import ground_truth
 from synthetic_ecommerce_data.core.config import GeneratorConfig
 
 #: Where the committed build output lives, relative to the repository root.
@@ -46,7 +47,8 @@ REBUILD = "uv run ecom-generate build --out golden-catalog"
 #: imported: no test of it may write that file (``test_the_build_fixture_writes...``).
 FIELD_MAP_AT_IMPORT = (FIELD_MAP_PATH.stat().st_ino, FIELD_MAP_PATH.stat().st_mtime_ns)
 
-#: Everything ``build`` writes. Asserted as a set against the directory, so a
+#: Everything ``build`` writes but ``ground_truth.jsonl``, which is never committed (gen#1446):
+#: git ignores it, so a rebuilt checkout may hold one. Asserted as a set against the directory, so a
 #: new output file that nobody committed is red rather than invisible.
 GOLDEN_FILES = (
     "flat.jsonl",
@@ -131,11 +133,11 @@ def test_golden_directory_holds_exactly_the_build_output(fresh_build: Path) -> N
     names this module knows about.
     """
     written = {path.name for path in fresh_build.iterdir()}
-    committed = {path.name for path in GOLDEN_DIR.iterdir()}
-    assert written == set(GOLDEN_FILES), (
+    committed = {path.name for path in GOLDEN_DIR.iterdir()} - {ground_truth.FILE}
+    assert written == {*GOLDEN_FILES, ground_truth.FILE}, (
         f"ecom-generate build writes {sorted(written)}, but this test checks "
-        f"{sorted(GOLDEN_FILES)}. Add the new file to GOLDEN_FILES, commit it "
-        f"under {GOLDEN_DIR.name}/, and describe it in the README."
+        f"{sorted((*GOLDEN_FILES, ground_truth.FILE))}. Add the new file to GOLDEN_FILES, "
+        f"commit it under {GOLDEN_DIR.name}/, and describe it in the README."
     )
     assert committed == set(GOLDEN_FILES), (
         f"{GOLDEN_DIR} holds {sorted(committed)}, expected {sorted(GOLDEN_FILES)}. "

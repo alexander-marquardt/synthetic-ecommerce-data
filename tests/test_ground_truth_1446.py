@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from dataclasses import replace
 from pathlib import Path
 
@@ -11,15 +12,19 @@ import pytest
 from synthetic_ecommerce_data import generate_cli as cli
 from synthetic_ecommerce_data.core import ground_truth
 from synthetic_ecommerce_data.core.model import (
+    Attribute,
     Catalog,
     ProductLine,
     Sku,
     keyword_attribute,
     length_attribute,
+    multi_attribute,
 )
+from synthetic_ecommerce_data.domains.industrial import pack
 
 #: Not the default seed, so the build writes no field map into the source tree.
 SEED = "7"
+PACK = "units_per_pack"
 
 MATERIAL = keyword_attribute("Material", "Brass")
 FINISH = keyword_attribute("Finish", "Plain")
@@ -117,3 +122,90 @@ def test_the_build_writes_one_row_per_published_sku_and_explains_its_record(buil
                 del facets[change["key"]]
         assert facets == doc["facets"], row["sku"]
     assert {"dropped", "restated"} <= seen
+
+
+def _changes(true: tuple[Attribute, ...], published: tuple[Attribute, ...]) -> list[tuple]:
+    sku = replace(_sku(), attributes=published, made=(FINISH, *true))
+    (row,) = ground_truth.iter_rows(_catalog(sku))
+    return [(c["change"], c["key"], c["original"], c["published"]) for c in row["changes"]]
+
+
+def test_a_list_published_short_and_with_a_value_twice_has_a_row_for_each() -> None:
+    true = multi_attribute("Standards", ("A", "B", "C"))
+    key, original = "standards", ["A", "B", "C"]
+    assert _changes((true,), (true,)) == []
+    short = multi_attribute("Standards", ("C", "A"))
+    assert _changes((true,), (short,)) == [("shortened", key, original, ["C", "A"])]
+    twice = multi_attribute("Standards", ("A", "B", "C", "A"))
+    assert _changes((true,), (twice,)) == [("repeated", key, original, ["A", "B", "C", "A"])]
+    both = multi_attribute("Standards", ("A", "A"))
+    assert _changes((true,), (both,)) == [
+        ("shortened", key, original, ["A", "A"]),
+        ("repeated", key, original, ["A", "A"]),
+    ]
+
+
+def test_the_system_word_that_moved_with_a_restated_thread_is_listed() -> None:
+    inch = keyword_attribute("System of Measurement", "Inch")
+    metric = keyword_attribute("System of Measurement", "Metric")
+    assert _changes((inch,), (metric,)) == [
+        ("restated", "system_of_measurement", ["Inch"], ["Metric"])
+    ]
+
+
+@pytest.mark.parametrize(
+    "published",
+    [
+        length_attribute("Overall Length", '3"'),
+        length_attribute("Overall Length", "50.9mm"),
+        keyword_attribute("Overall Length", "long"),
+    ],
+    ids=["another length", "a length past the rounding", "a word"],
+)
+def test_a_difference_of_no_known_kind_stops_the_build(published: Attribute) -> None:
+    with pytest.raises(ValueError, match="K1 overall_length: .* which is no known change"):
+        _changes((LENGTH,), (published,))
+
+
+def test_one_length_published_for_two_is_no_restatement() -> None:
+    longer = length_attribute("Overall Length", '3"')
+    with pytest.raises(ValueError, match="which is no known change"):
+        _changes((LENGTH, longer), (length_attribute("Overall Length", "50.8mm"),))
+
+
+def test_a_published_attribute_the_sku_was_not_made_with_stops_the_build() -> None:
+    with pytest.raises(ValueError, match=r"K1 publishes \['width'\], which it was not made with"):
+        _changes((LENGTH,), (LENGTH, WIDTH))
+
+
+def test_a_pack_sku_was_made_with_its_own_quantity(built: Path) -> None:
+    """A type sold in packs states each SKU's own quantity, as its truth and on its record."""
+    quantities = defaultdict(set)
+    flat = _rows(built / "flat.jsonl")
+    for row, doc in zip(_rows(built / ground_truth.FILE), flat, strict=True):
+        if row["type_key"] not in pack.AXES:
+            continue
+        truth = {a["key"]: a["values"] for a in row["attributes"]}
+        assert truth.get(PACK) == doc["facets"].get(PACK), row["sku"]
+        assert PACK not in {c["key"] for c in row["changes"]}
+        quantities[row["product_id"]].add(tuple(truth.get(PACK, ())))
+    assert any(("1",) in q and len(q) > 1 for q in quantities.values())
+
+
+def test_an_attribute_dropped_from_a_whole_line_is_listed_on_each_of_its_skus(built: Path) -> None:
+    dropped = defaultdict(list)
+    for row in _rows(built / ground_truth.FILE):
+        keys = {c["key"] for c in row["changes"] if c["change"] == "dropped"}
+        dropped[row["product_id"]].append(keys)
+    whole = [p for p, skus in dropped.items() if len(skus) > 1 and set.intersection(*skus)]
+    assert whole
+
+
+def test_a_stress_build_writes_no_ground_truth(tmp_path: Path) -> None:
+    """Its documents carry copied attributes no SKU was made with."""
+    out = tmp_path / "stress"
+    flags = ["--stress-keys", "2000", "--stress-copies", "2"]
+    argv = ["build", "--lines", "400", "--seed", SEED, "--out", str(out), *flags]
+    assert cli.main(argv) == 0
+    assert (out / "flat.jsonl").is_file()
+    assert not (out / ground_truth.FILE).exists()
