@@ -351,12 +351,13 @@ def test_the_drawstring_hangs_below_the_band_and_ends_in_a_knot_on_each_side() -
     """The two cords leave the band's center, curve out and end 52 units under the band, each
     with a knot just below its end and an eyelet where it comes out (#1189)."""
     cords, *circles = kit_lowerbody._cords(62.0, 45.0)
-    path = re.search(r' d="([^"]+)"', cords).group(1)
-    assert [float(n) for n in re.findall(r"[\d.]+", path)] == [
+    paths = re.findall(r' d="([^"]+)"', cords)
+    assert len(paths) == 1
+    assert [float(n) for n in re.findall(r"[\d.]+", paths[0])] == [
         196, 45, 186, 92, 178, 114,
         204, 45, 214, 92, 222, 114,
     ]  # fmt: skip
-    centers = [re.search(r'cx="([^"]+)" cy="([^"]+)"', c).groups() for c in circles]
+    centers = re.findall(r'cx="([^"]+)" cy="([^"]+)"', "".join(circles))
     assert [(float(x), float(y)) for x, y in centers] == [
         (178, 116), (222, 116), (190, 45), (210, 45),
     ]  # fmt: skip
