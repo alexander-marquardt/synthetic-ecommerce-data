@@ -7,7 +7,8 @@ Usage::
 
 prints the coverage and distinctness report as JSON, checks every document
 against the output standard (:func:`synthetic_ecommerce_data.core.standard.check_catalog`)
-and, with ``--out``, writes the standard nested documents as JSONL.
+and, with ``--out``, writes the standard nested documents as JSONL. ``--flat`` writes the flat
+documents, and beside them ``ground_truth.jsonl``, what each SKU really is (:mod:`true_facts`).
 
 :func:`build` keeps the hand-authored styles first, as templates: the round 4
 preview's authored styles (:func:`build_preview4.samples`), then the deep-SKU jeans and bras
@@ -171,6 +172,7 @@ from synthetic_ecommerce_data.domains.retail import (
     style_table,
     templates_hold,
     tilt_audit,
+    true_facts,
     type_registry,
 )
 from synthetic_ecommerce_data.domains.retail.build_preview4 import samples
@@ -935,7 +937,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--out", type=Path, help="write the standard nested documents here, one JSON per line"
     )
-    ap.add_argument("--flat", type=Path, help="write one flat document per SKU here (:func:`flat`)")
+    ap.add_argument(
+        "--flat",
+        type=Path,
+        help=f"one flat document per SKU (:func:`flat`), and {true_facts.FILE} beside it",
+    )
     ap.add_argument("--report", type=Path, help="write the report JSON here as well as to stdout")
     args = ap.parse_args(argv)
     start = time.perf_counter()
@@ -948,9 +954,7 @@ def main(argv: list[str] | None = None) -> int:
             for d in docs:
                 handle.write(json.dumps(d, ensure_ascii=False, sort_keys=True) + "\n")
     if args.flat:
-        with args.flat.open("w", encoding="utf-8") as handle:
-            for row in flat(docs):
-                handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+        true_facts.write_flat(scaled.records, flat(docs), args.flat)
     ceiling = args.skus == sys.maxsize  # --skus ceiling: the target is what the build made
     report = {
         "target_skus": scaled.skus if ceiling else args.skus,

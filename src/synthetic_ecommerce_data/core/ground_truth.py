@@ -11,6 +11,9 @@ as the flat document's ``facets`` are. ``changes`` is each place the published r
 * ``shortened``: some of the values are published, not all;
 * ``repeated``: a value is published twice. A record that is shortened too has both rows.
 
+The retail build writes the same rows with one kind of its own, ``withheld``
+(:mod:`..domains.retail.true_facts`).
+
 The changes are read by comparing the two records, not reported by the code that makes them, so
 no loss can go unlisted: a difference of any other kind stops the build.
 """
