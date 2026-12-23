@@ -119,6 +119,40 @@ def test_a_fact_left_out_for_another_reason_stops_the_build(monkeypatch) -> None
     assert "publishes no hood" in stopped, "a lost fact went unlisted"
 
 
+def test_a_lost_value_stops_the_build_when_its_key_keeps_another(monkeypatch) -> None:
+    rec = _record(hood="Yes")
+    rec["attributes"] += [
+        {"key": "feature", "name": "Feature", "value": v} for v in ("Packable", "Taped seams")
+    ]
+    rows, _ = _rows([rec])
+    for row in rows:
+        facts = {a["key"]: a["values"] for a in row["attributes"]}
+        assert facts["feature"] == ["Packable", "Taped seams"]
+    real = attribute_cleanup.clean
+
+    def lossy(entries, *args, **kwargs):
+        return [e for e in real(entries, *args, **kwargs) if e["value"] != "Taped seams"]
+
+    monkeypatch.setattr(attribute_cleanup, "clean", lossy)
+    stopped = ""
+    try:
+        _rows([rec])
+    except ValueError as error:
+        stopped = str(error)
+    assert "publishes no feature, made as 'Taped seams'" in stopped, "a lost value went unlisted"
+
+
+def test_a_neck_that_gives_way_to_the_authored_neckline_is_not_a_lost_fact() -> None:
+    def entry(key: str, value: str) -> dict[str, str]:
+        return {"key": key, "name": key, "value": value}
+
+    neck, cable = entry("knit_style", "Crew Neck"), entry("knit_style", "Cable Knit")
+    collar = entry("neckline", "collared")
+    assert attribute_cleanup.unpublished([neck, cable, collar], "Polo Jumper") == []
+    published = attribute_cleanup.clean([neck, cable, collar], "Polo Jumper")
+    assert [e["value"] for e in published] == ["Cable Knit", "Collared"]
+
+
 @pytest.fixture(scope="module")
 def built(tmp_path_factory: pytest.TempPathFactory) -> list[Path]:
     """The retail build run twice at once, each under its own hash seed."""

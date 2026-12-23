@@ -798,7 +798,8 @@ synthetic_ecommerce_data.domains.retail.scale --skus ceiling --out DIR/nested.js
 DIR/flat.jsonl`), so give each part its own directory. Retail has no sparsity or defect pass: its one
 change is `withheld`, a yes/no attribute whose value is No, which a retail record never states
 (`waterproof`, `trending`). That is a rule of the catalogue, not damage, so leave it out of a count of
-damaged records ([`domains/retail/true_facts.py`](src/synthetic_ecommerce_data/domains/retail/true_facts.py)).
+damaged records. A blend or a recycled fibre is not in a row: read the flat document's
+`fibre_content` for it ([`domains/retail/true_facts.py`](src/synthetic_ecommerce_data/domains/retail/true_facts.py)).
 
 About 45 MiB in the working tree. **Plain NDJSON — deliberately not gzipped
 and not git-LFS.** The whole reason to commit generated output is that a

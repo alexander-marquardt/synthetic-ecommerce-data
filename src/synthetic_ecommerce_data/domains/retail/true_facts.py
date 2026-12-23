@@ -8,7 +8,13 @@ document's ``facets`` and one more kind of fact: a yes/no attribute whose value 
 record never states one (:mod:`attribute_cleanup`), so it is here with a change of its own,
 ``withheld``: a rule of the catalogue, not damage. A fact published under another key or in
 another spelling is the same fact, and one that only repeats the product type is
-``product_type``: neither is a change. A fact left out for any other reason stops the build.
+``product_type``: neither is a change. A value that gives way to the one its style authors (a
+polo's ``knit_style`` Crew Neck beside its ``neckline`` Collared) is not true of the product, so
+it is in no row (:func:`attribute_cleanup.unpublished`). Any other value the clean-up leaves out
+stops the build, also where its key keeps another value.
+
+The check covers the clean-up, not the passes after it. A fabric's blend and its recycled fibre
+are in the flat document's ``fibre_content``, not in a row: a reader who needs them reads both.
 """
 
 from __future__ import annotations
@@ -27,12 +33,14 @@ from synthetic_ecommerce_data.domains.retail import attribute_cleanup, export
 NO = "No"
 
 
-def _withheld(entries: list[dict[str, Any]], rec: dict) -> dict[str, str]:
+def _withheld(
+    entries: list[dict[str, Any]], rec: dict, title: str = "", *, on_product: bool = False
+) -> dict[str, str]:
     """The key and display name of each yes/no in ``entries`` that is No, as they would be
-    published. Raises on any other fact the clean-up leaves out."""
+    published. Raises on any other fact the clean-up, given the same arguments, leaves out."""
     out: dict[str, str] = {}
     product_type = rec["product_type"]
-    for e in attribute_cleanup.unpublished(entries, product_type):
+    for e in attribute_cleanup.unpublished(entries, product_type, title, on_product=on_product):
         key, name = attribute_cleanup.published_as(e["key"], e["name"], product_type)
         if str(e["value"]).casefold() not in attribute_cleanup.FALSE:
             raise ValueError(f"{rec['product_id']} publishes no {key}, made as {e['value']!r}")
@@ -48,7 +56,9 @@ def iter_rows(records: Iterable[dict], flat: Iterable[dict[str, Any]]) -> Iterat
         rec, sku = made[doc["sku"]]
         style = rec["product_id"]
         if style not in of_style:
-            of_style[style] = _withheld(export.product_entries(rec), rec)
+            of_style[style] = _withheld(
+                export.product_entries(rec), rec, rec["title"], on_product=True
+            )
         names = {e["key"]: e["name"] for e in doc["attributes"]}
         # A SKU that states the key itself is not held to its style's No.
         withheld = {

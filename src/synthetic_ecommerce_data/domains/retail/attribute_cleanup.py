@@ -332,16 +332,28 @@ def withheld(entries: list[dict[str, Any]], product_type: str = "") -> set[str]:
     return {key for key, false in held.items() if false}
 
 
-def unpublished(entries: list[dict[str, Any]], product_type: str) -> list[dict[str, Any]]:
-    """The ``entries`` whose published key :func:`clean` writes nothing under, but for one that
-    only restates the type. Each is a No today: any other is a fact the record lost."""
-    shown = {e["key"] for e in clean(entries, product_type)}
-    return [
-        e
-        for e in entries
-        if published(e["key"], product_type, e["value"]) not in shown
-        and not restates_the_type(e, product_type)
-    ]
+def unpublished(
+    entries: list[dict[str, Any]], product_type: str, title: str = "", *, on_product: bool = False
+) -> list[dict[str, Any]]:
+    """The ``entries`` with a (key, value) :func:`clean`, given the same arguments, does not
+    write: each is a No today, and any other is a fact the record lost. Two that ``clean`` drops
+    are not here, as neither is a fact of its own: one that only restates the type, and one that
+    gives way (:func:`_gives_way`). A product has one neckline, so beside an authored Collared
+    the ``knit_style`` Crew Neck is not true of it."""
+    shown = {
+        (e["key"], e["value"]) for e in clean(entries, product_type, title, on_product=on_product)
+    }
+    authored = {published(e["key"], product_type) for e in entries}
+    out: list[dict[str, Any]] = []
+    for raw in entries:
+        if restates_the_type(raw, product_type) or _gives_way(raw, authored):
+            continue
+        for e in _published(raw, product_type, f"{title} {product_type}", on_product):
+            fixed = _value_fixed(e)
+            if fixed is None or (fixed["key"], fixed["value"]) not in shown:
+                out.append(raw)
+                break
+    return out
 
 
 def _value_fixed(entry: dict[str, Any]) -> dict[str, Any] | None:
