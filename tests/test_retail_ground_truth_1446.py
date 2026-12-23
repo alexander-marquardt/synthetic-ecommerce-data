@@ -19,6 +19,8 @@ from synthetic_ecommerce_data.core import ground_truth
 from synthetic_ecommerce_data.domains.retail import attribute_cleanup, scale, true_facts
 
 SKUS = 2000
+#: Styles read at a time.
+BATCH = 250
 #: Two builds under different hash seeds: a set's order that leaks into a file shows as a diff.
 HASH_SEEDS = ("1", "987")
 
@@ -63,17 +65,41 @@ def test_a_withheld_no_is_in_every_sku_row_with_the_original() -> None:
         assert "hood" not in {c["key"] for c in row["changes"]}
 
 
+def test_a_sku_that_states_the_fact_itself_is_not_held_to_its_styles_no() -> None:
+    rec = _record(edition="No")
+    first, second, *_ = rec["skus"]
+    first["edition"], second["theme"] = "Deluxe", "No"
+    rows, _ = _rows([rec])
+    held = {
+        r["sku"]: [c["key"] for c in r["changes"] if c["key"] in {"edition", "theme"}] for r in rows
+    }
+    assert held[first["sku"]] == []
+    assert held[second["sku"]] == ["edition", "theme"]
+    assert all(keys == ["edition"] for sku, keys in list(held.items())[2:])
+
+
 def test_every_authored_style_is_its_published_record_and_what_that_withholds() -> None:
     """Every style, so every way a fact is published: a fact of any other fate stops the build."""
     records = templates()
-    rows, flat = _rows(records)
-    assert [r["sku"] for r in rows] == [d["sku"] for d in flat]
-    assert len(rows) == sum(r["sku_count"] for r in records)
     kinds: Counter[str] = Counter()
-    for row, doc in zip(rows, flat, strict=True):
-        assert _undone(row) == doc["facets"], row["sku"]
-        kinds.update(c["change"] for c in row["changes"])
+    names: dict[str, str] = {}
+    for start in range(0, len(records), BATCH):  # every row at once is 1.5 GB
+        batch = records[start : start + BATCH]
+        rows, flat = _rows(batch)
+        assert [r["sku"] for r in rows] == [d["sku"] for d in flat]
+        assert len(rows) == sum(r["sku_count"] for r in batch)
+        for row, doc in zip(rows, flat, strict=True):
+            assert _undone(row) == doc["facets"], row["sku"]
+            kinds.update(c["change"] for c in row["changes"])
+            names |= {a["key"]: a["name"] for a in row["attributes"]}
     assert set(kinds) == {"withheld"}
+    assert (names["may_contain"], names["ingredients"]) == ("May contain", "Ingredients")
+
+
+def test_a_value_that_only_repeats_the_type_is_not_a_lost_fact() -> None:
+    entry = {"key": "type", "name": "Type", "value": "Raincoat"}
+    assert attribute_cleanup.unpublished([entry], "Raincoat") == []
+    assert attribute_cleanup.clean([entry], "Raincoat") == []
 
 
 def test_a_fact_left_out_for_another_reason_stops_the_build(monkeypatch) -> None:
@@ -124,8 +150,7 @@ def test_the_retail_build_writes_one_row_per_published_sku(built: list[Path]) ->
 
 def test_two_retail_builds_write_the_same_bytes(built: list[Path]) -> None:
     first, second = (
-        {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in out.iterdir()}
-        for out in built
+        {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in out.iterdir()} for out in built
     )
     assert set(first) == {"nested.jsonl", "flat.jsonl", ground_truth.FILE}
     assert first == second

@@ -332,6 +332,18 @@ def withheld(entries: list[dict[str, Any]], product_type: str = "") -> set[str]:
     return {key for key, false in held.items() if false}
 
 
+def unpublished(entries: list[dict[str, Any]], product_type: str) -> list[dict[str, Any]]:
+    """The ``entries`` whose published key :func:`clean` writes nothing under, but for one that
+    only restates the type. Each is a No today: any other is a fact the record lost."""
+    shown = {e["key"] for e in clean(entries, product_type)}
+    return [
+        e
+        for e in entries
+        if published(e["key"], product_type, e["value"]) not in shown
+        and not restates_the_type(e, product_type)
+    ]
+
+
 def _value_fixed(entry: dict[str, Any]) -> dict[str, Any] | None:
     """``entry`` with a boolean only when true, as ``Yes`` (else None), and a unit written into
     a :data:`UNIT_IN_VALUE` value moved to the unit field."""
