@@ -157,6 +157,10 @@ class Sku:
     #: The manufacturer's part number (#937): the record's own, never its SKU. The industrial
     #: description ends with it. Empty on a record of a domain that publishes none.
     mfr_part_number: str = ""
+    #: Every attribute this SKU was made with, its line's included, before sparsity and the
+    #: defects (gen#1446). ``None``: nothing was done to it, its published record is the truth.
+    #: Only :mod:`.ground_truth` reads it; no published document carries it.
+    made: tuple[Attribute, ...] | None = None
     #: How the shown price is quoted: ``"Each"``, or ``"Per Pack"`` when the SKU
     #: publishes ``Units per Pack`` above 1 (gen#14). A plain field, not a variant.
     pricing_unit: str = "Each"
