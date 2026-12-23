@@ -801,6 +801,13 @@ change is `withheld`, a yes/no attribute whose value is No, which a retail recor
 damaged records. A blend or a recycled fibre is not in a row: read the flat document's
 `fibre_content` for it ([`domains/retail/true_facts.py`](src/synthetic_ecommerce_data/domains/retail/true_facts.py)).
 
+To get the rows of a catalogue that is already loaded, build each part at the generator commit, seed
+and size it was loaded from, since a later commit makes other SKUs. Export the index's `sku` and
+`product_id`, one JSON object per line, and check the rows of all its parts against that file:
+`uv run python scripts/check_ground_truth.py --published index.jsonl industrial/ground_truth.jsonl
+retail/ground_truth.jsonl` names each SKU that is missing, extra or under another product id, and
+exits 1 if there is one.
+
 About 45 MiB in the working tree. **Plain NDJSON — deliberately not gzipped
 and not git-LFS.** The whole reason to commit generated output is that a
 change to the generator shows up as a readable diff in review, and both of

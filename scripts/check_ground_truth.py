@@ -37,7 +37,29 @@ def problems(
     published: Iterable[tuple[str, str]], rows: Iterable[tuple[str, str]]
 ) -> dict[str, list[str]]:
     """The SKUs of each problem between the catalogue and its rows; empty when they agree."""
-    return {}
+    found: dict[str, list[str]] = {
+        "published twice": [],
+        "missing a row": [],
+        "not published": [],
+        "more than one row": [],
+        "wrong product id": [],
+    }
+    expected: dict[str, str] = {}
+    for sku, product_id in published:
+        if sku in expected:
+            found["published twice"].append(sku)
+        expected[sku] = product_id
+    seen: set[str] = set()
+    for sku, product_id in rows:
+        if sku in seen:
+            found["more than one row"].append(sku)
+        elif sku not in expected:
+            found["not published"].append(sku)
+        elif product_id != expected[sku]:
+            found["wrong product id"].append(sku)
+        seen.add(sku)
+    found["missing a row"] = [sku for sku in expected if sku not in seen]
+    return {problem: skus for problem, skus in found.items() if skus}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -48,6 +70,9 @@ def main(argv: list[str] | None = None) -> int:
     published = list(identities(args.published))
     rows = [identity for path in args.ground_truth for identity in identities(path)]
     print(f"ground truth: {len(published)} published SKUs, {len(rows)} rows")
+    if not published:
+        print(f"  {args.published} holds no SKU, so nothing was checked")
+        return 1
     found = problems(published, rows)
     for problem, skus in found.items():
         more = ", ..." if len(skus) > SHOWN else ""
