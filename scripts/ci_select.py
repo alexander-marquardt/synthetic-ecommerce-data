@@ -195,7 +195,9 @@ SCAN_SCOPES: dict[str, dict[str, tuple[str, ...]]] = {
         "return {path.name: path.read_bytes() for path in sorted(root.iterdir())}": (),
     },
     "tests/test_catalog_golden.py": {
-        "committed = {path.name for path in GOLDEN_DIR.iterdir()}": ("golden-catalog/",),
+        "committed = {path.name for path in GOLDEN_DIR.iterdir()} - {ground_truth.FILE}": (
+            "golden-catalog/",
+        ),
         "written = {path.name for path in fresh_build.iterdir()}": (),
     },
     "tests/test_ceiling_artifact_539.py": {
