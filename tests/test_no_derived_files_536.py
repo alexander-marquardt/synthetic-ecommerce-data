@@ -24,6 +24,7 @@ RD = "src/synthetic_ecommerce_data/domains/retail"
 #: One concrete path for every glob the guard names, and the ones that were committed.
 PLANTED = (
     "golden-retail/stats.json",
+    "golden-catalog/ground_truth.jsonl",
     "docs/figures.md",
     "docs/retail-apparel-decoys.md",
     "docs/retail-product-word-decoys-table.md",

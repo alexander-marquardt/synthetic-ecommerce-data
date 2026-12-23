@@ -106,10 +106,11 @@ def test_the_build_writes_one_row_per_published_sku_and_explains_its_record(buil
     seen = set()
     for row, doc in zip(rows, flat, strict=True):
         assert (row["product_id"], row["product_type"]) == (doc["product_id"], doc["product_type"])
-        facets = {a["key"]: a["values"] for a in row["attributes"]}
+        truth = {a["key"]: a["values"] for a in row["attributes"]}
+        facets = dict(truth)
         for change in row["changes"]:
             seen.add(change["change"])
-            assert facets[change["key"]] == change["original"]
+            assert truth[change["key"]] == change["original"]
             if change["published"]:
                 facets[change["key"]] = change["published"]
             else:

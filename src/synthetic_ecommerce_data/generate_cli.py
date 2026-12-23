@@ -21,6 +21,9 @@ writes nothing to ``--out`` (exit 1, ``--out`` untouched: gen#253). When all pas
     one row per SKU image: its path in the bundle, its URL, and the sha256 of
     its bytes -- the drawings themselves are never written by ``build`` and
     never committed
+``ground_truth.jsonl``
+    one row per SKU: every fact it was made with, and what was dropped or changed on its
+    published record (:mod:`.core.ground_truth`, gen#1446); never committed, never indexed
 ``stats.json``
     what was generated, measured against the statistics it reproduces, and
     under ``figures`` the counts and the facet rule's figures that docs and
@@ -53,7 +56,7 @@ from pathlib import Path
 from typing import Any
 
 from synthetic_ecommerce_data import stress
-from synthetic_ecommerce_data.core import emit, letter_case, noncopy, typespec
+from synthetic_ecommerce_data.core import emit, ground_truth, letter_case, noncopy, typespec
 from synthetic_ecommerce_data.core.config import GeneratorConfig
 from synthetic_ecommerce_data.core.model import Catalog
 from synthetic_ecommerce_data.domains.industrial.breadth import SPEC_QUALITY
@@ -419,6 +422,7 @@ STREAMED = {
     "nested.jsonl": emit.iter_nested,
     "flat.jsonl": emit.iter_flat,
     "images.jsonl": emit.iter_image_manifest,
+    ground_truth.FILE: lambda part, _base_url: ground_truth.iter_rows(part),
 }
 
 
@@ -572,6 +576,7 @@ def _build_into(args: argparse.Namespace, config: GeneratorConfig, staging: Path
     print(f"{out}/nested.jsonl  {written['nested.jsonl']} parent documents")
     print(f"{out}/flat.jsonl    {written['flat.jsonl']} sku documents")
     print(f"{out}/images.jsonl  {written['images.jsonl']} SKU drawings, served under {base_url}")
+    print(f"{out}/{ground_truth.FILE}  {written[ground_truth.FILE]} SKUs as made, never indexed")
     print(f"{out}/stats.json    measured against target")
     print(field_map)
     print()
