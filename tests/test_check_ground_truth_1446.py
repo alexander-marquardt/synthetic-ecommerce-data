@@ -70,3 +70,11 @@ def test_a_long_list_is_counted_in_full_and_cut_when_printed(tmp_path, capsys) -
 def test_an_empty_export_is_not_a_pass(tmp_path, capsys) -> None:
     assert _run(tmp_path, [], []) == 1
     assert "holds no SKU, so nothing was checked" in capsys.readouterr().out
+
+
+def test_help_says_what_is_checked_and_that_the_export_is_required(capsys) -> None:
+    with pytest.raises(SystemExit):
+        check.main(["--help"])
+    out = " ".join(capsys.readouterr().out.split())
+    assert "Check that ground-truth rows describe a published catalogue" in out
+    assert "Exit 0" not in out and "[--published" not in out
