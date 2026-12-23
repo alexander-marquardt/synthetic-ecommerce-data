@@ -122,7 +122,7 @@ TOOL_CONFIGS = {
     "mypy": ToolConfig("mypy.ini", "--config-file", ("mypy.ini", ".mypy.ini"), "mypy"),
 }
 
-#: The pins a standalone copy carries instead of core's ``uv.lock`` (sister_pr_quality.py).
+#: The pins read instead of core's ``uv.lock`` when a standalone copy has this file beside it.
 TOOL_PINS = "tool-pins.lock"
 
 #: The checks that read the commit range.
@@ -182,8 +182,8 @@ def parse_off(text: str) -> dict[str, str]:
 def pin(tool: str, lock: Path | None = None) -> str:
     """The version of ``tool`` that core's ``uv.lock`` pins.
 
-    A standalone copy (``scripts/sister_pr_quality.py``) holds no core ``uv.lock``; its
-    ``tool-pins.lock`` carries those entries, and is read when the file exists.
+    A standalone copy of this script holds no core ``uv.lock``. When a ``tool-pins.lock``
+    with those entries is beside it, that file is read instead.
     """
     copied = CORE / TOOL_PINS
     lock = lock or (copied if copied.is_file() else CORE / "uv.lock")
