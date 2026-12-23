@@ -719,7 +719,7 @@ ALLERGEN_GROUPS: frozenset[str] = frozenset({"tree nuts", "gluten", "fish", "nut
 
 #: The allergen and ingredient value a row with any nut also holds (#909): "any product that has
 #: peanuts, also has an allergen that is nuts" (the maintainer, 2026-11-08,
-#: elastic/prism-retail-and-industrial#832), so a "without nuts" filter has a value to read.
+#: elastic/prism-retail-and-industrial-old#832), so a "without nuts" filter has a value to read.
 NUTS = "nuts"
 #: The ``contains`` / ``may_contain`` values that are a nut.
 NUT_ALLERGENS: frozenset[str] = frozenset({"peanuts", "tree nuts"})

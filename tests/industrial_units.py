@@ -8,7 +8,7 @@ That holds against the deployment only as of the copy's recorded commit. This
 repository's CI checks the copy's own digest (``tests/test_industrial_unit_pin.py``)
 and cannot read the private source; ``scripts/check_industrial_unit_pin.py``
 compares the two by hand, and the drift check belongs in the deployment's CI
-(elastic/prism-retail-and-industrial#1855).
+(elastic/prism-retail-and-industrial-old#1855).
 """
 
 from __future__ import annotations

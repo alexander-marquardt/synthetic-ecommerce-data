@@ -37,4 +37,4 @@ stream. It builds six styles, two of each drink, every title leading with the br
   `tests/test_cotton_plant_milk_1380.py` pins all of it.
 
 The BRAND rows these brands need in elastic/prism-retail-and-industrial (`silver` as a short name of
-Silver Chef; a row each for Cotton and Amish Oats) are elastic/prism-retail-and-industrial#2904.
+Silver Chef; a row each for Cotton and Amish Oats) are elastic/prism-retail-and-industrial#73.

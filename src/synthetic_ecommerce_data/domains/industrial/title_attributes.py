@@ -9,7 +9,7 @@ name. Each attribute's full name sits beside its abbreviation. ``None`` means th
 the value alone, because a value such as ``Alloy Steel`` or ``Grade 8`` already says what it is.
 
 Which attributes a family names, and how many, is chosen per family. The one family the
-reference sample holds was measured on elastic/prism-retail-and-industrial#1694. All 24 square
+reference sample holds was measured on elastic/prism-retail-and-industrial-old#1694. All 24 square
 end mill titles name the mill diameter, then the length of cut. The two end mill types declare
 exactly that pair, in that order, and each of their titles names every declared attribute the
 record publishes (:data:`MEASURED`), before the #657 pass drops the axis from some SKU titles.
@@ -495,8 +495,8 @@ TITLE_ATTRIBUTES: dict[str, tuple[tuple[str, str | None], ...]] = {
 }
 
 #: The types whose title shape was measured on the reference (elastic/prism-retail-and-
-#: industrial#1694): a title names EVERY declared attribute the record publishes, in the declared
-#: order, as all 24 measured titles do.
+#: industrial-old#1694): a title names EVERY declared attribute the record publishes, in the
+#: declared order, as all 24 measured titles do.
 MEASURED: frozenset[str] = frozenset({"end_mill_square", "end_mill_ball"})
 
 

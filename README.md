@@ -506,7 +506,7 @@ shared tables):
   largest stocked shank the shank is the cutter's own size.
 * **An end mill title names its diameter and length of cut** (#937):
   `Square End Mill: 3/4" Dia, 1-1/2" LOC`, the pair all 24 measured reference
-  titles name (elastic/prism-retail-and-industrial#1694). It names no end shape,
+  titles name (elastic/prism-retail-and-industrial-old#1694). It names no end shape,
   so it states no wrong one (168 of 568 ball end mills once said `Sq End`).
 * **Every title names the type's key dimension** -- the thread size of a
   fastener, the size of a hex key, the cutting diameter of an end mill or
@@ -1156,7 +1156,7 @@ recorded commit, and no more: its source is a private repository that this
 repository's CI cannot read, so CI here checks only the copy's own digest, and
 nothing here notices when the deployment's `canonical_units` changes. The drift
 check belongs in the deployment's CI, which can read this public copy
-(elastic/prism-retail-and-industrial#1855). Until it runs there, the comparison
+(elastic/prism-retail-and-industrial-old#1855). Until it runs there, the comparison
 is this script, run by hand through an authenticated `gh`, never a pytest that
 could only skip in CI. **Run it before a 100-type build.** It reads the
 recorded commit at the repository and path the pin records, so a source renamed

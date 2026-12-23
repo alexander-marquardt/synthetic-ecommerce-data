@@ -8,7 +8,8 @@ vinegar of gen#500), filed, typed and drawn as what it is: a jar of pesto, a tin
 bag of fries. None sits under Food Cupboard > Olive Oil.
 
 With interpretation on, the query is exactly one category label (Olive Oil), and the whole-query
-category policy of prism-retail-and-industrial (R&I#325) reads it as that node, so the oils lead.
+category policy of prism-retail-and-industrial (prism-retail-and-industrial-old#325) reads it as
+that node, so the oils lead.
 
 The codes are a DY block of their own, Y6860 to Y6866 (product ids PLT-DY6860 to PLT-DY6866).
 No brand is a real one.

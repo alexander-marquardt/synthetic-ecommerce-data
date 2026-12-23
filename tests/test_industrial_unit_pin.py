@@ -11,7 +11,7 @@ size from it. Two things can make it lie, and they are checked in two places:
   A pytest that needs it could only skip in CI, a gate that never bites where
   merges are decided, so that comparison is the script's, run by hand (see the
   README's "The pinned unit declaration"), and belongs in the deployment's CI
-  (elastic/prism-retail-and-industrial#1855). Nothing here catches drift. Its
+  (elastic/prism-retail-and-industrial-old#1855). Nothing here catches drift. Its
   decision logic is tested here offline, against sources built from the pin itself.
 """
 

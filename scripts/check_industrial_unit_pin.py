@@ -11,7 +11,7 @@ repository's CI cannot read, so this comparison cannot be a pytest: there it
 could only skip. This CI checks only the pin's own digest; the pin is the
 deployment's block as of its recorded commit, and no more. The drift check
 belongs where the block changes: the deployment's CI, which can read this
-public pin (elastic/prism-retail-and-industrial#1855). Until then, and before a
+public pin (elastic/prism-retail-and-industrial-old#1855). Until then, and before a
 100-type build, run this script by hand through an authenticated ``gh``.
 
 It checks three things:
@@ -63,7 +63,7 @@ HEADER = """\
 # and exact size from here, so no test here redeclares a unit the deployment
 # rules on (`TPI` as a reciprocal length, elastic/prism#9877). That holds against
 # the deployment only as of `commit` below: this CI cannot read the source, and
-# the drift check is the deployment's (elastic/prism-retail-and-industrial#1855).
+# the drift check is the deployment's (elastic/prism-retail-and-industrial-old#1855).
 """
 
 

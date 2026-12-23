@@ -9,7 +9,7 @@
 # and exact size from here, so no test here redeclares a unit the deployment
 # rules on (`TPI` as a reciprocal length, elastic/prism#9877). That holds against
 # the deployment only as of `commit` below: this CI cannot read the source, and
-# the drift check is the deployment's (elastic/prism-retail-and-industrial#1855).
+# the drift check is the deployment's (elastic/prism-retail-and-industrial-old#1855).
 pin:
   repo: elastic/prism-retail-and-industrial
   path: src/prism_retail_and_industrial/data/customization.yaml

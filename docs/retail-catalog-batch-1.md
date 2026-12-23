@@ -58,7 +58,7 @@ job (elastic/prism#12043), not the data's. The mapping is `grocery_ingredients.A
 
 A fourth group, `nuts`, is never stated on its own and rides on the others (#909): "any product
 that has peanuts, also has an allergen that is nuts" (the maintainer, 2026-11-08,
-elastic/prism-retail-and-industrial#832). A row whose `facets.contains` holds `peanuts` or
+elastic/prism-retail-and-industrial-old#832). A row whose `facets.contains` holds `peanuts` or
 `tree nuts` also holds `nuts`, and so does its `facets.may_contain`, unless `contains` already
 holds `nuts`. A row whose `facets.ingredient_base` holds `peanuts` or a tree nut (`almonds`,
 `brazil nuts`, `cashews`, `hazelnuts`, `walnuts`, `pine nuts`: `grocery_ingredients.NUT_BASES`)
