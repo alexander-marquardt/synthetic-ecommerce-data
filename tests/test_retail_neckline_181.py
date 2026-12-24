@@ -190,9 +190,10 @@ def test_titles_stay_unique_across_the_neckline_rows(templates):
 
 def test_the_kit_draws_a_halter_and_a_cowl_and_a_dress_neckline():
     assert {"halter", "cowl"} <= set(kit_garments.NECKLINES)
-    plain = kit.dress("#abc", None, None)
+    fill = kit.Fill("solid", "#aabbcc", "#333333", "#f2d14b")
+    plain = kit.dress("#abc", fill, None)
     drawn = {
-        n: kit.dress("#abc", None, None, neckline=n) for n in ("crew", "v_neck", "halter", "cowl")
+        n: kit.dress("#abc", fill, None, neckline=n) for n in ("crew", "v_neck", "halter", "cowl")
     }
     assert all(d != plain for d in drawn.values())
     assert len({tuple(d) for d in drawn.values()}) == len(drawn)
