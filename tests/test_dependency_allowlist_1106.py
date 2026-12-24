@@ -26,8 +26,8 @@ WORKFLOW = ROOT / ".github" / "workflows" / "dependency-allowlist.yaml"
 ALLOWLIST = ROOT / ".github" / "dependency_allowlist.json"
 
 #: Where the copy comes from: the elastic/prism commit and the blob id `git ls-tree` prints there.
-CORE_COMMIT = "dee7338108f29be522064c08426a04e562de0fe4"
-CORE_BLOB = "7a896d547f27fd678c88c7a24aeba4a15e073cd0"
+CORE_COMMIT = "92573e5d91b1b66f70a59090176da5de70d679ec"
+CORE_BLOB = "bdf1d6cc78a2b5a2d633e0a293db7218f8396e6f"
 #: The SHA-256 of the check step's ``run`` in core's reusable-dependency-gate.yaml there.
 STEP_SHA256 = "409fd2dfcc3ae5e0b36cac4a88c4b4241555f9cc2a71ce087f385c7a233a523e"
 

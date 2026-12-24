@@ -123,15 +123,20 @@ def test_every_key_attribute_is_a_structured_entry_in_the_export(ptype: str) -> 
 
 @pytest.mark.parametrize("ptype", sorted(TYPES))
 def test_sizes_are_school_ages(ptype: str) -> None:
-    for row in (r for r in ROWS if r.product_type == ptype):
+    rows = [r for r in ROWS if r.product_type == ptype]
+    assert rows, f"no {ptype} row"
+    for row in rows:
         sizes = [s for s, _ in row.sizes]
         assert sizes and all(AGE.fullmatch(s) for s in sizes), row.code
         assert len(sizes) >= 6, row.code
-        assert all(AGE.fullmatch(s["size"]) for s in row.skus()), row.code
+        skus = row.skus()
+        assert skus and all(AGE.fullmatch(s["size"]) for s in skus), row.code
 
 
 def test_trousers_run_from_three_to_sixteen_years() -> None:
-    for row in (r for r in ROWS if r.product_type == "School Trousers"):
+    trousers = [r for r in ROWS if r.product_type == "School Trousers"]
+    assert trousers, "no School Trousers row"
+    for row in trousers:
         sizes = [s for s, _ in row.sizes]
         assert sizes[0].startswith("3-") and sizes[-1] == "15-16 Yrs", row.code
 
@@ -190,7 +195,9 @@ def test_every_style_draws_well_formed_svg_with_its_own_marks(row) -> None:
 
 
 def test_trousers_draw_two_pockets_a_crease_and_the_fit_they_state() -> None:
-    for row in (r for r in ROWS if r.product_type == "School Trousers"):
+    trousers = [r for r in ROWS if r.product_type == "School Trousers"]
+    assert trousers, "no School Trousers row"
+    for row in trousers:
         svg = _svg(row)
         assert _count(svg, "pocket") == 2 and _count(svg, "crease") == 2, row.code
         fit = _attr(row, "fit")
@@ -249,7 +256,9 @@ def test_a_pinafore_row_draws_the_style_and_the_straps_it_states() -> None:
 
 
 def test_a_shirt_draws_a_collar_buttons_and_the_sleeve_and_pack_it_states() -> None:
-    for row in (r for r in ROWS if r.product_type == "School Shirt"):
+    shirts = [r for r in ROWS if r.product_type == "School Shirt"]
+    assert shirts, "no School Shirt row"
+    for row in shirts:
         svg = _svg(row)
         assert _count(svg, "collar") == 1 and _count(svg, "button") >= 5, row.code
         sleeve = _attr(row, "sleeve_length").lower()

@@ -48,7 +48,9 @@ def test_a_new_type_sits_in_its_jewellery_leaf_and_grows(build: scale.Scaled, pt
 
 @pytest.mark.parametrize("ptype", ["Charm", "Brooch"])
 def test_a_charm_and_a_brooch_sell_one_sku_a_metal(build: scale.Scaled, ptype: str) -> None:
-    for r in _of(build, ptype):
+    records = _of(build, ptype)
+    assert records, f"no {ptype} in the build"
+    for r in records:
         metals = [s["metal"] for s in r["skus"]]
         assert metals and len(set(metals)) == len(metals), r["title"]
 
@@ -63,7 +65,9 @@ def test_a_stone_style_states_the_stone_it_draws(build: scale.Scaled, ptype: str
 
 
 def test_a_charm_fastens_as_it_is_drawn(build: scale.Scaled) -> None:
-    for r in _of(build, "Charm"):
+    charms = _of(build, "Charm")
+    assert charms, "no Charm in the build"
+    for r in charms:
         bead = r["drawing"]["params"]["motif"] == "bead"
         assert _attr(r, "fastening") == ("Threaded" if bead else "Lobster Clasp"), r["title"]
 

@@ -338,8 +338,6 @@ test_house_styles.py::test_carrot_leaves_the_waistband_without_a_sharp_step::A::
 test_house_styles.py::test_every_mark_in_the_table_exists_and_draws::A::hs.HOUSE_STYLES.values()
 test_industrial_size_ladder_719.py::test_a_breadth_ladder_runs_from_the_smallest_rung_to_the_full_drawing::A::LADDERS
 test_industrial_size_ladder_719.py::test_each_size_of_a_breadth_product_draws_apart::A::LADDERS
-test_kids_films_887.py::test_a_blue_balloon_products_title_names_a_color_it_has::A::_of(catalog, 'The Blue Balloon')
-test_kids_films_887.py::test_every_description_calls_the_film_a_movie_and_no_title_does::A::_of(catalog, film)
 test_kids_films_887.py::test_film_products_keep_their_authored_colors::A::kids_films.ROWS
 test_kids_films_887.py::test_the_films_carry_their_own_sale_share::A::{sale_share.department(d) for d in films} - {None}
 test_kids_films_887.py::test_the_other_products_of_the_joined_types_are_what_they_were_on_main::A::new
@@ -405,7 +403,6 @@ test_pack_quantity.py::test_an_even_spread_over_the_sizes_publishes_the_census_c
 test_personal_care_fill_1207.py::test_a_health_shape_draws_the_mark_of_its_own_value_and_of_no_other::A::marks
 test_personal_care_fill_1207.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::rec['skus']
 test_personal_care_fill_1207.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::scale.templates()
-test_phone_range_1117.py::test_compatible_with_names_a_model_line_of_the_build::A::_of(templates, ptype)
 test_picture_drawings_1220.py::test_no_picture_holds_text::A::load(ROWS)
 test_picture_products_1022.py::test_the_title_and_description_are_worded_from_the_generators_own_book::A::re.findall('[A-Za-z&]+|\\d+', text)
 test_picture_products_1093.py::test_a_title_holds_the_words_of_each_part_the_book_words::A::dict(picture.parts).items()
@@ -565,11 +562,7 @@ test_retail_denim_shorts_decoys_603.py::test_no_decoy_pair_of_shorts_is_denim::A
 test_retail_distractors.py::test_a_straight_edge_steak_knife_draws_differently_from_a_serrated_one::A::dr.STEAK_KNIVES
 test_retail_distractors.py::test_the_steak_knife_rows_state_what_they_draw::A::dr.STEAK_KNIVES
 test_retail_elasticated_waist_329.py::test_every_product_in_the_leaf_states_an_elastic_waist::A::_real_in_leaf(templates)
-test_retail_electronics_smart_home_956.py::test_a_bulbs_skus_carry_its_light_connection_and_brightness::A::(r for r in electronics if r['product_type'] == 'Smart Bulb')
-test_retail_electronics_smart_home_956.py::test_a_bulbs_skus_carry_its_light_connection_and_brightness::A::r['skus']
 test_retail_everyday_products.py::test_a_product_naming_honey_or_another_animal_ingredient_is_never_vegan::A::docs()
-test_retail_everyday_products.py::test_a_sibling_family_states_a_strength_and_a_volume_a_real_product_has::A::(d for d in docs() if d['category_path'] == TYPES[name][0])
-test_retail_everyday_products.py::test_a_sibling_family_states_a_strength_and_a_volume_a_real_product_has::A::d['variants']
 test_retail_everyday_products.py::test_the_type_is_generated_with_its_attributes::A::keys
 test_retail_face_creams_542.py::test_price_per_ml_falls_as_volume_rises_in_every_line::B::series(doc).items()
 test_retail_facet_leaves.py::test_a_bag_a_belt_a_watch_a_shoe_and_homeware_get_no_fabric_from_their_text::A::zip(built.records, docs, strict=True)
@@ -611,15 +604,11 @@ test_retail_furniture_199.py::test_styles_that_differ_on_a_drawn_param_draw_diff
 test_retail_furniture_drawings_226.py::test_a_white_furniture_drawing_reads_white::B::_furniture_docs()
 test_retail_furniture_drawings_226.py::test_a_white_furniture_drawing_reads_white::B::doc['skus']
 test_retail_furniture_drawings_226.py::test_top_material_is_a_drawn_param_that_follows_the_attribute::A::_furniture_docs()
-test_retail_garden_203.py::test_a_barbecue_sells_its_size_or_states_its_burners::A::(r for r in ROWS if r.product_type == 'BBQ')
-test_retail_garden_203.py::test_a_cordless_mower_and_trimmer_state_their_battery_voltage_in_volts::A::(r for r in ROWS if r.product_type in ('Lawn Mower', 'Grass Trimmer'))
 test_retail_garden_203.py::test_a_decoy_keeps_the_one_color_it_was_authored_with::A::ALL
 test_retail_garden_203.py::test_a_decoy_title_names_a_color_only_when_the_drawing_shows_it::A::named
 test_retail_garden_203.py::test_a_decoy_title_names_a_color_only_when_the_drawing_shows_it::A::named
 test_retail_garden_203.py::test_a_decoy_title_names_a_color_only_when_the_drawing_shows_it::A::plain
 test_retail_garden_203.py::test_a_gas_barbecue_draws_one_knob_per_burner_and_the_others_none::A::(r for r in ALL if r.shape == 'bbq')
-test_retail_garden_203.py::test_a_measured_axis_is_on_every_sku::A::(r for r in ROWS if r.product_type == ptype)
-test_retail_garden_203.py::test_a_mower_draws_the_power_source_its_record_states::A::(r for r in ALL if r.shape in ('lawn_mower', 'grass_trimmer'))
 test_retail_garden_203.py::test_a_secondary_color_decoy_names_a_part_color_and_keeps_its_own_main_color::A::_decoys(ptype)['secondary']
 test_retail_garden_203.py::test_a_shade_decoy_names_a_color_only_in_its_description::A::_decoys(ptype)['shade']
 test_retail_garden_203.py::test_a_sibling_or_incidental_decoy_is_not_the_type_and_its_title_holds_the_words::A::got['incidental']
@@ -638,18 +627,12 @@ test_retail_hood_washer_1116.py::test_heat_pump_dryer_finds_only_tumble_dryers::
 test_retail_image_release.py::test_a_style_with_one_print_colorway_and_solid_ones_renders_every_sku::A::rec['skus']
 test_retail_image_release.py::test_one_drawing_per_style_colorway_pack_scale_and_size_rung_and_one_file_per_sku::A::doc['variants']
 test_retail_image_release.py::test_one_drawing_per_style_colorway_pack_scale_and_size_rung_and_one_file_per_sku::A::documents
-test_retail_jewellery_1113.py::test_a_bangle_sells_each_metal_in_three_sizes::A::_of(ceiling, 'Bangle')
 test_retail_jewellery_1113.py::test_every_sku_is_a_metal_and_the_color_is_that_metal::A::r['skus']
-test_retail_jewellery_cut3_1113.py::test_a_charm_and_a_brooch_sell_one_sku_a_metal::A::_of(build, ptype)
-test_retail_jewellery_cut3_1113.py::test_a_charm_fastens_as_it_is_drawn::A::_of(build, 'Charm')
 test_retail_jewellery_cut3_1113.py::test_a_jewellery_box_says_it_has_a_mirror_only_when_it_draws_one::A::boxes
 test_retail_jewellery_cut4_1113.py::test_a_sports_watch_is_water_resistant_and_draws_its_dial::A::_of(build, 'Analog Watch')
 test_retail_jewellery_cut4_1113.py::test_every_analog_and_digital_watch_states_its_style::A::recs
 test_retail_jewellery_range_1113.py::test_a_derived_style_keeps_the_build_its_drawing_shows::A::_pairs(build, by_id, ptype)
-test_retail_jewellery_range_1113.py::test_a_jewellery_sku_is_colored_by_its_metal::A::_of(build, ptype)
-test_retail_jewellery_range_1113.py::test_a_jewellery_sku_is_colored_by_its_metal::A::r['skus']
 test_retail_jewellery_range_1113.py::test_a_watch_strap_is_a_lug_width_of_its_audience::A::_of(build, 'Watch Strap')
-test_retail_jewellery_range_1113.py::test_each_metal_is_sold_in_each_chain_length::A::_of(build, ptype)
 test_retail_kids_depth_310.py::test_a_coat_description_with_a_list_ends_it_with_and::B::(r for r in _new_rows(templates) if r['product_type'] == 'Coat')
 test_retail_kids_depth_310.py::test_a_new_dress_states_the_neckline_its_description_names::B::dresses
 test_retail_kids_depth_310.py::test_a_sleeve_the_title_names_is_the_sleeve_attribute::A::_new_rows(templates)
@@ -659,7 +642,6 @@ test_retail_kids_dress_packs_727.py::test_a_pack_costs_less_than_that_many_singl
 test_retail_kids_dress_packs_727.py::test_a_pack_is_drawn_as_that_many_dresses_and_a_single_as_one_dress::A::rec['skus'][:7]
 test_retail_kids_dress_packs_727.py::test_a_pack_is_priced_by_the_underwear_multibuy_factor::A::row.skus()
 test_retail_knacks_722.py::test_a_knacks_drawing_carries_its_own_mark::A::knacks[:40]
-test_retail_knitwear_309.py::test_class_4_descriptions_read_as_prose::A::(x for x in decoys if x[0].klass == 4)
 test_retail_knitwear_309.py::test_every_knitwear_product_has_a_neckline_and_a_style::A::knit
 test_retail_knitwear_309.py::test_every_knitwear_product_has_two_to_four_colors::A::rows
 test_retail_knitwear_309.py::test_the_sizes_stay_realistic::A::knit
@@ -668,8 +650,6 @@ test_retail_knitwear_sleeves_434.py::test_the_drawing_shows_the_sleeve_the_attri
 test_retail_light_bulbs_498.py::test_a_light_states_a_temperature_only_where_the_light_source_comes_with_it::A::lighting
 test_retail_light_bulbs_498.py::test_every_lighting_temperature_is_the_one_kelvin_key::A::lighting
 test_retail_lighting_197.py::test_a_desk_lamp_has_one_temperature_or_a_two_ended_range_under_the_one_key::A::(export.standard_document(d) for d in DOCS if d['product_type'] == 'Desk Lamp')
-test_retail_lighting_197.py::test_a_lighting_sku_stripped_of_its_param_values_keeps_the_legacy_image_id::A::(d for d in DOCS if d['product_id'] in IDS)
-test_retail_lighting_197.py::test_a_lighting_sku_stripped_of_its_param_values_keeps_the_legacy_image_id::A::rec['skus']
 test_retail_lighting_197.py::test_a_safety_rating_and_a_shade_fitting_never_vary::A::DOCS
 test_retail_lighting_197.py::test_a_sku_that_carries_no_drawing_param_keeps_its_image_id::A::scale.templates()
 test_retail_lighting_197.py::test_a_sku_that_carries_no_drawing_param_keeps_its_image_id::A::t['skus']
@@ -683,13 +663,10 @@ test_retail_lowerbody_206.py::test_a_cycling_shorts_states_the_length_and_the_ri
 test_retail_lowerbody_206.py::test_a_jogger_states_the_cuff_and_the_fit_it_draws::A::(r for r in ROWS if r.product_type == 'Joggers')
 test_retail_lowerbody_206.py::test_a_legging_s_length_and_rise_are_the_ones_it_draws::A::(r for r in ROWS if r.product_type == 'Leggings')
 test_retail_lowerbody_206.py::test_a_shorts_states_the_length_and_the_style_it_draws::A::shorts
-test_retail_lowerbody_206.py::test_a_skirt_row_builds_its_document_without_stripping_its_shape_param::A::(r for r in lowerbody_rows.ROWS if r.product_type == 'Skirt')
 test_retail_lowerbody_206.py::test_a_skirt_states_the_shape_and_the_length_it_draws::A::skirts
-test_retail_lowerbody_206.py::test_a_tracksuit_is_sold_as_a_set_or_either_piece_in_each_size::A::(r for r in ROWS if r.product_type == 'Tracksuit')
 test_retail_lowerbody_206.py::test_a_tracksuit_states_the_top_and_the_fit_it_draws::A::tracksuits
 test_retail_lowerbody_206.py::test_every_length_a_lower_body_row_can_carry_is_drawable::A::rec['skus']
 test_retail_lowerbody_206.py::test_no_sku_key_shares_a_name_with_a_drawing_param::A::rec['skus']
-test_retail_lowerbody_206.py::test_the_leg_and_skirt_lengths_state_the_size_range_they_serve::A::(r for r in ROWS if r.product_type in ('Joggers', 'Skirt'))
 test_retail_luggage_209.py::test_a_capacity_in_litres_carries_its_millilitres_as_the_canonical_value::A::_spec(key).docs()
 test_retail_luggage_209.py::test_a_capacity_in_litres_carries_its_millilitres_as_the_canonical_value::A::holder['attributes']
 test_retail_luggage_209.py::test_a_color_class_decoy_is_not_the_color_its_query_names::A::_spec(key).decoys
@@ -717,8 +694,6 @@ test_retail_mens_depth_310.py::test_class_6_sits_in_a_short_title_and_names_its_
 test_retail_mens_depth_310.py::test_class_7_brand_is_in_the_brand_field_and_the_short_title::A::decoys
 test_retail_mens_depth_310.py::test_the_table_lists_every_decoy_once::A::mens_depth_rows.TABLE
 test_retail_misspelled_words_944.py::test_each_pair_of_pliers_draws_the_jaw_its_title_names::A::ROWS
-test_retail_misspelled_words_944.py::test_no_named_product_sits_in_its_common_words_own_category::A::_carrying(records, word)
-test_retail_misspelled_words_944.py::test_the_misspelling_is_only_ever_a_brand_or_product_name::A::_carrying(records, word)
 test_retail_misspelled_words_944.py::test_the_misspelling_is_product_text_only::B::records
 test_retail_mug_paths_602.py::test_both_category_facets_count_each_mug_once_and_a_filter_finds_all::A::rows
 test_retail_mug_paths_602.py::test_every_mug_is_one_document_carrying_both_paths::A::mugs
@@ -751,7 +726,6 @@ test_retail_plant_nodes_509.py::test_every_sage_or_olive_color_sits_on_a_type_wh
 test_retail_plant_nodes_509.py::test_every_sage_or_olive_color_sits_on_a_type_whose_allow_list_holds_it::A::records
 test_retail_plus_sizes_434.py::test_a_larger_size_is_a_row_of_the_womens_chart::A::ceiling
 test_retail_plus_sizes_434.py::test_a_larger_size_is_a_row_of_the_womens_chart::A::r['skus']
-test_retail_plus_sizes_434.py::test_the_options_and_the_sku_count_follow_the_larger_skus::A::_carrying(_womens(ceiling, 'Dresses'), '22')
 test_retail_product_word_decoys_326.py::test_blue_bull_is_a_color_word_brand_on_footwear_in_every_color_but_blue::A::dpw.BY_ID.items()
 test_retail_promotion_189.py::test_promotion_is_labelled_sale_and_holds_only_known_values::A::authored
 test_retail_real_attributes_448.py::test_a_restricted_group_is_asked_for_only_the_main_colors_it_comes_in::A::lacking.items()
@@ -791,13 +765,7 @@ test_retail_scale.py::test_skus_are_the_templates_size_run_times_a_color_subset:
 test_retail_scale_range_names_851.py::test_a_grammar_model_is_its_lead_word::A::deal.brands
 test_retail_scale_range_names_851.py::test_a_grammar_model_is_its_lead_word::A::line_grammar.NUMBERED
 test_retail_scale_range_names_851.py::test_the_report_names_the_kinds_most_of_whose_products_have_one_sku::A::single.values()
-test_retail_scarf_422.py::test_the_sku_axis_is_the_color_alone::A::(d for d in scale.templates() if d['product_id'] in IDS)
-test_retail_school_205.py::test_a_shirt_draws_a_collar_buttons_and_the_sleeve_and_pack_it_states::A::(r for r in ROWS if r.product_type == 'School Shirt')
 test_retail_school_205.py::test_a_skirt_draws_the_folds_its_style_has::A::(r for r in ROWS if r.product_type == 'School Skirt')
-test_retail_school_205.py::test_sizes_are_school_ages::A::(r for r in ROWS if r.product_type == ptype)
-test_retail_school_205.py::test_sizes_are_school_ages::A::row.skus()
-test_retail_school_205.py::test_trousers_draw_two_pockets_a_crease_and_the_fit_they_state::A::(r for r in ROWS if r.product_type == 'School Trousers')
-test_retail_school_205.py::test_trousers_run_from_three_to_sixteen_years::A::(r for r in ROWS if r.product_type == 'School Trousers')
 test_retail_seasonal_195.py::test_a_two_word_color_is_one_value_and_no_shade_name_field_exists::A::records
 test_retail_seating_196.py::test_a_handed_style_draws_its_return_on_the_side_its_orientation_names::A::ROWS
 test_retail_seating_196.py::test_a_handed_style_draws_its_return_on_the_side_its_orientation_names::A::_attr(r, 'orientation')
@@ -822,7 +790,6 @@ test_retail_softfurn_204.py::test_a_width_and_a_drop_are_measured_in_centimetres
 test_retail_softfurn_204.py::test_each_key_attribute_is_a_structured_entry_in_the_export::A::_by_type()[ptype]
 test_retail_softfurn_204.py::test_every_style_draws_as_its_own_soft_furnishing_shape::A::(s for s, _ in TYPES.values())
 test_retail_sports_265.py::test_a_grid_foam_roller_draws_one_marked_group_per_bump_and_a_smooth_one_none::A::(r for r in ROWS if r.shape == 'foam_roller')
-test_retail_sports_265.py::test_a_tent_sells_each_berth_and_the_berths_grow_with_the_price::A::(r for r in ROWS if r.product_type == 'Tent')
 test_retail_sports_tree_note_290.py::test_a_guidance_example_is_one_the_guidance_names_and_sits_on_its_own_leaf::A::rows.items()
 test_retail_sports_tree_note_290.py::test_a_leaf_never_claims_a_retailer_tree_that_was_not_compared::A::_leaf_rows().items()
 test_retail_sports_tree_note_290.py::test_a_type_the_rows_build_is_not_listed_as_not_built::A::_table('Not built')
@@ -842,7 +809,6 @@ test_retail_suits_215.py::test_no_suit_trousers_record_states_a_leg_length_or_dr
 test_retail_suits_215.py::test_suit_trousers_sell_each_leg_as_its_own_sku::A::_all('Suit Trousers')
 test_retail_suits_215.py::test_suit_trousers_sell_each_leg_as_its_own_sku::A::skus
 test_retail_swimwear_212.py::test_every_type_nests_under_the_swimwear_node_of_its_audience::A::paths.items()
-test_retail_tableware_198.py::test_a_knifes_blade_length_is_exported_with_its_unit::A::_of('Kitchen Knife')
 test_retail_tableware_198.py::test_a_knifes_image_states_no_blade_length_its_sku_does_not_sell::A::_of('Kitchen Knife')
 test_retail_tableware_198.py::test_a_knifes_image_states_no_blade_length_its_sku_does_not_sell::A::d['skus']
 test_retail_tableware_198.py::test_a_pack_size_lists_every_pack_the_skus_sell::A::DOCS
@@ -872,7 +838,6 @@ test_retail_u_sofa_1105.py::test_every_u_shaped_sofa_in_the_built_catalogue_is_d
 test_retail_underwear_drawn_values_245.py::test_a_higher_denier_is_drawn_more_opaque::A::renders.items()
 test_retail_upper_material_472.py::test_a_style_lists_one_entry_per_material_its_skus_carry::B::documents
 test_retail_upper_material_472.py::test_no_upper_material_value_holds_a_comma_or_starts_lowercase::B::documents
-test_retail_wallet_422.py::test_the_sku_axis_is_the_color_alone::A::(d for d in scale.templates() if d['product_id'] in IDS)
 test_retail_womens_depth_310.py::test_a_feature_of_a_coat_is_in_its_title_and_its_description::A::words.items()
 test_retail_womens_depth_310.py::test_a_title_reads_as_a_shop_writes_it::A::_new_rows(templates)
 test_retail_womens_depth_310.py::test_every_new_product_sells_the_six_main_colors::A::templates

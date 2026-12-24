@@ -85,7 +85,9 @@ def test_extend_writes_the_literal_eu_and_us_of_each_new_size(leaf: str) -> None
 
 
 def test_the_options_and_the_sku_count_follow_the_larger_skus(ceiling: list[dict]) -> None:
-    for r in _carrying(_womens(ceiling, "Dresses"), "22"):
+    dresses = _carrying(_womens(ceiling, "Dresses"), "22")
+    assert dresses, "no womens dress carries UK 22"
+    for r in dresses:
         ids = [s["sku"] for s in r["skus"]]
         assert len(set(ids)) == len(ids) == r["sku_count"], r["product_id"]
         key = "size_uk" if "size_uk" in r["skus"][0] else "size"

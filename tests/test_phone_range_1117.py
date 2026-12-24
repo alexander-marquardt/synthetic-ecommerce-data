@@ -98,7 +98,9 @@ def test_every_phone_has_each_case_style_and_each_protector_finish(templates):
 def test_compatible_with_names_a_model_line_of_the_build(templates, ptype):
     devices = _of(templates, "Smartphone") + _of(templates, "Tablet")
     lines = {_attrs(d)["model_line"] for d in devices}
-    for d in _of(templates, ptype):
+    products = _of(templates, ptype)
+    assert products, f"no {ptype} in the build"
+    for d in products:
         fits = _attrs(d)["compatible_with"]
         assert fits in lines, (d["product_id"], fits)
         if d["product_id"].startswith(("BRD-ECR", "BRD-ESR", "BRD-ECG")):

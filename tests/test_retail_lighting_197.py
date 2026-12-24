@@ -157,8 +157,10 @@ def test_a_sku_that_carries_no_drawing_param_keeps_its_image_id() -> None:
 
 
 def test_a_lighting_sku_stripped_of_its_param_values_keeps_the_legacy_image_id() -> None:
-    for rec in (d for d in DOCS if d["product_id"] in IDS):
+    assert DOCS, "no lighting product"
+    for rec in DOCS:
         declared = rec["drawing"].get("params") or {}
+        assert rec["skus"], rec["product_id"]
         for s in rec["skus"]:
             bare = {k: v for k, v in s.items() if k not in declared}
             assert export.drawing_id(rec, bare) == _legacy_image_id(rec, bare), s["sku"]
