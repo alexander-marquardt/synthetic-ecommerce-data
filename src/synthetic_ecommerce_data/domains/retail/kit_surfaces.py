@@ -23,7 +23,7 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
     register,
 )
-from synthetic_ecommerce_data.domains.retail.kit_garments import top, trousers
+from synthetic_ecommerce_data.domains.retail.kit_garments import top, trouser_figure
 
 
 def sweatshirt(paint: str, fill: Fill, label: str | None, neckline: str = "crew") -> list[str]:
@@ -35,10 +35,10 @@ def sweatshirt(paint: str, fill: Fill, label: str | None, neckline: str = "crew"
 def pyjamas(paint: str, fill: Fill, label: str | None) -> list[str]:
     """A pyjama set: a long-sleeved top beside its trousers, both in the record's fill."""
     shirt = top(paint, fill, None, neckline="v_neck", sleeve="long")
-    legs = trousers(paint, fill, None, fit="straight", rise="mid")
+    legs = trouser_figure(paint, fill, fit="straight", rise="mid")
     return [
         f'<g transform="translate(-12 70) scale(.6)">{"".join(shirt)}</g>',
-        f'<g transform="translate(160 70) scale(.62)">{"".join(legs)}</g>',
+        f'<g transform="translate(186 74) scale(.56)">{"".join(legs)}</g>',
     ]
 
 

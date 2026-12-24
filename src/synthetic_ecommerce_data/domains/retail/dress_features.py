@@ -179,12 +179,12 @@ class Frame:
         return (400 - x, y) if right else (x, y)
 
 
-#: The body paths of ``kit.dress`` and ``kit_garments.shirt_dress``, as frames.
+#: The bodies of ``kit.dress`` and ``kit_garments.shirt_dress``, which :mod:`dress_body` outlines.
 FRAMES = {
-    "dress": Frame(((158, 112), (200, 128), (242, 112)), ((164, 196), (200, 206), (236, 196)),
-                   ((66, 352), (200, 378), (334, 352)), ((164, 196), (110, 270), (66, 352))),
-    "shirt_dress": Frame(((158, 66), (200, 66), (242, 66)), ((148, 172), (200, 172), (252, 172)),
-                         ((94, 358), (200, 376), (306, 358)), ((148, 172), (121, 265), (94, 358))),
+    "dress": Frame(((108, 74), (200, 96), (292, 74)), ((118, 158), (200, 174), (282, 158)),
+                   ((30, 340), (200, 382), (370, 340)), ((118, 158), (44, 208), (30, 340))),
+    "shirt_dress": Frame(((128, 40), (200, 40), (272, 40)), ((122, 164), (200, 164), (278, 164)),
+                         ((36, 344), (200, 378), (364, 344)), ((122, 164), (74, 236), (36, 344))),
 }  # fmt: skip
 
 
@@ -240,35 +240,29 @@ def _broderie(f: Frame, fill: Fill) -> list[str]:
     return out
 
 
+#: A printed rose or boat, drawn about the origin and set down this much larger at each spot.
+_PRINT_SCALE = 1.5
+
+
+def _printed(f: Frame, motif: str) -> list[str]:
+    return [f'<g transform="translate({x:.1f} {y:.1f}) scale({_PRINT_SCALE})">{motif}</g>'
+            for x, y in _scatter(f)]  # fmt: skip
+
+
 def _roses(f: Frame, fill: Fill) -> list[str]:
-    out = []
-    for x, y in _scatter(f):
-        out += [
-            f'<ellipse cx="{x - 8:.1f}" cy="{y + 5:.1f}" rx="5" ry="2.6" fill="#3d6b35" '
-            f'transform="rotate(-25 {x - 8:.1f} {y + 5:.1f})"/>',
-            f'<ellipse cx="{x + 8:.1f}" cy="{y + 5:.1f}" rx="5" ry="2.6" fill="#3d6b35" '
-            f'transform="rotate(25 {x + 8:.1f} {y + 5:.1f})"/>',
-            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="#9b111e"/>',
-            _line(
-                f"M{x:.1f},{y:.1f} q3,-3 0,-4.5 q-5,0 -4.5,4.5 q1,6 7,3.5 q4,-3 1.5,-8",
-                1.1,
-                stroke="#5e0a12",
-            ),
-        ]
-    return out
+    leaves = "".join(
+        f'<ellipse cx="{x}" cy="5" rx="5" ry="2.6" fill="#3d6b35" '
+        f'transform="rotate({turn} {x} 5)"/>'
+        for x, turn in ((-8, -25), (8, 25))
+    )
+    swirl = _line("M0,0 q3,-3 0,-4.5 q-5,0 -4.5,4.5 q1,6 7,3.5 q4,-3 1.5,-8", 1.1, stroke="#5e0a12")
+    return _printed(f, f'{leaves}<circle cx="0" cy="0" r="7" fill="#9b111e"/>{swirl}')
 
 
 def _boats(f: Frame, fill: Fill) -> list[str]:
-    out = []
-    for x, y in _scatter(f):
-        out += [
-            _path(f"M{x - 9:.1f},{y + 3:.1f} L{x + 9:.1f},{y + 3:.1f} L{x + 5:.1f},{y + 8:.1f} "
-                  f"L{x - 5:.1f},{y + 8:.1f} Z", INK, 0.8),
-            _line(f"M{x:.1f},{y + 3:.1f} L{x:.1f},{y - 11:.1f}", 1.1),
-            _path(f"M{x + 1.5:.1f},{y - 10:.1f} L{x + 9:.1f},{y + 1:.1f} L{x + 1.5:.1f},"
-                  f"{y + 1:.1f} Z", "#ffffff", 0.8),
-        ]  # fmt: skip
-    return out
+    hull = _path("M-9,3 L9,3 L5,8 L-5,8 Z", INK, 0.8)
+    sail = _path("M1.5,-10 L9,1 L1.5,1 Z", "#ffffff", 0.8)
+    return _printed(f, hull + _line("M0,3 L0,-11", 1.1) + sail)
 
 
 def _tiered(f: Frame, fill: Fill) -> list[str]:
@@ -352,14 +346,14 @@ def _button_front(f: Frame, fill: Fill) -> list[str]:
 
 def _pinafore(f: Frame, fill: Fill, paint: str) -> list[str]:
     """Broad straps, a square bib with a button at each strap, and a patch pocket."""
-    strap = "M158,114 L164,48 L184,48 L180,114 Z"
+    strap = "M122,86 L136,32 L168,32 L160,92 Z"
     px, py = f.skirt(0.5, 0.3)
     return [
         _path(strap, paint),
-        _path("M242,114 L236,48 L216,48 L220,114 Z", paint),
-        _line("M170,120 L230,120 L232,192 L168,192 Z"),
-        *(f'<circle cx="{x}" cy="128" r="4" fill="#d6b56a" stroke="{INK}" stroke-width="1.2"/>'
-          for x in (176, 224)),
+        _path("M278,86 L264,32 L232,32 L240,92 Z", paint),
+        _line("M138,96 L262,96 L258,160 L142,160 Z"),
+        *(f'<circle cx="{x}" cy="106" r="6" fill="#d6b56a" stroke="{INK}" stroke-width="1.2"/>'
+          for x in (148, 252)),
         _path(f"M{px - 22:.1f},{py - 14:.1f} L{px + 22:.1f},{py - 14:.1f} L{px + 22:.1f},"
               f"{py + 12:.1f} Q{px:.1f},{py + 20:.1f} {px - 22:.1f},{py + 12:.1f} Z", paint,
               LW_DETAIL),

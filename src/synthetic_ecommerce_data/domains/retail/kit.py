@@ -384,21 +384,20 @@ def blouse(paint: str, fill: Fill, label: str | None) -> list[str]:
     ]
 
 
-#: A dress's neckline (gen#181) -> (the straps or sleeves above the bodice, the neckline drawn on it).
-#: The keys are the top kit's (``kit_garments.NECKLINES``); a dress without the param keeps the
-#: strap dress it always was.
-_STRAPS = "M164,114 L172,48 M236,114 L228,48"
-_CAPS = "M158,114 L126,150 L146,170 L168,138 M242,114 L274,150 L254,170 L232,138"
+#: A dress's neckline (gen#181) -> (its straps, or "" for cap sleeves, the neckline's edge from left
+#: to right). The keys are the top kit's (``kit_garments.NECKLINES``); a dress without the param
+#: keeps the strap dress it always was.
+DRESS_STRAPS = "M132,82 L144,33 M268,82 L256,33"
 DRESS_NECKS: dict[str, tuple[str, str]] = {
-    "crew": (_CAPS, "M168,112 Q200,134 232,112"),
-    "v_neck": (_STRAPS, "M166,112 L200,162 L234,112"),
-    "boat": (_CAPS, "M150,112 Q200,124 250,112"),
-    "scoop": (_STRAPS, "M164,112 Q200,168 236,112"),
-    "square": (_STRAPS, "M166,112 L166,138 L234,138 L234,112"),
-    "roll_neck": (_CAPS, "M176,112 L178,90 Q200,84 222,90 L224,112"),
-    "halter": ("M178,112 L196,52 M222,112 L204,52", "M172,112 Q200,122 228,112"),
-    "cowl": (_STRAPS, "M164,112 Q200,160 236,112 M172,126 Q200,152 228,126"),
-    "collar": (_CAPS, "M170,112 L184,94 L200,122 L216,94 L230,112"),
+    "crew": ("", "M160,38 Q200,76 240,38"),
+    "v_neck": (DRESS_STRAPS, "M132,83 L200,132 L268,83"),
+    "boat": ("", "M136,44 Q200,60 264,44"),
+    "scoop": (DRESS_STRAPS, "M132,83 Q200,140 268,83"),
+    "square": (DRESS_STRAPS, "M132,83 L132,108 L268,108 L268,83"),
+    "roll_neck": ("", "M164,48 L168,31 Q200,27 232,31 L236,48"),
+    "halter": ("M150,86 L192,32 M250,86 L208,32", "M150,87 Q200,106 250,87"),
+    "cowl": (DRESS_STRAPS, "M132,83 Q200,132 268,83 M142,110 Q200,146 258,110"),
+    "collar": ("", "M160,36 L200,84 L240,36"),
 }  # fmt: skip
 
 
@@ -408,21 +407,10 @@ def dress(
     """The strap dress, with the construction and pattern ``features`` its title names
     (:mod:`dress_features`, gen#922); a wrap front is its own V, so it draws no neckline cut."""
     from synthetic_ecommerce_data.domains.retail import (
-        dress_features,  # deferred: dress_features draws with this kit
+        dress_body,  # deferred: dress_body draws with this kit
     )
 
-    body = "M158,112 Q200,128 242,112 L236,196 Q290,270 334,352 Q200,378 66,352 Q110,270 164,196 Z"
-    straps, cut = DRESS_NECKS[neckline] if neckline else (_STRAPS, "")
-    under, over = dress_features.draw("dress", features, paint, fill)
-    out = [_line(straps, 5), _path(body, paint), *under]
-    if cut and "wrap" not in features.split():
-        out.append(_line(cut, 2.4))
-    return [
-        *out,
-        _line("M164,196 Q200,206 236,196", 2.2),
-        _line("M180,206 Q170,290 150,366 M220,206 Q230,290 250,366", 1.2, ' stroke-opacity=".6"'),
-        *over,
-    ]
+    return dress_body.strap_dress(paint, fill, neckline, features)
 
 
 def _jeans(paint: str, fill: Fill, legs: str) -> list[str]:
