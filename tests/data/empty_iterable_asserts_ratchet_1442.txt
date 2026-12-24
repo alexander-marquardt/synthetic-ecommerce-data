@@ -2,3 +2,1072 @@
 # (#1442). One site per line, sorted: module::function::shape::iterable.
 # tests/test_empty_iterable_asserts_1442.py refuses a site that is not listed and a line whose
 # site is gone. Only delete lines here: docs/empty-iterable-asserts.md.
+test_amish_oats_1380.py::test_amish_oats_sells_porridge_oat_bars_granola_and_oat_drinks::A::drinks
+test_amish_oats_1380.py::test_every_amish_oats_product_lists_oats_in_its_ingredients::A::amish
+test_amish_oats_1380.py::test_every_declared_amish_oats_flavor_is_built::B::(f for f in FAMILIES if AMISH in f.brands)
+test_amish_oats_1380.py::test_every_declared_amish_oats_flavor_is_built::B::fam.flavors
+test_appliances_fill_1372.py::test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::itertools.product(*PARAMS[shape].values())
+test_appliances_fill_1372.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::_templates()
+test_appliances_fill_1372.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::rec['skus']
+test_attribute_labels_one_per_quantity.py::test_the_renamed_label_is_published_under_its_new_key::A::types
+test_attribute_names.py::test_every_category_leaf_ends_in_its_own_product_noun::A::paths
+test_attribute_names.py::test_every_category_leaf_ends_in_its_own_product_noun::A::taxonomy.LEAVES.items()
+test_attribute_names.py::test_every_declared_name_passes_the_gate::A::VOCAB.items()
+test_attribute_names.py::test_every_exception_is_really_unobserved_and_justified::A::names.NAME_EXCEPTIONS.items()
+test_attribute_names.py::test_every_type_specific_entry_is_type_qualified::A::names.TYPE_SPECIFIC
+test_bags_fill_1372.py::test_a_named_strap_is_the_path_every_form_draws::A::PARAMS[shape]['bag_shape']
+test_bags_fill_1372.py::test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::itertools.product(*PARAMS[shape].values())
+test_bags_fill_1372.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::_templates(shape)
+test_bags_fill_1372.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::rec['skus']
+test_barry_plotter_925.py::test_every_description_says_it_is_from_the_films_and_a_few_titles_do_not::A::products
+test_barry_plotter_925.py::test_the_doc_states_the_counts_the_build_makes::A::barry_plotter.GROUPS
+test_barry_plotter_925.py::test_the_doc_states_the_counts_the_build_makes::A::barry_plotter.MOTIFS
+test_barry_plotter_books_1119.py::test_each_cover_prints_the_badge_of_the_motif_its_title_names::A::series
+test_barry_plotter_books_1119.py::test_every_title_is_built_from_a_motif_of_the_range_and_echoes_no_other_series::A::series
+test_barry_plotter_books_1119.py::test_seven_numbered_volumes_are_each_sold_in_the_three_formats::A::_volumes(series).items()
+test_barry_plotter_emblem_928.py::test_each_motif_has_its_own_emblem_and_the_range_studio::A::barry_plotter.MOTIFS
+test_barry_plotter_emblem_928.py::test_the_emblem_is_chosen_for_every_range_and_film_product_and_no_other::A::barry_plotter.ids()
+test_barry_plotter_emblem_928.py::test_the_emblem_is_chosen_for_every_range_and_film_product_and_no_other::A::kids_films.ids()
+test_bath_decor_fill_1372.py::test_every_form_fills_half_the_product_area_and_only_a_standing_one_has_a_ground_shadow::B::_combinations(shape)
+test_bath_decor_fill_1372.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::_templates()
+test_bath_decor_fill_1372.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::rec['skus']
+test_bath_kitchen_drawings_1022.py::test_a_pull_draws_its_backplate_only_when_it_has_one::A::kit_bath_kitchen.PARAMS['cabinet_pull']['style']
+test_bath_kitchen_drawings_1022.py::test_a_tile_panel_draws_its_tiles_and_a_gloss_tile_its_highlights::A::kit_bath_kitchen.PARAMS['tile']['form']
+test_bath_kitchen_drawings_1022.py::test_each_type_draws_through_render_in_both_finishes::A::drawings.FINISHES
+test_bath_kitchen_drawings_1022.py::test_the_drawn_count_is_the_stated_count::A::kit_bath_kitchen.PARAMS[shape][key]
+test_battered_fish_drawn_610.py::test_no_battered_fish_flavour_resolves_to_the_carton::A::BBF.flavors
+test_bearing_drawing_size_50.py::test_no_bearing_any_brand_could_offer_draws_past_the_size_cap::A::_records()
+test_bearing_drawing_size_50.py::test_no_bearing_any_brand_could_offer_draws_past_the_size_cap::A::brands.BRANDS
+test_bearing_drawing_size_50.py::test_no_bearing_any_brand_could_offer_draws_past_the_size_cap::A::products.items()
+test_bicycle_level_1049.py::test_every_sku_of_a_bicycle_spans_most_of_the_figure_area::A::rec['skus']
+test_bolt_page_pack.py::test_a_page_pack_follows_the_census_counts_and_never_falls_as_the_draw_rises::A::counts.items()
+test_brand_marks.py::test_every_brands_name_is_drawn_inside_the_plate_and_clear_of_its_mark::B::boxes
+test_brand_marks.py::test_every_brands_name_is_drawn_inside_the_plate_and_clear_of_its_mark::B::brands.BY_NAME
+test_brand_marks.py::test_no_golden_figure_reaches_the_plate::B::_golden_parents()
+test_brand_marks.py::test_no_golden_figure_reaches_the_plate::B::records
+test_brand_marks.py::test_no_golden_figure_reaches_the_plate::B::sheet.figure_boxes(figure_fn(dict(record)).figure, scale)
+test_bread_fill_1126.py::test_a_400g_loaf_is_drawn_at_nine_tenths_of_its_800g::A::_breads()
+test_bread_fill_1126.py::test_a_400g_loaf_is_drawn_at_nine_tenths_of_its_800g::A::rec['skus']
+test_bread_fill_1126.py::test_each_form_draws_its_own_outline_and_every_loaf_has_a_highlight_and_shade::A::_breads()
+test_bread_fill_1126.py::test_each_of_the_six_crusts_has_its_own_color_and_texture::A::looks.values()
+test_bread_fill_1126.py::test_the_800g_loaf_is_drawn_larger_than_its_400g::A::_breads()
+test_breadth.py::test_every_breadth_row_publishes_material::A::breadth.rows()
+test_breadth.py::test_every_row_declares_a_valid_price_range::A::breadth.rows()
+test_breadth.py::test_every_row_yields_valid_skus::A::emit.iter_drawings(catalog)
+test_breadth.py::test_finish_never_plates_a_stainless_material::B::built.lines
+test_breadth.py::test_spec_quality_is_a_top_level_field_not_a_nested_attribute::A::catalog.lines
+test_breadth.py::test_spec_quality_reaches_neither_search_text_nor_a_facet::A::emit.iter_flat(catalog)
+test_breadth_figures_873.py::test_every_sku_of_a_product_shares_its_angle_and_look_on_white_paper::A::drawn
+test_build_streams_by_type_952.py::test_the_streamed_build_writes_what_the_whole_catalog_does::A::enumerate(pairs, 1)
+test_care_words_666.py::test_the_scale_and_grocery_deals_of_a_care_family_share_no_word::A::line_grammar.CARE
+test_carrot_computer_1376.py::test_no_other_brand_sells_a_carrot_device::A::templates
+test_carrot_look_1387.py::test_a_cut_top_records_no_spread_and_any_other_top_its_spread::A::IDS
+test_carrot_look_1387.py::test_rainbow_carrots_draw_three_or_more_rainbow_colors_and_plain_ones_one::A::IDS
+test_catalog_brands_voice.py::test_a_pack_quantity_is_only_ever_the_records_own::A::golden
+test_catalog_brands_voice.py::test_a_pack_quantity_is_only_ever_the_records_own::A::pack.finditer(doc['title'] + ' ' + doc['description'])
+test_catalog_brands_voice.py::test_every_bearing_is_a_real_table_entry_with_its_own_dimensions::A::request.getfixturevalue(which)
+test_catalog_brands_voice.py::test_every_must_stock_example_is_stocked_at_100k::A::MUST_STOCK
+test_catalog_brands_voice.py::test_every_sampled_drawing_is_in_its_own_brands_house_style::A::(GOLDEN / 'nested.jsonl').read_text('utf-8').splitlines()
+test_catalog_brands_voice.py::test_two_brands_of_a_type_do_not_all_read_alike::A::openings.values()
+test_catalog_coverage.py::test_no_document_carries_a_grading_from_the_other_measurement_system::B::flat_docs
+test_catalog_coverage.py::test_one_thread_size_is_not_locked_to_one_grading_or_one_finish::B::sorted(lines.items())
+test_catalog_coverage.py::test_the_lengths_published_for_that_size_are_the_standards_own::B::doc['facets'].get('length', [])
+test_catalog_coverage.py::test_the_lengths_published_for_that_size_are_the_standards_own::B::flat_docs
+test_catalog_emit.py::test_a_dimension_carries_its_split_parts_on_one_entry::A::doc['attributes']
+test_catalog_emit.py::test_a_dimension_carries_its_split_parts_on_one_entry::A::emit.iter_flat(CATALOG)
+test_catalog_emit.py::test_a_metric_tap_publishes_pitch_in_mm_and_an_inch_tap_threads_per_inch_in_tpi::A::doc['variants']
+test_catalog_emit.py::test_a_metric_tap_publishes_pitch_in_mm_and_an_inch_tap_threads_per_inch_in_tpi::A::emit.iter_nested(CATALOG)
+test_catalog_emit.py::test_a_product_shows_its_first_variants_drawing::A::emit.iter_nested(CATALOG)
+test_catalog_emit.py::test_an_unmeasured_attribute_omits_the_unit_parts_rather_than_nulling_them::A::doc['attributes']
+test_catalog_emit.py::test_an_unmeasured_attribute_omits_the_unit_parts_rather_than_nulling_them::A::emit.iter_flat(CATALOG)
+test_catalog_emit.py::test_every_sku_names_its_own_drawing::A::emit.iter_flat(CATALOG)
+test_catalog_emit.py::test_sanitize_produces_a_legal_field_name::A::doc['facets']
+test_catalog_emit.py::test_the_base_url_is_configurable_and_a_trailing_slash_does_not_double_up::A::emit.iter_flat(CATALOG, 'https://example.invalid/i/')
+test_catalog_emit.py::test_the_multivalued_attribute_becomes_several_entries_under_one_name::A::emit.iter_flat(CATALOG)
+test_catalog_emit.py::test_the_nested_shape_carries_the_same_urls_as_the_flat_one::A::doc['variants']
+test_catalog_emit.py::test_the_nested_shape_carries_the_same_urls_as_the_flat_one::A::emit.iter_nested(CATALOG)
+test_catalog_emit.py::test_the_searchable_text_reaches_attribute_values::A::emit.iter_flat(CATALOG)
+test_catalog_facts.py::test_an_end_mill_title_names_its_diameter_and_length_of_cut_alone::B::docs
+test_catalog_facts.py::test_an_inch_bearing_claims_no_metric_bearing_standard::B::docs
+test_catalog_facts.py::test_each_metric_series_is_in_rating_order_by_bore::B::itertools.pairwise(rows)
+test_catalog_facts.py::test_each_metric_series_is_in_rating_order_by_bore::B::sorted(by_series.items())
+test_catalog_facts.py::test_every_bearing_is_rated_by_its_table::A::docs
+test_catalog_facts.py::test_every_metric_bearing_has_its_iso_15_boundary_dimensions::B::docs
+test_catalog_facts.py::test_no_end_mill_shank_is_thinner_than_its_cutter::B::docs
+test_catalog_facts.py::test_no_finish_or_hardness_the_material_cannot_have::B::docs
+test_catalog_facts.py::test_only_a_size_is_called_a_size::A::docs
+test_catalog_facts.py::test_only_a_size_is_called_a_size::A::match.group(1).split(' / ')
+test_catalog_generate.py::test_a_child_never_redefines_a_name_its_line_already_carries::A::catalog.lines
+test_catalog_generate.py::test_a_child_never_redefines_a_name_its_line_already_carries::A::line.children
+test_catalog_generate.py::test_a_product_shows_its_first_variants_image::A::catalog.lines
+test_catalog_generate.py::test_a_zero_axis_variant_states_the_values_its_product_carries_for_it::A::attribute.values or (attribute.value,)
+test_catalog_generate.py::test_a_zero_axis_variant_states_the_values_its_product_carries_for_it::A::catalog.lines
+test_catalog_generate.py::test_a_zero_axis_variant_states_the_values_its_product_carries_for_it::A::line.attributes
+test_catalog_generate.py::test_every_child_has_a_title_and_a_price::A::catalog.all_skus()
+test_catalog_generate.py::test_every_leaf_is_its_types_own_self_describing_plural::A::taxonomy.LEAVES.items()
+test_catalog_generate.py::test_every_line_carries_line_constant_attributes_and_every_child_varies::A::catalog.lines
+test_catalog_generate.py::test_fasteners_carry_their_standard_as_provenance_and_tools_do_not::A::catalog.lines
+test_catalog_generate.py::test_no_record_points_at_an_image_of_a_different_kind_of_product::A::catalog.all_skus()
+test_catalog_generate.py::test_no_screw_or_bolt_line_publishes_a_length_under_head_and_each_publishes_length::A::catalog.all_skus()
+test_catalog_grouped.py::test_a_product_title_names_no_sku_value::A::full.lines
+test_catalog_grouped.py::test_a_product_title_names_no_sku_value::A::seen.items()
+test_catalog_grouped.py::test_a_product_title_names_no_sku_value::A::values
+test_catalog_grouped.py::test_the_sku_total_holds::A::grouped.REACH
+test_catalog_noncopy.py::test_a_part_number_can_never_wear_a_reference_code::A::issued
+test_catalog_noncopy.py::test_no_generated_record_matches_a_bundled_fixture::A::catalog.all_skus()
+test_catalog_noncopy.py::test_the_bundled_fixtures_are_in_the_reference_set::A::FIXTURES.values()
+test_catalog_standards.py::test_every_thread_designation_parses::A::standards.available_sizes('ASME B18.3')
+test_catalog_standards.py::test_every_thread_designation_parses::A::standards.available_sizes('ISO 4762')
+test_catalog_standards.py::test_provenance_names_every_upstream_repository_and_licence::A::repos
+test_catalog_titles.py::test_every_title_names_a_value_that_is_this_skus_alone_in_its_line::B::_per_quantity(by_line)
+test_catalog_titles.py::test_every_title_names_a_value_that_is_this_skus_alone_in_its_line::B::docs
+test_catalog_titles.py::test_the_description_is_derived_and_not_a_second_source_of_truth::B::flat_docs
+test_catalog_titles.py::test_the_description_is_derived_and_not_a_second_source_of_truth::B::tail.split(', ')
+test_catalog_titles.py::test_the_description_says_something_the_title_did_not::B::flat_docs
+test_catalog_vocab.py::test_each_type_declares_both_line_and_sku_scoped_attributes::A::VOCAB.items()
+test_catalog_vocab.py::test_presence_rates_are_probabilities::A::VOCAB.items()
+test_catalog_vocab.py::test_presence_rates_are_probabilities::A::specs
+test_catalogue_mix_837.py::test_each_row_names_its_domain_and_a_listed_department_or_a_new_one::A::rows
+test_catalogue_mix_837.py::test_every_growing_row_names_its_own_family_issue::A::rows
+test_ceiling_artifact_539.py::test_a_killed_worker_leaves_its_modules_peaks_and_the_module_it_was_in::A::rows
+test_chocolate_brand_1125.py::test_a_branded_pack_fills_half_its_product_area_and_stays_on_its_sheet::A::_records()
+test_chocolate_brand_1125.py::test_a_branded_pack_fills_half_its_product_area_and_stays_on_its_sheet::A::rec['skus']
+test_chocolate_fill_1125.py::test_each_box_and_bag_sku_draws_its_own_pack_size_unscaled::A::_pack_records()
+test_chocolate_fill_1125.py::test_each_box_and_bag_sku_draws_its_own_pack_size_unscaled::A::rec['skus']
+test_chocolate_fill_1125.py::test_each_hot_chocolate_and_orange_sku_draws_its_own_pack_size_unscaled::A::_single_records()
+test_chocolate_fill_1125.py::test_each_hot_chocolate_and_orange_sku_draws_its_own_pack_size_unscaled::A::rec['skus']
+test_chocolate_fill_1125.py::test_each_sku_draws_its_own_pack_size_unscaled::A::_records()
+test_chocolate_fill_1125.py::test_each_sku_draws_its_own_pack_size_unscaled::A::rec['skus']
+test_chocolate_fill_1125.py::test_every_bar_style_draws_the_chocolate_its_flavour_is_made_of::A::_records()
+test_chocolate_shapes_1125.py::test_each_cups_and_peanuts_sku_draws_its_own_pack_size_unscaled::A::_flavour_records().values()
+test_chocolate_shapes_1125.py::test_each_cups_and_peanuts_sku_draws_its_own_pack_size_unscaled::A::rec['skus']
+test_ci_cancel_on_red_1175.py::test_no_job_needs_a_cancel_job::A::_jobs().items()
+test_ci_heavy_shards_1035.py::test_two_heavy_modules_that_cannot_meet_stay_apart::A::shards
+test_ci_select_495.py::test_each_row_of_the_scan_table_is_a_scan_of_its_file::A::ci_select.SCAN_SCOPES.items()
+test_ci_select_495.py::test_each_row_of_the_scan_table_is_a_scan_of_its_file::A::paths
+test_ci_select_495.py::test_each_row_of_the_scan_table_is_a_scan_of_its_file::A::rows.items()
+test_ci_select_495.py::test_every_test_that_imports_a_module_is_selected_when_that_module_changes::A::sorted(_import_closure(test, unread if test in listed else cache))
+test_ci_select_495.py::test_the_tables_name_files_that_exist::A::ci_select.SMOKE
+test_ci_shard_memory_1230.py::test_no_shard_of_the_committed_plans_outgrows_its_container::A::ci_shards.deal(files, count, weights, peaks=peaks, spread=spread)
+test_ci_shard_memory_1230.py::test_the_839_files_are_dealt_once_the_split_module_holds_its_own_peak::A::shards
+test_ci_shards_348.py::test_a_job_level_env_reads_no_runner_context::A::(job.get('env') or {}).items()
+test_ci_shards_348.py::test_a_job_level_env_reads_no_runner_context::A::_jobs().items()
+test_ci_shards_348.py::test_a_split_file_is_listed_in_every_shard_and_weighs_its_share_in_each::A::shards
+test_ci_shards_348.py::test_no_ci_job_runs_pytest_on_one_worker::A::_jobs().items()
+test_ci_shards_348.py::test_the_workflow_s_own_shard_count_covers_every_file_through_the_script::A::range(1, count + 1)
+test_color_word_brands_312.py::test_a_built_decoy_offers_exactly_its_one_true_color::A::decoys
+test_color_word_brands_312.py::test_a_drawing_lockup_text_equals_the_brand_field::A::decoys
+test_color_word_brands_312.py::test_every_name_is_invented::A::names
+test_color_word_brands_312.py::test_no_attribute_states_the_color_word::A::decoys
+test_color_word_brands_312.py::test_no_attribute_states_the_color_word::A::decoys
+test_color_word_brands_312.py::test_the_color_word_sits_in_a_short_title_and_in_the_brand_or_line::A::decoys
+test_color_word_brands_312.py::test_the_rows_state_their_true_color_and_the_word::A::decoys
+test_compatibility_text.py::test_a_diameter_query_has_a_pitch_to_choose::A::THREADED.items()
+test_compatibility_text.py::test_a_fine_pitch_metric_screw_claims_no_coarse_thread_standard::A::docs
+test_compatibility_text.py::test_a_metric_designation_is_searchable_by_its_diameter::A::_published(doc).values()
+test_compatibility_text.py::test_a_metric_designation_is_searchable_by_its_diameter::A::docs
+test_compatibility_text.py::test_every_drive_size_is_a_nominal_key::B::docs
+test_compatibility_text.py::test_every_inch_tap_drill_is_the_named_drill_and_cuts_a_usable_thread::A::compat.TAP_DRILLS_INCH.items()
+test_compatibility_text.py::test_every_metric_tap_drill_is_the_diameter_less_the_pitch::A::compat.TAP_DRILLS_METRIC.items()
+test_compatibility_text.py::test_every_thread_is_a_real_designation_and_its_thread_type_says_which::A::docs
+test_compatibility_text.py::test_no_record_carries_another_products_attributes::A::docs
+test_compatibility_text.py::test_the_text_carries_at_most_one_sentence_and_the_description_none::A::docs
+test_coolant_fed_drawn_9.py::test_every_end_mill_in_the_committed_catalog_shows_the_coolant_it_publishes::B::(GOLDEN / 'nested.jsonl').read_text('utf-8').splitlines()
+test_coolant_fed_drawn_9.py::test_every_end_mill_in_the_committed_catalog_shows_the_coolant_it_publishes::B::parent['variants']
+test_core_domain_128.py::test_the_industrial_domain_registers_its_figures::A::PACK_TYPES
+test_cross_category_brands_721.py::test_every_tv_and_volt_meter_sits_in_its_node::A::templates
+test_cups.py::test_the_committed_proof_runs_the_control_with_the_policy_on::A::rec['policy'][:3]
+test_dairy_fill_1128.py::test_a_larger_pack_of_a_line_draws_a_wider_pack::A::_records()[code]
+test_dairy_fill_1128.py::test_a_milk_jug_cap_is_the_color_of_its_skus_fat_level::A::_skus('MLK')
+test_dairy_fill_1128.py::test_a_plain_yogurt_shows_white_and_a_fruit_one_its_color_and_fruit::A::_skus('YOG')
+test_dairy_fill_1128.py::test_each_sku_of_a_mixed_line_draws_its_own_fat_level::A::caps.values()
+test_dairy_fill_1128.py::test_each_sku_of_a_yogurt_line_draws_its_own_flavor_and_pack::A::_records()['YOG']
+test_dairy_fill_1128.py::test_each_sku_of_a_yogurt_line_draws_its_own_flavor_and_pack::A::drawn.values()
+test_dairy_fill_1128.py::test_every_milk_pack_has_a_gloss_and_stands_on_a_ground_shadow::A::_records()[code][:5]
+test_dairy_fill_1128.py::test_every_yogurt_pack_has_a_gloss_and_stands_on_a_ground_shadow::A::_skus('YOG')[:10]
+test_declared_copy_roles_75.py::test_a_set_screw_names_the_hex_key_it_takes::A::_of(fresh, SET_SCREW)
+test_decor_drawings_1022.py::test_a_statue_stands_on_a_plinth_only_when_it_says_so::A::kit_decor_pieces.PARAMS['garden_statue']['form']
+test_decor_drawings_1022.py::test_each_type_draws_through_render_in_both_finishes::A::drawings.FINISHES
+test_decor_drawings_1022.py::test_every_form_draws_each_of_its_other_values_apart::A::kit_decor_pieces.PARAMS.items()
+test_decor_drawings_1022.py::test_every_form_draws_each_of_its_other_values_apart::A::params.items()
+test_decor_drawings_1022.py::test_every_form_draws_each_of_its_other_values_apart::A::params['form']
+test_decor_drawings_1022.py::test_framed_wall_art_draws_a_frame_round_each_panel_and_a_canvas_none::A::kit_decor_pieces.PARAMS['wall_art']['panels']
+test_decor_drawings_1022.py::test_the_drawn_count_is_the_stated_count::A::forms
+test_decor_drawings_1022.py::test_the_drawn_count_is_the_stated_count::A::kit_decor_pieces.PARAMS[shape][key]
+test_department_rates_1044.py::test_each_module_names_one_department_and_its_docstring_says_why::A::department_rates.modules()
+test_dependency_review_1180.py::test_the_table_has_one_reviewed_row_for_each_declared_dependency::A::sorted(_declared())
+test_dependency_review_copy_1180.py::test_ruff_leaves_the_copied_files_alone::A::_verify_pin().COPIED_DIRS
+test_drawing_manifest_924.py::test_every_retail_image_has_one_row_and_its_drawing_renders_that_image::A::rec['skus']
+test_drawing_primitives_74.py::test_every_pinned_type_still_draws_from_the_generated_catalog::A::catalog.lines
+test_drawing_primitives_74.py::test_every_pinned_type_still_draws_from_the_generated_catalog::A::line.children
+test_drawings_render_1022.py::test_no_shape_names_a_param_as_an_attribute_render_reads_itself::A::drawings.PROPORTIONS
+test_drawings_render_1022.py::test_render_returns_a_well_formed_svg_in_each_finish::A::drawings.FINISHES
+test_dress_features_922.py::test_each_feature_draws_a_mark_the_plain_shape_lacks::B::sorted(dress_features.DRAWN[shape])
+test_drill_bushing_ladder_50.py::test_no_drill_bushing_line_of_the_moved_seed_has_siblings_drawn_alike::B::lines
+test_drill_bushing_ladder_50.py::test_no_two_neighbouring_bores_of_any_line_draw_alike::B::enumerate(bushings.ROWS)
+test_drill_bushing_ladder_50.py::test_no_two_neighbouring_bores_of_any_line_draw_alike::B::itertools.pairwise(sheets)
+test_drill_bushing_ladder_50.py::test_no_two_neighbouring_bores_of_any_line_draw_alike::B::row['lengths']
+test_drill_bushing_ladder_50.py::test_the_ladder_keeps_every_fractional_bore_and_thins_only_number_and_letter_drills::A::enumerate(bushings.ROWS)
+test_drill_bushing_ladder_50.py::test_the_ladder_keeps_every_fractional_bore_and_thins_only_number_and_letter_drills::A::row['lengths']
+test_drinks_fill_1372.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::_skus(shape)
+test_end_mill_ends_drawn_9.py::test_every_end_mill_in_the_committed_catalog_is_drawn_with_the_ends_it_publishes::B::(GOLDEN / 'nested.jsonl').read_text('utf-8').splitlines()
+test_end_mill_ends_drawn_9.py::test_every_end_mill_in_the_committed_catalog_is_drawn_with_the_ends_it_publishes::B::parent['variants']
+test_end_mill_neck_859.py::test_a_neck_is_at_least_the_length_of_cut_and_shorter_than_the_tool::A::clean
+test_end_mill_neck_859.py::test_a_neck_is_at_least_the_length_of_cut_and_shorter_than_the_tool::A::line
+test_end_mill_neck_859.py::test_a_stated_neck_is_a_standard_reach_the_tool_fits_in_its_length_of_cuts_unit::A::clean
+test_end_mill_neck_859.py::test_a_stated_neck_is_a_standard_reach_the_tool_fits_in_its_length_of_cuts_unit::A::line
+test_end_mill_neck_859.py::test_only_a_reduced_neck_lines_tools_state_a_neck_and_each_that_fits_does::A::by_cut.values()
+test_end_mill_neck_859.py::test_only_a_reduced_neck_lines_tools_state_a_neck_and_each_that_fits_does::A::clean
+test_end_mill_neck_859.py::test_only_a_reduced_neck_lines_tools_state_a_neck_and_each_that_fits_does::A::line
+test_end_mill_neck_859.py::test_only_a_reduced_neck_lines_tools_state_a_neck_and_each_that_fits_does::A::zip(line, stating, strict=True)
+test_face_cream_cream_sofa_541.py::test_the_furniture_decoys_sit_in_home_furniture_under_their_own_leaf::A::family.items()
+test_facet_control_rule.py::test_every_declaration_agrees_with_the_data_it_describes::A::evidenced
+test_fill_appliances_1211.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::rec['skus']
+test_fill_appliances_1211.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::scale.templates()
+test_fill_breadth_1216.py::test_every_look_has_one_outline::A::values
+test_fill_breadth_1216.py::test_every_size_and_angle_fills_the_floor_with_a_highlight_and_a_shadow::A::_measured(key)
+test_fill_cleaning_1213.py::test_every_sold_param_and_main_color_fills_its_floor::B::MAIN_COLORS.items()
+test_fill_drills_1215.py::test_every_param_and_main_color_fills_half_the_area_with_a_highlight_and_a_shadow::B::product(_params(shape), MAIN_COLORS.items())
+test_fill_drills_1215.py::test_every_sku_fills_half_the_area_with_a_highlight_and_a_shadow::A::scale.templates()
+test_fill_drills_1215.py::test_the_drawing_stays_inside_the_product_area::A::_params(shape)
+test_fill_electronics_1210.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::rec['skus']
+test_fill_electronics_1210.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::scale.templates()
+test_fill_floor_1373.py::test_every_redraw_entry_names_an_issue_and_its_measured_area::A::load()['redraw'].items()
+test_fill_hammers_1215.py::test_every_size_handle_and_angle_fills_the_floor_with_a_highlight_and_a_shadow::A::_areas(key)
+test_fill_hammers_1215.py::test_the_record_s_handle_grip_and_face_are_drawn::A::enumerate(drawn)
+test_fill_safety_hand_1217.py::test_the_pair_is_centred_and_inside_the_figure_area_at_every_angle::A::cut_resistant_gloves.HAND_SIZES
+test_fill_safety_hand_1217.py::test_the_pair_is_centred_and_inside_the_figure_area_at_every_angle::A::product_look.ORIENTATIONS['any']
+test_fill_tool_sets_1215.py::test_the_longest_drawing_is_under_the_byte_budget_in_every_brand::A::product(brands.BRANDS, longest.values())
+test_film_emblems_904.py::test_each_colored_blue_balloon_product_has_one_color_its_title_names::A::_balloon(films)
+test_film_emblems_904.py::test_every_film_sku_image_sets_its_studios_licence_line::A::images
+test_film_emblems_904.py::test_the_product_is_drawn_clear_of_the_licence_line::A::images
+test_fold_variants_1023.py::test_the_ceiling_folds_styles_that_draw_one_picture::A::keys
+test_fold_variants_1023.py::test_two_styles_that_differ_in_an_unseen_value_are_one_product::A::folded
+test_food_titles_729.py::test_a_planted_decoy_draws_from_its_own_stream::A::range(sum((code == fam.code for code, *_ in DECOY_ANCHORS)))
+test_food_titles_729.py::test_a_planted_decoy_draws_from_its_own_stream::A::sorted(FAMILIES, key=lambda f: f.depth)
+test_food_titles_729.py::test_every_food_kind_has_a_row_of_real_style_words::A::SPECS.items()
+test_footwear.py::test_closures_and_materials_are_attributes_a_filter_reads::A::DOCS
+test_footwear.py::test_departments_paths_and_brands_hold_the_corpus_rules::A::DOCS
+test_footwear.py::test_each_size_system_is_its_own_field_read_from_the_audiences_chart::A::DOCS
+test_footwear.py::test_each_size_system_is_its_own_field_read_from_the_audiences_chart::A::d['skus']
+test_footwear.py::test_every_footwear_drawing_is_well_formed_and_shows_its_material::A::DOCS
+test_footwear.py::test_option_lists_are_the_sku_set::A::DOCS
+test_footwear.py::test_two_to_six_colors_each_with_one_material_and_family::A::DOCS
+test_footwear.py::test_two_to_six_colors_each_with_one_material_and_family::A::d['skus']
+test_footwear.py::test_width_is_a_selector_and_wide_is_cut_only_in_its_sizes::A::DOCS
+test_footwear.py::test_width_is_a_selector_and_wide_is_cut_only_in_its_sizes::A::d['skus']
+test_furniture_fill_1214.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::rec['skus']
+test_furniture_fill_1214.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::scale.templates()
+test_furniture_level_1095.py::test_no_sku_of_a_furniture_product_is_turned::A::rec['skus']
+test_furniture_level_1095.py::test_no_sku_of_a_lamp_garden_furniture_or_crib_product_is_turned::A::rec['skus']
+test_garment_style_table_511.py::test_a_decoy_exemplar_is_chosen_inside_the_table::A::decoy_apparel.build(base)
+test_garment_style_table_511.py::test_a_dress_that_states_no_neckline_draws_one_its_style_allows::A::neckline_rows.complete(recs)
+test_garment_style_table_511.py::test_a_title_length_word_is_the_length_attribute::A::templates
+test_generator_defects_reseed_50.py::test_a_key_stock_window_that_already_tells_its_bars_apart_is_kept::A::range(n)
+test_generator_defects_reseed_50.py::test_a_nut_records_the_magnitude_each_length_was_published_from::A::draft.children
+test_generator_defects_reseed_50.py::test_a_nut_records_the_magnitude_each_length_was_published_from::A::lengths.items()
+test_generator_defects_reseed_50.py::test_every_key_stock_bar_has_a_width_or_height_no_other_bar_in_its_line_has::A::range(len(key_stock.SECTIONS))
+test_geometry_27.py::test_every_brands_ink_is_its_brand_book_ink::A::BRAND_BOOK
+test_glued_thread_sizes.py::test_every_written_part_is_a_glued_size_the_record_names::B::PART.findall(_copy(doc))
+test_glued_thread_sizes.py::test_every_written_part_is_a_glued_size_the_record_names::B::docs
+test_golden_pins_reseed_50.py::test_a_catalog_built_with_another_seed_has_every_pin_restated::A::golden_pins.SKU_RULES
+test_goods_fill_1212.py::test_a_carded_pack_draws_every_item_its_title_counts_once::A::rec['skus']
+test_goods_fill_1212.py::test_a_carded_pack_draws_every_item_its_title_counts_once::A::scale.templates()
+test_goods_fill_1212.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::rec['skus']
+test_goods_fill_1212.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::scale.templates()
+test_grocery_154.py::test_a_flat_sku_states_its_own_variants_allergens::A::rows.items()
+test_grocery_154.py::test_a_product_states_the_union_of_its_skus_allergens_and_the_common_diet::A::filter(food, docs())
+test_grocery_154.py::test_an_allergen_or_a_claim_never_feeds_the_search_text::B::grocery.flat(list(docs()))
+test_grocery_154.py::test_an_allergen_warning_is_a_facet_only_never_a_flat_attribute::A::rows
+test_grocery_154.py::test_every_dietary_label_agrees_with_the_allergens::B::d['variants']
+test_grocery_154.py::test_every_dietary_label_agrees_with_the_allergens::B::filter(food, docs())
+test_grocery_154.py::test_every_food_fact_is_a_flat_facet_equal_to_what_the_sku_states::A::grocery.flat(list(docs()))
+test_grocery_154.py::test_every_food_sku_states_an_allergen_at_most_once_and_never_both_ways::B::d['variants']
+test_grocery_154.py::test_every_food_sku_states_an_allergen_at_most_once_and_never_both_ways::B::filter(food, docs())
+test_grocery_154.py::test_no_flat_sku_contains_what_another_flavor_of_its_style_contains::B::grocery.flat(list(docs()))
+test_grocery_beer_oranges_161.py::test_a_beer_contains_gluten_and_a_lager_need_not_say_beer::A::beers()
+test_grocery_beer_oranges_161.py::test_a_beer_contains_gluten_and_a_lager_need_not_say_beer::A::d['variants']
+test_grocery_beer_oranges_161.py::test_a_product_has_exactly_one_category_path_in_both_outputs::A::docs()
+test_grocery_beer_oranges_161.py::test_a_product_has_exactly_one_category_path_in_both_outputs::A::flat()
+test_grocery_beer_oranges_161.py::test_beer_battered_fish_contains_gluten_and_is_not_vegetarian::A::d['variants']
+test_grocery_beer_oranges_161.py::test_every_fish_product_contains_fish_and_nothing_else_does::A::d['variants']
+test_grocery_beer_oranges_161.py::test_every_fish_product_contains_fish_and_nothing_else_does::A::docs()
+test_grocery_beer_oranges_161.py::test_the_oranges_leaf_holds_oranges_blood_oranges_segments_and_easy_peelers::A::leaf
+test_grocery_halal_kosher_1131.py::test_a_certification_is_the_products_own_draw_and_only_in_its_categories::A::_skus()
+test_grocery_halal_kosher_1131.py::test_every_certified_category_holds_both_values_and_others_hold_none::A::CERTIFICATION
+test_grocery_halal_kosher_1131.py::test_no_sku_is_halal_on_pork_or_alcohol::A::_skus()
+test_grocery_halal_kosher_1131.py::test_no_sku_is_kosher_on_pork_shellfish_or_meat_with_milk::A::_skus()
+test_grocery_halal_kosher_1131.py::test_no_sku_is_vegan_on_milk_egg_meat_fish_or_honey::A::_skus()
+test_grocery_halal_kosher_1131.py::test_pork_and_shellfish_flags_each_imply_meat_and_pork_is_the_named_flavors::A::fam.flavors
+test_grocery_halal_kosher_1131.py::test_pork_and_shellfish_flags_each_imply_meat_and_pork_is_the_named_flavors::A::grocery_rows.FAMILIES
+test_grocery_ingredients_154.py::test_a_food_product_and_each_of_its_skus_lists_five_to_twenty_ingredients::B::docs()
+test_grocery_ingredients_154.py::test_a_product_lists_the_ingredients_every_one_of_its_variants_lists::B::d['variants']
+test_grocery_ingredients_154.py::test_a_product_lists_the_ingredients_every_one_of_its_variants_lists::B::docs()
+test_grocery_ingredients_154.py::test_a_vegan_sku_lists_no_animal_ingredient_and_a_vegetarian_no_meat::B::flat()
+test_grocery_ingredients_154.py::test_an_allergen_source_is_listed_iff_the_allergen_is_contained::B::items
+test_grocery_ingredients_154.py::test_no_text_names_a_traced_allergen_unless_the_ingredients_do::B::flat()
+test_grocery_ingredients_154.py::test_no_text_names_a_traced_allergen_unless_the_ingredients_do::B::stated(r, 'may_contain') - named
+test_grocery_ingredients_154.py::test_the_flat_file_carries_ingredients_top_level_and_as_a_facet_not_an_attribute::A::rows
+test_grocery_juice_children_299.py::test_each_declared_label_exception_still_fires_and_has_a_reason::A::tree_guard.LABEL_EXCEPTIONS.items()
+test_grocery_produce_pack_prices.py::test_every_pack_price_is_plausible::A::_packs(fam)
+test_grocery_produce_pack_prices.py::test_every_pack_price_is_plausible::A::fam.brands
+test_grocery_scent_depth_154.py::test_a_scent_style_describes_its_own_product_not_a_multi_surface_spray::A::records()
+test_grocery_scent_depth_154.py::test_a_scented_sku_is_told_apart_by_attribute_not_by_title::A::records()
+test_grocery_steak_grapes_296.py::test_dairy_free_means_no_milk_contained_or_traced::A::rows
+test_ground_truth_1446.py::test_a_pack_sku_was_made_with_its_own_quantity::A::zip(_rows(built / ground_truth.FILE), flat, strict=True)
+test_hammers_305.py::test_each_kind_carries_three_decoys_of_each_class_and_their_attributes_stay_true::A::lines.values()
+test_hand_drinks_1127.py::test_each_hand_written_drink_covers_its_floor_and_spans_the_height::B::rows
+test_hand_drinks_1127.py::test_each_hand_written_drink_draws_the_container_its_size_is_sold_in::A::rows
+test_hand_drinks_1127.py::test_each_hand_written_drink_shows_its_own_color_and_its_label::A::rows
+test_hand_drinks_1127.py::test_the_whisky_rows_beside_them_keep_their_bottle::A::SPIRITS
+test_helix_angle_numeric_facet_120.py::test_every_displayed_helix_angle_has_its_numeric_facet::B::doc['attributes']
+test_helix_angle_numeric_facet_120.py::test_every_displayed_helix_angle_has_its_numeric_facet::B::end_mills
+test_helix_angle_numeric_facet_120.py::test_the_numeric_facet_is_the_degrees_the_entry_carries::A::doc['attributes']
+test_helix_angle_numeric_facet_120.py::test_the_numeric_facet_is_the_degrees_the_entry_carries::A::end_mills
+test_home_furniture_drawings_1022.py::test_the_drawn_count_is_the_stated_count::A::kit_home_furniture.PARAMS[shape][key]
+test_home_furniture_fill_1372.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::rec['skus']
+test_home_furniture_fill_1372.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::scale.templates()
+test_home_variants_1022.py::test_a_kids_rug_draws_its_motif_and_a_plain_rug_none::A::kit_softfurn.RUG_PARAMS['motif']
+test_home_variants_1022.py::test_each_variant_draws_through_render_in_both_finishes::A::drawings.FINISHES
+test_home_variants_1022.py::test_the_drawn_count_is_the_stated_count::A::kit_home_variants.PARAMS['vanity_light']['lights']
+test_house_style_levers_55.py::test_a_dash_leaves_the_outline_solid::A::drawn.split('<')[1:]
+test_house_style_levers_55.py::test_inks_the_rule_calls_distinct_stay_apart_under_every_deficiency::A::dist.VISION
+test_house_style_levers_55.py::test_the_chamfer_frame_is_a_closed_polygon_that_keeps_clear_of_the_plate::A::brands.MARGINS
+test_house_style_levers_55.py::test_weights_are_above_the_floor_and_a_visible_step_apart_at_the_tile::A::steps
+test_house_styles.py::test_carrot_leaves_the_waistband_without_a_sharp_step::A::kg.RISES
+test_house_styles.py::test_every_mark_in_the_table_exists_and_draws::A::hs.HOUSE_STYLES.values()
+test_industrial_size_ladder_719.py::test_a_breadth_ladder_runs_from_the_smallest_rung_to_the_full_drawing::A::LADDERS
+test_industrial_size_ladder_719.py::test_each_size_of_a_breadth_product_draws_apart::A::LADDERS
+test_kids_films_887.py::test_a_blue_balloon_products_title_names_a_color_it_has::A::_of(catalog, 'The Blue Balloon')
+test_kids_films_887.py::test_every_description_calls_the_film_a_movie_and_no_title_does::A::_of(catalog, film)
+test_kids_films_887.py::test_film_products_keep_their_authored_colors::A::kids_films.ROWS
+test_kids_films_887.py::test_the_films_carry_their_own_sale_share::A::{sale_share.department(d) for d in films} - {None}
+test_kids_films_887.py::test_the_other_products_of_the_joined_types_are_what_they_were_on_main::A::new
+test_kids_films_905.py::test_each_named_word_is_a_category_of_the_catalogue::A::NAMED[film]
+test_letter_case_499.py::test_the_exception_list_is_spelled_in_one_way::A::PROPER_NOUNS.items()
+test_letter_case_499.py::test_the_searchable_text_carries_the_cased_category::A::industrial_flat[:200]
+test_letter_case_499.py::test_the_searchable_text_carries_the_cased_category::A::row['category_path']
+test_level_packs_and_sets_884.py::test_an_industrial_pack_card_is_drawn_level::B::_golden()
+test_level_packs_and_sets_884.py::test_every_retail_product_with_a_pack_sku_is_level_on_every_sku::B::image_release.records()
+test_level_packs_and_sets_884.py::test_every_retail_product_with_a_pack_sku_is_level_on_every_sku::B::rec['skus']
+test_level_packs_and_sets_884.py::test_every_sku_of_the_espresso_cup_set_is_drawn_level::A::rec['skus']
+test_lowerbody_fill_1189.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::_templates(shape)
+test_lowerbody_fill_1189.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::rec['skus']
+test_mattress_topper.py::test_the_canvas_is_unchanged_and_the_drawing_fits_it::A::_corners(path)
+test_merge_pr_product_pins_1035.py::test_no_real_type_takes_a_block_the_merge_test_s_added_types_derive::A::_ADDED_TYPES
+test_motifs.py::test_a_large_placement_fills_55_to_65_percent_of_the_chest_print_area::A::MOTIFS
+test_motifs.py::test_every_fruit_and_tool_motif_is_sold_singular_and_plural::A::motifs.registry().values()
+test_motifs.py::test_every_motif_renders_in_every_placement::A::MOTIFS
+test_motifs.py::test_every_placement_surface_has_a_print_box_and_every_kit_shape_a_drawn_box::A::shapes()
+test_mutation_bed.py::test_every_mutation_names_a_test_file_that_exists::A::mutation.selectors
+test_nested_entry_contract.py::test_every_nested_entrys_published_spelling_is_its_skus_flat_facet::A::nested
+test_nested_entry_contract.py::test_every_nested_entrys_published_spelling_is_its_skus_flat_facet::A::parent['variants']
+test_nested_value_normalized_123.py::test_the_declared_name_is_a_keyword_sub_field_of_the_value_column::A::_value_columns()
+test_no_wrong_kind_values_404.py::test_a_declared_system_agrees_with_the_published_units::B::docs
+test_no_wrong_kind_values_404.py::test_a_nested_angle_entry_is_an_angle_measurement::B::_entries(doc)
+test_no_wrong_kind_values_404.py::test_a_nested_angle_entry_is_an_angle_measurement::B::docs
+test_no_wrong_kind_values_404.py::test_no_length_of_cut_is_longer_than_its_part::B::docs
+test_noise_text.py::test_a_kits_description_lists_its_sizes::A::_kits(docs)
+test_noise_text.py::test_a_kits_piece_count_is_its_contents::A::_kits(docs)
+test_one_class_per_key.py::test_a_christmas_trees_height_is_an_item_height_not_a_size::A::keys.values()
+test_one_look_per_product_849.py::test_a_named_part_is_drawn_in_its_color_on_every_colorway::B::ceiling
+test_one_look_per_product_849.py::test_a_named_part_is_drawn_in_its_color_on_every_colorway::B::rec['skus']
+test_one_look_per_product_849.py::test_every_sku_of_a_retail_product_shares_its_outline_frame_logo_and_angle::A::_release().items()
+test_one_look_per_product_849.py::test_every_sku_of_an_industrial_product_shares_its_outline_frame_plate_and_angle::A::_golden()
+test_one_look_per_product_849.py::test_two_skus_of_a_retail_product_in_two_colors_differ_in_fill::B::_release().items()
+test_one_look_per_product_849.py::test_two_skus_of_a_retail_product_in_two_colors_differ_in_fill::B::colors[i + 1:]
+test_one_look_per_product_849.py::test_two_skus_of_a_retail_product_in_two_colors_differ_in_fill::B::enumerate(colors)
+test_one_paper_one_angle_849.py::test_a_turned_industrial_figure_stays_inside_the_figure_area::B::_one_per_type()
+test_one_paper_one_angle_849.py::test_a_turned_industrial_figure_stays_inside_the_figure_area::B::draw_product(parent['product_type'], parent['brand'], records(parent, _facets()), 'any')
+test_one_paper_one_angle_849.py::test_a_turned_retail_product_stays_inside_the_room_its_logo_leaves::B::every
+test_one_paper_one_angle_849.py::test_every_retail_brand_draws_on_the_one_paper_with_no_texture::A::hs.HOUSE_STYLES
+test_one_paper_one_angle_849.py::test_every_sku_of_a_product_is_drawn_at_its_products_angle::A::_golden()
+test_one_paper_one_angle_849.py::test_every_sku_of_a_product_is_drawn_at_its_products_angle::A::drawn
+test_one_renderer_27.py::test_the_geometry_package_exists_and_draws_nothing::A::_py(GEOMETRY)
+test_output_standard.py::test_industrial_states_its_price_in_usd_with_no_price_usd::A::_industrial()[:50]
+test_output_standard.py::test_industrial_states_its_price_in_usd_with_no_price_usd::A::doc['variants']
+test_output_standard.py::test_the_retail_flat_document_has_industrials_keys_and_types::A::retail_flat
+test_own_brand_accessories_724.py::test_a_brand_in_a_title_is_the_brand_of_the_row::A::ceiling
+test_own_brand_accessories_724.py::test_every_singingsam_phone_has_a_third_party_accessory_that_names_it::A::_phones(templates, SINGINGSAM)
+test_pack_axis_14.py::test_a_line_with_a_pack_axis_has_two_variant_axes::A::pack_lines
+test_pack_axis_14.py::test_a_pack_detail_is_its_singles_own_asset::A::line.children
+test_pack_axis_14.py::test_a_pack_detail_is_its_singles_own_asset::A::pack_lines
+test_pack_axis_14.py::test_a_pack_is_a_discount_and_not_a_multiple_of_its_single::A::line.children
+test_pack_axis_14.py::test_a_pack_is_a_discount_and_not_a_multiple_of_its_single::A::pack_lines
+test_pack_axis_14.py::test_every_pack_card_stays_on_its_sheet_above_the_plate::A::emit.iter_drawings(catalog)
+test_pack_axis_14.py::test_the_matrix_is_sparse_and_quantity_one_offers_every_size::A::pack_lines
+test_pack_axis_14.py::test_the_pass_moves_no_sku_of_a_catalog_without_it::A::without.all_skus()
+test_pack_axis_14.py::test_the_price_is_quoted_per_pack_on_a_pack_and_each_on_a_single::A::line.children
+test_pack_axis_14.py::test_the_price_is_quoted_per_pack_on_a_pack_and_each_on_a_single::A::pack_lines
+test_pack_axis_14.py::test_the_title_leads_with_the_count_above_one_and_only_there::A::line.children
+test_pack_axis_14.py::test_the_title_leads_with_the_count_above_one_and_only_there::A::pack_lines
+test_pack_quantity.py::test_an_even_spread_over_the_sizes_publishes_the_census_counts::A::counts.items()
+test_personal_care_fill_1207.py::test_a_health_shape_draws_the_mark_of_its_own_value_and_of_no_other::A::marks
+test_personal_care_fill_1207.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::rec['skus']
+test_personal_care_fill_1207.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::scale.templates()
+test_phone_range_1117.py::test_compatible_with_names_a_model_line_of_the_build::A::_of(templates, ptype)
+test_picture_drawings_1220.py::test_no_picture_holds_text::A::load(ROWS)
+test_picture_products_1022.py::test_the_title_and_description_are_worded_from_the_generators_own_book::A::re.findall('[A-Za-z&]+|\\d+', text)
+test_picture_products_1093.py::test_a_title_holds_the_words_of_each_part_the_book_words::A::dict(picture.parts).items()
+test_picture_products_1093.py::test_each_type_is_filed_under_the_department_the_issue_maps_it_to::A::book.TYPES.items()
+test_picture_products_1093.py::test_the_title_and_description_are_worded_from_the_generators_own_book::A::re.findall('[A-Za-z&]+|\\d+', text)
+test_picture_products_ship_1093.py::test_every_picture_s_color_is_sold_by_the_product_its_spec_makes::A::writer.described(shipped.pictures())
+test_pile_look_1387.py::test_a_baking_potato_is_long_and_a_shallot_tall::A::_ids('onion')
+test_pile_look_1387.py::test_a_baking_potato_is_long_and_a_shallot_tall::A::_ids('potato')
+test_pile_look_1387.py::test_a_drawings_skin_names_a_potatos_eyes_or_an_onions_root::A::_looks(fruit, 4)
+test_pile_look_1387.py::test_a_looks_fields_belong_to_its_fruit_and_its_lay::A::looks
+test_pile_look_1387.py::test_a_red_kind_draws_red_and_a_plain_one_does_not::A::_ids(fruit, 6)
+test_pile_look_1387.py::test_a_small_kind_draws_smaller_fruit_and_a_large_kind_bigger::A::_ids(fruit, 6)
+test_pile_look_1387.py::test_an_onions_neck_and_root_draw_their_own_cut_and_tuft::A::kit_pile_look.NECKS
+test_pile_look_1387.py::test_an_onions_neck_and_root_draw_their_own_cut_and_tuft::A::kit_pile_look.ROOTS
+test_pile_look_1387.py::test_each_step_keeps_or_rounds_the_body_as_it_says::A::_looks(fruit)
+test_pile_look_1387.py::test_every_kind_and_count_fills_half_the_product_area::A::_ids(fruit, 4)
+test_pile_look_1387.py::test_every_kind_and_count_fills_half_the_product_area::A::range(1, most + 1)
+test_pile_look_1387.py::test_the_builds_potatoes_and_onions_draw_their_titles_kind::A::piles
+test_plain_screws_750.py::test_no_line_lists_one_length_twice::A::_products(key)
+test_plants_fill_1372.py::test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::itertools.product(*PARAMS[shape].values())
+test_plants_fill_1372.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::_templates(shape)
+test_plants_fill_1372.py::test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow::B::rec['skus']
+test_price.py::test_a_brand_census_spec_holds_the_attribute_the_census_names_for_its_type::A::collected.specs
+test_price.py::test_a_kit_holding_more_of_the_same_sizes_costs_more::A::kits
+test_price.py::test_a_measured_breadth_skus_tier_scales_its_price_by_the_tier_factor::A::sorted(price.BREADTH_CENSUS)
+test_price.py::test_a_quarter_of_pairs_at_2x_breaks_the_2x_rows::A::rows
+test_pricing_unit_order_multiple_14.py::test_the_nested_variant_states_what_the_flat_document_states::A::doc['variants']
+test_pricing_unit_order_multiple_14.py::test_the_nested_variant_states_what_the_flat_document_states::A::nested
+test_produce_fill_1111.py::test_a_hand_hangs_from_one_crown_and_a_bunch_is_tied_at_its_tops::A::range(kit_produce.MIN_FRUIT, kit_produce.MAX_FRUIT + 1)
+test_produce_fill_1111.py::test_every_fruit_is_glossed_and_the_pile_stands_on_a_shadow::A::kit_produce.FRUIT
+test_produce_served_1111.py::test_each_pack_of_a_line_draws_its_own_count_and_form::A::drawn.items()
+test_produce_served_1111.py::test_no_pile_of_fruit_is_shrunk_by_its_pack::A::rec['skus']
+test_produce_variation_1311.py::test_the_builds_oranges_apples_and_lemons_are_each_their_own::A::itertools.combinations(ids, 2)
+test_product_constant.py::test_the_skus_per_product_follow_the_knob::A::grouped.VARIANTS.items()
+test_readme_headroom_1034.py::test_the_readme_no_longer_holds_the_moved_sections::A::MOVED_HEADINGS[1:]
+test_readme_split_images.py::test_no_doc_links_a_readme_anchor_of_a_moved_heading::B::_links(path)
+test_readme_split_images.py::test_no_doc_links_a_readme_anchor_of_a_moved_heading::B::sorted((ROOT / 'docs').rglob('*.md'))
+test_real_classes.py::test_every_class_record_carries_the_policy_fields_from_the_closed_lists::A::CLASS_DOCS
+test_real_classes.py::test_every_target_is_intended_and_no_distractor_is::A::rc.ROWS
+test_real_classes.py::test_every_target_is_intended_and_no_distractor_is::A::row.targets
+test_real_classes.py::test_legwear_skus_are_waist_by_inside_leg_with_stock_per_color::A::per_color.values()
+test_real_classes.py::test_price_min_and_max_are_derived_from_the_skus::A::CLASS_DOCS
+test_real_classes.py::test_rating_and_review_count_are_pooled_once_per_style::A::CLASS_DOCS
+test_real_classes.py::test_rating_and_review_count_are_pooled_once_per_style::A::styles
+test_real_classes.py::test_the_baseline_is_text_times_popularity_with_no_filter::A::rc.ROWS
+test_real_classes.py::test_the_committed_color_search_preselects_the_navy_skus_and_counts_products::A::got['baseline']
+test_real_classes.py::test_the_committed_color_search_preselects_the_navy_skus_and_counts_products::A::got['nested']
+test_real_classes.py::test_the_round_4_records_are_unchanged_and_carry_none_of_the_new_fields::A::CLASS_DOCS
+test_registry_append_guard_513.py::test_no_current_registry_line_is_a_dead_shape::A::guard.REGISTRIES
+test_registry_append_guard_513.py::test_no_current_registry_line_is_a_dead_shape::A::reg.shapes
+test_retail_accessories_207.py::test_a_handbag_draws_no_counted_mark::A::ROWS
+test_retail_adult_dress_packs_727.py::test_a_pack_costs_less_than_that_many_single_dresses::A::rec['skus']
+test_retail_adult_dress_packs_727.py::test_a_pack_is_drawn_as_that_many_dresses::A::rec['skus'][:5]
+test_retail_adult_dress_packs_727.py::test_a_pack_is_priced_by_the_underwear_multibuy_factor::A::row.skus()
+test_retail_adult_dress_packs_727.py::test_a_title_says_red_only_where_the_pack_sells_only_in_red::A::packs
+test_retail_all_words_decoys_711.py::test_a_title_is_short_and_names_each_word_once::A::_rows(query)
+test_retail_apparel_decoys_311.py::test_a_hem_is_the_torsos_and_does_not_color_the_sleeve_cuffs::A::(r for r in rows if r.cls in (1, 6, 7) and r.word in MAIN)
+test_retail_apparel_decoys_311.py::test_a_range_name_never_holds_a_color_and_a_brand_color_is_the_brand_field::A::(r for r in rows if r.cls in (6, 7))
+test_retail_apparel_decoys_311.py::test_class_6_and_7_name_a_short_title_and_class_7_names_a_brand::A::_by_type(rows).items()
+test_retail_apparel_decoys_311.py::test_class_6_and_7_name_a_short_title_and_class_7_names_a_brand::A::rows
+test_retail_apparel_decoys_311.py::test_every_type_has_three_decoys_per_class_in_the_built_catalog::A::rs
+test_retail_apparel_decoys_311.py::test_large_types_carry_ten_percent_decoys::A::_by_type(rows).items()
+test_retail_apparel_decoys_311.py::test_no_class_2_phrase_is_a_live_title_reworded::B::da.TYPES
+test_retail_apparel_decoys_311.py::test_no_class_2_phrase_is_a_live_title_reworded::B::spec.compounds or da.COMPOUNDS[spec.product_type]
+test_retail_apparel_decoys_311.py::test_no_class_2_phrase_is_a_live_title_reworded::B::titles
+test_retail_apparel_decoys_311.py::test_the_named_part_is_drawn_in_the_named_color_and_nothing_else_is::A::named
+test_retail_apparel_decoys_311.py::test_the_named_part_is_drawn_in_the_named_color_and_nothing_else_is::A::plain
+test_retail_apparel_decoys_311.py::test_the_named_part_sits_where_the_part_sits_on_the_garment::A::(r for r in rows if r.cls in (1, 6, 7) and r.word in MAIN)
+test_retail_apparel_decoys_311.py::test_the_named_part_sits_where_the_part_sits_on_the_garment::A::placed
+test_retail_appliance_lineups_1116.py::test_a_brand_keeps_its_place_in_the_market::A::amn.KINDS
+test_retail_appliance_lineups_1116.py::test_two_models_of_one_brand_and_kind_state_different_attributes::A::models
+test_retail_appliance_lineups_1116.py::test_two_models_of_one_brand_and_kind_state_different_attributes::A::ranges.items()
+test_retail_appliance_model_numbers_622.py::test_each_exported_sku_states_the_model_number_of_its_own_color::A::flat
+test_retail_appliance_model_numbers_622.py::test_each_series_and_generation_is_its_own_attribute::A::appliances
+test_retail_appliance_model_numbers_622.py::test_every_large_appliance_has_a_model_number_that_decodes_to_its_own_attributes::A::appliances
+test_retail_appliance_model_numbers_622.py::test_every_large_appliance_names_a_series::A::appliances
+test_retail_appliance_model_numbers_622.py::test_every_title_starts_with_its_brand_or_reads_kind_from_brand_model_code::A::appliances
+test_retail_appliance_model_numbers_622.py::test_one_model_number_is_one_product_and_no_number_repeats_across_brands::A::owners.values()
+test_retail_appliance_model_numbers_622.py::test_the_base_model_is_the_model_number_without_its_color_letter::A::appliances
+test_retail_appliances_202.py::test_every_appliance_drawing_stays_on_its_sheet::A::ROWS
+test_retail_attribute_cleanup_497.py::test_a_jeans_style_sold_in_a_petite_leg_is_in_the_petite_size_range::A::doc['variants']
+test_retail_attribute_cleanup_497.py::test_a_jeans_style_sold_in_a_petite_leg_is_in_the_petite_size_range::A::jeans
+test_retail_attribute_cleanup_497.py::test_a_skirt_sold_in_a_short_petite_fit_is_in_the_petite_size_range::A::skirts
+test_retail_audience.py::test_a_t_shirt_has_the_t_shirt_node_for_its_category::A::rows
+test_retail_audience.py::test_the_document_json_round_trips_with_one_audience_entry_per_style::A::docs
+test_retail_audience_decoys_781.py::test_no_decoy_title_pairs_an_audience_word_with_a_type_outside_the_table::B::decoy_docs
+test_retail_babywear_213.py::test_a_pack_states_its_unit_count_and_a_bigger_pack_costs_less_per_unit::A::_spec(key).rows
+test_retail_babywear_213.py::test_a_pack_states_its_unit_count_and_a_bigger_pack_costs_less_per_unit::A::by.values()
+test_retail_babywear_213.py::test_a_pack_states_its_unit_count_and_a_bigger_pack_costs_less_per_unit::A::row.skus()
+test_retail_babywear_213.py::test_a_pack_states_its_unit_count_and_a_bigger_pack_costs_less_per_unit::A::zip(units, units[1:], strict=False)
+test_retail_babywear_213.py::test_a_param_changes_the_drawing::A::READINGS[key].items()
+test_retail_babywear_213.py::test_no_baby_drawing_prints_a_size_or_a_pack_count::A::_spec(key).rows
+test_retail_bags_1114.py::test_a_bag_is_no_garment_so_its_material_is_no_fabric::A::_spec(key).rows
+test_retail_bath_shave_1112.py::test_the_added_rows_show_their_axes_and_draw_them::A::axes
+test_retail_beauty_214.py::test_mascara_is_a_declared_shade_exception_and_the_rest_carry_no_color::A::_rows(ptype)
+test_retail_beauty_214.py::test_sun_cream_is_sold_in_spf_for_the_face_and_for_the_body::A::_rows('Sun Cream')
+test_retail_beauty_214.py::test_the_sku_axes_are_options_with_their_units::A::AXES[ptype].items()
+test_retail_beauty_214.py::test_the_sku_axes_are_options_with_their_units::A::_rows(ptype)
+test_retail_beauty_214.py::test_the_type_is_named_and_filed_under_beauty::A::_rows(ptype)
+test_retail_beauty_skin_nails_957.py::test_nail_polish_is_sold_in_the_six_main_colors::A::spec.rows
+test_retail_bedding_storage_963.py::test_each_pillow_support_draws_apart::A::{dict(r.params)['kind'] for r in rows}
+test_retail_belt_422.py::test_the_sku_axis_is_the_waist_size_in_inches::A::ROWS
+test_retail_bicycle_kinds_718.py::test_every_size_of_a_color_draws_its_own_picture_and_stays_on_the_sheet::A::BIKES.values()
+test_retail_bicycle_model_numbers_625.py::test_a_series_name_belongs_to_one_brand::A::bmn.SERIES.values()
+test_retail_bicycle_model_numbers_625.py::test_each_accessory_decoy_says_bicycle_or_bike_and_sits_outside_bikes::A::accessories
+test_retail_bicycle_model_numbers_625.py::test_each_accessory_is_drawn_as_its_own_shape::A::accessories
+test_retail_bicycle_model_numbers_625.py::test_every_brand_round_trips_every_kind_it_sells_in_either_year::A::_sold()
+test_retail_bicycle_model_numbers_625.py::test_the_same_bike_from_each_brand_gets_a_code_only_that_brand_builds::A::bmn.KINDS
+test_retail_bicycle_range_685.py::test_each_bike_keeps_four_colors_times_three_sizes::A::bicycle.SPEC.rows
+test_retail_bicycle_range_685.py::test_each_brand_sells_exactly_the_kinds_it_has_a_series_for::A::bmn.SERIES.items()
+test_retail_bicycle_range_685.py::test_each_kind_is_on_sale_in_both_model_years::A::bmn.KINDS
+test_retail_bicycle_range_685.py::test_every_code_decodes_to_its_brand_kind_wheel_gears_and_year::A::bicycle.SPEC.rows
+test_retail_bicycle_range_685.py::test_the_price_follows_the_parts::A::by_year.values()
+test_retail_bicycle_range_685.py::test_the_price_follows_the_parts::A::rows
+test_retail_bicycle_range_685.py::test_the_price_follows_the_parts::A::rows
+test_retail_bicycle_range_685.py::test_the_price_follows_the_parts::A::trims.values()
+test_retail_books_1119.py::test_every_title_carries_the_issue_attributes_and_an_age_band_only_for_children::A::_spec().rows
+test_retail_books_1119.py::test_every_title_of_a_leaf_draws_its_own_cover::A::by_leaf.items()
+test_retail_books_1119.py::test_thirty_titles_collide_with_a_type_of_another_department_in_the_build::A::collisions
+test_retail_brand_type_412.py::test_a_real_brand_keeps_the_product_placement_it_had_before_412::A::hs.HOUSE_STYLES.items()
+test_retail_brand_type_412.py::test_any_two_retail_logos_differ_in_geometry::B::_marked().items()
+test_retail_brand_type_412.py::test_every_wordmark_is_the_whole_brand_name::B::_marked().items()
+test_retail_brand_type_412.py::test_no_retail_wordmark_renders_under_10px_at_the_studio_tile::B::_marked().items()
+test_retail_brand_type_412.py::test_no_retail_wordmark_renders_under_10px_at_the_studio_tile::B::_texts(hs.logo(style, brand))
+test_retail_brand_type_412.py::test_the_product_clears_every_logo::A::_marked().items()
+test_retail_brand_type_412.py::test_the_smallest_glyph_of_every_wordmark_is_10px_at_the_tile::B::_marked().items()
+test_retail_brand_type_412.py::test_the_smallest_glyph_of_every_wordmark_is_10px_at_the_tile::B::_texts(hs.logo(style, brand))
+test_retail_breadth_34.py::test_a_bigger_set_of_one_leaf_costs_more::A::_leaves().values()
+test_retail_breadth_34.py::test_a_bigger_set_of_one_leaf_costs_more::A::sets
+test_retail_breadth_34.py::test_a_unit_free_key_names_no_unit_and_a_unit_key_ends_in_its_unit::B::ROWS
+test_retail_breadth_34.py::test_a_unit_free_key_names_no_unit_and_a_unit_key_ends_in_its_unit::B::r.attrs
+test_retail_breadth_34.py::test_titles_and_codes_are_unique_and_every_row_builds_a_valid_document::A::ROWS
+test_retail_brownies_1119.py::test_how_to_make_brownies_collides_with_a_mix_and_a_tin_in_the_build::A::books_rows.PENDING
+test_retail_card_holder_1114.py::test_a_card_holder_is_no_garment_so_its_material_is_no_fabric::A::spec.rows
+test_retail_ceiling_forms_237.py::test_every_authored_ceiling_light_has_a_drop_length_only_if_it_hangs::A::lighting_rows.CEILING_LIGHTS
+test_retail_clash_queries_1116.py::test_an_unambiguous_appliance_query_finds_its_family_without_a_policy::A::top
+test_retail_clash_queries_1116.py::test_the_ten_queries_of_the_issue_each_have_one_policy::A::cq.CLASHES
+test_retail_clash_queries_1116.py::test_the_washer_top_ten_turns_from_flat_washers_to_machines::A::on
+test_retail_cleaning_bags_wrap_962.py::test_a_trash_bag_template_offers_the_six_main_colors::A::type_registry.specs()['trash_bags'].rows
+test_retail_cleaning_bags_wrap_962.py::test_each_param_value_changes_the_drawing::A::PARAMS[shape].items()
+test_retail_cleaning_bags_wrap_962.py::test_every_value_a_derived_style_may_take_is_one_its_shape_draws::A::drawn
+test_retail_cleaning_care_962.py::test_a_sponge_or_cloth_template_offers_the_six_main_colors::A::type_registry.specs()['sponges_cloths'].rows
+test_retail_cleaning_care_962.py::test_each_param_value_changes_the_drawing::A::_params()[shape].items()
+test_retail_cleaning_care_962.py::test_every_value_a_derived_style_may_take_is_one_its_shape_draws::A::drawn
+test_retail_cleaning_paper_962.py::test_a_tissue_template_offers_its_box_in_the_six_main_colors::A::type_registry.specs()['facial_tissues'].rows
+test_retail_cleaning_paper_962.py::test_each_param_value_changes_the_drawing::A::PARAMS[shape].items()
+test_retail_cleaning_paper_962.py::test_every_value_a_derived_style_may_take_is_one_its_shape_draws::A::drawn
+test_retail_color_pattern_188.py::test_a_navy_stripe_sku_is_navy_with_pattern_stripe::A::doc['variants']
+test_retail_color_pattern_188.py::test_a_navy_stripe_sku_is_navy_with_pattern_stripe::A::nested
+test_retail_color_pattern_188.py::test_a_style_lists_each_split_pattern_on_the_product::A::built.records
+test_retail_color_pattern_188.py::test_a_style_lists_each_split_pattern_on_the_product::A::patterns
+test_retail_color_pattern_188.py::test_a_style_whose_every_sku_splits_lists_no_plain::A::built.records
+test_retail_cotton_1112.py::test_each_param_value_of_the_shape_draws_a_different_figure::A::{p for r in spec.rows for p, _v in r.params}
+test_retail_cups_620.py::test_cup_named_bras_are_bras_with_cup_in_a_short_title::A::_decoys(docs)
+test_retail_decor_217.py::test_a_param_changes_the_drawing::A::PARAMS[shape]
+test_retail_denim_shorts_decoys_603.py::test_no_decoy_pair_of_shorts_is_denim::A::_docs().items()
+test_retail_distractors.py::test_a_straight_edge_steak_knife_draws_differently_from_a_serrated_one::A::dr.STEAK_KNIVES
+test_retail_distractors.py::test_the_steak_knife_rows_state_what_they_draw::A::dr.STEAK_KNIVES
+test_retail_elasticated_waist_329.py::test_every_product_in_the_leaf_states_an_elastic_waist::A::_real_in_leaf(templates)
+test_retail_electronics_smart_home_956.py::test_a_bulbs_skus_carry_its_light_connection_and_brightness::A::(r for r in electronics if r['product_type'] == 'Smart Bulb')
+test_retail_electronics_smart_home_956.py::test_a_bulbs_skus_carry_its_light_connection_and_brightness::A::r['skus']
+test_retail_everyday_products.py::test_a_product_naming_honey_or_another_animal_ingredient_is_never_vegan::A::docs()
+test_retail_everyday_products.py::test_a_sibling_family_states_a_strength_and_a_volume_a_real_product_has::A::(d for d in docs() if d['category_path'] == TYPES[name][0])
+test_retail_everyday_products.py::test_a_sibling_family_states_a_strength_and_a_volume_a_real_product_has::A::d['variants']
+test_retail_everyday_products.py::test_the_type_is_generated_with_its_attributes::A::keys
+test_retail_face_creams_542.py::test_price_per_ml_falls_as_volume_rises_in_every_line::B::series(doc).items()
+test_retail_facet_leaves.py::test_a_bag_a_belt_a_watch_a_shoe_and_homeware_get_no_fabric_from_their_text::A::zip(built.records, docs, strict=True)
+test_retail_facet_leaves.py::test_a_bra_carries_every_value_its_title_names::A::facet_leaves.BRA_KEYS
+test_retail_facet_leaves.py::test_a_bra_carries_every_value_its_title_names::A::pairs
+test_retail_facet_leaves.py::test_a_bra_keeps_each_fact_its_old_leaf_implied::A::pairs
+test_retail_facet_leaves.py::test_a_bra_keeps_each_fact_its_old_leaf_implied::A::zip(got, want, strict=True)
+test_retail_facet_leaves.py::test_a_bra_keeps_its_fibre_content_as_a_detail_and_its_fibre_as_fabric::A::pairs
+test_retail_facet_leaves.py::test_a_fibre_a_garment_title_states_is_one_of_its_fabrics::A::FIBRE_WORD.findall(rec['title'])
+test_retail_facet_leaves.py::test_a_fibre_a_garment_title_states_is_one_of_its_fabrics::A::_textile(built, docs)
+test_retail_facet_leaves.py::test_a_jean_keeps_the_fit_its_old_leaf_named::A::pairs
+test_retail_facet_leaves.py::test_a_jean_whose_text_says_cropped_is_also_cropped::A::pairs
+test_retail_facet_leaves.py::test_a_material_that_names_wool_cashmere_or_brushed_cotton_is_also_that_fabric::A::rec['attributes']
+test_retail_facet_leaves.py::test_a_material_that_names_wool_cashmere_or_brushed_cotton_is_also_that_fabric::A::zip(built.records, docs, strict=True)
+test_retail_facet_leaves.py::test_every_garment_material_that_names_a_fibre_has_a_row_or_a_reason::A::sorted(materials)
+test_retail_facet_leaves.py::test_every_jean_has_a_leg_fit_and_every_bra_a_bra_shape::A::rows
+test_retail_facet_leaves.py::test_every_value_the_old_leaf_named_is_a_facet_value::A::pairs
+test_retail_facet_leaves.py::test_the_blend_is_a_detail_not_a_facet::A::zip(built.records, docs, strict=True)
+test_retail_facet_leaves.py::test_the_kind_node_is_the_product_type::A::rows
+test_retail_feminine_care_1112.py::test_each_param_value_of_the_shape_draws_a_different_figure::A::{p for r in spec.rows for p, _v in r.params}
+test_retail_fit_word_decoys_434.py::test_the_baseline_ranks_three_decoys_in_the_top_10_of_every_value::A::sorted(_values(ceiling)[key])
+test_retail_flowers_plants_1115.py::test_each_new_bouquet_carries_flower_occasion_color_and_stem_count::A::r['skus']
+test_retail_flowers_plants_1115.py::test_each_plant_food_text_names_its_own_plant_and_no_other::A::type_registry.specs()['plant_food'].rows
+test_retail_flowers_plants_1115.py::test_every_house_plant_carries_light_needs_and_pot_size_and_both_pet_safe_values::A::plants
+test_retail_flowers_plants_1115.py::test_every_house_plant_carries_light_needs_and_pot_size_and_both_pet_safe_values::A::r['skus']
+test_retail_footwear_styles_216.py::test_a_drawing_param_agrees_with_the_attribute_it_draws::A::DOCS
+test_retail_footwear_styles_216.py::test_each_type_has_its_own_drawing_kind::A::DOCS
+test_retail_furniture_199.py::test_a_measurement_is_in_centimeters_with_a_millimeter_canonical::A::_docs()
+test_retail_furniture_199.py::test_a_set_of_n_in_the_title_is_the_pack_or_piece_count::A::furniture_rows.ROWS
+test_retail_furniture_199.py::test_a_table_size_names_the_measurements_its_sku_carries::A::furniture_rows.ROWS
+test_retail_furniture_199.py::test_a_table_size_names_the_measurements_its_sku_carries::A::row.skus()
+test_retail_furniture_199.py::test_every_drawing_param_says_what_the_attributes_say::A::_docs()
+test_retail_furniture_199.py::test_every_key_attribute_is_a_structured_entry_in_the_export::A::_docs()
+test_retail_furniture_199.py::test_every_record_draws_the_counts_its_attributes_say::A::MARKS.get(d['shape'], {}).items()
+test_retail_furniture_199.py::test_every_record_draws_the_counts_its_attributes_say::A::_docs()
+test_retail_furniture_199.py::test_every_style_and_colorway_renders_its_image::A::_docs()
+test_retail_furniture_199.py::test_every_style_and_colorway_renders_its_image::A::doc['skus']
+test_retail_furniture_199.py::test_styles_that_differ_on_a_drawn_param_draw_differently::A::by_shape.items()
+test_retail_furniture_drawings_226.py::test_a_white_furniture_drawing_reads_white::B::_furniture_docs()
+test_retail_furniture_drawings_226.py::test_a_white_furniture_drawing_reads_white::B::doc['skus']
+test_retail_furniture_drawings_226.py::test_top_material_is_a_drawn_param_that_follows_the_attribute::A::_furniture_docs()
+test_retail_garden_203.py::test_a_barbecue_sells_its_size_or_states_its_burners::A::(r for r in ROWS if r.product_type == 'BBQ')
+test_retail_garden_203.py::test_a_cordless_mower_and_trimmer_state_their_battery_voltage_in_volts::A::(r for r in ROWS if r.product_type in ('Lawn Mower', 'Grass Trimmer'))
+test_retail_garden_203.py::test_a_decoy_keeps_the_one_color_it_was_authored_with::A::ALL
+test_retail_garden_203.py::test_a_decoy_title_names_a_color_only_when_the_drawing_shows_it::A::named
+test_retail_garden_203.py::test_a_decoy_title_names_a_color_only_when_the_drawing_shows_it::A::named
+test_retail_garden_203.py::test_a_decoy_title_names_a_color_only_when_the_drawing_shows_it::A::plain
+test_retail_garden_203.py::test_a_gas_barbecue_draws_one_knob_per_burner_and_the_others_none::A::(r for r in ALL if r.shape == 'bbq')
+test_retail_garden_203.py::test_a_measured_axis_is_on_every_sku::A::(r for r in ROWS if r.product_type == ptype)
+test_retail_garden_203.py::test_a_mower_draws_the_power_source_its_record_states::A::(r for r in ALL if r.shape in ('lawn_mower', 'grass_trimmer'))
+test_retail_garden_203.py::test_a_secondary_color_decoy_names_a_part_color_and_keeps_its_own_main_color::A::_decoys(ptype)['secondary']
+test_retail_garden_203.py::test_a_shade_decoy_names_a_color_only_in_its_description::A::_decoys(ptype)['shade']
+test_retail_garden_203.py::test_a_sibling_or_incidental_decoy_is_not_the_type_and_its_title_holds_the_words::A::got['incidental']
+test_retail_garden_203.py::test_a_sibling_or_incidental_decoy_is_not_the_type_and_its_title_holds_the_words::A::got['type']
+test_retail_garden_203.py::test_an_absent_decoy_names_a_power_source_it_lacks_and_is_the_type::A::_decoys(ptype)['absent']
+test_retail_garden_961.py::test_each_value_of_a_param_draws_apart_from_the_others::A::values.items()
+test_retail_gifts_425.py::test_every_param_value_changes_the_drawing::A::PARAMS[row.shape].items()
+test_retail_gifts_425.py::test_the_drawing_params_state_the_same_facts_as_the_attributes::A::PARAM_OF_ATTR[key]
+test_retail_gifts_425.py::test_the_money_box_draws_one_coin_slot_in_every_form::A::PARAMS['money_box']['form']
+test_retail_gloves_422.py::test_the_sku_axis_is_the_glove_size::A::ROWS
+test_retail_ground_truth_1446.py::test_a_lost_value_stops_the_build_when_its_key_keeps_another::A::rows
+test_retail_ground_truth_1446.py::test_every_authored_style_is_its_published_record_and_what_that_withholds::A::range(0, len(records), BATCH)
+test_retail_grouped_sofas_808.py::test_no_two_skus_share_a_drawing::B::rec['skus']
+test_retail_health_vitamins_968.py::test_every_style_is_a_bottle_sold_by_count_and_a_bigger_bottle_costs_more::A::_spec(key).rows
+test_retail_hood_washer_1116.py::test_heat_pump_dryer_finds_only_tumble_dryers::A::kinds
+test_retail_image_release.py::test_a_style_with_one_print_colorway_and_solid_ones_renders_every_sku::A::rec['skus']
+test_retail_image_release.py::test_one_drawing_per_style_colorway_pack_scale_and_size_rung_and_one_file_per_sku::A::doc['variants']
+test_retail_image_release.py::test_one_drawing_per_style_colorway_pack_scale_and_size_rung_and_one_file_per_sku::A::documents
+test_retail_jewellery_1113.py::test_a_bangle_sells_each_metal_in_three_sizes::A::_of(ceiling, 'Bangle')
+test_retail_jewellery_1113.py::test_every_sku_is_a_metal_and_the_color_is_that_metal::A::r['skus']
+test_retail_jewellery_cut3_1113.py::test_a_charm_and_a_brooch_sell_one_sku_a_metal::A::_of(build, ptype)
+test_retail_jewellery_cut3_1113.py::test_a_charm_fastens_as_it_is_drawn::A::_of(build, 'Charm')
+test_retail_jewellery_cut3_1113.py::test_a_jewellery_box_says_it_has_a_mirror_only_when_it_draws_one::A::boxes
+test_retail_jewellery_cut4_1113.py::test_a_sports_watch_is_water_resistant_and_draws_its_dial::A::_of(build, 'Analog Watch')
+test_retail_jewellery_cut4_1113.py::test_every_analog_and_digital_watch_states_its_style::A::recs
+test_retail_jewellery_range_1113.py::test_a_derived_style_keeps_the_build_its_drawing_shows::A::_pairs(build, by_id, ptype)
+test_retail_jewellery_range_1113.py::test_a_jewellery_sku_is_colored_by_its_metal::A::_of(build, ptype)
+test_retail_jewellery_range_1113.py::test_a_jewellery_sku_is_colored_by_its_metal::A::r['skus']
+test_retail_jewellery_range_1113.py::test_a_watch_strap_is_a_lug_width_of_its_audience::A::_of(build, 'Watch Strap')
+test_retail_jewellery_range_1113.py::test_each_metal_is_sold_in_each_chain_length::A::_of(build, ptype)
+test_retail_kids_depth_310.py::test_a_coat_description_with_a_list_ends_it_with_and::B::(r for r in _new_rows(templates) if r['product_type'] == 'Coat')
+test_retail_kids_depth_310.py::test_a_new_dress_states_the_neckline_its_description_names::B::dresses
+test_retail_kids_depth_310.py::test_a_sleeve_the_title_names_is_the_sleeve_attribute::A::_new_rows(templates)
+test_retail_kids_depth_310.py::test_every_new_title_is_unique_and_names_its_audience::A::rows
+test_retail_kids_depth_310.py::test_the_sleeve_a_description_names_is_the_sleeve_attribute::A::_new_rows(templates)
+test_retail_kids_dress_packs_727.py::test_a_pack_costs_less_than_that_many_single_dresses::A::rec['skus']
+test_retail_kids_dress_packs_727.py::test_a_pack_is_drawn_as_that_many_dresses_and_a_single_as_one_dress::A::rec['skus'][:7]
+test_retail_kids_dress_packs_727.py::test_a_pack_is_priced_by_the_underwear_multibuy_factor::A::row.skus()
+test_retail_knacks_722.py::test_a_knacks_drawing_carries_its_own_mark::A::knacks[:40]
+test_retail_knitwear_309.py::test_class_4_descriptions_read_as_prose::A::(x for x in decoys if x[0].klass == 4)
+test_retail_knitwear_309.py::test_every_knitwear_product_has_a_neckline_and_a_style::A::knit
+test_retail_knitwear_309.py::test_every_knitwear_product_has_two_to_four_colors::A::rows
+test_retail_knitwear_309.py::test_the_sizes_stay_realistic::A::knit
+test_retail_knitwear_309.py::test_the_table_lists_every_decoy_once::A::knitwear_rows.TABLE
+test_retail_knitwear_sleeves_434.py::test_the_drawing_shows_the_sleeve_the_attribute_states::B::knit
+test_retail_light_bulbs_498.py::test_a_light_states_a_temperature_only_where_the_light_source_comes_with_it::A::lighting
+test_retail_light_bulbs_498.py::test_every_lighting_temperature_is_the_one_kelvin_key::A::lighting
+test_retail_lighting_197.py::test_a_desk_lamp_has_one_temperature_or_a_two_ended_range_under_the_one_key::A::(export.standard_document(d) for d in DOCS if d['product_type'] == 'Desk Lamp')
+test_retail_lighting_197.py::test_a_lighting_sku_stripped_of_its_param_values_keeps_the_legacy_image_id::A::(d for d in DOCS if d['product_id'] in IDS)
+test_retail_lighting_197.py::test_a_lighting_sku_stripped_of_its_param_values_keeps_the_legacy_image_id::A::rec['skus']
+test_retail_lighting_197.py::test_a_safety_rating_and_a_shade_fitting_never_vary::A::DOCS
+test_retail_lighting_197.py::test_a_sku_that_carries_no_drawing_param_keeps_its_image_id::A::scale.templates()
+test_retail_lighting_197.py::test_a_sku_that_carries_no_drawing_param_keeps_its_image_id::A::t['skus']
+test_retail_lighting_197.py::test_each_sku_draws_its_own_second_axis_and_gets_its_own_image::A::params
+test_retail_lighting_197.py::test_each_sku_draws_its_own_second_axis_and_gets_its_own_image::A::rec['skus']
+test_retail_lighting_197.py::test_every_lighting_color_temperature_entry_is_kelvin_and_none_holds_a_unit_in_its_value::A::_temperature_entries(doc).values()
+test_retail_lighting_197.py::test_every_lighting_color_temperature_entry_is_kelvin_and_none_holds_a_unit_in_its_value::A::doc['attributes'] + [e for v in doc['variants'] for e in v['attributes']]
+test_retail_lipstick_looks_738.py::test_every_look_stays_on_its_sheet::A::itertools.product(kit_home.LIPSTICK_CASES, kit_home.LIPSTICK_BULLETS, kit_home.LIPSTICK_EMBLEMS, kit_home.LIPSTICK_FINISHES)
+test_retail_lipstick_looks_738.py::test_the_case_colors_read_apart_at_a_tile::A::itertools.combinations(lipstick_looks.CASE_COLORS, 2)
+test_retail_lowerbody_206.py::test_a_cycling_shorts_states_the_length_and_the_rise_it_draws::A::cycling
+test_retail_lowerbody_206.py::test_a_jogger_states_the_cuff_and_the_fit_it_draws::A::(r for r in ROWS if r.product_type == 'Joggers')
+test_retail_lowerbody_206.py::test_a_legging_s_length_and_rise_are_the_ones_it_draws::A::(r for r in ROWS if r.product_type == 'Leggings')
+test_retail_lowerbody_206.py::test_a_shorts_states_the_length_and_the_style_it_draws::A::shorts
+test_retail_lowerbody_206.py::test_a_skirt_row_builds_its_document_without_stripping_its_shape_param::A::(r for r in lowerbody_rows.ROWS if r.product_type == 'Skirt')
+test_retail_lowerbody_206.py::test_a_skirt_states_the_shape_and_the_length_it_draws::A::skirts
+test_retail_lowerbody_206.py::test_a_tracksuit_is_sold_as_a_set_or_either_piece_in_each_size::A::(r for r in ROWS if r.product_type == 'Tracksuit')
+test_retail_lowerbody_206.py::test_a_tracksuit_states_the_top_and_the_fit_it_draws::A::tracksuits
+test_retail_lowerbody_206.py::test_every_length_a_lower_body_row_can_carry_is_drawable::A::rec['skus']
+test_retail_lowerbody_206.py::test_no_sku_key_shares_a_name_with_a_drawing_param::A::rec['skus']
+test_retail_lowerbody_206.py::test_the_leg_and_skirt_lengths_state_the_size_range_they_serve::A::(r for r in ROWS if r.product_type in ('Joggers', 'Skirt'))
+test_retail_luggage_209.py::test_a_capacity_in_litres_carries_its_millilitres_as_the_canonical_value::A::_spec(key).docs()
+test_retail_luggage_209.py::test_a_capacity_in_litres_carries_its_millilitres_as_the_canonical_value::A::holder['attributes']
+test_retail_luggage_209.py::test_a_color_class_decoy_is_not_the_color_its_query_names::A::_spec(key).decoys
+test_retail_luggage_209.py::test_a_suitcase_sku_states_its_dimensions_and_a_cabin_size_fits_55_x_40_x_20::A::doc['variants']
+test_retail_luggage_209.py::test_a_suitcase_sku_states_size_litres_and_weight::A::_spec('suitcase').rows
+test_retail_machine_model_numbers_622.py::test_a_full_model_number_finds_its_machine_first::A::machines
+test_retail_machine_model_numbers_622.py::test_every_machine_row_decodes_to_its_own_attributes::A::machines
+test_retail_machine_model_numbers_622.py::test_every_machine_title_leads_with_brand_series_and_code::A::machines
+test_retail_machine_model_numbers_622.py::test_every_series_is_a_model_of_its_kinds_family::A::kinds.items()
+test_retail_machine_model_numbers_622.py::test_every_series_is_a_model_of_its_kinds_family::A::mmn.SERIES.items()
+test_retail_machine_model_numbers_622.py::test_no_machine_row_repeats_a_code_and_every_sku_carries_its_rows::A::machines
+test_retail_main_colors_275.py::test_a_main_color_is_a_plain_value_never_a_shade::A::r.get('color_options', ())
+test_retail_main_colors_275.py::test_a_main_color_is_a_plain_value_never_a_shade::A::r['skus']
+test_retail_main_colors_275.py::test_a_main_color_is_a_plain_value_never_a_shade::A::tpls
+test_retail_main_colors_275.py::test_an_exception_has_a_reason_and_names_a_color_bearing_type::A::main_colors.EXCEPTIONS.items()
+test_retail_main_colors_275.py::test_every_added_color_is_copied_from_a_solid_color_of_a_plain_style::A::added
+test_retail_main_colors_275.py::test_every_added_color_is_copied_from_a_solid_color_of_a_plain_style::A::scale.templates()
+test_retail_mens_depth_310.py::test_a_decoy_carries_a_sleeve_length_where_one_applies::A::decoys
+test_retail_mens_depth_310.py::test_a_decoy_sits_in_a_leaf_its_fields_agree_with::A::decoys
+test_retail_mens_depth_310.py::test_class_1_names_a_main_color_that_is_not_the_products::A::decoys
+test_retail_mens_depth_310.py::test_class_2_borrows_another_categorys_noun::A::decoys
+test_retail_mens_depth_310.py::test_class_4_names_a_feature_the_material_lacks::A::decoys
+test_retail_mens_depth_310.py::test_class_5_spells_the_shade_only_in_the_description::A::decoys
+test_retail_mens_depth_310.py::test_class_6_sits_in_a_short_title_and_names_its_range::A::decoys
+test_retail_mens_depth_310.py::test_class_7_brand_is_in_the_brand_field_and_the_short_title::A::decoys
+test_retail_mens_depth_310.py::test_the_table_lists_every_decoy_once::A::mens_depth_rows.TABLE
+test_retail_misspelled_words_944.py::test_each_pair_of_pliers_draws_the_jaw_its_title_names::A::ROWS
+test_retail_misspelled_words_944.py::test_no_named_product_sits_in_its_common_words_own_category::A::_carrying(records, word)
+test_retail_misspelled_words_944.py::test_the_misspelling_is_only_ever_a_brand_or_product_name::A::_carrying(records, word)
+test_retail_misspelled_words_944.py::test_the_misspelling_is_product_text_only::B::records
+test_retail_mug_paths_602.py::test_both_category_facets_count_each_mug_once_and_a_filter_finds_all::A::rows
+test_retail_mug_paths_602.py::test_every_mug_is_one_document_carrying_both_paths::A::mugs
+test_retail_neckline_181.py::test_a_title_that_names_a_neckline_states_that_neckline::B::carriers
+test_retail_neckline_181.py::test_the_kit_draws_a_halter_and_a_cowl_and_a_dress_neckline::A::drawn.values()
+test_retail_needs_329.py::test_the_two_word_lamp_shades_are_sold_in_distinct_forms::A::two
+test_retail_net_volume_347.py::test_a_declared_exception_is_still_thin_and_says_why::A::EXCEPTIONS.items()
+test_retail_net_volume_347.py::test_a_title_that_states_a_volume_carries_that_net_volume::B::TITLE_VOLUME.finditer(d['title'])
+test_retail_net_volume_347.py::test_a_title_that_states_a_volume_carries_that_net_volume::B::docs()
+test_retail_outdoor_203.py::test_a_cordless_hedge_trimmer_states_its_battery_voltage_in_volts::A::_rows('Hedge Trimmer')
+test_retail_outdoor_203.py::test_a_furniture_set_draws_one_seat_per_seat_it_sells_on_every_sku::A::_rows('Garden Furniture Set')
+test_retail_outdoor_203.py::test_a_furniture_set_draws_one_seat_per_seat_it_sells_on_every_sku::A::row.skus()
+test_retail_outdoor_203.py::test_every_key_attribute_is_a_structured_entry_in_the_export::A::_rows(ptype)
+test_retail_outdoor_203.py::test_no_outdoor_drawing_prints_a_size::A::_rows(ptype)
+test_retail_outdoor_203.py::test_the_measured_axis_is_on_every_sku_with_its_unit::A::_rows(ptype)
+test_retail_outerwear_211.py::test_a_belted_trench_coat_draws_its_belt_and_a_hooded_one_its_hood::A::_rows('Raincoat') + _rows('Parka')
+test_retail_outerwear_211.py::test_a_belted_trench_coat_draws_its_belt_and_a_hooded_one_its_hood::A::_rows('Trench Coat')
+test_retail_outerwear_211.py::test_a_utility_description_states_the_pockets_and_collar_the_drawing_shows::A::_rows('Utility Jacket')
+test_retail_outerwear_211.py::test_each_type_sits_in_its_named_leaf::A::_rows(ptype)
+test_retail_outerwear_211.py::test_every_title_names_the_fabric_or_fill_its_description_names::A::_all_rows()
+test_retail_outerwear_211.py::test_the_type_is_named_and_filed_under_coats_and_jackets::A::_rows(ptype)
+test_retail_pack_copies_728.py::test_every_pack_above_24_is_its_outer_box_and_loose_items::A::_packs().items()
+test_retail_pack_copies_728.py::test_every_pack_above_24_is_its_outer_box_and_loose_items::A::found.items()
+test_retail_pack_copies_728.py::test_every_pack_of_2_to_24_draws_its_count::A::_packs().items()
+test_retail_pack_copies_728.py::test_every_pack_of_2_to_24_draws_its_count::A::shapes.items()
+test_retail_pack_lines_748.py::test_no_two_lines_of_a_brand_share_a_form_and_a_top::A::by_brand.items()
+test_retail_pack_scale_543.py::test_every_smaller_size_of_every_authored_line_renders_inside_its_sheet::A::rec['skus']
+test_retail_pack_scale_543.py::test_every_smaller_size_of_every_authored_line_renders_inside_its_sheet::A::scale.templates()
+test_retail_plant_nodes_509.py::test_every_sage_or_olive_color_sits_on_a_type_whose_allow_list_holds_it::A::_colors(r) & {'Sage', 'Olive'}
+test_retail_plant_nodes_509.py::test_every_sage_or_olive_color_sits_on_a_type_whose_allow_list_holds_it::A::records
+test_retail_plus_sizes_434.py::test_a_larger_size_is_a_row_of_the_womens_chart::A::ceiling
+test_retail_plus_sizes_434.py::test_a_larger_size_is_a_row_of_the_womens_chart::A::r['skus']
+test_retail_plus_sizes_434.py::test_the_options_and_the_sku_count_follow_the_larger_skus::A::_carrying(_womens(ceiling, 'Dresses'), '22')
+test_retail_product_word_decoys_326.py::test_blue_bull_is_a_color_word_brand_on_footwear_in_every_color_but_blue::A::dpw.BY_ID.items()
+test_retail_promotion_189.py::test_promotion_is_labelled_sale_and_holds_only_known_values::A::authored
+test_retail_real_attributes_448.py::test_a_restricted_group_is_asked_for_only_the_main_colors_it_comes_in::A::lacking.items()
+test_retail_real_attributes_448.py::test_complete_gives_a_missing_color_only_to_a_style_whose_type_comes_in_it::A::got['BRD-MFFT000']
+test_retail_real_attributes_448.py::test_complete_never_adds_a_color_outside_the_allow_list::A::_colors(r)
+test_retail_real_attributes_448.py::test_complete_never_adds_a_color_outside_the_allow_list::A::main_colors.complete(main_colors.author_plain(raw))
+test_retail_ring_size_keys_249.py::test_a_ring_s_size_options_are_listed_under_the_ring_keys::A::RING_ROWS
+test_retail_ring_size_keys_249.py::test_a_ring_sku_states_ring_size_keys_and_no_garment_size_key::A::row.skus()
+test_retail_sale_share_359.py::test_a_reduced_document_is_marked_the_same_way_whoever_made_it::B::nested
+test_retail_scale.py::test_a_changed_value_is_redrawn_in_the_picture::A::_string_fields(t['drawing']).items()
+test_retail_scale.py::test_a_changed_value_is_redrawn_in_the_picture::A::ceiling_pairs
+test_retail_scale.py::test_a_changed_value_is_rewritten_in_the_description::A::_changed(r, t).values()
+test_retail_scale.py::test_a_changed_value_is_rewritten_in_the_description::A::pairs
+test_retail_scale.py::test_a_changed_value_is_rewritten_in_the_title::A::_template_attributes(r, t)
+test_retail_scale.py::test_a_changed_value_is_rewritten_in_the_title::A::pairs
+test_retail_scale.py::test_a_derived_price_is_redrawn_inside_its_leafs_band::A::pairs
+test_retail_scale.py::test_a_derived_style_carries_its_range_name_in_title_and_line::A::pairs
+test_retail_scale.py::test_a_derived_style_differs_from_its_template_and_siblings_in_a_visible_attribute::B::pairs
+test_retail_scale.py::test_a_derived_style_keeps_its_place_and_every_value_that_names_it::A::pairs
+test_retail_scale.py::test_a_duvets_drawn_tog_is_its_tog_attribute::A::built.records
+test_retail_scale.py::test_a_motif_style_draws_and_describes_its_own_motif::A::ceiling_pairs
+test_retail_scale.py::test_a_scale_only_bra_describes_its_own_straps_and_fastening::A::bras
+test_retail_scale.py::test_a_scale_only_bra_describes_its_own_straps_and_fastening::A::front
+test_retail_scale.py::test_a_shown_in_color_is_the_hero_the_picture_draws::A::ceiling_pairs
+test_retail_scale.py::test_a_style_that_changes_no_shown_value_is_its_brands_one_product_in_every_color::A::ceiling_pairs
+test_retail_scale.py::test_every_article_agrees_with_the_word_after_it::B::pattern.finditer(f'{r['title']} {r['description']}')
+test_retail_scale.py::test_every_article_agrees_with_the_word_after_it::B::request.getfixturevalue(build).records
+test_retail_scale.py::test_every_style_attribute_its_skus_carry_lists_exactly_their_values::B::r['attributes']
+test_retail_scale.py::test_every_style_attribute_its_skus_carry_lists_exactly_their_values::B::scale.derivable(ceiling.records)
+test_retail_scale.py::test_grocery_style_attributes_list_the_values_of_their_skus::B::_grocery(ceiling.records)
+test_retail_scale.py::test_grocery_style_attributes_list_the_values_of_their_skus::B::style.items()
+test_retail_scale.py::test_no_drawn_style_reads_as_another_of_its_leaf::A::ceiling.records
+test_retail_scale.py::test_no_title_or_description_says_a_value_its_own_skus_contradict::B::scale.derivable(ceiling.records)
+test_retail_scale.py::test_no_title_or_description_states_a_count_its_own_skus_contradict::B::COUNT_PHRASE.finditer(f'{r['title']} {r['description']}')
+test_retail_scale.py::test_no_title_or_description_states_a_count_its_own_skus_contradict::B::request.getfixturevalue(build).records
+test_retail_scale.py::test_skus_are_the_templates_size_run_times_a_color_subset::A::pairs
+test_retail_scale_range_names_851.py::test_a_grammar_model_is_its_lead_word::A::deal.brands
+test_retail_scale_range_names_851.py::test_a_grammar_model_is_its_lead_word::A::line_grammar.NUMBERED
+test_retail_scale_range_names_851.py::test_the_report_names_the_kinds_most_of_whose_products_have_one_sku::A::single.values()
+test_retail_scarf_422.py::test_the_sku_axis_is_the_color_alone::A::(d for d in scale.templates() if d['product_id'] in IDS)
+test_retail_school_205.py::test_a_shirt_draws_a_collar_buttons_and_the_sleeve_and_pack_it_states::A::(r for r in ROWS if r.product_type == 'School Shirt')
+test_retail_school_205.py::test_a_skirt_draws_the_folds_its_style_has::A::(r for r in ROWS if r.product_type == 'School Skirt')
+test_retail_school_205.py::test_sizes_are_school_ages::A::(r for r in ROWS if r.product_type == ptype)
+test_retail_school_205.py::test_sizes_are_school_ages::A::row.skus()
+test_retail_school_205.py::test_trousers_draw_two_pockets_a_crease_and_the_fit_they_state::A::(r for r in ROWS if r.product_type == 'School Trousers')
+test_retail_school_205.py::test_trousers_run_from_three_to_sixteen_years::A::(r for r in ROWS if r.product_type == 'School Trousers')
+test_retail_seasonal_195.py::test_a_two_word_color_is_one_value_and_no_shade_name_field_exists::A::records
+test_retail_seating_196.py::test_a_handed_style_draws_its_return_on_the_side_its_orientation_names::A::ROWS
+test_retail_seating_196.py::test_a_handed_style_draws_its_return_on_the_side_its_orientation_names::A::_attr(r, 'orientation')
+test_retail_seed_decoys_461.py::test_a_seed_decoy_title_that_names_a_pack_count_matches_its_pack_size::A::dpw.TABLE
+test_retail_sewing_cut2_1118.py::test_each_param_is_the_lower_cased_value_of_an_attribute::A::_spec(key).rows
+test_retail_sewing_cut3_1118.py::test_a_param_changes_the_drawing::A::READINGS[key]
+test_retail_sewing_cut3_1118.py::test_each_param_is_the_lower_cased_value_of_an_attribute::A::_spec(key).rows
+test_retail_shade_345.py::test_every_complexion_row_has_shade_depth_and_undertone::A::d['variants']
+test_retail_size_axes_719.py::test_each_rung_has_one_scale_and_a_color_one_image_a_rung::A::SIZED
+test_retail_size_axes_719.py::test_every_varying_sku_key_is_a_declared_axis_or_named_as_no_size::B::RECS
+test_retail_size_axes_719.py::test_every_varying_sku_key_is_a_declared_axis_or_named_as_no_size::B::keys
+test_retail_size_ladder_339.py::test_bedding_and_sized_gifts_draw_each_size_per_color::A::rec['skus']
+test_retail_size_ladder_339.py::test_every_scaled_rung_stays_on_the_sheet::A::rec['skus']
+test_retail_softfurn_204.py::test_a_drawing_param_is_the_value_of_the_attribute_that_names_it::A::CURTAINS
+test_retail_softfurn_204.py::test_a_drawing_param_is_the_value_of_the_attribute_that_names_it::A::ROWS
+test_retail_softfurn_204.py::test_a_drawing_param_is_the_value_of_the_attribute_that_names_it::A::SHOWERS
+test_retail_softfurn_204.py::test_a_drawing_param_is_the_value_of_the_attribute_that_names_it::A::row.params
+test_retail_softfurn_204.py::test_a_param_changes_the_drawing::A::PARAMS[shape].items()
+test_retail_softfurn_204.py::test_a_round_rug_is_sold_by_diameter_and_the_others_by_width_and_length::A::_by_type()['Rug']
+test_retail_softfurn_204.py::test_a_title_names_no_size_and_no_color::A::ROWS
+test_retail_softfurn_204.py::test_a_width_and_a_drop_are_measured_in_centimetres_on_each_sku::A::doc['variants']
+test_retail_softfurn_204.py::test_each_key_attribute_is_a_structured_entry_in_the_export::A::_by_type()[ptype]
+test_retail_softfurn_204.py::test_every_style_draws_as_its_own_soft_furnishing_shape::A::(s for s, _ in TYPES.values())
+test_retail_sports_265.py::test_a_grid_foam_roller_draws_one_marked_group_per_bump_and_a_smooth_one_none::A::(r for r in ROWS if r.shape == 'foam_roller')
+test_retail_sports_265.py::test_a_tent_sells_each_berth_and_the_berths_grow_with_the_price::A::(r for r in ROWS if r.product_type == 'Tent')
+test_retail_sports_tree_note_290.py::test_a_guidance_example_is_one_the_guidance_names_and_sits_on_its_own_leaf::A::rows.items()
+test_retail_sports_tree_note_290.py::test_a_leaf_never_claims_a_retailer_tree_that_was_not_compared::A::_leaf_rows().items()
+test_retail_sports_tree_note_290.py::test_a_type_the_rows_build_is_not_listed_as_not_built::A::_table('Not built')
+test_retail_sports_tree_note_290.py::test_the_filters_named_for_a_leaf_are_keys_the_rows_export::A::_leaf_rows().items()
+test_retail_suit_sets_215.py::test_a_boys_suit_is_sold_in_age_sizes_and_two_and_three_pieces::A::rows
+test_retail_suit_sets_215.py::test_a_style_draws_what_its_record_states::A::_spec(ptype).rows
+test_retail_suit_sets_215.py::test_a_trouser_suit_is_sold_in_adult_sizes_to_women::A::_spec('Trouser Suit').rows
+test_retail_suit_sets_215.py::test_every_reading_stays_on_the_sheet::A::PARAMS[shape].items()
+test_retail_suit_sets_215.py::test_every_reading_stays_on_the_sheet::A::values
+test_retail_suits_215.py::test_a_mens_suit_jacket_sells_each_length_as_its_own_sku::A::skus
+test_retail_suits_215.py::test_a_style_draws_what_its_record_states::A::_styles(ptype)
+test_retail_suits_215.py::test_a_suit_jacket_names_its_fit_in_the_title_and_the_record::A::_styles('Suit Jacket')
+test_retail_suits_215.py::test_a_suit_trousers_size_range_is_derived_from_the_legs_in_stock::A::_all('Suit Trousers')
+test_retail_suits_215.py::test_a_suit_trousers_size_range_is_derived_from_the_legs_in_stock::A::r.skus()
+test_retail_suits_215.py::test_no_suit_trousers_record_states_a_leg_length_or_draws_one::A::_all('Suit Trousers')
+test_retail_suits_215.py::test_no_suit_trousers_record_states_a_leg_length_or_draws_one::A::r.attrs
+test_retail_suits_215.py::test_suit_trousers_sell_each_leg_as_its_own_sku::A::_all('Suit Trousers')
+test_retail_suits_215.py::test_suit_trousers_sell_each_leg_as_its_own_sku::A::skus
+test_retail_swimwear_212.py::test_every_type_nests_under_the_swimwear_node_of_its_audience::A::paths.items()
+test_retail_tableware_198.py::test_a_knifes_blade_length_is_exported_with_its_unit::A::_of('Kitchen Knife')
+test_retail_tableware_198.py::test_a_knifes_image_states_no_blade_length_its_sku_does_not_sell::A::_of('Kitchen Knife')
+test_retail_tableware_198.py::test_a_knifes_image_states_no_blade_length_its_sku_does_not_sell::A::d['skus']
+test_retail_tableware_198.py::test_a_pack_size_lists_every_pack_the_skus_sell::A::DOCS
+test_retail_tableware_198.py::test_every_drawn_kind_is_one_its_shape_knows::B::DOCS
+test_retail_text_match_decoys_294.py::test_a_decoys_fields_tell_the_truth::A::dr.BY_ID.items()
+test_retail_text_match_decoys_294.py::test_with_interpretation_no_decoy_is_a_hit::A::dr.BY_ID.items()
+test_retail_thin_leaves_434.py::test_a_bed_spec_row_states_its_size_and_dimensions::A::r.skus()
+test_retail_thin_leaves_434.py::test_every_bed_states_its_sizes_from_the_shared_vocabulary::A::r['skus']
+test_retail_thread_queries_1118.py::test_a_bare_thread_finds_industrial_thread_first_until_the_boost::A::on[:sewing]
+test_retail_thread_queries_1118.py::test_the_issue_names_three_thread_queries_each_with_one_policy::A::cq.THREADS
+test_retail_toy_car_packs_749.py::test_a_pack_costs_less_than_that_many_of_the_cheapest_single::A::rec['skus']
+test_retail_toy_car_packs_749.py::test_a_pack_is_drawn_as_that_many_cars_and_a_single_as_one_car::A::rec['skus']
+test_retail_toy_vehicle_colors_271.py::test_a_bike_size_is_a_wheel_size_not_the_garment_size::A::doc['variants']
+test_retail_toy_vehicle_colors_271.py::test_a_bike_size_is_a_wheel_size_not_the_garment_size::A::vehicle_rows()
+test_retail_toy_vehicle_colors_271.py::test_every_color_and_size_is_its_own_drawing::A::vehicle_rows()
+test_retail_toy_vehicle_colors_271.py::test_every_color_name_is_a_shared_vocabulary_word_with_one_spelling::A::row.colors
+test_retail_toy_vehicle_colors_271.py::test_every_color_name_is_a_shared_vocabulary_word_with_one_spelling::A::vehicle_rows()
+test_retail_toy_vehicle_colors_271.py::test_every_free_paint_style_sells_each_color_as_its_own_sku::A::vehicle_rows()
+test_retail_toys_960_slice2.py::test_each_type_rows_and_drawings_are_deterministic_and_follow_kind_and_theme::A::rows
+test_retail_toys_960_slice2.py::test_every_figure_and_doll_row_is_sold_in_the_six_main_colors::A::type_registry.specs()[KEYS[ptype]].rows
+test_retail_toys_960_slice3.py::test_a_craft_kit_is_colorless_and_sold_in_four_piece_counts::A::type_registry.specs()['arts_and_crafts_kit'].rows
+test_retail_toys_960_slice3.py::test_every_vehicle_and_learning_toy_row_is_sold_in_the_six_main_colors::A::type_registry.specs()[KEYS[ptype]].rows
+test_retail_toys_depth_424.py::test_every_key_attribute_is_a_structured_entry_with_its_unit::A::TYPES[key]['entries'].items()
+test_retail_trees_566.py::test_each_kind_of_tree_sits_in_garden_trees::A::wrong.values()
+test_retail_truthful_decoys_449.py::test_no_text_match_decoy_is_drawn_in_the_grey_fallback::A::dr.TABLE
+test_retail_u_sofa_1105.py::test_every_u_shaped_sofa_in_the_built_catalogue_is_drawn_by_the_u_sofa_kit::A::ashby['skus']
+test_retail_underwear_drawn_values_245.py::test_a_higher_denier_is_drawn_more_opaque::A::renders.items()
+test_retail_upper_material_472.py::test_a_style_lists_one_entry_per_material_its_skus_carry::B::documents
+test_retail_upper_material_472.py::test_no_upper_material_value_holds_a_comma_or_starts_lowercase::B::documents
+test_retail_wallet_422.py::test_the_sku_axis_is_the_color_alone::A::(d for d in scale.templates() if d['product_id'] in IDS)
+test_retail_womens_depth_310.py::test_a_feature_of_a_coat_is_in_its_title_and_its_description::A::words.items()
+test_retail_womens_depth_310.py::test_a_title_reads_as_a_shop_writes_it::A::_new_rows(templates)
+test_retail_womens_depth_310.py::test_every_new_product_sells_the_six_main_colors::A::templates
+test_retail_womens_depth_310.py::test_the_stretch_phrase_follows_the_fabric::A::_new_rows(templates)
+test_rules_538.py::test_the_allow_list_names_rules_and_findings_that_exist_and_says_why::A::body['allow']
+test_shape_honesty.py::test_a_reported_product_is_drawn_as_its_title::A::params.items()
+test_shape_honesty.py::test_a_title_that_says_checked_or_striped_is_drawn_so::B::tpls
+test_shared_file_forms_513.py::test_the_real_pages_all_reach_the_index::A::build_derived.FEATURE_PAGE_DIRS
+test_shoe_grid_935.py::test_a_row_without_sizes_takes_its_audiences_whole_uk_run::A::rec['skus']
+test_shoe_grid_935.py::test_a_title_naming_its_color_is_each_added_colors_own::A::rec[shoe_grid.COLOR_COPY].items()
+test_shoppers_1131.py::test_each_purchase_is_a_grocery_sku_with_its_catalogue_title_brand_and_image::A::_files()[1]
+test_shoppers_1131.py::test_every_purchase_fits_its_shoppers_cohort::A::_files()[0]
+test_shoppers_1131.py::test_every_purchase_fits_its_shoppers_cohort::A::user['cohorts']
+test_shoppers_1131.py::test_the_meat_eater_buys_only_meat_and_some_pork::A::flags
+test_sideboard_ships_1022.py::test_each_sku_draws_the_sideboard_shape_with_its_own_parts_in_its_color::A::r['skus']
+test_sideboard_ships_1022.py::test_each_sku_draws_the_sideboard_shape_with_its_own_parts_in_its_color::A::sideboards
+test_signals_and_paths.py::test_badges_are_bestseller_trending_and_online_only_in_one_order::A::CLASS_DOCS
+test_signals_and_paths.py::test_beds_are_sized_on_the_shared_bed_size_vocabulary_and_some_have_no_single::A::d['skus']
+test_signals_and_paths.py::test_beer_carries_abv_as_an_attribute_and_only_some_titles_state_it::A::distractors
+test_signals_and_paths.py::test_discount_pct_is_derived_from_price_and_was_price_on_sale_docs_only::A::CLASS_DOCS
+test_signals_and_paths.py::test_every_class_doc_carries_the_online_only_and_badge_flags::A::CLASS_DOCS
+test_signals_and_paths.py::test_every_doc_has_a_full_category_path_of_clean_shopper_terms::A::CLASS_DOCS
+test_signals_and_paths.py::test_the_index_projects_every_ancestor_as_its_own_joined_value::A::CORPUS
+test_silver_chef_1380.py::test_silver_chef_draws_a_mark_no_other_brand_uses::A::COOKWARE | UTENSILS
+test_sku_drawings.py::test_a_hairline_drill_is_drawn_with_a_visible_outline::A::_golden_skus()
+test_sku_drawings.py::test_elongated_parts_are_drawn_to_their_published_length::A::CATALOG.all_skus()
+test_sku_drawings.py::test_every_archive_member_is_the_image_urls_path_under_images::A::members
+test_sku_drawings.py::test_every_drawing_fits_its_sheet::A::GOLDEN_PRODUCTS
+test_sku_drawings.py::test_every_drawing_fits_its_sheet::A::figures
+test_sku_drawings.py::test_every_drawing_is_well_formed_svg::A::DRAWINGS
+test_sku_drawings.py::test_every_lens_enlarges_at_least_the_measured_floor_and_is_handle_less_only_when_it_must_be::A::_golden_skus()
+test_sku_drawings.py::test_long_thin_parts_never_get_a_lens::A::_golden_skus()
+test_sku_drawings.py::test_no_outline_is_thinner_than_the_minimum_stroke::A::ET.fromstring(data)
+test_sku_drawings.py::test_no_outline_is_thinner_than_the_minimum_stroke::A::_golden_skus()
+test_sku_drawings.py::test_no_product_exceeds_its_types_extent::A::GOLDEN_PRODUCTS
+test_sku_drawings.py::test_no_product_exceeds_its_types_extent::A::figures
+test_sku_drawings.py::test_nominal_geometry_stays_rare::A::by_type.items()
+test_sku_drawings.py::test_siblings_are_drawn_at_one_scale_so_what_they_share_is_drawn_identically::B::GOLDEN_PRODUCTS
+test_sku_drawings.py::test_siblings_are_drawn_at_one_scale_so_what_they_share_is_drawn_identically::B::groups.values()
+test_sku_drawings.py::test_siblings_whose_drawn_values_differ_never_draw_alike::B::(GOLDEN / 'nested.jsonl').read_text('utf-8').splitlines()
+test_sku_drawings.py::test_siblings_whose_drawn_values_differ_never_draw_alike::B::parent['variants']
+test_sku_drawings.py::test_the_glyph_is_in_the_brand_ink::A::BRANDS
+test_sku_drawings.py::test_the_lens_appears_exactly_when_the_rule_says::B::_golden_singles()
+test_sku_drawings.py::test_the_lens_shows_the_same_part_enlarged::A::_golden_singles()
+test_sku_drawings.py::test_within_a_type_every_part_is_drawn_in_true_proportion::A::GOLDEN_PRODUCTS
+test_sku_prices_1023.py::test_price_min_and_price_max_follow_the_skus::A::ceiling.records
+test_small_goods_fill_1372.py::test_every_form_fills_its_floor_with_a_highlight_and_a_shadow::B::itertools.product(*PARAMS[shape].values())
+test_small_goods_fill_1372.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::_templates(shape)
+test_small_goods_fill_1372.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::rec['skus']
+test_standards_library.py::test_a_unified_thread_pitch_matches_its_series::A::zip(coarse, coarse[1:], strict=False)
+test_standards_library.py::test_every_metric_nut_designation_carries_its_standards_pitch::A::fine_rows
+test_standards_library.py::test_every_metric_nut_designation_carries_its_standards_pitch::A::table
+test_standards_library.py::test_no_drill_series_or_wheel_speed_is_written_out_beside_the_library::A::ast.walk(ast.parse((root / module).read_text('utf-8')))
+test_standards_library.py::test_no_thread_designation_or_hex_key_size_is_written_out_beside_the_library::A::kits
+test_standards_library.py::test_no_thread_designation_or_hex_key_size_is_written_out_beside_the_library::A::kits
+test_standards_library.py::test_the_extractions_thread_pitches_are_the_thread_tables::A::extraction.values()
+test_standards_library.py::test_the_nut_tables_the_catalog_uses_are_the_b18_2_2_rows::A::lock_nuts._FLATS_IN.items()
+test_standards_library.py::test_the_nut_tables_the_catalog_uses_are_the_b18_2_2_rows::A::newtypes._JAM_HEIGHT_IN.items()
+test_standards_library.py::test_the_nut_tables_the_catalog_uses_are_the_b18_2_2_rows::A::newtypes._NUT_UNC
+test_standards_library.py::test_the_tap_sizes_are_the_library_threads::A::series.TAP_SIZES_METRIC
+test_standards_library.py::test_the_tap_sizes_are_the_library_threads::A::series.TAP_SIZES_METRIC_FINE
+test_standards_library.py::test_the_tap_sizes_are_the_library_threads::A::series.TAP_SIZES_UNC
+test_standards_library.py::test_the_tap_sizes_are_the_library_threads::A::series.TAP_SIZES_UNF
+test_standards_library.py::test_the_thread_series_every_family_reads_are_one_table::A::standards.INCH_MAJOR_DIA.items()
+test_standards_library.py::test_the_thread_series_every_family_reads_are_one_table::A::standards.UNF_THREADS_PER_INCH.items()
+test_storage_furniture_drawings_1022.py::test_a_bracket_shelf_draws_two_brackets_per_shelf_and_a_floating_one_none::A::kit_storage_furniture.PARAMS['wall_shelf']['shelves']
+test_storage_furniture_drawings_1022.py::test_the_drawn_count_is_the_stated_count::A::kit_storage_furniture.PARAMS[shape][key]
+test_stress_catalog_948.py::test_no_more_than_n_copies_of_an_attribute::A::_nested(builds['stress_a'])
+test_stress_catalog_948.py::test_originals_kept_and_copies_are_subsets::A::_nested(builds['stress_a'])
+test_styles.py::test_every_style_is_one_product_document::A::styles
+test_styles.py::test_option_lists_are_the_sku_set::A::CORPUS
+test_system_of_measurement_1408.py::test_a_nested_variant_carries_its_skus_system::A::lines
+test_system_of_measurement_1408.py::test_a_nested_variant_carries_its_skus_system::A::parent['attributes']
+test_system_of_measurement_1408.py::test_every_product_with_a_source_carries_the_rules_system_and_no_other_does::A::_flat()
+test_tableware_fill_1208.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::rec['skus']
+test_tableware_fill_1208.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::scale.templates()
+test_tap_square_size_3.py::test_a_tap_shank_is_the_same_row_of_the_standard_as_its_square::B::tap_skus
+test_tap_square_size_3.py::test_a_tap_square_is_the_standards_square_for_its_thread_size::B::tap_skus
+test_tap_square_size_3.py::test_the_tables_squares_are_smaller_than_their_shanks::A::lib.table('tap_shank_squares').rows
+test_thread_rows_1408.py::test_every_full_designation_is_published_as_thread_designation::A::_thread_rows().items()
+test_thread_rows_1408.py::test_thread_size_is_the_designations_diameter_with_its_unit::A::_thread_rows().items()
+test_title_grammar_937.py::test_every_description_restates_the_title_and_ends_with_the_part_number::B::docs
+test_toys_fill_1209.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::rec['skus']
+test_toys_fill_1209.py::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow::B::scale.templates()
+test_type_bronze_sleeve_bushings.py::test_every_bushing_is_a_row_of_its_lines_table::A::_default_docs()
+test_type_cabinet_hinges.py::test_every_length_is_one_its_style_stocks::A::_default_docs()
+test_type_cabinet_hinges.py::test_some_titles_name_a_piece_of_furniture_and_every_title_names_the_item::A::docs
+test_type_cabinet_knobs.py::test_every_diameter_is_one_its_style_stocks::A::_default_docs()
+test_type_cabinet_knobs.py::test_some_titles_name_a_piece_of_furniture_and_every_title_names_the_item::A::docs
+test_type_cap_nuts_acorn.py::test_each_nut_tables_pitch_is_the_thread_tables::A::module.SAE_ROWS.values()
+test_type_cap_nuts_acorn.py::test_each_nut_tables_pitch_is_the_thread_tables::A::rows
+test_type_cap_nuts_acorn.py::test_every_inch_nut_is_a_row_of_the_sae_table_of_its_crown::B::_default_docs()
+test_type_cap_nuts_acorn.py::test_every_metric_nut_is_a_row_of_the_din_table::B::_default_docs()
+test_type_carriage_bolts.py::test_each_head_tables_pitch_is_the_thread_tables::A::module.ASME_ROWS
+test_type_carriage_bolts.py::test_every_inch_bolt_is_a_row_of_the_asme_table_inside_its_range::B::_default_docs()
+test_type_carriage_bolts.py::test_every_metric_bolt_is_a_row_and_a_length_of_the_din_table::B::_default_docs()
+test_type_combination_wrenches.py::test_a_line_anchored_on_a_breadth_size_keeps_its_drawn_count_and_the_size::A::enumerate(wrenches.BREADTH_SIZES)
+test_type_combination_wrenches.py::test_a_line_anchored_on_a_breadth_size_keeps_its_drawn_count_and_the_size::A::range(1, len(pool) + 1)
+test_type_combination_wrenches.py::test_a_line_anchored_on_a_breadth_size_keeps_its_drawn_count_and_the_size::A::wrenches.KINDS
+test_type_combination_wrenches.py::test_every_size_is_a_hex_width_across_flats_its_kind_stocks::A::docs
+test_type_combination_wrenches.py::test_the_provenance_names_where_each_published_dimension_came_from::A::_default_docs()
+test_type_cotter_pins.py::test_each_drawing_is_scaled_from_its_row::A::drawn.items()
+test_type_coupling_nuts.py::test_each_nut_tables_pitch_is_the_thread_tables::A::module.ASME_ROWS
+test_type_coupling_nuts.py::test_every_inch_nut_is_a_row_of_the_asme_table::B::_default_docs()
+test_type_coupling_nuts.py::test_every_metric_nut_is_a_row_of_the_din_table::B::_default_docs()
+test_type_cut_resistant_gloves.py::test_a_products_sizes_are_neighbouring_hand_sizes::A::_default_docs()
+test_type_cut_resistant_gloves.py::test_a_products_sizes_are_neighbouring_hand_sizes::A::by_product.items()
+test_type_cut_resistant_gloves.py::test_every_published_glove_is_one_of_the_guides_model_lines::A::_default_docs()
+test_type_dowel_pins.py::test_each_lines_grade_tolerance_and_finish_are_its_standards::B::large_docs
+test_type_dowel_pins.py::test_every_inch_length_is_one_of_its_sizes_preferred_lengths::B::large_docs
+test_type_dowel_pins.py::test_every_metric_length_is_a_nominal_length_inside_its_tables_range::B::large_docs
+test_type_drill_bushings.py::test_a_body_number_is_its_outside_diameter_in_sixty_fourths::A::bushings.ROWS
+test_type_drill_bushings.py::test_a_press_fit_body_is_ground_over_its_nominal_and_a_slip_fit_under_it::A::bushings.ROWS
+test_type_drill_bushings.py::test_every_bushing_is_a_row_of_its_type_table::A::_default_docs()
+test_type_drill_bushings.py::test_every_bushing_is_a_row_of_its_type_table::A::expected.items()
+test_type_drill_bushings.py::test_the_bore_ranges_of_one_body_never_overlap::A::ranges.items()
+test_type_drill_bushings.py::test_the_bore_ranges_of_one_body_never_overlap::A::zip(spans, spans[1:], strict=False)
+test_type_er_collets.py::test_a_collet_grips_one_collapse_below_its_nominal::A::er.TABLE.rows
+test_type_er_collets.py::test_every_collet_is_a_row_of_its_series_table::A::docs
+test_type_flange_nuts.py::test_each_nut_tables_pitch_is_the_thread_tables::A::module.ASME_ROWS
+test_type_flange_nuts.py::test_every_inch_nut_is_a_row_of_the_asme_table::B::_default_docs()
+test_type_flange_nuts.py::test_every_metric_nut_is_a_row_of_the_iso_table::B::_default_docs()
+test_type_free_1035.py::test_every_loader_name_is_in_the_file_it_is_named_for::A::ci_select.TYPE_LOADERS.items()
+test_type_hand_files.py::test_every_length_is_in_the_run_its_shape_stocks::A::_default_docs()
+test_type_hand_files.py::test_the_tooth_type_follows_the_makers_single_or_double_cut_rule::A::docs
+test_type_hex_bit_sockets.py::test_every_hex_size_is_a_hex_key_size_its_drive_carries::A::docs
+test_type_hex_bit_sockets.py::test_the_ladders_are_read_from_the_hex_key_tables::A::hex_bit_sockets.LADDERS
+test_type_hex_bit_sockets.py::test_the_provenance_names_where_each_published_dimension_came_from::A::docs
+test_type_hex_pipe_nipples.py::test_the_provenance_names_where_each_published_dimension_came_from::A::docs
+test_type_household_tool_sets.py::test_every_piece_count_is_one_a_household_set_is_stocked_in::A::_default_docs()
+test_type_household_tool_sets.py::test_some_titles_name_another_tool_and_every_title_names_the_item::A::docs
+test_type_lag_screws.py::test_every_inch_screw_is_a_row_of_the_asme_table_on_a_stocked_length::B::_default_docs()
+test_type_lag_screws.py::test_every_metric_screw_is_a_row_and_a_length_of_the_din_table::B::_default_docs()
+test_type_levels.py::test_every_length_is_one_its_shape_is_stocked_in::A::_default_docs()
+test_type_levels.py::test_some_titles_name_another_tool_and_every_title_names_the_item::A::docs
+test_type_o_rings.py::test_a_borrowed_key_is_held_to_the_span_its_model_was_fitted_over::A::keys.values()
+test_type_o_rings.py::test_every_published_ring_is_its_dash_numbers_row::A::_default_docs()
+test_type_picture_hangers.py::test_a_rating_ranges_in_pounds::A::_default_docs()
+test_type_picture_hangers.py::test_every_rating_is_one_its_style_stocks::A::_default_docs()
+test_type_picture_hangers.py::test_some_titles_name_a_held_thing_and_every_title_names_the_item::A::docs
+test_type_pillow_block_bearings.py::test_each_drawing_is_scaled_from_its_row::A::drawn.items()
+test_type_retaining_rings_external.py::test_each_drawing_is_scaled_from_its_row::A::drawn.items()
+test_type_rigid_casters.py::test_every_published_dimension_and_load_is_its_charts_row::B::_default_docs()
+test_type_roll_pins.py::test_every_inch_pin_is_a_row_of_the_asme_table_on_a_stocked_length::B::_default_docs()
+test_type_roll_pins.py::test_every_metric_pin_is_a_row_and_a_length_of_its_iso_table::B::_default_docs()
+test_type_roller_chain.py::test_a_chains_pitch_is_its_chain_numbers_leading_digits_in_eighths::A::clean_docs
+test_type_roller_chain.py::test_every_published_dimension_is_the_standards_own_row::A::clean_docs
+test_type_roller_chain.py::test_no_chain_any_brand_could_offer_draws_past_the_size_cap::A::brands.BRANDS
+test_type_roller_chain.py::test_no_chain_any_brand_could_offer_draws_past_the_size_cap::A::materials
+test_type_roller_chain.py::test_no_chain_any_brand_could_offer_draws_past_the_size_cap::A::roller_chain.ANSI
+test_type_roller_chain_sprockets.py::test_each_drawing_is_scaled_from_its_row::A::arc_points
+test_type_roller_chain_sprockets.py::test_each_drawing_is_scaled_from_its_row::A::drawn.items()
+test_type_roller_chain_sprockets.py::test_every_sprocket_names_the_chain_number_and_tooth_count_of_its_row::A::large_docs
+test_type_roller_chain_sprockets.py::test_the_teeth_stand_between_the_hub_and_the_outside_diameter::A::drawn.items()
+test_type_safety_glasses.py::test_every_published_pair_is_one_of_the_makers_model_lines::A::_default_docs()
+test_type_safety_glasses.py::test_every_published_pair_is_one_of_the_makers_model_lines::A::by_product.items()
+test_type_screw_hex_head.py::test_every_length_is_one_the_standard_offers_inside_half_an_inch_to_six::A::_skus()
+test_type_screw_hex_head.py::test_every_record_carries_the_hex_cap_screw_shape::A::_default_docs()
+test_type_seam.py::test_every_types_skus_and_product_ids_carry_its_own_block::A::_small_build().lines
+test_type_seam.py::test_the_golden_check_names_every_type_a_change_moves::A::moved
+test_type_set_screws_hex_socket.py::test_every_inch_drive_size_is_the_b18_3_nominal_key::B::clean_docs
+test_type_set_screws_hex_socket.py::test_every_inch_point_diameter_is_the_b18_3_maximum::B::clean_docs
+test_type_set_screws_hex_socket.py::test_no_metric_sku_has_a_length_its_standard_does_not_define::B::large_docs
+test_type_shackles.py::test_each_body_is_built_at_its_own_tables_length::B::large_docs
+test_type_shackles.py::test_each_size_carries_the_grade_a_working_load_limit::A::large_docs
+test_type_shelf_brackets.py::test_every_length_is_one_its_style_stocks::A::_default_docs()
+test_type_shelf_brackets.py::test_some_titles_name_a_place_a_shelf_goes_and_every_title_names_the_item::A::docs
+test_type_stud_finders.py::test_a_magnetic_finder_names_a_magnet_and_metal_scan_only::A::_default_docs()
+test_type_stud_finders.py::test_every_scan_depth_is_one_its_tier_is_sold_in::A::_default_docs()
+test_type_stud_finders.py::test_some_titles_name_another_tool_and_every_title_names_the_item::A::docs
+test_type_stud_finders.py::test_the_housing_material_is_fixed_by_the_tier::A::docs
+test_type_studs_double_end.py::test_no_stud_is_shorter_than_four_diameters::B::_default_docs()
+test_type_tape_measures.py::test_every_length_is_stocked_and_its_blade_width_goes_with_it::A::_default_docs()
+test_type_tape_measures.py::test_some_titles_name_another_tool_and_every_title_names_the_item::A::docs
+test_type_turnbuckles.py::test_each_drawing_is_scaled_from_its_row::A::drawn.items()
+test_type_utility_hooks.py::test_every_length_is_one_its_style_stocks::A::_default_docs()
+test_type_utility_hooks.py::test_some_titles_name_a_room_and_every_title_names_the_item::A::docs
+test_type_utility_knives.py::test_every_blade_width_is_one_its_style_is_sold_with::A::_default_docs()
+test_type_utility_knives.py::test_some_titles_name_another_tool_and_every_title_names_the_item::A::docs
+test_type_wall_anchors.py::test_every_length_is_one_its_style_stocks::A::_default_docs()
+test_type_wall_anchors.py::test_some_titles_name_a_room_and_every_title_names_the_item::A::docs
+test_us_spelling.py::test_no_tracked_file_spells_color_the_british_way::B::filter(None, names)
+test_variant_axes_47.py::test_every_flat_document_states_its_products_axes_and_they_name_one_sku::A::flat
+test_variants.py::test_a_doc_is_one_style_and_its_skus_cover_every_color_and_length::A::styles
+test_variants.py::test_a_doc_is_one_style_and_its_skus_cover_every_color_and_length::A::vr.FAMILIES.items()
+test_variants.py::test_bedding_sizes_come_from_one_chart_per_system::A::_family_docs('BED-')
+test_variants.py::test_every_bra_sku_holds_a_valid_size_and_each_color_has_40_or_more::A::_family_docs('BRA-')
+test_variants.py::test_every_bra_sku_holds_a_valid_size_and_each_color_has_40_or_more::A::d['color_options']
+test_variants.py::test_every_distractor_outranks_the_best_intended_product_on_text::A::dz.TABLE
+test_variants.py::test_every_distractor_outranks_the_best_intended_product_on_text::A::each
+test_variants.py::test_every_doc_has_a_department_from_the_closed_list::A::CORPUS
+test_variants.py::test_every_jeans_sku_holds_only_a_size_its_leg_length_is_cut_in::A::_family_docs('JEA-')
+test_variants.py::test_every_jeans_sku_holds_only_a_size_its_leg_length_is_cut_in::A::d['skus']
+test_variants.py::test_the_retail_page_class_table_names_every_class::A::dz.TABLE
+test_wheel_pack_357.py::test_no_two_wheels_of_a_brand_publish_the_same_spec::B::wheel_skus
+test_wine_bottle_1127.py::test_a_wine_bottle_takes_no_pack_scale_factor_and_a_spirit_keeps_its_bottle::A::wine['skus']
+test_wine_bottle_1127.py::test_the_shoulder_is_smooth_and_never_overshoots::A::kit_drinks.FORMS.values()
+test_wine_bottle_1127.py::test_the_shoulder_is_smooth_and_never_overshoots::A::zip(form.profile, form.profile[1:], strict=False)

@@ -14,6 +14,7 @@ site, and what the detector cannot see: docs/empty-iterable-asserts.md.
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import importlib.util
 import sys
@@ -48,9 +49,19 @@ def _load() -> ModuleType:
 census = _load()
 
 
+def _one_quote(text: str) -> str:
+    """*text* with one quote style. A site's key holds ``ast.unparse`` of its iterable, and
+    Python 3.12.3 and 3.12.15 quote an f-string that holds a string differently."""
+    return text.replace('"', "'")
+
+
 def _judge(tests_dir: Path, ratchet_text: str) -> tuple[list[str], list[str]]:
     """The judged sites the ratchet lacks, and the ratchet lines no site has."""
-    new, stale = census.ratchet(census.census(tests_dir), census.read_baseline(ratchet_text))
+    sites = [
+        dataclasses.replace(site, iterable=_one_quote(site.iterable))
+        for site in census.census(tests_dir)
+    ]
+    new, stale = census.ratchet(sites, census.read_baseline(_one_quote(ratchet_text)))
     return new, stale
 
 
@@ -139,6 +150,18 @@ def test_a_site_the_ratchet_lacks_is_refused_and_a_listed_one_is_not(
     assert [line[: len(prefix)] for line in new] == [prefix]
     assert stale == []
     assert _judge(tests_dir, new[0] + "\n") == ([], [])
+
+
+def test_the_quote_style_of_a_listed_site_does_not_matter(tmp_path: Path) -> None:
+    source = """
+        def test_no_digit():
+            for hit in DIGIT.finditer(f"{row['title']}"):
+                assert not hit
+    """
+    key = "test_planted.py::test_no_digit::A::DIGIT.finditer(f{q}{{row['title']}}{q})"
+    tests_dir = _plant(tmp_path, source)
+    for quote in ("'", '"'):
+        assert _judge(tests_dir, key.format(q=quote)) == ([], []), quote
 
 
 def test_a_line_whose_site_was_repaired_is_refused(tmp_path: Path) -> None:
