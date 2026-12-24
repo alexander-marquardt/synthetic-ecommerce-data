@@ -437,10 +437,10 @@ house style's scale (`<g class="product">`, `house_styles.product_transform`: th
 ```sh
 uv run python -m synthetic_ecommerce_data.domains.retail.picture_factors JEA-ROOKLEY-831F59A4
 JEA-ROOKLEY-831F59A4 (product JEA-ROOKLEY)
-  size_rung_scale: 0.55 of the largest 0.9, drawn at 0.6111
+  size_rung_scale: 0.86 of the largest 0.9, drawn at 0.9556
   turn_angle: -15
-  turn_fit_scale: 0.878
-  house_style_scale: 0.805 (the style's own 0.86)
+  turn_fit_scale: 0.825
+  house_style_scale: 0.787 (the style's own 0.86)
 ```
 
 It takes SKUs or product ids (every SKU of one) of the catalog a `v*` release renders
