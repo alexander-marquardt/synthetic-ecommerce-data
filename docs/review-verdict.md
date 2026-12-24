@@ -26,7 +26,10 @@ with no verdict at the head the newest of all decides.
 
 - the verdict is `ARM` and `Reviewed-Head` is the PR head; or the head moved but
   the PR's own diff did not (a rebase has the same patch id), or the only files
-  that differ are listed as `generated` in the tiers file and exist at the merge base;
+  that differ are listed as `generated` in the tiers file and exist at the merge base,
+  or the PR's own lines are unchanged, only context lines that the base changed
+  differ, and git alone (clean merges of the base, clean rebases) leads from the
+  reviewed head to the PR head;
 - `Tier` is at or above what the changed paths need.
 
 ## Tiers
