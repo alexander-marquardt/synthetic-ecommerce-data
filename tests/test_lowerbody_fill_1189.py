@@ -105,7 +105,6 @@ def _measured(svg: bytes) -> pf.Measure:
     return pf.measure(svg, pf.TURN_AREA)
 
 
-@pytest.mark.timeout(900)  # 14,573 trousers SKUs take over 300 s when the shard is busy
 @pytest.mark.parametrize("shape", FEWEST)
 def test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow(shape):
     short, checked = [], 0

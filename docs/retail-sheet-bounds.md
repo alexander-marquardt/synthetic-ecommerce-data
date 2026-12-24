@@ -11,7 +11,8 @@ The guard is `tests/test_retail_sheet_242.py`. It renders every SKU image of eve
 sheet (`image_release.render(rec, sku, styled=False)`) and fails when a drawing's geometry
 reaches past it. The failure names the count of rows that overrun and each row with its shape
 and how far it reaches. A derived style keeps its template's drawing, so the templates are the
-rows.
+rows. The sweep is cut into 8 cases (`PARTS`), each over every eighth row, so each ends inside the
+per-test time limit.
 
 `src/synthetic_ecommerce_data/domains/retail/sheet_extent.py` measures:
 
