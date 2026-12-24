@@ -10,6 +10,9 @@
 # mutant_verdicts.py are core's changed-line mutant runner, which
 # scripts/red_commit_proof.py also reuses
 # (docs/red-commit-and-mutants.md).
+# scripts/census_empty_iterable_asserts.py is core's detector of asserts that
+# pass over an empty iterable; tests/test_empty_iterable_asserts_1442.py runs it
+# (docs/empty-iterable-asserts.md).
 # Every line after it is `git ls-tree <commit> -- <paths>` run in core,
 # verbatim: tests/test_vendored_core_pin_11683.py refuses a vendored file whose
 # git blob id is not the one listed, and a file under vendor/prism/ that is
@@ -25,6 +28,7 @@ commit fc972446dcce6e303f8674ceeb62dc1e912e61b9
 100644 blob 79d8972dfed1f2d0712a89211a2f5f06742a70d4	.github/scripts/churn_metric.py
 100644 blob 7658bc7697f9d06e2ef68c175b5477c9d135bdca	.github/scripts/efficiency_ratchet.py
 100644 blob 030e016b3ebfdbfc7171c98d0b29ecad11ac36ca	scripts/bounded_process.py
+100644 blob db48543cb0c380c9480bd689b64eb7cf68194a5d	scripts/census_empty_iterable_asserts.py
 100644 blob 6ef92b4dd05e6f03342355e2dbe16edff95de23d	scripts/check_docs_page_budget.py
 100644 blob 7f4f98d8d235d576614fa8708a8f1e7e7d5a573f	scripts/check_docs_page_structure.py
 100755 blob 723e2f4d97f50726fb3116c59c273932a321a4e4	scripts/check_file_size.py

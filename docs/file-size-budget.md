@@ -104,7 +104,9 @@ imports, byte for byte, at the commit `vendor/prism/PIN.txt` names.
 id differs from the pinned one, so the copy cannot drift from core in place.
 The same directory holds the customer-name list the
 [customer-name check](customer-name-check.md) reads
-(`.github/scripts/audit_grep_diff.py` and `scripts/invisible_characters.py`).
+(`.github/scripts/audit_grep_diff.py` and `scripts/invisible_characters.py`),
+and the detector the [empty-iterable gate](empty-iterable-asserts.md) runs
+(`scripts/census_empty_iterable_asserts.py`).
 `.ignore` hides `vendor/` from search.
 
 ## Resync the vendored gate
