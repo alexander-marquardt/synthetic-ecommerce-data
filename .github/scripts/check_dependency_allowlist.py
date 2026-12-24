@@ -117,7 +117,7 @@ NPM_GROUPS = (
 DEPLOYED_UV_LOCK = "uv.lock"
 DEPLOYED_PACKAGES = (
     "prism-analytics",
-    "prism-app-server",
+    "prism-connect",
     "prism-engine",
     "prism-studio",
 )
@@ -323,12 +323,17 @@ def _lock_count(path: Path, plain: bool = False) -> int:
     return len([n for n in names if not official(path.name, n)] if plain else names)
 
 
-def _uv_split(lock: dict, skip: Collection[str] = ()) -> tuple[int, int, bool]:
+def _uv_split(
+    lock: dict, skip: Collection[str] = (), is_base: bool = False
+) -> tuple[int, int, bool]:
     """``(runtime, dev, deployed)``: a uv lock's third-party packages, by who needs them.
 
     A workspace member is our own code, so it is in neither count, and nor is a
     package of ``skip``. ``deployed`` is false for a lock whose workspace holds
-    none of ``DEPLOYED_PACKAGES``.
+    none of ``DEPLOYED_PACKAGES``. A deployed package missing from the workspace is
+    refused, except with ``is_base``: the tree before a rename holds the package under
+    its earlier name, which the packages that need it still reach. One that nothing
+    needs is left out, so the base counts fewer and a rise is refused, never missed.
     """
     members = set(lock.get("manifest", {}).get("members", []))
     packages = {p["name"]: p for p in lock.get("package", [])}
@@ -336,7 +341,7 @@ def _uv_split(lock: dict, skip: Collection[str] = ()) -> tuple[int, int, bool]:
     third_party -= set(skip)
     roots = members.intersection(DEPLOYED_PACKAGES)
     missing = sorted(set(DEPLOYED_PACKAGES) - roots)
-    if roots and missing:
+    if roots and missing and not is_base:
         raise ValueError(
             f"{DEPLOYED_UV_LOCK} has no workspace member {', '.join(missing)}: a deployed "
             f"package was renamed or removed, so update DEPLOYED_PACKAGES in {SCRIPT}"
@@ -359,7 +364,7 @@ def _uv_split(lock: dict, skip: Collection[str] = ()) -> tuple[int, int, bool]:
 
 
 def _split(
-    root: Path, locks: dict[str, int], plain: bool = False
+    root: Path, locks: dict[str, int], plain: bool = False, is_base: bool = False
 ) -> tuple[dict[str, int], dict[str, int]]:
     """Each lock's ``runtime`` and ``dev`` counts; both empty in a tree that deploys nothing.
 
@@ -370,7 +375,8 @@ def _split(
     if not uv_lock.is_file():
         return {}, {}
     skip = OFFICIAL_ELASTIC["pypi"] if plain else ()
-    in_uv, dev_in_uv, deployed = _uv_split(tomllib.loads(uv_lock.read_text()), skip)
+    lock = tomllib.loads(uv_lock.read_text())
+    in_uv, dev_in_uv, deployed = _uv_split(lock, skip, is_base)
     if not deployed:
         return {}, {}
     # A lock that deploys nothing is a tool's own, so all of it is dev/CI.
@@ -440,13 +446,14 @@ def _describe(entry: Entry) -> str:
 
 
 def split_counts(
-    root: Path, plain: bool = False
+    root: Path, plain: bool = False, is_base: bool = False
 ) -> tuple[dict[str, int], dict[str, int]]:
     """The tree's ``(runtime, dev)`` counts by lock; both empty where nothing is deployed.
 
-    With ``plain``, no official Elastic library is counted (#18421).
+    With ``plain``, no official Elastic library is counted (#18421). ``is_base`` is for
+    the tree at the PR's base, where a package the PR renames has its earlier name.
     """
-    return _split(root, lock_counts(root, plain), plain)
+    return _split(root, lock_counts(root, plain), plain, is_base)
 
 
 def runtime_growth(runtime: dict[str, int], base_runtime: dict[str, int]) -> list[str]:
@@ -848,8 +855,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         judged = {lock: n for lock, n in judged.items() if lock not in rose}
         problems += lock_growth(judged, base_locks, beyond)
         runtime = {lock: n for lock, n in split[0].items() if lock not in inherited}
-        base_runtime = split_counts(args.base_root)[0]
-        plain = (split_counts(root, True)[0], split_counts(args.base_root, True)[0])
+        base_runtime = split_counts(args.base_root, is_base=True)[0]
+        base_plain = split_counts(args.base_root, True, is_base=True)[0]
+        plain = (split_counts(root, True)[0], base_plain)
         rose = official_only(runtime, base_runtime, *plain)
         runtime = {lock: n for lock, n in runtime.items() if lock not in rose}
         problems += runtime_growth(runtime, base_runtime)

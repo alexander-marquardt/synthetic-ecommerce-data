@@ -37,7 +37,10 @@ All of these:
 2. its ``Reviewed-Head`` is the PR head, or the PR's own diff is unchanged since it: the
    patch-id of ``merge-base..head`` is equal (a rebase, also a force-pushed one: the reviewed
    head is fetched by its full sha when no ref holds it), or every path whose patch differs is a
-   generated file (a ``generated`` pattern of the tiers file that exists at the base). Any other
+   generated file (a ``generated`` pattern of the tiers file that exists at the base), or only
+   context lines the base changed differ and git itself made each step from the reviewed head: a
+   chain of clean merges of the base, or a clean rebase (``git_made``, agentops#4873: a patch-id
+   hashes context lines, so the merge gate carried what this check refused). Any other
    change to the diff invalidates the verdict, and a delta review posts a new one at the new head;
 3. its ``Tier`` is at least the tier the changed paths require. ``tiers`` is ordered shallow to
    deep; a path takes the deepest tier of any route that names it, and a path no route names is
@@ -306,6 +309,64 @@ def is_generated(git_dir: Path, rev: str, path: str, patterns: Sequence[str]) ->
     )
 
 
+def _own_lines(git_dir: Path, base: str, tip: str, path: str) -> list[str] | None:
+    """The PR's diff of ``path`` without what the base alone moves: context, hunk and index lines."""
+    code, patch = _git(git_dir, "diff", base, tip, "--", path)
+    if code != 0:
+        return None
+    return [
+        line
+        for line in patch.split("\n")
+        if not line.startswith((" ", "@@", "index "))
+    ]
+
+
+def _is_tree(git_dir: Path, tip: str, rev: str, generated: Sequence[str], *merge: str) -> bool:
+    """Whether ``tip`` is what ``git merge-tree`` makes of ``merge``, but for files generated at ``rev``."""
+    code, out = _git(git_dir, "merge-tree", "--write-tree", *merge)
+    if code != 0 or not out.strip():  # a conflict, or a git that cannot say
+        return False
+    differing = changed_paths(git_dir, out.split()[0], tip)
+    return differing is not None and all(
+        is_generated(git_dir, rev, path, generated) for path in differing
+    )
+
+
+def git_made(
+    git_dir: Path, base: str, old: str, head: str, generated: Sequence[str] = ()
+) -> bool:
+    """Whether git alone leads from ``old`` to ``head`` (agentops#4873).
+
+    Each first parent from ``head`` is a clean merge of a commit of ``base``, down to ``old`` or to
+    a clean rebase of it. A hand edit, a conflict, another branch or a failed read is ``False``.
+    """
+    tip = head
+    while tip != old:
+        code, out = _git(git_dir, "rev-list", "--parents", "-n", "1", tip)
+        parents = out.split()[1:]
+        if code != 0 or len(parents) not in (1, 2):
+            return False
+        if len(parents) == 1:
+            # A commit pushed onto the reviewed head is new code, never a rebase of it.
+            if _git(git_dir, "merge-base", "--is-ancestor", old, tip)[0] != 1:
+                return False
+            fork_code, fork = _git(git_dir, "merge-base", base, old)
+            onto_code, onto = _git(git_dir, "merge-base", base, tip)
+            if fork_code != 0 or onto_code != 0:
+                return False
+            onto = onto.strip()
+            return _is_tree(
+                git_dir, tip, onto, generated, f"--merge-base={fork.strip()}", old, onto
+            )
+        first, second = parents
+        if _git(git_dir, "merge-base", "--is-ancestor", second, base)[0] != 0:
+            return False
+        if not _is_tree(git_dir, tip, second, generated, first, second):
+            return False
+        tip = first
+    return True
+
+
 def delta_state(
     git_dir: Path, base: str, old: str, head: str, generated: Sequence[str] = ()
 ) -> Delta:
@@ -351,6 +412,18 @@ def delta_state(
         return Delta("changed", "the diff differs but no path accounts for it")
     hand = [p for p in differing if not is_generated(git_dir, base_new, p, generated)]
     if hand:
+        old = _git(git_dir, "rev-parse", f"{old}^{{commit}}")[1].strip() or old
+        head = _git(git_dir, "rev-parse", f"{head}^{{commit}}")[1].strip() or head
+        own = [
+            (_own_lines(git_dir, base_old, old, p), _own_lines(git_dir, base_new, head, p))
+            for p in hand
+        ]
+        if all(was is not None and was == now for was, now in own) and git_made(
+            git_dir, base, old, head, generated
+        ):
+            return Delta(
+                "same-diff", f"only context lines {base} changed differ: {', '.join(hand[:5])}"
+            )
         return Delta("changed", ", ".join(hand[:5]) + (" ..." if len(hand) > 5 else ""))
     return Delta("generated-only", ", ".join(differing[:5]))
 
