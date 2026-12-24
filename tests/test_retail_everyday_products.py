@@ -190,9 +190,12 @@ VOLUMES = {
 @pytest.mark.parametrize("name", SIBLINGS)
 def test_a_sibling_family_states_a_strength_and_a_volume_a_real_product_has(name: str) -> None:
     low, high = ABV_BANDS[name]
-    for d in (d for d in docs() if d["category_path"] == TYPES[name][0]):
+    siblings = [d for d in docs() if d["category_path"] == TYPES[name][0]]
+    assert siblings, f"no {name} product"
+    for d in siblings:
         abv = float(next(e["value"] for e in d["attributes"] if e["key"] == "abv"))
         assert low <= abv <= high, f"{d['title']}: {abv}% outside {low}-{high}"
+        assert d["variants"], d["title"]
         for v in d["variants"]:
             vol = {str(e["value"]) for e in v["attributes"] if e["key"] == "net_volume"}
             assert vol and vol <= VOLUMES[name], f"{d['title']}: volume {vol} not in {VOLUMES[name]}"

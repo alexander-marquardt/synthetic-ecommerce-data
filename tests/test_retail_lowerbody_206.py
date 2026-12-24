@@ -232,14 +232,18 @@ def test_drawing_takes_a_param_named_shape_beside_the_shape_it_draws() -> None:
 def test_a_skirt_row_builds_its_document_without_stripping_its_shape_param() -> None:
     from synthetic_ecommerce_data.domains.retail.breadth_rows import Row
 
-    for row in (r for r in lowerbody_rows.ROWS if r.product_type == "Skirt"):
+    skirts = [r for r in lowerbody_rows.ROWS if r.product_type == "Skirt"]
+    assert skirts, "no Skirt row"
+    for row in skirts:
         out = _built(lambda row=row: Row.doc(row))
         assert out.get("drawing", {}).get("params") == dict(row.params), (row.code, out)
         assert out["drawing"]["shape"] == "skirt", row.code
 
 
 def test_a_tracksuit_is_sold_as_a_set_or_either_piece_in_each_size() -> None:
-    for row in (r for r in ROWS if r.product_type == "Tracksuit"):
+    tracksuits = [r for r in ROWS if r.product_type == "Tracksuit"]
+    assert tracksuits, "no Tracksuit row"
+    for row in tracksuits:
         skus = row.skus()
         assert {s["sold_as"] for s in skus} == {"Set", "Jacket Only", "Bottoms Only"}
         by = {s["sold_as"]: s["price"] for s in skus if s["color"] == skus[0]["color"]
@@ -261,7 +265,9 @@ def test_the_tracksuits_cover_every_audience() -> None:
 
 
 def test_the_leg_and_skirt_lengths_state_the_size_range_they_serve() -> None:
-    for row in (r for r in ROWS if r.product_type in ("Joggers", "Skirt")):
+    rows = [r for r in ROWS if r.product_type in ("Joggers", "Skirt")]
+    assert {r.product_type for r in rows} == {"Joggers", "Skirt"}
+    for row in rows:
         assert row.doc()["size_range"] == ["regular", "petite", "tall"], row.code
 
 

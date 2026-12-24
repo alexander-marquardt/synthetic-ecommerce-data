@@ -97,12 +97,13 @@ def test_every_key_attribute_is_a_structured_entry_in_the_export(ptype: str) -> 
 
 
 def test_a_knifes_blade_length_is_exported_with_its_unit() -> None:
-    for d in _of("Kitchen Knife"):
+    knives = [d for d in _of("Kitchen Knife") if d["skus"] and "blade_length_cm" in d["skus"][0]]
+    assert knives, "no Kitchen Knife is sold by its blade length"
+    for d in knives:
         std = export.standard_document(d)
         lengths = [e for v in std["variants"] for e in v.get("attributes") or ()
                    if e["key"] == "blade_length"]  # fmt: skip
-        if d["skus"] and "blade_length_cm" in d["skus"][0]:
-            assert lengths and {e.get("unit_code") for e in lengths} == {"CMT"}, d["product_id"]
+        assert lengths and {e.get("unit_code") for e in lengths} == {"CMT"}, d["product_id"]
 
 
 @pytest.mark.parametrize("ptype", TYPES)

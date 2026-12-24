@@ -97,7 +97,9 @@ def test_every_key_attribute_is_a_structured_entry_in_the_export(ptype: str) -> 
 
 
 def test_a_cordless_mower_and_trimmer_state_their_battery_voltage_in_volts() -> None:
-    for row in (r for r in ROWS if r.product_type in ("Lawn Mower", "Grass Trimmer")):
+    cutters = [r for r in ROWS if r.product_type in ("Lawn Mower", "Grass Trimmer")]
+    assert {r.product_type for r in cutters} == {"Lawn Mower", "Grass Trimmer"}
+    for row in cutters:
         doc = export.standard_document(row.doc())
         volts = [e for e in doc["attributes"] if e["key"] == "battery_voltage"]
         if dict(row.params)["power"] == "cordless":
@@ -110,7 +112,9 @@ def test_a_cordless_mower_and_trimmer_state_their_battery_voltage_in_volts() -> 
 @pytest.mark.parametrize("ptype", sorted(AXES))
 def test_a_measured_axis_is_on_every_sku(ptype: str) -> None:
     sku_key, export_key, unit = AXES[ptype]
-    for row in (r for r in ROWS if r.product_type == ptype):
+    rows = [r for r in ROWS if r.product_type == ptype]
+    assert rows, f"no {ptype} row"
+    for row in rows:
         assert row.size_key == sku_key, row.code
         assert row.sizes and all(sku_key in s for s in row.skus()), row.code
         doc = export.standard_document(row.doc())
@@ -121,7 +125,9 @@ def test_a_measured_axis_is_on_every_sku(ptype: str) -> None:
 
 
 def test_a_barbecue_sells_its_size_or_states_its_burners() -> None:
-    for row in (r for r in ROWS if r.product_type == "BBQ"):
+    barbecues = [r for r in ROWS if r.product_type == "BBQ"]
+    assert barbecues, "no BBQ row"
+    for row in barbecues:
         if dict(row.params)["kind"] == "gas":
             burners = [a for a in row.attrs if a[0] == "burners"]
             assert len(burners) == 1 and burners[0][3] == "C62", row.code
@@ -184,7 +190,9 @@ def test_a_mower_draws_the_power_source_its_record_states() -> None:
         "petrol": kit_garden.FUEL_CLASS,
         "electric": kit_garden.CABLE_CLASS,
     }
-    for row in (r for r in ALL if r.shape in ("lawn_mower", "grass_trimmer")):
+    cutters = [r for r in ALL if r.shape in ("lawn_mower", "grass_trimmer")]
+    assert {r.shape for r in cutters} == {"lawn_mower", "grass_trimmer"}
+    for row in cutters:
         power = dict(row.params)["power"]
         svg = _svg(row)
         for name, cls in marks.items():
