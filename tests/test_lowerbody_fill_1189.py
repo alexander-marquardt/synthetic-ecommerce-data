@@ -22,6 +22,7 @@ import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     dress_features,
+    export,
     image_release,
     kit,
     kit_garments,
@@ -101,13 +102,19 @@ def _measured(svg: bytes) -> pf.Measure:
     return pf.measure(svg, pf.TURN_AREA)
 
 
+@pytest.mark.timeout(900)  # 14,573 trousers SKUs take over 300 s when the shard is busy
 @pytest.mark.parametrize("shape", FEWEST)
 def test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow(shape):
     short, checked = [], 0
+    drawn: set[str] = set()
     for rec in _templates(shape):
         for sku in rec["skus"]:
-            got = _measured(image_release.render(rec, sku, styled=False))
             checked += 1
+            drawing = export.drawing_id(rec, sku)  # equal specs, one drawing: a color's leg lengths
+            if drawing in drawn:
+                continue
+            drawn.add(drawing)
+            got = _measured(image_release.render(rec, sku, styled=False))
             if _short(got):
                 short.append((sku["sku"], got))
     assert checked >= FEWEST[shape], (shape, checked)

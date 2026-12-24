@@ -281,8 +281,8 @@ def test_a_new_garment_part_is_drawn_by_its_kit_function() -> None:
 
     dress = _svg(kit_garments.shirt_dress("#7a8fb5", fill, None))
     assert dress.count("<circle") == 6, "six buttons"
-    assert "M200,100 L200,364" in dress, "the center placket"
-    assert "M200,100 L200,364" not in _svg(kit.shapes()["dress"]("#7a8fb5", fill, None))
+    assert "M200,96 L200,362" in dress, "the center placket"
+    assert "M200,96 L200,362" not in _svg(kit.dress("#7a8fb5", fill, None))
 
 
 # --- gen#447 part 2: a title that names a part draws that part --------------------------------

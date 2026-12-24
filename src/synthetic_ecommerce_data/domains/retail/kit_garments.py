@@ -94,9 +94,9 @@ RISES = {"high": (28, 66, 114, 144), "mid": (30, 60, 110, 126), "low": (32, 58, 
 FITS: dict[str, dict] = {
     # Skinny hugs the leg to a narrow ankle with a wide gap between the legs;
     # slim tapers only a little and stays close to straight below the knee.
-    "skinny": {"hip": 92, "legs": [(74, 191), (54, 154), (44, 132), (36, 112)]},
-    "slim": {"hip": 94, "legs": [(78, 192), (66, 182), (60, 172), (54, 160)]},
-    "straight": {"hip": 94, "legs": [(78, 193), (70, 182), (64, 176), (60, 172)]},
+    "skinny": {"hip": 92, "legs": [(74, 191), (55, 153), (44, 132), (36, 112)]},
+    "slim": {"hip": 94, "legs": [(78, 192), (65, 183), (60, 172), (54, 160)]},
+    "straight": {"hip": 94, "legs": [(76, 194), (66, 186), (60, 180), (56, 176)]},
     # Bootcut runs straight to the knee, then opens a little: no pinch at the knee.
     "bootcut": {"hip": 95, "legs": [(80, 192), (72, 180), (63, 179), (48, 181)]},
     "flared": {"hip": 92, "legs": [(76, 191), (74, 172), (56, 178), (32, 190)]},
@@ -158,7 +158,7 @@ def trousers(paint: str, fill: Fill, label: str | None, **params: str) -> list[s
         ground,  # deferred: garment_light imports this module
     )
 
-    return [ground(366, 160), *trouser_figure(paint, fill, **params)]
+    return [ground(366, 175), *trouser_figure(paint, fill, **params)]
 
 
 def trouser_figure(
@@ -258,7 +258,7 @@ def _fit_cues(
             out.append(_line(f"M{_f(pts[0])} {smooth(pts)}", 1.6, dash))
     if fit == "balloon":
         for x0 in (88, 138):
-            crease = [(x0, 206), (x0 - 20, 262), (x0 + 4, 322)]
+            crease: list[Pt] = [(x0, 206), (x0 - 20, 262), (x0 + 4, 322)]
             for pts in (crease, mirror(crease)):
                 out.append(_line(f"M{_f(pts[0])} {smooth(pts)}", 1.6, ' stroke-opacity=".5"'))
     return out
