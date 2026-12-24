@@ -1,7 +1,8 @@
-"""Lower-body clothes fill their frame: half the product area each (#1189).
+"""Lower-body clothes and dresses fill their frame: half the product area each (#1189).
 
 The first slice of #1189: the six shapes of ``kit_lowerbody`` (leggings, joggers, shorts, cycling
-shorts, tracksuits, skirts) and ``mens_pants``. Every SKU of every built template that draws one of
+shorts, tracksuits, skirts) and ``mens_pants``. The second: ``trousers`` (jeans and trousers),
+``dress`` and ``shirt_dress``. Every SKU of every built template that draws one of
 these shapes is rendered on the plain sheet and measured with #1129's sweep
 (``picture_fill_1129.measure``), as ``tests/test_bags_fill_1372.py`` does for the bags: it fills
 half the product area, with a highlight and a shadow, and no one solid color paints most of it. A
@@ -20,7 +21,10 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    dress_features,
     image_release,
+    kit,
+    kit_garments,
     scale,
     size_ladder,
 )
@@ -35,6 +39,9 @@ FEWEST = {
     "joggers": 350,
     "tracksuit": 400,
     "skirt": 800,
+    "trousers": 7000,
+    "dress": 2200,
+    "shirt_dress": 80,
 }
 _YES_NO = ("yes", "no")
 _LENGTHS = ("mini", "mid", "knee")
@@ -65,6 +72,18 @@ PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
         "shape": ("a_line", "pleated", "pencil", "wrap", "tiered", "tennis"),
         "hem": ("mini", "midi", "maxi"),
     },
+    "trousers": {
+        "fit": tuple(kit_garments.FITS),
+        "rise": tuple(kit_garments.RISES),
+        "style": ("jeans", "tailored", "chino"),
+        "waist": ("standard", "elasticated"),
+        "cargo": ("", "yes"),
+    },
+    "dress": {
+        "neckline": tuple(kit.DRESS_NECKS),
+        "features": ("", *sorted(dress_features.DRAWN["dress"])),
+    },
+    "shirt_dress": {"features": ("", *sorted(dress_features.DRAWN["shirt_dress"]))},
 }
 
 
