@@ -47,6 +47,7 @@ def test_the_back_of_a_strap_dress_shows_in_its_open_neck() -> None:
 
 def test_a_dress_with_sleeves_has_two_of_them_and_no_straps() -> None:
     sleeve = "M124,46 L74,92 L92,128 L122,112 Z"
+    assert kit.DRESS_NECKS, "the kit draws no neckline"
     for neckline, (straps, _) in kit.DRESS_NECKS.items():
         paths = _paths(_dress(neckline=neckline))
         assert (sleeve in paths) == (not straps), neckline
