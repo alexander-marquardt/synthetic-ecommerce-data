@@ -30,6 +30,9 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     size_ladder,
 )
 
+#: Minutes of independent cases: they spread over the workers (tests/xdist_groups.py).
+XDIST_SPREAD = True
+
 FLOOR = 0.50
 #: The SKUs a shape's built templates hold at least, so an emptied shape cannot pass unseen.
 FEWEST = {
@@ -121,6 +124,7 @@ def test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow(sha
     assert short == [], f"{len(short)} of {checked} {shape} SKUs: {short[:3]}"
 
 
+@functools.cache
 def _forms(shape: str) -> list[tuple[dict[str, str], bytes]]:
     """``shape`` drawn on the plain sheet in every form, over its first built template at that
     template's first (smallest) size."""

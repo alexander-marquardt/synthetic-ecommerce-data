@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import collections
 import copy
+import functools
 import html
 import inspect
 import json
@@ -72,6 +73,8 @@ from synthetic_ecommerce_data.domains.retail.sheet_extent import (
 #: The whole served image, and the grid step #1111's measurements use.
 IMAGE: Box = (0.0, 0.0, 400.0, 400.0)
 STEP = 4.0
+#: The attributes that place a shape: what :func:`_inside` keeps its scans by.
+GEOMETRY = ("d", "points", "x", "y", "width", "height", "cx", "cy", "r", "rx", "ry")
 #: A drawing whose area share is under this is empty (gen#1129, step 2).
 EMPTY_FLOOR = 0.35
 #: One solid color painting more than this share of the figure makes it flat.
@@ -317,8 +320,9 @@ class _Paint:
             self.highlight = True
         elif rgb is not None and _luma(rgb) <= 0.3:
             self.shadow = True
-        under = self.label[inside]
-        self.label[inside] = [self.intern(("over", k, fill, alpha)) for k in under.tolist()]
+        under, at = np.unique(self.label[inside], return_inverse=True)
+        over = [self.intern(("over", k, fill, alpha)) for k in under.tolist()]
+        self.label[inside] = np.array(over)[at]
 
     def measure(self) -> Measure:
         painted = self.label > 0
@@ -351,6 +355,21 @@ def _light_stroke(el: ET.Element) -> bool:
     return rgb is not None and _luma(rgb) >= 0.9 and alpha < 1
 
 
+def _geometry(el: ET.Element) -> tuple[tuple[str, str], ...]:
+    """The attributes of ``el`` that say where it lies, and none that say how it is painted."""
+    return tuple((key, el.attrib[key]) for key in GEOMETRY if key in el.attrib)
+
+
+@functools.lru_cache(maxsize=2048)
+def _inside(box: Box, tag: str, geometry: tuple[tuple[str, str], ...], here: Matrix) -> np.ndarray:
+    """The grid points of ``box`` inside a shape. The colors of one garment share its outlines,
+    so each outline is scanned once; the array is shared, and read-only for that."""
+    polys = _polygons(ET.Element(tag, dict(geometry)), tag)
+    inside = sheet_cover._Grid(box, STEP).fill([[_apply(here, p) for p in q] for q in polys])
+    inside.flags.writeable = False
+    return inside
+
+
 def _walk(
     el: ET.Element,
     m: Matrix,
@@ -374,15 +393,14 @@ def _walk(
         paint.highlight = True
     if tag in shapes and fill != "none":
         own = alpha * float(el.get("fill-opacity", 1.0))
-        polys = [[_apply(here, p) for p in poly] for poly in _polygons(el, tag)]
-        inside = paint.grid.fill(polys)
+        inside = _inside(paint.grid.box, tag, _geometry(el), here)
         ref = re.fullmatch(r"url\(#([^)]+)\)", el.get("clip-path") or "")
         if ref is not None and ref.group(1) in named:
             clip = np.zeros(inside.shape, dtype=bool)
             for child in named[ref.group(1)]:
-                cut = _polygons(child, child.tag.removeprefix(NS))
-                clip |= paint.grid.fill([[_apply(here, p) for p in poly] for poly in cut])
-            inside &= clip
+                cut = child.tag.removeprefix(NS)
+                clip |= _inside(paint.grid.box, cut, _geometry(child), here)
+            inside = inside & clip
         if own > 0 and inside.any():
             paint.lay(inside, fill, own, gradients)
     for child in el:

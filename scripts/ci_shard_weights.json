@@ -167,6 +167,7 @@
  "tests/test_line_grammar_families_513.py": 0.3,
  "tests/test_line_grammar_families_food_665.py": 0.1,
  "tests/test_local_ci_guard_366.py": 4.7,
+ "tests/test_lowerbody_fill_1189.py": 380.0,
  "tests/test_material_styles_949.py": 0.1,
  "tests/test_mattress_topper.py": 0.0,
  "tests/test_measure_ingest.py": 0.0,
