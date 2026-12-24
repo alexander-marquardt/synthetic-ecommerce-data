@@ -1,0 +1,4 @@
+# Assertions in tests/ that pass when their iterable is empty, as core's census reads them
+# (#1442). One site per line, sorted: module::function::shape::iterable.
+# tests/test_empty_iterable_asserts_1442.py refuses a site that is not listed and a line whose
+# site is gone. Only delete lines here: docs/empty-iterable-asserts.md.
