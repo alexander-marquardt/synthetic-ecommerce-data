@@ -126,7 +126,7 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "the cargo pockets are not drawn",
         "kit_garments.py",
-        '        out += _cargo_pockets(oL)\n',
+        '        out += [lower._cargo_pocket(side, _x_at(oL, top), top, 52, 76) for side in (1, -1)]\n',
         "",
         f'{_T} -k "a_new_garment_part_is_drawn_by_its_kit_function"',
         "cargo trousers draw flapped pockets",
@@ -152,8 +152,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     ),
     (
         "the shirt dress loses its placket line",
-        "kit_garments.py",
-        '{_line("M200,100 L200,364")}',
+        "dress_body.py",
+        '{_line("M200,96 L200,362")}',
         "",
         f'{_T} -k "a_new_garment_part_is_drawn_by_its_kit_function"',
         "a shirt dress draws a buttoned placket",
