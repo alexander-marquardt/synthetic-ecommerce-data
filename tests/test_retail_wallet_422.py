@@ -76,7 +76,9 @@ def test_every_key_attribute_is_a_structured_entry_in_the_export() -> None:
 
 
 def test_the_sku_axis_is_the_color_alone() -> None:
-    for doc in (d for d in scale.templates() if d["product_id"] in IDS):
+    docs = [d for d in scale.templates() if d["product_id"] in IDS]
+    assert docs, "no wallet row is in the build"
+    for doc in docs:
         assert doc["sku_count"] == len(doc["color_options"]), doc["product_id"]
 
 

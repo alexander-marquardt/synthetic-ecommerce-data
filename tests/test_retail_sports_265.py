@@ -242,7 +242,9 @@ def test_a_plain_axis_is_on_every_sku_as_an_entry_without_a_unit(ptype: str) -> 
 
 
 def test_a_tent_sells_each_berth_and_the_berths_grow_with_the_price() -> None:
-    for row in (r for r in ROWS if r.product_type == "Tent"):
+    tents = [r for r in ROWS if r.product_type == "Tent"]
+    assert tents, "no Tent row"
+    for row in tents:
         berths = [int(b) for b, _ in row.sizes]
         prices = [p for _, p in row.sizes]
         assert len(berths) >= 2 and berths == sorted(berths), row.code

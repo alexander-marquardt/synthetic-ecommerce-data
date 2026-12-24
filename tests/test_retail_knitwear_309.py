@@ -285,7 +285,9 @@ def test_every_knitwear_product_has_two_to_four_colors():
 
 
 def test_class_4_descriptions_read_as_prose(decoys):
-    for d, rec in (x for x in decoys if x[0].klass == 4):
+    class_4 = [x for x in decoys if x[0].klass == 4]
+    assert class_4, "no class 4 decoy"
+    for d, rec in class_4:
         desc = rec["description"]
         assert ", feel" not in desc and ", look" not in desc and ", free" not in desc, desc
         assert d.word.lower() in desc.lower() and " finish" in desc, desc

@@ -97,7 +97,9 @@ def test_each_film_sells_in_five_categories_and_a_grocery_one(catalog, film) -> 
 
 @pytest.mark.parametrize("film", FILMS)
 def test_every_description_calls_the_film_a_movie_and_no_title_does(catalog, film) -> None:
-    for d in _of(catalog, film):
+    products = _of(catalog, film)
+    assert products, f"no {film} product"
+    for d in products:
         assert kids_films.called_a_movie(film).lower() in d["description"].lower(), d["product_id"]
         assert kids_films.MOVIE not in d["title"].lower().replace(film.lower(), ""), d["product_id"]
 
@@ -114,11 +116,16 @@ def test_each_film_has_a_product_named_in_its_description_only(catalog, film) ->
 def test_a_blue_balloon_products_title_names_a_color_it_has(catalog) -> None:
     """Besides the film's Blue, the title names one of the product's own colors: the text and
     the color field agree (gen#904; ``tests/test_film_emblems_904.py`` checks the colors)."""
-    for d in _of(catalog, "The Blue Balloon"):
-        colors = [c["color"] for c in d.get("color_options") or ()]
-        if colors and "blue balloon" in d["title"].lower():
-            rest = d["title"].replace("The Blue Balloon", "")
-            assert any(re.search(rf"\b{c}\b", rest) for c in colors), d["product_id"]
+    colored = [
+        d
+        for d in _of(catalog, "The Blue Balloon")
+        if d.get("color_options") and "blue balloon" in d["title"].lower()
+    ]
+    assert colored, "no product with a color has The Blue Balloon in its title"
+    for d in colored:
+        colors = [c["color"] for c in d["color_options"]]
+        rest = d["title"].replace("The Blue Balloon", "")
+        assert any(re.search(rf"\b{c}\b", rest) for c in colors), d["product_id"]
 
 
 def test_film_products_have_ordinary_skus_and_variants(catalog) -> None:

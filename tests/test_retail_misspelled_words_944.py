@@ -118,7 +118,9 @@ def test_the_misspelling_is_only_ever_a_brand_or_product_name(records, word) -> 
     product carrying it names one in its brand or title."""
     names, _ = NAMED[word]
     strip = re.compile("|".join(rf"\b{re.escape(n)}\b" for n in names), re.IGNORECASE)
-    for r in _carrying(records, word):
+    carrying = _carrying(records, word)
+    assert carrying, f"no product carries '{word}'"
+    for r in carrying:
         assert not _has(word, strip.sub(" ", _text(r))), (r["product_id"], _text(r))
         assert strip.search(f"{r['brand']} {r['title']}"), (r["product_id"], r["title"])
 
@@ -136,7 +138,9 @@ def test_each_named_product_is_of_the_specs_type_and_category(records, word) -> 
 def test_no_named_product_sits_in_its_common_words_own_category(records, word, common) -> None:
     """The shopper who types the word is after the brand: no Bananas, Pliers or Cardigans leaf,
     and no Cardigen product in clothing."""
-    for r in _carrying(records, word):
+    carrying = _carrying(records, word)
+    assert carrying, f"no product carries '{word}'"
+    for r in carrying:
         assert not any(_has(common, node) for node in r["category_path"]), r["category_path"]
         assert r["category_path"][:3] != ["Food & Drink", "Fruit & Vegetables", "Fresh Fruit"]
         assert "Knitwear" not in r["category_path"] and r["department"] != "Clothing"

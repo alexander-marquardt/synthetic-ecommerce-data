@@ -77,7 +77,9 @@ def test_the_length_is_measured_in_centimetres() -> None:
 
 
 def test_the_sku_axis_is_the_color_alone() -> None:
-    for doc in (d for d in scale.templates() if d["product_id"] in IDS):
+    docs = [d for d in scale.templates() if d["product_id"] in IDS]
+    assert docs, "no scarf row is in the build"
+    for doc in docs:
         assert doc["sku_count"] == len(doc["color_options"]), doc["product_id"]
 
 

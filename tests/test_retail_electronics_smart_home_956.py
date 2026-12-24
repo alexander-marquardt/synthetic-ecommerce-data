@@ -180,8 +180,11 @@ def test_no_two_bulb_products_share_a_picture_on_any_seed(monkeypatch, seed) -> 
 
 def test_a_bulbs_skus_carry_its_light_connection_and_brightness(electronics) -> None:
     """Light, connection and brightness are SKU options; the brightness is one the shape has."""
-    for r in (r for r in electronics if r["product_type"] == "Smart Bulb"):
+    bulbs = [r for r in electronics if r["product_type"] == "Smart Bulb"]
+    assert bulbs, "no Smart Bulb in the build"
+    for r in bulbs:
         shape = next(x["value"] for x in r["attributes"] if x["key"] == "bulb_shape")
+        assert r["skus"], r["product_id"]
         for sku in r["skus"]:
             assert sku["bulb_light"] in smart_home_rows.LIGHT_WEIGHT, r["product_id"]
             assert sku["connectivity"] in smart_home_rows.LINK_WEIGHT, r["product_id"]

@@ -70,7 +70,9 @@ def test_a_stone_stud_states_its_stone_and_draws_it(ceiling: list[dict]) -> None
 
 
 def test_a_bangle_sells_each_metal_in_three_sizes(ceiling: list[dict]) -> None:
-    for r in _of(ceiling, "Bangle"):
+    bangles = _of(ceiling, "Bangle")
+    assert bangles, "no Bangle in the build"
+    for r in bangles:
         assert r["category_path"][-2:] == ["Bracelets", "Bangles"], r["category_path"]
         pairs = {(s["metal"], s["size"]) for s in r["skus"]}
         assert len(pairs) == len(r["skus"]) == 3 * len(_attrs(r, "metal")), r["title"]

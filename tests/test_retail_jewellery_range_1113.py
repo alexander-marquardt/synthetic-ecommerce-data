@@ -93,9 +93,10 @@ def test_a_derived_style_keeps_the_build_its_drawing_shows(
 
 @pytest.mark.parametrize("ptype", METAL_TYPES)
 def test_a_jewellery_sku_is_colored_by_its_metal(build: scale.Scaled, ptype: str) -> None:
-    for r in _of(build, ptype):
-        if r["product_id"] in NO_METAL:
-            continue
+    metal = [r for r in _of(build, ptype) if r["product_id"] not in NO_METAL]
+    assert metal, f"no {ptype} with a metal in the build"
+    for r in metal:
+        assert r["skus"], r["title"]
         for s in r["skus"]:
             assert s["color"] == METAL_COLOR[s["metal"]], (r["title"], s)
 
@@ -118,7 +119,9 @@ def _axes(rec: dict, *keys: str) -> set[tuple[Any, ...]]:
 def test_each_metal_is_sold_in_each_chain_length(
     build: scale.Scaled, ptype: str, lengths: set[str]
 ) -> None:
-    for r in _of(build, ptype):
+    records = _of(build, ptype)
+    assert records, f"no {ptype} in the build"
+    for r in records:
         assert r["category_path"][:2] == ["Womens", "Jewellery"], r["category_path"]
         metals = {s["metal"] for s in r["skus"]}
         want = {(m, cm) for m in metals for cm in lengths}
