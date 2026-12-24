@@ -171,6 +171,8 @@ READS_WHOLE_TREE: tuple[str, ...] = (
     # Both read the repository's files by a walk the text scan cannot see (#495 review).
     "tests/test_readme_split_240.py",
     "tests/test_customer_name_check_393.py",
+    # It reads every test file, by the walk in the vendored census (#1442).
+    "tests/test_empty_iterable_asserts_1442.py",
 )
 _SCANS = re.compile(r"\.r?glob\(|ls-files|os\.walk|\.iterdir\(")
 #: A glob of a plain literal (no f-string, no escape): what it finds, it finds by that pattern.

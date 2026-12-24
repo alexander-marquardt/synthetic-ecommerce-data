@@ -1084,7 +1084,12 @@ def test_the_real_price_census_test_is_selected_by_a_module_its_script_imports(
 
 
 @pytest.mark.parametrize(
-    "name", ["tests/test_readme_split_240.py", "tests/test_customer_name_check_393.py"]
+    "name",
+    [
+        "tests/test_readme_split_240.py",
+        "tests/test_customer_name_check_393.py",
+        "tests/test_empty_iterable_asserts_1442.py",
+    ],
 )
 def test_a_test_that_reads_the_whole_tree_is_selected_by_any_change(
     name: str, real: ci_select.Tree
