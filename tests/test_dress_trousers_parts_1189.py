@@ -99,6 +99,7 @@ def test_the_fly_runs_down_from_the_band_between_two_belt_loops() -> None:
 def test_the_shorter_fits_end_above_a_straight_hem() -> None:
     """A culotte or a cropped pair is titled so: its hem, and the shadow under it, are higher."""
     shorter = ("culotte", "cigarette", "cropped", "kick_flare", "mom", "jegging", "straight")
+    assert kit_garments.RISES, "kit_garments.RISES names the rises a pair is drawn at"
     for rise in kit_garments.RISES:
         hems, shadows = [], []
         for fit in shorter:
