@@ -96,6 +96,23 @@ def test_the_fly_runs_down_from_the_band_between_two_belt_loops() -> None:
     assert 'cx="200" cy="45" r="7"' in button
 
 
+def test_the_shorter_fits_end_above_a_straight_hem() -> None:
+    """A culotte or a cropped pair is titled so: its hem, and the shadow under it, are higher."""
+    shorter = ("culotte", "cigarette", "cropped", "kick_flare", "mom", "jegging", "straight")
+    for rise in kit_garments.RISES:
+        hems, shadows = [], []
+        for fit in shorter:
+            outer, inner = kit_garments._leg_outline(fit, rise)
+            assert outer[-1][1] == inner[-1][1], (fit, rise)
+            hems.append(outer[-1][1])
+            drawn = "".join(kit_garments.trousers(PAINT, FILL, None, fit=fit, rise=rise))
+            shadows.append(float(re.findall(r'<ellipse[^>]* cy="([\d.]+)"', drawn)[0]))
+        assert hems == sorted(set(hems)), (rise, hems)
+        # Each is a clear step: a cropped or culotte leg ends well over the straight one's stitch.
+        assert hems[-1] - hems[2] >= 36 and hems[-1] - hems[0] >= 60, (rise, hems)
+        assert [s - h for s, h in zip(shadows, hems, strict=True)] == [6] * len(shorter), rise
+
+
 def test_the_fits_are_ordered_by_the_width_of_the_knee() -> None:
     knee = {fit: spec["legs"][1][1] - spec["legs"][1][0] for fit, spec in kit_garments.FITS.items()}
     order = [knee[f] for f in ("super_skinny", "skinny", "slim", "straight", "relaxed", "wide_leg")]
