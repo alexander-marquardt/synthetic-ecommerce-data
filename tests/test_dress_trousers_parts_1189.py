@@ -124,7 +124,7 @@ def test_the_fits_are_ordered_by_the_width_of_the_knee() -> None:
 DRAWN = {
     "dress": "c0dfdb20a1f5586a",
     "shirt_dress": "a0265409213e4196",
-    "trousers": "ccaf840503d16345",
+    "trousers": "0b8efbea085937bf",
     "strap part": "684186e0a7b125a8",
 }
 

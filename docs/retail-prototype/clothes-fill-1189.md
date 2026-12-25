@@ -52,8 +52,10 @@ the lower-body garments do.
   (`dress_features.FRAMES`).
 - **A shirt dress** keeps its collar, its six buttons and its belt.
 - **Trousers** are laid with the legs apart, so a skinny leg stays narrow and the pair still spans
-  the frame. Each of the 21 fits keeps its own leg, from super skinny to wide leg, and its rise. A
-  shorter fit, such as a culotte, has a lower crotch in place of a higher hem.
+  the frame. Each of the 21 fits keeps its own leg, from super skinny to wide leg, and its rise.
+- **A shorter fit ends higher**, on its own shadow: culotte, cigarette, cropped, kick flare, mom and
+  jegging, from the shortest to the longest. Its legs are laid wider, so it still fills half of its
+  picture, and no fit needs a floor of its own.
 - **Their ground shadow is as wide as the hems.** A turned product is scaled to its room by the
   drawing with its shadow, so a narrower one lets the turned hem and its shadow run past the room.
 - Pyjamas, the hanger and the outfit set draw the same trousers.
@@ -64,11 +66,11 @@ the lower-body garments do.
 | Dress (strap dress) | 4,339 | 11%, 20% | 51.0%, 59.0% |
 | Dress (shirt dress) | 175 | 15%, 27% | 62.5%, 66.0% |
 | Tea Dress | 120 | 11%, 20% | 55.9%, 59.8% |
-| Jeans | 11,020 | 9%, 23% | 50.7%, 61.6% |
+| Jeans | 11,020 | 9%, 23% | 50.2%, 61.4% |
 | Mens Trousers | 1,263 | 10%, 23% | 52.4%, 61.8% |
 | Trousers | 2,290 | 14%, 25% | 57.1%, 62.7% |
 
-The lowest now is a pair of super skinny jeans, at 50.7%. `tests/test_lowerbody_fill_1189.py` holds
+The lowest now is a pair of cigarette jeans, at 50.2%. `tests/test_lowerbody_fill_1189.py` holds
 these three shapes too, and `tests/test_dress_trousers_parts_1189.py` holds where their parts sit.
 
 ![One SKU of each type, before (top) and after (bottom)](../images/dresses-trousers-fill-1189.png)

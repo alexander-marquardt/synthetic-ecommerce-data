@@ -89,8 +89,8 @@ RISES = {"high": (28, 66, 114, 144), "mid": (30, 60, 110, 126), "low": (32, 58, 
 
 #: fit -> outer x at the hip, then (outer x, inner x) of the LEFT leg at the thigh, knee, calf and
 #: hem. The right leg is the mirror image. The legs are laid apart (#1189), so a slim leg keeps its
-#: width and the pair still spans the frame. ``drop`` lowers the crotch of a shorter leg, whose
-#: pair fills the same height with less of it below the crotch.
+#: width and the pair still spans the frame. ``hem_y`` ends a shorter fit above :data:`HEM_Y`; its
+#: legs are laid wider, so the shorter pair still fills its picture.
 FITS: dict[str, dict] = {
     # Skinny hugs the leg to a narrow ankle with a wide gap between the legs;
     # slim tapers only a little and stays close to straight below the knee.
@@ -104,29 +104,29 @@ FITS: dict[str, dict] = {
     "barrel": {"hip": 90, "legs": [(64, 193), (38, 170), (44, 156), (74, 154)]},
     "balloon": {"hip": 86, "legs": [(60, 195), (42, 186), (46, 178), (78, 158)], "gathered": True},
     "carrot": {"hip": 76, "legs": [(58, 194), (54, 174), (54, 156), (56, 140)], "pleats": True},
-    "cigarette": {"hip": 95, "legs": [(78, 192), (66, 178), (60, 170), (56, 162)], "drop": 18},
+    "cigarette": {"hip": 92, "legs": [(73, 194), (61, 181), (54, 173), (49, 165)], "hem_y": 310},
     # Tapered: room at the thigh, narrowing steadily to the ankle.
     "tapered": {"hip": 92, "legs": [(70, 194), (60, 178), (56, 163), (54, 147)]},
     # Relaxed: loose and straight from the hip, a wide hem.
     "relaxed": {"hip": 90, "legs": [(72, 195), (65, 188), (60, 184), (56, 180)]},
     # Mom: roomy hip and thigh, a gentle taper to an ankle-length hem.
-    "mom": {"hip": 86, "legs": [(66, 194), (61, 179), (58, 168), (56, 156)], "drop": 12},
+    "mom": {"hip": 86, "legs": [(66, 194), (61, 179), (58, 168), (56, 156)], "hem_y": 338},
     # Boyfriend: slouchy and a little tapered, the hem rolled up.
     "boyfriend": {"hip": 90, "legs": [(72, 194), (65, 184), (61, 176), (58, 168)], "cuff": True},
     # Kick flare: slim to the calf, then a small flare at a cropped hem.
-    "kick_flare": {"hip": 92, "legs": [(76, 191), (66, 175), (56, 173), (42, 179)], "drop": 26},
+    "kick_flare": {"hip": 92, "legs": [(76, 191), (66, 175), (56, 173), (42, 179)], "hem_y": 330},
     # Super skinny: narrower than skinny at every point, down to a sprayed-on ankle.
     "super_skinny": {"hip": 94, "legs": [(75, 190), (54, 149), (44, 126), (36, 105)]},
     # Jegging: skinny through the leg, cut at the ankle bone.
-    "jegging": {"hip": 93, "legs": [(74, 191), (54, 153), (44, 130), (36, 109)], "drop": 12},
+    "jegging": {"hip": 91, "legs": [(70, 193), (49, 157), (38, 134), (30, 114)], "hem_y": 346},
     # Baggy: the widest straight leg, the hem stacked on the shoe.
     "baggy": {"hip": 82, "legs": [(60, 196), (50, 194), (44, 193), (40, 192)], "cuff": True},
     # Culotte: wide from the hip, cropped at mid calf.
-    "culotte": {"hip": 84, "legs": [(62, 195), (48, 193), (40, 192), (34, 191)], "drop": 60},
+    "culotte": {"hip": 84, "legs": [(62, 195), (48, 193), (40, 192), (34, 191)], "hem_y": 290},
     # Athletic: room at the seat and thigh, then a steep taper to the ankle.
     "athletic": {"hip": 80, "legs": [(56, 194), (52, 172), (49, 154), (47, 138)]},
     # Cropped: a straight leg that stops above the ankle.
-    "cropped": {"hip": 94, "legs": [(76, 193), (68, 183), (62, 178), (58, 174)], "drop": 36},
+    "cropped": {"hip": 92, "legs": [(73, 194), (64, 185), (58, 180), (53, 177)], "hem_y": 318},
 }
 
 
@@ -134,9 +134,9 @@ def _leg_outline(fit: str, rise: str) -> tuple[list[Pt], list[Pt]]:
     """The left leg's outer seam (waist to hem) and inner seam (crotch to hem)."""
     _, bb, wx, crotch = RISES[rise]
     spec = FITS[fit]
-    crotch += spec.get("drop", 0)
+    hem = spec.get("hem_y", HEM_Y)
     thigh, hip_y = crotch + 32, bb + (crotch - bb) * 0.6
-    ys = [thigh, thigh + (HEM_Y - thigh) * 0.4, thigh + (HEM_Y - thigh) * 0.71, HEM_Y]
+    ys = [thigh, thigh + (hem - thigh) * 0.4, thigh + (hem - thigh) * 0.71, hem]
     # A hip much wider than the waistband (carrot, balloon) would leave the
     # band's corner at a sharp angle; an easing point lets the seam leave the
     # band almost vertically and swell out below it.
@@ -158,7 +158,8 @@ def trousers(paint: str, fill: Fill, label: str | None, **params: str) -> list[s
         ground,  # deferred: garment_light imports this module
     )
 
-    return [ground(366, 175), *trouser_figure(paint, fill, **params)]
+    hem = FITS[params.get("fit", "straight")].get("hem_y", HEM_Y)
+    return [ground(hem + 6, 175), *trouser_figure(paint, fill, **params)]
 
 
 def trouser_figure(
@@ -215,13 +216,14 @@ def _hem(spec: dict, paint: str, o: list[Pt], i: list[Pt]) -> list[str]:
         kit_lowerbody as lower,  # deferred: kit_lowerbody imports this module
     )
 
-    y0 = HEM_Y - 26
+    hem = o[-1][1]
+    y0 = hem - 26
     if spec.get("gathered"):
-        return lower._cuff(paint, o[-1][0], i[-1][0], y0, HEM_Y)
+        return lower._cuff(paint, o[-1][0], i[-1][0], y0, hem)
     if not spec.get("cuff"):
-        return [lower._hem_line(o, i, HEM_Y - 12)]
-    d = f"M{_x_at(o, y0):.1f},{y0} L{_x_at(i, y0):.1f},{y0} L{i[-1][0]:.1f},{HEM_Y} L{o[-1][0]:.1f},{HEM_Y} Z"
-    return [_path(d, paint), _dark(d, 0.15), lower._hem_line(o, i, HEM_Y - 7)]
+        return [lower._hem_line(o, i, hem - 12)]
+    d = f"M{_x_at(o, y0):.1f},{y0} L{_x_at(i, y0):.1f},{y0} L{i[-1][0]:.1f},{hem} L{o[-1][0]:.1f},{hem} Z"
+    return [_path(d, paint), _dark(d, 0.15), lower._hem_line(o, i, hem - 7)]
 
 
 def _fly(bt: float, bb: float, wx: float, crotch: float, button: str) -> list[str]:
