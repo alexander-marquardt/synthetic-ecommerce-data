@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import re
 
-from synthetic_ecommerce_data.domains.retail.kit import INK, SIZE, Fill
+from synthetic_ecommerce_data.domains.retail.kit import DRESS_STRAPS, INK, SIZE, Fill
 
 Box = tuple[float, float, float, float]
 _NUM = re.compile(r"[MLCQZHVAmlcqzhva]|-?\d+(?:\.\d+)?")
@@ -75,7 +75,7 @@ PARTS: dict[str, dict[str, dict]] = {
             "M194,194 L206,194 L206,206 L194,206 Z",
         ),
     },
-    "dress": {"straps": free(("M164,114 L172,48 M236,114 L228,48", 5.0))},
+    "dress": {"straps": free((DRESS_STRAPS, 6.5))},
     "vest": {"straps": STRAPS_TOP},
     "slip": {"straps": STRAPS_TOP},
     "shapewear": {"straps": STRAPS_TOP},

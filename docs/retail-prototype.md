@@ -285,7 +285,7 @@ steam irons, vacuum cleaners, microwaves and kitchen islands, house plants, bouq
 crossbody, shoulder, clutch, messenger, laptop and belt bags and card holders, and pliers, sewing
 machines, knitting needles and crochet hooks
 ([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), leggings, joggers,
-shorts, tracksuits, skirts and men's pants
+shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 ([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), saucepans, frying pans, casseroles,

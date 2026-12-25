@@ -19,7 +19,6 @@ from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
-    LW,
     LW_DETAIL,
     SIZE,
     Fill,
@@ -84,86 +83,88 @@ def _dark(d: str, opacity: float = 0.22) -> str:
 # Legwear
 # --------------------------------------------------------------------------
 
-CROTCH_Y = 178
-HIP_Y = 150
-HEM_Y = 362
-#: rise -> (waistband top, waistband bottom, waist x of the left side)
-RISES = {"high": (36, 64, 136), "mid": (64, 90, 131), "low": (92, 114, 125)}
+HEM_Y = 360
+#: rise -> (waistband top, waistband bottom, waist x of the left side, crotch)
+RISES = {"high": (28, 66, 114, 144), "mid": (30, 60, 110, 126), "low": (32, 58, 104, 110)}
 
-#: fit -> outer x at the hip, then (outer x, inner x) of the LEFT leg at the
-#: thigh, knee, calf and hem. The right leg is the mirror image.
+#: fit -> outer x at the hip, then (outer x, inner x) of the LEFT leg at the thigh, knee, calf and
+#: hem. The right leg is the mirror image. The legs are laid apart (#1189), so a slim leg keeps its
+#: width and the pair still spans the frame. ``hem_y`` ends a shorter fit above :data:`HEM_Y`; its
+#: legs are laid wider, so the shorter pair still fills its picture.
 FITS: dict[str, dict] = {
     # Skinny hugs the leg to a narrow ankle with a wide gap between the legs;
     # slim tapers only a little and stays close to straight below the knee.
-    "skinny": {"hip": 128, "legs": [(136, 195), (153, 186), (159, 184), (163, 183)]},
-    "slim": {"hip": 126, "legs": [(128, 197), (133, 195), (136, 194), (138, 194)]},
-    "straight": {"hip": 125, "legs": [(125, 197), (129, 195), (130, 195), (131, 195)]},
+    "skinny": {"hip": 92, "legs": [(74, 191), (55, 153), (44, 132), (36, 112)]},
+    "slim": {"hip": 94, "legs": [(78, 192), (65, 183), (60, 172), (54, 160)]},
+    "straight": {"hip": 94, "legs": [(76, 194), (66, 186), (60, 180), (56, 176)]},
     # Bootcut runs straight to the knee, then opens a little: no pinch at the knee.
-    "bootcut": {"hip": 126, "legs": [(128, 197), (132, 195), (129, 196), (119, 198)]},
-    "flared": {"hip": 127, "legs": [(130, 196), (146, 190), (120, 193), (90, 197)]},
-    "wide_leg": {"hip": 118, "legs": [(111, 196), (103, 196), (99, 196), (95, 196)]},
-    "barrel": {"hip": 124, "legs": [(110, 194), (92, 178), (106, 182), (140, 188)]},
-    "balloon": {"hip": 120, "legs": [(106, 197), (96, 197), (112, 196), (151, 186)], "cuff": True},
-    "carrot": {
-        "hip": 106,
-        "legs": [(117, 197), (133, 193), (144, 191), (154, 189)],
-        "pleats": True,
-    },
-    "cigarette": {
-        "hip": 127,
-        "legs": [(131, 196), (140, 192), (141, 192), (141, 192)],
-        "hem_y": 314,
-    },
+    "bootcut": {"hip": 95, "legs": [(80, 192), (72, 180), (63, 179), (48, 181)]},
+    "flared": {"hip": 92, "legs": [(76, 191), (74, 172), (56, 178), (32, 190)]},
+    "wide_leg": {"hip": 88, "legs": [(68, 195), (58, 193), (51, 192), (46, 191)]},
+    "barrel": {"hip": 90, "legs": [(64, 193), (38, 170), (44, 156), (74, 154)]},
+    "balloon": {"hip": 86, "legs": [(60, 195), (42, 186), (46, 178), (78, 158)], "gathered": True},
+    "carrot": {"hip": 76, "legs": [(58, 194), (54, 174), (54, 156), (56, 140)], "pleats": True},
+    "cigarette": {"hip": 92, "legs": [(73, 194), (61, 181), (54, 173), (49, 165)], "hem_y": 310},
     # Tapered: room at the thigh, narrowing steadily to the ankle.
-    "tapered": {"hip": 123, "legs": [(121, 197), (137, 192), (147, 189), (155, 188)]},
-    # Relaxed: loose and straight from the hip, a wide gap-free hem.
-    "relaxed": {"hip": 120, "legs": [(115, 197), (117, 196), (118, 196), (119, 196)]},
+    "tapered": {"hip": 92, "legs": [(70, 194), (60, 178), (56, 163), (54, 147)]},
+    # Relaxed: loose and straight from the hip, a wide hem.
+    "relaxed": {"hip": 90, "legs": [(72, 195), (65, 188), (60, 184), (56, 180)]},
     # Mom: roomy hip and thigh, a gentle taper to an ankle-length hem.
-    "mom": {"hip": 121, "legs": [(117, 196), (130, 193), (138, 191), (144, 190)], "hem_y": 340},
+    "mom": {"hip": 86, "legs": [(66, 194), (61, 179), (58, 168), (56, 156)], "hem_y": 338},
     # Boyfriend: slouchy and a little tapered, the hem rolled up.
-    "boyfriend": {"hip": 121, "legs": [(118, 196), (125, 194), (130, 193), (134, 192)], "cuff": True},
+    "boyfriend": {"hip": 90, "legs": [(72, 194), (65, 184), (61, 176), (58, 168)], "cuff": True},
     # Kick flare: slim to the calf, then a small flare at a cropped hem.
-    "kick_flare": {"hip": 127, "legs": [(131, 196), (141, 192), (137, 193), (119, 196)], "hem_y": 336},
+    "kick_flare": {"hip": 92, "legs": [(76, 191), (66, 175), (56, 173), (42, 179)], "hem_y": 330},
     # Super skinny: narrower than skinny at every point, down to a sprayed-on ankle.
-    "super_skinny": {"hip": 129, "legs": [(140, 193), (158, 185), (164, 183), (167, 182)]},
+    "super_skinny": {"hip": 94, "legs": [(75, 190), (54, 149), (44, 126), (36, 105)]},
     # Jegging: skinny through the leg, cut at the ankle bone.
-    "jegging": {"hip": 130, "legs": [(138, 194), (155, 186), (160, 184), (163, 183)], "hem_y": 348},
+    "jegging": {"hip": 91, "legs": [(70, 193), (49, 157), (38, 134), (30, 114)], "hem_y": 346},
     # Baggy: the widest straight leg, the hem stacked on the shoe.
-    "baggy": {"hip": 114, "legs": [(105, 197), (100, 197), (98, 197), (97, 197)], "cuff": True},
+    "baggy": {"hip": 82, "legs": [(60, 196), (50, 194), (44, 193), (40, 192)], "cuff": True},
     # Culotte: wide from the hip, cropped at mid calf.
-    "culotte": {"hip": 119, "legs": [(108, 196), (98, 196), (92, 196), (88, 196)], "hem_y": 296},
+    "culotte": {"hip": 84, "legs": [(62, 195), (48, 193), (40, 192), (34, 191)], "hem_y": 290},
     # Athletic: room at the seat and thigh, then a steep taper to the ankle.
-    "athletic": {"hip": 119, "legs": [(113, 197), (132, 193), (143, 190), (149, 189)]},
+    "athletic": {"hip": 80, "legs": [(56, 194), (52, 172), (49, 154), (47, 138)]},
     # Cropped: a straight leg that stops above the ankle.
-    "cropped": {"hip": 125, "legs": [(125, 197), (128, 196), (129, 196), (130, 196)], "hem_y": 322},
+    "cropped": {"hip": 92, "legs": [(73, 194), (64, 185), (58, 180), (53, 177)], "hem_y": 318},
 }
 
 
 def _leg_outline(fit: str, rise: str) -> tuple[list[Pt], list[Pt]]:
     """The left leg's outer seam (waist to hem) and inner seam (crotch to hem)."""
-    _, bb, wx = RISES[rise]
+    _, bb, wx, crotch = RISES[rise]
     spec = FITS[fit]
     hem = spec.get("hem_y", HEM_Y)
-    ys = [210, 210 + (hem - 210) * 0.4, 210 + (hem - 210) * 0.71, hem]
+    thigh, hip_y = crotch + 32, bb + (crotch - bb) * 0.6
+    ys = [thigh, thigh + (hem - thigh) * 0.4, thigh + (hem - thigh) * 0.71, hem]
     # A hip much wider than the waistband (carrot, balloon) would leave the
     # band's corner at a sharp angle; an easing point lets the seam leave the
     # band almost vertically and swell out below it.
     flare = wx - spec["hip"]
-    ease = [(wx - 0.12 * flare, bb + 0.35 * (HIP_Y - bb))] if flare > 8 else []
+    ease = [(wx - 0.08 * flare, bb + 0.35 * (hip_y - bb))]
     outer = [
         (wx, bb),
         *ease,
-        (spec["hip"], HIP_Y),
+        (spec["hip"], hip_y),
         *[(o, y) for (o, _), y in zip(spec["legs"], ys, strict=True)],
     ]
-    inner = [(197, CROTCH_Y), *[(i, y) for (_, i), y in zip(spec["legs"], ys, strict=True)]]
+    inner = [(198, crotch), *[(i, y) for (_, i), y in zip(spec["legs"], ys, strict=True)]]
     return outer, inner
 
 
-def trousers(
+def trousers(paint: str, fill: Fill, label: str | None, **params: str) -> list[str]:
+    """Jeans or tailored trousers (:func:`trouser_figure`) lying on their ground shadow."""
+    from synthetic_ecommerce_data.domains.retail.garment_light import (
+        ground,  # deferred: garment_light imports this module
+    )
+
+    hem = FITS[params.get("fit", "straight")].get("hem_y", HEM_Y)
+    return [ground(hem + 6, 175), *trouser_figure(paint, fill, **params)]
+
+
+def trouser_figure(
     paint: str,
     fill: Fill,
-    label: str | None,
     fit: str = "straight",
     rise: str = "mid",
     style: str = "jeans",
@@ -177,135 +178,92 @@ def trousers(
     button for a gathered band and a drawstring. ``cargo="yes"`` adds a flapped
     patch pocket on each outer thigh (gen#447: cargo trousers show their pockets).
     """
-    bt, bb, wx = RISES[rise]
-    if waist == "elasticated":
-        bt -= 8
-    spec = FITS[fit]
-    hem = spec.get("hem_y", HEM_Y)
-    oL, iL = _leg_outline(fit, rise)
-    oR, iR = mirror(oL), mirror(iL)
-    d = (
-        f"M{_f(oL[0])} {smooth(oL)} L{_f(iL[-1])} {smooth(iL[::-1])} "
-        f"L{_f(iR[0])} {smooth(iR)} L{_f(oR[-1])} {smooth(oR[::-1])} Z"
+    from synthetic_ecommerce_data.domains.retail import (
+        kit_lowerbody as lower,  # deferred: kit_lowerbody imports this module
     )
-    out = [_path(d, paint)]
 
-    # Hem: a stitch line (or an ankle cuff) just above the hem of each leg.
-    for o, i in ((oL, iL), (oR, iR)):
-        if spec.get("cuff"):
-            y0 = hem - 18
-            cuff = f"M{_x_at(o, y0):.1f},{y0} L{_x_at(i, y0):.1f},{y0} L{i[-1][0]:.1f},{hem} L{o[-1][0]:.1f},{hem} Z"
-            out += [_path(cuff, paint, LW_DETAIL), _dark(cuff, 0.15)]
-            xs = [_x_at(o, y0), _x_at(i, y0)]
-            lo, hi = min(xs), max(xs)
-            out.append(
-                _line(
-                    " ".join(
-                        f"M{x:.1f},{y0 - 2} L{x + 1.5:.1f},{y0 - 16}"
-                        for x in range(int(lo) + 6, int(hi) - 3, 7)
-                    ),
-                    1.0,
-                    ' stroke-opacity=".6"',
-                )
-            )
-        else:
-            y0 = hem - 9
-            out.append(_line(f"M{_x_at(o, y0):.1f},{y0} L{_x_at(i, y0):.1f},{y0}", 1.2))
+    bt, bb, wx, _ = RISES[rise]
+    spec = FITS[fit]
+    oL, iL = _leg_outline(fit, rise)
+    crotch, elastic, jeans = iL[0][1], waist == "elasticated", style == "jeans"
+    out = lower._pair("legs", paint, oL, iL, bb)
+    for o, i in lower._sides(oL, iL):
+        out += _hem(spec, paint, o, i)
 
-    # Waistband, its loops and closure.
-    band = f"M{wx},{bt} L{SIZE - wx},{bt} L{SIZE - wx},{bb} L{wx},{bb} Z"
-    out += [_path(band, paint, LW), _dark(band, 0.16)]
-    if waist == "elasticated":
-        out.append(
-            _line(
-                " ".join(
-                    f"M{x},{bt + 4} L{x + 2},{bb - 4}" for x in range(wx + 6, SIZE - wx - 4, 6)
-                ),
-                1.0,
-                ' stroke-opacity=".55"',
-            )
-        )
-        cy = (bt + bb) / 2
-        out += [
-            _line(
-                f"M196,{cy} Q186,{bb + 30} 178,{bb + 52} M204,{cy} Q214,{bb + 30} 222,{bb + 52}",
-                2.4,
-            ),
-            f'<circle cx="178" cy="{bb + 54}" r="3.5" fill="#ffffff" stroke="{INK}" stroke-width="1.2"/>',
-            f'<circle cx="222" cy="{bb + 54}" r="3.5" fill="#ffffff" stroke="{INK}" stroke-width="1.2"/>',
-            _line(f"M200,{bb} L200,{CROTCH_Y - 4}", 1.2, ' stroke-opacity=".6"'),
-        ]
+    out.append(lower._band(paint, bt, bb, wx, "waistband", ribs=elastic))
+    if elastic:
+        out += lower._cords(bb, (bt + bb) / 2, 1.3)
     else:
-        fly = bb + (CROTCH_Y - bb) * 0.7
-        out += [
-            _line(f"M200,{bb} L200,{CROTCH_Y - 2}"),
-            _line(f"M209,{bb} L209,{fly - 10:.1f} Q209,{fly:.1f} 200,{fly + 5:.1f}", 1.2),
-            *[
-                f'<rect x="{x - 3}" y="{bt - 3}" width="6" height="{bb - bt + 8}" fill="none" stroke="{INK}" stroke-width="1.2"/>'
-                for x in (wx + 20, SIZE - wx - 20)
-            ],
-        ]
-        btn = "#d6b56a" if style == "jeans" else _shade(fill.base, 0.45)
-        out.append(
-            f'<circle cx="200" cy="{(bt + bb) / 2:g}" r="4.5" fill="{btn}" stroke="{INK}" stroke-width="1.2"/>'
-        )
-
-    # Pockets.
-    py = bb + 34
+        out += _fly(bt, bb, wx, crotch, "#d6b56a" if jeans else _shade(fill.base, 0.45))
     for side in (1, -1):
-
-        def X(x: float, s: int = side) -> float:
-            return x if s == 1 else SIZE - x
-
-        ox = _x_at(oL, py)
-        if style == "jeans":
-            out.append(
-                _line(f"M{X(wx + 36):.1f},{bb} Q{X(wx + 32):.1f},{py - 4} {X(ox + 1):.1f},{py}")
-            )
-            out.append(
-                f'<circle cx="{X(ox + 4):.1f}" cy="{py - 2}" r="2.2" fill="#d6b56a" stroke="{INK}" stroke-width=".8"/>'
-            )
-        else:
-            out.append(_line(f"M{X(wx + 26):.1f},{bb} L{X(ox + 2):.1f},{py + 12}"))
-    if style == "jeans" and waist != "elasticated":
-        cx = SIZE - wx - 44
-        out.append(_line(f"M{cx},{bb} L{cx},{bb + 20} L{cx + 20},{bb + 20} L{cx + 20},{bb}", 1.0))
-
-    # Fit cues: pleats (carrot), a pressed crease (tailored), a curved
-    # front seam (barrel), drape folds (balloon).
+        out.append(
+            lower._denim_pocket(side, wx, bb, oL)
+            if jeans
+            else lower._slant_pocket(side, wx, bb, oL, 70, 24)
+        )
+    if jeans and not elastic:
+        cx = SIZE - wx - 46
+        out.append(_line(f"M{cx},{bb} L{cx},{bb + 26} L{cx + 24},{bb + 26} L{cx + 24},{bb}", 1.2))
     if cargo == "yes":
-        out += _cargo_pockets(oL)
-    if spec.get("pleats"):
-        for x in (wx + 30, wx + 42):
+        top = crotch + 44
+        out += [lower._cargo_pocket(side, _x_at(oL, top), top, 52, 76) for side in (1, -1)]
+    return [*out, *_fit_cues(fit, style, wx, bb, oL, iL)]
+
+
+def _hem(spec: dict, paint: str, o: list[Pt], i: list[Pt]) -> list[str]:
+    """The foot of one leg: a gathered rib, a turned-up cuff or a stitch line."""
+    from synthetic_ecommerce_data.domains.retail import (
+        kit_lowerbody as lower,  # deferred: kit_lowerbody imports this module
+    )
+
+    hem = o[-1][1]
+    y0 = hem - 26
+    if spec.get("gathered"):
+        return lower._cuff(paint, o[-1][0], i[-1][0], y0, hem)
+    if not spec.get("cuff"):
+        return [lower._hem_line(o, i, hem - 12)]
+    d = f"M{_x_at(o, y0):.1f},{y0} L{_x_at(i, y0):.1f},{y0} L{i[-1][0]:.1f},{hem} L{o[-1][0]:.1f},{hem} Z"
+    return [_path(d, paint), _dark(d, 0.15), lower._hem_line(o, i, hem - 7)]
+
+
+def _fly(bt: float, bb: float, wx: float, crotch: float, button: str) -> list[str]:
+    """The fly's J-stitch, the button on the waistband and its belt loops."""
+    foot = bb + (crotch - bb) * 0.7
+    return [
+        _line(f"M214,{bb} L214,{foot - 16:.1f} Q214,{foot:.1f} 200,{foot + 7:.1f}", 1.5),
+        *[
+            f'<rect x="{x - 5}" y="{bt - 3}" width="10" height="{bb - bt + 9}" fill="none" stroke="{INK}" stroke-width="1.8"/>'
+            for x in (wx + 20, SIZE - wx - 20)
+        ],
+        f'<circle cx="200" cy="{(bt + bb) / 2:g}" r="7" fill="{button}" stroke="{INK}" stroke-width="1.4"/>',
+    ]
+
+
+def _fit_cues(
+    fit: str, style: str, wx: float, bb: float, oL: list[Pt], iL: list[Pt]
+) -> list[str]:
+    """What tells a fit apart beside its outline: pleats (carrot), a pressed crease (tailored), a
+    curved front seam (barrel) and drape folds (balloon)."""
+    out = []
+    if FITS[fit].get("pleats"):
+        for x in (wx + 36, wx + 52):
             out.append(
-                _line(
-                    f"M{x},{bb} L{x - 2},{bb + 40} M{SIZE - x},{bb} L{SIZE - x + 2},{bb + 40}", 1.4
-                )
+                _line(f"M{x},{bb} L{x - 4},{bb + 54} M{SIZE - x},{bb} L{SIZE - x + 4},{bb + 54}", 1.8)
             )
     if style == "tailored" or fit == "barrel":
         mid = [
             ((a[0] + b[0]) / 2, a[1]) for a, b in zip(oL[-4:], iL[-4:], strict=True)
         ]  # thigh, knee, calf, hem
         top = (_x_at(oL, bb + 40) / 2 + 100, bb + 40)
+        dash = ' stroke-dasharray="5 4"' if fit == "barrel" else ' stroke-opacity=".5"'
         for pts in ([top, *mid], mirror([top, *mid])):
-            dash = ' stroke-dasharray="5 4"' if fit == "barrel" else ' stroke-opacity=".5"'
-            out.append(_line(f"M{_f(pts[0])} {smooth(pts)}", 1.4, dash))
+            out.append(_line(f"M{_f(pts[0])} {smooth(pts)}", 1.6, dash))
     if fit == "balloon":
-        for x0 in (136, 166):
-            fold = [(x0, 200), (x0 - 12, 260), (x0 + 2, 318)]
-            for pts in (fold, mirror(fold)):
-                out.append(_line(f"M{_f(pts[0])} {smooth(pts)}", 1.2, ' stroke-opacity=".5"'))
+        for x0 in (88, 138):
+            crease: list[Pt] = [(x0, 206), (x0 - 20, 262), (x0 + 4, 322)]
+            for pts in (crease, mirror(crease)):
+                out.append(_line(f"M{_f(pts[0])} {smooth(pts)}", 1.6, ' stroke-opacity=".5"'))
     return out
-
-
-def _cargo_pockets(outer: list[Pt]) -> list[str]:
-    """A flapped patch pocket on each outer thigh, the lower-body kit's own ``cargo-pocket``."""
-    from synthetic_ecommerce_data.domains.retail.kit_lowerbody import (
-        _cargo_pocket,  # deferred: kit_lowerbody imports this module
-    )
-
-    top = 214
-    return [_cargo_pocket(side, _x_at(outer, top), top, 34, 58) for side in (1, -1)]
 
 
 def _polo_collar(paint: str) -> list[str]:
@@ -337,34 +295,10 @@ def shirt_dress(paint: str, fill: Fill, label: str | None, features: str = "") -
     construction ``features`` its title names (:mod:`dress_features`, gen#922). Its placket and
     belt are marked as the button front and the belt a title may name."""
     from synthetic_ecommerce_data.domains.retail import (
-        dress_features,  # deferred: dress_features draws with the kit
+        dress_body,  # deferred: dress_body draws with this kit
     )
 
-    sleeve = "M158,72 L116,98 L100,146 L136,160 L152,130 Z"
-    body = "M158,66 L242,66 L252,172 L306,358 Q200,376 94,358 L148,172 Z"
-    collar = "M170,52 L200,100 L182,112 L152,76 Z"
-    belt = "M150,172 L250,172 L252,192 L148,192 Z"
-    under, over = dress_features.draw("shirt_dress", features, paint, fill)
-    buttons = [
-        f'<circle cx="200" cy="{y}" r="3.6" fill="#ffffff" stroke="{INK}" stroke-width="1.2"/>'
-        for y in (122, 150, 214, 250, 286, 322)
-    ]
-    return [
-        _path(sleeve, paint),
-        _path(_mirror_path(sleeve), paint),
-        _path(body, paint),
-        *under,
-        *over,
-        _path(collar, paint, LW_DETAIL),
-        _path(_mirror_path(collar), paint, LW_DETAIL),
-        _dark(collar, 0.12),
-        _dark(_mirror_path(collar), 0.12),
-        f'<g data-feature="button_front">{_line("M200,100 L200,364")}{"".join(buttons)}</g>',
-        f'<g data-feature="belted">{_path(belt, _shade(fill.base, 0.2), LW_DETAIL)}'
-        f'<rect x="188" y="170" width="24" height="24" rx="3" fill="none" stroke="{INK}" '
-        f'stroke-width="2"/></g>',
-        _line("M96,350 Q200,370 304,350", 1.2, ' stroke-dasharray="4 3"'),
-    ]
+    return dress_body.shirt_dress(paint, fill, features)
 
 
 def _fit_alias(fit: str):

@@ -14,7 +14,7 @@ import pytest
 from retail_ceiling import ceiling_build
 from synthetic_ecommerce_data.domains.retail import image_release, picture_factors, retail_figures
 
-#: Trousers turned -15 degrees, on the smallest of their size ladder's rungs (0.55 of 0.90).
+#: Trousers turned -15 degrees, on the smallest of their size ladder's rungs (0.86 of 0.90).
 TURNED_SMALL = "JEA-ROOKLEY-831F59A4"
 #: A bottle drawn upright, on no ladder, its house scale cut below its lockup's 0.78 by the logo.
 UPRIGHT_UNSCALED = "BEA-FNDSRM-7593EBBF"
@@ -32,10 +32,10 @@ def _printed(capsys: pytest.CaptureFixture[str], *keys: str) -> list[str]:
 def test_a_turned_sku_on_a_lower_rung_prints_each_factor_by_name(capsys):
     assert _printed(capsys, TURNED_SMALL) == [
         f"{TURNED_SMALL} (product JEA-ROOKLEY)",
-        "  size_rung_scale: 0.55 of the largest 0.9, drawn at 0.6111",
+        "  size_rung_scale: 0.86 of the largest 0.9, drawn at 0.9556",
         "  turn_angle: -15",
-        "  turn_fit_scale: 0.878",
-        "  house_style_scale: 0.805 (the style's own 0.86)",
+        "  turn_fit_scale: 0.825",
+        "  house_style_scale: 0.787 (the style's own 0.86)",
     ]
 
 
@@ -81,12 +81,12 @@ def test_a_picture_with_none_of_the_groups_reads_as_unscaled_upright_and_unplace
 
 
 def test_a_sku_the_release_draws_smaller_than_the_authored_style_prints_the_release(capsys):
-    """The authored style alone gives this SKU rung 0.6083, drawn at 0.6759 (#1430's review)."""
+    """The authored style alone gives this SKU rung 0.8667, drawn at 0.963 (#1430's review)."""
     assert _printed(capsys, RELEASE_DIFFERS) == [
         f"{RELEASE_DIFFERS} (product JEA-PENHALLOW)",
-        "  size_rung_scale: 0.5889 of the largest 0.9, drawn at 0.6543",
+        "  size_rung_scale: 0.8644 of the largest 0.9, drawn at 0.9604",
         "  turn_angle: 15",
-        "  turn_fit_scale: 0.943",
+        "  turn_fit_scale: 0.825",
         "  house_style_scale: 0.805 (the style's own 0.86)",
     ]
 

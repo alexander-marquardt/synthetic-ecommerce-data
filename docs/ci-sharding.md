@@ -50,7 +50,8 @@ late-sorting heavy modules (`test_retail_scale.py` and two other retail modules,
 at about 910-1020 s in the 13-worker replay) starting when the other workers were nearly done.
 `tests/test_ci_run_order_348.py` replays xdist's rule over the committed weights (no timing):
 at 8, 12, 13 and 24 workers the run ends within a tenth of perfect balance and under the
-alphabetical order. `--shard` stays alphabetical.
+alphabetical order plus one default unit (with few workers alphabetical order is near balance
+too, and the difference is how the units round). `--shard` stays alphabetical.
 
 ## A pull request runs the tests its change reaches (#495)
 

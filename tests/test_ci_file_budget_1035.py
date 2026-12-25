@@ -34,6 +34,12 @@ REASONS = {
         "it already built (#790). Selected only by a change to the merge path (#1037) and split "
         "over every shard (SPLIT_FILES)."
     ),
+    "tests/test_lowerbody_fill_1189.py": (
+        "380 s, timed on the agent VM: it draws and measures each distinct picture of 23,400 "
+        "SKUs, since a color, a fit or a size can each take one under the floor. Equal outlines "
+        "are scanned once (picture_fill_1129._inside). Its cases spread over the workers "
+        "(XDIST_SPREAD), so no worker holds all of it."
+    ),
     "tests/test_type_seam.py": (
         "310 s: it builds the small catalogue whole once per worker, and again for each left-out, "
         "resized and edited case, since the difference between two builds is what it tests; it "

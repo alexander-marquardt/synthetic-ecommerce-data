@@ -23,18 +23,21 @@ from synthetic_ecommerce_data.domains.retail import (
 )
 
 SHEET = 400.0
+#: The sweep is cut into this many cases, so each one ends well inside the per-test limit.
+PARTS = 8
 
 
 def _svg(body: str) -> str:
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">{body}</svg>'
 
 
-def overruns() -> dict[str, tuple[float, str]]:
-    """``product_id -> (worst overrun in units, its shape)`` for each row with a SKU image that
-    reaches past the sheet. An image is drawn once, as :func:`image_release.image_files` does."""
+def overruns(part: int) -> dict[str, tuple[float, str]]:
+    """``product_id -> (worst overrun in units, its shape)`` for each row of one part of the
+    templates with a SKU image that reaches past the sheet. An image is drawn once in a
+    part, as :func:`image_release.image_files` does."""
     seen: set[str] = set()
     out: dict[str, tuple[float, str]] = {}
-    for rec in scale.templates():
+    for rec in scale.templates()[part::PARTS]:
         for sku in rec["skus"]:
             image = export.drawing_id(rec, sku)
             if image in seen:
@@ -46,8 +49,9 @@ def overruns() -> dict[str, tuple[float, str]]:
     return out
 
 
-def test_no_retail_drawing_extends_past_its_sheet() -> None:
-    found = overruns()
+@pytest.mark.parametrize("part", range(PARTS))
+def test_no_retail_drawing_extends_past_its_sheet(part: int) -> None:
+    found = overruns(part)
     worst = sorted(found.items(), key=lambda kv: -kv[1][0])
     listing = "; ".join(f"{pid} ({shape}) by {past:.1f}" for pid, (past, shape) in worst)
     assert not found, (

@@ -1,7 +1,8 @@
-"""Lower-body clothes fill their frame: half the product area each (#1189).
+"""Lower-body clothes and dresses fill their frame: half the product area each (#1189).
 
 The first slice of #1189: the six shapes of ``kit_lowerbody`` (leggings, joggers, shorts, cycling
-shorts, tracksuits, skirts) and ``mens_pants``. Every SKU of every built template that draws one of
+shorts, tracksuits, skirts) and ``mens_pants``. The second: ``trousers`` (jeans and trousers),
+``dress`` and ``shirt_dress``. Every SKU of every built template that draws one of
 these shapes is rendered on the plain sheet and measured with #1129's sweep
 (``picture_fill_1129.measure``), as ``tests/test_bags_fill_1372.py`` does for the bags: it fills
 half the product area, with a highlight and a shadow, and no one solid color paints most of it. A
@@ -20,10 +21,17 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    dress_features,
+    export,
     image_release,
+    kit,
+    kit_garments,
     scale,
     size_ladder,
 )
+
+#: Minutes of independent cases: they spread over the workers (tests/xdist_groups.py).
+XDIST_SPREAD = True
 
 FLOOR = 0.50
 #: The SKUs a shape's built templates hold at least, so an emptied shape cannot pass unseen.
@@ -35,6 +43,9 @@ FEWEST = {
     "joggers": 350,
     "tracksuit": 400,
     "skirt": 800,
+    "trousers": 7000,
+    "dress": 2200,
+    "shirt_dress": 80,
 }
 _YES_NO = ("yes", "no")
 _LENGTHS = ("mini", "mid", "knee")
@@ -65,6 +76,18 @@ PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
         "shape": ("a_line", "pleated", "pencil", "wrap", "tiered", "tennis"),
         "hem": ("mini", "midi", "maxi"),
     },
+    "trousers": {
+        "fit": tuple(kit_garments.FITS),
+        "rise": tuple(kit_garments.RISES),
+        "style": ("jeans", "tailored", "chino"),
+        "waist": ("standard", "elasticated"),
+        "cargo": ("", "yes"),
+    },
+    "dress": {
+        "neckline": tuple(kit.DRESS_NECKS),
+        "features": ("", *sorted(dress_features.DRAWN["dress"])),
+    },
+    "shirt_dress": {"features": ("", *sorted(dress_features.DRAWN["shirt_dress"]))},
 }
 
 
@@ -85,16 +108,22 @@ def _measured(svg: bytes) -> pf.Measure:
 @pytest.mark.parametrize("shape", FEWEST)
 def test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow(shape):
     short, checked = [], 0
+    drawn: set[str] = set()
     for rec in _templates(shape):
         for sku in rec["skus"]:
-            got = _measured(image_release.render(rec, sku, styled=False))
             checked += 1
+            drawing = export.drawing_id(rec, sku)  # equal specs, one drawing: a color's leg lengths
+            if drawing in drawn:
+                continue
+            drawn.add(drawing)
+            got = _measured(image_release.render(rec, sku, styled=False))
             if _short(got):
                 short.append((sku["sku"], got))
     assert checked >= FEWEST[shape], (shape, checked)
     assert short == [], f"{len(short)} of {checked} {shape} SKUs: {short[:3]}"
 
 
+@functools.cache
 def _forms(shape: str) -> list[tuple[dict[str, str], bytes]]:
     """``shape`` drawn on the plain sheet in every form, over its first built template at that
     template's first (smallest) size."""

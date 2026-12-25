@@ -24,7 +24,7 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
     register,
 )
-from synthetic_ecommerce_data.domains.retail.kit_garments import top, trousers
+from synthetic_ecommerce_data.domains.retail.kit_garments import top, trouser_figure
 
 GOLD = "#d6b56a"
 DENIM = "#4a6a94"
@@ -65,9 +65,9 @@ def belt(paint: str, fill: Fill, label: str | None) -> list[str]:
 
 def hanger(paint: str, fill: Fill, label: str | None, holds: str = DENIM) -> list[str]:
     """A clip hanger holding a pair of jeans by the waistband; ``paint`` is the hanger."""
-    jeans = trousers(holds, Fill("solid", holds), None, fit="straight", rise="mid")
+    jeans = trouser_figure(holds, Fill("solid", holds), fit="straight", rise="mid")
     return [
-        f'<g transform="translate(90 128) scale(.55)">{"".join(jeans)}</g>',
+        f'<g transform="translate(90 141) scale(.55)">{"".join(jeans)}</g>',
         _line("M200,104 L200,74 C200,44 236,44 236,68 C236,82 222,86 214,80", LW + 1),
         _path(
             "M70,104 L330,104 Q338,104 338,112 L338,118 Q338,126 330,126 L70,126 Q62,126 62,118 L62,112 Q62,104 70,104 Z",
@@ -89,10 +89,10 @@ def hanger(paint: str, fill: Fill, label: str | None, holds: str = DENIM) -> lis
 def outfit_set(paint: str, fill: Fill, label: str | None, tee: str = "#ffffff") -> list[str]:
     """A two-piece set: a tee in ``tee`` beside jeans painted with the record's fill."""
     shirt = top(tee, Fill("solid", tee), None, neckline="crew", sleeve="short")
-    legs = trousers(paint, fill, None, fit="slim", rise="mid")
+    legs = trouser_figure(paint, fill, fit="slim", rise="mid")
     return [
         f'<g transform="translate(-12 86) scale(.6)">{"".join(shirt)}</g>',
-        f'<g transform="translate(150 72) scale(.65)">{"".join(legs)}</g>',
+        f'<g transform="translate(186 80) scale(.56)">{"".join(legs)}</g>',
     ]
 
 

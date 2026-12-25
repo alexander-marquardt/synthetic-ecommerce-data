@@ -92,6 +92,7 @@ def test_the_pots_label_stays_inside_the_pot():
 #: sha256 of each kit shape's plain and marked drawing, taken on main before gen#737: the
 #: flat packs that carry a ``_panel`` and some clothing. The kit's own functions are drawn, not
 #: ``SHAPES``, which another module may override (``kit_garments`` redraws ``jeans_straight``).
+#: The dress's value is the one gen#1189 redrew.
 #: The loaf left this set when synth#1126 moved it to ``kit_bread`` and drew it per crust and form.
 UNCHANGED = {
     "box": "0f69b42a5d696978323706f6e74541e78db964ad3c311e712c8ff340bc76cc22",
@@ -102,7 +103,7 @@ UNCHANGED = {
     "cake": "36f09290b4cd1c45bd06bc1032164b749ecbf449d2b169ea2c54ae0a7f60c2d6",
     "round_produce": "d7ade352b0a115205aeac829d46b62a13e60589998fba858862153f002015dec",
     "tshirt": "e0a099ceda8617959450ef947ad0991f46351d121c0ab2d7563a8ca0fa5b6140",
-    "dress": "d23d2f26fa6c20aedf1fa4a0a3f7a3c36aec9a2e5f3ed204f11b849d117ec454",
+    "dress": "f79168d1c3597b788b76df11cfe1dcfe7a602f5c34bd553d31786a3e95fae43f",
     "jeans_straight": "7d85ff1aac925524cd51e37e2399c86ce7252b3f3d6493c5c9bb1db5cdd26052",
     "coat": "c96c32c9397b41c01aaa8aca943342e54ab032ee33fae3185d5349b0317fc176",
 }
