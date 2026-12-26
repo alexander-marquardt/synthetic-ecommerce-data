@@ -97,6 +97,7 @@ def test_each_drawn_attribute_changes_the_drawing(shape) -> None:
     kit.register_all()
     param, count = DRAWN[shape]
     rows = [row for row in _rows() if row.shape == shape]
+    assert rows, shape
     for row in rows:
         assert dict(row.params)[param] == {at[0]: at[2] for at in row.attrs}[param].lower()
     fill = kit.Fill("solid", "#c8312e", "#ffffff")
@@ -114,6 +115,7 @@ def test_a_costume_is_sized_by_letter_for_an_adult_and_by_age_for_a_child() -> N
     assert {row.audience for row in rows} == {"adult", "kids"}
     for row in rows:
         sizes = [name for name, _ in row.sizes]
+        assert sizes, row.code
         assert all(name.endswith(" Yrs") == (row.audience == "kids") for name in sizes), row.code
         assert ("Kids'" in row.title) == (row.audience == "kids"), row.title
         doc = row.doc()
