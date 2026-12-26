@@ -11,11 +11,21 @@ from __future__ import annotations
 
 import collections
 import re
+import sys
+from pathlib import Path
 
 import pytest
 
-from retail_ceiling import ceiling_build
-from synthetic_ecommerce_data.domains.retail import kit, size_ladder, type_registry
+sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+import picture_fill_1129 as pf  # noqa: E402
+
+from retail_ceiling import ceiling_build  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    image_release,
+    kit,
+    size_ladder,
+    type_registry,
+)
 
 ROOT = ("Gifts", "Costumes & Dress-Up")
 KEYS = {
@@ -122,6 +132,18 @@ def test_each_decoy_names_a_color_its_fields_do_not_hold(ptype) -> None:
         assert d.row.title.startswith(word), (d.row.title, d.query)
         assert len(d.row.colors) == 1, d.row.code
         assert d.row.colors[0][0] != word, d.row.code
+
+
+def test_every_style_fills_half_its_picture_at_its_smallest_size() -> None:
+    """Each style, not only the type's most common one: a small size is drawn a little smaller."""
+    low = {}
+    for row in _rows():
+        doc = row.doc()
+        svg = image_release.render(doc, doc["skus"][0], styled=False)
+        cover = pf.measure(svg, pf.TURN_AREA).cover
+        if cover < 0.5:
+            low[row.code] = round(cover, 3)
+    assert low == {}
 
 
 def test_no_row_names_a_weapon() -> None:
