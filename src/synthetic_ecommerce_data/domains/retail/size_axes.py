@@ -47,6 +47,7 @@ AXES: dict[str, tuple[str, ...]] = {
     "Baseball Glove": ("glove_size_in",),
     "Batting Helmet": ("head_cm",),
     "Belt": ("waist_in",),
+    "Costume": ("size",),
     "Bike Helmet": ("size",),
     "Hairbrush": ("size",),
     "Pet Bed": ("size",),

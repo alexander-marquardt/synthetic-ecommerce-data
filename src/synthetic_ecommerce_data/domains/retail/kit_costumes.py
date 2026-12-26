@@ -17,6 +17,8 @@ Each param's values are the lower-cased attribute values of the spec rows. The m
 the record's color; what a character is known by (bones, a pumpkin's face, a star) keeps its own.
 """
 
+# ruff: noqa: E501 -- SVG path literals read better whole than wrapped (prototype only).
+
 from __future__ import annotations
 
 import math
@@ -86,12 +88,12 @@ def _robe(paint: str, hem: str) -> list[str]:
 
 def _suit(paint: str) -> list[str]:
     """A one-piece jumpsuit with straight arms and legs."""
-    d = ("M154,66 Q200,92 246,66 L300,86 L366,206 L314,238 L282,184 L294,348 L210,348 L200,254 "
-         "L190,348 L106,348 L118,184 L86,238 L34,206 L100,86 Z")  # fmt: skip
+    d = ("M154,66 Q200,92 246,66 L300,86 L371,208 L312,243 L282,184 L306,348 L208,348 L200,254 "
+         "L192,348 L94,348 L118,184 L88,243 L29,208 L100,86 Z")  # fmt: skip
     return [
         _path(d, paint),
-        _light("M104,90 L142,74 L136,186 L130,344 L112,344 L124,184 Z"),
-        _dim("M296,90 L262,76 L268,186 L274,344 L290,344 L278,184 Z"),
+        _light("M104,90 L142,74 L136,186 L122,344 L100,344 L124,184 Z"),
+        _dim("M296,90 L262,76 L268,186 L282,344 L300,344 L278,184 Z"),
         _line("M118,184 L122,150 M282,184 L278,150", LW_DETAIL),
     ]
 
@@ -125,15 +127,15 @@ def _wizard(paint: str, base: str) -> list[str]:
 
 def _princess(paint: str, base: str) -> list[str]:
     pale = _tint(base, 0.55)
-    skirt = "M146,196 L254,196 C330,226 356,300 360,346 Q200,366 40,346 C44,300 70,226 146,196 Z"
+    skirt = "M146,196 L254,196 C342,214 366,290 370,346 Q200,366 30,346 C34,290 58,214 146,196 Z"
     return [
         _path(skirt, paint),
         _path("M200,200 C166,240 150,300 146,354 Q200,358 254,354 C250,300 234,240 200,200 Z", pale,
               LW_DETAIL),
-        _light("M140,202 C84,236 58,300 54,344 L88,350 C92,296 112,240 150,204 Z"),
-        _dim("M260,202 C316,236 342,300 346,344 L316,348 C310,296 288,240 250,204 Z"),
+        _light("M136,206 C80,232 50,296 44,344 L80,350 C92,296 112,240 150,204 Z"),
+        _dim("M264,206 C320,232 350,296 356,344 L320,348 C310,296 288,240 250,204 Z"),
         _path("M142,84 Q200,128 258,84 L254,200 Q200,216 146,200 Z", paint),
-        *_both("M144,86 C86,74 68,138 98,154 Q128,160 146,138 Z", pale),
+        *_both("M144,84 C76,68 54,140 90,158 Q126,166 146,142 Z", pale),
         _line("M150,196 Q200,212 250,196", 6, stroke=GOLD),
         _path("M152,70 L146,34 L172,52 L200,26 L228,52 L254,34 L248,70 Q200,82 152,70 Z", GOLD),
         _ell(200, 56, 6, 6, RED, LW_DETAIL),
@@ -144,7 +146,7 @@ def _pirate(paint: str, base: str) -> list[str]:
     stripes = [_line(f"M150,{y} L250,{y}", 7, stroke=RED) for y in (104, 124, 144, 164, 184)]
     return [
         *_suit("#f7f3e8"), *stripes,
-        _path("M118,206 L282,206 L294,348 L210,348 L200,262 L190,348 L106,348 Z", DARK),
+        _path("M118,206 L282,206 L306,348 L208,348 L200,262 L192,348 L94,348 Z", DARK),
         *_both("M152,68 L100,86 L112,214 L168,220 Q176,140 152,68 Z", paint),
         _light("M108,92 L132,80 L138,212 L118,210 Z"),
         *_belt(208, 116, 284, "#7a4a24"),
@@ -161,7 +163,7 @@ def _skeleton(paint: str, base: str) -> list[str]:
     for d in ribs:
         out += [_line(d, 8, stroke=bone), _line(_mirror(d), 8, stroke=bone)]
     out.append(_path("M158,216 Q200,204 242,216 Q236,246 200,240 Q164,246 158,216 Z", bone, 2))
-    for d in ("M152,250 L146,292", "M144,304 L142,340", "M102,106 L80,150", "M76,160 L62,200"):
+    for d in ("M152,250 L145,292", "M143,304 L140,340", "M102,106 L80,150", "M76,160 L62,200"):
         out += [_line(d, 11, stroke=bone), _line(_mirror(d), 11, stroke=bone)]
     return out
 
@@ -173,7 +175,7 @@ def _superhero(paint: str, base: str) -> list[str]:
         _path("M118,210 L282,210 L286,240 L214,268 L186,268 L114,240 Z", GOLD),
         _path("M200,102 L242,122 L230,164 L200,186 L170,164 L158,122 Z", GOLD),
         _star(200, 140, 24, RED),
-        *_both("M108,296 L188,296 L190,348 L106,348 Z", GOLD),
+        *_both("M99,296 L196,296 L192,348 L94,348 Z", GOLD),
         _path("M142,40 Q200,28 258,40 Q258,66 226,66 Q208,66 200,54 Q192,66 174,66 Q142,66 142,40 Z",
               cape),
         _ell(174, 50, 11, 6, "#ffffff", LW_DETAIL), _ell(226, 50, 11, 6, "#ffffff", LW_DETAIL),
@@ -203,8 +205,8 @@ def _astronaut(paint: str, base: str) -> list[str]:
         *(_ell(x, 138, 7, 7, c, LW_DETAIL) for x, c in ((212, RED), (232, GOLD))),
         _line("M164,164 L236,164 M164,173 L220,173", LW_DETAIL),
         _rect(120, 214, 160, 16, SILVER, 3, LW_DETAIL),
-        *_both("M44,190 L98,220 L86,238 L34,206 Z", RED, LW_DETAIL),
-        *_both("M107,318 L190,318 L190,348 L106,348 Z", SILVER),
+        *_both("M39,190 L99,224 L88,243 L29,208 Z", RED, LW_DETAIL),
+        *_both("M97,318 L194,318 L192,348 L94,348 Z", SILVER),
         _star(270, 116, 11, GOLD),
     ]  # fmt: skip
 
@@ -225,8 +227,10 @@ def _knight(paint: str, base: str) -> list[str]:
 
 
 def _ghost(paint: str, base: str) -> list[str]:
-    d = ("M200,32 C282,32 312,108 322,190 L356,300 L336,350 Q308,322 282,350 Q254,324 228,350 "
-         "Q200,324 172,350 Q146,324 118,350 Q92,322 64,350 L44,300 L78,190 C88,108 118,32 200,32 Z")
+    d = (
+        "M200,32 C282,32 312,108 322,190 L356,300 L336,350 Q308,322 282,350 Q254,324 228,350 "
+        "Q200,324 172,350 Q146,324 118,350 Q92,322 64,350 L44,300 L78,190 C88,108 118,32 200,32 Z"
+    )
     face = _on(base)
     return [
         _path(d, paint), _light("M140,62 C104,100 98,190 78,300 L112,320 C124,220 124,120 160,54 Z"),
@@ -255,16 +259,16 @@ def _pumpkin(paint: str, base: str) -> list[str]:
 
 def _bee(paint: str, base: str) -> list[str]:
     wing = "M150,110 C96,30 22,60 40,132 C52,184 120,178 156,150 Z"
-    body = "M200,78 C276,78 304,150 300,222 C296,300 250,348 200,350 C150,348 104,300 100,222 C96,150 124,78 200,78 Z"  # fmt: skip
+    body = "M200,78 C288,78 320,150 316,222 C312,302 256,350 200,352 C144,350 88,302 84,222 C80,150 112,78 200,78 Z"  # fmt: skip
     band = _shade(base, 0.8) if _on(base) == DARK else "#f2c230"
     return [
         *_both(wing, "#e8f1f8"), _line("M60,96 Q104,120 146,136 M340,96 Q296,120 254,136", LW_DETAIL),
         _path(body, paint),
         *(_path(f"M{200 - w},{y} Q200,{y + 18} {200 + w},{y} L{200 + v},{y + 30} "
                 f"Q200,{y + 48} {200 - v},{y + 30} Z", band, LW_DETAIL)
-          for y, w, v in ((136, 87, 96), (198, 100, 99), (260, 93, 80))),
-        _light("M150,96 C116,130 108,220 128,300 L148,322 C132,230 138,140 174,86 Z"),
-        _dim("M250,96 C284,130 292,220 272,300 L252,322 C268,230 262,140 226,86 Z"),
+          for y, w, v in ((136, 101, 111), (198, 116, 115), (260, 108, 92))),
+        _light("M142,96 C104,130 96,220 116,300 L140,324 C132,230 138,140 174,86 Z"),
+        _dim("M258,96 C296,130 304,220 284,300 L260,324 C268,230 262,140 226,86 Z"),
         _line("M176,82 Q168,54 146,44 M224,82 Q232,54 254,44", 4),
         _ell(144, 42, 10, 10, base), _ell(256, 42, 10, 10, base),
     ]  # fmt: skip
@@ -402,7 +406,7 @@ def _skull_mask(paint: str, base: str) -> list[str]:
     ]  # fmt: skip
 
 
-def _masquerade_mask(paint: str, base: str) -> list[str]:
+def _venetian_mask(paint: str, base: str) -> list[str]:
     plumes = ["M196,150 C150,110 142,60 164,32 C196,54 212,104 208,150 Z",
               "M204,150 C196,96 214,46 246,34 C262,72 246,118 218,152 Z",
               "M214,152 C230,104 268,66 304,64 C304,106 268,140 226,160 Z"]  # fmt: skip
@@ -437,7 +441,7 @@ def _robot_mask(paint: str, base: str) -> list[str]:
 
 MASKS = {
     "blank face": _art_mask, "cat": _cat_mask, "wolf": _wolf_mask, "skull": _skull_mask,
-    "masquerade": _masquerade_mask, "robot": _robot_mask,
+    "venetian": _venetian_mask, "robot": _robot_mask,
 }  # fmt: skip
 
 
@@ -479,15 +483,21 @@ def _unicorn(paint: str, base: str) -> list[str]:
         *_both("M104,184 L112,112 L160,154 Z", paint),
         _path("M178,152 L200,62 L222,152 Z", GOLD),
         _line("M184,132 L214,122 M189,110 L209,102 M194,90 L204,86", 3),
-        *(_ell(x, 158, 15, 13, c, LW_DETAIL)
-          for x, c in ((160, "#f2a1b8"), (240, "#a9cbe8"), (182, "#f7e39a"), (218, "#f2a1b8"))),
     ]  # fmt: skip
+
+
+def _flowers() -> list[str]:
+    row = ((160, "#f2a1b8"), (240, "#a9cbe8"), (182, "#f7e39a"), (218, "#f2a1b8"))
+    return [_ell(x, 152, 15, 13, c, LW_DETAIL) for x, c in row]
 
 
 def _antlers(paint: str, base: str) -> list[str]:
     d = ("M138,164 L126,128 L92,122 L92,108 L120,112 L108,76 L122,70 L136,108 L152,84 L164,92 "
          "L144,124 L158,154 Z")  # fmt: skip
-    return [*_both(d, paint), *_both("M104,196 Q72,184 74,160 Q102,158 118,180 Z", _tint(base, 0.35))]
+    return [
+        *_both(d, paint),
+        *_both("M104,196 Q72,184 74,160 Q102,158 118,180 Z", _tint(base, 0.35)),
+    ]
 
 
 def _boppers(paint: str, base: str) -> list[str]:
@@ -512,7 +522,8 @@ def novelty_headband(paint: str, fill: Fill, label: str | None, style: str = "ca
     """A headband on its card: the band in the color, and what stands on it."""
     band = [_line(_BAND, 23), _line(_BAND, 18, stroke=fill.base),
             _highlight("M88,280 C86,206 134,158 196,152", 4, 0.45)]  # fmt: skip
-    return _label([*_card(), *HEADBANDS[style](paint, fill.base), *band], label)
+    front = _flowers() if style == "unicorn" else []  # they sit on the band, not behind it
+    return _label([*_card(), *HEADBANDS[style](paint, fill.base), *band, *front], label)
 
 
 #: Each cut's left half, from the middle out; the right half is its mirror.
