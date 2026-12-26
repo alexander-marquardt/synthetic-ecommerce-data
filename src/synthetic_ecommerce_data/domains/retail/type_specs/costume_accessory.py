@@ -78,7 +78,7 @@ ROWS = (
         *_BAND,
         "Unicorn",
         7.0,
-        "A unicorn headband with a golden horn, small ears and a row of flowers.",
+        "Headband with a golden unicorn horn, small ears and a row of flowers.",
         (PURPLE, PINK, BLUE),
         "Felt",
     ),
