@@ -11,8 +11,8 @@ pack                draws
                     foot, the drink in its flavor's color through the plastic, a wrap label
 330ml (``small``    a clear glass bottle with a crown cap (a brewed ginger beer), or
 glass or can)       a ring-pull can
-N x 330ml           N ring-pull cans in two rows under a card carrier, so the pack draws its
-                    count (``pack_copies.SELF_DRAWN_SHAPES``)
+N x 330ml           N ring-pull cans in two rows (three from 9 cans on) under a card carrier, so the
+                    pack draws its count (``pack_copies.SELF_DRAWN_SHAPES``)
 ==================  =========================================================================
 
 THE SIZE. A bottle follows the wine bottle's rule (:mod:`kit_drinks`): the line's ``largest``
@@ -25,6 +25,8 @@ round body (:func:`kit_drinks.lit_bands`). No ``pack_scale`` factor applies.
 
 THE COLOR. :data:`LIQUIDS` is each flavor's drink as it is poured (a cola dark, a cloudy
 lemonade pale). A bottle shows it through its clear wall (:data:`CLEAR`); a can is printed in it.
+A brand with a label of its own (:data:`drink_liveries.LIVERIES`, #1462) prints its can, wrap, cap
+and carrier in the brand's color instead, its mark over a band in the flavor's color.
 """
 
 # ruff: noqa: E501 -- SVG path literals read better whole than wrapped (prototype only).
@@ -34,6 +36,7 @@ from __future__ import annotations
 import math
 import re
 
+from synthetic_ecommerce_data.domains.retail.drink_liveries import LIVERIES, Livery, printed
 from synthetic_ecommerce_data.domains.retail.house_styles import (
     PRODUCT_SPAN,
     PRODUCT_TOP,
@@ -72,6 +75,12 @@ from synthetic_ecommerce_data.domains.retail.kit_drinks import (
 #: Each flavor's drink as it is poured: shown through a bottle's wall and printed on its can.
 LIQUIDS = {
     "Cola": "#3b1c10",
+    # the cola brands' flavors (#1462): each a dark cola, a shade apart
+    "Original": "#3a1a0e",
+    "Zero Sugar": "#2a120b",
+    "Diet": "#4a2616",
+    "Cherry": "#4a1218",
+    "Vanilla": "#52301a",
     "Orange Crush": "#f08a24",
     "Cloudy Lemonade": "#f4ecb4",
     "Ginger Beer": "#d9b26a",
@@ -143,6 +152,11 @@ _MULTI = re.compile(r"^(\d+) x (.+)$")
 REAR_RISE = 0.32
 #: The card carrier's top, as a share of the front cans' height from their foot.
 CARRIER = 0.42
+#: The count from which a multipack stands in three rows: a 12-pack is 4 cans wide, not 6 (#1462).
+THREE_ROWS = 9
+#: A branded PET bottle's wrap, its bottom and top as shares of the height: the straight wall
+#: between the waist rib and the shoulder.
+LIVERY_LABEL = (0.355, 0.575)
 #: A single can's drawn height: from the baseline to the product area's top, so a 330ml can,
 #: 115 by 66 mm, covers half the area (gen#1372).
 CAN_HEIGHT = BASE_Y - PRODUCT_TOP
@@ -199,15 +213,17 @@ def _ink_on(color: str) -> str:
 
 
 def bottle(form_name: str, h: float, d_over_h: float, liquid: str, label: str | None,
-           wall: str = CLEAR, hides: float = CLEAR_HIDES, shape: Form | None = None) -> list[str]:  # fmt: skip
+           wall: str = CLEAR, hides: float = CLEAR_HIDES, shape: Form | None = None,
+           livery: Livery | None = None, accent: str = "") -> list[str]:  # fmt: skip
     """A PET or glass bottle ``h`` high, the drink below its fill line, its cap on top. ``wall``
     is the glass's tint and ``hides`` how much of the drink's color it hides (a clear wall by
-    default; a beer's brown glass, :mod:`kit_beer`); ``shape`` a form not in :data:`FORMS`."""
+    default; a beer's brown glass, :mod:`kit_beer`); ``shape`` a form not in :data:`FORMS`.
+    A PET bottle's wrap and cap are printed in ``livery``, its flavor band in ``accent``."""
     form = shape or FORMS[form_name]
     half = h * d_over_h / 2
     top = form.profile[-1][0]
     drink = _mix(liquid, wall, hides)
-    lo, hi = form.label
+    lo, hi = LIVERY_LABEL if livery else form.label
     label_y, label_bot = BASE_Y - hi * h, BASE_Y - lo * h
     body_top = max(t for t, r in form.profile if r == 1)
     out = [
@@ -223,7 +239,7 @@ def bottle(form_name: str, h: float, d_over_h: float, liquid: str, label: str | 
         ),
     ]
     if form_name == "pet":  # the wrap label in the drink's color, the word on a white panel
-        band = _mix(liquid, "#ffffff", 0.15)
+        band = livery.label if livery else _mix(liquid, "#ffffff", 0.15)
         out.append(
             _path(
                 f"M{CX - half:.1f},{label_y:.1f} L{CX + half:.1f},{label_y:.1f} L{CX + half:.1f},{label_bot:.1f} L{CX - half:.1f},{label_bot:.1f} Z",
@@ -232,7 +248,12 @@ def bottle(form_name: str, h: float, d_over_h: float, liquid: str, label: str | 
                 ' class="wrap"',
             )
         )
-        out += _panel(CX - half * 0.8, label_y + 4, half * 1.6, label_bot - label_y - 8, label, 30)
+        if livery:
+            out += printed(livery, CX, label_y, label_bot, half * 2, accent, label)
+        else:
+            out += _panel(
+                CX - half * 0.8, label_y + 4, half * 1.6, label_bot - label_y - 8, label, 30
+            )
         feet = " ".join(
             f"M{CX + half * x:.1f},{BASE_Y:.1f} L{CX + half * x * 1.06:.1f},{BASE_Y - 0.03 * h:.1f}"
             for x in (-0.45, 0.0, 0.45)
@@ -256,7 +277,7 @@ def bottle(form_name: str, h: float, d_over_h: float, liquid: str, label: str | 
             _shade(wall, 0.6),
         ),
     ]
-    return out + _cap(form_name, form, h, half, liquid)
+    return out + _cap(form_name, form, h, half, livery.label if livery else liquid)
 
 
 def _cap(form_name: str, form: Form, h: float, half: float, liquid: str) -> list[str]:
@@ -294,10 +315,12 @@ def _cap(form_name: str, form: Form, h: float, half: float, liquid: str) -> list
 
 
 def can(
-    cx: float, foot: float, w: float, h: float, livery: str, label: str | None, word: bool = True
-) -> list[str]:
+    cx: float, foot: float, w: float, h: float, livery: str, label: str | None, word: bool = True,
+    brand: Livery | None = None, accent: str = "",
+) -> list[str]:  # fmt: skip
     """A ring-pull can ``w`` wide and ``h`` high standing on ``foot`` at ``cx``: a printed
-    body in ``livery``, a silver neck, lid and foot, a ring-pull, a highlight and a shade."""
+    body in ``livery``, a silver neck, lid and foot, a ring-pull, a highlight and a shade. A
+    ``brand``'s can carries its mark over a band in ``accent``, in place of the bare word."""
     a = w / 2
     ry = a * RIM_TILT
     lid, lid_a = foot - h + ry, a * 0.88
@@ -305,16 +328,18 @@ def can(
     bot = foot - ry
     side = f"L{cx - a:.1f},{neck:.1f} L{cx - a:.1f},{chime:.1f} L{cx - a * 0.95:.1f},{bot:.1f} Q{cx - a * 0.95:.1f},{foot:.1f} {cx:.1f},{foot:.1f} Q{cx + a * 0.95:.1f},{foot:.1f} {cx + a * 0.95:.1f},{bot:.1f} L{cx + a:.1f},{chime:.1f} L{cx + a:.1f},{neck:.1f}"
     body = f"M{cx - lid_a:.1f},{lid:.1f} {side} L{cx + lid_a:.1f},{lid:.1f} Z"
-    printed = f"M{cx - a:.1f},{neck + 3:.1f} L{cx - a:.1f},{chime - 3:.1f} L{cx + a:.1f},{chime - 3:.1f} L{cx + a:.1f},{neck + 3:.1f} Z"
+    sleeve = f"M{cx - a:.1f},{neck + 3:.1f} L{cx - a:.1f},{chime - 3:.1f} L{cx + a:.1f},{chime - 3:.1f} L{cx + a:.1f},{neck + 3:.1f} Z"
     ink = _ink_on(livery)
     out = [
         _path(body, SILVER, LW, ' class="can"'),
-        _path(printed, livery, LW_DETAIL, ' class="livery"'),
+        _path(sleeve, livery, LW_DETAIL, ' class="livery"'),
         f'<ellipse cx="{cx:.1f}" cy="{lid:.1f}" rx="{lid_a:.1f}" ry="{ry * 0.88:.1f}" fill="{_mix(SILVER, "#ffffff", 0.3)}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
         f'<ellipse cx="{cx:.1f}" cy="{lid - ry * 0.25:.1f}" rx="{a * 0.2:.1f}" ry="{ry * 0.22:.1f}" fill="{_shade(SILVER, 0.4)}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
         f'<ellipse class="ring-pull" cx="{cx:.1f}" cy="{lid + ry * 0.3:.1f}" rx="{a * 0.16:.1f}" ry="{ry * 0.2:.1f}" fill="none" stroke="{INK}" stroke-width="{LW_DETAIL * 1.4:.1f}"/>',
     ]
-    if word and label:
+    if brand:
+        out += printed(brand, cx, neck + 3, chime - 3, w, accent, label if word else None)
+    elif word and label:
         out.append(_word(label, cx, (neck + chime) / 2, w * 0.8, w * 0.22, ink))
     out += lit_bands(cx, a, neck + 3, chime - 3)
     out += [
@@ -333,27 +358,29 @@ def can(
     return out
 
 
-def multipack(n: int, d_over_h: float, livery: str, label: str | None) -> list[str]:
-    """``n`` cans in two rows, the rear row raised and set half a can over, the front row in a
-    card carrier printed with the label: as wide as the product area holds. Two rows hold the
-    packs a grocer sells (4 and 6); a larger pack would draw its cans small."""
-    front = math.ceil(n / 2)
-    rear = n - front
-    across = front + (0.5 if rear else 0)
-    tall = FULL_SHARE * PRODUCT_SPAN / (1 + REAR_RISE * bool(rear))  # a can's height that fits
+def multipack(
+    n: int, d_over_h: float, livery: str, label: str | None, brand: Livery | None = None, accent: str = ""
+) -> list[str]:  # fmt: skip
+    """``n`` cans in two rows, or in three from :data:`THREE_ROWS` cans on so a 12-pack's cans are
+    not drawn small: each row behind raised and set half a can over from the one before it, the
+    front row in a card carrier printed with the label, as wide as the product area holds."""
+    front = math.ceil(n / (3 if n >= THREE_ROWS else 2))
+    behind = [min(front, n - k) for k in range(front, n, front)]  # each rear row's cans
+    across = front + (0.5 if behind else 0)
+    tall = FULL_SHARE * PRODUCT_SPAN / (1 + REAR_RISE * len(behind))  # a can's height that fits
     w = min(FULL_SHARE * (TURN_AREA[2] - TURN_AREA[0]) / across, tall * d_over_h)
     h = w / d_over_h
     out = [_ground(across * w / 2 / 1.4)]  # the shadow's own 1.5 would run past the frame
     left = CX - across * w / 2 + w / 2
-    for i in range(rear):  # the rear row first, so the front row stands before it
-        out += can(
-            left + (i + 0.5) * w, BASE_Y - REAR_RISE * h, w * 0.98, h, livery, None, word=False
-        )
+    for row in range(len(behind), 0, -1):  # the rearmost first, so each row stands before it
+        for i in range(behind[row - 1]):
+            x, foot = left + (i + 0.5 * (row % 2)) * w, BASE_Y - row * REAR_RISE * h
+            out += can(x, foot, w * 0.98, h, livery, None, False, brand, accent)
     for i in range(front):
-        out += can(left + i * w, BASE_Y, w * 0.98, h, livery, label)
+        out += can(left + i * w, BASE_Y, w * 0.98, h, livery, label, True, brand, accent)
     top = BASE_Y - CARRIER * h
     x0, x1 = left - w / 2 - 2, left + (front - 0.5) * w + 2
-    card = _mix(livery, "#ffffff", 0.35)
+    card = livery if brand else _mix(livery, "#ffffff", 0.35)
     out.append(
         _path(
             f"M{x0:.1f},{top:.1f} L{x1:.1f},{top:.1f} L{x1:.1f},{BASE_Y - 2:.1f} L{x0:.1f},{BASE_Y - 2:.1f} Z",
@@ -362,6 +389,9 @@ def multipack(n: int, d_over_h: float, livery: str, label: str | None) -> list[s
             ' class="carrier"',
         )
     )
+    if brand:
+        words = f"{n} x {label}" if label else f"{n} cans"
+        return out + printed(brand, (x0 + x1) / 2, top, BASE_Y - 2, x1 - x0, accent, words)
     out += _panel(
         (x0 + x1) / 2 - w * 0.9,
         top + 6,
@@ -375,23 +405,27 @@ def multipack(n: int, d_over_h: float, livery: str, label: str | None) -> list[s
 
 def soft_drink(paint: str, fill: Fill, label: str | None, flavor: str = "", pack_size: str = "500ml",
                largest: str = "", small: str = "can",
-               net_volume_ml: str = "") -> list[str]:  # fmt: skip
+               net_volume_ml: str = "", livery: str = "") -> list[str]:  # fmt: skip
     """A ``flavor`` soft drink in its ``pack_size`` container, in a line whose largest single is
     ``largest`` (the SKU's own size when empty). ``small`` is what a 330ml single is sold in,
-    ``net_volume_ml`` the pack of a row that sells its sizes by volume (:func:`kit_drinks.pack_of`)."""
+    ``net_volume_ml`` the pack of a row that sells its sizes by volume (:func:`kit_drinks.pack_of`).
+    ``livery`` is the brand whose printed label it wears (:data:`LIVERIES`), its flavor band in the
+    fill's color."""
     pack_size = pack_of(pack_size, net_volume_ml)
     if flavor and flavor not in LIQUIDS:
         raise ValueError(f"no soft drink flavor {flavor!r}; known: {sorted(LIQUIDS)}")
     liquid = LIQUIDS.get(flavor, fill.base)
     form, n, ml = container(pack_size, small)
     h_mm, d_mm = dimensions(form, ml)
+    brand = LIVERIES[livery] if livery else None
+    skin = brand.label if brand else liquid
     if n > 1:
-        return multipack(n, d_mm / h_mm, liquid, label)
+        return multipack(n, d_mm / h_mm, skin, label, brand, fill.base)
     h = drawn_height(pack_size, largest or pack_size, small)
     if form == "can":
         w = h * d_mm / h_mm
-        return [_ground(w / 2), *can(CX, BASE_Y, w, h, liquid, label)]
-    return bottle(form, h, d_mm / h_mm, liquid, label)
+        return [_ground(w / 2), *can(CX, BASE_Y, w, h, skin, label, True, brand, fill.base)]
+    return bottle(form, h, d_mm / h_mm, liquid, label, livery=brand, accent=fill.base)
 
 
 register({"soft_drink": soft_drink})

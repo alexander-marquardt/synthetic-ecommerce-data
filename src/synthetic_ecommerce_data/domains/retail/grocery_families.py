@@ -48,6 +48,15 @@ _AMISH_RANGES = ("Farmstead", "Homestead", "Hayloft")
 #: range words.
 COTTON = "Cotton"
 _COTTON_RANGES = ("Fairlea", "Quillfield", "Sunfold")
+#: Two made-up cola brands (#1462): a synonym points `coke` and `pepsi` at them in the product repo,
+#: so no product holds either real name. Each is its own range (:attr:`Family.brand_range`).
+GOGA_COLA, SCHLEPSI_COLA = "Goga Cola", "Schlepsi Cola"
+#: The colas both brands sell; the color is the flavor's band on the brand's label.
+_COLAS = (
+    F("Original", "#f4e3c1", grade="E"), F("Zero Sugar", "#1c1c1e", grade="B"), F("Diet", "#c9ced3", grade="B"),
+    F("Cherry", "#f08aa6", grade="E"), F("Vanilla", "#f2d27a", grade="E"),
+)  # fmt: skip
+_COLA_PACKS = ("330ml", "500ml", "1.5L", "2L", "6 x 330ml", "12 x 330ml")
 
 
 def _w(name: str, hex_: str, abv: float, grape: str, country: str, style: str) -> F:
@@ -809,4 +818,10 @@ FAMILIES: tuple[Family, ...] = (
            "Plant Milk", _A, "AB", 1.5, ("1L", "500ml", "2L"),
            (F("Oat", "#d8c9a8", "G"), F("Almond", "#c9a96e", "T"), F("Soya", "#efe8d8", "S")),
            (COTTON,), 0.002, depth=True, models=_COTTON_RANGES),
+    # Goga Cola and Schlepsi Cola (#1462): five colas each in six packs, a red label and a blue one
+    # (:mod:`drink_liveries`). Each flavor is one product, built with no draw: nothing else moves.
+    Family("GGC", _p("Drinks", "Soft Drinks"), "{line} {flavor}", "Soft Drink", "soft_drink", "Cola", _A, "", 0.6,
+           _COLA_PACKS, _COLAS, (GOGA_COLA,), 0.003, depth=True, models=(GOGA_COLA,)),
+    Family("SLC", _p("Drinks", "Soft Drinks"), "{line} {flavor}", "Soft Drink", "soft_drink", "Cola", _A, "", 0.6,
+           _COLA_PACKS, _COLAS, (SCHLEPSI_COLA,), 0.003, depth=True, models=(SCHLEPSI_COLA,)),
 )  # fmt: skip

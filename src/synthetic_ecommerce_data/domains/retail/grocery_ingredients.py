@@ -61,6 +61,9 @@ TAIL: dict[str, str] = {
     "AOD": "calcium carbonate, sea salt, vitamins (b12, d2), stabiliser (gellan gum)",
     # Cotton (#1380): its drinks end as the plant milks do, and no item names the fabric.
     "CTD": "calcium carbonate, sea salt, vitamins (b12, d2), stabiliser (gellan gum)",
+    # Goga Cola and Schlepsi Cola (#1462).
+    "GGC": "natural flavoring, caffeine",
+    "SLC": "natural flavoring, caffeine",
 }
 
 #: (family code, flavor name) -> the flavor's main ingredients, heaviest first.
@@ -282,6 +285,17 @@ HEAD: dict[tuple[str, str], str] = {
     ("SFT", "Ginger Beer"): "carbonated water, sugar, ginger extract ({1-2}%), citric acid, natural flavoring",
     ("SFT", "Elderflower Presse"): "carbonated water, apple juice from concentrate, sugar, elderflower extract, citric acid, natural flavoring",
     ("SFT", "Sparkling Mint Water"): "carbonated water, mint extract, lime juice, citric acid, natural flavoring",
+    # Goga Cola and Schlepsi Cola (#1462): a sugar-free cola lists sweeteners and no sugar.
+    ("GGC", "Original"): "carbonated water, sugar, color (caramel e150d), phosphoric acid",
+    ("GGC", "Zero Sugar"): "carbonated water, color (caramel e150d), phosphoric acid, sweeteners (aspartame, acesulfame k)",
+    ("GGC", "Diet"): "carbonated water, color (caramel e150d), phosphoric acid, sweeteners (sucralose, acesulfame k), citric acid",
+    ("GGC", "Cherry"): "carbonated water, sugar, cherry juice from concentrate ({1-2}%), color (caramel e150d), phosphoric acid",
+    ("GGC", "Vanilla"): "carbonated water, sugar, color (caramel e150d), phosphoric acid, vanilla extract",
+    ("SLC", "Original"): "carbonated water, sugar, color (caramel e150d), phosphoric acid",
+    ("SLC", "Zero Sugar"): "carbonated water, color (caramel e150d), phosphoric acid, sweeteners (aspartame, acesulfame k)",
+    ("SLC", "Diet"): "carbonated water, color (caramel e150d), phosphoric acid, sweeteners (sucralose, acesulfame k), citric acid",
+    ("SLC", "Cherry"): "carbonated water, sugar, cherry juice from concentrate ({1-2}%), color (caramel e150d), phosphoric acid",
+    ("SLC", "Vanilla"): "carbonated water, sugar, color (caramel e150d), phosphoric acid, vanilla extract",
     ("JUI", "Smooth Orange"): "orange juice, orange puree, orange oil, orange flavoring, vitamin c",
     ("JUI", "Orange with Bits"): "orange juice from concentrate, orange pulp, orange juice cells, orange oil, vitamin c",
     ("JUI", "Apple"): "apple juice from concentrate, apple puree, malic acid, vitamin c, antioxidant (ascorbic acid)",
@@ -520,7 +534,7 @@ bananas: banana puree; dried banana
 blackcurrants: blackcurrant juice
 blueberries: blueberry piece
 cranberries: cranberry; dried cranberry
-cherries: cherry juice; glace cherry; black cherry; cherry; morello cherry
+cherries: cherry juice; glace cherry; black cherry; cherry; morello cherry; cherry juice from concentrate
 dates: date
 gooseberries: gooseberry puree
 grapes: concentrated grape juice; grape must
@@ -667,6 +681,8 @@ thiamin: thiamin
 iron: iron
 calcium: calcium; calcium carbonate
 caffeine: caffeine
+aspartame: sweeteners (aspartame, acesulfame k)
+sucralose: sweeteners (sucralose, acesulfame k)
 acidity regulator: acidity regulator
 goose fat: goose fat
 leeks: leek

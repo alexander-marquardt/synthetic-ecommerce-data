@@ -384,6 +384,7 @@ on #1381, on a runner (seed 150378) and again under a 6 GB, 4 CPU cgroup. Withou
 `tests/test_silver_chef_1380.py` (#1380, slice 2) holds the same ceiling catalogue and baseline
 index (93 s alone, 864 MB peak), so it joins them before a seed holding it is killed. Same terms.
 `tests/test_cotton_plant_milk_1380.py` (#1380, slice 3) holds them too, on the same terms.
+`tests/test_cola_brands_1462.py` (#1462) builds the same ceiling catalogue, on the same terms.
 `tests/test_letter_case_499.py` (303 MB peak alone) and `tests/test_catalog_titles.py` (130 s on a
 runner, 914 MB peak with its seed's neighbours) build the catalogue too; a seed holding each was
 killed at exit 137 on #1414 (seeds 886800 and 7540630). Same terms.
