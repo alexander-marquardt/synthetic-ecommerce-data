@@ -70,10 +70,12 @@ FLOORS = {
     # a small glass bottle of ginger beer is about 1:3.6
     ("soft_drink", "glass", 200.0): 0.15,
     ("soft_drink", "glass", 330.0): 0.16,
-    # a PET bottle is about 1:3.4; a 500ml beside a 1.5L steps down
-    ("soft_drink", "pet", 500.0): 0.18,
+    # a PET bottle is about 1:3.4; a 500ml beside a 1.5L steps down, and both step down once
+    # more beside the 2L of a cola brand (#1462)
+    ("soft_drink", "pet", 500.0): 0.17,
     ("soft_drink", "pet", 1000.0): 0.21,
-    ("soft_drink", "pet", 1500.0): 0.22,
+    ("soft_drink", "pet", 1500.0): 0.21,
+    ("soft_drink", "pet", 2000.0): 0.24,
 }
 
 

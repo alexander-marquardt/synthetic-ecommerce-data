@@ -1,6 +1,6 @@
-"""Marks and house styles of the 22 invented grocery brands of the 50K tier (gen#376) and of Amish Oats and Cotton (#1380).
+"""Marks and house styles of the 22 invented grocery brands of the 50K tier (gen#376), of Amish Oats and Cotton (#1380) and of the two colas (#1462).
 
-Each brand of :data:`grocery_rows.TIER_BRANDS`, Amish Oats and Cotton, has a mark no other brand uses and a literal style row
+Each brand of :data:`grocery_rows.TIER_BRANDS`, Amish Oats, Cotton and the two colas has a mark no other brand uses and a literal style row
 (a lockup or a mark in a corner with a tag). :mod:`house_styles` imports this module last, so the marks
 join ``MARKS`` and the styles join ``HOUSE_STYLES`` whichever module is imported first.
 """
@@ -205,6 +205,26 @@ def m_cotton_boll(c: str) -> list[str]:
     ]
 
 
+def m_fizz_curl(c: str) -> list[str]:
+    """One pen curl that crosses itself, with a dot of fizz over its tail."""
+    return [
+        _stroke(
+            "M.55,-.5 C.1,-1 -.75,-.6 -.7,.1 C-.65,.75 .3,.8 .5,.2 C.55,-.1 .1,-.15 -.1,.1", 0.15, c
+        ),
+        _dot(0.72, -0.1, 0.13, c),
+    ]
+
+
+def m_bubble_disc(c: str) -> list[str]:
+    """A ring holding three rising bubbles, the largest at the foot."""
+    return [
+        _ring(0, 0, 0.8, 0.12, c),
+        _dot(-0.25, 0.32, 0.24, c),
+        _dot(0.28, 0.05, 0.17, c),
+        _dot(-0.06, -0.36, 0.12, c),
+    ]
+
+
 hs.MARKS.update(
     {
         "furrow": m_furrow,
@@ -231,6 +251,8 @@ hs.MARKS.update(
         "roast_ring": m_roast_ring,
         "oat_spray": m_oat_spray,
         "cotton_boll": m_cotton_boll,
+        "fizz_curl": m_fizz_curl,
+        "bubble_disc": m_bubble_disc,
     }
 )
 
@@ -262,6 +284,9 @@ STYLES = {
     "Amish Oats": H("rounded", "#8a6a2e", "#3a2c14", 1.15, False, "round", "oat_spray", "mark_above", "top_center", "none", "serif", 700, "title", 1.0),
     # A made-up plant-milk brand that is a fabric value (#1380): a cotton boll, no figure.
     "Cotton": H("thin", "#5a7a9a", "#1e2c3a", 1.05, False, "round", "cotton_boll", "mark_left", "top_left", "none", "humanist", 700, "title", 1.0),
+    # Two made-up cola brands (#1462): a red one and a blue one, no real logo copied.
+    "Goga Cola": H("rounded", "#b4232a", "#3a1214", 1.1, False, "round", "fizz_curl", "mark_left", "top_left", "none", "serif", 700, "title", 0.5, True),
+    "Schlepsi Cola": H("thin", "#1d4f9e", "#14233f", 1.1, False, "round", "bubble_disc", "mark_only", "top_right", "rect", "sans", 700, "title", 0.0),
     "Fellbeck Roasters": H("ticks", "#ba635f", "#1d1f31", 1.06, True, "sharp", "roast_ring", "mark_only", "bottom_left", "flag", "serif", 700, "lower", 2.0),
 }
 # fmt: on

@@ -61,6 +61,9 @@ OWNERS = {
     "Amish Oats": "third_party",
     # A made-up plant-milk brand that is a fabric value and never holds the fabric (#1380).
     "Cotton": "third_party",
+    # Two made-up cola brands (#1462).
+    "Goga Cola": "third_party",
+    "Schlepsi Cola": "third_party",
     # The 50K tier's new brands (gen#376).
     "Marlpit Growers": "third_party",
     "Heronsgate Fresh": "third_party",

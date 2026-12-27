@@ -65,7 +65,7 @@ ROWS: list[tuple[str, str, str, str, str | tuple[str, ...], str]] = [
     (
         "a grocery description is the field dump again",
         "grocery.py",
-        "head = INTRO[fam.product_type].format(name=names[0])",
+        "head = INTRO[fam.product_type].format(name=name)",
         'head = f"{names[0]}, in {\', \'.join(p[\'pack_size\'] for p in packs)}."',
         f"{_T}::test_no_grocery_description_is_a_field_dump",
         "no description is the fields read back",

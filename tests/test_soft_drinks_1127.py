@@ -62,7 +62,8 @@ def _span(svg: str) -> float:
 
 #: Each single's cover on main 23ccb28c (the generic bottle at its pack_scale factor): no SKU
 #: of that pack covers less now.
-BEFORE = {"500ml": 0.105, "1.5L": 0.220, "1L": 0.170, "330ml": 0.093}
+#: The 2L bottle (#1462) is newer than that commit: it is held to the 1.5L bottle's floor.
+BEFORE = {"500ml": 0.105, "1.5L": 0.220, "2L": 0.220, "1L": 0.170, "330ml": 0.093}
 #: A can and a multipack of cans paint at least this share of the product area.
 CAN_FLOOR = 0.50
 #: The line's largest single spans this share of the area's height, a smaller one this share
@@ -108,6 +109,8 @@ def test_every_pack_fills_no_less_than_before_and_a_multipack_half(
         pack = sku["pack_size"]
         share = _cover(_svg(rec, sku))
         floor = BEFORE[pack] if _single(pack) else CAN_FLOOR
+        if pack == "1.5L" and any(s["pack_size"] == "2L" for s in rec["skus"]):
+            floor *= STEP  # beside a 2L bottle it is no longer the line's largest (#1462)
         if share < floor:
             low.append(f"{rec['product_id']} {pack}: {share:.3f} < {floor}")
     assert not low, "\n".join(low)

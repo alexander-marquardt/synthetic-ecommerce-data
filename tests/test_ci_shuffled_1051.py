@@ -45,6 +45,7 @@ BASE, HEAD = "73fb676d40e6", "391c047b3d0c"
 #: 868 MB, and a seed holding them was killed at exit 137 on #1381 (seed 150378); the same terms.
 #: test_silver_chef_1380.py holds the same ceiling catalogue and index (864 MB, 93 s alone); the
 #: same terms. test_cotton_plant_milk_1380.py holds them too; the same terms.
+#: test_cola_brands_1462.py builds the same ceiling catalogue; the same terms.
 OVER_BUDGET = [
     "tests/test_merge_pr.py",
     "tests/test_merge_pr_github_ci_348.py",
@@ -61,6 +62,7 @@ OVER_BUDGET = [
     "tests/test_amish_oats_1380.py",
     "tests/test_silver_chef_1380.py",
     "tests/test_cotton_plant_milk_1380.py",
+    "tests/test_cola_brands_1462.py",
     "tests/test_letter_case_499.py",
     "tests/test_catalog_titles.py",
 ]
