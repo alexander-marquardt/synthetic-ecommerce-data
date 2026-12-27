@@ -92,7 +92,7 @@ def test_a_food_model_is_its_lead_word_and_at_most_one_style_word_of_its_kind(st
     bad = []
     for r in styles:
         spec = line_grammar._NUMBERED[line_grammar.family(r)]
-        line = scale._line(r)
+        line = scale._line(r) or ""
         if line in own.get(r["brand"], ()):
             continue
         lead, _, rest = line.partition(" ")
