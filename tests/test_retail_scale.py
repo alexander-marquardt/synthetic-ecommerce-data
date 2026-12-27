@@ -23,6 +23,7 @@ from synthetic_ecommerce_data.core.standard import check_catalog
 from synthetic_ecommerce_data.domains.retail import (
     breadth_rows,
     fold_variants,
+    grocery_families,
     lighting_rows,
     line_grammar,
     line_grammar_families,
@@ -1392,10 +1393,13 @@ def test_a_family_model_name_is_built_from_its_family_vocabulary(ceiling):
     directly after the brand (gen#664). Metric: the styles whose model name is not, with the
     name."""
     authored = {line for r in templates() if (line := scale._line(r))}
+    # A brand that is its own range (Goga Cola, gen#1462) reads as the brand it is.
+    own_range = {f.brands[0] for f in grocery_families.FAMILIES if f.brand_range}
     off = [
         (r["product_id"], r["brand"], line)
         for r in _family_records(ceiling.records)
         if (line := scale._line(r))
+        and not (line == r["brand"] and line in own_range)
         and not line_grammar.is_model(line_grammar.family(r), r["brand"], line)
         and not (
             line_grammar.family(r) in _PLAIN

@@ -380,7 +380,8 @@ def multipack(
         out += can(left + i * w, BASE_Y, w * 0.98, h, livery, label, True, brand, accent)
     top = BASE_Y - CARRIER * h
     x0, x1 = left - w / 2 - 2, left + (front - 0.5) * w + 2
-    card = livery if brand else _mix(livery, "#ffffff", 0.35)
+    # A brand's card is a shade darker than its cans, so the cans read apart from it.
+    card = _shade(livery, 0.15) if brand else _mix(livery, "#ffffff", 0.35)
     out.append(
         _path(
             f"M{x0:.1f},{top:.1f} L{x1:.1f},{top:.1f} L{x1:.1f},{BASE_Y - 2:.1f} L{x0:.1f},{BASE_Y - 2:.1f} Z",

@@ -2,7 +2,8 @@
 
 The demo maps a shopper's cola words to products with a synonym, and no brand in the catalogue was a
 cola. `Goga Cola` and `Schlepsi Cola` are invented (`grocery_families.GOGA_COLA`, `SCHLEPSI_COLA`),
-and no field of any product holds a real cola's name: the synonym lives in the product repo.
+and no field of any product holds a real cola's name: the synonym lives in the product repo
+(elastic/prism-retail-and-industrial#238).
 
 Each brand sells five products under Food & Drink > Drinks > Soft Drinks, titled with the brand and
 the flavor (`Goga Cola Zero Sugar`): Original, Zero Sugar, Diet, Cherry and Vanilla. Each product has
@@ -18,7 +19,8 @@ six packs, its variants: 330ml, 500ml, 1.5L, 2L, 6 x 330ml and 12 x 330ml. That 
   the can, the bottle's wrap and cap, and the multipack's carrier, over a band in the flavor's color
   that names the flavor. Both marks are drawn by code and copy no real logo.
 - **The 12-pack.** A pack of nine cans or more stands in three rows
-  (`kit_soft_drinks.THREE_ROWS`), so its cans are not drawn small.
+  (`kit_soft_drinks.THREE_ROWS`), so its cans are not drawn small. A multipack's card is a shade
+  darker than its cans, so the two read apart.
 
 ![Goga Cola can](../images/goga-cola-1462-can.svg) ![Goga Cola 12-pack](../images/goga-cola-1462-12-pack.svg) ![Schlepsi Cola can](../images/schlepsi-cola-1462-can.svg) ![Schlepsi Cola bottle](../images/schlepsi-cola-1462-bottle.svg)
 
