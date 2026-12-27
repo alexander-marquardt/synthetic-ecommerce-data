@@ -286,7 +286,7 @@ STYLES = {
     "Cotton": H("thin", "#5a7a9a", "#1e2c3a", 1.05, False, "round", "cotton_boll", "mark_left", "top_left", "none", "humanist", 700, "title", 1.0),
     # Two made-up cola brands (#1462): a red one and a blue one, no real logo copied.
     "Goga Cola": H("rounded", "#b4232a", "#3a1214", 1.1, False, "round", "fizz_curl", "mark_left", "top_left", "none", "serif", 700, "title", 0.5, True),
-    "Schlepsi Cola": H("thin", "#1d4f9e", "#14233f", 1.1, False, "round", "bubble_disc", "mark_left", "top_left", "none", "sans", 700, "title", 0.0),
+    "Schlepsi Cola": H("thin", "#1d4f9e", "#14233f", 1.1, False, "round", "bubble_disc", "mark_only", "top_right", "rect", "sans", 700, "title", 0.0),
     "Fellbeck Roasters": H("ticks", "#ba635f", "#1d1f31", 1.06, True, "sharp", "roast_ring", "mark_only", "bottom_left", "flag", "serif", 700, "lower", 2.0),
 }
 # fmt: on
