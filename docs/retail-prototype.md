@@ -164,6 +164,8 @@ Amish Oats, a made-up brand whose name holds an ingredient of all it sells (#138
 [retail-prototype/amish-oats-1380.md](retail-prototype/amish-oats-1380.md). Cotton, a made-up
 plant-milk brand that is a fabric value and never holds the fabric (#1380):
 [retail-prototype/cotton-plant-milk-1380.md](retail-prototype/cotton-plant-milk-1380.md).
+Goga Cola and Schlepsi Cola, two made-up cola brands in the soft drinks (#1462):
+[retail-prototype/cola-brands-1462.md](retail-prototype/cola-brands-1462.md).
 
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short

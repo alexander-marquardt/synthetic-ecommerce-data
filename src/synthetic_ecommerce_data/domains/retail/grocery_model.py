@@ -39,6 +39,7 @@ class F:
     codes: str = ""
     abv: float | None = None  # a beer's strength: an attribute, and in only some titles
     extras: tuple[tuple[str, str, str], ...] = ()  # more (key, name, value) attributes: grape, origin
+    grade: str = ""  # this flavor's own nutrition grade, over the family's draw (a zero sugar cola)
 
 
 @dataclass(frozen=True)
@@ -71,6 +72,12 @@ class Family:
     # A one-brand family's own range words (#1380): its styles take them, outside every name deal and
     # every budget's total, and every title leads with the brand, so adding one moves nothing else.
     models: tuple[str, ...] = ()
+
+    @property
+    def brand_range(self) -> bool:
+        """Whether the brand is its own range (``models`` names it, #1462): each flavor is one
+        product, "Goga Cola Cherry", with no range word, no draw and never an Organic twin."""
+        return bool(self.models) and self.models == self.brands
 
     @property
     def food(self) -> bool:

@@ -446,6 +446,8 @@ _THIRD_PARTY = ("Kestlewood Cosmetics", "Stridewell", "Calderby & Lune", "Brambl
                 "Silver Chef",
                 # A made-up plant-milk brand that is a fabric value (#1380).
                 "Cotton",
+                # Two made-up cola brands (#1462).
+                "Goga Cola", "Schlepsi Cola",
                 # The bicycle-only brands (gen#718).
                 "Gorsecliff", "Rindlemoor", "Tolvaney", "Ostlebury", "Wattlebrook",
                 "Pipkinford", "Hessenby")  # fmt: skip

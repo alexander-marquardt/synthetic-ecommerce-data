@@ -22,6 +22,7 @@ from synthetic_ecommerce_data.domains.retail import (
     sheet_cover,
 )
 from synthetic_ecommerce_data.domains.retail import house_styles as hs
+from synthetic_ecommerce_data.domains.retail.kit import Fill
 
 GOGA, SCHLEPSI = "Goga Cola", "Schlepsi Cola"
 BRANDS = (GOGA, SCHLEPSI)
@@ -107,13 +108,16 @@ def test_a_larger_bottle_or_pack_costs_more(colas: list[dict]) -> None:
     for r in colas:
         price = {s["pack_size"]: s["price"] for s in r["skus"]}
         for group in (PACKS[:4], ["330ml", *PACKS[4:]]):
-            assert all(price[a] < price[b] for a, b in pairwise(group)), (r["title"], price)
+            steps = list(pairwise(group))
+            assert steps, "a group holds two packs or more"
+            assert all(price[a] < price[b] for a, b in steps), (r["title"], price)
 
 
 def test_every_sku_draws_its_own_picture_with_its_brands_label(colas: list[dict]) -> None:
     pictures: dict[str, str] = {}
     for r in colas:
         look = kit_soft_drinks.LIVERIES[r["brand"]]
+        assert r["skus"], r["title"]
         for sku in r["skus"]:
             svg = _svg(r, sku)
             name = f"{r['title']} {sku['pack_size']}"
@@ -126,10 +130,18 @@ def test_every_sku_draws_its_own_picture_with_its_brands_label(colas: list[dict]
     assert len(pictures) == 60
 
 
-def test_a_twelve_pack_of_cans_fills_half_the_picture(colas: list[dict]) -> None:
-    for r in colas:
-        (sku,) = [s for s in r["skus"] if s["pack_size"] == "12 x 330ml"]
-        assert sheet_cover.cover(_svg(r, sku), hs.TURN_AREA, step=2.0) >= CAN_FLOOR, r["title"]
+@pytest.mark.parametrize("brand", BRANDS)
+def test_a_twelve_pack_of_cans_fills_half_the_picture(brand: str) -> None:
+    """The cans alone, on no sheet and in no frame: either would count as cover."""
+    fill = Fill("solid", "#f4e3c1", "#ffffff", "#ffffff")
+    parts = kit_soft_drinks.soft_drink(
+        fill.base, fill, "Original", flavor="Original", pack_size="12 x 330ml", livery=brand
+    )
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">{"".join(parts[1:])}</svg>'
+    )
+    assert 'class="ground"' in parts[0] and 'class="ground"' not in svg
+    assert sheet_cover.cover(svg, hs.TURN_AREA, step=2.0) >= CAN_FLOOR
 
 
 def test_the_two_brands_are_a_red_and_a_blue_label_with_marks_of_their_own() -> None:

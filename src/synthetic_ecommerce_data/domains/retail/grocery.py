@@ -372,7 +372,8 @@ def _description(fam: Family, flavors: list[F], packs: list[dict], skus: list[di
     if len(names) > 1:
         head = f"{INTRO_MULTI[fam.product_type]} Includes {', '.join(names[:-1])} and {names[-1]}."
     else:
-        head = INTRO[fam.product_type].format(name=names[0])
+        name = f"{fam.brands[0]} {names[0]}" if fam.brand_range else names[0]
+        head = INTRO[fam.product_type].format(name=name)
     out = [head]
     if len(names) == 1 and (fam.code, names[0]) in CUT_NOTES:
         out.append(CUT_NOTES[fam.code, names[0]])
@@ -457,6 +458,8 @@ def _drawing(
         largest = max(singles, key=_size)["pack_size"]
         marks |= {"flavor": flavor.name, "pack_size": pack["pack_size"], "largest": largest,
                   "small": SMALL_DRINK.get(fam.code, "can")}  # fmt: skip
+        if fam.brand_range:  # printed in the brand's own label (#1462)
+            marks["livery"] = fam.brands[0]
     if shape == "beer":  # each SKU its own pack, in its line's cans or bottles (gen#1127)
         sold_in, glass = BEER_LINES[fam.code]
         singles = [p for p in packs if kit_beer.container(p["pack_size"], sold_in)[1] == 1]
@@ -503,6 +506,7 @@ def style(fam: Family, pid: str, line: str, brand: str, flavors: list[F], packs:
     # Two in three food styles lead with the brand, then the model (gen#665); the rest keep the
     # range alone, as the other families do.
     head = f"{brand} {line}" if fam.food and (fam.models or line_grammar.brand_led(pid)) else line
+    head = brand if fam.brand_range else head  # the brand is the range (#1462)
     head = f"{head} Organic" if organic else head
     title = fam.title.format(line=head, flavor=flavors[0].name, abv=_abv_text(pid, flavors[0]))
     ending = ""
@@ -648,7 +652,7 @@ def build(skus: int = TARGET, seed: int = 0) -> list[dict]:
 
     def add(fam: Family, slot: int, brand: str, flavors: list[F], packs: list[str], may: str,
             organic: bool, decoy: bool = False) -> bool:  # fmt: skip
-        grade = rng.choice(fam.grades) if fam.grades else ""
+        grade = flavors[0].grade or (rng.choice(fam.grades) if fam.grades else "")
         packs = stocked(fam, packs, held[fam.code + "#"])
         pid = f"GRC-{fam.code}-{held[fam.code + '#'] + 1:04d}"
         kind = line_grammar.FAMILIES.get(fam.product_type)
@@ -675,7 +679,7 @@ def build(skus: int = TARGET, seed: int = 0) -> list[dict]:
         key = re.sub(r" [\d.]+%$", "", rec["title"]) if fam.depth else rec["title"]
         # A one-brand family's range word names no new listing (#1380): with it taken out, two
         # styles of one flavor are twins (``scale.twin_key``), so each title differs by more.
-        if fam.models:
+        if fam.models and not fam.brand_range:
             key = re.sub(rf"\b{re.escape(model)} ", "", key)
         if key in titles:
             return False
@@ -717,6 +721,10 @@ def build(skus: int = TARGET, seed: int = 0) -> list[dict]:
         rng = dealt
         if fam.depth:
             rng = depth_rng
+        if fam.brand_range:  # one product per flavor at every build size, with no draw (#1462)
+            for slot, flavor in enumerate(fam.flavors):
+                add(fam, slot, fam.brands[0], [flavor], list(fam.packs), "", False)
+            continue
         extra = grocery_rows.TIER_BRANDS.get(fam.brands, ()) if tier else ()
         brands = (*fam.brands, *extra)
         while held[fam.code] < budget[fam.code] and misses < attempts:
