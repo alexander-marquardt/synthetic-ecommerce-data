@@ -15,7 +15,7 @@ KINDS = (
 LEADS = (
     "Keen", "Total", "Intense", "Stellar", "Advanced", "Ultimate", "Strong", "Maximum", "Turbo",
     "Mighty", "Dynamic", "Precision", "Optimum", "Exemplar", "Tough", "Solid", "Spotless", "Nimble",
-    "Force", "Fusion", "Shield", "Defence", "Energy", "Aegis", "Focus", "Clarity", "Resolute",
+    "Force", "Fusion", "Shield", "Defence", "Energy", "Aegis", "Exact", "Clarity", "Resolute",
     "Stalwart", "Zenith", "Expert", "Ideal", "Swift",
 )  # fmt: skip
 #: More lead words the grocery build deals with the odd half of ``LEADS`` (#851). A grocery
