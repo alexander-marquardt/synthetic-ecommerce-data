@@ -20,8 +20,10 @@ styles share a picture. The paths and the row helpers are in `cameras_rows.py`.
 ## Attributes no picture shows
 
 A camera carries `camera_feature` and, unless it prints on film, `photo_resolution` ("24 MP"). A
-lens carries `focal_length` ("24-70 mm") and `max_aperture` ("f/2.8"). A studio flash carries
+lens carries `focal_length` ("85 mm") or, on a zoom, `zoom_range` ("24-70 mm"), and `max_aperture` ("f/2.8"). A studio flash carries
 `flash_energy` ("300 Ws"), a video kit `kit_contents`, and a follow focus unit `rod_size`.
+`focal_length` and `rod_size` are published as a number with the unit in the unit field
+(`attribute_cleanup.UNIT_IN_VALUE`). A range is not one number, so `zoom_range` stays as written.
 
 ## One model word of the cleaning brands changed
 

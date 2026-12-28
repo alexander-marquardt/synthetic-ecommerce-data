@@ -237,7 +237,7 @@ VALUES: dict[str, dict[str, str]] = {
 BARE_UNIT = {"piece_count": "C62"}
 #: A key whose authored value writes its unit into the text (a boot's calf "36cm", a coat's
 #: "5,000 mm" rating): the number is the value and the unit goes to the unit field.
-UNIT_IN_VALUE = frozenset({"calf", "waterproof_rating"})
+UNIT_IN_VALUE = frozenset({"calf", "waterproof_rating", "focal_length", "rod_size"})
 _NUMBER_UNIT = re.compile(r"(?P<n>\d[\d,]*(?:\.\d+)?)\s*(?P<unit>cm|mm)")
 _UNIT_CODE = {"cm": "CMT", "mm": "MMT"}
 #: A boolean is published only when true, and always as ``Yes`` (#497 value fixes): the

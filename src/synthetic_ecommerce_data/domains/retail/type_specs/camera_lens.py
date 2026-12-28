@@ -32,11 +32,18 @@ from synthetic_ecommerce_data.domains.retail.electronics_rows import (
 from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Row, TypeSpec, a
 
 
+def _focal(length: str) -> tuple:
+    """A zoom's range is text under its own key: ``focal_length`` is one number, in millimetres."""
+    if "-" in length:
+        return a("zoom_range", "Zoom range", length)
+    return a("focal_length", "Focal length", length)
+
+
 def _lens(code: str, title: str, brand: str, style: str, price: float, description: str,
           colors: tuple[tuple, ...], focal_length: str, aperture: str) -> Row:  # fmt: skip
     return styled(code, title, brand, LENSES, "Camera Lens", "camera_lens",
                   ("lens_style", "Lens style", style), price, description, colors,
-                  a("focal_length", "Focal length", focal_length),
+                  _focal(focal_length),
                   a("max_aperture", "Maximum aperture", aperture))  # fmt: skip
 
 
