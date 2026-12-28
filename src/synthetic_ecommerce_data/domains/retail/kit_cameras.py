@@ -29,7 +29,7 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     LW,
     LW_DETAIL,
     Fill,
-    _highlight,
+    _gloss_arc,
     _line,
     _path,
     _shade,
@@ -59,8 +59,8 @@ def _lens(cx: float, cy: float, r: float, ring: str = RUBBER) -> list[str]:
         _ell(cx, cy, r * 0.64, r * 0.64, GLASS, LW_DETAIL),
         _ell(cx, cy, r * 0.36, r * 0.36, COAT, LW_DETAIL),
         _ell(cx, cy, r * 0.16, r * 0.16, GLASS, 1.0),
-        _highlight(f"M{cx - r * 0.46:.1f},{cy - r * 0.1:.1f} Q{cx - r * 0.4:.1f},{cy - r * 0.44:.1f} "
-                   f"{cx - r * 0.06:.1f},{cy - r * 0.48:.1f}", max(3.0, r * 0.08), 0.75),
+        _gloss_arc((cx - r * 0.46, cy - r * 0.1), (cx - r * 0.4, cy - r * 0.44),
+                   (cx - r * 0.06, cy - r * 0.48), max(3.0, r * 0.08), 0.75),
     ]  # fmt: skip
 
 
@@ -272,13 +272,13 @@ def camera_lens(paint: str, fill: Fill, label: str | None, lens_style: str = "st
         out += _face(f"M{200 - w * 0.86:.1f},{top:.1f} C{200 - w * 0.8:.1f},{top - bulge * 1.5:.1f} "
                      f"{200 + w * 0.8:.1f},{top - bulge * 1.5:.1f} {200 + w * 0.86:.1f},{top:.1f} "
                      f"A{w * 0.86:.1f},{lip * 0.8:.1f} 0 0 1 {200 - w * 0.86:.1f},{top:.1f} Z", COAT, LW)  # fmt: skip
-        out.append(_highlight(f"M{200 - w * 0.56:.1f},{top - 18:.1f} Q{200 - w * 0.36:.1f},{top - 42:.1f} "
-                              f"{200 - w * 0.04:.1f},{top - 44:.1f}", 6, 0.7))  # fmt: skip
+        out.append(_gloss_arc((200 - w * 0.56, top - 18), (200 - w * 0.36, top - 42),
+                              (200 - w * 0.04, top - 44), 6, 0.7))  # fmt: skip
     else:
         out += [_ell(200, top + 1, w * 0.84, lip * 0.78, GLASS, LW_DETAIL),
                 _ell(200, top + 3, w * 0.5, lip * 0.44, COAT, 1.0),
-                _highlight(f"M{200 - w * 0.62:.1f},{top - 1:.1f} Q{200 - w * 0.4:.1f},{top - lip * 0.5:.1f} "
-                           f"{200 - w * 0.1:.1f},{top - lip * 0.52:.1f}", 3, 0.7)]  # fmt: skip
+                _gloss_arc((200 - w * 0.62, top - 1), (200 - w * 0.4, top - lip * 0.5),
+                           (200 - w * 0.1, top - lip * 0.52), 3, 0.7)]  # fmt: skip
     return _label(out, label)
 
 
@@ -328,7 +328,7 @@ def _beauty_dish(paint: str, base: str) -> list[str]:
         _ell(200, 168, 74, 72, GLOW, 0),
         *_face(_ellipse_d(200, 168, 42, 41), _shade(base, 0.25)),
         _line("M200,127 L200,46 M165,190 L96,234 M235,190 L304,234", 4.0, stroke=RUBBER),
-        _highlight("M70,130 Q92,66 152,42", 6, 0.55),
+        _gloss_arc((70, 130), (92, 66), (152, 42), 6, 0.55),
     ]  # fmt: skip
 
 
@@ -455,8 +455,8 @@ def _knob(cx: float, cy: float, r: float, paint: str) -> list[str]:
         *(_line(f"M{cx + c * r * 0.56:.1f},{cy + s * r * 0.56:.1f} L{cx + c * r * 0.7:.1f},{cy + s * r * 0.7:.1f}", 3.0)
           for c, s in ticks),
         _ell(cx, cy, r * 0.42, r * 0.42, RUBBER, LW_DETAIL), _ell(cx, cy, r * 0.13, r * 0.13, STEEL, LW_DETAIL),
-        _highlight(f"M{cx - r * 0.3:.1f},{cy - r * 0.08:.1f} Q{cx - r * 0.24:.1f},{cy - r * 0.28:.1f} "
-                   f"{cx - r * 0.04:.1f},{cy - r * 0.31:.1f}", 4, 0.6),
+        _gloss_arc((cx - r * 0.3, cy - r * 0.08), (cx - r * 0.24, cy - r * 0.28),
+                   (cx - r * 0.04, cy - r * 0.31), 4, 0.6),
     ]  # fmt: skip
 
 

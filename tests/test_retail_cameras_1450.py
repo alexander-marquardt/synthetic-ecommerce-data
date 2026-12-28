@@ -104,6 +104,13 @@ def test_each_drawn_attribute_changes_the_drawing(shape) -> None:
     assert len(rows) == len(drawings) == count
 
 
+def test_a_gloss_arc_is_a_white_stroke_through_its_three_points() -> None:
+    arc = kit._gloss_arc((70, 130), (92.04, 66), (152, 42.26), 6, 0.55)
+    assert 'd="M70.0,130.0 Q92.0,66.0 152.0,42.3"' in arc
+    assert 'fill="none" stroke="#ffffff" stroke-width="6"' in arc
+    assert 'stroke-opacity="0.55"' in arc
+
+
 @pytest.mark.parametrize("ptype", TYPES)
 def test_each_type_offers_the_six_main_colors(ptype) -> None:
     assert {color[0] for row in _spec(ptype).rows for color in row.colors} >= MAIN
