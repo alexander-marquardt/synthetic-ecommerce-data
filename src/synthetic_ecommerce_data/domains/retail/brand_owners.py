@@ -35,6 +35,7 @@ SOURCES = (
     "decoy_word_kinds",
     "fishing_golf_rows",
     "gadgets_rows",
+    "cameras_rows",
     "grooming_rows",
     "hair_rows",
     "jewellery_rows",

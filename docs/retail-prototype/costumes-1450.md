@@ -39,5 +39,5 @@ sizes and the decoys.
 
 ## Remaining
 
-Slice 2 of gen#1450 is cameras and camera accessories. Slice 3 is the other 11 groups and the
-repeated query count.
+Slice 2 of gen#1450 is [cameras and camera accessories](cameras-1450.md). Slice 3 is the other 11
+groups and the repeated query count.

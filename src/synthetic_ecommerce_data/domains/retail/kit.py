@@ -139,6 +139,19 @@ def _highlight(d: str, width: float, opacity: float, extra: str = "") -> str:
     return _line(d, width, f' stroke-opacity="{opacity:g}"{extra}', "#ffffff")
 
 
+def _gloss_arc(
+    start: tuple[float, float],
+    bend: tuple[float, float],
+    end: tuple[float, float],
+    width: float,
+    opacity: float,
+) -> str:
+    """A white gloss stroke along one curve, ``start`` to ``end`` pulled toward ``bend``: the light
+    on a round part (a lens, a knob, a dome)."""
+    (x0, y0), (bx, by), (x1, y1) = start, bend, end
+    return _highlight(f"M{x0:.1f},{y0:.1f} Q{bx:.1f},{by:.1f} {x1:.1f},{y1:.1f}", width, opacity)
+
+
 def _mirror(d: str) -> str:
     """The path ``d`` reflected about the sheet's vertical center line.
 
