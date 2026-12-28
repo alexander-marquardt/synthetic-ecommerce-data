@@ -260,9 +260,9 @@ def camera_lens(paint: str, fill: Fill, label: str | None, lens_style: str = "st
         drawn.append(ring)
         y += h
     # The mount first, then up to the front, so each ring's lower lip lies over the next one.
-    w = rings[-1][0] * 0.86
-    out = _face(f"M{200 - w:.1f},{y - 4:.1f} L{200 - w:.1f},{y + 12:.1f} A{w:.1f},{w * 0.16:.1f} 0 0 0 "
-                 f"{200 + w:.1f},{y + 12:.1f} L{200 + w:.1f},{y - 4:.1f} Z", STEEL)  # fmt: skip
+    mount = rings[-1][0] * 0.86
+    out = _face(f"M{200 - mount:.1f},{y - 4:.1f} L{200 - mount:.1f},{y + 12:.1f} A{mount:.1f},{mount * 0.16:.1f} 0 0 0 "
+                 f"{200 + mount:.1f},{y + 12:.1f} L{200 + mount:.1f},{y - 4:.1f} Z", STEEL)  # fmt: skip
     for ring in reversed(drawn):
         out += ring
     w = rings[0][0]
