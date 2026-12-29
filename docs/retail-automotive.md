@@ -8,6 +8,9 @@ in `type_specs/` (`car_shampoo.py` to `microfiber_towel.py`). Slice 2 adds fluid
 electrics, and slice 3 adds the interior and moves Jump Leads and Car Boot Organiser from `Home`
 (sections below).
 
+The department's tires, car wheels, car parts and trailer parts came later, with gen#1450:
+[their page](retail-prototype/vehicle-parts-1450.md).
+
 | Type | Path | Style axis | SKU axis | Key attributes |
 |---|---|---|---|---|
 | Car Shampoo | Automotive > Car Care > Car Shampoo | brand and formula (pH neutral, wash and wax, snow foam, waterless, ceramic) | bottle size (ml) | formula |
