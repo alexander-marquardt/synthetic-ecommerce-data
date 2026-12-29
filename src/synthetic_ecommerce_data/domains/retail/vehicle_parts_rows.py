@@ -2,9 +2,9 @@
 
 A tire, a car wheel, a car part and a trailer part each have a spec of their own
 (``type_specs/tire.py``, ``car_wheel.py``, ``car_part.py``, ``trailer_part.py``), and
-:mod:`kit_vehicle_parts` draws them. There is one row per style, so no two products of a leaf
-share a picture. Every brand is an invented Automotive brand of :mod:`automotive_rows` and
-:mod:`automotive_fluids_rows`.
+:mod:`kit_vehicle_parts` draws them. There is one row per style, and a decoy that copies a row
+takes another brand, so its brand mark tells the two pictures apart (gen#1023). Every brand is an
+invented Automotive brand of :mod:`automotive_rows` and :mod:`automotive_fluids_rows`.
 
 A tire, an alternator, a radiator, brake pads, a bulb, a wiring harness and a roof vent carry no
 color: no shopper picks one by it. A wheel and a shock absorber are sold by color.

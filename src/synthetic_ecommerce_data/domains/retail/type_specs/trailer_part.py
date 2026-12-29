@@ -60,8 +60,8 @@ SPEC = TypeSpec(
     owners=OWNED,
     decoys=(
         Decoy(4, "fan trailer roof vent", "vocabulary", _decoy("AURDFR", "Fan-Ready Manual Trailer Roof Vent",
-              "A vent you wind open by hand, with room in its frame to add a motor later.", ROWS[3])),
+              "A vent you wind open by hand, with room in its frame to add a motor later.", ROWS[3], HOLTVANE)),
         Decoy(6, "solar trailer roof vent", "generic", _decoy("AURDSP", "Solar Plains Covered Trailer Roof Vent",
-              "From the Solar Plains range: a vent under a rounded rain cover.", ROWS[5])),
+              "From the Solar Plains range: a vent under a rounded rain cover.", ROWS[5], DRAYFIELD)),
     ),
 )  # fmt: skip

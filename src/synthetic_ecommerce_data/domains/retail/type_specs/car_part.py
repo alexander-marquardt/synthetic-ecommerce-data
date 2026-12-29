@@ -120,8 +120,8 @@ SPEC = TypeSpec(
     owners=OWNED,
     decoys=(
         Decoy(4, "led headlight bulb", "vocabulary", _decoy("AUPDLR", "LED Dash Light Warning Relay with Halogen Headlight Bulb, 2 Pack",
-              "A pair of halogen bulbs with a relay that stops the dash light from blinking.", ROWS[13])),
+              "A pair of halogen bulbs with a relay that stops the dash light from blinking.", ROWS[13], HOLTVANE)),
         Decoy(6, "red shock absorber", "generic", replace(_decoy("AUPDRC", "Red Canyon Twin-Tube Shock Absorber, Pair",
-              "From the Red Canyon range: a pair of oil-filled shocks in black.", ROWS[9]), colors=(BLACK,))),
+              "From the Red Canyon range: a pair of oil-filled shocks in black.", ROWS[9], DRAYFIELD), colors=(BLACK,))),
     ),
 )  # fmt: skip

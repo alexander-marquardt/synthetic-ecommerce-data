@@ -60,6 +60,6 @@ SPEC = TypeSpec(
         Decoy(4, "red car wheel", "vocabulary", replace(_decoy("AUWDRP", "Red Pinstripe Kit with Ten-Spoke Alloy Car Wheel",
               "A ten-spoke wheel in black, with a roll of red tape to line the rim.", ROWS[1]), colors=(BLACK,))),
         Decoy(6, "blue car wheel", "generic", replace(_decoy("AUWDBM", "Blue Mesa Five-Spoke Alloy Car Wheel",
-              "From the Blue Mesa range: a five-spoke wheel in silver.", ROWS[0]), colors=(METAL,))),
+              "From the Blue Mesa range: a five-spoke wheel in silver.", ROWS[0], DRAYFIELD), colors=(METAL,))),
     ),
 )  # fmt: skip

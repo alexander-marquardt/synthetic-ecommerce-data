@@ -51,8 +51,8 @@ SPEC = TypeSpec(
     options=(Option("tire_size", "tire_size", "Tire size", None),),
     decoys=(
         Decoy(4, "snow tire", "vocabulary", _decoy("AUTDSC", "Snow Chain Kit with All-Season Tire",
-              "An all-season tire that comes with a set of chains for the days the road freezes.", ROWS[0])),
+              "An all-season tire that comes with a set of chains for the days the road freezes.", ROWS[0], DRAYFIELD)),
         Decoy(6, "mud tire", "generic", _decoy("AUTDMR", "Mud River Performance Summer Tire",
-              "From the Mud River range: a low, wide tire for warm, dry roads.", ROWS[3])),
+              "From the Mud River range: a low, wide tire for warm, dry roads.", ROWS[3], KESTROVA)),
     ),
 )  # fmt: skip

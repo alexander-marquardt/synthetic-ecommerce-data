@@ -39,6 +39,8 @@ A tire, a radiator and a shock absorber carry `vehicle_type`. A wheel and a radi
 Each type has two text-match decoys. The class 4 one has a title that uses a query word for
 something else ("Snow Chain Kit with All-Season Tire"). The class 6 one has a range name that
 holds a query word ("Mud River Performance Summer Tire").
+A decoy that copies a style's row takes another brand, so the two do not share a picture
+(`tests/test_picture_sharing_1023.py`).
 
 ## The drawings
 
