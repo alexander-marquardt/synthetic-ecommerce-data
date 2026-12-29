@@ -176,6 +176,7 @@ def test_every_picture_shows_the_count_its_title_states() -> None:
         doc = row.doc()
         count = pack_copies.stated(doc) or 1
         stated[count] += 1
+        assert doc["skus"], f"{row.title} has no SKU to draw"
         for sku in doc["skus"]:
             svg = image_release.render(doc, sku)
             if _items_on(svg) != count:
