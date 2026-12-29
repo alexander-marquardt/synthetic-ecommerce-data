@@ -259,6 +259,7 @@ NO_REDRAW = {
     "kit_cameras": "fills 54% or more",
     "kit_costumes": "fills 50% or more",
     "kit_cooking": "fills 59% or more",
+    "kit_vehicle_parts": "fills 53% or more",
     "kit:trainer": "no template draws it",
     "kit:sandal": "no template draws it",
     "kit:round_produce": "no template draws it",

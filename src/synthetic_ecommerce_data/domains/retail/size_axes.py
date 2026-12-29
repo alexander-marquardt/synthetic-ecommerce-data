@@ -240,11 +240,13 @@ NOT_SIZES: dict[str, str] = {
     "spf": "a rating",
     "storage_gb": "a rating",
     "theme": "a kind",
+    "tire_size": "a fit: the tire is made to the wheel (gen#1450)",
     "units_per_pack": "a pack: pack_scale and pack_copies",
     "upper_material": "a material",
     "vehicle_fit": "a fit: the car a trunk liner, wheel cover or sun shade is cut to (gen#970)",
     "wattage": "a rating",
     "width": "a shoe's fit",
+    "wheel_diameter_in": "a fit: the wheel is made to the car's hub and tire (gen#1450)",
 }
 
 #: The types whose drawing reads the size itself, so its sizes already differ (gen#197).
