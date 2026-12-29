@@ -12,8 +12,8 @@ KINDS = ("Tire", "Car Wheel", "Car Part", "Trailer Part")
 #: The lead word of a model.
 LEADS = (
     "Piston", "Camshaft", "Overdrive", "Throttle", "Chassis", "Freeway", "Odometer",
-    "Crankcase", "Drivetrain", "Manifold", "Ignition", "Detour", "Milepost", "Overpass", "Slipstream",
-    "Convoy", "Interchange", "Crankshaft", "Flyover", "Sprocket", "Roadway",
+    "Crankcase", "Drivetrain", "Manifold", "Ignition", "Detour", "Milepost", "Overpass",
+    "Slipstream", "Convoy", "Interchange", "Crankshaft", "Flyover", "Sprocket", "Roadway",
 )  # fmt: skip
 #: The sub-model word that may follow the lead.
 SUBS = ("Mini", "Plus", "Max", "Duo", "Lite", "Pro")

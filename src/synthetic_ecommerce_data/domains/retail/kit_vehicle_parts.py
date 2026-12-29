@@ -38,9 +38,9 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     Fill,
     _gloss_arc,
     _line,
+    _mix,
     _path,
     _shade,
-    _tint,
     register,
 )
 from synthetic_ecommerce_data.domains.retail.kit_appliances import _ellipse_d
@@ -148,7 +148,7 @@ def vehicle_tire(paint: str, fill: Fill, label: str | None, tire_type: str = "al
         *(tread.stroke([(u, t) for t in turned], 6) for u in grooves),
         *_face(_ellipse_d(near, _TOP, rx, _RY), _shade(RUBBER, 0.12), LW),
         _ell(near, _TOP, rx * 0.93, _RY * 0.93, "none", 2.5),
-        _ell(near, _TOP, ix + 9, iy + 11, _tint(RUBBER, 0.18), LW_DETAIL),
+        _ell(near, _TOP, ix + 9, iy + 11, _mix(RUBBER, "#ffffff", 0.18), LW_DETAIL),
         _ell(near, _TOP, ix, iy, GROOVE, LW),
         # The far bead, seen through the opening, and the light behind it.
         _ell(near - ix * 0.16, _TOP, ix * 0.78, iy * 0.88, "#ffffff", LW_DETAIL),
@@ -183,7 +183,7 @@ def _spokes(paint: str, base: str, style: str) -> list[str]:
         holes = (_polar(200, 200, 112, a) for a in range(0, 360, 36))
         return [*_face(_ellipse_d(200, 200, 146, 146), paint, LW),
                 *(_ell(x, y, 17, 17, GROOVE, LW_DETAIL) for x, y in holes),
-                _ell(200, 200, 78, 78, _tint(base, 0.14), LW_DETAIL)]  # fmt: skip
+                _ell(200, 200, 78, 78, _mix(base, "#ffffff", 0.14), LW_DETAIL)]  # fmt: skip
     turns: dict[str, list[tuple[float, float, float, float]]] = {
         "five-spoke": [(a, 26, 11, 0) for a in range(-90, 270, 72)],
         "ten-spoke": [(a, 11, 4.5, 0) for a in range(-90, 270, 36)],
@@ -241,7 +241,7 @@ def _slots(inner: float, outer: float, step: int, width: float, color: str) -> l
 
 def _internal_fan(metal: str) -> list[str]:
     return [*_ears(metal), *_face(_ellipse_d(200, 200, 160, 160), metal, LW),
-            _ell(200, 200, 140, 140, _tint(metal, 0.3), LW_DETAIL),
+            _ell(200, 200, 140, 140, _mix(metal, "#ffffff", 0.3), LW_DETAIL),
             *_slots(88, 126, 15, 11, GROOVE), *_slots(94, 120, 15, 4, COPPER), *_pulley(200, 200, 66)]  # fmt: skip
 
 
