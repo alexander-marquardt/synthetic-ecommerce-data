@@ -57,24 +57,24 @@ def _radiator(code: str, title: str, brand: str, style: str, price: float, descr
 
 
 def _pads(code: str, title: str, brand: str, fit: str, price: float, description: str,
-          material: str) -> Row:  # fmt: skip
+          material: str, count: int = 2) -> Row:  # fmt: skip
     return part(code, title, brand, BRAKE_PADS, _TYPE, "brake_pads",
                 ("brake_pad_fit", "Brake pad fit", fit), price, description, (METAL,),
-                a("pad_material", "Pad material", material))  # fmt: skip
+                a("pad_material", "Pad material", material), count=count)  # fmt: skip
 
 
 def _shock(code: str, title: str, brand: str, style: str, price: float, description: str,
            colors: tuple[tuple, ...], vehicle: str) -> Row:  # fmt: skip
     return part(code, title, brand, SHOCKS, _TYPE, "shock_absorber",
                 ("shock_style", "Shock style", style), price, description, colors,
-                a("vehicle_type", "Vehicle type", vehicle), colorless=False)  # fmt: skip
+                a("vehicle_type", "Vehicle type", vehicle), colorless=False, count=2)  # fmt: skip
 
 
 def _bulb(code: str, title: str, brand: str, technology: str, price: float, description: str,
           base: str) -> Row:  # fmt: skip
     return part(code, title, brand, BULBS, _TYPE, "headlight_bulb",
                 ("bulb_technology", "Bulb technology", technology), price, description, (METAL,),
-                a("bulb_base", "Bulb base", base))  # fmt: skip
+                a("bulb_base", "Bulb base", base), count=2)  # fmt: skip
 
 
 ROWS = (
@@ -93,7 +93,7 @@ ROWS = (
     _pads("AUPBFR", "Front Brake Pads, Set of 2", KESTROVA, "Front Axle", 42.0,
           "Quiet ceramic pads for one front brake, with little dust on the wheel.", "Ceramic"),
     _pads("AUPBRR", "Rear Brake Pads, Set of 4", CORVANE, "Rear Axle", 36.0,
-          "Pads for both rear brakes in a semi-metallic mix that copes with heat.", "Semi-Metallic"),
+          "Pads for both rear brakes in a semi-metallic mix that copes with heat.", "Semi-Metallic", count=4),
     _pads("AUPBMC", "Motorcycle Brake Pads, Set of 2", DRAYFIELD, "Motorcycle", 24.0,
           "Sintered pads that bite in the rain as well as in the dry.", "Sintered"),
     _shock("AUPSTT", "Twin-Tube Shock Absorber, Pair", KESTROVA, "Twin-Tube", 98.0,

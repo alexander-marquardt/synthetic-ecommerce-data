@@ -22,7 +22,10 @@ trailer_harness    a coil of wires with its connector, by         trailer_connec
 trailer_roof_vent  a roof vent, by ``vent_style`` its lid         vent_style (:data:`VENTS`)
 =================  =============================================  ============================
 
-Each param's values are the lower-cased attribute values of the spec rows. A wheel and a shock
+Brake pads, shocks and bulbs also take ``count``, how many the title sells. The drawing shows that
+many, so :mod:`pack_copies` lays out no copies of it and prints no count over it.
+
+Each other param's values are the lower-cased attribute values of the spec rows. A wheel and a shock
 absorber take the record's color; rubber, metal, glass and wires keep their own.
 """
 
@@ -65,9 +68,9 @@ WIRES = ("#f4f4f0", "#8a5a33", "#e8c22e", "#3c8d4f")
 Point = tuple[float, float]
 
 
-def _items(places: tuple[Point, ...], one: Callable[[float, float], list[str]]) -> list[str]:
-    """One ``<g class="part-item">`` per place: a set's items, each countable on the sheet."""
-    return [f'<g class="part-item">{"".join(one(cx, cy))}</g>' for cx, cy in places]
+def _items(places: tuple[Point, ...], count: str, one: Callable[[float, float], list[str]]) -> list[str]:  # fmt: skip
+    """The set's ``count`` items, each a ``<g class="part-item">`` in the next of ``places``."""
+    return [f'<g class="part-item">{"".join(one(cx, cy))}</g>' for cx, cy in places[: int(count)]]
 
 
 def _polar(cx: float, cy: float, r: float, degrees: float) -> Point:
@@ -402,10 +405,10 @@ PADS: dict[str, tuple[Callable[[float, float, str], list[str]], tuple[Point, ...
 PAIR: tuple[Point, ...] = ((104, 200), (296, 200))
 
 
-def brake_pads(paint: str, fill: Fill, label: str | None, brake_pad_fit: str = "front axle") -> list[str]:  # fmt: skip
-    """A set of brake pads, by ``brake_pad_fit``."""
+def brake_pads(paint: str, fill: Fill, label: str | None, brake_pad_fit: str = "front axle", count: str = "2") -> list[str]:  # fmt: skip
+    """``count`` brake pads, by ``brake_pad_fit``."""
     one, places = PADS[brake_pad_fit]
-    return _label(_items(places, lambda cx, cy: one(cx, cy, fill.base)), label)
+    return _label(_items(places, count, lambda cx, cy: one(cx, cy, fill.base)), label)
 
 
 # --------------------------------------------------------------------------
@@ -468,10 +471,10 @@ SHOCKS = {
 }  # fmt: skip
 
 
-def shock_absorber(paint: str, fill: Fill, label: str | None, shock_style: str = "twin-tube") -> list[str]:  # fmt: skip
-    """A pair of shock absorbers, by ``shock_style``."""
+def shock_absorber(paint: str, fill: Fill, label: str | None, shock_style: str = "twin-tube", count: str = "2") -> list[str]:  # fmt: skip
+    """``count`` shock absorbers, by ``shock_style``."""
     one = SHOCKS[shock_style]
-    return _label(_items(PAIR, lambda cx, _cy: one(cx, paint, fill.base)), label)
+    return _label(_items(PAIR, count, lambda cx, _cy: one(cx, paint, fill.base)), label)
 
 
 # --------------------------------------------------------------------------
@@ -517,10 +520,10 @@ def _xenon(cx: float) -> list[str]:
 BULBS = {"halogen": _halogen, "led": _led, "xenon": _xenon}
 
 
-def headlight_bulb(paint: str, fill: Fill, label: str | None, bulb_technology: str = "halogen") -> list[str]:  # fmt: skip
-    """A pair of headlight bulbs, by ``bulb_technology``."""
+def headlight_bulb(paint: str, fill: Fill, label: str | None, bulb_technology: str = "halogen", count: str = "2") -> list[str]:  # fmt: skip
+    """``count`` headlight bulbs, by ``bulb_technology``."""
     one = BULBS[bulb_technology]
-    return _label(_items(PAIR, lambda cx, _cy: one(cx)), label)
+    return _label(_items(PAIR, count, lambda cx, _cy: one(cx)), label)
 
 
 # --------------------------------------------------------------------------

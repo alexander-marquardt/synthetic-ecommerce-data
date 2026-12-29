@@ -47,8 +47,12 @@ A decoy that copies a style's row takes another brand, so the two do not share a
 A param's value is the lower-cased attribute value of its row, so a picture shows what the record
 states. Every style fills at least half of its picture; the lowest is the xenon bulb, at 53%.
 
-`tests/test_retail_vehicle_parts_1450.py` holds the leaves, the drawings, the fill, the colors and
-the decoys.
+Brake pads, shock absorbers and headlight bulbs are sold in sets, and the drawing shows the whole
+set: its `count` param is the count in the title (4 for "Rear Brake Pads, Set of 4", else 2). The
+pack layout (`pack_copies.self_drawn`) therefore adds no copies and prints no count.
+
+`tests/test_retail_vehicle_parts_1450.py` holds the leaves, the drawings, the count on each
+sheet, the fill, the colors and the decoys.
 
 ## Remaining
 

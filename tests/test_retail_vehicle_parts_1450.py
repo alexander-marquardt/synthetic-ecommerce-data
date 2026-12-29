@@ -120,7 +120,8 @@ def test_each_drawn_attribute_changes_the_drawing(shape) -> None:
     rows = [row for row in _rows() if row.shape == shape]
     assert rows, shape
     for row in rows:
-        assert dict(row.params) == {param: {at[0]: at[2] for at in row.attrs}[param].lower()}
+        drawn = {key: value for key, value in row.params if key != "count"}
+        assert drawn == {param: {at[0]: at[2] for at in row.attrs}[param].lower()}
     fill = kit.Fill("solid", "#c8312e", "#ffffff")
     drawings = {kit.render(shape, fill, params=dict(row.params)) for row in rows}
     assert len(rows) == len(drawings) == count

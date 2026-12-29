@@ -46,10 +46,13 @@ LID = cw("White", "#ffffff", "solid", "#9a9ca0")
 def part(code: str, title: str, brand: str, path: tuple[str, ...], product_type: str, shape: str,
          style: tuple[str, str, str], price: float, description: str, colors: tuple[tuple, ...],
          *attrs: tuple[str, str, str], colorless: bool = True,
-         sizes: tuple[tuple[str, float], ...] = (), size_key: str = "size") -> Row:  # fmt: skip
+         sizes: tuple[tuple[str, float], ...] = (), size_key: str = "size",
+         count: int = 1) -> Row:  # fmt: skip
     """One style. ``style`` is the attribute the drawing shows, ``(key, name, value)``, and its
-    key is the shape's param; ``attrs`` are the ones no picture shows."""
+    key is the shape's param; ``attrs`` are the ones no picture shows. ``count`` is
+    how many items a set's title states, for a shape that draws its own set."""
     key, _, value = style
+    counted = (("count", str(count)),) if count > 1 else ()
     return Row(code, title, brand, DEPARTMENT, path, product_type, price, shape, description,
                colors, (a(*style), *attrs), sizes, colorless=colorless, size_key=size_key,
-               params=((key, value.lower()),))  # fmt: skip
+               params=((key, value.lower()), *counted))  # fmt: skip
