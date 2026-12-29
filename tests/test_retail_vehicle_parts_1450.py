@@ -170,7 +170,8 @@ def test_every_picture_shows_the_count_its_title_states() -> None:
     """Rows and decoys: "Set of 4" is four pads on the sheet, not four sets of four, and a set
     drawn in full carries no printed count over it."""
     rows = [*_rows(), *(d.row for ptype in TYPES for d in _spec(ptype).decoys)]
-    stated, wrong, tagged = collections.Counter(), {}, []
+    stated: collections.Counter[int] = collections.Counter()
+    wrong, tagged = {}, []
     for row in rows:
         doc = row.doc()
         count = pack_copies.stated(doc) or 1
