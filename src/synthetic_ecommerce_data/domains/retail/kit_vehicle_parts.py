@@ -31,6 +31,7 @@ absorber take the record's color; rubber, metal, glass and wires keep their own.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW,
@@ -62,6 +63,11 @@ LID = "#f4f4f0"
 WIRES = ("#f4f4f0", "#8a5a33", "#e8c22e", "#3c8d4f")
 
 Point = tuple[float, float]
+
+
+def _items(places: tuple[Point, ...], one: Callable[[float, float], list[str]]) -> list[str]:
+    """One ``<g class="part-item">`` per place: a set's items, each countable on the sheet."""
+    return [f'<g class="part-item">{"".join(one(cx, cy))}</g>' for cx, cy in places]
 
 
 def _polar(cx: float, cy: float, r: float, degrees: float) -> Point:
@@ -370,33 +376,36 @@ def _pad(cx: float, cy: float, w: float, h: float, metal: str, slots: int = 1) -
             *(_line(f"M{c:.1f},{y + h * 0.17:.1f} L{c:.1f},{y + h * 0.7:.1f}", 6, stroke=GROOVE) for c in cuts)]  # fmt: skip
 
 
-def _front_pads(metal: str) -> list[str]:
-    return [*_pad(200, 112, 368, 172, metal, 2), *_pad(200, 292, 368, 172, metal, 2)]
+def _front_pad(cx: float, cy: float, metal: str) -> list[str]:
+    return _pad(cx, cy, 368, 172, metal, 2)
 
 
-def _rear_pads(metal: str) -> list[str]:
-    return [
-        part for cy in (112, 288) for cx in (104, 296) for part in _pad(cx, cy, 184, 156, metal)
-    ]
+def _rear_pad(cx: float, cy: float, metal: str) -> list[str]:
+    return _pad(cx, cy, 184, 156, metal)
 
 
-def _motorcycle_pads(metal: str) -> list[str]:
-    """Two tall pads, each hung from one pin through the hole in its backing plate."""
-    out = []
-    for cx in (106, 294):
-        out += [*_face(f"M{cx - 34},20 L{cx + 34},20 L{cx + 48},76 L{cx + 84},96 L{cx + 84},352 Q{cx + 84},378 {cx + 58},378 "
-                       f"L{cx - 58},378 Q{cx - 84},378 {cx - 84},352 L{cx - 84},96 L{cx - 48},76 Z", metal, LW),
-                _ell(cx, 52, 15, 15, "#ffffff", LW_DETAIL), *_face(_rr(cx - 68, 112, 136, 248, 14), COPPER, LW),
-                _line(f"M{cx - 62},300 L{cx + 62},172", 8, stroke=GROOVE)]  # fmt: skip
-    return out
+def _motorcycle_pad(cx: float, cy: float, metal: str) -> list[str]:
+    """A tall pad, hung from one pin through the hole in its backing plate."""
+    return [*_face(f"M{cx - 34},20 L{cx + 34},20 L{cx + 48},76 L{cx + 84},96 L{cx + 84},352 Q{cx + 84},378 {cx + 58},378 "
+                   f"L{cx - 58},378 Q{cx - 84},378 {cx - 84},352 L{cx - 84},96 L{cx - 48},76 Z", metal, LW),
+            _ell(cx, 52, 15, 15, "#ffffff", LW_DETAIL), *_face(_rr(cx - 68, 112, 136, 248, 14), COPPER, LW),
+            _line(f"M{cx - 62},300 L{cx + 62},172", 8, stroke=GROOVE)]  # fmt: skip
 
 
-PADS = {"front axle": _front_pads, "rear axle": _rear_pads, "motorcycle": _motorcycle_pads}
+#: Each fit's pad, and where the pads of its set lie.
+PADS: dict[str, tuple[Callable[[float, float, str], list[str]], tuple[Point, ...]]] = {
+    "front axle": (_front_pad, ((200, 112), (200, 292))),
+    "rear axle": (_rear_pad, ((104, 112), (296, 112), (104, 288), (296, 288))),
+    "motorcycle": (_motorcycle_pad, ((106, 200), (294, 200))),
+}
+#: Where the two of a pair of shocks or bulbs stand.
+PAIR: tuple[Point, ...] = ((104, 200), (296, 200))
 
 
 def brake_pads(paint: str, fill: Fill, label: str | None, brake_pad_fit: str = "front axle") -> list[str]:  # fmt: skip
     """A set of brake pads, by ``brake_pad_fit``."""
-    return _label(PADS[brake_pad_fit](fill.base), label)
+    one, places = PADS[brake_pad_fit]
+    return _label(_items(places, lambda cx, cy: one(cx, cy, fill.base)), label)
 
 
 # --------------------------------------------------------------------------
@@ -462,7 +471,7 @@ SHOCKS = {
 def shock_absorber(paint: str, fill: Fill, label: str | None, shock_style: str = "twin-tube") -> list[str]:  # fmt: skip
     """A pair of shock absorbers, by ``shock_style``."""
     one = SHOCKS[shock_style]
-    return _label([*one(104, paint, fill.base), *one(296, paint, fill.base)], label)
+    return _label(_items(PAIR, lambda cx, _cy: one(cx, paint, fill.base)), label)
 
 
 # --------------------------------------------------------------------------
@@ -511,7 +520,7 @@ BULBS = {"halogen": _halogen, "led": _led, "xenon": _xenon}
 def headlight_bulb(paint: str, fill: Fill, label: str | None, bulb_technology: str = "halogen") -> list[str]:  # fmt: skip
     """A pair of headlight bulbs, by ``bulb_technology``."""
     one = BULBS[bulb_technology]
-    return _label([*one(104), *one(296)], label)
+    return _label(_items(PAIR, lambda cx, _cy: one(cx)), label)
 
 
 # --------------------------------------------------------------------------

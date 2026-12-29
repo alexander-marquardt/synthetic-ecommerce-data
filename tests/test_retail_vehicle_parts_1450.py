@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import collections
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -22,6 +23,7 @@ from retail_ceiling import ceiling_build  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
     kit,
+    pack_copies,
     type_registry,
 )
 
@@ -150,6 +152,37 @@ def test_each_decoy_names_a_word_its_fields_do_not_hold(ptype) -> None:
         fields = " ".join([*colors, *(at[2] for at in d.row.attrs)]).lower()
         assert fields, d.row.code
         assert word not in fields, (d.row.code, fields)
+
+
+def _items_on(svg: bytes) -> int:
+    """The items on a rendered sheet, every ``<use>`` replaced by what it copies."""
+    root = ET.fromstring(svg)
+    pf.inline_uses(root)
+    for parent in list(root.iter()):
+        for defs in parent.findall(f"{pf.NS}defs"):
+            parent.remove(defs)
+    held = collections.Counter(el.get("class") for el in root.iter())
+    return held["part-item"] or held["pack-copy"] or 1
+
+
+def test_every_picture_shows_the_count_its_title_states() -> None:
+    """Rows and decoys: "Set of 4" is four pads on the sheet, not four sets of four, and a set
+    drawn in full carries no printed count over it."""
+    rows = [*_rows(), *(d.row for ptype in TYPES for d in _spec(ptype).decoys)]
+    stated, wrong, tagged = collections.Counter(), {}, []
+    for row in rows:
+        doc = row.doc()
+        count = pack_copies.stated(doc) or 1
+        stated[count] += 1
+        for sku in doc["skus"]:
+            svg = image_release.render(doc, sku)
+            if _items_on(svg) != count:
+                wrong[row.title] = (_items_on(svg), count)
+            if b"pack-tag" in svg:
+                tagged.append(row.title)
+    assert stated == {1: 29, 2: 11, 4: 1}
+    assert wrong == {}
+    assert tagged == []
 
 
 def test_every_style_fills_half_its_picture() -> None:
