@@ -35,7 +35,8 @@ Three subcommands, run by ``.github/workflows/vuln-gate.yaml``:
 
     What a change brings in (#16471). ``--main`` judges main's own tree: every
     finding there is already on main, so none fails, and ``--findings-out``
-    writes the blocking ones no entry covers for ``file-advisories``. A pull
+    writes the blocking ones no entry covers for ``file-advisories``, and the
+    covered ones a published fix can clear (:func:`fixable_here`, #16818). A pull
     request or a merge-queue entry passes the package set of its merge base:
     ``--base-uv-lock``, ``--npm-lock`` and ``--base-npm-lock`` per workspace,
     and per image ``--base-image`` (the merge base's image, scanned) or
@@ -231,7 +232,8 @@ class Verdict:
     reported: list[Finding] = field(default_factory=list)
     unused: list[Entry] = field(default_factory=list)
     failed: list[Finding] = field(default_factory=list)
-    # Blocking, no entry covers it, and on a package version main already has.
+    # Blocking and on a package version main already has: no entry covers it, or
+    # on main's own run one does and a fix is published (#16818).
     on_main: list[Finding] = field(default_factory=list)
     # Live entries whose last day is within WARN_DAYS of today (#16501).
     expiring: list[Entry] = field(default_factory=list)
@@ -277,6 +279,25 @@ def severity_from_osv(record: dict[str, Any] | None) -> str:
     if not record:
         return "unknown"
     return normalise_severity((record.get("database_specific") or {}).get("severity"))
+
+
+def npm_patched(finding: Finding) -> bool:
+    """True when the OSV record of an npm advisory names a patched version of the package.
+
+    npm's bulk report names the vulnerable range only. No GHSA id, no record, or a
+    record with no ``fixed`` event for the package shows no patched version (#16818).
+    """
+    ghsa = next((i for i in finding.ids if i.startswith("GHSA-")), "")
+    record = (osv_record(ghsa) if ghsa else None) or {}
+    return any(
+        "fixed" in event
+        for affected in record.get("affected") or []
+        if affected.get("package", {}).get("ecosystem") == "npm"
+        and package_key(affected["package"].get("name", ""))
+        == package_key(finding.package)
+        for span in affected.get("ranges") or []
+        for event in span.get("events") or []
+    )
 
 
 def python_findings(
@@ -442,7 +463,7 @@ def image_packages(report: Any, *, image: str) -> set[Package]:
 
 
 def standing(verdict: Verdict) -> list[dict[str, Any]]:
-    """The blocking findings already on main that no entry covers, for ``file-advisories``."""
+    """The blocking findings main files an issue for (``Verdict.on_main``), for ``file-advisories``."""
     return [
         {
             "ecosystem": f.ecosystem,
@@ -569,6 +590,9 @@ def judge(
             verdict.reported.append(finding)
         elif cover is not None:
             verdict.allowlisted.append((finding, cover))
+            # The entry keeps the run green; it does not put off the fix (#16818).
+            if on_main and fixable_here(finding):
+                verdict.on_main.append(finding)
         elif on_main or (base is not None and not base.brings_in(finding)):
             verdict.on_main.append(finding)
         else:
@@ -646,7 +670,9 @@ def render(verdict: Verdict) -> str:
         out.append(
             f"Already on main ({len(verdict.on_main)}): main already has each "
             "package version, so none fails a run; main's run files one "
-            "priority:1000 issue per source package (#16471, #18476):"
+            "issue per source package, at priority:1000 when a high or critical "
+            "one has a fix (#16471, #18476); one held by "
+            "an entry with a published fix is filed too (#16818):"
         )
         out += _table(
             "| severity | advisory | package | fixed in |",
@@ -693,6 +719,21 @@ def fix_state(fix: str) -> str:
     if fix.startswith("unknown"):
         return "fix in the advisory"
     return "fix published"
+
+
+def fixable_here(finding: Finding) -> bool:
+    """True when a fix exists and a change in this repository can take it (#16818).
+
+    A library found in an image names no source package. One a lockfile pins is
+    reported from that lockfile too; any other came with the base image (the
+    setuptools in pip's vendored SBOM, #16380), so its entry still holds it.
+    An npm finding's own ``fix`` is always unknown, so its advisory is looked up.
+    """
+    if finding.image and not finding.source:
+        return False
+    if finding.ecosystem.startswith("npm ("):
+        return npm_patched(finding)
+    return fix_state(finding.fix) != NO_FIX
 
 
 def ecosystem_family(ecosystem: str) -> str:
@@ -794,7 +835,10 @@ def package_issues(
         else:
             close = (
                 "To close it: upgrade the package, or its base image, to a "
-                "version without these advisories."
+                "version without these advisories. An allowlist entry does not "
+                "close it, unless the package is a library only an image holds "
+                "or an npm package whose advisory names no patched version "
+                f"({core}#16818)."
             )
         body = [
             f"The vulnerability gate's run on main ({run_url}) finds {advisories} "
