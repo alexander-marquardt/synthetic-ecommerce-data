@@ -40,6 +40,9 @@ GOODS_1212 = ("plant_pot", "pump", "sewing_thread", "mesh_bag")
 #: kit_toys_play's and kit_toy_word_decoys' shapes that #1209 redraws on a labelled shadow; the
 #: catalogue draws them turned.
 TOYS_1209 = ("marble_run", "water_gun", "glue_gun", "caulking_gun", "kitchen_scales")
+#: kit_toys_play's and kit_toy_word_decoys' shapes that #1548 redraws on a labelled shadow; the
+#: catalogue draws them turned.
+GAMES_1548 = ("card_game", "gift_card")
 #: kit_audio's, kit_gaming's, kit_gadgets', kit_smart_home's, kit_office's, kit_printers' and
 #: kit_electronics' shapes that #1210 redraws on a labelled shadow; the catalogue draws them turned.
 ELECTRONICS_1210 = (
@@ -178,7 +181,8 @@ def _turned() -> dict[str, dict]:
 
 def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> None:
     """Every shape drawn turned whose kit draws a shadow is one of slice 1's or listed here
-    (``NEWLY_LABELLED``, ``CLEANING_1213``, ``GOODS_1212``, ``TOYS_1209`` or
+    (``NEWLY_LABELLED``, ``CLEANING_1213``, ``GOODS_1212``, ``TOYS_1209``,
+    ``GAMES_1548`` or
     ``ELECTRONICS_1210``, ``PERSONAL_CARE_1207``, ``DECOR_1372``,
     ``PLANTS_1372``, ``BAGS_1372``, ``SEWING_1372``, ``CUPS_1208``,
     ``LOWERBODY_1189`` or ``DRESSES_TROUSERS_1189``)."""
@@ -189,6 +193,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
         in "".join(kit._drawn(kit.shapes()[shape], _FILL.base, _FILL, None, None))
     }
     labelled = set(NEWLY_LABELLED) | set(CLEANING_1213) | set(GOODS_1212) | set(TOYS_1209)
+    labelled |= set(GAMES_1548)
     expected = labelled | set(ELECTRONICS_1210) | set(PERSONAL_CARE_1207) | set(DECOR_1372)
     expected |= set(PLANTS_1372) | set(BAGS_1372) | set(SEWING_1372) | set(CUPS_1208)
     expected |= set(LOWERBODY_1189) | set(DRESSES_TROUSERS_1189)
@@ -201,6 +206,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     + CLEANING_1213
     + GOODS_1212
     + TOYS_1209
+    + GAMES_1548
     + ELECTRONICS_1210
     + PERSONAL_CARE_1207
     + DECOR_1372

@@ -29,13 +29,16 @@ water_gun       a pistol, a blaster with a pump grip or a   kind (pistol, blaste
 
 No drawing prints a number: a style's sizes share one image. The kite, marble run, water gun and
 trading card products fill half of the product area or more, lit and shaded (gen#1209,
-``tests/test_toys_fill_1209.py``).
+``tests/test_toys_fill_1209.py``), and so does the card game (gen#1548,
+``tests/test_games_texture_1548.py``).
 """
 
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail import dark_blues, ground_shadow
+from synthetic_ecommerce_data.domains.retail import kit_toy_light as light
 from synthetic_ecommerce_data.domains.retail.kit import (
+    LW_DETAIL,
     Fill,
     _highlight,
     _line,
@@ -47,6 +50,7 @@ from synthetic_ecommerce_data.domains.retail.kit import (
 )
 from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
+from synthetic_ecommerce_data.domains.retail.kit_toy_parts import _star
 
 METAL, GLASS, WOOD = "#b9bdc4", "#cfe3ee", "#d9b98a"
 #: A kite's wound line, a water gun's water and the marbles on a run (gen#1209).
@@ -213,29 +217,28 @@ def dolls_house(paint: str, fill: Fill, label: str | None, floors: str = "2") ->
 def card_game(
     paint: str, fill: Fill, label: str | None, kind: str = "family", theme: str = ""
 ) -> list[str]:
-    """A card game: a tuck box behind a fan of three cards. The kind is a pip on the cards:
+    """A card game: a tuck box, its lit top and dark side showing, behind a fan of three cards, each
+    on its own shadow (gen#1548). The kind is a pip on the cards and on an unnamed game's box:
     a round pip for family, a star for party, a square one for strategy. The kind may be a toy
     type's own words ("party card game", gen#960). A themed game's theme is on the box's panel,
     as its title shows it (gen#960)."""
     kind = kind.lower().removesuffix(" card game")
-    out = [_rect(70, 90, 170, 250, paint, 10)]
-    panel = _rect(90, 120, 130, 60, _tint(fill.base, 0.6), 6)
-    out += _panel(90, 120, 130, 60, theme.title(), 22) if theme else [panel]
-    for ang, x in ((-18, 190), (0, 235), (18, 280)):
-        pip = {
-            "party": _path(
-                "M0,-22 L7,-7 L22,-7 L10,3 L14,18 L0,9 L-14,18 L-10,3 L-22,-7 L-7,-7 Z",
-                "#c8312e",
-                2,
-            ),
-            "strategy": _rect(-14, -14, 28, 28, dark_blues.NAVY, 3, 2),
-        }.get(kind.lower(), _ell(0, 0, 15, 15, "#c8312e", 2))
-        out.append(
-            f'<g transform="translate({x} 250) rotate({ang})">'
-            + _rect(-50, -80, 100, 160, "#ffffff", 8)
-            + pip
-            + "</g>"
-        )
+    ink, pip = {
+        "party": ("#c8312e", _star(0, 0, 32, "#c8312e", LW_DETAIL)),
+        "strategy": (dark_blues.NAVY, "".join(light.face(-23, -23, 46, 46, dark_blues.NAVY, 5))),
+    }.get(kind, ("#c8312e", "".join(light.ball(0, 0, 26, "#c8312e"))))
+    out = [
+        light.LIGHT,
+        ground_shadow.ellipse(206, 346, 168, 11),
+        *light.box(44, 72, 182, 268, paint, fill.base, 22, 16),
+        _path("M118,73 Q135,92 152,73 Z", _shade(fill.base, 0.38), LW_DETAIL),
+        light.cast(58, 98, 154, 54, 6, 3),
+        *_panel(58, 98, 154, 54, theme.title(), 24),
+    ]
+    if not theme:
+        out.append(f'<g transform="translate(135 125) scale(.72)">{pip}</g>')
+    out += [light.playing_card(x, 166, 114, 172, turn, pip, ink)
+            for turn, x in ((-16, 112), (0, 172), (16, 226))]  # fmt: skip
     return _label(out, label)
 
 
