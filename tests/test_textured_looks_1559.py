@@ -33,13 +33,16 @@ KEPT = {
 
 @functools.cache
 def _templates(category: tuple[str, str]) -> list[dict]:
-    return [r for r in scale.templates() if (r["product_type"], r["drawing"]["shape"]) == category]
+    found = [r for r in scale.templates() if (r["product_type"], r["drawing"]["shape"]) == category]
+    assert found, f"no built template is {category}"
+    return found
 
 
 @pytest.mark.parametrize("category", FEWEST, ids=lambda c: c[1])
 def test_every_sku_is_textured_and_fills_half_the_product_area(category):
     short, checked = [], 0
     for rec in _templates(category):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
             checked += 1
@@ -53,6 +56,7 @@ def test_every_sku_is_textured_and_fills_half_the_product_area(category):
 def test_a_category_that_shares_the_shape_keeps_its_pictures(category):
     digest = hashlib.sha256()
     for rec in _templates(category):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             assert "look" not in export.drawing_spec(rec, sku).get("params", {})
             digest.update(image_release.render(rec, sku, styled=False))
