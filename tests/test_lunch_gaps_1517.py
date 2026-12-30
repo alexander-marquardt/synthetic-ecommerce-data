@@ -88,7 +88,9 @@ def test_a_stated_count_takes_no_budget_from_another_family():
 def test_each_kind_plants_its_text_match_decoys(skus):
     """A decoy's title holds a word of its query; its flavor, recipe and allergens do not."""
     built = grocery.build(skus)
-    for fam in (f for f in grocery.FAMILIES if f.product_type in KINDS):
+    fams = [f for f in grocery.FAMILIES if f.product_type in KINDS]
+    assert fams, "the lunch families must exist, or no decoy is checked"
+    for fam in fams:
         assert len(fam.decoys) >= 2, fam.product_type
         for query, name, flavor in fam.decoys:
             word, noun = query.split()
@@ -142,6 +144,7 @@ def test_the_food_shown_is_the_flavors_own_color():
     assert shown == set(kit_lunch.FOODS)
     for shape, noun in (("soup_pot", "Soup"), ("dip_tub", "Dip")):
         fam = next(f for f in grocery.FAMILIES if f.product_type == noun)
+        assert fam.flavors, f"{noun} must have flavors, or no color is checked"
         for flavor in fam.flavors:
             svg = kit.render(
                 shape, kit.Fill("solid", "#888888"), label=noun, params={"flavor": flavor.name}
