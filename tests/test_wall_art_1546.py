@@ -131,3 +131,12 @@ def test_the_panels_of_a_set_are_brushed_apart_and_draw_the_same_every_time() ->
     }
     assert len(shapes) == 3, "no two panels have one set of brush marks"
     assert svg == _draw(panels="3")
+
+
+def test_a_thin_frame_is_a_narrower_moulding_than_a_wide_one() -> None:
+    def moulding(frame: str, inside: str) -> float:
+        svg = _draw(frame=frame)
+        (outer,), (inner,) = _tags(svg, "frame"), _tags(svg, inside)
+        return _box(inner)[0] - _box(outer)[0]
+
+    assert 0 < moulding("thin", "panel") < moulding("wide", "mat")
