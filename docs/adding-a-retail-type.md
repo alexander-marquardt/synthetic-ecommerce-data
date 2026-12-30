@@ -125,6 +125,9 @@ uses, a section of the sneak-peek samples is counted from the build (`build_prev
 from a committed file, and a reported product is named by its hand-set id (`PLT-DXH05`), never
 by a `PLT-DA` decoy id, which moves when rows are added.
 
+Store the type's picture style too: `uv run python -m synthetic_ecommerce_data.picture_styles`
+(about 40 s) writes `picture_styles.json`: [picture-styles.md](picture-styles.md).
+
 ## 10. Looking at the SVGs
 
 ImageMagick's SVG renderer drops strokes, so rods, outlines and drawer fronts are missing and

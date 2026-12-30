@@ -89,13 +89,23 @@ class Style(NamedTuple):
 def bought_on_specification(doc: dict[str, Any]) -> bool:
     """Whether one product is bought on its specification: no option is picked by looking, and
     either every SKU has a manufacturer part number or the product states a fact to match."""
-    return False  # stub
+    if LOOK_OPTIONS.intersection(doc["variant_axes"]):
+        return False
+    if all("mfr_part_number" in v for v in doc["variants"]):
+        return True
+    entries = [*doc["attributes"], *(e for v in doc["variants"] for e in v["attributes"])]
+    return any(e["key"] in MATCH_FACTS for e in entries)
 
 
 def decide(ptype: str, docs: list[dict[str, Any]], domain: str = "") -> Style:
     """The style of ``ptype``: its override, else ``technical`` when at least half of its products
     are bought on their specification."""
-    return Style("", "", domain)  # stub
+    if ptype in OVERRIDES:
+        style, why = OVERRIDES[ptype]
+        return Style(style, f"override: {why}", domain)
+    share = sum(map(bought_on_specification, docs)) / len(docs)
+    style = TECHNICAL if share >= 0.5 else REALISTIC
+    return Style(style, f"rule: {share:.0%} of products bought on specification", domain)
 
 
 Typed = tuple[str, str, dict[str, Any]]
@@ -132,12 +142,12 @@ def styles(documents: Iterable[Typed]) -> dict[str, Style]:
 @functools.cache
 def stored() -> dict[str, Style]:
     """The stored style of every product type of both domains."""
-    return {}  # stub
+    return {t: Style(**row) for t, row in json.loads(STORE.read_text(encoding="utf-8")).items()}
 
 
 def picture_style(ptype: str) -> str:
     """``technical`` or ``realistic``. ``KeyError`` for a type the store does not hold."""
-    return stored().get(ptype, Style("", "")).style  # stub
+    return stored()[ptype].style
 
 
 def _built(domain: str) -> dict[str, Style]:

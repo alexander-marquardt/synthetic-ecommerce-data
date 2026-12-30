@@ -76,6 +76,9 @@ after it. A new type is numbered by its key.
 A type whose product no kit shape draws, or whose decoys sit in another department, follows
 [A type with its own drawing shape](#a-type-with-its-own-drawing-shape) below.
 
+Last, store the type's [picture style](picture-styles.md):
+`uv run python -m synthetic_ecommerce_data.picture_styles` (about 40 s).
+
 ## A type with its own drawing shape
 
 Use this when no shape in `kit.SHAPES` draws the product (a garden hose, a yoga block) or when its
