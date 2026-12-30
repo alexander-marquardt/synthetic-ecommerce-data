@@ -64,9 +64,11 @@ def _drawn(shape: str, kind: str, color: str = WHITE) -> str:
 @pytest.mark.parametrize("shape", TYPES)
 def test_every_sku_is_textured_and_fills_half_the_product_area(shape: str) -> None:
     short, kinds, checked = [], set(), 0
+    # NON-EMPTY-BY: checked >= FEWEST below fails when no template or SKU was read
     for rec in _templates():
         if rec["drawing"]["shape"] != shape or rec["product_type"] != TYPES[shape]:
             continue
+        # NON-EMPTY-BY: checked >= FEWEST below fails when no template or SKU was read
         for sku in rec["skus"]:
             got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
             checked += 1
