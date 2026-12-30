@@ -6,7 +6,7 @@ shape            draws                                            params
 eye_drop_bottle  a carton in the box's color and, in front of     pack (dropper bottle,
                  it, a dropper bottle, a strip of single-dose     single-dose vials, eye wash)
                  vials, or a wash bottle with its eye bath
-pad_pack         a soft pack with a pad on its front and one      absorbency (light, medium,
+pad_pack         a glossy film pack, a pad on its front and one   absorbency (light, medium,
                  drop per absorbency step, a moon for overnight   heavy, overnight)
 walking_stick    a walking stick on its rubber tip, its handle    handle (crook, derby, offset,
                  drawn by ``handle``                              t-handle)
@@ -18,6 +18,7 @@ swaps the pack, the absorbency or the handle draws what it states (gen#512). The
 :data:`kit.SHAPES` when :func:`kit.register_all` imports this module, as every ``kit_*`` module.
 
 The eye drops fill at least half of the product area, lit and shaded on a ground shadow (#1207).
+The pads' film pack is :mod:`film_pack`'s (gen#1547).
 A walking stick is a rod, so it is laid on the slant at the full length the area holds.
 """
 
@@ -25,6 +26,7 @@ A walking stick is a rod, so it is laid on the slant at the full length the area
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import film_pack
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW_DETAIL,
     PAPER,
@@ -117,30 +119,15 @@ def eye_drop_bottle(
 
 
 def pad_pack(paint: str, fill: Fill, label: str | None, absorbency: str = "light") -> list[str]:
-    """A soft pack of pads: a pad on its front and a drop for each absorbency step."""
+    """A glossy film pack of pads: a quilted pad with gathered sides on its front and a drop for
+    each absorbency step."""
     out = [
-        _path(
-            "M70,96 Q70,72 96,72 L304,72 Q330,72 330,96 L336,320 Q336,348 308,348 L92,348 Q64,348 64,320 Z",
-            paint,
-        ),
-        _line("M78,92 L322,92", LW_DETAIL),
-        _path(
-            "M150,120 Q200,104 250,120 Q262,180 246,226 Q262,272 250,318 Q200,334 150,318 Q138,272 154,226 Q138,180 150,120 Z",
-            BOTTLE,
-        ),
-        _path(
-            "M178,150 Q200,142 222,150 Q230,190 220,226 Q230,262 222,302 Q200,310 178,302 Q170,262 180,226 Q170,190 178,150 Z",
-            _tint(DROP, 0.8),
-            LW_DETAIL,
-        ),
+        *film_pack.pack(paint, fill),
+        *film_pack.pad(fill, 9, guards=True),
+        *film_pack.drops(DROPS.get(absorbency, 1), 44),
     ]
-    steps = DROPS.get(absorbency, 1)
-    out += [_drop(96, 136 + i * 44, 9) for i in range(steps)]
-    if absorbency == "overnight":  # a crescent moon above the drops
-        out.append(
-            _path("M300,112 A22,22 0 1 0 300,156 A26,26 0 0 1 300,112 Z", "#f2d36b", LW_DETAIL)
-        )
-    out.append(_highlight("M80,110 L80,320", 5, 0.4))
+    if absorbency == "overnight":
+        out += film_pack.moon()
     return _label(out, label)
 
 
