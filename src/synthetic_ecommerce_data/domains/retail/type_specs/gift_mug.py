@@ -105,9 +105,9 @@ SPEC = TypeSpec(
               "A 330 ml ceramic mug printed with Love You Lots, a Valentine's Day gift for a partner."),
         # The parody films: invented names, a play on a famous one, and nothing else of it.
         _gift("GMGWART", "Star Warts Birthday", THISTLE, 10.0, "ceramic", 330,
-              "A 330 ml ceramic mug printed with Star Warts Birthday and a rocket of space toads, a birthday gift for a young fan of the Star Warts films."),
+              "A 330 ml ceramic mug printed with Star Warts Birthday, a birthday gift for a young fan of the Star Warts films."),
         _gift("GMGRINK", "Lord of the Rinks Birthday", CALDERBY, 10.0, "stoneware", 400,
-              "A 400 ml stoneware mug printed with Lord of the Rinks Birthday and a pair of ice skates, a birthday gift for a fan of the Lord of the Rinks films."),
+              "A 400 ml stoneware mug printed with Lord of the Rinks Birthday, a birthday gift for a fan of the Lord of the Rinks films."),
         _gift("GMGBPLT", f"{BARRY_PLOTTER} Birthday", LANTERNBY, 10.0, "ceramic", 330,
               f"A 330 ml ceramic mug printed with {BARRY_PLOTTER} Birthday, a birthday gift for a young fan of the {BARRY_PLOTTER} films."),
         # -- Everyday mugs that are good gifts too: Gifts > Mugs and Home (EVERYDAY) --
