@@ -695,8 +695,6 @@ test_retail_mens_depth_310.py::test_class_7_brand_is_in_the_brand_field_and_the_
 test_retail_mens_depth_310.py::test_the_table_lists_every_decoy_once::A::mens_depth_rows.TABLE
 test_retail_misspelled_words_944.py::test_each_pair_of_pliers_draws_the_jaw_its_title_names::A::ROWS
 test_retail_misspelled_words_944.py::test_the_misspelling_is_product_text_only::B::records
-test_retail_mug_paths_602.py::test_both_category_facets_count_each_mug_once_and_a_filter_finds_all::A::rows
-test_retail_mug_paths_602.py::test_every_mug_is_one_document_carrying_both_paths::A::mugs
 test_retail_neckline_181.py::test_a_title_that_names_a_neckline_states_that_neckline::B::carriers
 test_retail_neckline_181.py::test_the_kit_draws_a_halter_and_a_cowl_and_a_dress_neckline::A::drawn.values()
 test_retail_needs_329.py::test_the_two_word_lamp_shades_are_sold_in_distinct_forms::A::two
