@@ -61,8 +61,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "no cutlery drainer is yellow",
         "type_specs/cutlery_drainer.py",
-        "(WHITE, BLUE, YELLOW)),",
-        "(WHITE, BLUE)),",
+        "(ks.WHITE, ks.BLUE, ks.YELLOW)),",
+        "(ks.WHITE, ks.BLUE)),",
         f"{_T} -k six_main_colors",
         "each type offers the six main colors",
         _ROOT,
@@ -70,8 +70,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "a decoy is sold in the color its title only names",
         "type_specs/pitcher.py",
-        'in cream.", CREAM)),',
-        'in cream.", BLUE)),',
+        'in cream.", ks.CREAM)),',
+        'in cream.", ks.BLUE)),',
         f"{_T} -k names_a_word_its_fields",
         "a decoy's query word is in its title alone",
         _ROOT,

@@ -25,17 +25,14 @@ record's color; the plates, the cutlery and the drink in a glass pitcher keep th
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import kit
 from synthetic_ecommerce_data.domains.retail.kit import (
-    INK,
     LW,
     LW_DETAIL,
-    Fill,
-    _gloss_arc,
     _line,
     _path,
     _shade,
     _tint,
-    register,
 )
 from synthetic_ecommerce_data.domains.retail.kit_appliances import _ellipse_d
 from synthetic_ecommerce_data.domains.retail.kit_audio import _face, _poly, _rr
@@ -75,7 +72,7 @@ def _straight_pitcher(paint: str, base: str) -> list[str]:
             "M65,132 L292,132 L279,356 Q278,368 266,368 L92,368 Q82,368 80,356 Z", WATER, LW_DETAIL
         ),
         *slices,
-        _gloss_arc((86, 160), (90, 260), (98, 340), 7, 0.8),
+        kit._gloss_arc((86, 160), (90, 260), (98, 340), 7, 0.8),
     ]
 
 
@@ -89,7 +86,7 @@ def _rounded_pitcher(paint: str, base: str) -> list[str]:
         ),
         _path("M62,24 L262,24 L258,44 L78,44 Z", _shade(base, 0.35), LW_DETAIL),
         _line("M60,206 Q194,240 328,206 M52,232 Q194,268 337,232", 3.0, stroke=_shade(base, 0.3)),
-        _gloss_arc((82, 300), (66, 230), (110, 160), 9, 0.6),
+        kit._gloss_arc((82, 300), (66, 230), (110, 160), 9, 0.6),
     ]
 
 
@@ -103,7 +100,7 @@ def _slim_pitcher(paint: str, base: str) -> list[str]:
         _path(_rr(226, 6, 48, 18, 6), dark, LW_DETAIL),
         _path("M104,118 L142,118 L148,340 L116,340 Z", WATER, LW_DETAIL),
         _line("M106,160 h20 M109,205 h20 M112,250 h20 M115,295 h20", 3.0),
-        _gloss_arc((232, 110), (230, 220), (220, 340), 7, 0.5),
+        kit._gloss_arc((232, 110), (230, 220), (220, 340), 7, 0.5),
     ]
 
 
@@ -115,7 +112,7 @@ def _farmhouse_pitcher(paint: str, base: str) -> list[str]:
         _line("M30,34 L290,34", 12, stroke=_shade(base, 0.6)),
         _line("M96,146 Q184,166 274,146", 4.0, stroke=_shade(base, 0.35)),
         _line("M60,360 Q188,380 316,360", 9, stroke=_shade(base, 0.6)),
-        _gloss_arc((96, 330), (106, 250), (124, 180), 9, 0.6),
+        kit._gloss_arc((96, 330), (106, 250), (124, 180), 9, 0.6),
     ]  # fmt: skip
 
 
@@ -125,7 +122,7 @@ PITCHERS = {
 }  # fmt: skip
 
 
-def pitcher(paint: str, fill: Fill, label: str | None, style: str = "rounded") -> list[str]:
+def pitcher(paint: str, fill: kit.Fill, label: str | None, style: str = "rounded") -> list[str]:
     """A pitcher from the side, by ``style``."""
     return _label(PITCHERS[style](paint, fill.base), label)
 
@@ -147,7 +144,7 @@ def _cafeteria_tray(paint: str, base: str) -> list[str]:
         ),
         _path(_rr(38, 88, 324, 224, 28), _shade(base, 0.1), LW_DETAIL),
         _line(dots, 5.0, stroke=_shade(base, 0.26)),
-        _gloss_arc((26, 190), (24, 84), (110, 74), 6, 0.6),
+        kit._gloss_arc((26, 190), (24, 84), (110, 74), 6, 0.6),
     ]
 
 
@@ -157,7 +154,7 @@ def _round_tray(paint: str, base: str) -> list[str]:
         *_face(_ellipse_d(200, 200, 186, 186), paint, LW),
         _ell(200, 200, 160, 160, _shade(base, 0.14), LW_DETAIL),
         *(_path(_ellipse_d(200, 200, r, r), "none", 3.0, stroke=_shade(base, 0.3)) for r in (134, 106, 78, 50, 22)),
-        _gloss_arc((32, 160), (62, 62), (160, 30), 7, 0.6),
+        kit._gloss_arc((32, 160), (62, 62), (160, 30), 7, 0.6),
     ]  # fmt: skip
 
 
@@ -174,7 +171,7 @@ def _divided_tray(paint: str, base: str) -> list[str]:
             _rr(42, 86, 84, 80, 14), _rr(158, 86, 84, 80, 14), _ellipse_d(316, 126, 38, 38),
             _rr(42, 200, 200, 114, 18), _rr(282, 200, 72, 114, 12),
         )),
-        _gloss_arc((22, 170), (20, 74), (90, 64), 5, 0.6),
+        kit._gloss_arc((22, 170), (20, 74), (90, 64), 5, 0.6),
     ]  # fmt: skip
 
 
@@ -198,7 +195,7 @@ TRAYS = {
 }  # fmt: skip
 
 
-def food_tray(paint: str, fill: Fill, label: str | None, style: str = "cafeteria") -> list[str]:
+def food_tray(paint: str, fill: kit.Fill, label: str | None, style: str = "cafeteria") -> list[str]:
     """A food tray from above, by ``style``."""
     return _label(TRAYS[style](paint, fill.base), label)
 
@@ -291,7 +288,9 @@ RACKS = {
 }  # fmt: skip
 
 
-def dish_rack(paint: str, fill: Fill, label: str | None, style: str = "single-tier") -> list[str]:
+def dish_rack(
+    paint: str, fill: kit.Fill, label: str | None, style: str = "single-tier"
+) -> list[str]:
     """A dish rack from the front, by ``style``, with plates drying in it."""
     return _label(RACKS[style](paint, fill.base), label)
 
@@ -337,7 +336,7 @@ def _round_drainer(paint: str, base: str) -> list[str]:
         *_fork(104, 22), *_knife(168, 8), *_spoon(230, 14), *_fork(296, 28),
         *_face("M44,172 A156,28 0 0,0 356,172 L330,366 Q200,404 70,366 Z", paint, LW),
         _line(holes, 14, stroke=HOLE),
-        _gloss_arc((66, 214), (74, 290), (88, 350), 7, 0.5),
+        kit._gloss_arc((66, 214), (74, 290), (88, 350), 7, 0.5),
     ]  # fmt: skip
 
 
@@ -359,7 +358,7 @@ def _hanging_drainer(paint: str, base: str) -> list[str]:
         *_face("M40,196 H360 L338,370 Q336,384 322,384 H78 Q64,384 62,370 Z", paint, LW),
         *_face(_rr(28, 182, 344, 30, 10), _shade(base, 0.12), LW),
         *(_line(f"M{x},196 V146 Q{x},128 {x + 17},128 Q{x + 34},128 {x + 34},160", w, stroke=c)
-          for x in (54, 312) for w, c in ((17, INK), (11, base))),
+          for x in (54, 312) for w, c in ((17, kit.INK), (11, base))),
         _slots((104, 142, 180, 218, 256, 294), 240, 350),
     ]  # fmt: skip
 
@@ -367,7 +366,9 @@ def _hanging_drainer(paint: str, base: str) -> list[str]:
 DRAINERS = {"round": _round_drainer, "divided": _divided_drainer, "hanging": _hanging_drainer}
 
 
-def cutlery_drainer(paint: str, fill: Fill, label: str | None, style: str = "round") -> list[str]:
+def cutlery_drainer(
+    paint: str, fill: kit.Fill, label: str | None, style: str = "round"
+) -> list[str]:
     """A cutlery drainer from the front, by ``style``, with cutlery standing in it."""
     return _label(DRAINERS[style](paint, fill.base), label)
 
@@ -474,7 +475,9 @@ CLOTHS = {
 }  # fmt: skip
 
 
-def tablecloth(paint: str, fill: Fill, label: str | None, shape: str = "rectangular") -> list[str]:
+def tablecloth(
+    paint: str, fill: kit.Fill, label: str | None, shape: str = "rectangular"
+) -> list[str]:
     """A table under its cloth, by the cloth's ``shape``."""
     return _label(CLOTHS[shape](paint, fill.base), label)
 
@@ -542,7 +545,9 @@ MATS = {
 }  # fmt: skip
 
 
-def placemat(paint: str, fill: Fill, label: str | None, shape: str = "rectangular") -> list[str]:
+def placemat(
+    paint: str, fill: kit.Fill, label: str | None, shape: str = "rectangular"
+) -> list[str]:
     """A placemat from above, by ``shape``."""
     return _label(MATS[shape](paint, fill.base), label)
 
@@ -555,4 +560,4 @@ SHAPES = {
     "tablecloth": tablecloth,
     "placemat": placemat,
 }
-register(SHAPES)
+kit.register(SHAPES)
