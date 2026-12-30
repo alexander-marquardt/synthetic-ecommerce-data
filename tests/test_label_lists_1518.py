@@ -1,4 +1,4 @@
-"""Coffee pods, granola and baking state their ingredients (gen#1518, slice 1).
+"""Every food a real pack lists ingredients for states them (gen#1518, slices 1 and 2).
 
 The grocery build lists the ingredients of its own SKUs; a type spec's style and the styles derived
 from it had none. ``label_lists`` labels them at the end of ``scale.build``. These tests read the
@@ -15,19 +15,44 @@ from synthetic_ecommerce_data.domains.retail import grocery, label_lists, scale
 from synthetic_ecommerce_data.domains.retail import grocery_ingredients as gi
 from test_grocery_ingredients_154 import sources, stated
 
-CATEGORIES = {
-    ("Food & drink", "Drinks", "Coffee pods"),
-    ("Food & drink", "Breakfast", "Granola"),
-    ("Food & drink", "Food cupboard", "Baking"),
-}
+#: The issue's first table: a real pack lists ingredients.
+LISTED = {
+    ("Drinks", "Coffee pods"), ("Breakfast", "Granola"), ("Food cupboard", "Baking"),
+    ("Food cupboard", "Pasta"), ("Drinks", "Tea"), ("Bakery", "Cakes"), ("Drinks", "Coffee"),
+    ("Biscuits & snacks", "Crisps"), ("Food cupboard", "Jam"), ("Food cupboard", "Chutney"),
+    ("Frozen food", "Chips & potatoes"), ("Chocolate & sweets", "Sweets"),
+    ("Meat & fish", "Meat free"), ("Drinks", "Soft drinks"), ("Beer, wine & spirits", "Beer"),
+    ("Chocolate & sweets", "Chocolate"), ("Food cupboard", "Sauces & condiments"),
+    ("Drinks", "Juice"), ("Food cupboard", "Vinegar"), ("Food cupboard", "Sugar"),
+    ("Hampers & gifts", "Hampers"), ("Hampers & gifts", "Letterbox gifts"),
+    ("Biscuits & snacks", "Biscuits"), ("Food cupboard", "Tinned"),
+    ("Biscuits & snacks", "Nuts & popcorn"), ("Breakfast", "Porridge & oats"),
+    ("Bakery", "Bread"), ("Food cupboard", "Honey"), ("Frozen", "Battered fish"),
+    ("Drinks", "Hot chocolate"), ("Food cupboard", "Herbs & spices"), ("Bakery", "Doughnuts"),
+    ("Bakery", "Panettone"), ("Biscuits & snacks", "Cookies"), ("Desserts", "Christmas puddings"),
+}  # fmt: skip
+#: Its second table: fresh produce, a single oil, and drinks over 1.2% alcohol carry no list.
+UNLISTED = {
+    ("Fruit & vegetables", "Fresh fruit"), ("Fruit & vegetables", "Fresh vegetables"),
+    ("Fruit & vegetables", "Potatoes"), ("Food cupboard", "Olive oil"),
+    ("Beer, wine & spirits", "Wine"), ("Beer, wine & spirits", "Spirits"),
+    ("Beer, wine & spirits", "Cider"), ("Beer, wine & spirits", "Perry"),
+    ("Beer, wine & spirits", "Mead"),
+}  # fmt: skip
 
 
 @pytest.fixture(scope="module")
-def docs() -> list[dict]:
-    kept = [r for r in ceiling_build().records if r["product_type"] in label_lists.LABELS]
-    found = [d for d in grocery.documents(kept) if tuple(d["category_path"][:3]) in CATEGORIES]
-    assert {tuple(d["category_path"][:3]) for d in found} == CATEGORIES
-    return found
+def food() -> list[dict]:
+    """The nested documents of every Food & drink style."""
+    kept = [r for r in ceiling_build().records if r["category_path"][0] == "Food & Drink"]
+    return grocery.documents(kept)
+
+
+@pytest.fixture(scope="module")
+def docs(food: list[dict]) -> list[dict]:
+    """The styles whose SKUs state a list: a template that states its own on the product only
+    (an authored "Rich Fruit Cake") names no allergen, and is not this pass's."""
+    return [d for d in food if all(v.get("ingredients") for v in d["variants"])]
 
 
 @pytest.fixture(scope="module")
@@ -35,26 +60,30 @@ def rows(docs: list[dict]) -> list[dict]:
     return grocery.flat(docs)
 
 
-def test_every_product_type_filed_in_the_three_categories_is_labeled() -> None:
-    filed = {
-        r["product_type"]
-        for r in ceiling_build().records
-        if tuple(p.lower() for p in r["category_path"][:3])
-        in {tuple(p.lower() for p in c) for c in CATEGORIES}
-    }
-    assert filed == set(label_lists.LABELS)
+def test_every_row_of_a_category_a_pack_labels_states_its_ingredients(food: list[dict]) -> None:
+    found = grocery.flat([d for d in food if tuple(d["category_path"][1:3]) in LISTED])
+    assert {tuple(r["category_path"][1:3]) for r in found} == LISTED
+    assert [(r["sku"], r["title"]) for r in found if not r.get("ingredients")] == []
 
 
-def test_no_product_or_sku_of_the_three_categories_lacks_its_ingredients(docs: list[dict]) -> None:
-    bare = [d["product_id"] for d in docs if not d.get("ingredients")]
-    bare += [v["sku"] for d in docs for v in d["variants"] if not v.get("ingredients")]
-    assert bare == []
+def test_a_category_a_pack_does_not_label_states_none(food: list[dict]) -> None:
+    found = [d for d in food if tuple(d["category_path"][1:3]) in UNLISTED]
+    assert {tuple(d["category_path"][1:3]) for d in found} == UNLISTED
+    assert [r["sku"] for r in grocery.flat(found) if r.get("ingredients")] == []
+
+
+def test_every_food_category_is_in_one_table_or_has_a_full_list(food: list[dict]) -> None:
+    """A category neither table names is one whose rows all state a list."""
+    other = [d for d in food if tuple(d["category_path"][1:3]) not in LISTED | UNLISTED]
+    assert other
+    assert [r["sku"] for r in grocery.flat(other) if not r.get("ingredients")] == []
 
 
 def test_an_allergen_source_is_listed_iff_the_allergen_is_contained(
     docs: list[dict], rows: list[dict]
 ) -> None:
-    items = [*docs, *(v for d in docs for v in d["variants"]), *rows]
+    """On a SKU and its row; a product of two flavors lists only what they share."""
+    items = [*(v for d in docs for v in d["variants"]), *rows]
     assert {"Gluten", "Tree Nuts", "Milk", "Soy", "Peanuts"} <= {
         a for i in items for a in stated(i, "contains")
     }
@@ -73,9 +102,10 @@ def test_every_label_has_a_base_ingredient_and_a_nut_is_a_nut(rows: list[dict]) 
     assert [r["sku"] for r in nutty if "nuts" not in r["facets"]["ingredient_base"]] == []
 
 
-def _record(product_type: str, **values: str) -> dict:
+def _record(product_type: str, title: str = "", description: str = "", **values: str) -> dict:
     attributes = [{"key": k, "name": k, "value": v} for k, v in values.items()]
-    return {"product_id": "T-1", "product_type": product_type, "attributes": attributes,
+    return {"product_id": "T-1", "product_type": product_type, "title": title,
+            "description": description, "attributes": attributes,
             "skus": [{"sku": "T-1-A"}, {"sku": "T-1-B"}]}  # fmt: skip
 
 
@@ -132,3 +162,54 @@ def test_a_build_that_stops_among_the_templates_is_labeled_too() -> None:
     made = scale.build(held).records[at]
     assert made["product_type"] == "Granola"
     assert made["ingredients"]
+
+
+def _listed(product_type: str, title: str = "", description: str = "", **values: str) -> list[str]:
+    made = label_lists.labeled(_record(product_type, title, description, **values))
+    return [gi.facet_value(i) for i in made.get("ingredients", [])]
+
+
+def test_each_sku_of_a_two_flavor_style_lists_its_own_flavor() -> None:
+    rec = _record("Chutney", "Chutney", flavor="Caramelised Onion")
+    rec["attributes"].append({"key": "flavor", "name": "flavor", "value": "Apple and Ale"})
+    rec["skus"][0]["flavor"] = "Caramelised Onion"
+    rec["skus"][1]["flavor"] = "Apple and Ale"
+    made = label_lists.labeled(rec)
+    onion, ale = ([gi.facet_value(i) for i in s.get("ingredients", [])] for s in made["skus"])
+    assert (onion[:1], ale[:1]) == (["onion"], ["apple"])
+    assert "contains" not in made["skus"][0]
+    assert made["skus"][1]["contains"] == ["Gluten"]
+    assert set(map(gi.facet_value, made["ingredients"])) == set(onion) & set(ale)
+    assert {e["value"] for e in made["attributes"] if e["key"] == "contains"} == {"Gluten"}
+
+
+def test_two_flavors_with_nothing_in_common_state_no_shared_list() -> None:
+    rec = _record("Tea", "Tea", blend="Rooibos")
+    rec["skus"][0]["blend"] = "Rooibos"
+    rec["skus"][1]["blend"] = "Peppermint"
+    made = label_lists.labeled(rec)
+    assert [s.get("ingredients") for s in made["skus"]] == [["rooibos"], ["peppermint leaves"]]
+    assert "ingredients" not in made
+
+
+@pytest.mark.parametrize(
+    ("title", "caffeine", "listed"),
+    [
+        ("Ethiopian Coffee Beans, 1kg", {}, "100% arabica coffee"),
+        ("Guatemalan Instant Coffee Jar", {}, "freeze-dried arabica coffee"),
+        ("Decaf Instant Coffee", {"caffeine": "Decaffeinated"}, "decaffeinated arabica coffee"),
+    ],
+)
+def test_a_coffee_lists_what_its_title_says(title: str, caffeine: dict, listed: str) -> None:
+    assert _listed("Coffee", title, origin="Kenyan", **caffeine) == [listed]
+
+
+def test_a_cake_lists_the_sponge_its_description_names() -> None:
+    assert "cocoa powder" in _listed("Cake", "A Cake", "A chocolate sponge cake with icing.")
+    assert "cocoa powder" not in _listed("Cake", "A Cake", "A vanilla sponge birthday cake.")
+    assert "ground almond" in _listed("Cake", "A Cake", "A rich fruit cake under marzipan.")
+
+
+def test_a_one_off_with_no_row_stops_the_build() -> None:
+    with pytest.raises(KeyError, match="Durian Cake"):
+        label_lists.labeled(_record("Cake", "Durian Cake", "A durian cake."))
