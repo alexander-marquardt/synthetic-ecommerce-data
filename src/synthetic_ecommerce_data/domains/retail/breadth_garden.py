@@ -17,6 +17,8 @@ _MUSH = ("Garden", "Grow Your Own", "Mushroom Kits")
 _XMAS = ("Garden", "Trees", "Christmas Trees")
 _APPLE = ("Garden", "Trees", "Apple Trees")
 _POT = cw("Terracotta", "#b5603a", "solid", "#4f7a3a")
+#: A bare-root tree has no pot: its roots travel wrapped in sacking.
+_SACKING = cw("Hessian", "#b89b6e", "solid", "#6b5a3a")
 
 
 def _form(v: str) -> tuple[tuple[str, str, str], ...]:
@@ -164,8 +166,8 @@ GARDEN = (
         24.0, "potted_tree",
         "A two-year tree, lifted in winter and sent bare root, to plant from November "
         "to March.",
-        (cw("Green", "#3e7a4a", "solid", "#c8312e"),), _var("Bramley"), label="Apple",
-        colorless=True),
+        (_SACKING,), _var("Bramley"), label="Apple",
+        colorless=True, params=(("wrap", "hessian"),)),
     Row("APLCRD", "Braeburn Apple Tree, Cordon", "Fenwold Nursery", "Garden", _APPLE, "Plant",
         28.0, "potted_tree",
         "A single trained stem for a fence or wall, cropping in a narrow space.",
@@ -241,8 +243,8 @@ GARDEN = (
         colorless=True),
     Row("APLFIE", "Fiesta Apple Tree, Bare Root", "Thistle & Wren", "Garden", _APPLE, "Plant",
         24.0, "potted_tree", "Lifted in winter and sent bare root, to plant before spring.",
-        (cw("Green", "#457a35", "solid", "#c8312e"),), _var("Fiesta"), label="Apple",
-        colorless=True),
+        (_SACKING,), _var("Fiesta"), label="Apple",
+        colorless=True, params=(("wrap", "hessian"),)),
     # gen#509 plants. Lavender: a flowering shrub, four varieties.
     _herb("LAVENG", "English Lavender Plant in Terracotta Pot", _TW, _LAVENDER, 9.0,
           "A hardy, scented lavender for a sunny border or a pot, flowering from midsummer. "
