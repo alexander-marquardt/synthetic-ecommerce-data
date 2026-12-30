@@ -18,7 +18,7 @@
 # git blob id is not the one listed, and a file under vendor/prism/ that is
 # not listed. Never edit a vendored file here: change it in core, then
 # resync (docs/file-size-budget.md -> "Resync the vendored gate").
-commit fc972446dcce6e303f8674ceeb62dc1e912e61b9
+commit 84f8b8dde3fea25d141dc4c90129824cf526262f
 100755 blob 7647e8284e4547057d5c57dbc324abf15642b62c	.github/scripts/audit_grep_diff.py
 100755 blob 298fb53d4ea6199fbc153718c1134bf716cf81fc	.github/scripts/check_closing_keywords.py
 100644 blob 509d91154ad3e44e1a29806cba6eed7580010d02	.github/scripts/check_docs_impact.py
@@ -39,7 +39,7 @@ commit fc972446dcce6e303f8674ceeb62dc1e912e61b9
 100644 blob 436e353dfae42eb366ed8472dc4e57d5df66c02e	scripts/git_at_merge_base.py
 100644 blob 6873dde35b1c9dd4073b61f9f1893e3f3018d6a9	scripts/invisible_characters.py
 100644 blob da2fca6e4e81c2b6f09746d3ed69c91bed786e9e	scripts/model_route.py
-100644 blob c9d87a64d406d7a5d74d6ca6627a426dab8b5da4	scripts/mutant_run.py
+100644 blob 7cbd5266a2f4546b4916d8d027cde91e48ae9ba0	scripts/mutant_run.py
 100644 blob 4b7934b863ba2b0f4d0dd99ca7f0e1e426817167	scripts/mutant_run_plugin.py
 100644 blob 1868d562ba47b29fa2897d5904ae566fa18dcc22	scripts/mutant_verdicts.py
 100644 blob 0d039ced22cd97e8849da2653f4f02d8ae6b76ee	scripts/never_read_chunk.py
