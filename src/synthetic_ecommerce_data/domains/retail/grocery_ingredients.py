@@ -28,7 +28,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH
 NO_LIST = frozenset({"ORA", "LEM", "APP", "VEG", "LIM", "STR", "WRD", "WWH", "WRS", "WSP", "WCH", "CDR",
                      "SWH", "SGN", "SVD", "SRM", "STQ", "FPT", "FSY", "FVM", "PRY", "MED",
                      "GRF", "MAN", "CLM", "SAT", "RSP", "BLU", "BLK", "GRP",
-                     "TOM", "ONI", "POT", "CAR", "BAN", "CHY"})
+                     "TOM", "ONI", "POT", "CAR", "BAN", "CHY", "PEP"})
 
 _MARK = re.compile(r"\{(\d+)-(\d+)\}")
 _VAT = "vitamin d3, vitamin a, calcium, riboflavin"
