@@ -111,3 +111,18 @@ def test_the_off_check_finds_a_real_brand_and_a_copied_sentence(tmp_path, record
 
     hits = off_check.findings([record], _dump(tmp_path / "off.csv.gz"))
     assert [where for where, _, _ in hits] == found
+
+
+def test_the_food_shown_is_the_flavors_own_color():
+    from synthetic_ecommerce_data.domains.retail import kit_lunch
+
+    fams = [f for f in grocery.FAMILIES if f.product_type in ("Soup", "Dip")]
+    shown = {flavor.name for fam in fams for flavor in fam.flavors}
+    assert shown == set(kit_lunch.FOODS)
+    for shape, noun in (("soup_pot", "Soup"), ("dip_tub", "Dip")):
+        fam = next(f for f in grocery.FAMILIES if f.product_type == noun)
+        for flavor in fam.flavors:
+            svg = kit.render(
+                shape, kit.Fill("solid", "#888888"), label=noun, params={"flavor": flavor.name}
+            )
+            assert f'fill="{kit_lunch.FOODS[flavor.name][0]}"' in svg, flavor.name

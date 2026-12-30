@@ -103,6 +103,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_rows import (
     chocolate_of,
 )
 from synthetic_ecommerce_data.domains.retail.kit_dairy import SKU_PARAMS as DAIRY_PARAMS
+from synthetic_ecommerce_data.domains.retail.kit_lunch import SKU_PARAMS as LUNCH_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_produce import sku_pile
 from synthetic_ecommerce_data.domains.retail.range_ownership import Deal
 from synthetic_ecommerce_data.domains.retail.variants import attr, drawing, product
@@ -443,6 +444,8 @@ def _drawing(
             (p for w, p in (("Buttons", "buttons"), ("Peanuts", "peanuts")) if w in flavor.name),
             "bites",
         )
+    if shape in LUNCH_PARAMS:  # a SKU draws its own flavor and size (gen#1517)
+        marks |= {"flavor": flavor.name, "pack_size": pack["pack_size"]}
     if shape in DAIRY_PARAMS:  # a SKU draws its own fat level and size (gen#1128)
         own = {"flavor": flavor.name, "pack_size": pack["pack_size"]}
         marks |= {k: own[k] for k in DAIRY_PARAMS[shape]}
@@ -582,10 +585,14 @@ def budgets(skus: int) -> dict[str, int]:
     # (gen#376) shares ``skus`` over every family, so the total is the target.
     # A one-brand family with its own range words (#1380) is outside the total at every size,
     # and keeps its build-size share in the tier too: its few flavors hold no more titles.
-    total = sum(f.weight for f in FAMILIES if (skus > TARGET or not f.depth) and not f.models)
-    core = sum(f.weight for f in FAMILIES if not f.depth and not f.models)
+    shared = [f for f in FAMILIES if not (f.models or f.styles)]
+    total = sum(f.weight for f in shared if skus > TARGET or not f.depth)
+    core = sum(f.weight for f in shared if not f.depth)
     return {
-        f.code: max(1, round(min(skus, TARGET) * f.weight / core))
+        # A family that states its own count (#1517) holds it from TARGET up, a share of it below.
+        f.code: max(1, round(f.styles * len(f.packs) * min(1, skus / TARGET)))
+        if f.styles
+        else max(1, round(min(skus, TARGET) * f.weight / core))
         if f.models
         else max(1, round(skus * f.weight / total))
         for f in FAMILIES
