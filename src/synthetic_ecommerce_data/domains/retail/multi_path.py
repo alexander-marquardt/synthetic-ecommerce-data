@@ -8,8 +8,9 @@ paths"). The court shoes are the other pair (gen#606): a retailer keeps Heels as
 treats dress as an occasion across types, so a court shoe stays under Heels and is under Formal
 Shoes too. Its second path ends in ``Court Shoes`` because a leaf is never a parent. A sofa sold
 with a corner version (:mod:`sofa_groups`, gen#808) sits at ``Sofas`` and is filed at ``Sofas >
-Corner Sofas`` too, so a shopper who narrows to corner sofas finds its corner version. Nothing
-else in the catalog is filed twice yet.
+Corner Sofas`` too, so a shopper who narrows to corner sofas finds its corner version. A leather
+gardening glove is filed at Hand Protection > Work Gloves too (gen#1521). Nothing else in the
+catalog is filed twice yet.
 
 A pair is keyed by the path the build record sits at. The decoy mugs of :mod:`decor_rows` (an
 ornament, a thank-you card) sit at the Home path too, and keep that one path: they are the wrong
@@ -30,6 +31,10 @@ MUG_PATHS = (MUG_HOME, MUG_GIFTS)
 COURT_PATHS = (COURT_HEELS, COURT_FORMAL)
 SOFAS = ("Home", "Furniture", "Sofas")
 CORNER_SOFAS = (*SOFAS, "Corner Sofas")
+#: A leather gardening glove is a work glove too (gen#1521): filed at the trade section as well.
+GARDENING_GLOVES = ("Garden", "Garden Tools", "Gardening Gloves")
+WORK_GLOVES = ("Workshop & Safety", "Safety", "Hand Protection", "Work Gloves")
+LEATHER_GLOVE_STYLES = frozenset({"Leather", "Gauntlet"})
 
 
 def other_paths(rec: dict) -> list[tuple[str, ...]]:
@@ -42,4 +47,10 @@ def other_paths(rec: dict) -> list[tuple[str, ...]]:
             return [p for p in pair if p != here]
     if here == SOFAS and any(s.get("configuration") == "Corner" for s in rec["skus"]):
         return [CORNER_SOFAS]
+    if here == GARDENING_GLOVES and _glove_style(rec) in LEATHER_GLOVE_STYLES:
+        return [WORK_GLOVES]
     return []
+
+
+def _glove_style(rec: dict) -> str | None:
+    return next((e["value"] for e in rec["attributes"] if e["key"] == "glove_style"), None)

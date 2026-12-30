@@ -734,7 +734,9 @@ The flat `text` holds the primary path and then the nodes each further path adds
 (`standard.flat_documents`, gen#606), so a search reaches a mug at either path as well.
 The decoy mugs of `decor_rows.py` (an ornament, a thank-you card) keep their one Home path; other
 drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet filed twice.
-`tests/test_retail_mug_paths_602.py` pins it. The retail loader in
+`tests/test_retail_mug_paths_602.py` pins it. A leather gardening glove is filed at
+`Garden > Garden tools > Gardening gloves` and at `Workshop & safety > Safety > Hand protection > Work gloves`
+([gloves-sections-1521](retail-prototype/gloves-sections-1521.md)). The retail loader in
 `elastic/prism-retail-and-industrial` builds `category_path_joined` as the same union
 (elastic/prism-retail-and-industrial-old#772).
 

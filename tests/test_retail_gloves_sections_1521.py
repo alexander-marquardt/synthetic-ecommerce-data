@@ -80,9 +80,16 @@ def test_mens_and_kids_gloves_include_winter_gloves(gloves: dict) -> None:
 
 def test_mens_gloves_are_for_men_and_kids_gloves_for_kids(gloves: dict) -> None:
     for path, want in ((MENS, {"Mens"}), (KIDS, {"Unisex"})):
+        got = {e["value"] for d in gloves[path] for e in d["attributes"] if e["key"] == "audience"}
+        assert got == want, path
+
+
+def test_a_kids_pair_is_sized_s_to_l_and_an_adult_pair_s_to_xl(gloves: dict) -> None:
+    adult = {"S", "M", "L", "XL"}
+    for path, want in ((KIDS, {"S", "M", "L"}), (MENS, adult), (GARDEN, adult)):
         got = {
             e["value"] for d in gloves[path] for v in d["variants"] for e in v["attributes"]
-            if e["key"] == "audience"
+            if e["key"] == "glove_size_letter"
         }  # fmt: skip
         assert got == want, path
 
