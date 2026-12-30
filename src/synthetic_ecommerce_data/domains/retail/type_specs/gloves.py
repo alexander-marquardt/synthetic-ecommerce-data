@@ -195,7 +195,8 @@ def _attrs(kind: str, lining: str, audience: str = "Unisex") -> tuple[tuple[str,
     )  # fmt: skip
 
 
-def _row(code, title, brand, price, kind, lining, desc, colors=_SIX, path=_PATH) -> Row:
+def _row(code: str, title: str, brand: str, price: float, kind: str, lining: str, desc: str,
+         colors: tuple = _SIX, path: tuple[str, ...] = _PATH) -> Row:  # fmt: skip
     mens, kids = path == _MENS, path == _KIDS
     sizes = _KIDS_SIZES if kids else _SIZES
     return Row(code, title, brand, "Clothing", path, "Gloves", price, "gloves", desc, colors,
@@ -204,15 +205,18 @@ def _row(code, title, brand, price, kind, lining, desc, colors=_SIX, path=_PATH)
                params=(("kind", kind),))  # fmt: skip
 
 
-def _mens(code, title, brand, price, kind, lining, desc, colors=_SIX) -> Row:
+def _mens(code: str, title: str, brand: str, price: float, kind: str, lining: str,
+          desc: str, colors: tuple = _SIX) -> Row:  # fmt: skip
     return _row(code, title, brand, price, kind, lining, desc, colors, _MENS)
 
 
-def _kids(code, title, brand, price, kind, lining, desc, colors=_SIX) -> Row:
+def _kids(code: str, title: str, brand: str, price: float, kind: str, lining: str,
+          desc: str, colors: tuple = _SIX) -> Row:  # fmt: skip
     return _row(code, title, brand, price, kind, lining, desc, colors, _KIDS)
 
 
-def _garden(code, title, brand, price, kind, lining, desc, colors=_SIX) -> Row:
+def _garden(code: str, title: str, brand: str, price: float, kind: str, lining: str,
+            desc: str, colors: tuple = _SIX) -> Row:  # fmt: skip
     return _row(code, title, brand, price, kind, lining, desc, colors, _GARDEN)
 
 

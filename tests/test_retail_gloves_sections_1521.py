@@ -35,7 +35,7 @@ OLD_KINDS = ("Knitted", "Leather", "Touchscreen", "Mittens")
 
 
 def _style(doc: dict) -> str:
-    return next(e["value"] for e in doc["attributes"] if e["key"] == "glove_style")
+    return str(next(e["value"] for e in doc["attributes"] if e["key"] == "glove_style"))
 
 
 def _paths(doc: dict) -> list[tuple[str, ...]]:
