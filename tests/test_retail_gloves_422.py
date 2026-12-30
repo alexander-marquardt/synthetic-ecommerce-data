@@ -6,7 +6,9 @@ issue asked for: four kinds (knitted, leather, touchscreen, mittens) and the lin
 entries, the size as the SKU axis, the six main colors (gen#275), two brands, a drawing of its own
 whose kind changes what is drawn, a place in the tree that follows gen#248 (``Womens >
 Accessories``, no top-level Accessories root), the query shapes of the issue returning the type
-first on the baseline ranker, and text-match decoys.
+first on the baseline ranker, and text-match decoys. Gen#1521 widened the type to Womens, Mens and
+Kids ``> Accessories > Gloves`` and ``Garden > Garden tools > Gardening gloves``: the men's pairs
+state audience Mens and the kids' pairs come in S to L.
 """
 
 from __future__ import annotations
@@ -30,8 +32,14 @@ SPEC = type_registry.specs()["gloves"]
 ROWS = SPEC.rows
 PTYPE = "Gloves"
 PATH = ("Womens", "Accessories", "Gloves")
+MENS = ("Mens", "Accessories", "Gloves")
+KIDS = ("Kids", "Accessories", "Gloves")
+GARDEN = ("Garden", "Garden tools", "Gardening gloves")
+SECTIONS = {PATH, MENS, KIDS, GARDEN}
+#: The four kinds of gen#422, and the kinds gen#1521 added for winter, work and garden pairs.
 KINDS = {"Knitted", "Leather", "Touchscreen", "Mittens"}
-LININGS = {"Fleece", "Wool", "Thermal", "Unlined"}
+ALL_KINDS = KINDS | {"Insulated", "Coated", "Gauntlet"}
+LININGS = {"Fleece", "Wool", "Thermal", "Unlined", "Cashmere"}
 IDS = frozenset(f"BRD-{r.code}" for r in ROWS)
 
 
@@ -43,21 +51,34 @@ def _svg(**params) -> str:
     return kit.render("gloves", kit.Fill("solid", "#123456", "#654321"), params=params)
 
 
-def test_the_type_sits_under_womens_accessories_and_no_accessories_root() -> None:
+def _section_of(path) -> tuple[str, ...]:
+    """The section a path names; the templates keep the spec's title case (gen#499 folds it)."""
+    folded = [w.lower() for w in path]
+    return next((p for p in SECTIONS if [w.lower() for w in p] == folded), tuple(path))
+
+
+def _section(row) -> tuple[str, ...]:
+    return _section_of(row.path)
+
+
+def test_the_type_sits_in_the_four_glove_sections_and_no_accessories_root() -> None:
     assert ROWS
-    assert {r.path for r in ROWS} == {PATH}
+    assert {_section(r) for r in ROWS} == SECTIONS
     assert {r.product_type for r in ROWS} == {PTYPE}
     docs = [d for d in scale.templates() if d["product_id"] in IDS]
     assert len(docs) == len(ROWS)
-    assert {tuple(d["category_path"]) for d in docs} == {PATH}
+    assert {_section_of(d["category_path"]) for d in docs} == SECTIONS
     assert "Accessories" not in {d["category_path"][0] for d in scale.templates()}
 
 
-def test_every_kind_of_the_issue_is_sold_by_two_brands_and_unisex() -> None:
-    assert {_attr(r, "glove_style") for r in ROWS} == KINDS
+def test_every_kind_of_the_issue_is_sold_by_two_brands_and_mens_pairs_are_for_men() -> None:
+    assert {_attr(r, "glove_style") for r in ROWS} == ALL_KINDS
+    assert {_attr(r, "glove_style") for r in ROWS if _section(r) == PATH} >= KINDS
     assert {_attr(r, "lining") for r in ROWS} == LININGS
-    assert len({r.brand for r in ROWS}) >= 2
-    assert {_attr(r, "audience") for r in ROWS} == {"Unisex"}
+    for section in SECTIONS:
+        assert len({r.brand for r in ROWS if _section(r) == section}) >= 2, section
+        want = {"Mens"} if section == MENS else {"Unisex"}
+        assert {_attr(r, "audience") for r in ROWS if _section(r) == section} == want, section
 
 
 def test_every_key_attribute_is_a_structured_entry_in_the_export() -> None:
@@ -81,7 +102,8 @@ def test_the_glove_size_letter_has_an_output_key_no_other_option_shares() -> Non
 def test_the_sku_axis_is_the_glove_size() -> None:
     for row in ROWS:
         assert row.size_key == "glove_size_letter", row.code
-        assert [s for s, _ in row.sizes] == ["S", "M", "L", "XL"], row.code
+        want = ["S", "M", "L"] if _section(row) == KIDS else ["S", "M", "L", "XL"]
+        assert [s for s, _ in row.sizes] == want, row.code
 
 
 def test_the_type_offers_the_six_main_colors_with_no_exception() -> None:
