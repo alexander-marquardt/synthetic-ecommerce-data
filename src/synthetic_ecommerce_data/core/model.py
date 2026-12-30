@@ -214,6 +214,9 @@ class ProductLine:
     #: The shopper-readable name of the type (gen#331), set by the domain that
     #: builds the line, so the core never reaches into a domain's label table.
     type_label: str = ""
+    #: The further paths the line is also filed at, after ``category``, each rooted at its
+    #: department (``category_paths``, gen#1520). Empty for a line with one path.
+    also_filed: tuple[tuple[str, ...], ...] = ()
 
     def attribute_names(self) -> frozenset[str]:
         return frozenset(a.name for a in self.attributes)
