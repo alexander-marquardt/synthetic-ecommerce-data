@@ -401,6 +401,18 @@ WOMENS = (
                    sh("Moss", "#5f6b3f", "green", "nubuck")),
                   W_RUN, "Lace-Up", "Rubber lug", lining="Waterproof membrane",
                   product_line="Summit", extra=(("waterproof", "Waterproof", "Yes"),)),
+    # gen#1519: the women's safety boot, cut on the women's last; filed under Foot protection too.
+    FootwearStyle("WSAFS3", "Composite Toe Cap Safety Boots S3", "Ferrowick Denim", _W, "safety_boot",
+                  65.0, "Leather work boots cut on a women's last, with a composite toe cap and a "
+                  "composite midsole, rated S3: water resistant, antistatic and slip resistant (SRC).",
+                  (sh("Black", "#1f1f22", "black", "leather"), sh("Honey", "#b07a3a", "brown", "nubuck"),
+                   sh("Grey", "#6e7176", "grey", "nubuck")),
+                  run("3", "9"), "Lace-Up", "Rubber, SRC slip resistant", toe="Composite Toe Cap",
+                  widths=STD_WIDE, wide=run("4", "8"), workwear=True, label="S3",
+                  extra=(("safety_rating", "Safety rating", "S3"),
+                         ("safety_standard", "Safety standard", "EN ISO 20345"),
+                         ("toe_cap", "Toe cap", "Composite"),
+                         ("midsole", "Midsole", "Composite, penetration resistant"))),
     FootwearStyle("WSNDTS", "Leather Two-Strap Sandals", "Wrenfield", _W, "sandal", 32.0,
                   "Flat leather sandals with two buckled straps and a cushioned footbed.",
                   (sh("Tan", "#b07a45", "brown", "leather"), sh("Black", "#2a2a2e", "black", "leather"),

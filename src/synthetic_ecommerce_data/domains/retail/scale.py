@@ -330,6 +330,7 @@ def left_out() -> frozenset[str]:
     would sell the range under another brand."""
     films = kids_films.ids() | barry_plotter.ids()
     out = set(type_registry.left_out_ids()) | decoy_apparel.IDS | films
+    out |= decoy_apparel.NOT_EXEMPLARS  # gen#1519: the women's safety boot
     homed = collections.defaultdict(set)
     for source, dept, ptype in type_registry.homed(derivable=False):
         homed[source].add((dept, ptype))

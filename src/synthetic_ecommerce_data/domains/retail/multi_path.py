@@ -8,12 +8,16 @@ paths"). The court shoes are the other pair (gen#606): a retailer keeps Heels as
 treats dress as an occasion across types, so a court shoe stays under Heels and is under Formal
 Shoes too. Its second path ends in ``Court Shoes`` because a leaf is never a parent. A sofa sold
 with a corner version (:mod:`sofa_groups`, gen#808) sits at ``Sofas`` and is filed at ``Sofas >
-Corner Sofas`` too, so a shopper who narrows to corner sofas finds its corner version. Nothing
-else in the catalog is filed twice yet.
+Corner Sofas`` too, so a shopper who narrows to corner sofas finds its corner version. A safety
+boot (gen#1519) is sold in a retailer's boots section and in a trade supplier's safety section: the
+men's and the women's sit at ``<Root> > Shoes > Boots > Safety Boots`` and are filed at
+:data:`FOOT_PROTECTION` too, the one retail product under an industrial department. That path is
+only ever a second one, so it has no pair. Nothing else in the catalog is filed twice yet.
 
 A pair is keyed by the path the build record sits at. The decoy mugs of :mod:`decor_rows` (an
 ornament, a thank-you card) sit at the Home path too, and keep that one path: they are the wrong
-answer to "mug". A decoy court shoe is a court shoe, so it is filed at both.
+answer to "mug". A decoy court shoe is a court shoe, so it is filed at both, and so is a decoy
+safety boot.
 """
 
 from __future__ import annotations
@@ -30,6 +34,8 @@ MUG_PATHS = (MUG_HOME, MUG_GIFTS)
 COURT_PATHS = (COURT_HEELS, COURT_FORMAL)
 SOFAS = ("Home", "Furniture", "Sofas")
 CORNER_SOFAS = (*SOFAS, "Corner Sofas")
+SAFETY_BOOTS = tuple((root, "Shoes", "Boots", "Safety Boots") for root in ("Mens", "Womens"))
+#: The industrial path every safety boot is also filed at (gen#1519), beside Eye protection.
 FOOT_PROTECTION = ("Workshop & Safety", "Safety", "Foot Protection", "Safety Boots")
 
 
@@ -41,6 +47,8 @@ def other_paths(rec: dict) -> list[tuple[str, ...]]:
     for pair in (MUG_PATHS, COURT_PATHS):
         if here in pair:
             return [p for p in pair if p != here]
+    if here in SAFETY_BOOTS:
+        return [FOOT_PROTECTION]
     if here == SOFAS and any(s.get("configuration") == "Corner" for s in rec["skus"]):
         return [CORNER_SOFAS]
     return []

@@ -88,7 +88,7 @@ unless it collapses on `product_id`.
 
 ### Footwear
 
-`footwear_rows.py` holds fifty-five shoe styles (thirty-three women's, fourteen men's,
+`footwear_rows.py` holds fifty-six shoe styles (thirty-four women's, fourteen men's,
 eight kids'), one document per style with its color x width x size SKUs
 nested. A size is three fields, `size_uk`, `size_eu` and `size_us`, read from
 one chart row of the audience, so they never disagree. The charts are core's
@@ -744,6 +744,14 @@ dress as an occasion across types, so every court shoe, the decoys too, has the 
 second path ends in `Court shoes` because a leaf is never a parent; a filter on
 `Womens/Shoes/Formal shoes` finds them through the union, and `Formal shoes` in their `text` lets
 the query "formal shoes" match them. `tests/test_retail_formal_shoes_606.py` pins it.
+
+The safety boots are the one retail product under an industrial department (gen#1519): a retailer
+lists them in its boots section and a trade supplier in its safety section, so every men's and
+women's safety boot, the decoys too, keeps its primary `<Root> > Shoes > Boots > Safety boots` and
+is also filed at `Workshop & safety > Safety > Foot protection > Safety boots`, beside the
+industrial `Eye protection` and `Hand protection`. The women's range and what the search shows are
+in [retail-prototype/safety-boots-two-sections-1519.md](retail-prototype/safety-boots-two-sections-1519.md);
+`tests/test_retail_safety_boot_paths_1519.py` pins it.
 
 **A type sits under its generic category** (gen#283). `Sofas` holds `Corner Sofas`, `Recliner Sofas`,
 `Modular Sofas`, `Chaise Sofas` and `Sofa Beds`, so a filter on `Home/Furniture/Sofas` takes every sofa

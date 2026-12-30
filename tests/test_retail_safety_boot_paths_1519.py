@@ -100,8 +100,11 @@ def test_an_authored_safety_boot_document_carries_both_paths() -> None:
 # --- the ceiling build ---------------------------------------------------------------------------
 
 
-def test_the_mens_range_keeps_its_size(boots: dict[str, list[dict]]) -> None:
-    assert _skus(boots["Mens"]) >= MENS_SKUS_BEFORE
+def test_the_mens_range_does_not_move(boots: dict[str, list[dict]]) -> None:
+    """The women's style is no decoy's exemplar and no template (``decoy_apparel.NOT_EXEMPLARS``),
+    and a derived men's boot keeps its steel toe."""
+    assert _skus(boots["Mens"]) == MENS_SKUS_BEFORE
+    assert [d["title"] for d in boots["Mens"] if "Composite" in d["title"]] == []
 
 
 def test_the_womens_range_is_about_a_hundred_skus(boots: dict[str, list[dict]]) -> None:

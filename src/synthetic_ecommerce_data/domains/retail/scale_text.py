@@ -55,6 +55,8 @@ TYPE_FROZEN_KEYS: dict[str, frozenset[str]] = {
     "Suitcase": frozenset({"shell", "wheels", "lock", "expandable", "material"}),
     "Cabin Case": frozenset({"shell", "wheels", "airline_allowance", "dimensions"}),
     "Holdall": frozenset({"wheels", "use"}),
+    # gen#1519: the toe cap is the toe_cap and midsole facts too, which a re-draw would not follow
+    "Safety Boots": frozenset({"toe"}),
     "Weekend Bag": frozenset({"trolley_sleeve"}),
     "Luggage Set": frozenset({"shell", "wheels", "sizes_included"}),
     "Travel Organizer": frozenset({"organizer_type", "material"}),

@@ -90,6 +90,10 @@ from synthetic_ecommerce_data.domains.retail.variants import attr, cw, product, 
 
 ROOTS = ("Womens", "Mens", "Kids")
 DEPARTMENTS = type_registry.APPAREL_DEPARTMENTS
+#: Styles no decoy clones and no derived style copies (gen#1519, :func:`scale.left_out`): the
+#: women's safety boot came after the men's decoys and derived styles were made. As a second
+#: exemplar it took half the decoys to Womens, and as a template it took the men's range names.
+NOT_EXEMPLARS = frozenset({"FTW-WSAFS3"})
 BRANDS = (("Red Plover", "red"), ("Blue Otter", "blue"), ("Green Stoat", "green"),
           ("Yellow Wagtail", "yellow"), ("Black Lapwing", "black"), ("White Dormouse", "white"),
           ("Jumper Jay", "jumper"), ("Coat Crake", "coat"))  # fmt: skip
@@ -700,6 +704,7 @@ def build(body: list[dict]) -> list[Row]:
             and d["product_id"] not in fishing_golf_959.ids()  # gen#959: nor its print pyjamas
             and d["product_id"] not in fitness_team_959.ids()  # gen#959 slice 2: nor these
             and d["product_id"] not in outdoor_winter_959.ids()  # and slice 3's
+            and d["product_id"] not in NOT_EXEMPLARS
             and _names_its_drawing(d)
         ):
             pool.setdefault(d["product_type"], []).append(d)
