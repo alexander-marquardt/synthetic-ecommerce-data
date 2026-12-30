@@ -104,6 +104,8 @@ def test_every_protective_glasses_sku_is_filed_under_eyewear_too(
 def test_a_protective_glasses_sku_is_found_by_the_word_eyewear(protective_flat: list[dict]) -> None:
     assert protective_flat
     assert all(" Eyewear " in f" {r['text']} " for r in protective_flat)
+    # the node both paths end in is said once, not once per path
+    assert all(r["text"].count("Protective glasses") == 1 for r in protective_flat)
 
 
 def test_the_joined_path_holds_both_trees_once(protective_flat: list[dict]) -> None:
