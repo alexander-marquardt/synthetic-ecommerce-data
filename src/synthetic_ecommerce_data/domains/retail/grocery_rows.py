@@ -37,6 +37,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_families import (
     TIER_BRANDS,  # noqa: F401 -- read through this module
     chocolate_of,  # noqa: F401 -- read through this module
 )
+from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_INTRO
 from synthetic_ecommerce_data.domains.retail.grocery_model import (
     ALLERGENS,  # noqa: F401 -- read through this module
     DIETARY,  # noqa: F401 -- read through this module
@@ -174,6 +175,7 @@ INTRO = {
     "Yogurt": "{name} yogurt, a pot for breakfast or dessert.",
     "Butter & Spreads": "{name}, for toast, baking and cooking.",
     "Cheese": "{name}, a cheese to slice, grate or serve on a board.",
+    **LUNCH_INTRO,
     "Ready Meal": "{name}, a ready meal to heat through and serve.",
     "Pizza": "{name} pizza, ready to bake for lunch or supper.",
     "Ice Cream": "{name}, a frozen dessert to scoop from the tub.",
