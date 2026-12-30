@@ -14,7 +14,7 @@ import re
 import pytest
 
 from retail_ceiling import ceiling_build
-from synthetic_ecommerce_data.domains.retail import kit, scale
+from synthetic_ecommerce_data.domains.retail import kit, kit_gifts, scale
 from synthetic_ecommerce_data.domains.retail.type_specs import gift_mug
 
 HOME = ("Home", "Kitchen & dining", "Drinkware", "Mugs")
@@ -33,6 +33,12 @@ def _paths(doc: dict) -> frozenset[tuple[str, ...]]:
 
 def _kind(doc: dict) -> str | None:
     return KINDS.get(_paths(doc))
+
+
+def _description(doc: dict) -> str:
+    """A grouped document keeps the description on each variant; one with no variants on itself."""
+    texts = [doc.get("description")] + [v.get("description") for v in doc.get("variants") or []]
+    return " ".join(t for t in texts if t)
 
 
 def _skus(docs: list[dict], kind: str) -> int:
@@ -60,8 +66,8 @@ def test_the_mugs_at_both_paths_are_the_everyday_gift_mugs(mugs: list[dict]) -> 
 def test_a_gift_mug_says_who_or_what_occasion_it_is_for(mugs: list[dict]) -> None:
     gifts = [d for d in mugs if _kind(d) == "gift"]
     assert gifts
-    assert [d["product_id"] for d in gifts if not re.search(r"\bfor\b", d["description"])] == []
-    assert [d["product_id"] for d in gifts if "gift" not in d["description"].lower()] == []
+    assert [d["product_id"] for d in gifts if not re.search(r"\bfor\b", _description(d))] == []
+    assert [d["product_id"] for d in gifts if "gift" not in _description(d).lower()] == []
 
 
 def _slogan_rows() -> list:
@@ -81,3 +87,12 @@ def test_the_slogan_is_printed_as_readable_text_on_the_mug(row) -> None:
     printed = " ".join(re.findall(r"<text[^>]*>([^<]*)</text>", svg))
     assert printed.replace("&#x27;", "'") == slogan
     assert slogan.lower() in f"{row.title} {row.description}".lower()
+
+
+@pytest.mark.parametrize("row", _slogan_rows(), ids=lambda r: r.code)
+def test_a_printed_line_is_short_enough_to_read_unless_it_is_one_word(row) -> None:
+    svg = kit.render(row.shape, kit.Fill("solid", "#c8312e", "#c8312e"), params=dict(row.params))
+    lines = re.findall(r"<text[^>]*>([^<]*)</text>", svg)
+    assert lines, row.code
+    long = [s for s in lines if len(s) > kit_gifts.SLOGAN_WRAP and " " in s]
+    assert long == [], row.code

@@ -40,7 +40,16 @@ def _ml(n: int) -> tuple[str, str, str, str, float]:
 
 
 def _mug(
-    code, title, brand, price, design, material, ml, dishwasher, description, slogan=""
+    code: str,
+    title: str,
+    brand: str,
+    price: float,
+    design: str,
+    material: str,
+    ml: int,
+    dishwasher: str,
+    description: str,
+    slogan: str = "",
 ) -> Row:
     params = (("design", design), ("material", material))
     return Row(
@@ -52,7 +61,9 @@ def _mug(
     )  # fmt: skip
 
 
-def _gift(code, slogan, brand, price, material, ml, description) -> Row:
+def _gift(
+    code: str, slogan: str, brand: str, price: float, material: str, ml: int, description: str
+) -> Row:
     """A gift mug printed with ``slogan``, titled by it."""
     return _mug(
         code, f"{slogan} Mug", brand, price, "slogan", material, ml, "Yes", description, slogan
