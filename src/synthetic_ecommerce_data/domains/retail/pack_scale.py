@@ -9,7 +9,8 @@ grow: half the content is a pack about 0.79 as tall.
   before and keep their image ids.
 - THE FLOOR is :data:`FLOOR`: a size below about a fifth of the largest still draws at 0.6, so it
   stays legible. A shape drawn to fill its picture has its own, higher floor
-  (:data:`SHAPE_FLOORS`).
+  (:data:`SHAPE_FLOORS`). A textured look (:data:`textured_looks.PACK_BOTTOMS`) is drawn between
+  its own bottom and 1.0, and each of its sizes still has a scale of its own.
 - THE CONTENT is the SKU's ``net_volume_ml`` or ``net_weight_g`` (a multipack's is its total). A
   count (``units_per_pack``) stands in only where there is no content and only in
   :data:`COUNT_DEPARTMENTS`: a pack of six cans is bigger than a single can, but a pack of three
@@ -31,7 +32,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import pack_copies, pack_scale_families
+from synthetic_ecommerce_data.domains.retail import pack_copies, pack_scale_families, textured_looks
 
 #: The smallest factor: a tiny size still draws at this share of the largest.
 FLOOR = 0.6
@@ -68,8 +69,12 @@ def factor(rec: dict[str, Any], sku: dict[str, Any]) -> float | None:
     largest = max(q for q in (quantity(rec, s) for s in rec["skus"]) if q)
     if own >= largest:
         return None
+    small = (own / largest) ** (1 / 3)
+    bottom = textured_looks.PACK_BOTTOMS.get(textured_looks.look(rec) or "")
+    if bottom:  # the whole range drawn between the look's bottom and 1, each size its own step
+        return round(bottom + (1 - bottom) * max(0.0, small - FLOOR) / (1 - FLOOR), 3)
     floor = SHAPE_FLOORS.get((rec.get("drawing") or {}).get("shape"), FLOOR)
-    return round(max(floor, (own / largest) ** (1 / 3)), 3)
+    return round(max(floor, small), 3)
 
 
 def wrap(pack: str, parts: list[str], shrink: float) -> str:
