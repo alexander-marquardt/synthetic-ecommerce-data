@@ -43,15 +43,10 @@
     {"kit": "kit_accessories", "type": "Tote Bag", "shape": "tote_bag", "area": 0.4, "issue": 1198},
     {"kit": "kit_accessories", "type": "Umbrella", "shape": "umbrella", "area": 0.0482, "issue": 1198},
     {"kit": "kit_automotive", "type": "Car Air Freshener", "shape": "air_freshener", "area": 0.2177, "issue": 1206},
-    {"kit": "kit_automotive", "type": "Coolant", "shape": "fluid_jug", "area": 0.1535, "issue": 1206},
     {"kit": "kit_automotive", "type": "Microfiber Towel", "shape": "microfiber_towel", "area": 0.3685, "issue": 1206},
-    {"kit": "kit_automotive", "type": "Motor Oil", "shape": "fluid_jug", "area": 0.136, "issue": 1206},
     {"kit": "kit_automotive", "type": "Wash Mitt", "shape": "wash_mitt", "area": 0.3766, "issue": 1206},
     {"kit": "kit_automotive", "type": "Windshield Washer Fluid", "shape": "fluid_jug", "area": 0.136, "issue": 1206},
-    {"kit": "kit_automotive", "type": "Wiper Blade", "shape": "wiper_blade", "area": 0.0698, "issue": 1206},
-    {"kit": "kit_automotive_electrics", "type": "Jump Starter", "shape": "jump_starter", "area": 0.2904, "issue": 1206},
     {"kit": "kit_automotive_electrics", "type": "Phone Mount", "shape": "phone_mount", "area": 0.1828, "issue": 1206},
-    {"kit": "kit_automotive_electrics", "type": "Tire Inflator", "shape": "tire_inflator", "area": 0.2616, "issue": 1206},
     {"kit": "kit_automotive_interior", "type": "Seat Cover", "shape": "seat_cover", "area": 0.3666, "issue": 1206},
     {"kit": "kit_automotive_interior", "type": "Steering Wheel Cover", "shape": "steering_wheel_cover", "area": 0.074, "issue": 1206},
     {"kit": "kit_automotive_interior", "type": "Sun Shade", "shape": "sun_shade", "area": 0.4119, "issue": 1206},
@@ -210,7 +205,6 @@
     {"kit": "kit_lighting", "type": "Desk Lamp", "shape": "desk_lamp", "area": 0.2071, "issue": 1205},
     {"kit": "kit_lighting", "type": "Floor Lamp", "shape": "floor_lamp", "area": 0.1774, "issue": 1205},
     {"kit": "kit_lighting", "type": "Lampshade", "shape": "lampshade", "area": 0.2047, "issue": 1205},
-    {"kit": "kit_lighting", "type": "Light Bulb", "shape": "light_bulb", "area": 0.3913, "issue": 1205},
     {"kit": "kit_lighting", "type": "Wall Light", "shape": "wall_light", "area": 0.2971, "issue": 1205},
     {"kit": "kit_luggage", "type": "Cabin Case", "shape": "cabin_case", "area": 0.2278, "issue": 1198},
     {"kit": "kit_luggage", "type": "Holdall", "shape": "holdall", "area": 0.1171, "issue": 1198},
@@ -480,5 +474,13 @@
     {"kit": "kit_sewing_tools", "type": "Knitting Needles", "shape": "knitting_needles", "area": 0.1774, "test": "tests/test_small_goods_fill_1372.py"},
     {"kit": "kit_soft_drinks", "type": "Ginger Beer", "shape": "soft_drink", "area": 0.1667, "test": "tests/test_drinks_fill_1372.py"},
     {"kit": "kit_baking", "type": "Brownie Mix", "shape": "brownie_mix", "area": 0.3317, "test": "tests/test_small_goods_fill_1372.py"}
+  ],
+  "technical": [
+    {"kit": "kit_automotive", "type": "Coolant", "shape": "fluid_jug", "area": 0.1535},
+    {"kit": "kit_automotive", "type": "Motor Oil", "shape": "fluid_jug", "area": 0.136},
+    {"kit": "kit_automotive", "type": "Wiper Blade", "shape": "wiper_blade", "area": 0.0698},
+    {"kit": "kit_automotive_electrics", "type": "Jump Starter", "shape": "jump_starter", "area": 0.2904},
+    {"kit": "kit_automotive_electrics", "type": "Tire Inflator", "shape": "tire_inflator", "area": 0.2616},
+    {"kit": "kit_lighting", "type": "Light Bulb", "shape": "light_bulb", "area": 0.3913}
   ]
 }

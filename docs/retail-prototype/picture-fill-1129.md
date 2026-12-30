@@ -147,10 +147,13 @@ The posted tables and the contact sheet are on gen#1129.
 `scripts/redraw_order_1129.py` reads the sweep's `rows.json` and prints one row per group of kits,
 in the order to redraw them. Each group has one redraw issue (`GROUPS`). A type is in the order
 when it is in scope and fills under 50% of the product area (`FLOOR`, gen#1111's fill test). A
-type drawn to scale is never in it. A row that no group holds stops the script, so no picture is
-dropped. A test refuses a retail shape that is in no group and not in `NO_REDRAW`, which gives
+type drawn to scale is never in it, nor is one whose picture style is `technical`
+([picture-styles.md](../picture-styles.md)). A group that names one shape of a kit (`kit:shape`)
+wins over the group of the whole kit. The last five groups hold flat shapes that fill half already
+and still need the textured style (gen#1516), so they are not in this order. A row that no group
+holds stops the script, so no picture is dropped. A test refuses a retail shape that is in no group and not in `NO_REDRAW`, which gives
 each shape's reason to have no redraw group (it already fills half, no template draws it, or
-gen#1372 redraws its kit). So a new
+gen#1372 redrew its kit). So a new
 kit joins a group in its own PR. The tiers:
 
 1. the redraws the maintainer named (`NAMED`), in the order gen#1129 lists them;

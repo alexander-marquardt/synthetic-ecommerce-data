@@ -131,7 +131,7 @@ def test_each_row_stands_in_the_section_of_its_style_and_reading() -> None:
     hits = {"queries": {"q": [["r", "realistic True", "s", 1]]}}
     rows = ps.stock(types, styles, hits, set())
     assert ps.counts(rows)["due_in_demo"] == 1  # one slot is enough
-    sections = ps.page(rows, "abc123").split("\n## ")[1:]
+    sections = ps.page(rows, "abc123").split("\n## ")[2:]  # after the ten to redraw first
     assert [(s.split(":")[0].split("\n")[0], s.count("| `kit`: s |")) for s in sections] == [
         ("Flat and realistic", 1),
         ("Textured and realistic", 1),
