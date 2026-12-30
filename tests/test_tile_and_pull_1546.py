@@ -116,7 +116,9 @@ def test_the_tiles_shade_the_grout_and_the_pull_shades_the_door() -> None:
     (sx, sy), (x, y) = _points(shadow)[0], _points(tile)[0]
     assert sx > x and sy > y
     assert svg.index(shadow) < svg.index(tile), "the shadow lies under the tiles"
-    for style in kit_bath_kitchen.PARAMS["cabinet_pull"]["style"]:
+    styles = kit_bath_kitchen.PARAMS["cabinet_pull"]["style"]
+    assert len(styles) == 5
+    for style in styles:
         svg = _draw("cabinet_pull", style=style)
         moves = re.findall(r'class="cast-shadow" transform="translate\(([\d.-]+) ([\d.-]+)\)"', svg)
         assert moves, style

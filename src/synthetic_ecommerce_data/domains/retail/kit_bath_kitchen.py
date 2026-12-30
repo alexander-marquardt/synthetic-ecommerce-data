@@ -2,7 +2,8 @@
 
 Floor and wall tile, bathroom vanities, cabinet and drawer pulls, bathroom sink faucets, bathroom
 storage and kitchen canisters, each in the kit's house style with the record's fill on the product
-itself. Tile and pulls are flat front drawings; the other four are seen from in front and a little
+itself. Tile and pulls are seen from the front, glazed and polished
+(:mod:`kit_glaze_metal`, gen#1546); the other four are seen from in front and a little
 above, lit from the left, and fill half the product area (gen#1372). Each is drawn from the
 attributes a record states, as slices 1 and 2's shapes (:mod:`kit_home_furniture`,
 :mod:`kit_storage_furniture`) are: the variant axis that changes how the piece looks is a param,
@@ -48,6 +49,7 @@ from __future__ import annotations
 import math
 
 from synthetic_ecommerce_data.domains.retail import ground_shadow
+from synthetic_ecommerce_data.domains.retail import kit_glaze_metal as surfaces
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -92,7 +94,6 @@ PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
 #: What a product is drawn against, kept light so a White piece still reads white.
 COUNTER = "#ece9e4"
 PORCELAIN = "#f6f5f1"
-DOOR = "#ebe6dc"
 GROUT = {"light": "#e3dfd6", "dark": "#5b5750"}
 WOOD_LID = "#c8a06a"
 WHITE = "#ffffff"
@@ -113,11 +114,6 @@ def _cls(element: str, cls: str) -> str:
 
 def _box(x: float, y: float, w: float, h: float) -> str:
     return f"M{x:.1f},{y:.1f} L{x + w:.1f},{y:.1f} L{x + w:.1f},{y + h:.1f} L{x:.1f},{y + h:.1f} Z"
-
-
-def _sheen(x: float, y: float, length: float, width: float = 2.5, cls: str = "sheen") -> str:
-    """A short white highlight stroke: a glazed or polished surface."""
-    return _line(f"M{x:.1f},{y:.1f} L{x + length:.1f},{y:.1f}", width, f' class="{cls}" stroke-opacity=".8"', WHITE)
 
 
 def _tiles(form: str, x0: float, y0: float, s: float) -> list[tuple[str, float, float, float, float]]:
@@ -158,19 +154,15 @@ def _tiles(form: str, x0: float, y0: float, s: float) -> list[tuple[str, float, 
 def tile(paint: str, fill: Fill, label: str | None, form: str = "square", pattern: str = "plain", surface: str = "matte", grout: str = "light") -> list[str]:
     """A panel of tiles (each ``class="tile"``) set in ``grout``, its ``form`` ``square``, ``subway`` in a
     brick bond, or ``hexagon``; ``veined`` tiles carry a marble vein and ``motif`` ones a printed
-    diamond; a ``gloss`` tile catches a highlight (``class="gloss"``, one a tile)."""
+    diamond; a ``gloss`` tile catches a highlight (``class="gloss"``, one a tile). Each tile stands
+    proud of the grout, its glaze lit and its edges beveled (:mod:`kit_glaze_metal`, gen#1546)."""
     _valid("tile", form=form, pattern=pattern, surface=surface, grout=grout)
     x0, y0, s = 64, 64, 272
-    out = [_rect(x0, y0, s, s, GROUT[grout], LW)]
-    for d, x, y, w, h in _tiles(form, x0, y0, s):
+    laid = _tiles(form, x0, y0, s)
+    out = [surfaces.TILE_DEFS, _rect(x0, y0, s, s, GROUT[grout], LW), surfaces.tile_shadow([d for d, *_ in laid])]
+    for i, (d, *box) in enumerate(laid):
         out.append(_cls(_path(d, paint, LW_DETAIL), "tile"))
-        cx, cy = x + w / 2, y + h / 2
-        if pattern == "veined":
-            out.append(_line(f"M{x + w * 0.1:.1f},{y + h * 0.3:.1f} Q{cx:.1f},{cy + h * 0.3:.1f} {x + w * 0.9:.1f},{y + h * 0.55:.1f}", 1.2, ' class="vein"', _shade(fill.base, 0.35)))
-        elif pattern == "motif":
-            out.append(_path(f"M{cx:.1f},{cy - h * 0.3:.1f} L{cx + w * 0.3:.1f},{cy:.1f} L{cx:.1f},{cy + h * 0.3:.1f} L{cx - w * 0.3:.1f},{cy:.1f} Z", _shade(fill.base, 0.18), 1.0))
-        if surface == "gloss":
-            out.append(_sheen(x + w * 0.18, y + h * 0.25, w * 0.3, cls="gloss"))
+        out += surfaces.tile_face(d, (box[0], box[1], box[2], box[3]), i, fill.base, pattern, surface)
     return out
 
 
@@ -247,45 +239,27 @@ def vanity(paint: str, fill: Fill, label: str | None, sinks: str = "1", doors: s
     return out
 
 
-def _pull(style: str, span: float, k: float, cy: float, paint: str, base: str) -> list[str]:
-    """The pull itself, centered on (200, ``cy``)."""
-    a, b = 200 - span / 2, 200 + span / 2
-    screws = [f'<circle cx="{x:.1f}" cy="{cy:.1f}" r="3" fill="{_shade(base, 0.45)}" stroke="none"/>' for x in (a + 12, b - 12)]
-    if style == "bar":
-        return [_rect(a + 4, cy + 6, span, 12, _shade(DOOR, 0.15), 0, rx=6), _rect(a, cy - 7, span, 14, paint, LW_DETAIL, rx=7), *(f'<circle cx="{x:.1f}" cy="{cy:.1f}" r="9" fill="{paint}" stroke="#2b3440" stroke-width="1.6"/>' for x in (a + 12, b - 12)), *screws, _sheen(a + 20, cy - 3, span - 40)]
-    if style == "cup":
-        return [_rect(a + 4, cy, span, 14, _shade(DOOR, 0.15), 0, rx=4), _path(f"M{a:.1f},{cy - 12:.1f} L{b:.1f},{cy - 12:.1f} L{b:.1f},{cy + 2:.1f} Q200,{cy + 30 + 26 * k:.1f} {a:.1f},{cy + 2:.1f} Z", paint, LW_DETAIL), _path(f"M{a + 14:.1f},{cy + 2:.1f} L{b - 14:.1f},{cy + 2:.1f} Q200,{cy + 22 + 20 * k:.1f} {a + 14:.1f},{cy + 2:.1f} Z", _shade(base, 0.25), 1.0), *screws, _sheen(a + 16, cy - 7, span - 32)]
-    if style == "knob":
-        r = 30 * k
-        return [f'<circle cx="{204:.1f}" cy="{cy + 5:.1f}" r="{r + 4:.1f}" fill="{_shade(DOOR, 0.15)}" stroke="none"/>', f'<circle cx="200" cy="{cy:.1f}" r="{r + 6:.1f}" fill="{_shade(base, 0.08)}" stroke="#2b3440" stroke-width="1.6"/>', f'<circle cx="200" cy="{cy:.1f}" r="{r:.1f}" fill="{paint}" stroke="#2b3440" stroke-width="{LW}"/>', f'<circle cx="200" cy="{cy:.1f}" r="{r * 0.6:.1f}" fill="none" stroke="{_shade(base, 0.2)}" stroke-width="1.2"/>', f'<circle cx="200" cy="{cy:.1f}" r="3" fill="{_shade(base, 0.3)}" stroke="none"/>', _line(f"M{200 - r * 0.6:.1f},{cy - r * 0.45:.1f} Q{200 - r * 0.2:.1f},{cy - r * 0.8:.1f} {200 + r * 0.2:.1f},{cy - r * 0.75:.1f}", 3, ' stroke-opacity=".8"', WHITE)]
-    if style == "ring":
-        r = 32 * k
-        rosette = cy - r - 4
-        return [f'<circle cx="203" cy="{cy + 4:.1f}" r="{r:.1f}" fill="none" stroke="{_shade(DOOR, 0.15)}" stroke-width="10"/>', f'<circle cx="200" cy="{rosette:.1f}" r="{14 * k:.1f}" fill="{paint}" stroke="#2b3440" stroke-width="1.6"/>', f'<circle cx="200" cy="{cy:.1f}" r="{r + 6:.1f}" fill="none" stroke="#2b3440" stroke-width="1.6"/>', f'<circle cx="200" cy="{cy:.1f}" r="{r:.1f}" fill="none" stroke="{paint}" stroke-width="10"/>', f'<circle cx="200" cy="{cy:.1f}" r="{r - 6:.1f}" fill="none" stroke="#2b3440" stroke-width="1.6"/>', f'<circle cx="200" cy="{rosette:.1f}" r="3" fill="{_shade(base, 0.4)}" stroke="none"/>', _line(f"M{200 - r * 0.7:.1f},{cy - r * 0.5:.1f} Q{200 - r * 0.3:.1f},{cy - r * 0.95:.1f} {200 + r * 0.2:.1f},{cy - r * 0.95:.1f}", 2.5, ' stroke-opacity=".8"', WHITE)]
-    # edge: a lip over the door's top edge and a plate down its face
-    top = 96
-    return [_rect(a + 4, top + 34, span, 8, _shade(DOOR, 0.15), 0), _rect(a, top - 10, span, 16, paint, LW_DETAIL, rx=3), _rect(a + 6, top + 6, span - 12, 28, paint, LW_DETAIL, rx=2), *(f'<circle cx="{x:.1f}" cy="{top + 20:.1f}" r="3" fill="{_shade(base, 0.45)}" stroke="none"/>' for x in (a + 18, b - 18)), _sheen(a + 10, top - 5, span - 20)]
-
-
 def cabinet_pull(paint: str, fill: Fill, label: str | None, style: str = "bar", size: str = "medium", backplate: str = "no") -> list[str]:
     """One pull on a cabinet door: a ``bar`` on two posts, a ``cup`` (bin) pull, a ``knob``, a
     drop ``ring`` or an ``edge`` lip over the door's top; ``size`` sets its length or diameter;
-    a ``backplate`` (``class="backplate"``) behind it when it has one."""
+    a ``backplate`` (``class="backplate"``) behind it when it has one.
+    It is lit metal (``class="pull"``, the backplate in it) and its shadow falls on the door."""
     _valid("cabinet_pull", style=style, size=size, backplate=backplate)
     span = {"small": 112, "medium": 176, "large": 248}[size]
     k = {"small": 0.75, "medium": 1.0, "large": 1.3}[size]
     cy = 200
-    out = [_rect(40, 96, 320, 220, DOOR, LW, rx=4), _rect(58, 114, 284, 184, _shade(DOOR, 0.04), LW_DETAIL, rx=2)]
+    out = [surfaces.PULL_DEFS, *surfaces.door()]
+    metal: list[str] = []
     if backplate == "yes":
         if style in ("knob", "ring"):
-            h = (92 if style == "knob" else 150) * k
-            plate = _rect(200 - 46 * k, (cy - 46 * k) if style == "knob" else (cy - 32 * k - 30 * k), 92 * k, h, _shade(fill.base, 0.12), LW_DETAIL, rx=12, cls="backplate")
+            box = (200 - 46 * k, cy - (46 if style == "knob" else 62) * k, 92 * k, (92 if style == "knob" else 118) * k, 12.0)
         elif style == "edge":
-            plate = _rect(200 - span / 2 - 14, 104, span + 28, 44, _shade(fill.base, 0.12), LW_DETAIL, rx=4, cls="backplate")
+            box = (200 - span / 2 - 14, 104, span + 28, 44, 4.0)
         else:
-            plate = _rect(200 - span / 2 - 22, cy - 28, span + 44, 56, _shade(fill.base, 0.12), LW_DETAIL, rx=10, cls="backplate")
-        out.append(plate)
-    return out + _pull(style, span, k, cy, paint, fill.base)
+            box = (200 - span / 2 - 22, cy - 36, span + 44, 88, 10.0)
+        metal += surfaces.plate(*box, fill.base)
+    metal += surfaces.pull(style, span, k, cy, paint, fill.base)
+    return out + _group("pull", metal)
 
 
 def _arch(cx: float, cy: float, outer: float, inner: float) -> str:
