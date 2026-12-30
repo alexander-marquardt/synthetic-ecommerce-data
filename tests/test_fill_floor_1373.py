@@ -8,8 +8,9 @@ area and the open issue that owns its redraw, or under ``named_floor`` with the 
 names its own measured floor, or under ``technical`` when the type is bought on its specification
 and so gets no redraw (gen#1516). A new type drawn small and unlisted fails here.
 
-A listed row may not fall below its listed area, and one that reaches 50% leaves the file, so
-the list only shrinks: docs/retail-prototype/fill-floor-1373.md.
+A listed row may not fall below its listed area. When its measured product reaches 50%, the row
+counts the smallest fill among all its products at that pack, and leaves the file only when all
+of them reach 50%, so the list only shrinks: docs/retail-prototype/fill-floor-1373.md.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ import functools
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -45,9 +47,17 @@ PARTS = ("redraw", "named_floor", "technical")
 Unit = tuple[str, str]
 
 
-def common_rows(recs: list[dict]) -> dict[Unit, dict]:
+def _cover(rec: dict, sku: dict) -> float:
+    """The share of the product area that a SKU's plain sheet paints."""
+    return pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA).cover
+
+
+def common_rows(recs: list[dict], listed: frozenset[Unit] = frozenset()) -> dict[Unit, dict]:
     """``(type, shape)`` to its kit, most common pack's SKU and plain-sheet area, as the sweep
-    reads them (``picture_fill_1129.sweep``'s ``common`` row)."""
+    reads them (``picture_fill_1129.sweep``'s ``common`` row).
+
+    One product stands for its row, and which one follows the draw order. So a ``listed`` row
+    whose product reaches the floor takes the smallest fill among all its products at that pack."""
     shapes = kit.shapes()
     groups: dict[Unit, list[tuple[dict, dict, tuple]]] = collections.defaultdict(list)
     for rec in recs:
@@ -59,11 +69,15 @@ def common_rows(recs: list[dict]) -> dict[Unit, dict]:
         keys = [k for _, _, k in members]
         _, common = pf.chosen_packs(keys)[0]
         rec, sku, _ = members[keys.index(common)]
-        plain = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
+        area = _cover(rec, sku)
+        if unit in listed and area >= FLOOR:
+            area, sku = min(
+                ((_cover(r, s), s) for r, s, k in members if k == common), key=lambda m: m[0]
+            )
         out[unit] = {
             "kit": pf._kit_of(shapes[unit[1]])[0],
             "sku": sku["sku"],
-            "area": round(plain.cover, 4),
+            "area": round(area, 4),
         }
     return out
 
@@ -101,7 +115,8 @@ def problems(measured: dict[Unit, dict], listed: dict[str, dict[Unit, dict]]) ->
 
 @functools.cache
 def _measured() -> dict[Unit, dict]:
-    return common_rows(scale.templates())
+    listed = frozenset(unit for part in load().values() for unit in part)
+    return common_rows(scale.templates(), listed)
 
 
 def test_every_type_fills_half_its_area_or_is_a_listed_exception():
@@ -130,6 +145,23 @@ def test_a_listed_type_that_drops_or_reaches_half_fails():
     reached = problems({unit: {**row, "area": FLOOR}}, listed)
     assert any("under its listed" in p for p in dropped), dropped
     assert any("leaves the exceptions file" in p for p in reached), reached
+
+
+def test_a_listed_row_leaves_only_when_every_product_reaches_half(monkeypatch):
+    unit = ("Fresh Vegetables", "punnet")
+    rec = next(
+        r for r in scale.templates() if (r["product_type"], r["drawing"]["shape"]) == unit
+    )
+    sku = rec["skus"][0]
+    two = {**rec, "skus": [{**sku, "sku": "OVER"}, {**sku, "sku": "UNDER"}]}
+    fills = {"OVER": 0.6, "UNDER": 0.3}
+    monkeypatch.setattr(image_release, "render", lambda r, s, styled: s["sku"])
+    monkeypatch.setattr(pf, "measure", lambda drawn, area: SimpleNamespace(cover=fills[drawn]))
+    got = common_rows([two], frozenset({unit}))[unit]
+    assert (got["sku"], got["area"]) == ("UNDER", 0.3)
+    assert common_rows([two])[unit]["area"] == 0.6, "an unlisted row is read from one product"
+    fills["UNDER"] = 0.55
+    assert common_rows([two], frozenset({unit}))[unit]["area"] == 0.55
 
 
 def test_every_redraw_entry_names_an_issue_and_its_measured_area():

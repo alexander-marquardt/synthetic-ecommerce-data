@@ -20,8 +20,10 @@ when `tests/data/picture_fill_exceptions_1373.json` lists it in one of three pla
   ([picture-styles.md](../picture-styles.md)), so it gets no redraw (gen#1516). The test refuses a
   `technical` type under `redraw` and a `realistic` one here.
 
-The list only shrinks. A listed row that reaches 50% fails the test until its entry is removed,
-so the redraw PR that lifts a type deletes its line. A row that falls more than one point below
+The list only shrinks. One product stands for its row, and a change to the draw order can change
+which one. So when a listed row's measured product reaches 50%, the row counts the smallest fill
+among all its products at the common pack. A listed row that has every one of those at 50% or
+more fails the test until its entry is removed, so the redraw PR that lifts a type deletes its line. A row that falls more than one point below
 its listed area fails too, and so does an entry for a (type, shape) the build no longer draws.
 
 The file started from main on 2026-12-21 (6da4b258): 509 of the 813 retail rows were under 50%.
