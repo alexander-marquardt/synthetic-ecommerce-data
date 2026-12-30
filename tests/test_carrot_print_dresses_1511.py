@@ -1,0 +1,65 @@
+"""Carrot-print dresses in Womens and Girls, never orange (gen#1511).
+
+``carrot`` reads three ways in the catalog: the vegetable, the brand Carrot Computer and clothing
+whose title says carrot. ``carrot dress`` found no dress with a carrot on it, so a test could not
+tell a print from the other two. These dresses are print-range styles (:mod:`prints`) with an
+all-over carrot motif, one in Womens > Dresses and one in Kids > Girls > Dresses, each in its size
+run. Their ground, the SKU ``color``, is never an orange value, so they never join the orange
+dresses of gen#1510. They are counted over :func:`scale.templates`: every row is a template of
+the scaled catalog, and a derived style only adds to them.
+"""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from synthetic_ecommerce_data.domains.retail import motifs, scale
+
+#: Where the issue asks for one each: written here, not read from the module.
+WOMENS = ("Womens", "Dresses", "Tea Dresses")
+GIRLS = ("Kids", "Girls", "Dresses")
+ORANGE = re.compile(r"orange", re.IGNORECASE)
+
+
+@pytest.fixture(scope="module")
+def carrot_dresses() -> list[dict]:
+    return [
+        d
+        for d in scale.templates(baseline=False)
+        if d["drawing"].get("motif") == "carrot" and "Dresses" in d["category_path"]
+    ]
+
+
+def test_a_carrot_print_dress_is_stocked_for_women_and_for_girls(carrot_dresses) -> None:
+    paths = {tuple(d["category_path"]): d for d in carrot_dresses}
+    assert WOMENS in paths and GIRLS in paths, sorted(paths)
+    assert paths[WOMENS]["title"] == "Carrots Print Tea Dress"
+    assert paths[GIRLS]["title"] == "Girls Carrots Print Dress"
+    assert paths[GIRLS]["audience"] == "kids"
+
+
+def test_each_names_its_carrot_print_and_comes_in_sizes(carrot_dresses) -> None:
+    assert carrot_dresses, "no dress is printed with carrots"
+    for d in carrot_dresses:
+        named = {a["key"]: a["value"] for a in d["attributes"]}
+        assert named["motif"] == "Carrot" and d["pattern"] == "print", d["product_id"]
+        assert d["drawing"]["placement"] == "all-over", d["product_id"]
+        sizes = {s.get("size") for s in d["skus"]}
+        assert None not in sizes and len(sizes) >= 4, (d["product_id"], sizes)
+
+
+def test_no_carrot_dress_is_orange_or_sold_by_a_carrot_brand(carrot_dresses) -> None:
+    assert carrot_dresses, "no dress is printed with carrots"
+    for d in carrot_dresses:
+        colors = {s["color"] for s in d["skus"]} | {o["color"] for o in d["color_options"]}
+        assert colors and not [c for c in colors if ORANGE.search(c)], (d["product_id"], colors)
+        assert "orange" not in {o["family"] for o in d["color_options"]}, d["product_id"]
+        assert not ORANGE.search(d["title"] + " " + d["description"]), d["product_id"]
+        assert "carrot" not in d["brand"].lower(), d["product_id"]
+
+
+def test_a_dress_range_may_print_carrots_for_women_and_for_girls() -> None:
+    assert motifs.allowed("dresses", "women", "core", "carrot")
+    assert motifs.allowed("dresses", "kids", "core", "carrot")
