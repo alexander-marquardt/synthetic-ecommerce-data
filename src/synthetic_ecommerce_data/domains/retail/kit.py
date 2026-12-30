@@ -26,6 +26,7 @@ from html import escape
 from pathlib import Path
 from types import MappingProxyType
 
+from synthetic_ecommerce_data.domains.retail import textured_looks
 from synthetic_ecommerce_data.domains.retail.figure_stretch import figure_at
 
 SIZE = 400
@@ -208,7 +209,7 @@ def _marked(x: float, y: float, w: float, h: float, text: str, max_size: float) 
 
 def _drawn(draw, paint: str, fill: Fill, label: str | None, params: dict | None) -> list[str]:
     """``draw`` called with the shape's own params; the grocery marks ride to :func:`_panel`."""
-    own = {k: v for k, v in (params or {}).items() if k not in (*MARK_KEYS, "pairs")}
+    own = {k: v for k, v in (params or {}).items() if k not in (*MARK_KEYS, "pairs", "look")}
     _MARKS.clear()
     _MARKS.update({k: v for k, v in (params or {}).items() if k in MARK_KEYS})
     try:
@@ -960,7 +961,7 @@ def render(
         from synthetic_ecommerce_data.domains.retail import pack_copies  # deferred: draws with kit
 
         params = pack_copies.one_item(shape, params)
-    draw = _draw(shape)
+    draw = textured_looks.drawing(params) or _draw(shape)
     pid = f"fill-{uid}"
     defs = pattern_defs(fill, pid)
     paint = _paint(fill, pid)
