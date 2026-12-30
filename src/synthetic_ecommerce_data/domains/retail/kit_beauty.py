@@ -1,9 +1,9 @@
 """Beauty shapes for the retail drawing kit (gen#214).
 
 Each of the ten types of :mod:`beauty_depth` has its own drawing in the kit's house style: outlines
-in the kit's ink, the record's fill on the product's main surface. Each but the eye patches and the
-false nails is drawn large, lit on its left and shaded on its right over a ground shadow, so it fills
-over half the product area (#1207). The variant axis that changes how the product looks is a param;
+in the kit's ink, the record's fill on the product's main surface. Each is drawn large, lit on its left
+and shaded on its right over a ground shadow, so it fills over half the product area (#1207,
+gen#1547). The variant axis that changes how the product looks is a param;
 every param is a string with a default, so each shape draws bare.
 
 ==============  ==========================================  =====================
@@ -19,8 +19,8 @@ serum           a glass bottle with a rubber dropper, or    form (dropper, pump)
                 a pump head, in front of its carton
 face_mask       a foil sachet with a face, a clay tub with  mask (sheet, clay,
                 a spatula, or a wide sleeping-mask pot      overnight)
-eye_patches     a jar with a pair of crescent gel patches   patch (hydrogel,
-                or of cloth strips                          cloth)
+eye_patches     a foil sachet with one pair in its window:  patch (hydrogel,
+                clear gel crescents or woven cloth ones     cloth)
 body_mist       an oval spray bottle, a dome cap or a       cap (dome, ring)
                 ringed collar and pump
 aftershave      a square-shouldered bottle, stoppered or    cap (stopper, spray)
@@ -29,6 +29,9 @@ talc            a round tin with a shaker lid, or with a    lid (shaker, puff)
                 powder puff on top
 sun_cream       a squeeze bottle with a flip cap, a pump    form (tube, pump,
                 bottle or a trigger spray, a sun on each    spray)
+false_nails     a tray of glossy nails, widest to           tip (almond, coffin,
+                narrowest, as many as the pack holds        square, stiletto,
+                                                            oval), units_per_pack
 ==============  ==========================================  =====================
 
 A drawing never prints a size or a count. These shapes draw one size (``pack_scale_families/
@@ -42,6 +45,7 @@ from __future__ import annotations
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
+    LW_DETAIL,
     Fill,
     _highlight,
     _line,
@@ -52,12 +56,28 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     register,
 )
 from synthetic_ecommerce_data.domains.retail.kit_bath_shave import _lit_path
-from synthetic_ecommerce_data.domains.retail.kit_household import _LIT_DEFS, _shadow
+from synthetic_ecommerce_data.domains.retail.kit_household import _LIT_DEFS, _lit, _shadow
 
 CAP = "#3a3f46"
 GLASS = "#e9eef2"
 #: The steel of a collar, a neck and a pump's stem.
 STEEL = "#b8bec6"
+#: A false nail's tray, and the wells it holds the nails in.
+TRAY = "#efe6e1"
+WELL = "#d9ccc6"
+#: The gloss across a curved nail, and the wet light in a gel patch. Bare, as ``_LIT_DEFS``.
+_GLOSS_DEFS = (
+    _LIT_DEFS + '<linearGradient id="nail-gloss" x1="0" y1="0" x2="1" y2="0">'
+    '<stop offset="0" stop-color="#000000" stop-opacity=".22"/>'
+    '<stop offset=".18" stop-color="#ffffff" stop-opacity=".12"/>'
+    '<stop offset=".34" stop-color="#ffffff" stop-opacity=".5"/>'
+    '<stop offset=".52" stop-color="#ffffff" stop-opacity=".04"/>'
+    '<stop offset="1" stop-color="#000000" stop-opacity=".36"/></linearGradient>'
+    '<radialGradient id="gel-wet" cx=".4" cy=".3" r=".8">'
+    '<stop offset="0" stop-color="#ffffff" stop-opacity=".65"/>'
+    '<stop offset=".55" stop-color="#ffffff" stop-opacity=".08"/>'
+    '<stop offset="1" stop-color="#000000" stop-opacity=".26"/></radialGradient>'
+)
 
 
 def _ell(cx: float, cy: float, rx: float, ry: float, fill: str, width: float = LW) -> str:
@@ -299,25 +319,51 @@ def face_mask(paint: str, fill: Fill, label: str | None, mask: str = "sheet") ->
     return _label(out, label)
 
 
-def eye_patches(paint: str, fill: Fill, label: str | None, patch: str = "hydrogel") -> list[str]:
-    """Eye patches: a round jar with its lid, and a pair laid in front, ``hydrogel`` (crescent gel
-    patches) or ``cloth`` (rounded cloth strips)."""
-    out = [
-        _path("M96,160 L304,160 L296,316 Q294,332 276,332 L124,332 Q106,332 104,316 Z", paint),
-        _rect(88, 112, 224, 52, CAP, 12),
-        _highlight("M120,186 L126,300", 5, 0.5),
-    ]
-    if patch.lower() == "cloth":
-        out += [
-            _rect(112, 236, 80, 36, "#ffffff", 14, 2.6),
-            _rect(208, 236, 80, 36, "#ffffff", 14, 2.6),
-            _line("M126,254 L178,254 M222,254 L274,254", 1.6),
-        ]
+#: The left patch of a pair, from its middle: a comma, wide at the nose and tapered to the temple.
+_PATCH = "M-62,-22 Q-66,-40 -50,-40 Q-38,-38 -26,-22 Q-4,2 34,-10 Q58,-18 62,-2 Q62,22 30,34 Q-14,46 -42,18 Q-58,2 -62,-22 Z"
+
+
+def _patch(cx: float, side: int, cloth: bool, gel: str) -> str:
+    """One eye patch, mirrored by ``side``: clear wet gel, or woven cloth."""
+    face = _path(_PATCH, "#fbfaf6" if cloth else gel, 2.6)
+    if cloth:
+        weave = "M-50,-22 L20,26 M-30,-20 L34,22 M-46,0 L-14,30 M4,-4 L48,14 M-54,-30 L-46,-34 M-44,4 L-30,-14 M-28,22 L4,-6 M-4,34 L32,-6 M22,30 L52,-6"
+        marks = [_lit(_PATCH), _line(weave, 1.3, ' class="weave" stroke-opacity=".4"')]
     else:
-        out += [
-            _path("M112,240 Q152,296 194,240 Q152,268 112,240 Z", _tint(fill.base, 0.35), 2.6),
-            _path("M206,240 Q248,296 288,240 Q248,268 206,240 Z", _tint(fill.base, 0.35), 2.6),
+        marks = [
+            _lit(_PATCH, "gel-wet"),
+            _highlight("M-50,-26 Q-40,6 -6,18", 5, 0.85, ' class="gloss"'),
+            _highlight("M20,16 Q38,12 48,2", 3, 0.7),
         ]
+    shadow = (
+        f'<path class="cast" transform="translate({3 * side} 6)" d="{_PATCH}" fill="#2b3040" '
+        f'fill-opacity=".25" stroke="none"/>'
+    )
+    return f'<g transform="translate({cx:g} 146) scale({side} 1)">{"".join((shadow, face, *marks))}</g>'
+
+
+def eye_patches(paint: str, fill: Fill, label: str | None, patch: str = "hydrogel") -> list[str]:
+    """Eye patches: a foil sachet with one pair in its window, ``hydrogel`` (clear gel) or ``cloth``
+    (woven). A pack of six pairs is six sachets (:mod:`pack_copies`)."""
+    ends = " ".join(f"M{x},{y} l0,16" for y in (66, 316) for x in range(52, 354, 10))
+    body = "M40,62 L360,62 L356,90 Q362,200 356,308 L360,338 L40,338 L44,308 Q38,200 44,90 Z"
+    out = [
+        _GLOSS_DEFS,
+        _shadow(200, 342, 160),
+        *_lit_path(body, paint),
+        _line(ends, 1.4, ' stroke-opacity=".3"'),
+        _line("M44,90 Q200,84 356,90 M44,308 Q200,314 356,308", LW, ' stroke-opacity=".35"'),
+        *_lit_path(_box(60, 98, 340, 204, 22), _tint(fill.base, 0.72), LW, "hh-tube"),
+        _patch(130, 1, patch.lower() == "cloth", _shade(fill.base, 0.12)),
+        _patch(270, -1, patch.lower() == "cloth", _shade(fill.base, 0.12)),
+        _line(
+            "M60,226 Q92,236 84,264 M342,232 Q318,244 326,272",
+            2,
+            ' class="folds" stroke-opacity=".3"',
+        ),
+        _highlight("M56,214 Q52,256 58,298", 6, 0.6),
+        _rect(110, 226, 180, 62, "#ffffff", 8, LW_DETAIL),
+    ]
     return _label(out, label)
 
 
@@ -441,9 +487,19 @@ def sun_cream(paint: str, fill: Fill, label: str | None, form: str = "tube") -> 
     return _label([_LIT_DEFS, _shadow(200, 354, 135), *out], label)
 
 
-def false_nails(paint: str, fill: Fill, label: str | None, tip: str = "almond") -> list[str]:
-    """A card of ten press-on nails in two rows of five, each drawn to its ``tip``: ``almond``,
-    ``coffin``, ``square``, ``stiletto`` or ``oval``."""
+#: The rows a tray of false nails is set out in.
+NAIL_ROWS = 3
+
+
+def false_nails(
+    paint: str,
+    fill: Fill,
+    label: str | None,
+    tip: str = "almond",
+    units_per_pack: str = "24",
+) -> list[str]:
+    """A tray of the pack's ``units_per_pack`` press-on nails in three rows, widest to narrowest,
+    each drawn to its ``tip``: ``almond``, ``coffin``, ``square``, ``stiletto`` or ``oval``."""
     outlines = {
         "almond": "M-22,60 L-22,-10 Q-20,-46 0,-66 Q20,-46 22,-10 L22,60 Q0,74 -22,60 Z",
         "coffin": "M-22,60 L-26,-10 L-14,-62 L14,-62 L26,-10 L22,60 Q0,74 -22,60 Z",
@@ -452,12 +508,28 @@ def false_nails(paint: str, fill: Fill, label: str | None, tip: str = "almond") 
         "oval": "M-24,60 L-24,-14 Q-24,-46 0,-46 Q24,-46 24,-14 L24,60 Q0,74 -24,60 Z",
     }
     outline = outlines[tip.lower()]
-    out = [_rect(52, 56, 296, 300, CAP, 12)]
-    for x, y in ((x, y) for y in (138, 276) for x in (84, 142, 200, 258, 316)):
-        out.append(
-            f'<path transform="translate({x},{y}) scale(0.92)" d="{outline}" fill="{paint}" '
-            f'stroke="{INK}" stroke-width="{LW}"/>'
-        )
+    out = [
+        _GLOSS_DEFS,
+        _shadow(200, 356, 146),
+        *_lit_path(_box(56, 50, 344, 354, 16), TRAY),
+        *_lit_path(_box(56, 50, 344, 86, 14), _tint(fill.base, 0.35), LW_DETAIL, "hh-tube"),
+        _rect(172, 62, 56, 12, "#ffffff", 6, LW_DETAIL),
+    ]
+    count = int(units_per_pack)
+    across = -(-count // NAIL_ROWS)
+    pitch = 268 / across
+    for row in range(NAIL_ROWS):
+        y = 138 + row * 87
+        out.append(_path(_box(64, y - 45, 336, y + 38, 10), WELL, LW_DETAIL))
+        for i in range(min(across, count - row * across)):
+            x = 66 + pitch * (i + 0.5)
+            wide = min(0.62, 0.86 * pitch / 48) * (1.08 - 0.3 * i / across)
+            out.append(
+                f'<g class="nail" transform="translate({x:.1f},{y}) scale({wide:.3f} 0.5)">'
+                f'<path transform="translate(5 8)" d="{outline}" fill="#2b3040" fill-opacity=".3" stroke="none"/>'
+                f"{_path(outline, paint, LW)}{_lit(outline, 'nail-gloss')}"
+                f"{_highlight('M-9,-22 Q-11,10 -9,40', 5, 0.75)}</g>"
+            )
     return _label(out, label)
 
 
