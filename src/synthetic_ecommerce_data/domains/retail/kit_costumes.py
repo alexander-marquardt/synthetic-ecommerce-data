@@ -47,6 +47,8 @@ LEAF = "#4f8a3a"
 RED = "#c8312e"
 CARD = "#efe6d2"
 SKIN = "#f3d9c2"
+#: The material each theme and style is made of.
+STUFF: dict[str, str] = {}
 
 
 def _light(d: str, opacity: float = 0.2) -> str:
