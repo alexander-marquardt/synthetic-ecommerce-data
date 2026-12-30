@@ -21,7 +21,9 @@ need a product type the catalog lacked, so each is a spec with one ordinary prod
 (`type_specs/fridge_magnets.py`, `fridge_thermometer.py`, `anti_vibration_mat.py`; ids `DT32` to
 `DT34`, the `category` policy). The color decoys are a "Black Edition" fridge freezer that is
 stainless steel and a washing machine with a "Red Spot" dial that is white.
-`tests/test_retail_large_appliances_334.py` holds the depth and the decoys.
+`tests/test_retail_large_appliances_334.py` holds the depth and the decoys. A set of fridge magnets
+is drawn as its glazed magnets, each holding up a note
+([hardware-texture-1550](hardware-texture-1550.md), gen#1550).
 
 Cooking (#1116): three more leaves, Range Cookers, Built-in Ovens and Hobs, with their own specs
 and `kit_cooking.py`; see [cooking-appliances-1116.md](cooking-appliances-1116.md). Cooker Hoods,

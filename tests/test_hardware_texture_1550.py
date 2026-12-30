@@ -21,6 +21,7 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
     image_release,
     kit,
+    kit_large_appliances,
     scale,
 )
 
@@ -122,3 +123,10 @@ def test_a_set_of_magnets_shows_as_many_magnets_as_it_holds() -> None:
         svg = image_release.render(rec, rec["skus"][0], styled=False).decode()
         counts[int(stated.group(1))] = svg.count('class="pack-copy"')
     assert counts == {6: 6, 8: 8}
+
+
+def test_a_magnet_takes_the_skus_paint_and_holds_up_a_note() -> None:
+    parts = kit_large_appliances.fridge_magnet("#c8322b", BLUE, None)
+    assert parts, "the shape hands back its drawing"
+    svg = "".join(parts)
+    assert svg.index('fill="#fffdf4"') < svg.index('fill="#c8322b"'), "the magnet is on the note"

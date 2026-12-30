@@ -23,7 +23,7 @@ tumble_dryer        a front loader whose round door sits in a square frame, no d
                     shows its water tank, a vented one its hose, a heat pump the grille of its
                     plinth                                                   kind
 washer_dryer        a front loader with a drawer, a larger porthole and two dials
-fridge_magnet       three small magnets on a card (a decoy's true type)
+fridge_magnet       a round magnet holding up a note (a decoy's true type)
 fridge_thermometer  a dial thermometer on a hook, its safe zone green (a decoy's true type)
 anti_vibration_mat  four thick rubber pads from above, each with the recess a machine's foot
                     stands in (a decoy's true type)
@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import math
 
+from synthetic_ecommerce_data.domains.retail import hardware_light as hw
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW,
     LW_DETAIL,
@@ -239,11 +240,22 @@ def washer_dryer(paint: str, fill: Fill, label: str | None) -> list[str]:
 
 
 def fridge_magnet(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """Three small fridge magnets on a card."""
-    out = [_rect(70, 130, 260, 150, "#fbfaf6", 6)]
-    for i, tint in enumerate((fill.base, _tint(fill.base, 0.3), _shade(fill.base, 0.25))):
-        out.append(_circle(130 + i * 70, 205, 26, tint, LW))
-    return out
+    """One round glazed magnet holding up a handwritten note, so a set shows its count."""
+    note = "M98,112 L302,112 L302,296 Q300,316 280,322 L98,322 Z"
+    curl = "M302,296 Q286,296 282,300 Q284,312 280,322 Q300,316 302,296 Z"
+    rules = " ".join(f"M116,{y} H284" for y in range(208, 306, 22))
+    words = " ".join(
+        f"M122,{y} q6,-9 12,0 t12,0 t12,0 M168,{y} q6,-9 12,0 t12,0 t12,0 t12,0"
+        for y in (204, 226, 248, 270)
+    )
+    out = [
+        *hw.raised(note, hw.NOTE, "hw-page"),
+        _line(rules, 1.2, ' stroke-opacity=".5"', "#8fb0cf"),
+        _line(words, 2, ' stroke-opacity=".7"'),
+        *hw.raised(curl, hw.NOTE, "hw-roll", 1.6),
+        hw.magnet(200, 134, 58, paint),
+    ]
+    return hw.with_defs(out)
 
 
 def _zone(cx: float, cy: float, r: float, start: float, end: float, color: str) -> str:

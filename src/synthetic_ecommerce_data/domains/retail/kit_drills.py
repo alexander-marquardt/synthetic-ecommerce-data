@@ -38,6 +38,8 @@ SKUs share one image. Every param is a string with a default, so each shape also
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import hardware_light as hw
+from synthetic_ecommerce_data.domains.retail.film_pack import wash
 from synthetic_ecommerce_data.domains.retail.kit import (
     Fill,
     _line,
@@ -498,43 +500,33 @@ def sds_drill(paint: str, fill: Fill, label: str | None, power: str = "corded") 
 def drill_bit_set(
     paint: str, fill: Fill, label: str | None, shank: str = "round", bits: str = "9"
 ) -> list[str]:
-    """A drill bit set: an open case holding one bit per slot, up to :data:`MOST_BITS`; the shank
-    is round, hex (a flat hex tip) or SDS (a grooved tip)."""
+    """A drill bit set: an open molded case holding one fluted steel bit per slot, thin to thick,
+    up to :data:`MOST_BITS`; the shank is round, hex (a flat hex tip) or SDS (a grooved tip)."""
     n = max(3, min(MOST_BITS, int(bits or 9)))
+    case, well = hw.box(40, 120, 320, 210, 12), hw.box(54, 134, 292, 182, 6)
     out = [
-        _path("M40,120 L360,120 L360,330 L40,330 Z", paint),
-        _path("M52,132 L348,132 L348,318 L52,318 Z", _shade(fill.base, 0.3), 1.6),
+        _path(case, paint),
+        wash(case, "hw-pebble"),
+        wash(case, "hw-case"),
+        _path(well, _shade(fill.base, 0.3), 1.6),
+        wash(well, "hw-pebble"),
+        wash(well, "hw-well"),
     ]
     gap = 280 / n
+    thick = min(gap * 0.8, 24)
+    rack = hw.box(58, 174, 284, 20, 4)
+    drawn = []
     for i in range(n):
-        x = 60 + gap * (i + 0.5)
-        top = 152 + (i % 3) * 8
-        tip = 292 - (i % 4) * 10
-        out.append(
-            f'<g class="{BIT_CLASS}">'
-            + _path(
-                f"M{x - 3:.1f},{top:.1f} L{x + 3:.1f},{top:.1f} L{x + 3:.1f},{tip:.1f} L{x:.1f},{tip + 8:.1f} L{x - 3:.1f},{tip:.1f} Z",
-                METAL,
-                1.4,
-            )
+        size = i / (n - 1)
+        w = thick * (0.5 + 0.5 * size)
+        drawn.append(
+            f'<g class="{BIT_CLASS}" data-width="{w:.1f}">'
+            + hw.bit(60 + gap * (i + 0.5), w, 148 - 6 * size, 262 + 44 * size, shank.lower())
+            + "</g>"
         )
-        if shank.lower() == "hex":
-            out.append(
-                _line(
-                    f"M{x - 5:.1f},{top:.1f} L{x - 3:.1f},{top - 6:.1f} L{x + 3:.1f},{top - 6:.1f} L{x + 5:.1f},{top:.1f}",
-                    1.4,
-                )
-            )
-        elif shank.lower() == "sds":
-            out.append(
-                _line(
-                    f"M{x - 3:.1f},{top + 6:.1f} L{x + 3:.1f},{top + 6:.1f} M{x - 3:.1f},{top + 14:.1f} L{x + 3:.1f},{top + 14:.1f}",
-                    1.6,
-                )
-            )
-        out.append("</g>")
-    out.append(_rect(176, 124, 48, 12, GRIP, 4))
-    return _label(out, label)
+    out += [*drawn, *hw.raised(rack, GRIP, "hw-roll", 1.6)]
+    out += hw.raised(hw.box(170, 121, 60, 15, 4), GRIP, "hw-roll")
+    return hw.with_defs(_label(out, label))
 
 
 def _hammer_tool(x: float, y: float, h: float) -> list[str]:

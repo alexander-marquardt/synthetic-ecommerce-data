@@ -297,7 +297,9 @@ machines, knitting needles and crochet hooks
 shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 ([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
-([goods-fill-1212](retail-prototype/goods-fill-1212.md)), saucepans, frying pans, casseroles,
+([goods-fill-1212](retail-prototype/goods-fill-1212.md)), drill bit sets, cable ties and fridge
+magnets, lit and in their own materials
+([hardware-texture-1550](retail-prototype/hardware-texture-1550.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
 cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers,
 tea cups, espresso cup sets, travel cups, sippy cups, measuring jugs and party cups
