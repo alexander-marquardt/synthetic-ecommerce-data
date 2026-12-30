@@ -218,3 +218,97 @@ def test_every_retail_shape_is_in_a_redraw_group_or_says_why_not() -> None:
 def test_an_ungrouped_shape_is_named_and_a_held_one_is_not() -> None:
     shapes = {"widget": "kit_unknown", "shoe": "kit_footwear", "tin": "kit", "brownie_mix": "kit"}
     assert ro.ungrouped(shapes) == ["kit:brownie_mix", "kit_unknown:widget"]
+
+
+def _issue(kit_: str, ptype: str, shape: str) -> int | None:
+    """The issue of the row's group, ``None`` when no group holds it."""
+    try:
+        return ro.group_of(_row(kit_, ptype, shape)).issue
+    except KeyError:
+        return None
+
+
+def test_each_type_a_fill_exception_lists_goes_to_the_issue_it_names() -> None:
+    """Two lists name a type's redraw issue: they agree, Desk included (gen#1516)."""
+    listed = json.loads((REPO / "tests/data/picture_fill_exceptions_1373.json").read_text())
+    wrong = {
+        (e["kit"], e["type"], e["shape"]): (got, e["issue"])
+        for e in listed["redraw"]
+        if (got := _issue(e["kit"], e["type"], e["shape"])) != e["issue"]
+    }
+    assert wrong == {}
+
+
+#: The flat ``realistic`` categories of 2026-12-30 (b26a1849) that fill half the area, so no fill
+#: redraw named them, by the open issue that gives them the textured style.
+TEXTURE = {
+    1195: ["kit:box Chocolate Box", "kit_dairy:yogurt Yogurt"],
+    1546: [
+        "kit_furniture:chest_of_drawers Chest of Drawers",
+        "kit_storage_furniture:bar_cabinet Drinks Cabinet",
+        "kit_decor_pieces:wall_art Wall Art",
+        "kit_bath_kitchen:tile Tile",
+        "kit_bath_kitchen:cabinet_pull Cabinet Hardware",
+    ],
+    1547: [
+        "kit_paper:toilet_roll Toilet Paper",
+        "kit_health_feminine:sanitary_pad_pack Sanitary Pads",
+        "kit_health_feminine:liner_pack Panty Liners",
+        "kit_health_care:pad_pack Incontinence Pads",
+        "kit_beauty_cotton:cotton_pad_pack Cotton Pads",
+        "kit_beauty_cotton:cotton_wool_bag Cotton Wool",
+        "kit_beauty:false_nails False Nails",
+        "kit_beauty:eye_patches Eye Patches",
+    ],
+    1548: [
+        "kit_books:book_cover Book",
+        "kit_office:spiral_notebook Spiral Notebook",
+        "kit_toys_learning:learning_toy Learning Toy",
+        "kit_toys_learning:craft_tub Arts and Crafts Kit",
+        "kit_toys_craft:craft_kit Arts and Crafts Kit",
+        "kit_toys:board_game Board Game",
+        "kit_toys_play:card_game Card Game",
+        "kit_toys:jigsaw Jigsaw Puzzle",
+        "kit_toys:role_play Role Play Toy",
+        "kit_toy_word_decoys:gift_card Gift Card",
+    ],
+    1549: [
+        "kit_large_appliances:fridge Fridge & Freezer",
+        "kit_large_appliances:dishwasher Dishwasher",
+        "kit_cooking:hob Hob",
+        "kit_cooking:built_in_oven Built-in Oven",
+        "kit_cooking:range_cooker Range Cooker",
+        "kit_electronics:tablet Tablet",
+    ],
+    1550: [
+        "kit_sewing_notions:sewing_pins Sewing Pins",
+        "kit_sewing_notions:sewing_needles Sewing Needles",
+        "kit_sewing_notions:embroidery_kit Embroidery Kit",
+        "kit_sewing:fabric Fabric",
+        "kit_costumes:costume Costume",
+        "kit_costumes:costume_mask Costume Mask",
+        "kit_costumes:novelty_headband Costume Accessory",
+        "kit_costumes:fake_mustache Costume Accessory",
+        "kit_goods:cable_ties Cable Ties",
+        "kit_drills:drill_bit_set Drill Bit Set",
+        "kit_large_appliances:fridge_magnet Fridge Magnets",
+    ],
+}
+
+
+@pytest.mark.parametrize("issue", sorted(TEXTURE))
+def test_a_flat_picture_that_fills_its_area_goes_to_its_texture_redraw(issue: int) -> None:
+    got = {}
+    for line in TEXTURE[issue]:
+        unit, ptype = line.split(" ", 1)
+        got[line] = _issue(unit.split(":")[0], ptype, unit.split(":")[1])
+    assert got == dict.fromkeys(TEXTURE[issue], issue)
+
+
+def test_a_technical_type_is_never_in_the_order() -> None:
+    """Motor Oil is bought on its viscosity grade: its picture is right as it is (gen#1516)."""
+    types = [
+        _row("kit_automotive", "Motor Oil", "fluid_jug"),
+        _row("kit_automotive", "Seat Cover", "seat_cover"),
+    ]
+    assert [r["type"] for r in ro.redraws(types)] == ["Seat Cover"]

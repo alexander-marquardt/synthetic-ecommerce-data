@@ -5,7 +5,8 @@ pack as the plain sheet and measured with #1111's method (``picture_fill_1129.me
 ``house_styles.TURN_AREA``), as #1129's sweep does. A row under 50% passes only when
 ``tests/data/picture_fill_exceptions_1373.json`` lists it: under ``redraw`` with its measured
 area and the open issue that owns its redraw, or under ``named_floor`` with the fill test that
-names its own measured floor. A new type drawn small, listed in neither, fails here.
+names its own measured floor, or under ``technical`` when the type is bought on its specification
+and so gets no redraw (gen#1516). A new type drawn small and unlisted fails here.
 
 A listed row may not fall below its listed area, and one that reaches 50% leaves the file, so
 the list only shrinks: docs/retail-prototype/fill-floor-1373.md.
@@ -25,6 +26,7 @@ ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
+from synthetic_ecommerce_data import picture_styles  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
     image_release,
@@ -37,6 +39,8 @@ FLOOR = 0.50
 #: A listed row may measure this much under its listed area before the test calls it a drop,
 #: so a shared helper's rounding does not red a type nobody redrew.
 SLACK = 0.01
+
+PARTS = ("redraw", "named_floor", "technical")
 
 Unit = tuple[str, str]
 
@@ -65,19 +69,18 @@ def common_rows(recs: list[dict]) -> dict[Unit, dict]:
 
 
 def load(path: Path = EXCEPTIONS) -> dict[str, dict[Unit, dict]]:
-    """The exceptions file's two lists, each keyed by ``(type, shape)``."""
+    """The exceptions file's lists, each keyed by ``(type, shape)``."""
     data = json.loads(path.read_text())
-    return {
-        part: {(e["type"], e["shape"]): e for e in data[part]} for part in ("redraw", "named_floor")
-    }
+    return {part: {(e["type"], e["shape"]): e for e in data.get(part, [])} for part in PARTS}
 
 
 def problems(measured: dict[Unit, dict], listed: dict[str, dict[Unit, dict]]) -> list[str]:
     """What the build and the exceptions file disagree on, one line each."""
     out = []
-    every = {**listed["redraw"], **listed["named_floor"]}
-    for unit in set(listed["redraw"]) & set(listed["named_floor"]):
-        out.append(f"{unit}: listed under both redraw and named_floor")
+    every = {unit: e for part in PARTS for unit, e in listed[part].items()}
+    held = collections.Counter(unit for part in PARTS for unit in listed[part])
+    for unit in sorted(u for u, n in held.items() if n > 1):
+        out.append(f"{unit}: listed under more than one of {', '.join(PARTS)}")
     for unit, row in sorted(measured.items()):
         entry = every.get(unit)
         if row["area"] >= FLOOR:
@@ -133,6 +136,14 @@ def test_every_redraw_entry_names_an_issue_and_its_measured_area():
     for unit, e in load()["redraw"].items():
         assert isinstance(e.get("issue"), int) and e["issue"] > 1129, unit
         assert 0 <= e["area"] < FLOOR, unit
+
+
+def test_a_technical_type_has_no_redraw_issue_and_a_realistic_one_is_not_excused():
+    styles = picture_styles.stored()
+    listed = load()
+    assert [u for u in listed["redraw"] if styles[u[0]].style == "technical"] == []
+    assert [u for u in listed["technical"] if styles[u[0]].style != "technical"] == []
+    assert [u for u, e in listed["technical"].items() if "issue" in e] == []
 
 
 @pytest.mark.parametrize("unit", sorted(load()["named_floor"]), ids=lambda u: f"{u[0]}-{u[1]}")

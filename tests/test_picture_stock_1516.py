@@ -144,3 +144,17 @@ def test_each_row_stands_in_the_section_of_its_style_and_reading() -> None:
         strict=True,
     ):
         assert f"\n| {name} |" in section
+
+
+def test_the_page_names_the_ten_to_redraw_first_by_demo_slots_then_products() -> None:
+    names = [f"Type {i:02}" for i in range(12)]
+    types = [_row(n, "kit_footwear", 100 - i) for i, n in enumerate(names)]
+    types += [_row("Fruit", "kit_produce", 900, flat=False), _row("bolt_hex", "industrial/f", 900)]
+    styles = STYLES | {n: Style("realistic", "rule", "retail") for n in names}
+    hits = {"queries": {"q": [["r", "Type 11", "s", 2], ["r", "Type 05", "s", 7],
+                              ["r", "bolt_hex", "s", 3]]}}  # fmt: skip
+    text = ps.page(ps.stock(types, styles, hits, {1190}), "abc123")
+    _, _, after = text.partition("## The ten to redraw first\n")
+    ten = [line.split(" (")[0] for line in after.split("\n## ")[0].splitlines() if ". " in line]
+    order = ["Type 05", "Type 11", *names[:5], *names[6:9]]
+    assert [t for t in ten if t[0].isdigit()] == [f"{i}. {n}" for i, n in enumerate(order, 1)]
