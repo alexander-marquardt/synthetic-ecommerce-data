@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from synthetic_ecommerce_data.domains.retail import dark_blues
+from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
 
 _CHOC = ("Crunchworth", "Pantry Mill", "Hearth & Table", "Barrowby Kitchen")
@@ -824,4 +825,6 @@ FAMILIES: tuple[Family, ...] = (
            _COLA_PACKS, _COLAS, (GOGA_COLA,), 0.003, depth=True, models=(GOGA_COLA,)),
     Family("SLC", _p("Drinks", "Soft Drinks"), "{line} {flavor}", "Soft Drink", "soft_drink", "Cola", _A, "", 0.6,
            _COLA_PACKS, _COLAS, (SCHLEPSI_COLA,), 0.003, depth=True, models=(SCHLEPSI_COLA,)),
+    # The kinds Open Food Facts has and the store lacked (#1517), last on the depth stream.
+    *LUNCH_FAMILIES,
 )  # fmt: skip

@@ -89,11 +89,13 @@ def test_a_food_model_is_its_lead_word_and_at_most_one_style_word_of_its_kind(st
     # A one-brand family's own range words (#1380) are its brand's alone, as a lead word is; a
     # brand that is its own range (Goga Cola, #1462) is one name of two words.
     own = {b: f.models for f in FAMILIES if f.models for b in f.brands}
+    # A declared text-match decoy's range is named for a word of its query (#1517).
+    planted = {(f.product_type, name) for f in FAMILIES for _query, name, _flavor in f.decoys}
     bad = []
     for r in styles:
         spec = line_grammar._NUMBERED[line_grammar.family(r)]
         line = scale._line(r) or ""
-        if line in own.get(r["brand"], ()):
+        if line in own.get(r["brand"], ()) or (r["product_type"], line) in planted:
             continue
         lead, _, rest = line.partition(" ")
         if lead not in (*spec.leads, *spec.grocery_leads, *own.get(r["brand"], ())) or (
