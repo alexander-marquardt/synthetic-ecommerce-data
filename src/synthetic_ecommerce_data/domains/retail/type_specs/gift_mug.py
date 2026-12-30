@@ -55,3 +55,8 @@ SPEC = TypeSpec(
              "A 350 ml enamel mug with a rolled rim and a plain finish; wash it by hand."),
     ),
 )  # fmt: skip
+
+
+def everyday_ids() -> frozenset[str]:
+    """The mugs that are everyday mugs and good gifts too: filed at Gifts and at Home."""
+    return frozenset()
