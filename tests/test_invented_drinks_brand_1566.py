@@ -7,6 +7,8 @@ the two grocery build sizes. The drinks now sell under "Verrow & Vale", which th
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import pytest
 
 from synthetic_ecommerce_data.domains.retail import (
@@ -19,7 +21,7 @@ from synthetic_ecommerce_data.domains.retail import (
 )
 
 REAL, INVENTED = "Vine & Valley", "Verrow & Vale"
-SOURCES = {
+SOURCES: dict[str, Callable[[], list[dict]]] = {
     "grocery": grocery.build,
     "samples": lambda: samples.FOOD,
     "decoys": decoy_rows.docs,
