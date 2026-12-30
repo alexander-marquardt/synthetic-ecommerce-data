@@ -134,3 +134,38 @@ def test_a_knight_wears_mail_and_steel_and_a_princess_a_gold_crown() -> None:
     assert 'fill="url(#cos-mail)"' in knight
     assert 'fill="url(#cos-steel)"' in knight
     assert 'fill="url(#cos-gold)"' in _draw("costume", "theme", "princess")
+
+
+#: A detail whose color turns on the SKU's: its shape and value, a piece of its outline, then the
+#: SKU's color and the detail's, twice.
+DETAILS = [
+    ("costume", "theme", "witch", "M186,112 L214,132",
+     (("#2d2d33", "#ece6d8"), ("#f7f3e8", kit_costumes.DARK))),
+    ("costume", "theme", "skeleton", "M200,98 L200,214",
+     (("#2d2d33", kit_costumes.BONE), ("#f7f3e8", "#4a4a52"))),
+    ("costume", "theme", "vampire", "M150,96 L250,96 L300,346",
+     (("#2d2d33", kit_costumes.RED), (kit_costumes.RED, kit_costumes.DARK))),
+    ("costume", "theme", "satin cape", "M200.0,166.0 L214.3,204.3",
+     (("#2d2d33", kit_costumes.GOLD_PAINT), ("#f7f3e8", kit_costumes.RED))),
+    ("costume_mask", "style", "cat", "M150,260 L82,244",
+     (("#2d2d33", "#f4f1ea"), ("#f7f3e8", kit_costumes.DARK))),
+    ("costume_mask", "style", "venetian", kit_costumes.disc(200, 180, 9, 11),
+     (("#2d2d33", kit_costumes.RED), (kit_costumes.RED, "#3f6fb5"))),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("shape", "param", "value", "outline", "colors"), DETAILS)
+def test_a_detail_takes_a_color_that_shows_on_the_skus(
+    shape: str,
+    param: str,
+    value: str,
+    outline: str,
+    colors: tuple[tuple[str, str], tuple[str, str]],
+) -> None:
+    ours = {detail for _, detail in colors}
+    for base, detail in colors:
+        svg = kit.render(shape, kit.Fill("solid", base, "#ffffff"), params={param: value})
+        elements = re.findall(r"<path [^>]*>", svg)
+        drawn = [e for e in elements if f'd="{outline}' in e]
+        shown = {c for e in drawn for c in ours if f'"{c}"' in e}
+        assert shown == {detail}, (value, base)

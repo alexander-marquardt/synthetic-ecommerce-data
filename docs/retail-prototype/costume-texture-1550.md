@@ -29,7 +29,9 @@ A knight's sleeves are linked mail and the helmet is steel; a crown, a buckle an
 
 `tests/test_costume_texture_1550.py` holds every product of the three types to a highlight, a
 shadow and at least half of the product area at every pack it sells, in the SKU's color, and each
-theme and style to the material of its row. The sweep (`scripts/picture_fill_1129.py`) reads all
+theme and style to the material of its row. It also holds the details that change color to show
+on the SKU's: a witch's laces, a skeleton's bones, a vampire's lining, a cape's star, a cat's
+whiskers and a Venetian mask's gem. The sweep (`scripts/picture_fill_1129.py`) reads all
 four shapes as textured.
 
 Drill bit sets, cable ties and fridge magnets, the last slice of gen#1550, are still flat.
