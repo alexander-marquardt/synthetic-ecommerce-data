@@ -39,7 +39,7 @@ def _paths(doc: dict) -> list[tuple[str, ...]]:
 
 
 def _coating(doc: dict) -> str:
-    return next(a["value"] for a in doc["attributes"] if a["name"] == "Coating")
+    return str(next(a["value"] for a in doc["attributes"] if a["name"] == "Coating"))
 
 
 def _flat(key: str) -> list[dict]:
