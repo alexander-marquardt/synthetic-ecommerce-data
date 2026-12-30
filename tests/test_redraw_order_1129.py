@@ -223,9 +223,10 @@ def test_an_ungrouped_shape_is_named_and_a_held_one_is_not() -> None:
 def _issue(kit_: str, ptype: str, shape: str) -> int | None:
     """The issue of the row's group, ``None`` when no group holds it."""
     try:
-        return ro.group_of(_row(kit_, ptype, shape)).issue
+        issue: int = ro.group_of(_row(kit_, ptype, shape)).issue
     except KeyError:
         return None
+    return issue
 
 
 def test_each_type_a_fill_exception_lists_goes_to_the_issue_it_names() -> None:
