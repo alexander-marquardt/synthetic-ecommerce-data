@@ -70,6 +70,12 @@ def test_a_gift_mug_says_who_or_what_occasion_it_is_for(mugs: list[dict]) -> Non
     assert [d["product_id"] for d in gifts if "gift" not in _description(d).lower()] == []
 
 
+def test_the_barry_plotter_birthday_mug_is_a_gift_only_mug(mugs: list[dict]) -> None:
+    """The mug the maintainer asked for by name."""
+    named = [d for d in mugs if d["title"] == "Barry Plotter Birthday Mug"]
+    assert [_kind(d) for d in named] == ["gift"]
+
+
 def _slogan_rows() -> list:
     return [r for r in gift_mug.SPEC.rows if dict(r.params).get("design") == "slogan"]
 
