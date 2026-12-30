@@ -66,6 +66,7 @@ def test_every_bag_fills_half_the_product_area_lit_and_shaded() -> None:
     packs, short = set(), []
     for name in DRAWN:
         rec = next(r for r in _records() if _name(r) == name)
+        assert rec["skus"], "a product is sold in at least one pack"
         for sku in rec["skus"]:
             got = pf.measure(_svg(rec, sku), pf.TURN_AREA)
             packs.add(sku.get("pack_size"))
@@ -89,7 +90,10 @@ def test_a_bag_shows_its_own_pieces_and_coat_in_the_window_and_in_front(name: st
 
 def test_a_bag_prints_its_product_its_pack_size_and_its_brands_mark() -> None:
     checked = set()
-    for rec in _records()[:40]:
+    recs = _records()[:40]
+    assert recs, "the built templates hold nuts and popcorn"
+    for rec in recs:
+        assert rec["skus"], "a product is sold in at least one pack"
         for sku in rec["skus"]:
             svg = _svg(rec, sku)
             words = re.findall(r"<text[^>]*>([^<]*)</text>", svg)
@@ -131,3 +135,50 @@ def test_a_new_flavor_draws_its_piece_by_name_and_an_unknown_one_is_refused() ->
     assert set(coats) == {"caramel", "salt"}
     with pytest.raises(ValueError, match="Rice Crackers"):
         kit_snacks.contents("Rice Crackers")
+
+
+def _bag(paint: str = "url(#p)", pattern: str = "solid", label: str | None = None, **own) -> str:
+    from synthetic_ecommerce_data.domains.retail import kit, kit_snacks
+
+    fill = kit.Fill(base="#c98a2b", pattern=pattern)
+    return "".join(kit_snacks.snack_bag(paint, fill, label, **own))
+
+
+def _pieces(svg: str) -> set[str]:
+    return set(re.findall(r'<g class="piece (\w+)"', svg))
+
+
+def test_a_bag_holds_what_its_row_names_else_its_label_else_mixed_nuts() -> None:
+    assert _pieces(_bag(label="Coconut Chips", snack="Roasted Almonds")) == {"almond"}
+    assert _pieces(_bag(label="Coconut Chips")) == {"coconut"}
+    assert _pieces(_bag()) == DRAWN["Mixed Nuts"][0]
+
+
+def test_a_bag_with_no_brand_keeps_its_own_color_or_pattern_and_has_no_mark() -> None:
+    plain, striped = _bag(), _bag(pattern="stripe")
+    assert "brand-mark" not in plain + striped
+    assert "url(#p)" not in plain
+    assert "url(#p)" in striped
+    branded = _bag(pattern="stripe", brand="Crunchworth")
+    assert "url(#p)" not in branded and "brand-mark" in branded
+
+
+def test_the_teeth_of_both_seals_point_away_from_the_bag() -> None:
+    from synthetic_ecommerce_data.domains.retail import kit_snacks
+
+    for y, edge in ((58, 32), (332, 352)):
+        outline = kit_snacks._seal(y, edge, "#aa0000")[0]
+        teeth = {float(v) for v in re.findall(r"L[\d.]+,([\d.]+)", outline)}
+        farthest = max(teeth, key=lambda v: abs(v - y))
+        assert abs(farthest - y) > abs(edge - y), (y, edge, teeth)
+
+
+def test_only_a_snack_bag_takes_its_brand_and_contents_from_its_record() -> None:
+    from synthetic_ecommerce_data.domains.retail import snack_packs
+
+    drawing = {"shape": "snack_bag", "label": "Almonds"}
+    rec = {"brand": "Blue Heddon", "drawing": drawing}
+    assert snack_packs.params(rec) == {"brand": "Blue Heddon", "snack": "Almonds"}
+    named = rec | {"drawing": drawing | {"params": {"snack": "Roasted Almonds"}}}
+    assert snack_packs.params(named)["snack"] == "Roasted Almonds"
+    assert snack_packs.params(rec | {"drawing": drawing | {"shape": "bag"}}) == {}

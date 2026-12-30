@@ -73,11 +73,11 @@ BODY = "M84,56 L316,56 C322,120 340,190 338,262 Q337,306 326,334 L74,334 Q63,306
 Piece = Callable[[float, float, float, float, str, random.Random], list[str]]
 
 
-def _lit(d: str, color: str, extra: list[str] | None = None) -> list[str]:
+def _lit(d: str, color: str, extra: list[str]) -> list[str]:
     """A piece's outline in its color, its own marks, and the light over them."""
     return [
         _path(d, color, 1.2, stroke=_shade(color, 0.5)),
-        *(extra or []),
+        *extra,
         f'<path d="{d}" fill="url(#snack-light)" stroke="none"/>',
     ]
 
@@ -274,8 +274,8 @@ def snack_bag(
 ) -> list[str]:  # fmt: skip
     """A filled bag of ``snack``: see the module docstring. With no ``brand`` it is the flavor's
     own color (or its patterned ``paint``) and carries no mark; with no ``pack_size`` it prints
-    none and is drawn at the full weight's size."""
-    pieces, coats = contents(snack or label or "")
+    none and is drawn at the full weight's size; with nothing named it holds mixed nuts."""
+    pieces, coats = contents(snack or label or "Mixed Nuts")
     marks = kit._MARKS
     rng = random.Random(zlib.crc32(f"{snack}|{marks.get('line')}|{marks.get('ending')}".encode()))
     house = HOUSE_STYLES.get(brand or "")
@@ -298,7 +298,7 @@ def snack_bag(
             _path(_disc(118, 114, 25, 25), "#ffffff", LW_DETAIL),
             mark_svg(house.mark, 118, 114, 33, solid),
             "</g>",
-            *_panel(152, 80, 156, 70, label, 36),
+            *_panel(152, 80, 156, 70, label, 30),
         ]
     else:
         out += _panel(104, 80, 192, 70, label, 36)
