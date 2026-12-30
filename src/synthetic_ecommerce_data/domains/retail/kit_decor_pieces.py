@@ -1,9 +1,9 @@
 """Own-kind shapes for the décor types the kit could not draw (gen#1022, slice 6).
 
 Wall art, decorative objects, garden statues, faux florals and fountains, each in the kit's house
-style with the record's fill on the product itself. Wall art is a flat front drawing; the other
-four are drawn close up, lit from the left and shaded to the right, and fill half the product area
-(gen#1372). Each is drawn from the attributes a record states, as slices 1, 2 and 4's shapes
+style with the record's fill on the product itself. Wall art is a painted canvas seen from the
+front, lit, with its shadow on the wall (:mod:`kit_wall_art`, gen#1546); the other four are drawn
+close up, lit from the left and shaded to the right, and fill half the product area (gen#1372). Each is drawn from the attributes a record states, as slices 1, 2 and 4's shapes
 (:mod:`kit_home_furniture`, :mod:`kit_storage_furniture`, :mod:`kit_bath_kitchen`) are: the variant
 axis that changes how the piece looks is a param, the drawn count of panels, pieces and basins is
 the stated count, and the material shows as a texture of its own (stone speckled, metal and resin
@@ -45,6 +45,7 @@ from __future__ import annotations
 import math
 
 from synthetic_ecommerce_data.domains.retail import ground_shadow
+from synthetic_ecommerce_data.domains.retail import kit_wall_art as art
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -189,93 +190,6 @@ def _texture(material: str, x: float, y: float, w: float, h: float, base: str) -
 # --------------------------------------------------------------------------- wall art
 
 
-def _subject(subject: str, x: float, y: float, w: float, h: float, i: int) -> list[str]:
-    """A picture's subject inside its (x, y, w, h) area, in the kit's book colors; the ``i``-th
-    panel of a set carries on where the one before it left off."""
-    cx, cy = x + w / 2, y + h / 2
-    if subject == "abstract":
-        return [
-            _ellipse(
-                x + w * 0.35, y + h * 0.4, w * 0.25, h * 0.18, BOOKS[i % len(BOOKS)], LW_DETAIL
-            ),
-            _ellipse(
-                x + w * 0.62,
-                y + h * 0.58,
-                w * 0.2,
-                h * 0.22,
-                BOOKS[(i + 2) % len(BOOKS)],
-                LW_DETAIL,
-            ),
-            _dot(
-                x + w * 0.3,
-                y + h * 0.75,
-                min(w, h) * 0.08,
-                BOOKS[(i + 4) % len(BOOKS)],
-                width=LW_DETAIL,
-            ),
-            _line(
-                f"M{x + w * 0.1:.1f},{y + h * 0.2:.1f} Q{cx:.1f},{y + h * 0.05:.1f} {x + w * 0.9:.1f},{y + h * 0.3:.1f}",
-                3,
-                "",
-                BOOKS[(i + 1) % len(BOOKS)],
-            ),
-            _line(
-                f"M{x + w * 0.15:.1f},{y + h * 0.9:.1f} Q{cx:.1f},{y + h * 0.7:.1f} {x + w * 0.85:.1f},{y + h * 0.88:.1f}",
-                2,
-                "",
-                BOOKS[(i + 3) % len(BOOKS)],
-            ),
-        ]
-    if subject == "landscape":
-        hz = y + h * 0.62
-        return [
-            _dot(x + w * (0.7 - 0.2 * i), y + h * 0.28, min(w, h) * 0.1, BOOKS[2], width=LW_DETAIL),
-            _path(
-                f"M{x:.1f},{hz:.1f} Q{x + w * 0.3:.1f},{hz - h * 0.25:.1f} {x + w * 0.6:.1f},{hz:.1f} Q{x + w * 0.8:.1f},{hz - h * 0.15:.1f} {x + w:.1f},{hz - h * 0.05:.1f} L{x + w:.1f},{y + h:.1f} L{x:.1f},{y + h:.1f} Q{x:.1f},{hz + h * 0.1:.1f} {x:.1f},{hz:.1f} Z",
-                BOOKS[3],
-                LW_DETAIL,
-            ),
-            _path(
-                f"M{x:.1f},{y + h * 0.8:.1f} Q{cx:.1f},{y + h * 0.7:.1f} {x + w:.1f},{y + h * 0.82:.1f} L{x + w:.1f},{y + h:.1f} L{x:.1f},{y + h:.1f} Q{x:.1f},{y + h * 0.9:.1f} {x:.1f},{y + h * 0.8:.1f} Z",
-                BOOKS[1],
-                LW_DETAIL,
-            ),
-            _line(
-                f"M{x + w * 0.15:.1f},{y + h * 0.18:.1f} Q{x + w * 0.2:.1f},{y + h * 0.14:.1f} {x + w * 0.25:.1f},{y + h * 0.18:.1f}",
-                1.5,
-            ),
-        ]
-    if subject == "botanical":
-        out = [
-            _line(
-                f"M{cx:.1f},{y + h * 0.92:.1f} Q{cx - w * 0.1:.1f},{cy:.1f} {cx + w * 0.05:.1f},{y + h * 0.1:.1f}",
-                2,
-                "",
-                BOOKS[3],
-            )
-        ]
-        for k in range(4):
-            ly = y + h * (0.25 + 0.17 * k)
-            side = 1 if (k + i) % 2 else -1
-            out.append(
-                _ellipse(cx + side * w * 0.14, ly, w * 0.14, h * 0.05, BOOKS[3], 1.2, rot=side * 25)
-            )
-        return out
-    # geometric: straight-edged blocks and a triangle, in the book colors
-    return [
-        _rect(x + w * 0.1, y + h * 0.1, w * 0.35, h * 0.35, BOOKS[(i + 1) % len(BOOKS)], LW_DETAIL),
-        _rect(
-            x + w * 0.52, y + h * 0.2, w * 0.38, h * 0.22, BOOKS[(i + 2) % len(BOOKS)], LW_DETAIL
-        ),
-        _path(
-            f"M{x + w * 0.15:.1f},{y + h * 0.9:.1f} L{cx:.1f},{y + h * 0.5:.1f} L{x + w * 0.85:.1f},{y + h * 0.9:.1f} Z",
-            BOOKS[(i + 4) % len(BOOKS)],
-            LW_DETAIL,
-        ),
-        _line(f"M{x + w * 0.1:.1f},{y + h * 0.48:.1f} L{x + w * 0.9:.1f},{y + h * 0.48:.1f}", 2),
-    ]
-
-
 def wall_art(
     paint: str,
     fill: Fill,
@@ -285,50 +199,36 @@ def wall_art(
     frame: str = "canvas",
 ) -> list[str]:
     """Exactly ``panels`` pieces (``class="panel"``) hung side by side on wires, each a picture of
-    its ``subject`` on the record's ground: a ``canvas`` wrapped round its stretcher (its edge
-    shows), a ``thin`` black frame, or a ``wide`` one (``class="frame"``, one a panel) round a mat
-    (``class="mat"``)."""
+    its ``subject`` painted on the record's ground: a ``canvas`` wrapped round its stretcher (its
+    side shows), a ``thin`` dark frame, or a ``wide`` one (``class="frame"``, one a panel) round a
+    mat (``class="mat"``). Each is lit from the left, its canvas woven, and throws a shadow on the
+    wall (:mod:`kit_wall_art`, gen#1546)."""
     _valid("wall_art", panels=panels, subject=subject, frame=frame)
     n = int(panels)
     gap, top, h = 18.0, 82.0, 236.0
     pw = (312 - (n - 1) * gap) / n
-    out: list[str] = []
+    out = [art.DEFS]
     for i in range(n):
         x = 44 + i * (pw + gap)
-        mid = x + pw / 2
-        out.append(
-            _line(
-                f"M{mid - pw * 0.3:.1f},{top + 10:.1f} L{mid:.1f},{top - 26:.1f} L{mid + pw * 0.3:.1f},{top + 10:.1f}",
-                1.4,
-            )
-        )
+        out += art.wall_shadow(x, top, pw, h)
+        out += art.hanger(x + pw / 2, top, pw * 0.3)
+        ix, iy, iw, ih = x, top, pw, h
         if frame == "canvas":
-            out.append(
-                _path(
-                    f"M{x + pw:.1f},{top:.1f} L{x + pw + 6:.1f},{top + 6:.1f} L{x + pw + 6:.1f},{top + h + 6:.1f} L{x + pw:.1f},{top + h:.1f} Z",
-                    _shade(fill.base, 0.2),
-                    LW_DETAIL,
-                )
-            )
-            out.append(
-                _path(
-                    f"M{x:.1f},{top + h:.1f} L{x + pw:.1f},{top + h:.1f} L{x + pw + 6:.1f},{top + h + 6:.1f} L{x + 6:.1f},{top + h + 6:.1f} Z",
-                    _shade(fill.base, 0.2),
-                    LW_DETAIL,
-                )
-            )
-            ix, iy, iw, ih = x, top, pw, h
+            out += art.canvas_sides(x, top, pw, h, fill.base)
         else:
-            band = 6.0 if frame == "thin" else 14.0
-            out.append(_rect(x, top, pw, h, METAL, LW, cls="frame"))
+            band = 8.0 if frame == "thin" else 14.0
+            out += art.frame(x, top, pw, h, band)
             ix, iy, iw, ih = x + band, top + band, pw - 2 * band, h - 2 * band
             if frame == "wide":
                 out.append(_rect(ix, iy, iw, ih, MAT, LW_DETAIL, cls="mat"))
+                out.append(art.inset_shadow(ix, iy, iw, ih, 4))
                 ix, iy, iw, ih = ix + 12, iy + 12, iw - 24, ih - 24
-        out.append(
-            _rect(ix, iy, iw, ih, paint, LW if frame == "canvas" else LW_DETAIL, cls="panel")
-        )
-        out += _subject(subject, ix, iy, iw, ih, i)
+        out.append(_rect(ix, iy, iw, ih, paint, LW_DETAIL, cls="panel"))
+        out += art.ground(ix, iy, iw, ih, fill.base, i)
+        out += art.subject(subject, ix, iy, iw, ih, i)
+        out += art.surface(ix, iy, iw, ih)
+        if frame != "canvas":
+            out.append(art.inset_shadow(ix, iy, iw, ih, 3))
     return out
 
 
