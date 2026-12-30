@@ -62,7 +62,7 @@ def test_every_pack_fills_half_the_area_lit_shaded_and_in_its_color(ptype: str) 
             svg = image_release.render(rec, sku, styled=False)
             svg = svg.decode() if isinstance(svg, bytes) else svg
             got = pf.measure(svg, pf.TURN_AREA)
-            base = export.drawing_spec(rec, sku)["drawing"]["base"]
+            base = export.drawing_spec(rec, sku)["swatch"]["hex"]
             colors.add(base)
             lit = got.highlight and got.shadow and not got.flat
             if got.cover < FLOOR or not lit or f'"{base}"' not in svg:
