@@ -12,6 +12,7 @@ KINDS = (
     "Plate", "Bowl", "Mug", "Cup", "Cup Set", "Cutlery", "Cutlery Set", "Dinner Set", "Glassware",
     "Tumbler", "Travel Cup", "Measuring Cup", "Paper Cup", "Party Cup", "Sippy Cup",
     "Baby Beakers", "Casserole Dish", "Storage Jar", "Lunch Box",
+    "Pitcher", "Food Tray", "Dish Rack", "Cutlery Drainer", "Tablecloth", "Placemat",
 )  # fmt: skip
 #: The lead word of a model.
 LEADS = (
