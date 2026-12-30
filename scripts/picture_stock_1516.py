@@ -33,6 +33,8 @@ SECTIONS = (
     ("technical", False, "Textured and technical"),
 )
 TO_FILE = "to file"
+#: How many flat ``realistic`` rows the page names as the first to redraw.
+FIRST = 10
 
 
 def demo_slots(types: list[dict], hits: dict) -> collections.Counter:
@@ -95,6 +97,12 @@ def counts(rows: list[dict]) -> dict[str, int]:
     }
 
 
+def first_to_redraw(rows: list[dict]) -> list[dict]:
+    """The flat ``realistic`` rows the demo shows most, then those with the most products."""
+    due = [r for r in rows if r["flat"] and r["style"] == "realistic"]
+    return sorted(due, key=lambda r: (-r["slots"], -r["products"], -r["skus"]))[:FIRST]
+
+
 def _table(rows: list[dict]) -> list[str]:
     lines = [
         "| category | kit: shape | products | SKUs | picture style | pictures | fill "
@@ -136,6 +144,18 @@ def page(rows: list[dict], commit: str) -> str:
         f"| of those, shown by the demo's seed queries | {c['due_in_demo']:,} |",
         f"| of those, with no open redraw issue | {c['due_to_file']:,} |",
     ]
+    first = first_to_redraw(rows)
+    if first:
+        lines += ["", "## The ten to redraw first", ""]
+        lines += [
+            "The flat `realistic` rows with the most top-12 slots, then the most products.",
+            "",
+        ]
+        lines += [
+            f"{i}. {r['type']} (`{r['kit']}`: {r['shape']}): {r['slots']} slots, "
+            f"{r['products']:,} products, {r['issue']}"
+            for i, r in enumerate(first, 1)
+        ]
     for style, flat, heading in SECTIONS:
         part = [r for r in rows if r["style"] == style and r["flat"] == flat]
         if part:

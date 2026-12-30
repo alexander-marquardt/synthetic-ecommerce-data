@@ -62,5 +62,11 @@ full-size build):
     uv run python scripts/picture_stock_1516.py --rows .agent/stock/rows.json \
         --open-issues .agent/open.json --commit <sha> --out docs/picture-stock-1516.md
 
-A row's redraw issue is the one its kit's group names in `scripts/redraw_order_1129.py`, when that
-issue is open.
+A row's redraw issue is the one its group names in `scripts/redraw_order_1129.py`, when that issue
+is open. A group that names the row's own shape (`kit:shape`) wins over the group of its whole kit.
+`to file` means no open issue covers the row: file one that asks for the textured style and for
+before/after pictures, and give the shape a group there. A `technical` type gets no redraw issue,
+flat or not, unless its picture is found broken.
+
+The page opens with the ten to redraw first: the flat `realistic` rows with the most top-12 slots,
+then those with the most products.

@@ -444,6 +444,11 @@ def _draw(text: str, pid: str) -> str:
     return _MARK.sub(lambda m: str(int(m[1]) + key % (int(m[2]) - int(m[1]) + 1)), text)
 
 
+def label_list(text: str, pid: str) -> list[str]:
+    """The comma-separated list ``text`` with its marks drawn for product ``pid``."""
+    return list(dict.fromkeys(_draw(i, pid) for i in _split(text)))
+
+
 def ingredients(family: str, flavor: str, pid: str) -> list[str] | None:
     """A flavor's list for product ``pid``: its head then its family's tail, or ``None``
     when the family carries no list."""
@@ -485,9 +490,10 @@ _BASE_ROWS = """
 almonds: almond; roasted almond; toasted almond
 brazil nuts: brazil nut
 cashews: cashew nut; roasted cashew nut
-hazelnuts: hazelnut; hazelnut paste; hazelnut praline
+hazelnuts: hazelnut; hazelnut paste; hazelnut praline; roasted hazelnut
 peanuts: peanut; peanut paste; peanut piece; roasted peanut
 walnuts: walnut
+pecans: pecan
 pine nuts: pine nut
 coconut: coconut; coconut chip; coconut extract; coconut milk; coconut oil; coconut water; coconut water concentrate; desiccated coconut
 oranges: orange peel; candied orange peel; orange flake; orange flavoring; orange juice; orange juice cell; orange juice from concentrate; orange oil; orange pulp; orange puree; seville orange; blood orange juice; orange zest; candied orange; mandarin orange; pressed orange
@@ -495,8 +501,9 @@ lemons: candied lemon peel; freeze-dried lemon; lemon curd; lemon curd filling; 
 limes: kaffir lime peel; lime juice
 lime leaves: lime leaf
 honey: acacia honey; clover honey; heather honey; honey; honey granule; honeycomb piece; orange blossom honey; wildflower honey
+maple syrup: maple syrup
 cocoa: cocoa butter; cocoa mass; cocoa mass (70% cocoa solids); cocoa powder
-chocolate: chocolate chip; dark chocolate chip; milk chocolate; milk chocolate chip; dark chocolate
+chocolate: chocolate chip; dark chocolate chip; milk chocolate; milk chocolate chip; dark chocolate; white chocolate chip
 milk: milk; whole milk; condensed skimmed milk; skimmed milk powder; whole milk powder; milk protein concentrate; pasteurised cows' milk; pasteurised semi-skimmed cows' milk; pasteurised skimmed cows' milk; pasteurised whole cows' milk
 cream: cream; double cream; pasteurised cream; cream powder; sour cream powder; sour cream
 cheese: cheese; cheddar cheese; cheese powder; edam cheese; emmental cheese; mozzarella cheese; soft cheese
@@ -514,6 +521,8 @@ rice: rice; rice flour; brown rice flour; cooked basmati rice; cooked brown rice
 maize: maize; maize flour; maize grit; maize starch; modified maize starch; popcorn kernel
 sweetcorn: sweetcorn; sweetcorn kernel
 rye: rye flour
+buckwheat: buckwheat flake; buckwheat flour
+spelt: spelt flake; wholemeal spelt flour
 quinoa: cooked quinoa
 soya: soya bean; soya flour; hulled soya bean; edamame soya bean; emulsifier (soya lecithin)
 sunflower: emulsifier (sunflower lecithin)
@@ -525,14 +534,15 @@ peppers: red pepper
 black pepper: black pepper
 paprika: paprika extract; smoked paprika; paprika
 chillies: chilli; chilli extract; chilli powder; red chilli
-sugar: sugar; icing sugar; caramelised sugar; sugar crystal
+sugar: sugar; icing sugar; caramelised sugar; sugar crystal; vanilla sugar
 glucose: dextrose; glucose syrup
 syrup: golden syrup; sugar syrup
 treacle: treacle
 molasses: molasses
 fudge: fudge piece
 tapioca: tapioca starch
-caramel: caramel color; caramel piece; caramel sauce; salted caramel piece; color (caramel); color (caramel e150d)
+caramel: caramel color; caramel piece; caramel sauce; salted caramel piece; color (caramel); color (caramel e150d); salted caramel sauce
+toffee: toffee piece
 apples: apple juice; apple juice concentrate; apple juice from concentrate; apple puree; dried apple; apple; pressed apple
 apricots: apricot puree
 bananas: banana puree; dried banana
@@ -543,12 +553,13 @@ cherries: cherry juice; glace cherry; black cherry; cherry; morello cherry; cher
 dates: date
 gooseberries: gooseberry puree
 grapes: concentrated grape juice; grape must
-mangoes: mango; mango puree
+mangoes: mango; mango puree; dried mango
 lychees: lychee juice
 passion fruit: passion fruit juice
 peaches: peache; peach puree
 pears: pear juice; pear puree
-pineapples: pineapple; pineapple juice; pineapple juice from concentrate; pineapple puree
+pineapples: pineapple; pineapple juice; pineapple juice from concentrate; pineapple puree; dried pineapple
+papayas: dried papaya
 plums: plum puree; damson puree
 raspberries: raspberry; raspberry juice; raspberry puree; freeze-dried raspberry; dried raspberry; raspberry jam
 strawberries: strawberry; strawberry jam; strawberry juice; strawberry piece; strawberry puree; dried strawberry; freeze-dried strawberry
@@ -563,7 +574,7 @@ olives: olive extract
 aubergines: aubergine
 broccoli: broccoli floret; broccoli
 carrots: carrot; roasted carrot
-chickpeas: chickpea; cooked chickpea
+chickpeas: chickpea; cooked chickpea; chickpea flour
 courgettes: courgette
 peas: garden pea; pea
 green beans: green bean
@@ -615,7 +626,7 @@ mackerel: mackerel
 salmon: salmon; smoked salmon
 sardines: sardine
 tuna: yellowfin tuna; skipjack tuna; tuna
-coffee: coffee extract; coffee oil; natural coffee aroma; dark roasted arabica coffee (brazil); dark roasted arabica coffee (colombia); dark roasted robusta coffee (vietnam); decaffeinated arabica coffee; decaffeinated robusta coffee; freeze-dried arabica coffee; freeze-dried robusta coffee; roasted arabica coffee (brazil); roasted arabica coffee (cauca); roasted arabica coffee (colombia); roasted arabica coffee (huila); roasted arabica coffee (narino); roasted arabica coffee (santander); roasted arabica coffee (tolima); roasted coffee (honduras); roasted coffee (peru); roasted coffee granule; roasted robusta coffee (vietnam)
+coffee: coffee extract; coffee oil; natural coffee aroma; dark roasted arabica coffee (brazil); dark roasted arabica coffee (colombia); dark roasted robusta coffee (vietnam); decaffeinated arabica coffee; decaffeinated robusta coffee; freeze-dried arabica coffee; freeze-dried robusta coffee; roasted arabica coffee (brazil); roasted arabica coffee (cauca); roasted arabica coffee (colombia); roasted arabica coffee (huila); roasted arabica coffee (narino); roasted arabica coffee (santander); roasted arabica coffee (tolima); roasted coffee (honduras); roasted coffee (peru); roasted coffee granule; roasted robusta coffee (vietnam); 100% arabica coffee
 black tea: black tea (assam); black tea (ceylon); black tea (kenya); black tea (malawi); black tea (rwanda); black tea
 green tea: green tea (gunpowder); green tea (sencha)
 hops: cascade hop; centennial hop; citra hop; english hop; fuggle hop; goldings hop; hop; hop extract; hop pellet; mosaic hop; saaz hop
@@ -771,7 +782,8 @@ NUTS = "nuts"
 NUT_ALLERGENS: frozenset[str] = frozenset({"peanuts", "tree nuts"})
 #: The ``ingredient_base`` values that are a nut: peanuts and the tree-nut rows of :data:`BASE`.
 NUT_BASES: frozenset[str] = frozenset(
-    {"peanuts", "almonds", "brazil nuts", "cashews", "hazelnuts", "walnuts", "pine nuts"}
+    {"peanuts", "almonds", "brazil nuts", "cashews", "hazelnuts", "walnuts", "pecans",
+     "pine nuts"}
 )
 
 
