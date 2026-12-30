@@ -699,6 +699,9 @@ sultanas: sultana
 riboflavin: riboflavin
 thiamin: thiamin
 iron: iron
+magnesium: magnesium
+potassium: potassium
+bicarbonate: bicarbonate
 calcium: calcium; calcium carbonate
 caffeine: caffeine
 aspartame: sweeteners (aspartame, acesulfame k)

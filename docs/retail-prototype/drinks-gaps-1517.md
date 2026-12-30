@@ -6,15 +6,16 @@ decoys are planted and what the check against OFF reads.
 
 | Kind | Products | Leaf | Sizes | Drawn by |
 |---|---|---|---|---|
-| Bottled Water | 41 | `Drinks > Water` | 500ml, 1.5L | `kit_cold_drinks.still_water` |
-| Iced Tea | 24 | `Drinks > Iced Tea` | 500ml, 1.5L | `kit_cold_drinks.iced_tea` |
-| Energy Drink | 24 | `Drinks > Energy Drinks` | 250ml, 500ml | `kit_cold_drinks.slim_can` |
-| Kombucha | 24 | `Drinks > Kombucha` | 330ml, 750ml | `kit_cold_drinks.kombucha` |
-| Flavored Milk | 24 | `Drinks > Flavored Milk` | 330ml, 1L | `kit_cold_drinks.flavored_milk` |
+| Bottled Water | 41 | `Drinks > Water` | 500ml, 1L, 1.5L | `kit_cold_drinks.still_water` |
+| Iced Tea | 24 | `Drinks > Iced Tea` | 500ml, 1L, 1.5L | `kit_cold_drinks.iced_tea` |
+| Energy Drink | 24 | `Drinks > Energy Drinks` | 250ml, 355ml, 500ml | `kit_cold_drinks.slim_can` |
+| Kombucha | 24 | `Drinks > Kombucha` | 330ml, 500ml, 750ml | `kit_cold_drinks.kombucha` |
+| Flavored Milk | 24 | `Drinks > Flavored Milk` | 330ml, 500ml, 1L | `kit_cold_drinks.flavored_milk` |
 
 `grocery_cold_drink_families.py` holds the families, their recipes, and their intro and storage
 sentences. Water has 10 flavors, the others 8 each. Every SKU states its flavor, pack size and
-ingredients, and flavored milk its milk allergen. The counts are outside every budget's total, so no
+ingredients, and flavored milk its milk allergen. Each list has at least five entries, as every
+food SKU's does: plain water names its minerals. The counts are outside every budget's total, so no
 other family's products move.
 
 ## The text-match decoys
@@ -35,7 +36,7 @@ other family's products move.
 ## The drawings
 
 Each picture is shaded and glossed: the bottle or can beside a glass of the drink in its flavor's
-own color, with what flavors it at the glass's foot. The larger size has its own drawing.
+own color, with what flavors it at the glass's foot. Each size has its own drawing.
 
 ## The check against Open Food Facts
 

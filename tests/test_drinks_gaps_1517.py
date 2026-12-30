@@ -76,7 +76,7 @@ def test_a_drink_kind_takes_no_budget_and_plants_its_decoys(skus):
     fams = [f for f in grocery.FAMILIES if f.product_type in KINDS]
     assert len(fams) == len(KINDS)
     budget = grocery.budgets(skus)
-    assert [budget[f.code] for f in fams] == [KINDS[f.product_type][2] * 2 for f in fams]
+    assert [budget[f.code] for f in fams] == [KINDS[f.product_type][2] * 3 for f in fams]
     built = grocery.build(skus)
     for fam in fams:
         assert len(fam.decoys) >= 2, fam.product_type
