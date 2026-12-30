@@ -73,6 +73,10 @@ class Family:
     # every budget's total, and every title leads with the brand, so adding one moves nothing else.
     models: tuple[str, ...] = ()
 
+    # The products a build of ``grocery.TARGET`` SKUs or more holds, set by the family itself (#1517):
+    # outside every budget's total too, so adding one moves nothing else.
+    styles: int = 0
+
     @property
     def brand_range(self) -> bool:
         """Whether the brand is its own range (``models`` names it, #1462): each flavor is one
