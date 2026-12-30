@@ -15,7 +15,7 @@ the range grows by authored rows. `tests/test_retail_beauty_214.py` holds the ta
 | Setting Spray (`setting_spray`) | Make-Up > Face > Setting Sprays | finish, skin type | size (ml) | `setting_spray` nozzle |
 | Serum (`serum`) | Skincare > Serums | active, skin concern | size (ml) | `serum` form |
 | Face Mask (`face_mask`) | Skincare > Face Masks | mask type, skin concern | pack count | `face_mask` mask |
-| Eye Patches (`eye_patches`) | Skincare > Eye Patches | patch type, skin concern | pack count | `eye_patches` patch |
+| Eye Patches (`eye_patches`) | Skincare > Eye Patches | patch type, skin concern | pack count | `eye_patches` patch, one sachet per pair |
 | Body Mist (`body_mist`) | Fragrance > Body Mists | fragrance family | scent x size (ml) | `body_mist` cap |
 | Aftershave (`aftershave`) | Fragrance > Aftershave | fragrance family, concentration | size (ml) | `aftershave` cap |
 | Talc (`talc`) | Bath & Body > Talc | scent | size (g) | `talc` lid |
@@ -26,7 +26,9 @@ is a third SKU axis (`LRow`), exported as the `scent` option beside the size. A 
 shades are a declared exception to the six main colors (`main_colors.EXCEPTIONS`); every other
 type is sold in one pack and carries no color. A drawing never prints a size or a count. Each type but
 the eye patches is drawn at one size whatever the pack holds, filling over half the product area
-([personal-care-fill-1207.md](retail-prototype/personal-care-fill-1207.md)).
+([personal-care-fill-1207.md](retail-prototype/personal-care-fill-1207.md)). A pack of eye patches
+draws its sachets, one per pair, up to 24
+([cotton-nails-patches-1547.md](retail-prototype/cotton-nails-patches-1547.md)).
 
 A sun cream's SPF (15, 30 and 50) is a second SKU axis (`LRow`), exported as the `spf` option
 beside the size, and its area (face or body) is an attribute and its leaf, so `SPF 30 body sun
@@ -124,7 +126,7 @@ in the top 12.
 
 ## False nails (gen#751)
 
-`false_nails` (`type_specs/false_nails.py`, leaf `Nails > False Nails`, shape `false_nails` with the param `tip`) gives `nails` its second real meaning: the hardware is under `Fasteners > Nails` ([adding-a-type.md](adding-a-type.md#nails-three-kinds-three-leaves-gen751)). Five styles from three brands, tip shape and nail length as attributes, each style in two colors and packs of 24 and 30, so 20 SKUs, and three decoys. The six main colors are spread across the styles. The titles hold both `Nails` and `Nail` (`Oval False Nail Set`), and the descriptions say `fake nails`. `tests/test_nails_751.py` holds them.
+`false_nails` (`type_specs/false_nails.py`, leaf `Nails > False Nails`, shape `false_nails` with the params `tip` and `units_per_pack`: one tray that holds the 24 or 30 nails sold, [cotton-nails-patches-1547](retail-prototype/cotton-nails-patches-1547.md)) gives `nails` its second real meaning: the hardware is under `Fasteners > Nails` ([adding-a-type.md](adding-a-type.md#nails-three-kinds-three-leaves-gen751)). Five styles from three brands, tip shape and nail length as attributes, each style in two colors and packs of 24 and 30, so 20 SKUs, and three decoys. The six main colors are spread across the styles. The titles hold both `Nails` and `Nail` (`Oval False Nail Set`), and the descriptions say `fake nails`. `tests/test_nails_751.py` holds them.
 
 ## Cotton pads, buds and wool (gen#1112)
 
@@ -138,9 +140,9 @@ them, and each value draws a different figure:
 
 | Type | Shape | Axes the title shows | SKUs | At the ceiling |
 |---|---|---|---|---:|
-| Cotton Pads | `cotton_pad_pack`: a clear bag with a stack of pads seen through its front, the front pad round, oval or square, quilted with a grid, smooth, or dotted | `pad_shape` (Round, Oval, Square), `pad_texture` (Quilted, Smooth, Exfoliating) | a bag of 50 to 150 (`piece_count`) | 121 |
+| Cotton Pads | `cotton_pad_pack`: a clear film bag ([cotton-nails-patches-1547](retail-prototype/cotton-nails-patches-1547.md)) with a stack of soft pads seen through its front, the front pad round, oval or square, quilted with a grid, smooth, or dotted | `pad_shape` (Round, Oval, Square), `pad_texture` (Quilted, Smooth, Exfoliating) | a bag of 50 to 150 (`piece_count`) | 121 |
 | Cotton Buds | `cotton_bud_tub`: a round tub with two rows of buds, each on a white paper or a ringed bamboo stem, with a rounded, a pointed or a bulb tip | `bud_stem` (Paper, Bamboo), `bud_tip` (Standard, Precision, Safety) | a tub of 56 to 500 (`piece_count`) | 84 |
-| Cotton Wool | `cotton_wool_bag`: a soft bag with balls, a folded pleat or a rolled sheet in its window, and a leaf for organic | `wool_form` (Balls, Pleat, Roll), `cotton_grade` (Pure, Organic) | a bag of 50 g to 400 g (`net_weight_g`) | 55 |
+| Cotton Wool | `cotton_wool_bag`: a film bag with fluffy balls, a folded pleat or a rolled sheet in its window, unbleached and with a leaf for organic | `wool_form` (Balls, Pleat, Roll), `cotton_grade` (Pure, Organic) | a bag of 50 g to 400 g (`net_weight_g`) | 55 |
 
 The 260 SKUs meet the issue's 250 for the three (`tests/test_retail_cotton_1112.py`). The
 templates carry four Beauty brands; derived styles may also carry the department's extra labels.
