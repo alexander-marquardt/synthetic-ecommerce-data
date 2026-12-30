@@ -33,6 +33,15 @@ _ROWS = [
         _ROOT,
     ),
     Row(
+        "lunch: a decoy takes a dealt range name",
+        "grocery.py",
+        "        if named:  #",
+        "        if False:  #",
+        f"{_T} -k text_match_decoys",
+        "a decoy's title holds a word of its query",
+        _ROOT,
+    ),
+    Row(
         "lunch: the off check ignores a product's brand",
         "off_check.py",
         '[("brand", title, b)',

@@ -84,6 +84,27 @@ def test_a_stated_count_takes_no_budget_from_another_family():
         assert budget["RDY"] == round(skus * ready.weight / rest)
 
 
+@pytest.mark.parametrize("skus", [grocery.TARGET, 50_000])
+def test_each_kind_plants_its_text_match_decoys(skus):
+    """A decoy's title holds a word of its query; its flavor, recipe and allergens do not."""
+    built = grocery.build(skus)
+    for fam in (f for f in grocery.FAMILIES if f.product_type in KINDS):
+        assert len(fam.decoys) >= 2, fam.product_type
+        for query, name, flavor in fam.decoys:
+            word, noun = query.split()
+            assert noun == fam.product_type.lower()
+            hits = [
+                r for r in built if r["product_type"] == fam.product_type and name in r["title"]
+            ]
+            assert len(hits) == 1, name
+            assert word in hits[0]["title"].lower().split()
+            assert hits[0]["title"].startswith(f"{hits[0]['brand']} {name} ")
+            for sku in hits[0]["skus"]:
+                assert sku["flavor"] == flavor
+                facts = (flavor, *sku["ingredients"], *sku.get("contains", ()))
+                assert not [f for f in facts if word in f.lower()], name
+
+
 def _dump(path: Path) -> Path:
     fields = ("product_name", "generic_name", "brands", "ingredients_text")
     rows = (
