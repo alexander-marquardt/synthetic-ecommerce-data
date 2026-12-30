@@ -38,7 +38,8 @@ ten as ten pens, side by side on their hang card
 rollerball, felt tip), which draws the tip, and `mechanism` (retractable, capped), which draws a
 click button or a cap. `pencil` takes `eraser` (yes, no): a ferrule and an eraser, or a dipped
 end. `spiral_notebook` takes `binding` (side bound, top bound), which puts the coil on the side or
-the top, and `ruling` (lined, squared, plain, dotted), printed on the cover panel.
+the top, and `ruling` (lined, squared, plain, dotted), printed on the cover panel; its cover, sheets
+and coil are lit from the upper left ([paper-goods-1548](paper-goods-1548.md)).
 `ring_binder` draws an open binder lying flat and takes `ring_type` (round ring, d-ring, slanted
 ring), the shape of the mechanism's rings. `document_folder` takes `closure` (elastic, press stud,
 zip): two elastic bands over the corners, a press stud on the flap, or a zip with its pull.

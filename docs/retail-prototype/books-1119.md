@@ -36,8 +36,10 @@ gen#623 (`tests/test_retail_scale.py`) read a title's leading name as a range, s
 for another brand's range would put that range under two brands.
 
 **Drawings.** `kit_books.py` draws one shape, `book_cover`: a book seen from the front, a little
-turned, with the page block behind, the spine in a darker shade and two bars where the title and
-author are printed. It takes `layout` (0 to 5: a top band, a foot band, an inset frame, a sash,
+turned, lit from the upper left. The back board and the edges of its pages show behind, the rounded
+spine throws its shadow on the cover, the emblem and the two bars where the title and author are
+printed throw their own, and a sheen crosses the cover
+([paper-goods-1548](paper-goods-1548.md)). It takes `layout` (0 to 5: a top band, a foot band, an inset frame, a sash,
 rules, a medallion) and `genre` (the leaf's emblem). A title's index in its leaf picks one of ten
 cover colors and one of six layouts, so no two titles of a leaf share a picture.
 
