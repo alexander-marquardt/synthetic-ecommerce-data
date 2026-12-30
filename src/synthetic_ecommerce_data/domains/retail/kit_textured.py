@@ -33,13 +33,14 @@ from synthetic_ecommerce_data.domains.retail.kit_garments import _dark
 
 
 def _light(gid: str, lit: float = 0.34, dark: float = 0.3) -> str:
-    """The gradient ``gid``: light from the upper left, shade at the lower right."""
+    """The gradient ``gid``: light from the upper left, shade at the lower right. It has no
+    ``<defs>`` of its own: a pack puts the drawing inside one."""
     return (
-        f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="1" y2=".55">'
+        f'<linearGradient id="{gid}" x1="0" y1="0" x2="1" y2=".55">'
         f'<stop offset="0" stop-color="#ffffff" stop-opacity="{lit:g}"/>'
         '<stop offset=".42" stop-color="#ffffff" stop-opacity="0"/>'
         '<stop offset=".58" stop-color="#000000" stop-opacity="0"/>'
-        f'<stop offset="1" stop-color="#000000" stop-opacity="{dark:g}"/></linearGradient></defs>'
+        f'<stop offset="1" stop-color="#000000" stop-opacity="{dark:g}"/></linearGradient>'
     )
 
 
