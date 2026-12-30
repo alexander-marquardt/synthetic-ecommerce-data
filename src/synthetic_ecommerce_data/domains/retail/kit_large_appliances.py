@@ -188,7 +188,7 @@ def dishwasher(paint: str, fill: Fill, label: str | None, kind: str = "full") ->
     x = 200 - w / 2
     foot = top + h - 14
     if kind == "tabletop":
-        out = [finish.LIGHT, _shadow(200, 344, 176), *_worktop(312, 26), finish.shade(x - 4, 314, w + 16, 8, 0.28, 4)]
+        out = [finish.LIGHT, _shadow(200, 344, 176), *_worktop(312, 26), finish.shade(x - 4, 314, 16 + w, 8, 0.28, 4)]
         out += [_rect(at, 302, 30, 13, BLACK, 3, 1) for at in (x + 14, x + w - 44)]
         out.append(_rect(x, top, w, h - 8, _shade(fill.base, 0.45), 6))
         foot = top + h - 9
