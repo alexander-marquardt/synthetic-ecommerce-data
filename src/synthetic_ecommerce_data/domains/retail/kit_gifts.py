@@ -93,9 +93,8 @@ def gift_mug(
     slogan: str = "",
 ) -> list[str]:
     """A mug: a tapered body with its glaze shaded, a ring handle, the coffee inside, and a design
-    (a ``slogan`` printed in words, or its bars when the row names none, an ``initial``, a
-    ``pattern`` of dots). The shading and the material's marks are the textured style of the
-    produce and drinks kits (gen#1111, gen#1515)."""
+    (a ``slogan`` printed in words, an ``initial``, a ``pattern`` of dots). The shading and the
+    material's marks are the textured style of the produce and drinks kits (gen#1111, gen#1515)."""
     dark = _shade(fill.base, 0.3)
     out = [
         '<ellipse class="ground" cx="206" cy="318" rx="118" ry="12" fill="#000000" fill-opacity="0.16"/>',
@@ -132,12 +131,6 @@ def gift_mug(
         out += [_ell(x, y, r, r, dark, 0) for x, y, r in _SPECKS]
     if design == "slogan" and slogan:
         out += _slogan(slogan)
-    elif design == "slogan":
-        out += [
-            _rect(140, 170, 120, 14, PAPER2, 7, 1.6),
-            _rect(158, 198, 84, 14, PAPER2, 7, 1.6),
-            _rect(146, 226, 108, 14, PAPER2, 7, 1.6),
-        ]
     elif design == "initial":
         out += [
             _ell(200, 208, 42, 42, PAPER2, 2),
