@@ -64,7 +64,10 @@ def _svg(rec: dict, sku: dict) -> str:
 def test_every_format_and_pack_is_lit_shaded_and_fills_half_the_product_area(shape: str) -> None:
     field, sold = SOLD[shape]
     seen, read, short = set(), {}, []
-    for rec in _sample(shape):
+    sample = _sample(shape)
+    assert sample, "the catalog has products of each shape"
+    for rec in sample:
+        assert rec["skus"], "every product is sold as at least one SKU"
         for sku in rec["skus"]:
             seen.add(sku[field])
             svg = _svg(rec, sku)
