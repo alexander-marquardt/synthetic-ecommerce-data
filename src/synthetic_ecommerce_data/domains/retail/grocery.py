@@ -729,8 +729,8 @@ def build(skus: int = TARGET, seed: int = 0) -> list[dict]:
                 flavors = [next(f for f in fam.flavors if f.name == name) for name in names]
                 add(fam, offset, fam.brands[offset % len(fam.brands)], flavors, list(fam.packs),
                     may, False, decoy=True)  # fmt: skip
-        for k, (_query, name, flavor) in enumerate(fam.decoys):
-            own = [next(f for f in fam.flavors if f.name == flavor)]
+        for k, (_query, name, flavor_name) in enumerate(fam.decoys):
+            own = [next(f for f in fam.flavors if f.name == flavor_name)]
             add(fam, k, fam.brands[k % len(fam.brands)], own, list(fam.packs), "", False,
                 decoy=True, named=name)  # fmt: skip
         rng = dealt
