@@ -163,7 +163,7 @@ FAMILIES: tuple[Family, ...] = (
            (F("Sea Salt", "#3b6fb6"), F("Cheese & Onion", "#2f6b52", "M"), F("Salt & Vinegar", "#3a8f6a"),
             F("Sweet Chilli", "#c8312e"), F("Smoky Bacon", "#8c3b2a"), F("Sour Cream & Chive", "#7ab648", "M")),
            _SNACK, 0.04, may=((3, ""), (1, "GM")), per_style=(3, 6)),
-    Family("NUT", _p("Biscuits & Snacks", "Nuts & Popcorn"), "{line} {flavor}", "Nuts & Popcorn", "bag",
+    Family("NUT", _p("Biscuits & Snacks", "Nuts & Popcorn"), "{line} {flavor}", "Nuts & Popcorn", "snack_bag",
            "Snacks", _A, "BC", 1.8, ("100g", "200g"),
            (F("Salted Peanuts", "#c48a3a", "P"), F("Honey Roast Cashews", "#d9a441", "Th"),
             F("Mixed Nuts", "#9a6a44", "TP"), F("Sweet & Salty Popcorn", "#f2e6c8"),

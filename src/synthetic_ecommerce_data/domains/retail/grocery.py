@@ -62,6 +62,7 @@ from synthetic_ecommerce_data.domains.retail import (
     kit_grocery,  # noqa: E402,F401 -- registers bar and bag
     kit_pile_look,
     kit_punnet,  # noqa: E402,F401 -- registers punnet
+    kit_snacks,  # noqa: E402,F401 -- registers snack_bag (gen#1515)
     kit_soft_drinks,  # noqa: E402,F401 -- registers soft_drink (gen#1127)
     line_grammar,
     range_ownership,
@@ -443,6 +444,8 @@ def _drawing(
             (p for w, p in (("Buttons", "buttons"), ("Peanuts", "peanuts")) if w in flavor.name),
             "bites",
         )
+    if shape == "snack_bag":  # a bag shows the nuts or popcorn it holds and its size (gen#1515)
+        marks |= {"snack": flavor.name, "pack_size": pack["pack_size"]}
     if shape in DAIRY_PARAMS:  # a SKU draws its own fat level and size (gen#1128)
         own = {"flavor": flavor.name, "pack_size": pack["pack_size"]}
         marks |= {k: own[k] for k in DAIRY_PARAMS[shape]}
