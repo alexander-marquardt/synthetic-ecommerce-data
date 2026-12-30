@@ -2,7 +2,8 @@
 
 A breadth type (``derivable``): the title shows the liner's length and its scent, and the scaled
 build draws more packs by swapping them. A SKU is a pack of 16 to 60 liners (``piece_count``). The
-drawing is a flat box with one liner in front, drawn to its length, a sprig for a fresh scent and a leaf for aloe
+drawing is a box overwrapped in glossy film with one quilted liner in front, drawn to its length, a
+sprig for a fresh scent and an aloe plant for aloe
 (:func:`kit_health_feminine.liner_pack`).
 """
 
