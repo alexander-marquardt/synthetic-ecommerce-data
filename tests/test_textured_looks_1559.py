@@ -71,11 +71,14 @@ def test_a_red_collar_is_drawn_on_the_collar_itself():
     assert " Q" in part, "the collar's own curve, not a band across the neck"
 
 
-def test_an_olive_tree_in_hessian_is_wrapped_and_a_potted_one_is_not():
+def test_a_tree_sold_in_hessian_or_bare_root_is_wrapped_and_a_potted_one_is_not():
     svgs = {
         r["title"]: image_release.render(r, r["skus"][0], styled=False).decode()
         for r in _templates(("Plant", "potted_tree"))
     }
     soil = 'fill="#4a3a2c"'
-    assert soil not in svgs["Olive Tree in Hessian Gift Bag"]
+    bare = {title for title in svgs if "Bare Root" in title}
+    assert bare == {"Bramley Apple Tree, Bare Root", "Fiesta Apple Tree, Bare Root"}
+    wrapped = {title for title, svg in svgs.items() if soil not in svg}
+    assert wrapped == bare | {"Olive Tree in Hessian Gift Bag"}
     assert soil in svgs["Olive Tree in Terracotta Pot"]
