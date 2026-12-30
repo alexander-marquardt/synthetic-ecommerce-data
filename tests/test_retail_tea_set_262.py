@@ -56,10 +56,16 @@ def test_the_jug_and_the_pot_end_on_the_same_line() -> None:
     assert jug[2] == pot[2]
 
 
+def _number(tag: str, name: str) -> float:
+    found = re.search(rf' {name}="([\d.]+)"', tag)
+    assert found, f"{tag} has no {name}"
+    return float(found.group(1))
+
+
 def test_a_shelf_lies_under_the_jug_and_the_pot_at_that_line() -> None:
     jug, pot = _jug_and_pot()
     shelves = [
-        [float(re.search(rf' {k}="([\d.]+)"', tag).group(1)) for k in ("x", "y", "width")]
+        [_number(tag, name) for name in ("x", "y", "width")]
         for tag in re.findall(r'<rect [^>]*class="shelf"[^>]*>', _svg())
     ]
     # the cups and saucers have a shelf of their own, lower down
