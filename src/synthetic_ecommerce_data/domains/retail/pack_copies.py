@@ -122,11 +122,13 @@ OWN_COUNT = ("count", "pieces", "units")
 #: A soft drink's multipack draws its own cans, in two rows under a card carrier, and a beer's
 #: 4-pack its own cans or bottles (gen#1127). A pack of hangers is its nested stack at full size,
 #: its count printed on it: six shrunken lone hangers filled a fifth of the area (gen#1212).
+#: A pack of false nails is one tray that holds that many nails (gen#1547).
 SELF_DRAWN_SHAPES = frozenset(
     {
         "anti_vibration_mat",
         "beer",
         "chocolate_bar",
+        "false_nails",
         "hangers",
         "produce_pile",
         "side_table",

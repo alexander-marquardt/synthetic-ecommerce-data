@@ -286,7 +286,9 @@ ball of segments in its opened foil;
 headbands and fake mustaches are lit and drawn in the material each states
 ([costume-texture-1550](retail-prototype/costume-texture-1550.md)); nuts, popcorn and coconut chips
 draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
-[nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); toilet paper is a soft embossed or
+[nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); books and spiral notebooks show their
+page edges, a lit cover and a shaded spine or coil
+([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
 quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do bar stools, office
@@ -745,10 +747,12 @@ each once, so both category facets count a mug once and a filter on either path 
 The flat `text` holds the primary path and then the nodes each further path adds, each once
 (`standard.flat_documents`, gen#606), so a search reaches a mug at either path as well.
 The decoy mugs of `decor_rows.py` (an ornament, a thank-you card) keep their one Home path; other
-drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet filed twice. The
-eyewear already in the catalogue, industrial protective glasses among it, is filed under
-`Eyewear` too: [eyewear-1520.md](retail-prototype/eyewear-1520.md).
-`tests/test_retail_mug_paths_602.py` pins it. The retail loader in
+drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet filed twice;
+`tests/test_retail_mug_paths_602.py` pins it. The eyewear already in the catalogue, industrial
+protective glasses among it, is filed under `Eyewear` too:
+[eyewear-1520.md](retail-prototype/eyewear-1520.md). A leather gardening glove is filed at
+`Garden > Garden tools > Gardening gloves` and at `Workshop & safety > Safety > Hand protection > Work gloves`
+([gloves-sections-1521](retail-prototype/gloves-sections-1521.md)). The retail loader in
 `elastic/prism-retail-and-industrial` builds `category_path_joined` as the same union
 (elastic/prism-retail-and-industrial-old#772).
 
