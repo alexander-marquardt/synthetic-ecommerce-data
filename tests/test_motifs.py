@@ -221,7 +221,7 @@ def test_an_unknown_range_is_refused() -> None:
 
 
 def test_every_line_prints_allowed_motifs_on_a_surface_that_takes_them() -> None:
-    assert len(prints.LINES) == 12
+    assert len(prints.LINES) == 13
     for line in prints.LINES:
         assert line.prints and line.plains, line.code
         for p in line.prints:
@@ -234,7 +234,7 @@ def test_every_line_prints_allowed_motifs_on_a_surface_that_takes_them() -> None
 
 def test_one_style_per_motif_in_a_line() -> None:
     keys = [prints.style_key(line, p) for line in prints.LINES for p in line.prints]
-    assert len(keys) == len(set(keys)) == 26
+    assert len(keys) == len(set(keys)) == 28
     two = next(line for line in prints.LINES if len(line.prints) == 2)
     a, b = two.prints
     assert prints.style_key(two, a) != prints.style_key(two, b)
@@ -256,7 +256,7 @@ def test_a_motif_its_range_may_not_print_is_refused() -> None:
 def test_a_print_doc_carries_its_print_and_its_ground_is_the_sku_color() -> None:
     docs = prints.docs()
     printed = [d for d in docs if prints.is_print(d)]
-    assert len(printed) == 26 and len(docs) == 102
+    assert len(printed) == 28 and len(docs) == 110
     for d in printed:
         draw = d["drawing"]
         assert d["pattern"] == "print" and draw["pattern"] == "print"

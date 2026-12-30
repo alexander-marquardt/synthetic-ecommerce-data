@@ -34,6 +34,7 @@ MAX_PRINT_SHARE = 0.25
 WHITE, NAVY, GREY, BLACK, SAGE = "#ffffff", dark_blues.NAVY, "#b9bec4", "#2a2a2e", "#9bb08f"
 CREAM, STONE, PINK, KHAKI, OAT = "#f3ead8", "#d9d0c1", "#f3c6cf", "#8a8456", "#e6dccb"
 ORANGE, LEMON, STEEL, GREEN = "#f28c28", "#f2d14b", "#8e9aa6", "#5f9a4a"
+CARROT = "#e8792b"
 
 ADULT_SIZES = ("XS", "S", "M", "L", "XL")
 KIDS_SIZES = ("3-4 Yrs", "5-6 Yrs", "7-8 Yrs", "9-10 Yrs")
@@ -127,8 +128,15 @@ def title(line: Line, p: Print) -> str:
     "Wrench Graphic Tee" for a placement graphic, "Wrenches Print Tee" for a repeat."""
     m = motifs.motif(p.motif)
     noun, kind = (m.label, "Graphic") if p.count == 1 else (m.plural, "Print")
-    kids = "Kids' " if line.audience == "kids" else ""
-    return f"{kids}{noun} {kind} {line.noun}{line.title_suffix}"
+    return f"{_title_head(line)}{noun} {kind} {line.noun}{line.title_suffix}"
+
+
+def _title_head(line: Line) -> str:
+    """The words a print's title starts with: ``Girls`` under Kids > Girls, as the girls' range
+    is titled, ``Kids'`` on any other kids line, nothing on an adult one."""
+    if line.audience != "kids":
+        return ""
+    return "Girls " if line.path[:2] == ("Kids", "Girls") else "Kids' "
 
 
 def _print_style(line: Line, p: Print) -> Style:
@@ -345,11 +353,29 @@ LINES: tuple[Line, ...] = (
              ("Plain Tea Dress", cw("Navy", NAVY), "A floaty tea dress with a tie waist."),
              ("Midi Tea Dress", cw("Sage", SAGE), "A midi tea dress with flutter sleeves."),
              ("Button Front Tea Dress", cw("Cream", CREAM), "A button front tea dress in crepe."),
+             ("Long Sleeve Tea Dress", cw("Black", BLACK), "A long sleeve tea dress in soft crepe."),
+             ("Short Sleeve Tea Dress", cw("Stone", STONE), "A short sleeve tea dress with a tie waist."),
+             ("Maxi Tea Dress", cw("Pink", PINK), "A maxi tea dress with a gathered skirt."),
          ), (
              _all_over("lemon", LEMON, (("White", WHITE),), code="LEMDRS",
                        description="A floaty tea dress in our lemon print: yellow lemons and green "
                        "leaves on white. The lemon print is back for summer."),
+             # gen#1511: a carrot print, never on an orange ground (gen#1510's orange dresses).
+             _all_over("carrot", CARROT, (("Cream", CREAM), ("Navy", NAVY)),
+                       description="A floaty tea dress in our carrot print: carrots with green tops "
+                       "all over a cream or navy ground."),
          ), ADULT_SIZES),
+    Line("DRSK", "dresses", "kids", "core", "dress", "Dress", "Little Fernby", "Clothing",
+         ("Kids", "Girls", "Dresses"), 16.0, (
+             ("Girls Cotton Sundress", cw("Pink", PINK), "A cotton sundress for girls with tie straps."),
+             ("Girls Jersey Dress", cw("Navy", NAVY), "A soft jersey dress for girls with short sleeves."),
+             ("Girls Frill Hem Dress", cw("Sage", SAGE), "A cotton dress for girls with a frill at the hem."),
+         ), (
+             # gen#1511: a carrot print, never on an orange ground (gen#1510's orange dresses).
+             _all_over("carrot", CARROT, (("White", WHITE), ("Navy", NAVY)),
+                       description="A cotton dress for girls in our carrot print: carrots with "
+                       "green tops all over a white or navy ground."),
+         ), KIDS_SIZES),
     Line("BEDK", "bedding", "kids", "core", "duvet", "Duvet Set", "Little Fernby", "Home",
          ("Home", "Bedding", "Kids' Bedding"), 20.0, (
              ("Kids' Cotton Bedding Set", cw("White", WHITE), "A single cover and pillowcase in cotton."),
