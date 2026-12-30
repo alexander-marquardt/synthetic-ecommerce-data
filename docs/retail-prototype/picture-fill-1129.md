@@ -33,7 +33,7 @@ things on the measuring side only, as gen#1111's one-off sweep did:
 | whole % | the share of the served 400 x 400 image that `<g class="product">` paints (the brand band, mark and frame are not the product) |
 | area % | the share of `house_styles.TURN_AREA` (344 x 334) that the plain-sheet drawing paints. Neither the paper nor the `ground` shadow counts. This is the measure behind gen#1111's 50% floor. |
 | area range | the area % over the packs drawn (most common, largest, smallest) |
-| flat | one solid color paints more than half of the figure, or the figure has no highlight and no shadow |
+| flat | the figure lacks a highlight or lacks a shadow; or one solid color paints more than half of it and gradients paint under a tenth. Corrected in gen#1516: see [picture-styles.md](../picture-styles.md#flat-or-textured) |
 | empty | the most common pack's area % is under 35% |
 | drawn to scale | a SKU drawing param the kit's own code reads is a dimension: its name is one (`diameter_cm`), or its values are lengths (a pizza's `pack_size`, `"12 inch"`) |
 | in scope | yes for every retail type. An industrial type is `out of scope (maintainer 11-21): drawn to scale` when its figure draws to a length, else yes; the hammers are the exception (see [The industrial rows](#the-industrial-rows)) |
@@ -111,6 +111,8 @@ A kit is the module that defines the shape: `kit.shapes()[shape]`'s module, such
 `kit_packs` or `belt`, or an industrial figure's module (`industrial/levels`).
 
 ## At the templates (c1a8d103)
+
+The flat counts here and in the next section are by the reading before gen#1516.
 
 There were 1,182 renders over 736 (product type, shape) rows and 96 kit modules, in 21 s on 32
 vCPUs. The median render took 0.6 ms and the p95 2.2 ms. Of the 736 rows, 481 are empty and 560
