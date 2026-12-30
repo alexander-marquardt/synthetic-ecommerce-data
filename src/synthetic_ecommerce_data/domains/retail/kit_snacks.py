@@ -244,10 +244,11 @@ def _coated(pieces: tuple[tuple[Piece, str], ...], coats: tuple[str, ...], i: in
     return [*body, f'<g transform="translate({x:.1f} {y:.1f})">', *top, "</g>"] if top else body
 
 
-def _pile(pieces, coats, rng: random.Random) -> list[str]:  # noqa: ANN001 -- :func:`contents`'s own
+def _pile(pieces: tuple[tuple[Piece, str], ...], coats: tuple[str, ...], rng: random.Random) -> list[str]:
     """The window's pile, back row first, each row set between the pieces of the one behind."""
     r = 19.5
-    out, i = [], rng.randrange(len(pieces))
+    out: list[str] = []
+    i = rng.randrange(len(pieces))
     for row, y in enumerate((172.0, 199.0, 226.0, 253.0, 280.0, 304.0)):
         for col in range(7 if row % 2 else 6):
             x = 200 + (col - (3 if row % 2 else 2.5)) * 37 + rng.uniform(-4, 4)
