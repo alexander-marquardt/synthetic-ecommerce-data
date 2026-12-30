@@ -7,7 +7,7 @@ item and some be both. Now the mugs come in three kinds:
 
 | Kind | Path | Products | SKUs (ceiling build) |
 |---|---|---|---|
-| Gift only | `Gifts > Mugs` | 14 | 84 |
+| Gift only | `Gifts > Mugs` | 15 | 90 |
 | Everyday only | `Home > Kitchen & dining > Drinkware > Mugs` | 87 | 209 |
 | Both | `Gifts > Mugs`, then the Home path | 7 | 42 |
 
@@ -15,8 +15,9 @@ item and some be both. Now the mugs come in three kinds:
   each tree. The two nodes overlap (the mugs at both paths) but neither holds all of the other.
 - **Gift mugs** (`type_specs/gift_mug.py`) print a slogan or an occasion: Have a Lovely Day,
   Happy Birthday, You're the Best, World's Okayest Boss, Thank You Teacher, Happy Retirement,
-  New Dad, Best Mum Ever, Best Grandad Ever, Mr and Mrs, Love You Lots, and two birthday mugs of
-  invented parody films, Star Warts and Lord of the Rinks (made-up names only). A personalised
+  New Dad, Best Mum Ever, Best Grandad Ever, Mr and Mrs, Love You Lots, two birthday mugs of
+  invented parody films, Star Warts and Lord of the Rinks (made-up names only), and a Barry
+  Plotter Birthday mug ([the range](barry-plotter-925.md)). A personalised
   initial mug is a gift mug too. Each description says who the mug is for and the occasion, and
   each says gift.
 - **Mugs at both paths** are the everyday mugs that are good gifts too (`gift_mug.EVERYDAY`): a

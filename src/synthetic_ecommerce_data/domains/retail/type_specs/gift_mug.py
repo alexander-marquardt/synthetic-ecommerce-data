@@ -4,7 +4,8 @@ The Gifts department held photo frames, keyrings, candles, wrapping paper and ba
 for a mug found none. The spec sells two kinds of mug, drawn by :func:`kit_gifts.gift_mug`:
 
 - **Gift mugs**, only at ``Gifts > Mugs``: a printed slogan or occasion (Happy Birthday, Thank
-  You Teacher, two birthday mugs of invented parody films) and a personalised initial. Each
+  You Teacher, two birthday mugs of invented parody films and one of the Barry Plotter films,
+  gen#925) and a personalised initial. Each
   description says who and what occasion the mug is for, and the slogan is printed, readable,
   on the drawing (its ``slogan`` param).
 - **Everyday mugs that are good gifts too** (:data:`EVERYDAY`): a handmade or gift-boxed mug, an
@@ -22,6 +23,7 @@ only. Every name here, the parody films' too, is invented.
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail import kit_gifts  # noqa: F401 -- registers gift_mug
+from synthetic_ecommerce_data.domains.retail.barry_plotter import NAME as BARRY_PLOTTER
 from synthetic_ecommerce_data.domains.retail.gifts_rows import (
     CALDERBY,
     DEPARTMENT,
@@ -106,6 +108,8 @@ SPEC = TypeSpec(
               "A 330 ml ceramic mug printed with Star Warts Birthday and a rocket of space toads, a birthday gift for a young fan of the Star Warts films."),
         _gift("GMGRINK", "Lord of the Rinks Birthday", CALDERBY, 10.0, "stoneware", 400,
               "A 400 ml stoneware mug printed with Lord of the Rinks Birthday and a pair of ice skates, a birthday gift for a fan of the Lord of the Rinks films."),
+        _gift("GMGBPLT", f"{BARRY_PLOTTER} Birthday", LANTERNBY, 10.0, "ceramic", 330,
+              f"A 330 ml ceramic mug printed with {BARRY_PLOTTER} Birthday, a birthday gift for a young fan of the {BARRY_PLOTTER} films."),
         # -- Everyday mugs that are good gifts too: Gifts > Mugs and Home (EVERYDAY) --
         _mug("GMGPATT", "Spotted Pattern Mug", THISTLE, 9.0, "pattern", "ceramic", 300, "Yes",
              "A 300 ml ceramic mug covered in small spots, with a comfortable handle."),
