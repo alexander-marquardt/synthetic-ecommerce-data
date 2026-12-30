@@ -108,3 +108,28 @@ def test_the_command_writes_the_page_from_the_sweeps_rows(tmp_path: Path) -> Non
     text = out.read_text(encoding="utf-8") if out.exists() else ""
     assert "| Chelsea Boots | `kit_footwear`: shoe | 3 |" in text
     assert "#1190 |" in text
+
+
+def test_each_row_stands_in_the_section_of_its_style_and_reading() -> None:
+    types = [
+        _row(f"{style} {flat}", "kit", 1, flat=flat)
+        for style in ("realistic", "technical")
+        for flat in (True, False)
+    ]
+    styles = {r["type"]: Style(r["type"].split()[0], "rule", "retail") for r in types}
+    hits = {"queries": {"q": [["r", "realistic True", "s", 1]]}}
+    rows = ps.stock(types, styles, hits, set())
+    assert ps.counts(rows)["due_in_demo"] == 1  # one slot is enough
+    sections = ps.page(rows, "abc123").split("\n## ")[1:]
+    assert [(s.split(":")[0].split("\n")[0], s.count("| `kit`: s |")) for s in sections] == [
+        ("Flat and realistic", 1),
+        ("Textured and realistic", 1),
+        ("Flat and technical", 1),
+        ("Textured and technical", 1),
+    ]
+    for section, name in zip(
+        sections,
+        ("realistic True", "realistic False", "technical True", "technical False"),
+        strict=True,
+    ):
+        assert f"\n| {name} |" in section
