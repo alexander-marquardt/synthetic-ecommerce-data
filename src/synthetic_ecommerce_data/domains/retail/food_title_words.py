@@ -26,9 +26,9 @@ _SWEET = frozenset({
 })  # fmt: skip
 #: The savory and everyday packed foods.
 _SAVORY = frozenset({
-    "Baby Food", "Bread", "Cereal", "Chutney", "Crisps", "Nuts & Popcorn", "Pasta", "Pickle",
-    "Pizza", "Porridge", "Ready Meal", "Rice & Grains", "Sauce", "Seasoning", "Tinned Food",
-    "World Food", "Yogurt",
+    "Baby Food", "Bread", "Cereal", "Chutney", "Crisps", "Dip", "Nuts & Popcorn", "Pasta", "Pickle",
+    "Pizza", "Porridge", "Ready Meal", "Rice & Grains", "Sandwich", "Sauce",
+    "Seasoning", "Soup", "Tinned Food", "World Food", "Yogurt",
 })  # fmt: skip
 #: The drinks with a label list that are not alcohol.
 _DRINK = frozenset({"Coffee", "Juice", "Plant Milk", "Soft Drink", "Tea"})
