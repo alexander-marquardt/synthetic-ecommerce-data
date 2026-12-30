@@ -228,6 +228,8 @@ def test_every_pack_above_24_is_its_outer_box_and_loose_items() -> None:
         if n <= pack_copies.MOST_DRAWN:
             continue
         for shape, (rec, sku) in found.items():
+            if pack_copies.copies(rec, sku) == 1:  # it draws its own count, as false nails do
+                continue
             svg = _svg(rec, sku)
             assert f'<g class="pack-box" data-count="{n}">' in svg, (shape, n)
             assert svg.count('class="pack-copy"') == pack_copies.LOOSE, (shape, n)
