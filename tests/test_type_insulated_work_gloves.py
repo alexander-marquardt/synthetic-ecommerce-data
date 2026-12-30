@@ -17,7 +17,9 @@ import pytest
 import type_gates
 from published import authored_attributes, authored_entries
 from synthetic_ecommerce_data.core import typespec
+from synthetic_ecommerce_data.core.drawing import draw_product
 from synthetic_ecommerce_data.domains.industrial import names, taxonomy
+from synthetic_ecommerce_data.domains.industrial.product_types.safety import work_gloves
 from test_attribute_names import CENSUS, OBSERVED
 from test_catalog_brands_voice import same_product_duplicates
 
@@ -94,6 +96,15 @@ def test_each_style_and_each_color_is_drawn_differently():
     line = module.LINES[0]
     colors = {repr(module.figure(_record(line, c)).figure.shapes) for c in MAIN_COLORS}
     assert len(colors) == len(MAIN_COLORS)
+
+
+def test_the_picture_is_painted_in_the_gloves_color():
+    # Read from the SVG: a figure can carry a fill the painter drops.
+    module = _module()
+    for line in module.LINES:
+        record = {**_record(line, line.color), "Material": line.material}
+        svg, _ = draw_product(module.KEY, "Tervasko", [record])[0]
+        assert f'fill="{work_gloves.COLORS[line.color]}"'.encode() in svg, line
 
 
 def _record(line, color: str) -> dict[str, str]:

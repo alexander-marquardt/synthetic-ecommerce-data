@@ -4807,13 +4807,13 @@
   },
   "drawings": {
    "count": 15360,
-   "bytes": 42026790,
+   "bytes": 41892262,
    "geometry": {
     "nominal": 187,
     "partial": 2764,
     "record": 12409
    },
-   "largest_bytes": 9611,
+   "largest_bytes": 7881,
    "largest_product_type": "insulated_work_gloves"
   },
   "dispersion": {

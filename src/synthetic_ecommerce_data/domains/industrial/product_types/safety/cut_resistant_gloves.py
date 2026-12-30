@@ -291,7 +291,8 @@ def pair(size: HandSize, dress: Dress, fill: str | None = None) -> Figure:
         def at(points: list[Point], dx: float = sign * APART * length, c: float = c, s: float = s):
             return [(x * c - y * s + dx, x * s + y * c) for x, y in points]
 
-        fig.poly(at(glove.outline), "part", fill)
+        # A ``part`` is painted in its material's color whatever its fill: a color needs ``handle``.
+        fig.poly(at(glove.outline), "handle" if fill else "part", fill)
         dress(fig, glove, at, sign > 0)
         fig.poly(at(glove.shade), "shade")
         fig.poly(at(glove.gloss), "gloss")
