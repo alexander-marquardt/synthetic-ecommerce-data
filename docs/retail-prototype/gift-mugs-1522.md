@@ -1,15 +1,15 @@
 # Gift mugs, everyday mugs and mugs that are both (gen#1522)
 
-Before this change, every mug sat at both `Home > Kitchen & Dining > Drinkware > Mugs` and
+Before this change, every mug sat at both `Home > Kitchen & dining > Drinkware > Mugs` and
 `Gifts > Mugs & drinkware`. A search for `mugs` reached only the Home node, because the Gifts node
 was not named Mugs. The maintainer asked that some mugs be gifts, some be like any other kitchen
 item and some be both. Now the mugs come in three kinds:
 
 | Kind | Path | Products | SKUs (ceiling build) |
 |---|---|---|---|
-| Gift only | `Gifts > Mugs` | 14 | GIFT_SKUS |
-| Everyday only | `Home > Kitchen & Dining > Drinkware > Mugs` | PLAIN_PRODUCTS | PLAIN_SKUS |
-| Both | `Gifts > Mugs`, then the Home path | 7 | BOTH_SKUS |
+| Gift only | `Gifts > Mugs` | 14 | 84 |
+| Everyday only | `Home > Kitchen & dining > Drinkware > Mugs` | 87 | 209 |
+| Both | `Gifts > Mugs`, then the Home path | 7 | 42 |
 
 - **The Gifts node is `Gifts > Mugs`** (`gifts_rows.MUG_PATH`), so the word `mugs` names a node in
   each tree. The two nodes overlap (the mugs at both paths) but neither holds all of the other.
@@ -23,8 +23,8 @@ item and some be both. Now the mugs come in three kinds:
   handmade glazed mug, a hand-thrown spotted mug, a satin glaze stoneware mug, a fine ceramic mug,
   the enamel mugs and a spotted pattern mug, several sold in a gift box or tin. `multi_path.py`
   gives a mug at `Gifts > Mugs` its Home path only when `gift_mug.everyday_ids()` names it.
-- **Everyday mugs** are every mug at the Home path (the tableware, Barry Plotter and kids' film
-  mugs among them, and the two decoys of `decor_rows.py`). None gets a second path.
+- **Everyday mugs** are every mug at the Home path (the tableware lines, the graphic mugs and the
+  Barry Plotter mugs among them, and the two decoys of `decor_rows.py`). None gets a second path.
 
 `tests/test_gift_mugs_1522.py` holds each mug to one of the three kinds, the SKU counts to the
 issue's sizes, the mugs at both paths to `EVERYDAY`, and each gift description to its recipient,
