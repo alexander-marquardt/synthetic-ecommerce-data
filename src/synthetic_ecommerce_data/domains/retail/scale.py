@@ -689,8 +689,7 @@ def build(skus: int, seed: int = 0) -> Scaled:
     held = 0  # the records' SKUs, kept as they come, not summed again a template (#1035)
     for r in tpls:
         if held >= skus:
-            label_lists.complete(records)
-            return Scaled(records, {})
+            return Scaled(label_lists.complete(records), {})
         records.append(r)
         held += r["sku_count"]
     base = derivable(tpls)

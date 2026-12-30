@@ -44,8 +44,8 @@ _ROWS = [
     Row(
         "label lists: a small build is not labeled",
         "scale.py",
-        "            label_lists.complete(records)\n            return Scaled(records, {})",
-        "            return Scaled(records, {})",
+        "return Scaled(label_lists.complete(records), {})",
+        "return Scaled(records, {})",
         f"{_T} -k stops_among_the_templates",
         "a build that ends among the templates carries the lists",
         _ROOT,

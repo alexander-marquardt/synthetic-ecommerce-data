@@ -139,6 +139,7 @@ def labeled(rec: dict) -> dict:
     }
 
 
-def complete(records: list[dict]) -> None:
-    """Label every covered style of ``records``, in place in the list."""
+def complete(records: list[dict]) -> list[dict]:
+    """Label every covered style of ``records``, in place in the list, and return the list."""
     records[:] = [labeled(r) for r in records]
+    return records
