@@ -223,7 +223,8 @@ filling at least half of the figure area ([drawings](drawings.md#breadth-types-f
   extents are the pre-100K ones, so one 14-5/8" outlier no longer draws every
   socket screw 2.5x smaller.
 * **Finish and material** are the part's fill (the finish's color, else the
-  bare material's) and its section hatch.
+  bare material's) and its section hatch. A part the figure fills with the
+  record's own `Color` (a level, a utility knife) shows that color instead.
 * **Small SVG**, written directly rather than through a figure library:
   about 2 KB a drawing. `figures.drawings` in `golden-catalog/stats.json` has
   the committed catalog's count, total and largest bytes and the largest's
