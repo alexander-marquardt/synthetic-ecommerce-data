@@ -10,8 +10,9 @@ is Socks, Sweatshirt and Foundation; slice 3 is Brogues, Running Shoes, Lipstick
 - **Cake**: two tiers on a board, white icing dripping over each, piped shells round each foot and
   two lit candles. The label wraps the lower tier.
 - **Plant**: a dense crown of single leaves, lit at the upper left, over a broad pot in the record's
-  color. An apple or an olive tree bears its fruit. The olive tree sold in a hessian gift bag
-  (`wrap="hessian"`) has its pot wrapped in sacking and tied with twine; the others no longer do.
+  color. An apple or an olive tree bears its fruit. Three trees are wrapped in sacking and
+  tied with twine (`wrap="hessian"`): the olive tree sold in a hessian gift bag and the two apple
+  trees sent bare root, which have no pot. The others stand in an open pot of soil.
 
 | Category | Fill before | Fill now |
 | --- | --- | --- |
