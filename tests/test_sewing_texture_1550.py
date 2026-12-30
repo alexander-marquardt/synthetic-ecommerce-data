@@ -59,8 +59,7 @@ def test_every_pack_fills_half_the_area_lit_shaded_and_in_its_color(ptype: str) 
     for rec in recs:
         assert rec["skus"], "a product is sold in at least one pack"
         for sku in rec["skus"]:
-            svg = image_release.render(rec, sku, styled=False)
-            svg = svg.decode() if isinstance(svg, bytes) else svg
+            svg = image_release.render(rec, sku, styled=False).decode()
             got = pf.measure(svg, pf.TURN_AREA)
             base = export.drawing_spec(rec, sku)["swatch"]["hex"]
             colors.add(base)
@@ -127,3 +126,20 @@ def test_a_polyester_shines_more_than_a_cotton_and_a_linen_shows_slubs() -> None
     )
     assert polyester.count("<path") == cotton.count("<path") + 6  # a gleam on each ply
     assert linen.count("<path") == cotton.count("<path") + 3  # slubs on each layer
+
+
+def test_a_canvas_is_a_coarser_grid_than_a_poplin() -> None:
+    canvas, poplin = (
+        sum(d.count("M") for d in _threads(_draw("fabric", style=s, material="cotton")))
+        for s in ("canvas", "poplin")
+    )
+    assert 0 < canvas < poplin
+
+
+def test_a_layer_of_fabric_is_shaded_only_under_another() -> None:
+    svg = _draw("fabric", style="poplin", material="cotton")
+    pressed = re.findall(r'<path class="thread" d="([^"]+)"[^>]* stroke="#000000"', svg)
+    assert len(pressed) == 2
+    # the top layer, drawn last, is lit to its edge
+    last = max(svg.index(d) for d in pressed)
+    assert svg.count('fill="url(#sew-fold)"', last) == 1
