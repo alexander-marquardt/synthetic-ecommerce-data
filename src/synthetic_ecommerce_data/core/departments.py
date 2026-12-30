@@ -35,6 +35,9 @@ RETAIL = (
     "Office & school",
     "Automotive",
     "Books",
+    #: Glasses of every kind (gen#1520): each is filed here as a further path and keeps its own
+    #: department, so no product's primary path starts here yet.
+    "Eyewear",
 )
 
 #: The industrial supplier's departments: the maintainer's three (2026-10-13), first kept as

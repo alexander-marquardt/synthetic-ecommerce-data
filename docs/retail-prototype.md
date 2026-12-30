@@ -734,7 +734,9 @@ each once, so both category facets count a mug once and a filter on either path 
 The flat `text` holds the primary path and then the nodes each further path adds, each once
 (`standard.flat_documents`, gen#606), so a search reaches a mug at either path as well.
 The decoy mugs of `decor_rows.py` (an ornament, a thank-you card) keep their one Home path; other
-drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet filed twice.
+drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet filed twice. The
+eyewear already in the catalogue, industrial protective glasses among it, is filed under
+`Eyewear` too: [eyewear-1520.md](retail-prototype/eyewear-1520.md).
 `tests/test_retail_mug_paths_602.py` pins it. The retail loader in
 `elastic/prism-retail-and-industrial` builds `category_path_joined` as the same union
 (elastic/prism-retail-and-industrial-old#772).

@@ -49,6 +49,7 @@ from synthetic_ecommerce_data.domains.industrial import (
     compat,
     grouped,
     hammers,
+    multi_path,
     pack,
     series,
     standards,
@@ -1195,7 +1196,11 @@ class Generator(TitleMixin, DefectMixin, FinishMixin):
         if cfg.pack_axis and kind == "modelled" and key in pack.AXES:
             lines.extend(self._packed(lines))
         # The department goes on top once, after every line that copies another's path is made.
-        return [replace(line, category=taxonomy.rooted(line.category)) for line in lines]
+        return [
+            replace(line, category=path, also_filed=multi_path.other_paths(path))
+            for line in lines
+            for path in (taxonomy.rooted(line.category),)
+        ]
 
     def _runs_lines(self) -> bool:
         """Whether this type's SKUs sit mostly in lines with a run of sizes (:mod:`.grouped`)."""

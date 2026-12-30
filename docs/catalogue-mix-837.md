@@ -172,6 +172,7 @@ starts before the build stops crashing at larger sizes. A row that does not grow
 | Workshop & safety | industrial | existing | 413 | 413 | 0 | none | none |
 | Womens | retail | existing | 163,904 | 163,904 | 0 | none | none |
 | Mens | retail | existing | 47,998 | 47,998 | 0 | none | none |
+| Eyewear | retail | existing | 0 | 0 | 0 | none | none: each pair is filed here as a further path (gen#1520) and counted in its own department |
 | **Total** | | | **394,766** | **498,815** | **104,049** | | |
 
 The new targets put 363,902 SKUs in retail and 134,913 in industrial. The growth is 104,049:
@@ -217,6 +218,7 @@ target is the mix's.
 | Automotive | 2,000 | 0 | 2,113 | +5.7% |
 | Books | 1,500 | 0 | 1,464 | -2.4% |
 | Workshop & safety | 413 | 413 | 413 | +0.0% |
+| Eyewear | 0 | 0 | 0 | none |
 | **Total** | **498,815** | **394,664** | **528,801** | **+5.8% vs 500K** |
 
 The total is 528,801. That is 5.8% over 500K, and 3,801 SKUs past the top of the 5% band. The
