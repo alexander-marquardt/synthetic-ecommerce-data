@@ -136,6 +136,31 @@ def test_the_off_check_finds_a_real_brand_and_a_copied_sentence(tmp_path, record
     assert [where for where, _, _ in hits] == found
 
 
+def test_the_brand_check_names_each_held_brand_once(tmp_path):
+    import off_check
+
+    records = [{"brand": b} for b in ("Zorbly", "Quenlo & Foods", "Zorbly", "Pantry Mill")]
+    held = off_check.held_brands(records, _dump(tmp_path / "off.csv.gz"))
+    assert held == [("Quenlo & Foods", 1, 1), ("Zorbly", 2, 1)]
+
+
+def test_the_brand_check_reads_every_grocery_type_by_default(tmp_path, monkeypatch, capsys):
+    import off_check
+
+    records = [
+        {"brand": "Zorbly", "product_type": "Soup"},
+        {"brand": "Quenlo Foods", "product_type": "Tea"},
+    ]
+    monkeypatch.setattr(grocery, "build", lambda skus: records)
+    dump = str(_dump(tmp_path / "off.csv.gz"))
+    monkeypatch.setattr(sys, "argv", ["off_check.py", dump, "--brands"])
+    assert off_check.main() == 1
+    assert "2 brands checked, 2 held by the dump" in capsys.readouterr().out
+    monkeypatch.setattr(sys, "argv", ["off_check.py", dump, "--brands", "--types", "Tea"])
+    assert off_check.main() == 1
+    assert "1 brands checked, 1 held by the dump" in capsys.readouterr().out
+
+
 def test_the_food_shown_is_the_flavors_own_color():
     from synthetic_ecommerce_data.domains.retail import kit_lunch
 
