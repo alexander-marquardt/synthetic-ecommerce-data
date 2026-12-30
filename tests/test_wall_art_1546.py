@@ -55,7 +55,9 @@ def _passes(svg: str | bytes) -> bool:
 
 def test_every_wall_art_sku_fills_half_the_product_area_lit_and_shaded() -> None:
     short, checked = [], 0
-    for rec in _records():
+    records = _records()
+    assert records, "the templates hold no wall art"
+    for rec in records:
         assert rec["drawing"]["shape"] == "wall_art", rec["product_id"]
         for sku in rec["skus"]:
             checked += 1
