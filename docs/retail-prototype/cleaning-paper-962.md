@@ -29,7 +29,8 @@ existing brands, Clearbrook Household and Soapwell, join them in the derived sty
 **Drawings.** `kit_paper.py` draws three shapes: a toilet roll and a tissue box upright, a roll
 of paper towels lying on its side with its first sheets unrolled (gen#1213, so that it fills
 half the product area). `toilet_roll` takes `roll_size`,
-`ply` and `finish` (a quilted surface, or a leaf on a recycled roll). `paper_towel_roll` takes
+`ply` and `finish` (a quilted or an embossed surface, with fibres and a leaf on a recycled roll;
+[toilet-paper-1547](toilet-paper-1547.md)). `paper_towel_roll` takes
 `roll_size` (the roll's girth), `sheet` (full or half sheet, drawn as the spacing of the perforations) and `finish`
 (an embossed surface, or a leaf on a recycled roll). `tissue_box` takes `box` (cube or flat) and
 `ply`. Each param is the lower-cased attribute value, so a derived style that swaps the value is
