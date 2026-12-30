@@ -12,4 +12,8 @@ refuses a top level off the list for any domain. The table was the catalogue rep
 The retail list grows by a department's family issue: `Automotive` joined it with gen#970
 (`docs/retail-automotive.md`), and `Books` with gen#1119
 (`docs/retail-prototype/books-1119.md`): its eight leaves sit under it (`Books > Fiction`), and
-`Books` is a book's build-record `department` too.
+`Books` is a book's build-record `department` too. `Eyewear` joined it with gen#1520
+([retail-prototype/eyewear-1520.md](retail-prototype/eyewear-1520.md)) as a department that holds
+only further paths (`category_paths`) so far: each pair there keeps its own department as its
+primary path, and an industrial line filed there (the protective glasses) is the first industrial
+product with a path outside Hardware, Tools and Workshop & safety.

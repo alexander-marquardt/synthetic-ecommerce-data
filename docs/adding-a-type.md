@@ -378,6 +378,7 @@ Generated files. Rebuild them with `uv run ecom-generate build --out golden-cata
 * `golden-catalog/*`
 * `src/synthetic_ecommerce_data/core/data/measured_builds.json` (the pinned price figures and the 100K build's sizes, gen#85; `uv run python -m synthetic_ecommerce_data.domains.industrial.measured_builds`, about 40 s)
 * `src/prism_synthetic_industrial/data/field_weights/synthetic_industrial_flat.yaml`
+* `src/synthetic_ecommerce_data/picture_styles.json` (each type's picture style, [picture-styles.md](picture-styles.md); `uv run python -m synthetic_ecommerce_data.picture_styles`, about 40 s)
 
 Shared files, edited by hand:
 
