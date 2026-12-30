@@ -78,7 +78,7 @@ TYPES = {
 }
 #: Every value each drawing param of gen#1547 slice 2 takes, so that a style the scaled build
 #: derives is held as a built one is.
-PAD_STYLES = {
+PAD_STYLES: dict[str, dict[str, tuple[str, ...]]] = {
     "Sanitary Pads": {
         "absorbency": ("light", "regular", "long", "super", "overnight"),
         "wings": ("with wings", "without wings"),
@@ -357,7 +357,8 @@ def test_every_pad_and_liner_style_is_textured_at_every_pack(kind):
 def _pack(shape, **params):
     from synthetic_ecommerce_data.domains.retail import kit
 
-    return "".join(kit.shapes()[shape]("#8a5a3a", _fill(), None, **params))
+    draw: Any = kit.shapes()[shape]
+    return "".join(draw("#8a5a3a", _fill(), None, **params))
 
 
 @pytest.mark.parametrize("shape", ["sanitary_pad_pack", "liner_pack", "pad_pack"])
