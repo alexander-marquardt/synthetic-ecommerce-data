@@ -27,7 +27,7 @@ def _row(code, title, brand, price, desc, tip, length, colors) -> Row:
     return Row(code, title, brand, D, PATH, "False Nails", price, "false_nails", desc, colors,
                (a("tip_shape", "Tip shape", tip), a("nail_length", "Nail length", length)),
                (("24", price), ("30", round(price * 1.2, 2))), size_key="units_per_pack",
-               params=(("tip", tip.lower()),))  # fmt: skip
+               params=(("tip", tip.lower()), ("units_per_pack", "24")))  # fmt: skip
 
 
 ROWS = (
