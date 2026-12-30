@@ -23,7 +23,7 @@ place first, in `category_paths`:
 * A cut-resistant glove with a `Latex` palm, the dip of a gardening glove, is also at
   `Garden > Garden tools > Gardening gloves`. The other cut-resistant gloves keep one path.
 
-The leather gardening gloves of the retail catalog are filed at `Work gloves` as well
+The leather gardening gloves of the retail domain are filed at `Work gloves` as well
 ([gloves-sections-1521](../retail-prototype/gloves-sections-1521.md)).
 
 **Picture.** The pair of the cut-resistant gloves, painted in the glove's `Color` and dressed by its
