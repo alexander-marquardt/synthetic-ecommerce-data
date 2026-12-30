@@ -199,11 +199,13 @@ rejects a food style whose title is a near-twin (`grocery.NEAR_DUPLICATE_JACCARD
 in the same leaf. `tests/test_retail_scale.py` holds the brand-first and one-brand guards, and
 `tests/test_food_titles_729.py` the model shape, the endings' truth and the product count.
 
-Food SKUs also carry a top-level `ingredients` list (5 to 20 invented items in label
-order, never in conflict with `contains`, which names the allergens the list holds a source
-of); the flat file carries each SKU's own list. A product's list is the base recipe all its flavors share, so it
+Food SKUs also carry a top-level `ingredients` list (5 to 20 invented items on a
+grocery-build SKU, in label order, never in conflict with `contains`, which names the allergens the
+list holds a source of); the flat file carries each SKU's own list. A product's list is the base recipe all its flavors share, so it
 may be shorter than 5. Fresh whole fruit and vegetables carry no list: the field is
-optional. A pizza is chilled and always contains gluten (a Vegan Garden style and a
+optional. The coffee pods, granolas, flours and brownie mixes the grocery build does not make have
+lists too, and a single-ingredient pack (a coffee pod, a rye flour) lists its one item:
+[label-lists-1518.md](retail-prototype/label-lists-1518.md). A pizza is chilled and always contains gluten (a Vegan Garden style and a
 Four Cheese style are pinned), and a honey jar is drawn with a Honey label.
 
 At product level, `contains` and `may_contain` are the union over the product's
