@@ -8,7 +8,8 @@ slice adds them as kit shapes in
 `drawings.render` ([slice 2](render-and-finishes-1022.md)) in both finishes, at a product's own
 width, height and depth. The built templates draw each of them (gen#1093). gen#1372 redrew
 all but `tile` and `cabinet_pull` larger, lit and shaded
-([home-furniture-fill-1372](home-furniture-fill-1372.md#bathroom-decor-bench-and-vanity-light)).
+([home-furniture-fill-1372](home-furniture-fill-1372.md#bathroom-decor-bench-and-vanity-light)), and
+gen#1546 drew those two glazed and in lit metal ([tile-and-pull-1546](tile-and-pull-1546.md)).
 
 Each shape is drawn from the attributes a record states. `kit_bath_kitchen.PARAMS` is each
 shape's table of params and the values it draws:
