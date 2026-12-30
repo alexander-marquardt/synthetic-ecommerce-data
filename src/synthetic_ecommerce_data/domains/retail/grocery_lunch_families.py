@@ -41,7 +41,7 @@ LUNCH_FAMILIES: tuple[Family, ...] = (
            ("180g", "270g"),
            (F("Egg & Cress Sandwich", "#d9b03a", "GE"), F("Cheese & Pickle Sandwich", "#b8742a", "GM"),
             F("Chicken & Bacon Sandwich", "#a8452e", "GExp"), F("Ham & Cheese Sandwich", "#c8607a", "GMxp"),
-            F("Tuna & Cucumber Sandwich", "#3a7a9a", "GEFx"), F("Prawn Mayonnaise Sandwich", "#d9705a", "GEs"),
+            F("Tuna & Cucumber Sandwich", "#3a7a9a", "GEFx"), F("Prawn Mayonnaise Sandwich", "#d9705a", "GEsx"),
             F("Chicken Salad Sandwich", "#5a8a3a", "GEx"), F("Roast Beef & Horseradish Sandwich", "#7a2e2a", "GMx"),
             F("Hummus & Carrot Sandwich", "#d9822b", "G"), F("Turkey & Cranberry Sandwich", "#9a2a3a", "Gx"),
             F("Smoked Salmon & Soft Cheese Sandwich", "#d97a6a", "GMFx"), F("Mozzarella & Tomato Sandwich", "#b8342e", "GM")),

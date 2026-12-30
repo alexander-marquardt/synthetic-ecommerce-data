@@ -505,7 +505,7 @@ whey: whey powder
 lactose: lactose
 lactase: lactase enzyme
 yoghurt: yoghurt; live yoghurt culture
-eggs: egg; egg white; egg yolk; pasteurised egg; pasteurised egg yolk
+eggs: egg; egg white; egg yolk; pasteurised egg; pasteurised egg yolk; boiled egg
 wheat: wheat bran; wheat flour; wheat malt; wheat rusk; wholegrain wheat; wholemeal wheat flour; durum wheat semolina; cooked lasagne pasta (water, durum wheat semolina); cooked macaroni (water, durum wheat semolina); malted wheat bread (wheat flour, water, malted wheat flakes, yeast, salt); white bread (wheat flour, water, yeast, salt)
 barley: barley malt; brown malt; chocolate malt; barley malt extract; barley malt vinegar; malted barley; malted barley flour; munich malt; caramalt; crystal malt; pale malt (barley); pilsner malt; pilsner malt (barley); roasted barley; pearl barley
 beer: beer (water, barley malt)
@@ -700,7 +700,6 @@ avocados: avocado
 bacon: bacon
 beetroot: beetroot
 black beans: black bean
-egg: boiled egg
 squash: butternut squash
 celery: celery
 pasta: cooked pasta (water, durum wheat semolina)
