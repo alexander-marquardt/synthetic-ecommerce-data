@@ -77,7 +77,7 @@ def test_a_glove_is_found_by_either_path(key: str, further: tuple[str, ...], wor
         assert word in row["text"], row["sku"]
 
 
-def test_an_insulated_work_glove_is_described_as_a_winter_glove() -> None:
+def test_every_insulated_work_glove_is_titled_as_a_winter_glove() -> None:
     docs = _flat("insulated_work_gloves")
     assert docs
-    assert any("winter" in d["description"].lower() for d in docs)
+    assert [d["title"] for d in docs if "Winter" not in d["title"]] == []
