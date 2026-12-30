@@ -115,7 +115,7 @@ temporarily. Making absence red would red every pull request already open on
 the day this lands, for a body heading none of their authors could have known
 to write -- the false-red class this repository has spent several rounds
 eliminating. The obligation to declare a verdict is carried by
-``CONTRIBUTING_REVIEW.md`` and by the default pull-request template until every
+``contributing/review.md`` and by the default pull-request template until every
 open pull request carries the section; **hardening absence into a red is filed
 as #7636**, not left as an intention here, which is the same discipline this
 gate enforces on everyone else.
@@ -935,7 +935,7 @@ def main(
         print(
             "review-verdict gate: the rendered PR body carries no 'Review "
             "verdict' heading, so NO FILE ENTRY WAS SCANNED -- this is not a "
-            "clean verdict. CONTRIBUTING_REVIEW.md requires the classified "
+            "clean verdict. contributing/review.md requires the classified "
             "verdict and the default PR template ships the section; #7636 "
             "tracks turning this note into a red."
         )
