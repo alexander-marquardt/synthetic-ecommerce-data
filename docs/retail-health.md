@@ -83,7 +83,7 @@ brands and `row` helper. Each type has its own spec (`eye_drops.py`, `incontinen
 | Type | Shape | Param, from the attribute | SKUs |
 |---|---|---|---|
 | Eye Drops | `eye_drop_bottle`: a carton with the pack in front | `pack` (`eye_care_pack`: Dropper Bottle, Single-Dose Vials, Eye Wash) | a box of 20 to 60 vials (`piece_count`), else one per style |
-| Incontinence Pads | `pad_pack`: a soft pack with a pad on its front, one drop per absorbency step and a moon for overnight | `pad_absorbency` (Light, Medium, Heavy, Overnight) | a pack of 10 to 48 (`piece_count`) |
+| Incontinence Pads | `pad_pack`: a glossy film pack with a quilted pad on its front, one drop per absorbency step and a moon for overnight ([film-packs-1547](retail-prototype/film-packs-1547.md)) | `pad_absorbency` (Light, Medium, Heavy, Overnight) | a pack of 10 to 48 (`piece_count`) |
 | Walking Sticks | `walking_stick`, laid on the slant from its rubber tip to its handle | `handle` (`handle_style`, shown as Handle style: Crook, Derby, Offset, T-Handle) | one per style |
 
 Each value of these params draws a different figure too (`tests/test_retail_health_care_968.py`).
@@ -100,9 +100,9 @@ more packs by swapping them, and each value draws a different figure:
 
 | Type | Shape | Axes the title shows | SKUs | At the ceiling |
 |---|---|---|---|---:|
-| Sanitary Pads | `sanitary_pad_pack`: a soft pack with a pad on its front, its wings out or not, a thin or a thick edge, one drop per absorbency step and a moon for overnight | `pad_thickness` (Ultra Thin, Maxi), `pad_absorbency` (Light, Regular, Long, Super, Overnight), `pad_wings` (With Wings, Without Wings) | a pack of 10 to 42 (`piece_count`) | 299 |
+| Sanitary Pads | `sanitary_pad_pack`: a glossy film pack ([film-packs-1547](retail-prototype/film-packs-1547.md)) with a quilted pad on its front, its wings out or not, a thin or a thick edge, one drop per absorbency step and a moon for overnight | `pad_thickness` (Ultra Thin, Maxi), `pad_absorbency` (Light, Regular, Long, Super, Overnight), `pad_wings` (With Wings, Without Wings) | a pack of 10 to 42 (`piece_count`) | 299 |
 | Tampons | `tampon_box`: a carton with one tampon in front, in its plastic or cardboard applicator or bare with its cord | `tampon_absorbency` (Light, Regular, Super, Super Plus), `tampon_applicator` (Plastic Applicator, Cardboard Applicator, Non-Applicator) | a box of 16 to 48 | 212 |
-| Panty Liners | `liner_pack`: a flat box with one liner in front drawn to its length, a sprig for a fresh scent, a leaf for aloe | `liner_length` (Regular, Long, Extra Long), `scent` (Unscented, Fresh Scent, Aloe) | a pack of 16 to 60 | 128 |
+| Panty Liners | `liner_pack`: a film-wrapped box with one quilted liner in front drawn to its length, a sprig for a fresh scent, an aloe plant for aloe | `liner_length` (Regular, Long, Extra Long), `scent` (Unscented, Fresh Scent, Aloe) | a pack of 16 to 60 | 128 |
 
 The 639 SKUs take the ceiling build's Health to 6,128, past the issue's 600 for the three
 (`tests/test_retail_feminine_care_1112.py`). The templates carry slice 2's four brands; derived

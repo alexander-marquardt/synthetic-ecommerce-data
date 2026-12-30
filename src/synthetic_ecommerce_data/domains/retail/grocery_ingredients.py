@@ -490,7 +490,7 @@ def facet_value(item: str) -> str:
 #: no row keeps its own value and is reported by :func:`unmapped`. Several forms of one ingredient read as
 #: one: "orange peel" and "orange juice" are both oranges, "emulsifier (soya lecithin)" is soya.
 _BASE_ROWS = """
-almonds: almond; roasted almond; toasted almond
+almonds: almond; roasted almond; toasted almond; ground almond
 brazil nuts: brazil nut
 cashews: cashew nut; roasted cashew nut
 hazelnuts: hazelnut; hazelnut paste; hazelnut praline; roasted hazelnut
@@ -499,7 +499,7 @@ walnuts: walnut
 pecans: pecan
 pine nuts: pine nut
 coconut: coconut; coconut chip; coconut extract; coconut milk; coconut oil; coconut water; coconut water concentrate; desiccated coconut
-oranges: orange peel; candied orange peel; orange flake; orange flavoring; orange juice; orange juice cell; orange juice from concentrate; orange oil; orange pulp; orange puree; seville orange; blood orange juice; orange zest; candied orange; mandarin orange; pressed orange
+oranges: orange peel; candied orange peel; orange flake; orange flavoring; orange juice; orange juice cell; orange juice from concentrate; orange oil; orange pulp; orange puree; seville orange; blood orange juice; orange zest; candied orange; mandarin orange; pressed orange; blood orange
 lemons: candied lemon peel; freeze-dried lemon; lemon curd; lemon curd filling; lemon juice; lemon juice from concentrate; lemon oil; lemon peel; lemon powder; lemon zest; natural lemon flavoring; lemon extract; lemon
 limes: kaffir lime peel; lime juice
 lime leaves: lime leaf
@@ -515,8 +515,8 @@ whey: whey powder
 lactose: lactose
 lactase: lactase enzyme
 yoghurt: yoghurt; live yoghurt culture
-eggs: egg; egg white; egg yolk; pasteurised egg; pasteurised egg yolk; boiled egg
-wheat: wheat bran; wheat flour; wheat malt; wheat rusk; wholegrain wheat; wholemeal wheat flour; durum wheat semolina; cooked lasagne pasta (water, durum wheat semolina); cooked macaroni (water, durum wheat semolina); malted wheat bread (wheat flour, water, malted wheat flakes, yeast, salt); white bread (wheat flour, water, yeast, salt)
+eggs: egg; egg white; egg yolk; pasteurised egg; pasteurised egg yolk; dried egg; boiled egg
+wheat: wheat bran; wheat flour; wheat malt; wheat rusk; wholegrain wheat; wholemeal wheat flour; durum wheat semolina; cooked lasagne pasta (water, durum wheat semolina); cooked macaroni (water, durum wheat semolina); wheat protein; malted wheat bread (wheat flour, water, malted wheat flakes, yeast, salt); white bread (wheat flour, water, yeast, salt)
 barley: barley malt; brown malt; chocolate malt; barley malt extract; barley malt vinegar; malted barley; malted barley flour; munich malt; caramalt; crystal malt; pale malt (barley); pilsner malt; pilsner malt (barley); roasted barley; pearl barley
 beer: beer (water, barley malt)
 oats: oat; oat bran; oat flour; rolled oat; wholegrain oat; gluten free oat; gluten free oat bran; gluten free rolled oat
@@ -527,17 +527,17 @@ rye: rye flour
 buckwheat: buckwheat flake; buckwheat flour
 spelt: spelt flake; wholemeal spelt flour
 quinoa: cooked quinoa
-soya: soya bean; soya flour; hulled soya bean; edamame soya bean; emulsifier (soya lecithin)
+soya: soya bean; soya flour; hulled soya bean; edamame soya bean; emulsifier (soya lecithin); soya protein
 sunflower: emulsifier (sunflower lecithin)
 sunflower seeds: sunflower seed
 tomatoes: tomato; tomatoe; tomato juice; tomato puree; roasted tomatoe; sun-dried tomatoe; tomato paste
 potatoes: potatoe; potato starch; new potatoe; potato
 sweet potatoes: sweet potato
 peppers: red pepper
-black pepper: black pepper
+black pepper: black pepper; black peppercorn
 paprika: paprika extract; smoked paprika; paprika
 chillies: chilli; chilli extract; chilli powder; red chilli
-sugar: sugar; icing sugar; caramelised sugar; sugar crystal; vanilla sugar
+sugar: sugar; icing sugar; caramelised sugar; sugar crystal; vanilla sugar; demerara sugar
 glucose: dextrose; glucose syrup
 syrup: golden syrup; sugar syrup
 treacle: treacle
@@ -547,12 +547,12 @@ tapioca: tapioca starch
 caramel: caramel color; caramel piece; caramel sauce; salted caramel piece; color (caramel); color (caramel e150d); salted caramel sauce
 toffee: toffee piece
 apples: apple juice; apple juice concentrate; apple juice from concentrate; apple puree; dried apple; apple; pressed apple
-apricots: apricot puree
+apricots: apricot puree; apricot
 bananas: banana puree; dried banana
-blackcurrants: blackcurrant juice
+blackcurrants: blackcurrant juice; blackcurrant
 blueberries: blueberry piece; blueberry juice
 cranberries: cranberry; dried cranberry
-cherries: cherry juice; glace cherry; black cherry; cherry; morello cherry; cherry juice from concentrate
+cherries: cherry juice; glace cherry; black cherry; cherry; morello cherry; cherry juice from concentrate; natural cherry flavoring
 dates: date
 gooseberries: gooseberry puree
 grapes: concentrated grape juice; grape must
@@ -563,7 +563,7 @@ peaches: peache; peach puree
 pears: pear juice; pear puree
 pineapples: pineapple; pineapple juice; pineapple juice from concentrate; pineapple puree; dried pineapple
 papayas: dried papaya
-plums: plum puree; damson puree
+plums: plum puree; damson puree; damson
 raspberries: raspberry; raspberry juice; raspberry puree; freeze-dried raspberry; dried raspberry; raspberry jam
 strawberries: strawberry; strawberry jam; strawberry juice; strawberry piece; strawberry puree; dried strawberry; freeze-dried strawberry
 raisins: raisin
@@ -580,7 +580,7 @@ broccoli: broccoli floret; broccoli
 carrots: carrot; roasted carrot
 chickpeas: chickpea; cooked chickpea; chickpea flour
 courgettes: courgette
-peas: garden pea; pea
+peas: garden pea; pea protein; pea
 green beans: green bean
 haricot beans: haricot bean
 kidney beans: kidney bean
@@ -643,7 +643,7 @@ starter culture: starter culture; lactic culture
 koji: koji
 rennet: vegetable rennet
 suet: vegetable suet
-vinegar: cider vinegar; unfiltered cider vinegar; spirit vinegar; white wine vinegar; white wine vinegar powder; wine vinegar; malt vinegar; vinegar
+vinegar: cider vinegar; unfiltered cider vinegar; spirit vinegar; white wine vinegar; white wine vinegar powder; wine vinegar; malt vinegar; vinegar; red wine vinegar
 wine: wine flavoring; red wine; red wine powder
 cola: cola flavoring
 smoke: oak smoke; smoke flavoring
@@ -706,6 +706,11 @@ sucralose: sweeteners (sucralose, acesulfame k)
 acidity regulator: acidity regulator
 goose fat: goose fat
 leeks: leek
+beetroot: beetroot juice; beetroot
+gherkins: gherkin
+nigella seeds: nigella seed
+squid ink: squid ink
+whisky: whisky
 milk powder: milk powder
 tahini: tahini
 vegetable stock: vegetable stock
@@ -713,7 +718,6 @@ yogurt: yogurt
 artichokes: artichoke
 avocados: avocado
 bacon: bacon
-beetroot: beetroot
 black beans: black bean
 squash: butternut squash
 celery: celery
