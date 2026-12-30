@@ -7,10 +7,12 @@ what is keyed by it (a named part, a print's place, a film's emblem) still appli
 
 :data:`LOOKS` names the look of each (product type, shape). :func:`params` puts it in the
 drawing's params as its image is drawn, as :mod:`snack_packs` does a bag's brand, and
-``kit.render`` draws :data:`kit_textured.DRAWINGS` ``[look]`` in place of the shape's drawing.
+``kit.render`` draws what :func:`drawing` returns in place of the shape's drawing.
 """
 
 from __future__ import annotations
+
+from typing import Any
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {("T-Shirt", "tshirt"): "jersey", ("Cake", "cake"): "iced"}
@@ -27,3 +29,14 @@ def params(rec: dict) -> dict[str, str]:
     """The look as a drawing param; nothing for any other category."""
     own = look(rec)
     return {"look": own} if own else {}
+
+
+def drawing(params: dict | None) -> Any:
+    """The drawing of the look ``params`` names, or None where it names none."""
+    own = (params or {}).get("look")
+    if not own:
+        return None
+    # deferred: kit_textured draws with the kit, which imports this module
+    from synthetic_ecommerce_data.domains.retail import kit_textured
+
+    return kit_textured.DRAWINGS[own]

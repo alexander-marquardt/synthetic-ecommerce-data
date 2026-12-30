@@ -25,8 +25,8 @@ from dataclasses import dataclass
 from html import escape
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any
 
+from synthetic_ecommerce_data.domains.retail import textured_looks
 from synthetic_ecommerce_data.domains.retail.figure_stretch import figure_at
 
 SIZE = 400
@@ -915,14 +915,9 @@ def shapes() -> MappingProxyType[str, object]:
     return MappingProxyType(SHAPES)
 
 
-def _draw(shape: str, look: str | None = None) -> Any:
-    """The drawing ``shape`` names, or its ``look``'s (:mod:`kit_textured`); a shape not yet
-    registered fills the registry (:func:`register_all`) before it is looked up again (synth#797)."""
-    if look:
-        # deferred: kit_textured draws with this kit
-        from synthetic_ecommerce_data.domains.retail import kit_textured
-
-        return kit_textured.DRAWINGS[look]
+def _draw(shape: str):
+    """The drawing ``shape`` names; a shape not yet registered fills the registry
+    (:func:`register_all`) before it is looked up again (synth#797)."""
     if shape not in SHAPES:
         register_all()
     return SHAPES[shape]
@@ -966,7 +961,7 @@ def render(
         from synthetic_ecommerce_data.domains.retail import pack_copies  # deferred: draws with kit
 
         params = pack_copies.one_item(shape, params)
-    draw = _draw(shape, (params or {}).get("look"))
+    draw = textured_looks.drawing(params) or _draw(shape)
     pid = f"fill-{uid}"
     defs = pattern_defs(fill, pid)
     paint = _paint(fill, pid)
