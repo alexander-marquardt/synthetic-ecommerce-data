@@ -73,13 +73,13 @@ def test_one_solid_color_is_flat() -> None:
     assert (m.solid, m.highlight, m.shadow, m.flat) == (1.0, False, False, True)
 
 
-def test_a_kit_shade_over_half_the_figure_is_a_shadow_and_not_flat() -> None:
+def test_a_kit_shade_over_half_the_figure_is_a_shadow() -> None:
     body = (
         f'<rect x="100" y="100" width="100" height="200" fill="{BASE}"/>'
         f'<rect x="200" y="100" width="100" height="200" fill="{kit._shade(BASE)}"/>'
     )
     m = pf.measure(_svg(body), IMAGE)
-    assert (m.solid, m.shadow, m.flat) == (0.5, True, False)
+    assert (m.solid, m.highlight, m.shadow) == (0.5, False, True)
 
 
 def test_a_gradient_is_a_highlight_and_a_shadow() -> None:
@@ -110,7 +110,53 @@ def test_a_translucent_overlay_or_gloss_stroke_is_shading(overlay: str, reads: s
     body = f'<rect x="100" y="100" width="200" height="200" fill="{BASE}"/>{overlay}'
     m = pf.measure(_svg(body), IMAGE)
     assert getattr(m, reads)
-    assert not m.flat or m.solid > pf.FLAT_SHARE
+    assert m.highlight != m.shadow
+    assert m.flat  # gen#1516: one of the two alone is still the line style
+
+
+RECT = '<rect x="100" y="100" width="200" height="200" fill="{}"{}/>'
+GLOSS = '<path d="M120,120 L180,120" fill="none" stroke="#ffffff" stroke-opacity="0.6"/>'
+GRADIENT = '<linearGradient id="g"><stop offset="0" stop-color="#ffffff"/></linearGradient>'
+#: Half a shaded can: its base color, with a shade over the rest.
+HALVES = f'{RECT.format(BASE, "")}<rect x="200" y="100" width="100" height="200" fill="{{}}"/>'
+
+
+@pytest.mark.parametrize(
+    ("body", "flat"),
+    [
+        # A swimsuit: one color under one faint dark wash, and no highlight.
+        (RECT.format(BASE, "") + RECT.format("#000000", ' fill-opacity="0.05"'), True),
+        # A spray bottle: two colors and a gloss line, with nothing in shadow.
+        (HALVES.format("#2b4a80") + GLOSS, True),
+        # A mattress: a darker side and no highlight.
+        (HALVES.format(kit._shade(BASE)), True),
+        # A cola can: a shaded side and a gloss line.
+        (HALVES.format(kit._shade(BASE)) + GLOSS, False),
+        # A chocolate bar: a wrapper of one red beside a bar drawn in gradients.
+        (
+            RECT.format(BASE, "")
+            + '<rect x="100" y="100" width="40" height="200" fill="url(#g)"/>',
+            False,
+        ),
+        # A gradient on a detail does not shade the figure.
+        (
+            RECT.format(BASE, "")
+            + '<rect x="100" y="100" width="12" height="200" fill="url(#g)"/>',
+            True,
+        ),
+    ],
+    ids=[
+        "even-wash",
+        "gloss-only",
+        "shade-only",
+        "shade-and-gloss",
+        "gradient-part",
+        "gradient-dot",
+    ],
+)
+def test_flat_agrees_with_the_style_seen(body: str, flat: bool) -> None:
+    """gen#1516: the kinds of drawing the reading got wrong by eye, and the ones it had right."""
+    assert pf.measure(_svg(body, GRADIENT), IMAGE).flat is flat
 
 
 def test_a_tone_is_a_kit_shade_or_tint_of_a_color_not_two_greys() -> None:
@@ -154,7 +200,7 @@ def test_drawn_to_scale_is_a_dimension_the_kit_code_reads() -> None:
 def _render(kit_name: str, ptype: str, role: str, area: float, flat: bool = True) -> dict:
     return {"kit": kit_name, "type": ptype, "shape": ptype.lower(), "role": role, "area": area,
             "whole": area / 2, "flat": flat, "empty": area < pf.EMPTY_FLOOR, "scale": [],
-            "in_scope": True, "sku": f"{ptype}-{role}"}  # fmt: skip
+            "in_scope": True, "sku": f"{ptype}-{role}", "products": len(ptype)}  # fmt: skip
 
 
 def test_the_tables_rank_worst_first_from_the_common_pack() -> None:
@@ -169,6 +215,7 @@ def test_the_tables_rank_worst_first_from_the_common_pack() -> None:
     assert [(r["type"], r["area"], r["area_max"], r["empty"]) for r in types] == [
         ("Bag", 0.10, 0.10, True), ("Tin", 0.20, 0.80, True), ("Jar", 0.50, 0.50, False)
     ]  # fmt: skip
+    assert [r["products"] for r in types] == [3, 3, 3]
     kits = pf.kit_rows(types)
     assert [(r["kit"], r["skus"], r["area"], r["flat"], r["empty"]) for r in kits] == [
         ("kit_b", 5, 0.10, True, True), ("kit_a", 400, 0.35, False, False)
