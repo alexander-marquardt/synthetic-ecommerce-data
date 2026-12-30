@@ -50,6 +50,7 @@ def _count(svg: str, cls: str) -> int:
 def test_every_sku_fills_half_the_product_area_lit_and_shaded(ptype: str) -> None:
     shape, _, fewest = TYPES[ptype]
     short, checked = [], 0
+    assert _records(ptype), f"the templates hold no {ptype}"
     for rec in _records(ptype):
         assert rec["drawing"]["shape"] == shape, rec["product_id"]
         for sku in rec["skus"]:
@@ -116,6 +117,7 @@ def test_a_chest_of_every_count_draws_that_many_drawers_inside_its_front(
     )
     assert len(boxes) == int(drawers)
     edges = [(float(x), float(y), float(x) + float(w), float(y) + float(h)) for x, y, w, h in boxes]
+    assert edges, "the chest draws no drawer"
     assert all(b > t + 12 for _, t, _, b in edges), "a drawer is taller than its handle"
     top = [t for _, t, _, _ in edges if t == edges[0][1]]
     paired = form == "wide" and int(drawers) in (4, 6, 8)
