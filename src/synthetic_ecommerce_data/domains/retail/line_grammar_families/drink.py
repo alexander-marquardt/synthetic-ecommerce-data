@@ -9,7 +9,8 @@ from __future__ import annotations
 
 KINDS = (
     "Tea", "Coffee", "Coffee Pods", "Juice", "Soft Drink", "Milk", "Plant Milk", "Hot Chocolate",
-    "Ginger Beer", "Root Beer",
+    "Ginger Beer", "Root Beer", "Bottled Water", "Iced Tea", "Energy Drink", "Kombucha",
+    "Flavored Milk",
 )  # fmt: skip
 #: The lead words of the scale build.
 LEADS = (
@@ -56,6 +57,24 @@ STYLES = {
     ),
     "Ginger Beer": _FIZZY,
     "Root Beer": _FIZZY,
+    "Bottled Water": (
+        "Pure", "Hillside", "Everyday", "Refreshing", "Thirst Quenching", "Naturally Filtered",
+        "Family", "Lunchbox",
+    ),
+    "Iced Tea": (
+        "Slow Brewed", "Cold Brewed", "Home Style", "Refreshing", "Lightly Sweet", "Small Batch",
+        "Thirst Quenching",
+    ),
+    "Energy Drink": (
+        "Extra Strength", "Quick Lift", "Long Shift", "Full Throttle", "Ice Cold", "Refreshing",
+    ),
+    "Kombucha": (
+        "Slow Fermented", "Small Batch", "Naturally Brewed", "Traditional", "Craft Made",
+        "Botanical", "Unfiltered",
+    ),
+    "Flavored Milk": (
+        "Creamy", "Extra Creamy", "Thick & Creamy", "Silky", "Frothy", "Cafe Style", "Farm Fresh",
+    ),
 }  # fmt: skip
 SUBS = tuple(dict.fromkeys(word for row in STYLES.values() for word in row))
 NUMBERS = ()

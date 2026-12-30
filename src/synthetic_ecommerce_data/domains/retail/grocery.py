@@ -103,6 +103,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_rows import (
     Family,
     chocolate_of,
 )
+from synthetic_ecommerce_data.domains.retail.kit_cold_drinks import SKU_PARAMS as COLD_DRINK_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_dairy import SKU_PARAMS as DAIRY_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_lunch import SKU_PARAMS as LUNCH_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_produce import sku_pile
@@ -445,7 +446,7 @@ def _drawing(
             (p for w, p in (("Buttons", "buttons"), ("Peanuts", "peanuts")) if w in flavor.name),
             "bites",
         )
-    if shape in LUNCH_PARAMS:  # a SKU draws its own flavor and size (gen#1517)
+    if shape in LUNCH_PARAMS | COLD_DRINK_PARAMS:  # a SKU draws its own flavor and size (gen#1517)
         marks |= {"flavor": flavor.name, "pack_size": pack["pack_size"]}
     if shape == "snack_bag":  # a bag shows the nuts or popcorn it holds and its size (gen#1515)
         marks |= {"snack": flavor.name, "pack_size": pack["pack_size"]}

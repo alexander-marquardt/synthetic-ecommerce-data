@@ -31,7 +31,10 @@ _SAVORY = frozenset({
     "Seasoning", "Soup", "Tinned Food", "World Food", "Yogurt",
 })  # fmt: skip
 #: The drinks with a label list that are not alcohol.
-_DRINK = frozenset({"Coffee", "Juice", "Plant Milk", "Soft Drink", "Tea"})
+_DRINK = frozenset({
+    "Bottled Water", "Coffee", "Energy Drink", "Flavored Milk", "Iced Tea", "Juice", "Kombucha",
+    "Plant Milk", "Soft Drink", "Tea",
+})  # fmt: skip
 _PACKED = _SWEET | _SAVORY | _DRINK
 
 #: (phrase, the label values that back it, the kinds a shelf label says it on).

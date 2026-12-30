@@ -22,6 +22,9 @@ from __future__ import annotations
 import re
 import zlib
 
+from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import (
+    COLD_DRINK_INGREDIENTS,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_INGREDIENTS
 
 #: Families whose products are sold loose or whole, or are wine and cider (no label list), and carry no ingredients list.
@@ -419,7 +422,7 @@ HEAD: dict[tuple[str, str], str] = {
 }  # fmt: skip
 
 
-HEAD |= LUNCH_INGREDIENTS
+HEAD |= LUNCH_INGREDIENTS | COLD_DRINK_INGREDIENTS
 
 
 def _split(text: str) -> list[str]:
@@ -547,7 +550,7 @@ apples: apple juice; apple juice concentrate; apple juice from concentrate; appl
 apricots: apricot puree
 bananas: banana puree; dried banana
 blackcurrants: blackcurrant juice
-blueberries: blueberry piece
+blueberries: blueberry piece; blueberry juice
 cranberries: cranberry; dried cranberry
 cherries: cherry juice; glace cherry; black cherry; cherry; morello cherry; cherry juice from concentrate
 dates: date
@@ -627,10 +630,10 @@ salmon: salmon; smoked salmon
 sardines: sardine
 tuna: yellowfin tuna; skipjack tuna; tuna
 coffee: coffee extract; coffee oil; natural coffee aroma; dark roasted arabica coffee (brazil); dark roasted arabica coffee (colombia); dark roasted robusta coffee (vietnam); decaffeinated arabica coffee; decaffeinated robusta coffee; freeze-dried arabica coffee; freeze-dried robusta coffee; roasted arabica coffee (brazil); roasted arabica coffee (cauca); roasted arabica coffee (colombia); roasted arabica coffee (huila); roasted arabica coffee (narino); roasted arabica coffee (santander); roasted arabica coffee (tolima); roasted coffee (honduras); roasted coffee (peru); roasted coffee granule; roasted robusta coffee (vietnam); 100% arabica coffee
-black tea: black tea (assam); black tea (ceylon); black tea (kenya); black tea (malawi); black tea (rwanda); black tea
-green tea: green tea (gunpowder); green tea (sencha)
+black tea: black tea (assam); black tea (ceylon); black tea (kenya); black tea (malawi); black tea (rwanda); black tea; black tea extract
+green tea: green tea (gunpowder); green tea (sencha); green tea; green tea extract
 hops: cascade hop; centennial hop; citra hop; english hop; fuggle hop; goldings hop; hop; hop extract; hop pellet; mosaic hop; saaz hop
-water: water; spring water; carbonated water; carbonated mineral water; carbonated spring water
+water: water; spring water; carbonated water; carbonated mineral water; carbonated spring water; natural mineral water
 salt: salt; sea salt
 yeast: yeast; yeast extract
 sourdough: sourdough culture
@@ -730,6 +733,9 @@ sesame: sesame seed paste
 spinach: spinach
 thyme: thyme
 pepper: white pepper
+kombucha culture: live kombucha culture
+taurine: taurine
+watermelons: watermelon juice
 """
 
 
