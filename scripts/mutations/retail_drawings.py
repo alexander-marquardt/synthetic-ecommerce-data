@@ -27,8 +27,8 @@ MUTATIONS: list[Mutation] = [
             (
                 "a depth family is sized against the whole weight, so every core budget moves",
                 "grocery.py",
-                "sum(f.weight for f in FAMILIES if (skus > TARGET or not f.depth) and not f.models)",
-                "sum(f.weight for f in FAMILIES if not f.models)",
+                "sum(f.weight for f in shared if skus > TARGET or not f.depth)",
+                "sum(f.weight for f in shared)",
                 "tests/test_grocery_scent_depth_154.py -k core_styles_do_not_move",
                 "adding a scent family leaves the core grocery styles as built",
             ),
@@ -298,7 +298,7 @@ MUTATIONS: list[Mutation] = [
             (
                 "a decoy's ingredient has no base row",
                 "grocery_ingredients.py",
-                "lentils: lentil\n",
+                "lentils: lentil; red lentil\n",
                 "",
                 "tests/test_grocery_ingredient_base_295.py -k scale_build_with_the_decoys",
                 "every label of the scale build has a base row",
