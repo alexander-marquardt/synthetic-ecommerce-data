@@ -69,7 +69,7 @@ def factor(rec: dict[str, Any], sku: dict[str, Any]) -> float | None:
     largest = max(q for q in (quantity(rec, s) for s in rec["skus"]) if q)
     if own >= largest:
         return None
-    small = (own / largest) ** (1 / 3)
+    small: float = (own / largest) ** (1 / 3)
     bottom = textured_looks.PACK_BOTTOMS.get(textured_looks.look(rec) or "")
     if bottom:  # the whole range drawn between the look's bottom and 1, each size its own step
         return round(bottom + (1 - bottom) * max(0.0, small - FLOOR) / (1 - FLOOR), 3)
