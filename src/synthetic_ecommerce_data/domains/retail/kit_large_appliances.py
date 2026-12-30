@@ -4,7 +4,8 @@ washing machines and tumble dryers, and the three small things their names are b
 Each shape is drawn front on, in the kit's ink, with the record's fill on the body; the finish is
 the SKU's color, so a stainless fridge and a white one are one drawing in two fills. The laundry
 machines, the fridge thermometer and the anti-vibration mat are drawn lit and shaded to fill half
-of the product area (#1211, slice 3).
+of the product area (#1211, slice 3), and so are the fridges and dishwashers, whose doors, handles
+and glass take the light of :mod:`appliance_finish` (#1549).
 
 ==================  =====================================================  ==================
 shape               draws                                                  params
@@ -14,7 +15,7 @@ fridge              a tall two-door fridge freezer (the freezer below, 70/30 or 
                     larder fridge, a chest freezer (lid, seen a little from above), a tall
                     freezer of drawers or an integrated fridge (a fascia panel, hinge marks)
                     kind
-dishwasher          a front-loading door with a handle and a control strip, in a full-size,
+dishwasher          a front-loading door with a handle under a control strip, in a full-size,
                     slimline (narrow), integrated (a panel and no handle) or table-top
                     (small, on a counter) body                               kind
 washing_machine     a front loader: its drawer, a dial, a display and a round porthole door on the
@@ -38,6 +39,7 @@ from __future__ import annotations
 
 import math
 
+from synthetic_ecommerce_data.domains.retail import appliance_finish as finish
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW,
     LW_DETAIL,
@@ -67,77 +69,139 @@ from synthetic_ecommerce_data.domains.retail.kit_appliances import (
 )
 from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
 
-_FLOOR = 352
+
+def _cabinet(x: float, y: float, w: float, h: float, fill: Fill) -> list[str]:
+    """What stands behind the doors: the shadow on the floor, the plinth and the dark carcass that
+    shows in the gaps between the doors."""
+    return [
+        _shadow(x + w / 2, y + h + 5, w * 0.6),
+        *finish.plinth(x + 6, y + h - 14, w - 12, 14, fill),
+        _rect(x, y, w, h - 12, _shade(fill.base, 0.45), 6),
+    ]
 
 
-def _body(x: float, y: float, w: float, h: float, paint: str, fill: Fill) -> list[str]:
-    return [_shadow(x + w / 2, y + h + 4, w * 0.62), _rect(x, y, w, h, paint, 6),
-            _highlight(f"M{x + 8},{y + 14} L{x + 8},{y + h - 14}", 4, 0.4)]  # fmt: skip
+def _chest(paint: str, fill: Fill) -> list[str]:
+    """A chest freezer, seen a little from above: the top of its lid, the lid's front edge with
+    its handle, and the body with a thermostat, a running light and the grille of its motor."""
+    out = [_shadow(200, 352, 186)]
+    out += [_rect(x, 336, 26, 13, BLACK, 3, 1) for x in (56, 318)]
+    out += finish.surface(40, 142, 320, 198, paint, fill, 8)
+    top = "M56,92 L344,92 L366,122 L34,122 Z"
+    out += [_path(top, _tint(fill.base, 0.3)), _lit("M56,92 L190,92 L150,122 L34,122 Z", 0.35)]
+    out += finish.front(32, 120, 336, 34, paint, fill)
+    out.append(finish.shade(40, 155, 320, 9, 0.26))
+    out += finish.level_handle(150, 132, 100, 12)
+    out += finish.recess(270, 282, 66, 38, fill)
+    out += [_line(f"M{x},288 L{x},314", 2.4, ' stroke-opacity=".55"', "#000000") for x in range(279, 330, 8)]
+    out += [_circle(74, 300, 13, STEEL, LW_DETAIL), _lit(_disk(70, 296, 6), 0.7), _line("M74,289 L74,297", 2)]
+    out.append(_circle(102, 300, 3.5, LAMP, 1))
+    return out
 
 
-def _bar(x: float, y: float, h: float) -> str:
-    return _rect(x, y, 6, h, STEEL, 3, LW_DETAIL)
+def _dispenser(x: float, y: float) -> list[str]:
+    """The ice and water dispenser of an American style door: a display over a dark recess, its
+    spout, a paddle and a steel drip tray."""
+    out = [*finish.glass(x, y, 62, 100, 5), _rect(x + 8, y + 32, 46, 58, _shade(STEEL_DARK, 0.35), 3, 1)]
+    out += [finish.shade(x + 8, y + 32, 46, 16, 0.4), _rect(x + 25, y + 34, 12, 14, STEEL, 2, 1)]
+    out += [_rect(x + 27, y + 54, 8, 18, STEEL_DARK, 2, 1), _rect(x + 10, y + 82, 42, 6, STEEL, 3, LW_DETAIL), finish.light(x + 10, y + 82, 42, 6, "la-rail", 3)]
+    out += [_circle(x + 16 + i * 15, y + 17, 3, WATER, 0.8) for i in range(3)]
+    return out
+
+
+#: The green lamp of an appliance that is running.
+LAMP = "#6fd08c"
+WOOD_TOP = "#b8875a"
+
+
+def _worktop(y: float, h: float) -> list[str]:
+    """The wooden worktop an appliance stands under or on, lit along its front edge."""
+    grain = " ".join(f"M{x0},{y + at:.1f} L{x1},{y + at:.1f}" for x0, x1, at in ((40, 170, h * 0.4), (210, 350, h * 0.35), (90, 290, h * 0.7)))
+    return [
+        _rect(30, y, 340, h, WOOD_TOP, 3),
+        _line(grain, 1.2, ' stroke-opacity=".5"', _shade(WOOD_TOP, 0.4)),
+        finish.light(30, y, 340, h, "la-fall", 3),
+        _highlight(f"M35,{y + 3} L365,{y + 3}", 1.8, 0.6),
+    ]
 
 
 def fridge(paint: str, fill: Fill, label: str | None, kind: str = "fridge_freezer_7030") -> list[str]:
     """One of eight fridges and freezers; see the module table."""
     if kind == "chest":
-        out = [_shadow(200, _FLOOR + 4, 190), _rect(60, 230, 280, 122, paint, 6), _rect(52, 200, 296, 40, _tint(fill.base, 0.12), 6)]
-        out += [_rect(168, 213, 64, 12, STEEL, 5, LW_DETAIL), _rect(70, 340, 20, 12, BLACK, 2, 1), _rect(310, 340, 20, 12, BLACK, 2, 1)]
-        return out
-    if kind == "side_by_side":
-        x, y, w, h = 70, 40, 260, 312
-        out = _body(x, y, w, h, paint, fill)
-        out.append(_line(f"M{x + w / 2},{y} L{x + w / 2},{y + h}", LW))
-        out += [_bar(x + w / 2 - 14, y + 90, 90), _bar(x + w / 2 + 8, y + 90, 90), _rect(x + 40, y + 60, 50, 70, _tint(fill.base, 0.2), 4, LW_DETAIL)]
-        return out
+        return [finish.LIGHT, *_chest(paint, fill)]
+    top, h = 30.0, 322.0
+    w = {"side_by_side": 272.0, "under_counter": 214.0, "larder": 204.0, "upright_freezer": 204.0, "integrated": 204.0}.get(kind, 210.0)
     if kind == "under_counter":
-        x, y, w, h = 110, 200, 180, 152
-        out = _body(x, y, w, h, paint, fill)
-        out += [_bar(x + w - 18, y + 20, 50), _rect(x - 20, y - 12, w + 40, 12, WOOD_TOP, 2, LW_DETAIL)]
-        return out
-    if kind in {"upright_freezer", "larder"}:
-        x, y, w, h = 105, 50, 190, 302
-        out = _body(x, y, w, h, paint, fill)
-        if kind == "upright_freezer":
-            for i in range(4):
-                out += [_line(f"M{x},{y + 70 + i * 58} L{x + w},{y + 70 + i * 58}", LW), _rect(x + 55, y + 82 + i * 58, 80, 8, STEEL, 4, LW_DETAIL)]
-        else:
-            out += [_bar(x + w - 18, y + 80, 100), _rect(x + 24, y + 22, 60, 22, _tint(fill.base, 0.2), 4, LW_DETAIL)]
+        top, h = 52.0, 300.0
+    x = 200 - w / 2
+    foot = top + h - 14
+    out = [finish.LIGHT, *_cabinet(x, top, w, h, fill)]
+
+    def door(left: float, y: float, width: float, bottom: float) -> list[str]:
+        return finish.front(left + 1, y + 1, width - 2, bottom - y - 2, paint, fill)
+
+    if kind == "side_by_side":
+        half = w / 2
+        out += [*door(x, top, half - 1, foot), *door(x + half + 1, top, half - 1, foot)]
+        out += [*finish.upright_handle(191 - 15, top + 74, 150), *finish.upright_handle(215, top + 74, 150)]
+        return [*out, *_dispenser(x + 28, top + 76)]
+    if kind == "under_counter":
+        out += [*door(x, top, w, foot), *finish.upright_handle(x + w - 28, top + 40, 96)]
+        return [*out, finish.shade(x + 2, top, w - 4, 9, 0.3), *_worktop(top - 16, 18)]
+    if kind == "larder":
+        out += [*door(x, top, w, foot), *finish.upright_handle(x + w - 28, top + 84, 130)]
+        out += [*finish.glass(x + 24, top + 24, 58, 22), _circle(x + 35, top + 35, 3, LAMP, 0.8)]
+        return [*out, _line(f"M{x + 46},{top + 35} L{x + 72},{top + 35}", 2.4, "", WATER)]
+    if kind == "upright_freezer":
+        step = (foot - top) / 5
+        for i in range(5):
+            y = top + i * step
+            out += [*door(x, y, w, y + step - 1), *finish.level_handle(150, y + 15, 100)]
         return out
     if kind == "integrated":
-        x, y, w, h = 105, 50, 190, 302
-        out = _body(x, y, w, h, paint, fill)
-        out += [_rect(x + 6, y + 6, w - 12, 36, _tint(fill.base, 0.18), 3, LW_DETAIL)]
-        out += [_circle(x + 18, y + 120, 4, STEEL_DARK, 1), _circle(x + 18, y + 230, 4, STEEL_DARK, 1), _bar(x + w - 18, y + 80, 90)]
-        return out
-    split = 0.5 if kind.endswith("5050") else 0.7
-    x, y, w, h = 95, 40, 210, 312
-    out = _body(x, y, w, h, paint, fill)
-    cut = y + h * split
-    out += [_line(f"M{x},{cut} L{x + w},{cut}", LW), _bar(x + w - 20, cut - 70, 60), _bar(x + w - 20, cut + 14, 36)]
-    return out
+        out += finish.surface(x + 1, top + 1, w - 2, 34, paint, fill, 4, LW_DETAIL)
+        out += [*finish.glass(x + w - 78, top + 9, 62, 18), _circle(x + w - 66, top + 18, 3, LAMP, 0.8)]
+        out += [*door(x, top + 37, w, foot), *finish.recess(x + 26, top + 62, w - 72, foot - top - 88, fill)]
+        for y in (top + 76, foot - 66):
+            out += [_rect(x + 5, y, 13, 34, STEEL, 3, LW_DETAIL), finish.light(x + 5, y, 13, 34, "la-post", 3)]
+            out += [_circle(x + 11.5, y + at, 2.4, STEEL_DARK, 0.8) for at in (8, 26)]
+        return [*out, *finish.upright_handle(x + w - 27, top + 110, 110)]
+    cut = top + (foot - top) * (0.5 if kind.endswith("5050") else 0.7)
+    out += [*door(x, top, w, cut - 1), *door(x, cut + 1, w, foot)]
+    return [*out, *finish.upright_handle(x + w - 28, cut - 106, 88), *finish.upright_handle(x + w - 28, cut + 18, 58)]
 
 
-WOOD_TOP = "#b8875a"
+def _dish_controls(x: float, y: float, w: float, h: float, paint: str, fill: Fill) -> list[str]:
+    """A dishwasher's control strip: three lit buttons, a dark display and a dial's pointer lamp."""
+    out = finish.surface(x, y, w, h, paint, fill, 4)
+    mid = y + h / 2
+    for i in range(3):
+        cx = x + 22 + i * 20
+        out += [_circle(cx, mid, 6.5, STEEL, LW_DETAIL), _lit(_disk(cx - 1.5, mid - 2, 2.8), 0.8)]
+    out += finish.glass(x + w / 2 - 6, mid - 9, w / 2 - 10, 18)
+    return [*out, _circle(x + w / 2 + 5, mid, 3, LAMP, 0.8), _line(f"M{x + w / 2 + 16},{mid} L{x + w - 32},{mid}", 2.4, "", WATER)]
 
 
 def dishwasher(paint: str, fill: Fill, label: str | None, kind: str = "full") -> list[str]:
     """A dishwasher front: full-size, slimline, integrated or table-top."""
-    w = {"slim": 140, "tabletop": 190}.get(kind, 220)
-    h = 150 if kind == "tabletop" else 280
-    x, y = 200 - w / 2, _FLOOR - h
-    out = _body(x, y, w, h, paint, fill)
-    out.append(_rect(x + 8, y + 8, w - 16, 26, _tint(fill.base, 0.16), 3, LW_DETAIL))
-    for i in range(3):
-        out.append(_circle(x + 22 + i * 18, y + 21, 4, STEEL_DARK, 1))
-    if kind == "integrated":
-        out.append(_rect(x + 8, y + 40, w - 16, h - 48, _tint(fill.base, 0.1), 3, LW_DETAIL))
-    else:
-        out += [_rect(x + 24, y + 46, w - 48, 12, STEEL, 6, LW_DETAIL), _line(f"M{x + 8},{y + 66} L{x + w - 8},{y + 66}", LW_DETAIL)]
+    w = {"slim": 190.0, "tabletop": 306.0}.get(kind, 244.0)
+    top, h = (66.0, 248.0) if kind == "tabletop" else (46.0, 306.0)
+    x = 200 - w / 2
+    foot = top + h - 14
     if kind == "tabletop":
-        out.append(_rect(x - 24, y + h, w + 48, 14, WOOD_TOP, 2, LW_DETAIL))
-    return out
+        out = [finish.LIGHT, _shadow(200, 344, 176), *_worktop(312, 26), finish.shade(x - 4, 314, w + 16, 8, 0.28, 4)]
+        out += [_rect(at, 302, 30, 13, BLACK, 3, 1) for at in (x + 14, x + w - 44)]
+        out.append(_rect(x, top, w, h - 8, _shade(fill.base, 0.45), 6))
+        foot = top + h - 9
+    else:
+        out = [finish.LIGHT, *_cabinet(x, top, w, h, fill)]
+    if kind != "integrated":  # a top of its own, seen a little from above
+        out.append(_path(f"M{x + 12},{top - 14} L{x + w - 12},{top - 14} L{x + w},{top + 3} L{x},{top + 3} Z", _tint(fill.base, 0.35), extra=' class="top"'))
+        out.append(_lit(f"M{x + 12},{top - 14} L{x + w / 2},{top - 14} L{x + w / 2 - 14},{top + 3} L{x},{top + 3} Z", 0.35))
+    out += _dish_controls(x + 1, top + 1, w - 2, 38, paint, fill)
+    out += finish.front(x + 1, top + 42, w - 2, foot - top - 43, paint, fill)
+    if kind == "integrated":
+        return [*out, *finish.recess(x + 26, top + 68, w - 52, foot - top - 94, fill)]
+    return [*out, *finish.level_handle(x + 24, top + 58, w - 48, 12)]
 
 
 #: A laundry machine's front: its left and top edge, its width and height (#1211).

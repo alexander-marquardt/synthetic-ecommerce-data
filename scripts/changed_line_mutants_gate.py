@@ -55,6 +55,7 @@ DRAWINGS = (
     "kit_*.py",
     "*_brand_styles.py",
     "domains/retail/kit.py",
+    "domains/retail/appliance_finish.py",
     "domains/retail/bag_light.py",
     "domains/retail/barry_plotter_emblems.py",
     "domains/retail/film_emblems.py",
