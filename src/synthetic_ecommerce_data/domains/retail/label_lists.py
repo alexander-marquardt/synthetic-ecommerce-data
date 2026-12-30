@@ -501,7 +501,8 @@ def labeled(rec: dict) -> dict:
     label = LABELS.get(rec["product_type"])
     if label is None or "ingredients" in rec:
         return rec
-    skus, contained = [], {}
+    skus: list[dict] = []
+    contained: dict[str, None] = {}
     for sku in rec["skus"]:
         text, allergens = label(_values(rec, sku))
         own = {"contains": list(allergens)} if allergens else {}
