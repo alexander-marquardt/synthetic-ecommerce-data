@@ -33,7 +33,7 @@ things on the measuring side only, as gen#1111's one-off sweep did:
 | whole % | the share of the served 400 x 400 image that `<g class="product">` paints (the brand band, mark and frame are not the product) |
 | area % | the share of `house_styles.TURN_AREA` (344 x 334) that the plain-sheet drawing paints. Neither the paper nor the `ground` shadow counts. This is the measure behind gen#1111's 50% floor. |
 | area range | the area % over the packs drawn (most common, largest, smallest) |
-| flat | one solid color paints more than half of the figure, or the figure has no highlight and no shadow |
+| flat | the figure lacks a highlight or lacks a shadow; or one solid color paints more than half of it and gradients paint under a tenth. Corrected in gen#1516: see [picture-styles.md](../picture-styles.md#flat-or-textured) |
 | empty | the most common pack's area % is under 35% |
 | drawn to scale | a SKU drawing param the kit's own code reads is a dimension: its name is one (`diameter_cm`), or its values are lengths (a pizza's `pack_size`, `"12 inch"`) |
 | in scope | yes for every retail type. An industrial type is `out of scope (maintainer 11-21): drawn to scale` when its figure draws to a length, else yes; the hammers are the exception (see [The industrial rows](#the-industrial-rows)) |
@@ -112,6 +112,8 @@ A kit is the module that defines the shape: `kit.shapes()[shape]`'s module, such
 
 ## At the templates (c1a8d103)
 
+The flat counts here and in the next section are by the reading before gen#1516.
+
 There were 1,182 renders over 736 (product type, shape) rows and 96 kit modules, in 21 s on 32
 vCPUs. The median render took 0.6 ms and the p95 2.2 ms. Of the 736 rows, 481 are empty and 560
 are flat. The produce kit paints a median of 72% of the area, matching gen#1111's 71%. The base
@@ -145,10 +147,13 @@ The posted tables and the contact sheet are on gen#1129.
 `scripts/redraw_order_1129.py` reads the sweep's `rows.json` and prints one row per group of kits,
 in the order to redraw them. Each group has one redraw issue (`GROUPS`). A type is in the order
 when it is in scope and fills under 50% of the product area (`FLOOR`, gen#1111's fill test). A
-type drawn to scale is never in it. A row that no group holds stops the script, so no picture is
-dropped. A test refuses a retail shape that is in no group and not in `NO_REDRAW`, which gives
+type drawn to scale is never in it, nor is one whose picture style is `technical`
+([picture-styles.md](../picture-styles.md)). A group that names one shape of a kit (`kit:shape`)
+wins over the group of the whole kit. The last five groups hold flat shapes that fill half already
+and still need the textured style (gen#1516), so they are not in this order. A row that no group
+holds stops the script, so no picture is dropped. A test refuses a retail shape that is in no group and not in `NO_REDRAW`, which gives
 each shape's reason to have no redraw group (it already fills half, no template draws it, or
-gen#1372 redraws its kit). So a new
+gen#1372 redrew its kit). So a new
 kit joins a group in its own PR. The tiers:
 
 1. the redraws the maintainer named (`NAMED`), in the order gen#1129 lists them;

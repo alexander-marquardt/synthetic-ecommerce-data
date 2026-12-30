@@ -199,11 +199,13 @@ rejects a food style whose title is a near-twin (`grocery.NEAR_DUPLICATE_JACCARD
 in the same leaf. `tests/test_retail_scale.py` holds the brand-first and one-brand guards, and
 `tests/test_food_titles_729.py` the model shape, the endings' truth and the product count.
 
-Food SKUs also carry a top-level `ingredients` list (5 to 20 invented items in label
-order, never in conflict with `contains`, which names the allergens the list holds a source
-of); the flat file carries each SKU's own list. A product's list is the base recipe all its flavors share, so it
+Food SKUs also carry a top-level `ingredients` list (5 to 20 invented items on a
+grocery-build SKU, in label order, never in conflict with `contains`, which names the allergens the
+list holds a source of); the flat file carries each SKU's own list. A product's list is the base recipe all its flavors share, so it
 may be shorter than 5. Fresh whole fruit and vegetables carry no list: the field is
-optional. A pizza is chilled and always contains gluten (a Vegan Garden style and a
+optional. The coffee pods, granolas, flours and brownie mixes the grocery build does not make have
+lists too, and a single-ingredient pack (a coffee pod, a rye flour) lists its one item:
+[label-lists-1518.md](retail-prototype/label-lists-1518.md). A pizza is chilled and always contains gluten (a Vegan Garden style and a
 Four Cheese style are pinned), and a honey jar is drawn with a Honey label.
 
 At product level, `contains` and `may_contain` are the union over the product's
@@ -277,7 +279,9 @@ chocolate it is made of), the sharing bags a `chocolate_bag` (a stand-up bag, it
 buttons or bites in a window and spilled in front), hot chocolate a `hot_chocolate` (a
 lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolate_orange` (a
 ball of segments in its opened foil;
-[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); tables, chairs, bookcases,
+[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); nuts, popcorn and coconut chips
+draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
+[nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do bar stools, office
 chairs, TV units, shoe storage, wall shelves, storage cabinets, faucets, storage canisters,

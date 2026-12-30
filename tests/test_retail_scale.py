@@ -24,6 +24,7 @@ from synthetic_ecommerce_data.domains.retail import (
     breadth_rows,
     fold_variants,
     grocery_families,
+    label_lists,
     lighting_rows,
     line_grammar,
     line_grammar_families,
@@ -188,11 +189,23 @@ def pairs(built) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     return _pairs(built)
 
 
+def _unlabeled(r: dict[str, Any]) -> dict[str, Any]:
+    """The style as it was drawn: without the list and allergens ``label_lists`` adds after the
+    draw, which its template has not (gen#1518, ``tests/test_label_lists_1518.py``)."""
+    if r["product_type"] not in label_lists.LABELS:
+        return r
+    added = {"ingredients", "contains"}
+    return {k: v for k, v in r.items() if k not in added} | {
+        "attributes": [a for a in r["attributes"] if a["key"] not in added],
+        "skus": [{k: v for k, v in s.items() if k not in added} for s in r["skus"]],
+    }
+
+
 def _pairs(build: scale.Scaled) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     by_id = {t["product_id"]: t for t in templates()}
     return [
         (
-            fold_variants.own_style(r, build.options.get(r["product_id"], frozenset())),
+            fold_variants.own_style(_unlabeled(r), build.options.get(r["product_id"], frozenset())),
             by_id[build.template_of[r["product_id"]]],
         )
         for r in build.records[TEMPLATES:]
@@ -1065,7 +1078,10 @@ def test_every_style_attribute_its_skus_carry_lists_exactly_their_values(ceiling
     wrong = []
     for r in scale.derivable(ceiling.records):
         for a in r["attributes"]:
-            sku_values = {str(s[a["key"]]).lower() for s in r["skus"] if a["key"] in s}
+            held = [s[a["key"]] for s in r["skus"] if a["key"] in s]
+            # A SKU's allergens are a list, with one style entry each (gen#1518).
+            each = [v for h in held for v in (h if isinstance(h, list) else [h])]
+            sku_values = {str(v).lower() for v in each}
             if not sku_values:
                 continue
             checked += 1

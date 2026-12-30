@@ -145,6 +145,7 @@ AXES: dict[str, tuple[str, ...]] = {
     "Picnic Blanket": ("dimensions",),
     "Rug": ("width_cm", "diameter_cm", "length_cm"),
     "Shower Curtain": ("drop_cm",),
+    "Tablecloth": ("dimensions",),
     "Throws": ("width_cm", "length_cm"),
     "Towel": ("size",),
     "Wallpaper": ("roll_length_m",),
