@@ -62,7 +62,9 @@ def test_every_pack_fills_half_the_product_area_textured(roll_size: str) -> None
     assert packs == {f"{n} pack" for n in (4, 6, 9, 12, 18, 24)}
     assert {sku["pack_size"] for sku in rec["skus"]} == packs
     short = []
-    for ply, finish in itertools.product(kit_paper.PLIES, FINISHES):
+    styles = tuple(itertools.product(kit_paper.PLIES, FINISHES))
+    assert styles, "PLIES and FINISHES name the styles to draw"
+    for ply, finish in styles:
         params = {"finish": finish, "ply": ply, "roll_size": roll_size}
         styled = rec | {"drawing": rec["drawing"] | {"params": params}}
         for sku in rec["skus"]:
