@@ -36,7 +36,7 @@ RETAIL_EYEWEAR = {
 }  # fmt: skip
 PROTECTIVE = ("Workshop & safety", "Safety", "Eye protection", "Protective glasses")
 PROTECTIVE_EYEWEAR = ("Eyewear", "Protective glasses")
-#: The other retail paths filed twice (gen#602, gen#606, gen#808, gen#1519), by primary path.
+#: The other retail paths filed twice (gen#602, 606, 808, 1519, 1521), by primary path.
 EARLIER_PAIRS = {
     ("Gifts", "Mugs"),
     ("Womens", "Shoes", "Heels", "Court shoes"),
@@ -44,6 +44,7 @@ EARLIER_PAIRS = {
     ("Home", "Furniture", "Sofas"),
     ("Mens", "Shoes", "Boots", "Safety boots"),
     ("Womens", "Shoes", "Boots", "Safety boots"),
+    ("Garden", "Garden tools", "Gardening gloves"),
 }
 
 

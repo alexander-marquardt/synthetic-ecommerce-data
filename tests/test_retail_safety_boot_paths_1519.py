@@ -23,6 +23,8 @@ ROOTS = ("Mens", "Womens")
 #: The published paths, sentence case (the build records spell them in Title Case).
 RETAIL = {root: (root, "Shoes", "Boots", "Safety boots") for root in ROOTS}
 FOOT = ("Workshop & safety", "Safety", "Foot protection", "Safety boots")
+#: Where a leather gardening glove is also filed (gen#1521).
+WORK_GLOVES = ("Workshop & safety", "Safety", "Hand protection", "Work gloves")
 SEP = index.PATH_SEPARATOR
 #: The men's safety boot SKUs on the ceiling build before this change (main 941c3fe3).
 MENS_SKUS_BEFORE = 584
@@ -161,7 +163,7 @@ def test_nothing_else_from_retail_sits_under_workshop_and_safety(documents: list
         tuple(p) for d in documents for p in d.get("category_paths", [])
         if p[0] in departments.INDUSTRIAL
     }  # fmt: skip
-    assert under == {FOOT}
+    assert under == {FOOT, WORK_GLOVES}
 
 
 def test_a_safety_boot_is_searchable_by_both_of_its_paths(boots: dict[str, list[dict]]) -> None:

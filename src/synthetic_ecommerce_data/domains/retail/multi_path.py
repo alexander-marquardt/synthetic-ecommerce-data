@@ -15,9 +15,10 @@ at ``Eyewear > Sunglasses > Womens Sunglasses``, ski and swimming goggles at ``E
 Eyewear``, each beside its own place, which stays primary (the industrial protective glasses join
 them from :mod:`...industrial.multi_path`). A safety boot (gen#1519) is sold in a retailer's boots
 section and in a trade supplier's safety section: the men's and the women's sit at ``<Root> >
-Shoes > Boots > Safety Boots`` and are filed at :data:`FOOT_PROTECTION` too, the one retail
-product under an industrial department. That path is only ever a second one, so it has no pair.
-Nothing else in the catalog is filed twice yet.
+Shoes > Boots > Safety Boots`` and are filed at :data:`FOOT_PROTECTION` too. A leather gardening
+glove is filed at Hand Protection > Work Gloves too (gen#1521). Those two industrial paths are only
+ever a second one for a retail product, so neither has a pair. Nothing else in the catalog is filed
+twice yet.
 
 A pair is keyed by the path the build record sits at. The decoy mugs of :mod:`decor_rows` (an
 ornament, a thank-you card) sit at the Home path, and keep that one path as every Home mug does.
@@ -39,6 +40,10 @@ CORNER_SOFAS = (*SOFAS, "Corner Sofas")
 SAFETY_BOOTS = tuple((root, "Shoes", "Boots", "Safety Boots") for root in ("Mens", "Womens"))
 #: The industrial path every safety boot is also filed at (gen#1519), beside Eye protection.
 FOOT_PROTECTION = ("Workshop & Safety", "Safety", "Foot Protection", "Safety Boots")
+#: A leather gardening glove is a work glove too (gen#1521): filed at the trade section as well.
+GARDENING_GLOVES = ("Garden", "Garden Tools", "Gardening Gloves")
+WORK_GLOVES = ("Workshop & Safety", "Safety", "Hand Protection", "Work Gloves")
+LEATHER_GLOVE_STYLES = frozenset({"Leather", "Gauntlet"})
 #: A path whose every product is also filed under Eyewear -> that Eyewear path (gen#1520).
 EYEWEAR = {
     ("Womens", "Accessories", "Sunglasses"): ("Eyewear", "Sunglasses", "Womens Sunglasses"),
@@ -62,6 +67,12 @@ def other_paths(rec: dict) -> list[tuple[str, ...]]:
         return [FOOT_PROTECTION]
     if here == SOFAS and any(s.get("configuration") == "Corner" for s in rec["skus"]):
         return [CORNER_SOFAS]
+    if here == GARDENING_GLOVES and _glove_style(rec) in LEATHER_GLOVE_STYLES:
+        return [WORK_GLOVES]
     if here in EYEWEAR:
         return [EYEWEAR[here]]
     return []
+
+
+def _glove_style(rec: dict) -> str | None:
+    return next((e["value"] for e in rec["attributes"] if e["key"] == "glove_style"), None)
