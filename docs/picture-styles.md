@@ -36,3 +36,31 @@ Rebuild the stored styles (about 40 s) and commit the file:
 
 `tests/test_picture_styles_1516.py` fails while the file differs from what the rule gives. When the
 rule reads a type wrongly, add the type to `OVERRIDES` with the reason.
+
+## Flat or textured
+
+The sweep (`scripts/picture_fill_1129.py`) calls a picture **textured** when it has both a highlight
+and a shadow, and either no solid color paints more than half of it or gradients paint at least a
+tenth. Every other picture is **flat**. gen#1516 checked the reading by eye against the drawings
+and corrected it in two ways:
+
+* a highlight alone (one gloss line on a spray bottle, a watch, a highlighter compact) or a shadow
+  alone (a swimsuit, a mattress, a beach towel) is flat, not textured;
+* a chocolate bar, an alternator and a radiator are textured: their shading is drawn in gradients
+  beside one large plain part.
+
+## The stock table
+
+[picture-stock-1516.md](picture-stock-1516.md) lists every category (a product type and the shape
+that draws it) with its kit, products, SKUs, style, flat or textured, fill, top-12 slots in the
+demo's seed queries and open redraw issue. Flat `realistic` rows come first, most products first. It
+is a record of the commit it names. To make it again (about 7 minutes, nearly all of it the
+full-size build):
+
+    uv run python scripts/picture_fill_1129.py --out .agent/stock --skus 500000
+    gh issue list --state open --limit 1000 --json number > .agent/open.json
+    uv run python scripts/picture_stock_1516.py --rows .agent/stock/rows.json \
+        --open-issues .agent/open.json --commit <sha> --out docs/picture-stock-1516.md
+
+A row's redraw issue is the one its kit's group names in `scripts/redraw_order_1129.py`, when that
+issue is open.
