@@ -81,7 +81,7 @@ def _straight_pitcher(paint: str, base: str) -> list[str]:
 
 def _rounded_pitcher(paint: str, base: str) -> list[str]:
     return [
-        *_handle("M248,74 C400,40 404,236 312,262", base, 30),
+        *_handle("M248,74 C400,40 400,236 312,262", base, 30),
         *_face(
             "M62,24 L262,24 C254,104 338,140 338,252 C338,340 280,382 194,382 C108,382 50,340 50,252 C50,156 118,120 96,62 Z",
             paint,
@@ -139,7 +139,12 @@ def _cafeteria_tray(paint: str, base: str) -> list[str]:
     """A fast food tray: a wide lip, rounded corners and a pebbled floor."""
     dots = "".join(f"M{x},{y} h.1 " for y in range(122, 300, 22) for x in range(72, 340, 22))
     return [
-        *_face(_rr(10, 60, 380, 280, 44), paint, LW),
+        # Corners as curves: ``motifs.drawn_box`` measures a wide arc past the sheet.
+        *_face(
+            "M54,60 L346,60 Q390,60 390,104 L390,296 Q390,340 346,340 L54,340 Q10,340 10,296 L10,104 Q10,60 54,60 Z",
+            paint,
+            LW,
+        ),
         _path(_rr(38, 88, 324, 224, 28), _shade(base, 0.1), LW_DETAIL),
         _line(dots, 5.0, stroke=_shade(base, 0.26)),
         _gloss_arc((26, 190), (24, 84), (110, 74), 6, 0.6),
