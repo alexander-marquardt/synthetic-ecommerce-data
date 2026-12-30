@@ -10,8 +10,9 @@ had no product that sits in both a retail section and an industrial one.
 are (gen#602, `multi_path.py`). `Foot protection` sits beside the industrial `Eye protection`,
 `Hand protection` and `Hearing protection`. The decoy safety boots of `decoy_apparel.py` ("Brown
 Wellington Safety Boots", "Safety Boots with Black Sole") are safety boots, so they are filed at both
-paths as well. The industrial path is always a second path: no product has it as its primary path,
-and no other retail product sits under `Workshop & safety`.
+paths as well. The industrial path is always a second path: no product has it as its primary path.
+The only other retail products under `Workshop & safety` are the leather gardening gloves, also filed
+at `Hand protection > Work gloves` ([gloves-sections-1521.md](gloves-sections-1521.md)).
 
 **The women's range.** `footwear_rows.py` adds one women's style, `FTW-WSAFS3`, the "Composite Toe
 Safety Boots S3" by Ferrowick Denim. It is cut on the women's chart in UK 3 to 9, Standard and

@@ -5,8 +5,8 @@ industrial ``Workshop & safety > Safety`` tree never met one, and the demo had n
 industrial product filed twice. Every safety boot, the men's and the new women's, is now one
 document filed at its retail path and at ``Workshop & safety > Safety > Foot protection > Safety
 boots`` through ``category_paths`` (gen#602, the mugs). The decoy safety boots of
-:mod:`decoy_apparel` are safety boots, so they are filed at both too. Nothing else from retail sits
-under ``Workshop & safety``.
+:mod:`decoy_apparel` are safety boots, so they are filed at both too. The only other retail
+products under ``Workshop & safety`` are the leather gardening gloves (gen#1521).
 """
 
 from __future__ import annotations
@@ -129,9 +129,7 @@ def test_the_womens_range_is_about_a_hundred_skus(boots: dict[str, list[dict]]) 
 
 
 @pytest.mark.parametrize("root", ROOTS)
-def test_every_safety_boot_is_filed_at_both_paths(
-    boots: dict[str, list[dict]], root: str
-) -> None:
+def test_every_safety_boot_is_filed_at_both_paths(boots: dict[str, list[dict]], root: str) -> None:
     assert boots[root]
     bad = {d["product_id"]: _filed(d) for d in boots[root] if _filed(d) != [RETAIL[root], FOOT]}
     assert bad == {}, f"safety boots not filed at both paths: {sorted(bad)[:5]}"
@@ -158,7 +156,9 @@ def test_the_foot_protection_node_holds_the_safety_boots_alone(
     assert held == {d["product_id"] for root in ROOTS for d in boots[root]}
 
 
-def test_nothing_else_from_retail_sits_under_workshop_and_safety(documents: list[dict]) -> None:
+def test_only_safety_boots_and_work_gloves_sit_under_an_industrial_department(
+    documents: list[dict],
+) -> None:
     under = {
         tuple(p) for d in documents for p in d.get("category_paths", [])
         if p[0] in departments.INDUSTRIAL
