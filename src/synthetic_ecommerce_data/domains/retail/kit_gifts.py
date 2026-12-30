@@ -5,8 +5,9 @@ and a pamper hamper, each drawn as its own product (not a recolored neighbour).
 shape           draws                                       params
 ==============  ==========================================  ==============================
 gift_mug        a tapered mug with a handle and a design    design (slogan, initial,
-                on its side                                 pattern, plain), material
-                                                            (ceramic, stoneware, enamel)
+                on its side, shaded; a slogan printed       pattern, plain), material
+                in words (gen#1522)                         (ceramic, stoneware, enamel),
+                                                            slogan (the words, or "")
 greeting_card   a card stood open before its envelope,      occasion (birthday,
                 with the occasion's motif on the front      anniversary, thank_you,
                                                             wedding, new_baby, christmas)
@@ -26,6 +27,8 @@ A drawing never prints a capacity, a size or a price. Every param is a string wi
 
 from __future__ import annotations
 
+import html
+
 from synthetic_ecommerce_data.domains.retail.kit import (
     FONT,
     INK,
@@ -43,19 +46,93 @@ SLOT_CLASS = "slot"
 RIBBON = "#c8312e"
 
 
+#: The widest line of a printed slogan, in letters, before it wraps (gen#1522).
+SLOGAN_WRAP = 9
+#: A stoneware glaze's specks, as (x, y, radius): the clay showing through.
+_SPECKS = ((132, 162, 2.6), (262, 186, 2.2), (148, 268, 2.4), (238, 282, 2.0), (182, 150, 1.8),
+           (214, 300, 2.2), (124, 214, 1.9), (270, 236, 2.4), (166, 292, 1.7), (252, 150, 1.8),
+           (198, 176, 1.6), (226, 248, 1.9))  # fmt: skip
+
+
+def slogan_lines(slogan: str, wrap: int = SLOGAN_WRAP) -> list[str]:
+    """``slogan`` in lines of at most ``wrap`` letters, broken at spaces; a longer word keeps a line."""
+    lines: list[str] = []
+    for word in slogan.split():
+        if lines and len(lines[-1]) + 1 + len(word) <= wrap:
+            lines[-1] += f" {word}"
+        else:
+            lines.append(word)
+    return lines
+
+
+def _slogan(slogan: str) -> list[str]:
+    """The slogan printed on a white panel on the mug's side, one ``<text>`` per line, in letters
+    sized so the longest line fits the panel: readable at the size the picture is served."""
+    lines = slogan_lines(slogan)
+    size = min(34.0, 132 / (0.72 * max(len(line) for line in lines)), 118 / (1.12 * len(lines)))
+    lead = size * 1.12
+    top = 214 - lead * (len(lines) - 1) / 2
+    out = [
+        _rect(128, top - size * 0.75, 144, lead * (len(lines) - 1) + size * 1.5, PAPER2, 10, 1.8)
+    ]
+    out += [
+        f'<text x="200" y="{top + i * lead + size * 0.35:.1f}" text-anchor="middle" '
+        f'font-family="{FONT}" font-size="{size:.1f}" font-weight="700" fill="{INK}">'
+        f"{html.escape(line, quote=False)}</text>"
+        for i, line in enumerate(lines)
+    ]
+    return out
+
+
 def gift_mug(
-    paint: str, fill: Fill, label: str | None, design: str = "plain", material: str = "ceramic"
+    paint: str,
+    fill: Fill,
+    label: str | None,
+    design: str = "plain",
+    material: str = "ceramic",
+    slogan: str = "",
 ) -> list[str]:
-    """A mug: a tapered body, a ring handle and a design (``slogan`` bars, an ``initial``, a ``pattern`` of dots)."""
+    """A mug: a tapered body with its glaze shaded, a ring handle, the coffee inside, and a design
+    (a ``slogan`` printed in words, or its bars when the row names none, an ``initial``, a
+    ``pattern`` of dots). The shading and the material's marks are the textured style of the
+    produce and drinks kits (gen#1111, gen#1515)."""
     dark = _shade(fill.base, 0.3)
     out = [
-        _path("M290,150 C350,150 350,262 286,262", "none", 16),
-        _path("M290,150 C350,150 350,262 286,262", "none", 7, stroke=dark),
-        _path("M100,120 L300,120 L282,300 C280,318 120,318 118,300 Z", paint),
+        '<ellipse class="ground" cx="206" cy="318" rx="118" ry="12" fill="#000000" fill-opacity="0.16"/>',
+        _path("M290,150 C356,150 356,268 284,266", "none", 18),
+        _path("M290,150 C356,150 356,268 284,266", "none", 9, stroke=paint),
+        _line("M292,160 C340,164 340,254 286,256", 2.2, ' stroke-opacity="0.35"', "#000000"),
+        _path("M100,120 L300,120 L282,300 C280,320 120,320 118,300 Z", paint),
+        _path(
+            "M244,122 L300,120 L282,300 C281,312 262,316 236,317 C262,262 262,170 244,122 Z",
+            "#000000",
+            0,
+            ' fill-opacity="0.16"',
+            stroke="none",
+        ),
+        _path(
+            "M101,128 L118,300 C119,310 130,315 142,316 C126,262 120,180 112,124 Z",
+            "#000000",
+            0,
+            ' fill-opacity="0.08"',
+            stroke="none",
+        ),
         _ell(200, 120, 100, 20, _tint(fill.base, 0.35)),
-        _ell(200, 120, 84, 13, dark, 2),
+        _ell(200, 121, 84, 13, "#5a3a24", 2),
+        _ell(186, 118, 34, 4.5, "#8a5f3d", 0),
     ]
-    if design == "slogan":
+    if material == "stoneware":  # the clay specks sit under a printed design
+        out.append(
+            _path(
+                "M119,304 C120,318 280,318 281,304 L282,300 C280,312 120,312 118,300 Z",
+                "#c9b08a",
+                1.6,
+            )
+        )
+        out += [_ell(x, y, r, r, dark, 0) for x, y, r in _SPECKS]
+    if design == "slogan" and slogan:
+        out += _slogan(slogan)
+    elif design == "slogan":
         out += [
             _rect(140, 170, 120, 14, PAPER2, 7, 1.6),
             _rect(158, 198, 84, 14, PAPER2, 7, 1.6),
@@ -73,14 +150,12 @@ def gift_mug(
             for x in xs
         ]
     if material == "enamel":
-        out.append(_line("M101,132 C140,142 260,142 299,132", 5, "", INK))
-    elif material == "stoneware":
         out += [
-            _ell(x, y, 2.4, 2.4, dark, 0)
-            for x, y in ((130, 160), (262, 190), (146, 270), (240, 282), (180, 150))
+            _line("M101,132 C140,142 260,142 299,132", 5, "", INK),
+            _ell(254, 286, 7, 4, "#1d1f24", 1.2),
         ]
     else:
-        out.append(_highlight("M124,150 L134,280", 6, 0.55))
+        out += [_highlight("M124,150 L134,280", 6, 0.55), _highlight("M142,144 L146,176", 3, 0.4)]
     return _label(out, label)
 
 

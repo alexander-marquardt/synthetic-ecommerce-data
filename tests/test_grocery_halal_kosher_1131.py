@@ -14,7 +14,10 @@ from synthetic_ecommerce_data.domains.retail import grocery, grocery_rows
 from synthetic_ecommerce_data.domains.retail.grocery_model import CERTIFICATION, F
 
 FAMS = {f.code: f for f in grocery_rows.FAMILIES}
-PORK = {"Pork Sausages", "Smoked Bacon", "Pepperoni", "Ham & Pineapple"}
+PORK = {
+    "Pork Sausages", "Smoked Bacon", "Pepperoni", "Ham & Pineapple",
+    "Chicken & Bacon Sandwich", "Ham & Cheese Sandwich",
+}  # fmt: skip
 
 
 @cache

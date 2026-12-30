@@ -36,7 +36,7 @@ from synthetic_ecommerce_data.domains.retail.distractors import tokens
 ROOT = "Gifts"
 #: spec key -> (product type, path, the structured entries every style states).
 TYPES = {
-    "gift_mug": ("Mug", ("Gifts", "Mugs & Drinkware"),
+    "gift_mug": ("Mug", ("Gifts", "Mugs"),
                  {"material", "capacity", "design", "dishwasher_safe", "color"}),
     "greeting_card": ("Greeting Card", ("Gifts", "Cards", "Greeting Cards"),
                       {"occasion", "recipient", "blank_inside", "color"}),

@@ -167,6 +167,9 @@ plant-milk brand that is a fabric value and never holds the fabric (#1380):
 Goga Cola and Schlepsi Cola, two made-up cola brands in the soft drinks (#1462):
 [retail-prototype/cola-brands-1462.md](retail-prototype/cola-brands-1462.md).
 
+Soups, dips and sandwiches, the three largest gaps against Open Food Facts (#1517):
+[retail-prototype/lunch-gaps-1517.md](retail-prototype/lunch-gaps-1517.md).
+
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short
 of its budget. The tier adds range names (`grocery_rows.TIER_LINES`) and new invented brands per
@@ -722,12 +725,13 @@ is carried by its `safety_rating` and `toe_cap`. A consumer reads the department
 closed list), an internal classification the ceiling build's brand pools, floors and share
 read; `export.DROPPED` keeps it out of every document.
 
-**A product at several category paths: the mugs** (gen#602). A mug is a piece of kitchen drinkware
-and a gift, so it is filed at `Home > Kitchen & dining > Drinkware > Mugs` and at
-`Gifts > Mugs & drinkware`. It stays one document (one `product_id`, one listing; the
+**A product at several category paths: the mugs** (gen#602). Some mugs are kitchen drinkware,
+some are gifts and some are both (gen#1522, [retail-prototype/gift-mugs-1522.md](retail-prototype/gift-mugs-1522.md)):
+a gift mug sits at `Gifts > Mugs` only, an everyday mug at `Home > Kitchen & dining > Drinkware > Mugs`
+only, and an everyday mug that is a good gift too is filed at both. A mug at both stays one document (one `product_id`, one listing; the
 `duplicate_record` distractor is the only duplicate) and carries `category_paths`: its primary
-`category_path` first, then each further path, so a mug reads
-`"category_paths": [["Home", "Kitchen & dining", "Drinkware", "Mugs"], ["Gifts", "Mugs & drinkware"]]`.
+`category_path` first, then each further path, so such a mug reads
+`"category_paths": [["Gifts", "Mugs"], ["Home", "Kitchen & dining", "Drinkware", "Mugs"]]`.
 `category_path`, `category_leaf` and `category_depth` keep describing the primary path; a product
 with one path has no `category_paths`. This is the worked example for any later product filed twice
 (`multi_path.py` names each pair and the decoys it leaves alone). The rules: the standard

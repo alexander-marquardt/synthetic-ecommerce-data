@@ -38,8 +38,7 @@ PROTECTIVE = ("Workshop & safety", "Safety", "Eye protection", "Protective glass
 PROTECTIVE_EYEWEAR = ("Eyewear", "Protective glasses")
 #: The retail paths filed twice before this issue (gen#602, gen#606, gen#808), by primary path.
 EARLIER_PAIRS = {
-    ("Home", "Kitchen & dining", "Drinkware", "Mugs"),
-    ("Gifts", "Mugs & drinkware"),
+    ("Gifts", "Mugs"),
     ("Womens", "Shoes", "Heels", "Court shoes"),
     ("Womens", "Shoes", "Formal shoes", "Court shoes"),
     ("Home", "Furniture", "Sofas"),

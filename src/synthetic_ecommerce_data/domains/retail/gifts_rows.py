@@ -31,7 +31,7 @@ HEARTH = "Hearth & Table"
 PIPWICK = "Pipwick Toys"
 
 #: The path of each type (the tree guard's rules; one path per leaf).
-MUG_PATH = (DEPARTMENT, "Mugs & Drinkware")
+MUG_PATH = (DEPARTMENT, "Mugs")  # named so the word "mugs" reaches it (gen#1522)
 CARD_PATH = (DEPARTMENT, "Cards", "Greeting Cards")
 NOTEBOOK_PATH = (DEPARTMENT, "Stationery", "Notebooks")
 MONEY_BOX_PATH = (DEPARTMENT, "Kids' Gifts", "Money Boxes")
