@@ -157,3 +157,33 @@ def test_a_notebooks_coil_runs_along_its_bound_edge(binding, cover, panel, loops
 def test_the_light_is_defined_once_in_each_drawing() -> None:
     for shape in SOLD:
         assert _drawn(shape).count(paper_light.LIGHT) == 1
+
+
+@pytest.mark.parametrize(
+    "shape, corners", [("book_cover", {4, 3}), ("spiral_notebook", {6, 5})], ids=list(SOLD)
+)
+def test_the_light_on_a_cover_follows_its_rounded_corners(shape: str, corners: set[int]) -> None:
+    """The light lies one unit inside the cover, so its corner is one unit tighter."""
+    svg = _drawn(shape)
+    cover, light = (_corner(svg, cls) for cls in ("cover", "cover-light"))
+    assert light == cover - 1
+    assert {cover, light} == corners
+
+
+def _corner(svg: str, cls: str) -> float:
+    found = re.search(rf'<rect class="{cls}"[^>]*? rx="([^"]+)"', svg)
+    assert found, cls
+    return float(found[1])
+
+
+def test_a_badges_shadow_is_the_size_of_the_badge_and_has_no_outline() -> None:
+    svg = _drawn("book_cover", motif="Enchanted Allotment")
+    shadow = re.search(r'class="emblem-shadow"[^>]*><ellipse ([^>]*)>', svg)
+    assert shadow
+    assert 'rx="62.0" ry="62.0"' in shadow[1]
+    assert 'stroke-width="0"' in shadow[1]
+    assert f'<g transform="translate({kit_books.CX:g} {kit_books.CY:g}) scale(62)">' in svg
+
+
+def test_the_shadow_under_a_notebooks_panel_has_the_panels_corners() -> None:
+    assert _corner(_drawn("spiral_notebook"), "panel-shadow") == 4
