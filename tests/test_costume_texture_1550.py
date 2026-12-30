@@ -163,6 +163,7 @@ def test_a_detail_takes_a_color_that_shows_on_the_skus(
     colors: tuple[tuple[str, str], tuple[str, str]],
 ) -> None:
     ours = {detail for _, detail in colors}
+    assert colors, "each row of DETAILS names the SKU colors to draw in"
     for base, detail in colors:
         svg = kit.render(shape, kit.Fill("solid", base, "#ffffff"), params={param: value})
         elements = re.findall(r"<path [^>]*>", svg)
