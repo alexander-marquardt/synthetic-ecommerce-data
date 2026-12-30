@@ -276,15 +276,25 @@ def _skein(x: float, y: float, paint: str, fill: Fill) -> list[str]:
             cast(band, 3, 0), *lit(band, PAPER, "roll")]  # fmt: skip
 
 
+def _grain_line(r: float, a: float) -> str:
+    """One streak of grain round the hoop from angle ``a``, as two curves: an arc command
+    reads to :func:`motifs.drawn_box` as its whole circle, far outside the sheet."""
+
+    def at(turn: float, radius: float = r) -> str:
+        return f"{200 + radius * math.cos(a + turn):.1f},{180 + radius * math.sin(a + turn):.1f}"
+
+    control = r / math.cos(0.155)
+    return f"M{at(0)} Q{at(0.155, control)} {at(0.31)} Q{at(0.465, control)} {at(0.62)}"
+
+
 def _hoop() -> list[str]:
     """The wooden hoop, its grain running round it, and the linen stretched in it, thread by
     thread, under the hoop's own shadow."""
     ring, cloth = disc(200, 180, 156, 156), disc(200, 180, 140, 140)
     grain = " ".join(
-        f"M{200 + r * math.cos(a):.1f},{180 + r * math.sin(a):.1f} "
-        f"A{r},{r} 0 0 1 {200 + r * math.cos(a + 0.62):.1f},{180 + r * math.sin(a + 0.62):.1f}"
+        _grain_line(r, 0.4 * k + 0.9 * j)
         for k, r in enumerate((144, 147, 150, 153))
-        for a in (0.4 * k + 0.9 * j for j in range(7))
+        for j in range(7)
     )
     weave = []
     for off in range(-133, 134, 7):
