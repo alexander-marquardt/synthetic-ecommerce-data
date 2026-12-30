@@ -138,7 +138,7 @@ def test_every_sku_of_a_retail_product_shares_its_outline_frame_logo_and_angle()
         assert turn == ((f"{angle}",) if angle else ()), pid
         assert outline, pid
     assert split == []
-    assert len(_release()) == 352
+    assert len(_release()) == 353
 
 
 def _fills(svg: str) -> tuple[str, frozenset]:
