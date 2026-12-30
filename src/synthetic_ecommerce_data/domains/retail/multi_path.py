@@ -30,6 +30,7 @@ MUG_PATHS = (MUG_HOME, MUG_GIFTS)
 COURT_PATHS = (COURT_HEELS, COURT_FORMAL)
 SOFAS = ("Home", "Furniture", "Sofas")
 CORNER_SOFAS = (*SOFAS, "Corner Sofas")
+FOOT_PROTECTION = ("Workshop & Safety", "Safety", "Foot Protection", "Safety Boots")
 
 
 def other_paths(rec: dict) -> list[tuple[str, ...]]:
