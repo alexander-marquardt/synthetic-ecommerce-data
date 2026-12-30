@@ -29,7 +29,7 @@ no value to it. Sizes are the school ages ("3-4 Yrs" to "15-16 Yrs"), six of the
 
 ## Orange dresses (gen#1510)
 
-Seven girls' dresses sell in one orange each, the color in the title, so `orange dress` has products to filter to; the womens seven are in the other depth module. The whole set, and the test that holds it: [orange-dresses-1510.md](retail-prototype/orange-dresses-1510.md).
+Eight girls' dresses sell in one orange each, the color in the title, so `orange dress` has products to filter to; the womens seven are in the other depth module. The whole set, and the test that holds it: [orange-dresses-1510.md](retail-prototype/orange-dresses-1510.md).
 
 ## Dress multipacks (gen#727)
 

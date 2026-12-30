@@ -194,7 +194,8 @@ _PLANNED: tuple[Spec, ...] = (
 #: tenth of 376, 361, 202 and 184 styles: Top and Dress carry 7 a class, Jumper and Shirt 4.
 #: Class 3 leaving every type outside the audience table (#781) took Top (5 classes of 7) and Coat
 #: (5 of 3) under a tenth of 376 and 161 styles: Top carries 8 a class, Coat 4.
-_MORE = {"Top": 8, "Dress": 7, "Jumper": 4, "Shirt": 4, "Coat": 4}
+#: The orange dresses (#1510) took Dress to 388 styles: Dress carries 8 a class.
+_MORE = {"Top": 8, "Dress": 8, "Jumper": 4, "Shirt": 4, "Coat": 4}
 BASE_TYPES: tuple[Spec, ...] = tuple(
     replace(s, prefix=f"A{ti:02d}", per_class=_MORE.get(s.product_type, s.per_class))
     for ti, s in enumerate(_PLANNED)

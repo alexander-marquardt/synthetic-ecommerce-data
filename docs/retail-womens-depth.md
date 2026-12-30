@@ -29,7 +29,7 @@ an A-line or pencil skirt a zip) and states `waist_type` and `lining` as the old
 
 ## Orange dresses (gen#1510)
 
-Seven womens dresses sell in one orange each, the color in the title, so `orange dress` has products to filter to; the girls' seven are in the other depth module. The whole set, and the test that holds it: [orange-dresses-1510.md](retail-prototype/orange-dresses-1510.md).
+Seven womens dresses sell in one orange each, the color in the title, so `orange dress` has products to filter to; the girls' eight are in the other depth module. The whole set, and the test that holds it: [orange-dresses-1510.md](retail-prototype/orange-dresses-1510.md).
 
 ## Dress multipacks (gen#727)
 

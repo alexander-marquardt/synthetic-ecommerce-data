@@ -114,6 +114,7 @@ _ORANGE = (
     ("Smocked Dress", "Seersucker", "Square Neck", "Short Sleeve", "Orange"),
     ("Tiered Dress", "Viscose", "V Neck", "Sleeveless", "Orange"),
     ("Pinafore Dress", "Corduroy", "Scoop Neck", "Sleeveless", "Orange"),
+    ("Jumper Dress", "Cable Knit", "Crew Neck", "Long Sleeve", "Orange"),
     ("Wrap Dress", "Cotton Jersey", "V Neck", "Short Sleeve", "Bright Orange"),
 )  # fmt: skip
 
