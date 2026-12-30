@@ -9,13 +9,16 @@ under 50%, and only a later sweep found them.
 `tests/test_fill_floor_1373.py` holds the floor for every type. It draws each in-scope retail
 (product type, shape) of the built templates at its most common pack, the way the sweep's
 `common` row does, and measures it with `picture_fill_1129.measure`. A row under 50% passes only
-when `tests/data/picture_fill_exceptions_1373.json` lists it in one of two places:
+when `tests/data/picture_fill_exceptions_1373.json` lists it in one of three places:
 
 - **`redraw`**: the row's measured area and `issue`, the open issue that owns its redraw. A new
   type enters here only with the number of an issue that is already open.
 - **`named_floor`**: the row's measured area and `test`, the fill test of a closed redraw that
   names the type's own measured floor (a toothbrush is long and thin, so it is laid on the slant
   at 13%: `tests/test_personal_care_fill_1207.py`).
+- **`technical`**: the row's measured area only. The type is bought on its specification
+  ([picture-styles.md](../picture-styles.md)), so it gets no redraw (gen#1516). The test refuses a
+  `technical` type under `redraw` and a `realistic` one here.
 
 The list only shrinks. A listed row that reaches 50% fails the test until its entry is removed,
 so the redraw PR that lifts a type deletes its line. A row that falls more than one point below
