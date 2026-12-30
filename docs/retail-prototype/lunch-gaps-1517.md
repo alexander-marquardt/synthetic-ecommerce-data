@@ -59,6 +59,12 @@ one, or a description sentence that stands in OFF. Shoppers type the OFF brands,
 among them ("Smoked Salmon", once). A phrase in a title counts as a brand only when at least as many
 products carry it as their brand as hold it in another brand's name.
 
+`scripts/off_check.py DUMP.csv.gz --brands` checks the brands alone, over every grocery product type,
+and prints each brand OFF holds once. Upper case, spaces and "&" do not count in the comparison. On
+2026-12-30 it checked the 49 brands of the two build sizes, and OFF held two: "Vine & Valley", and
+"Cotton" on two records of cotton swabs and cotton balls. "Cotton" is our invented plant milk, named
+after a material on purpose (#1380), so it stays, and the check exits 1 on it.
+
 On 2026-12-30 it checked the 262 products of the two build sizes and found nothing.
 
 `tests/test_lunch_gaps_1517.py` holds the leaves, the counts, the facts, the drawings, the budgets
