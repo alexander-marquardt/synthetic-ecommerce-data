@@ -49,7 +49,7 @@ _C = "Clothing"
 HEX = {
     **MAIN_COLORS, "Navy": dark_blues.NAVY, "Pink": "#e7a9b8", "Cream": "#efe4cf", "Grey": "#9a9a9a",
     "Lilac": "#b9a6d4", "Teal": "#1c7c7d", "Olive": "#6b6b2f", "Burgundy": "#6d1f2f",
-    "Camel": "#b5835a", "Charcoal": "#4a4a50",
+    "Camel": "#b5835a", "Charcoal": "#4a4a50", "Orange": "#e07a1f", "Bright Orange": "#f28c28",
 }  # fmt: skip
 _GIRLS_DRESS = ("Pink", "Red", "Blue", "Yellow", "White", "Lilac", "Green", "Navy", "Teal", "Cream")
 _GIRLS_COAT = ("Pink", "Navy", "Red", "Green", "Blue", "Yellow", "Cream", "Lilac", "Teal", "Black")
@@ -103,6 +103,19 @@ _COATS = (
     CoatStyle("Quilted Jacket", ("Matte Nylon", "Cotton Twill", "Recycled Polyester"), "a quilted body and a zip front"),
 )  # fmt: skip
 _FEATURES = {"": "", "Hooded": "an attached hood", "Longline": "a longline length"}
+
+#: The orange dresses of the "orange" demo (gen#1510): (style, fabric, neck, sleeve, color). Each
+#: is its own product in one color, which its title names, so ``orange dress`` has girls' dresses
+#: to filter to. The womens half is in :mod:`womens_depth_rows`.
+_ORANGE = (
+    ("Party Dress", "Tulle", "Scoop Neck", "Short Sleeve", "Orange"),
+    ("Summer Dress", "Cotton Poplin", "Square Neck", "Sleeveless", "Orange"),
+    ("Skater Dress", "Cotton Jersey", "Crew Neck", "Long Sleeve", "Orange"),
+    ("Smocked Dress", "Seersucker", "Square Neck", "Short Sleeve", "Orange"),
+    ("Tiered Dress", "Viscose", "V Neck", "Sleeveless", "Orange"),
+    ("Pinafore Dress", "Corduroy", "Scoop Neck", "Sleeveless", "Orange"),
+    ("Wrap Dress", "Cotton Jersey", "V Neck", "Short Sleeve", "Bright Orange"),
+)  # fmt: skip
 
 #: The dress multipacks (gen#727): (style, fabric, neck, sleeve, colors). Each style sells a pack
 #: of 2 and a pack of 3, in one color a pack, at the multibuy factor of a dress at the cheapest
@@ -188,6 +201,21 @@ def _dress_packs() -> list[LRow]:
     return out
 
 
+def _orange_dresses() -> list[LRow]:
+    out: list[LRow] = []
+    for i, (name, f, neck, s, color) in enumerate(_ORANGE):
+        st = next(d for d in _DRESSES if d.name == name)
+        fit = ("Regular", "Relaxed")[i % 2]
+        sleeve, sleeve_words = SLEEVES[s]
+        desc = (f"{_an(f).capitalize()} {name.lower()} in {color.lower()}, cut to {_an(fit)} fit, with "
+                f"{NECKS[neck][1]}, {sleeve_words} and {st.tail}.")  # fmt: skip
+        attrs = (("fit", "Fit", fit), ("material", "Material", f), ("sleeve_length", "Sleeve length", sleeve))
+        out.append(_row(f"KDO{i:03d}", f"Girls {color} {f} {s} {name}", _BRANDS[i % 4], ("Kids", "Girls", "Dresses"),
+                        "Dress", "dress", _price(14.0, i), desc, (_col(color),), attrs,
+                        (("neckline", NECKS[neck][0]),)))  # fmt: skip
+    return out
+
+
 def _coats(who: str, code: str, palette: tuple[str, ...], n: int, base: float) -> list[LRow]:
     path = ("Kids", who, "Coats & Jackets")
     combos = [(st.name, f, feat) for st in _COATS for f in st.fabrics for feat in _FEATURES]
@@ -209,6 +237,7 @@ def _coats(who: str, code: str, palette: tuple[str, ...], n: int, base: float) -
 ROWS: tuple[LRow, ...] = (
     *_dresses(),
     *_dress_packs(),
+    *_orange_dresses(),
     *_coats("Girls", "KDG", _GIRLS_COAT, 30, 24.0),
     *_coats("Boys", "KDB", _BOYS_COAT, 30, 24.0),
 )

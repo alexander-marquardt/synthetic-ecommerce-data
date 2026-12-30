@@ -27,6 +27,10 @@ is Fitted (a shift hangs straight), a top says "stretchy" only for a fabric that
 skirt closes the way its shape does (a wrap ties, a pleated or tiered skirt has an elastic waist,
 an A-line or pencil skirt a zip) and states `waist_type` and `lining` as the older skirts do.
 
+## Orange dresses (gen#1510)
+
+Seven womens dresses sell in one orange each, the color in the title, so `orange dress` has products to filter to; the girls' seven are in the other depth module. The whole set, and the test that holds it: [orange-dresses-1510.md](retail-prototype/orange-dresses-1510.md).
+
 ## Dress multipacks (gen#727)
 
 `_PACKS` adds two styles, each as a pack of 2 and a pack of 3: four products, 40 SKUs, every one
