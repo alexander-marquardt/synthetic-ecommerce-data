@@ -56,5 +56,5 @@ sheet, the fill, the colors and the decoys.
 
 ## Remaining
 
-Slice 3 of gen#1450 still holds 10 groups (ranks 4 and 6 to 14 of the issue's list), one pull
-request each, and the repeated count over the 2,400 queries.
+The next group of slice 3 is
+[kitchen storage and serving](kitchen-serving-1450.md), whose page lists what is left.

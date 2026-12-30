@@ -4,7 +4,8 @@
     uv run python scripts/redraw_order_1129.py --rows .agent/fill-1129/rows.json
 
 A product type is in the order when it is in scope and its picture fills less than gen#1111's
-floor (``FLOOR``, half the product area). A type drawn to scale is out of scope and never in it.
+floor (``FLOOR``, half the product area). A type drawn to scale is out of scope and never in it,
+nor is one whose stored picture style is ``technical`` (gen#1516).
 The groups come in three tiers: the redraws the maintainer named, with their own issues
 (``NAMED``); the retail groups, by the slots their types fill in the top 12 of the R&I demo's seed
 queries (``tests/data/seed_top12_1129.json``), then by worst median area; and the realistic
@@ -22,6 +23,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from synthetic_ecommerce_data import picture_styles
+
 HITS = Path(__file__).resolve().parents[1] / "tests" / "data" / "seed_top12_1129.json"
 #: gen#1111's fill test: a picture under this share of the product area needs a redraw.
 FLOOR = 0.50
@@ -31,7 +34,8 @@ NAMED_TIER, RETAIL_TIER, INDUSTRIAL_TIER = 1, 2, 3
 @dataclass(frozen=True)
 class Group:
     """The kits one redraw issue covers. A kit may be ``kit:shape`` (one shape of a kit that
-    holds several kinds); ``types`` claims a product type wherever it is drawn."""
+    holds several kinds), which wins over the group of the whole kit; ``types`` claims a product
+    type wherever it is drawn."""
 
     title: str
     kits: tuple[str, ...]
@@ -43,7 +47,7 @@ class Group:
 #: The redraws the maintainer named (2026-11-21), in the order the issue lists them.
 NAMED = (
     Group("Loose fruit and vegetables", ("kit_produce",), 1111, NAMED_TIER),
-    Group("Chocolate", ("kit_chocolate",), 1125, NAMED_TIER, ("Chocolate Box", "Chocolate Bar")),
+    Group("Chocolate", ("kit_chocolate",), 1125, NAMED_TIER),
     Group("Bread", ("kit_bread",), 1126, NAMED_TIER),
     Group(
         "Wine, beer and soft drinks",
@@ -133,6 +137,7 @@ GROUPS = (
             "kit_biscuits",
             "kit_punnet",
             "kit_baking:brownie_mix",
+            "kit_dairy:yogurt",
         ),
         1195,
     ),
@@ -150,10 +155,10 @@ GROUPS = (
     Group("Beds, plants, socks and the other kit_more shapes", ("kit_more",), 1192),
     Group(
         "Gifts, party goods, spray bottles and outfit sets",
-        ("kit_round4", "kit_gifts", "kit_party", "stickers"),
+        ("kit_round4", "kit_gifts", "kit_party", "stickers", "kit_cleaning:squeeze_bottle"),
         1194,
     ),
-    Group("Picture motifs", ("kit_motifs",), 1197),
+    Group("Picture motifs", ("kit_motifs", "kit_decor:ornament"), 1197),
     Group(
         "Tableware and kitchenware",
         ("kit_tableware", "kit_utensils", "kit_cups", "kit_household", "kit_baking:brownie_tin"),
@@ -249,21 +254,112 @@ GROUPS = (
         1216,
         INDUSTRIAL_TIER,
     ),
+    Group(
+        "Jewellery, desks, meat alternatives, cushions and changing mats",
+        (
+            "kit_jewellery:anklet",
+            "kit_jewellery:brooch",
+            "kit_jewellery:charm",
+            "kit_jewellery:jewellery_set",
+            "kit_jewellery:kids_watch",
+            "kit_jewellery:pendant",
+            "kit_jewellery:watch_strap",
+            "kit_home_furniture:desk",
+            "kit_surfaces:cushion",
+            "kit_baby:changing_mat",
+        ),
+        1418,
+        types=("Meat Alternative",),
+    ),
+    # The texture redraws of gen#1516: flat ``realistic`` shapes that fill half the area already.
+    Group(
+        "Chests of drawers, drinks cabinets, wall art, tiles and cabinet handles",
+        (
+            "kit_furniture:chest_of_drawers",
+            "kit_storage_furniture:bar_cabinet",
+            "kit_decor_pieces:wall_art",
+            "kit_bath_kitchen:tile",
+            "kit_bath_kitchen:cabinet_pull",
+        ),
+        1546,
+    ),
+    Group(
+        "Toilet paper, pads, cotton wool, false nails and eye patches",
+        (
+            "kit_paper:toilet_roll",
+            "kit_health_feminine:sanitary_pad_pack",
+            "kit_health_feminine:liner_pack",
+            "kit_health_care:pad_pack",
+            "kit_beauty_cotton:cotton_pad_pack",
+            "kit_beauty_cotton:cotton_wool_bag",
+            "kit_beauty:false_nails",
+            "kit_beauty:eye_patches",
+        ),
+        1547,
+    ),
+    Group(
+        "Books, notebooks, games, learning toys and craft kits",
+        (
+            "kit_books:book_cover",
+            "kit_office:spiral_notebook",
+            "kit_toys_learning:learning_toy",
+            "kit_toys_learning:craft_tub",
+            "kit_toys_craft:craft_kit",
+            "kit_toys:board_game",
+            "kit_toys_play:card_game",
+            "kit_toys:jigsaw",
+            "kit_toys:role_play",
+            "kit_toy_word_decoys:gift_card",
+        ),
+        1548,
+    ),
+    Group(
+        "Fridges, dishwashers, hobs, ovens and tablets",
+        (
+            "kit_large_appliances:fridge",
+            "kit_large_appliances:dishwasher",
+            "kit_cooking:hob",
+            "kit_cooking:built_in_oven",
+            "kit_cooking:range_cooker",
+            "kit_electronics:tablet",
+        ),
+        1549,
+    ),
+    Group(
+        "Sewing supplies, fabric, costumes, cable ties, drill bit sets and fridge magnets",
+        (
+            "kit_sewing_notions:sewing_pins",
+            "kit_sewing_notions:sewing_needles",
+            "kit_sewing_notions:embroidery_kit",
+            "kit_sewing:fabric",
+            "kit_costumes:costume",
+            "kit_costumes:costume_mask",
+            "kit_costumes:novelty_headband",
+            "kit_costumes:fake_mustache",
+            "kit_goods:cable_ties",
+            "kit_drills:drill_bit_set",
+            "kit_large_appliances:fridge_magnet",
+        ),
+        1550,
+    ),
 )
 
-#: The retail shapes no redraw issue covers (a whole kit, or ``kit:shape``): they fill half the
-#: product area already, no catalogue template draws them, or gen#1372 redraws their kit.
+#: The retail shapes no fill redraw covers (a whole kit, or ``kit:shape``): they fill half the
+#: product area already, no catalogue template draws them, or gen#1372 redrew their kit. A group
+#: may still hold single shapes of such a kit.
 #: tests/test_redraw_order_1129.py refuses a shape that is in no group and not here.
 NO_REDRAW = {
     "kit_books": "fills 55% or more",
     "kit_cameras": "fills 54% or more",
     "kit_costumes": "fills 50% or more",
     "kit_cooking": "fills 59% or more",
+    "kit_kitchen_serving": "fills 50% or more",
     "kit_vehicle_parts": "fills 53% or more",
+    "kit_snacks": "fills 50% or more",
     "kit:trainer": "no template draws it",
     "kit:sandal": "no template draws it",
     "kit:round_produce": "no template draws it",
-    "kit_home_furniture": "gen#1372 redraws three of its types",
+    "kit_home_furniture": "gen#1372 redrew three of its types; the desk is in gen#1418",
     "kit_bath_kitchen": "gen#1372 redraws it",
     "kit_decor_pieces": "gen#1372 redraws it",
     "kit_home_variants": "gen#1372 redraws it",
@@ -280,18 +376,22 @@ def group_of(
     row: dict, named: tuple[Group, ...] = NAMED, groups: tuple[Group, ...] = GROUPS
 ) -> Group:
     """The one group a type row belongs to; a row of no group raises, so no picture is dropped."""
-    for g in named:
-        if row["type"] in g.types or row["kit"] in g.kits:
+    every = (*named, *groups)
+    for g in every:
+        if row["type"] in g.types:
             return g
-    for g in groups:
-        if row["kit"] in g.kits or f"{row['kit']}:{row['shape']}" in g.kits:
-            return g
+    for held in (f"{row['kit']}:{row['shape']}", row["kit"]):
+        for g in every:
+            if held in g.kits:
+                return g
     raise KeyError(f"no redraw group holds {row['kit']} {row['type']} ({row['shape']})")
 
 
 def redraws(types: list[dict]) -> list[dict]:
-    """The rows that need a redraw: in scope, and under the fill floor."""
-    return [r for r in types if r["in_scope"] and r["area"] < FLOOR]
+    """The rows that need a redraw: in scope, under the fill floor, and not ``technical``."""
+    styles = picture_styles.stored()
+    technical = {t for t, s in styles.items() if s.style == "technical"}
+    return [r for r in types if r["in_scope"] and r["area"] < FLOOR and r["type"] not in technical]
 
 
 def slots(hits: dict) -> collections.Counter:
