@@ -8,9 +8,12 @@ paths"). The court shoes are the other pair (gen#606): a retailer keeps Heels as
 treats dress as an occasion across types, so a court shoe stays under Heels and is under Formal
 Shoes too. Its second path ends in ``Court Shoes`` because a leaf is never a parent. A sofa sold
 with a corner version (:mod:`sofa_groups`, gen#808) sits at ``Sofas`` and is filed at ``Sofas >
-Corner Sofas`` too, so a shopper who narrows to corner sofas finds its corner version. A leather
-gardening glove is filed at Hand Protection > Work Gloves too (gen#1521). Nothing else in the
-catalog is filed twice yet.
+Corner Sofas`` too, so a shopper who narrows to corner sofas finds its corner version. The
+eyewear already in the catalog is filed under the Eyewear department too (gen#1520): sunglasses
+at ``Eyewear > Sunglasses > Womens Sunglasses``, ski and swimming goggles at ``Eyewear > Sports
+Eyewear``, each beside its own place, which stays primary (the industrial protective glasses join
+them from :mod:`...industrial.multi_path`). A leather gardening glove is filed at Hand Protection >
+Work Gloves too (gen#1521). Nothing else in the catalog is filed twice yet.
 
 A pair is keyed by the path the build record sits at. The decoy mugs of :mod:`decor_rows` (an
 ornament, a thank-you card) sit at the Home path too, and keep that one path: they are the wrong
@@ -35,6 +38,16 @@ CORNER_SOFAS = (*SOFAS, "Corner Sofas")
 GARDENING_GLOVES = ("Garden", "Garden Tools", "Gardening Gloves")
 WORK_GLOVES = ("Workshop & Safety", "Safety", "Hand Protection", "Work Gloves")
 LEATHER_GLOVE_STYLES = frozenset({"Leather", "Gauntlet"})
+#: A path whose every product is also filed under Eyewear -> that Eyewear path (gen#1520).
+EYEWEAR = {
+    ("Womens", "Accessories", "Sunglasses"): ("Eyewear", "Sunglasses", "Womens Sunglasses"),
+    ("Sports & Outdoors", "Winter Sports", "Ski Goggles"): (
+        "Eyewear", "Sports Eyewear", "Ski Goggles",
+    ),
+    ("Sports & Outdoors", "Swimming", "Swimming Goggles"): (
+        "Eyewear", "Sports Eyewear", "Swimming Goggles",
+    ),
+}  # fmt: skip
 
 
 def other_paths(rec: dict) -> list[tuple[str, ...]]:
@@ -49,6 +62,8 @@ def other_paths(rec: dict) -> list[tuple[str, ...]]:
         return [CORNER_SOFAS]
     if here == GARDENING_GLOVES and _glove_style(rec) in LEATHER_GLOVE_STYLES:
         return [WORK_GLOVES]
+    if here in EYEWEAR:
+        return [EYEWEAR[here]]
     return []
 
 

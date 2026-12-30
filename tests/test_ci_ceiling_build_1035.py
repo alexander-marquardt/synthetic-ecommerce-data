@@ -33,7 +33,10 @@ def test_build_reads_each_templates_sku_count_once(monkeypatch: pytest.MonkeyPat
     """Below the templates' own SKUs, ``build`` keeps a running total: one read a template,
     not a sum over every record so far (n² / 2 reads for n templates)."""
     reads = [0]
-    tpls = [_Counted(reads, product_id=f"p{i}", sku_count=1) for i in range(400)]
+    tpls = [
+        _Counted(reads, product_id=f"p{i}", product_type="stand-in", sku_count=1)
+        for i in range(400)
+    ]
     monkeypatch.setattr(scale, "templates", lambda: tpls)
     built = scale.build(skus=200)
     assert [r["product_id"] for r in built.records] == [f"p{i}" for i in range(200)]

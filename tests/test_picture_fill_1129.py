@@ -22,6 +22,8 @@ import pytest
 from synthetic_ecommerce_data.core import domain
 from synthetic_ecommerce_data.core.dimensions import parse_length
 from synthetic_ecommerce_data.core.drawing.model import Figure
+from synthetic_ecommerce_data.domains.industrial.generate import generate
+from synthetic_ecommerce_data.domains.retail import image_release as ir
 from synthetic_ecommerce_data.domains.retail import kit, sheet_cover
 from synthetic_ecommerce_data.domains.retail.build_preview import drawing_svg
 from synthetic_ecommerce_data.domains.retail.house_styles import TURN_AREA
@@ -73,13 +75,13 @@ def test_one_solid_color_is_flat() -> None:
     assert (m.solid, m.highlight, m.shadow, m.flat) == (1.0, False, False, True)
 
 
-def test_a_kit_shade_over_half_the_figure_is_a_shadow_and_not_flat() -> None:
+def test_a_kit_shade_over_half_the_figure_is_a_shadow() -> None:
     body = (
         f'<rect x="100" y="100" width="100" height="200" fill="{BASE}"/>'
         f'<rect x="200" y="100" width="100" height="200" fill="{kit._shade(BASE)}"/>'
     )
     m = pf.measure(_svg(body), IMAGE)
-    assert (m.solid, m.shadow, m.flat) == (0.5, True, False)
+    assert (m.solid, m.highlight, m.shadow) == (0.5, False, True)
 
 
 def test_a_gradient_is_a_highlight_and_a_shadow() -> None:
@@ -110,7 +112,61 @@ def test_a_translucent_overlay_or_gloss_stroke_is_shading(overlay: str, reads: s
     body = f'<rect x="100" y="100" width="200" height="200" fill="{BASE}"/>{overlay}'
     m = pf.measure(_svg(body), IMAGE)
     assert getattr(m, reads)
-    assert not m.flat or m.solid > pf.FLAT_SHARE
+    assert m.highlight != m.shadow
+    assert m.flat  # gen#1516: one of the two alone is still the line style
+
+
+RECT = '<rect x="100" y="100" width="200" height="200" fill="{}"{}/>'
+GLOSS = '<path d="M120,120 L180,120" fill="none" stroke="#ffffff" stroke-opacity="0.6"/>'
+GRADIENT = '<linearGradient id="g"><stop offset="0" stop-color="#ffffff"/></linearGradient>'
+#: Half a shaded can: its base color, with a shade over the rest.
+HALVES = f'{RECT.format(BASE, "")}<rect x="200" y="100" width="100" height="200" fill="{{}}"/>'
+
+
+@pytest.mark.parametrize(
+    ("body", "flat"),
+    [
+        # A swimsuit: one color under one faint dark wash, and no highlight.
+        (RECT.format(BASE, "") + RECT.format("#000000", ' fill-opacity="0.05"'), True),
+        # A spray bottle: two colors and a gloss line, with nothing in shadow.
+        (HALVES.format("#2b4a80") + GLOSS, True),
+        # A mattress: a darker side and no highlight.
+        (HALVES.format(kit._shade(BASE)), True),
+        # A cola can: a shaded side and a gloss line.
+        (HALVES.format(kit._shade(BASE)) + GLOSS, False),
+        # A chocolate bar: a wrapper of one red beside a bar drawn in gradients.
+        (
+            RECT.format(BASE, "")
+            + '<rect x="100" y="100" width="40" height="200" fill="url(#g)"/>',
+            False,
+        ),
+        # The same bar with a pale wash over its gradients: what lies under the wash still counts.
+        (
+            RECT.format(BASE, "")
+            + '<rect x="100" y="100" width="40" height="200" fill="url(#g)"/>'
+            + '<rect x="100" y="100" width="40" height="200" fill="#ffffff" fill-opacity="0.3"/>',
+            False,
+        ),
+        # A gradient on a detail does not shade the figure.
+        (
+            RECT.format(BASE, "")
+            + '<rect x="100" y="100" width="12" height="200" fill="url(#g)"/>',
+            True,
+        ),
+    ],
+    ids=[
+        "even-wash",
+        "gloss-only",
+        "shade-only",
+        "shade-and-gloss",
+        "gradient-part",
+        "washed-gradient-part",
+        "gradient-dot",
+    ],
+)
+def test_flat_agrees_with_the_style_seen(body: str, flat: bool) -> None:
+    """gen#1516: the kinds of drawing the reading got wrong by eye, and the ones it had right."""
+    assert pf.measure(_svg(body, GRADIENT), IMAGE).flat is flat
 
 
 def test_a_tone_is_a_kit_shade_or_tint_of_a_color_not_two_greys() -> None:
@@ -154,7 +210,7 @@ def test_drawn_to_scale_is_a_dimension_the_kit_code_reads() -> None:
 def _render(kit_name: str, ptype: str, role: str, area: float, flat: bool = True) -> dict:
     return {"kit": kit_name, "type": ptype, "shape": ptype.lower(), "role": role, "area": area,
             "whole": area / 2, "flat": flat, "empty": area < pf.EMPTY_FLOOR, "scale": [],
-            "in_scope": True, "sku": f"{ptype}-{role}"}  # fmt: skip
+            "in_scope": True, "sku": f"{ptype}-{role}", "products": len(ptype)}  # fmt: skip
 
 
 def test_the_tables_rank_worst_first_from_the_common_pack() -> None:
@@ -169,6 +225,7 @@ def test_the_tables_rank_worst_first_from_the_common_pack() -> None:
     assert [(r["type"], r["area"], r["area_max"], r["empty"]) for r in types] == [
         ("Bag", 0.10, 0.10, True), ("Tin", 0.20, 0.80, True), ("Jar", 0.50, 0.50, False)
     ]  # fmt: skip
+    assert [r["products"] for r in types] == [3, 3, 3]
     kits = pf.kit_rows(types)
     assert [(r["kit"], r["skus"], r["area"], r["flat"], r["empty"]) for r in kits] == [
         ("kit_b", 5, 0.10, True, True), ("kit_a", 400, 0.35, False, False)
@@ -178,6 +235,14 @@ def test_the_tables_rank_worst_first_from_the_common_pack() -> None:
     assert "| 1 | `kit_b` | Bag |" in pf.type_table(types)
     assert "| 1 | `kit_b` |" in pf.kit_table(kits, ["kit_unused"])
     assert "`kit_unused`" in pf.kit_table(kits, ["kit_unused"])
+
+
+def test_the_retail_sweep_counts_a_product_once_however_many_skus_it_has() -> None:
+    recs = [r for r in ir.records() if r["product_type"] == "Duvet"]
+    assert [len(r["skus"]) for r in recs] == [4, 3]
+    renders, served, _, _ = pf.sweep(recs)
+    assert {r["products"] for r in renders} == {2}
+    assert served == {("Duvet", "duvet"): 7}
 
 
 def test_the_render_cost_gives_the_median_p95_and_the_wall_time() -> None:
@@ -208,6 +273,15 @@ def test_an_industrial_sheet_counts_its_figure_not_the_paper_a_hole_or_the_plate
     assert whole == pytest.approx((10000 - 400) / (200 * 300), abs=0.003)
     assert area.cover == pytest.approx((10000 - 400) / (164 * 200), abs=0.004)
     assert area.flat  # one solid grey, no highlight, no shadow
+
+
+def test_the_industrial_sweep_counts_a_product_once_however_many_skus_it_has() -> None:
+    catalog = generate(types=["bar_stock_hex"])
+    products, skus = len(catalog.lines), sum(len(line.children) for line in catalog.lines)
+    assert 1 < products < skus
+    renders, served, _, _ = pf.industrial_sweep(catalog)
+    assert {r["products"] for r in renders} == {products}
+    assert list(served.values()) == [skus]
 
 
 def test_a_length_is_made_longer_and_anything_else_is_not() -> None:

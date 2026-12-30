@@ -22,12 +22,21 @@ from synthetic_ecommerce_data.core.letter_case import sentence_case
 from synthetic_ecommerce_data.domains.retail import (
     audience,
     export,
+    multi_path,
     scale,
 )
 
 #: The store's departments, and the only values the top level of a retail ``category_path``
 #: takes: core's closed list (``core/departments.py``, slice 3 of the 2026-10-28 ruling on #125).
 DEPARTMENTS = frozenset(departments.RETAIL)
+#: The departments that hold only further paths (``category_paths``): each product there keeps
+#: its own department as its primary path (Eyewear, gen#1520, until its own glasses land).
+FILED_ONLY = frozenset({"Eyewear"})
+#: The departments a primary ``category_path`` starts at.
+PRIMARY = DEPARTMENTS - FILED_ONLY
+#: Every department a retail product is filed under: the store's own, and the industrial one that
+#: takes a leather gardening glove as a work glove too (gen#1521).
+FILED = DEPARTMENTS | {"Workshop & safety"}
 #: The roots the build once had -> the first two nodes their subtree now starts with.
 FOLDED_ROOTS = {
     "Food": ["Food & drink", "Fruit & vegetables"],
@@ -53,25 +62,43 @@ def _top_levels(docs: list[dict[str, Any]]) -> collections.Counter[str]:
     return collections.Counter(sentence_case(d["category_path"][0]) for d in docs)
 
 
+def _filed_tops(docs: list[dict[str, Any]], *, records: bool = False) -> set[str]:
+    """The departments ``docs`` are filed under by any path: a document's ``category_paths``, or
+    with ``records`` a build record's path and its :func:`multi_path.other_paths` (gen#602)."""
+    return {
+        sentence_case(path[0])
+        for d in docs
+        for path in (
+            [d["category_path"], *multi_path.other_paths(d)] if records
+            else d.get("category_paths") or [d["category_path"]]
+        )
+    }  # fmt: skip
+
+
 def test_the_build_records_sit_under_exactly_the_declared_departments(built: scale.Scaled) -> None:
     assert len(built.records) > len(scale.templates())  # derived styles are in it
-    assert set(_top_levels(built.records)) == DEPARTMENTS
+    assert set(_top_levels(built.records)) == PRIMARY
+    assert _filed_tops(built.records, records=True) == FILED
 
 
 def test_the_templates_sit_under_exactly_the_declared_departments() -> None:
-    assert set(_top_levels(scale.templates())) == DEPARTMENTS
+    assert set(_top_levels(scale.templates())) == PRIMARY
+    assert _filed_tops(scale.templates(), records=True) == FILED
 
 
 def test_the_nested_documents_sit_under_exactly_the_declared_departments(
     nested: list[dict[str, Any]],
 ) -> None:
-    assert set(_top_levels(nested)) == DEPARTMENTS
+    assert set(_top_levels(nested)) == PRIMARY
+    assert _filed_tops(nested) == FILED
 
 
 def test_the_flat_documents_sit_under_exactly_the_declared_departments(
     nested: list[dict[str, Any]],
 ) -> None:
-    assert {r["category_path"][0] for r in scale.flat(nested)} == DEPARTMENTS
+    flat = scale.flat(nested)
+    assert {r["category_path"][0] for r in flat} == PRIMARY
+    assert _filed_tops(flat) == FILED
 
 
 def test_the_authored_export_sits_under_declared_departments() -> None:
@@ -121,7 +148,7 @@ def test_the_measured_ceiling_figures_name_exactly_the_declared_departments() ->
     from synthetic_ecommerce_data.domains.retail.retail_figures import figures as measured
 
     figures = measured()["ceiling"]
-    assert {sentence_case(name) for name in figures["top_levels"]} == DEPARTMENTS
+    assert {sentence_case(name) for name in figures["top_levels"]} == PRIMARY
     assert sum(t["skus"] for t in figures["top_levels"].values()) == figures["skus"]
 
 

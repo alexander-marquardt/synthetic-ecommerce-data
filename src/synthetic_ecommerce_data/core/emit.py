@@ -196,6 +196,14 @@ def _part_number(child: Sku) -> dict[str, str]:
     return {"mfr_part_number": child.mfr_part_number} if child.mfr_part_number else {}
 
 
+def _category_paths(line: ProductLine) -> dict[str, Any]:
+    """``category_paths`` for a line filed at further paths (gen#1520), the primary first, as a
+    retail document writes it (gen#602); nothing for a line with one path."""
+    if not line.also_filed:
+        return {}
+    return {"category_paths": [list(line.category), *map(list, line.also_filed)]}
+
+
 def _searchable_text(line: ProductLine, child: Sku, attributes: tuple[Attribute, ...]) -> str:
     """Everything a full-text query should be able to reach.
 
@@ -214,11 +222,19 @@ def _searchable_text(line: ProductLine, child: Sku, attributes: tuple[Attribute,
     tokens it would add that are not already here are attribute NAMES, and
     those are published in ``attribute_names``.
     """
+    primary = [letter_case.sentence_case(node) for node in line.category]
     parts = [
         child.title,
         line.brand,
         line.series,
-        *(letter_case.sentence_case(node) for node in line.category),
+        *primary,
+        # A line filed at further paths is searchable by each: the nodes they add, each once.
+        *dict.fromkeys(
+            word
+            for path in line.also_filed
+            for word in map(letter_case.sentence_case, path)
+            if word not in primary
+        ),
     ]
     for attribute in attributes:
         values = attribute.values or (attribute.value,)
@@ -297,6 +313,7 @@ def _nested_document(catalog: Catalog, line: ProductLine, base_url: str) -> dict
         "brand": line.brand,
         "series": line.series,
         "category_path": list(line.category),
+        **_category_paths(line),
         "category_leaf": line.category[-1],
         "category_depth": len(line.category),
         "dimension_provenance": line.dimension_provenance,
@@ -374,6 +391,7 @@ def flat_documents(
             "brand": line.brand,
             "series": line.series,
             "category_path": list(line.category),
+            **_category_paths(line),
             "category_leaf": line.category[-1],
             "dimension_provenance": line.dimension_provenance,
             "spec_quality": line.spec_quality,

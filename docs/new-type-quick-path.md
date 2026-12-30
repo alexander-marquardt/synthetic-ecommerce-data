@@ -76,6 +76,9 @@ after it. A new type is numbered by its key.
 A type whose product no kit shape draws, or whose decoys sit in another department, follows
 [A type with its own drawing shape](#a-type-with-its-own-drawing-shape) below.
 
+Last, store the type's [picture style](picture-styles.md):
+`uv run python -m synthetic_ecommerce_data.picture_styles` (about 40 s).
+
 ## A type with its own drawing shape
 
 Use this when no shape in `kit.SHAPES` draws the product (a garden hose, a yoga block) or when its
@@ -145,7 +148,7 @@ registry finds the module and feeds the scaled build; the decoy tables find `fea
    product area (`house_styles.TURN_AREA`) at the type's most common pack:
    `tests/test_fill_floor_1373.py` measures every retail type and fails one under 50% that
    `tests/data/picture_fill_exceptions_1373.json` does not list with its area and an open issue
-   owning its redraw ([fill-floor-1373](retail-prototype/fill-floor-1373.md)).
+   owning its redraw, or as `technical` ([fill-floor-1373](retail-prototype/fill-floor-1373.md)).
 2. **Write the rows** in the spec: each style is a `Row` of colors times a SKU axis (`sizes`, or
    the measured `size_key` axis with its unit in the spec's `options=`). The six main colors are spread
    across the styles (every type has red, blue, green, yellow, black and white somewhere, gen#275;

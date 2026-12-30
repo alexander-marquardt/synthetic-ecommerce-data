@@ -10,9 +10,9 @@ the measuring side only, so arcs and ``<use>`` copies count):
 * **whole**: the share of the served 400 x 400 image that ``<g class="product">`` paints;
 * **area**: the share of ``house_styles.TURN_AREA`` the plain-sheet drawing paints, its
   ground shadow not counted (the floor #1111 holds produce to);
-* **flat**: one solid color paints most of the figure, or it carries no highlight and no
-  shadow (a gradient, a translucent overlay, a white gloss stroke, or a ``_shade``/``_tint``
-  tone of another of its colors);
+* **flat**: it lacks a highlight or a shadow (a gradient is both; else a translucent overlay, a
+  white gloss stroke, or a ``_shade``/``_tint`` tone of another of its colors), or one solid color
+  paints most of the figure and gradients paint under a tenth (gen#1516 checked it by eye);
 * **empty**: the area share is under 35%;
 * **drawn to scale**: a SKU attribute naming a dimension (``diameter_cm``) is a drawing param
   that the kit's own code reads; for an industrial type, a length the SKU publishes that its
@@ -77,8 +77,11 @@ STEP = 4.0
 GEOMETRY = ("d", "points", "x", "y", "width", "height", "cx", "cy", "r", "rx", "ry")
 #: A drawing whose area share is under this is empty (gen#1129, step 2).
 EMPTY_FLOOR = 0.35
-#: One solid color painting more than this share of the figure makes it flat.
+#: One solid color painting more than this share of the figure makes it flat...
 FLAT_SHARE = 0.5
+#: ...unless gradients paint at least this share: a chocolate bar's wrapper is one red, and its
+#: bar is shaded (gen#1516).
+GRADIENT_SHARE = 0.1
 #: A tone (a shade or tint of another of the figure's colors) counts as shading from this share.
 TONE_SHARE = 0.02
 #: A tone's base color is this far from grey (channel spread), so two greys are two parts.
@@ -281,10 +284,21 @@ class Measure:
     solid: float  #: the largest share of the figure one solid color paints
     highlight: bool
     shadow: bool
+    gradient: float = 0.0  #: the share of the figure gradients paint
 
     @property
     def flat(self) -> bool:
-        return self.solid > FLAT_SHARE or not (self.highlight or self.shadow)
+        if not (self.highlight and self.shadow):
+            return True  # a lone gloss line or a lone darker side is still the line style
+        return self.solid > FLAT_SHARE and self.gradient < GRADIENT_SHARE
+
+
+def _base(key: object, names: dict[int, object]) -> object:
+    """What a painted tone lies on: the color, gradient or pattern under its washes, each of
+    which holds the grid label it was laid over."""
+    while isinstance(key, tuple) and key[0] == "over":
+        key = names[key[1]]
+    return key
 
 
 class _Paint:
@@ -345,8 +359,10 @@ class _Paint:
                 shadow = True
             elif kind == "tint":
                 highlight = True
+        bases = [(_base(names[k], names), n) for k, n in counts.items()]
+        gradient = sum(n for base, n in bases if isinstance(base, tuple) and base[0] == "gradient")
         top = max(solid.values(), default=0)
-        return Measure(float(painted.mean()), top / total, highlight, shadow)
+        return Measure(float(painted.mean()), top / total, highlight, shadow, gradient / total)
 
 
 def _light_stroke(el: ET.Element) -> bool:
@@ -521,6 +537,7 @@ def type_rows(renders: list[dict], served: dict[tuple[str, str], int]) -> list[d
                 "type": ptype,
                 "shape": shape,
                 "skus": served[(ptype, shape)],
+                "products": common["products"],
                 "whole": common["whole"],
                 "area": common["area"],
                 "area_min": min(areas),
@@ -725,9 +742,11 @@ def sweep(recs: list[dict]) -> tuple[list[dict], dict, dict[str, bytes], set[str
         lambda: collections.defaultdict(set)
     )
     served: dict[tuple[str, str], int] = collections.Counter()
+    products: dict[tuple[str, str], int] = collections.Counter()
     for rec in recs:
         unit = (rec["product_type"], rec["drawing"]["shape"])
         served[unit] += rec["sku_count"]
+        products[unit] += 1
         for sku in rec["skus"]:
             spec = export.drawing_spec(rec, sku)
             groups[unit].append((rec, sku, pack_key(spec)))
@@ -755,10 +774,12 @@ def sweep(recs: list[dict]) -> tuple[list[dict], dict, dict[str, bytes], set[str
                     "role": role,
                     "pack": dict(key),
                     "product_id": rec["product_id"],
+                    "products": products[(ptype, shape)],
                     "sku": sku["sku"],
                     "whole": round(whole.cover, 4),
                     "area": round(plain.cover, 4),
                     "solid": round(plain.solid, 4),
+                    "gradient": round(plain.gradient, 4),
                     "highlight": plain.highlight,
                     "shadow": plain.shadow,
                     "flat": plain.flat,
@@ -873,10 +894,12 @@ def industrial_sweep(catalog) -> tuple[list[dict], dict, dict[str, bytes], set[s
                     "role": role,
                     "pack": dict(key),
                     "product_id": line.product_id,
+                    "products": len({m[0].product_id for m in members}),
                     "sku": child.sku,
                     "whole": round(whole, 4),
                     "area": round(area.cover, 4),
                     "solid": round(area.solid, 4),
+                    "gradient": round(area.gradient, 4),
                     "highlight": area.highlight,
                     "shadow": area.shadow,
                     "flat": area.flat,
