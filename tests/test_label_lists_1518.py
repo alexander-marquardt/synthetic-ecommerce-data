@@ -179,7 +179,7 @@ def test_each_sku_of_a_two_flavor_style_lists_its_own_flavor() -> None:
     assert (onion[:1], ale[:1]) == (["onion"], ["apple"])
     assert "contains" not in made["skus"][0]
     assert made["skus"][1]["contains"] == ["Gluten"]
-    assert set(map(gi.facet_value, made["ingredients"])) == set(onion) & set(ale)
+    assert made["ingredients"] == ["sugar", "salt"]
     assert {e["value"] for e in made["attributes"] if e["key"] == "contains"} == {"Gluten"}
 
 
