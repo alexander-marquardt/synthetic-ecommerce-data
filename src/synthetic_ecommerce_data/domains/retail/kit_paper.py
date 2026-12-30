@@ -3,10 +3,12 @@
 =================  ===========================================  ================================
 shape              draws                                        params
 =================  ===========================================  ================================
-toilet_roll        an upright roll of toilet paper: its top     roll_size (regular, double,
-                   face with the card core and the plies at     mega), ply (2-ply, 3-ply,
-                   its edge, and a sheet hanging down the       4-ply), finish (quilted draws
-                   front                                        quilting, recycled a leaf mark)
+toilet_roll        an upright roll of soft white paper, its     roll_size (regular, double,
+                   top face wound round the card core, its      mega), ply (2-ply, 3-ply,
+                   last sheet loose at the right and parting    4-ply), finish (quilted draws
+                   into its plies                               quilting, the others embossed
+                                                                dimples; recycled adds fibres
+                                                                and a leaf mark)
 paper_towel_roll   a roll of paper towels lying on its side,    roll_size (regular, double,
                    its end with the card core toward the left,  triple: the roll's girth), sheet
                    and its first sheets unrolled toward the     (full sheet, half sheet: closer
@@ -29,9 +31,17 @@ at every params value (``tests/test_fill_cleaning_1213.py``). An upright towel r
 as tall as it is wide, so at full height it painted under half; lying down with a sheet pulled out,
 as a roll is shown in use, a regular roll paints 59%. The flat tissue box is drawn tall enough
 that its four- and twelve-packs, two and three across, still paint 52%.
+
+THE SOFT ROLL (gen#1547, slice 1). A toilet roll is lit from the left by three gradients (round its
+body, over its top, across its loose sheet) and its marks follow the roll round, closer together
+toward its sides (:func:`_round`). ``tests/test_toilet_paper_1547.py`` holds every size, ply and
+finish to a highlight, a shadow and half the product area at every pack sold.
 """
 
 from __future__ import annotations
+
+import math
+import random
 
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW_DETAIL,
@@ -56,7 +66,36 @@ LEAF = "#5f8f4a"
 TISSUE = "#ffffff"
 
 #: A roll's half width and its height by ``roll_size``: a bigger roll is wider and a little taller.
-TOILET_SIZES = {"regular": (62, 120), "double": (76, 128), "mega": (92, 136)}
+TOILET_SIZES = {"regular": (62, 124), "double": (76, 140), "mega": (92, 156)}
+#: A toilet roll on the page: its axis, its top edge, its half width and its height.
+Roll = tuple[int, int, int, int]
+#: A toilet roll's top face seen from a little above: the ellipse's height over its width.
+TOP_TILT = 0.34
+#: The card core's half width.
+CORE = 21
+#: Where the loose sheet leaves the roll, in degrees round from its front, and how far past the
+#: roll's side it reaches.
+SHEET_FROM, SHEET_OUT = 34, 10
+#: The cool grey that white paper turns in shade, and a fibre in recycled paper.
+SHADE, FLECK = "#4a5262", "#8d7a5c"
+#: The light on a toilet roll: round its body, over its top face, and across its loose sheet. Bare,
+#: not in a ``<defs>``, as ``kit_cleaning._LIT_DEFS``.
+_ROLL_DEFS = (
+    '<linearGradient id="ppr-round" x1="0" y1="0" x2="1" y2="0">'
+    '<stop offset="0" stop-color="#3c4454" stop-opacity=".3"/>'
+    '<stop offset=".2" stop-color="#3c4454" stop-opacity=".05"/>'
+    '<stop offset=".34" stop-color="#ffffff" stop-opacity=".5"/>'
+    '<stop offset=".5" stop-color="#3c4454" stop-opacity=".05"/>'
+    '<stop offset="1" stop-color="#3c4454" stop-opacity=".5"/></linearGradient>'
+    '<linearGradient id="ppr-top" x1="0" y1="0" x2="1" y2=".6">'
+    '<stop offset="0" stop-color="#ffffff" stop-opacity=".6"/>'
+    '<stop offset="1" stop-color="#3c4454" stop-opacity=".12"/></linearGradient>'
+    '<linearGradient id="ppr-loose" x1="0" y1="0" x2="1" y2="0">'
+    '<stop offset="0" stop-color="#3c4454" stop-opacity=".34"/>'
+    '<stop offset=".3" stop-color="#3c4454" stop-opacity=".1"/>'
+    '<stop offset=".7" stop-color="#ffffff" stop-opacity=".6"/>'
+    '<stop offset="1" stop-color="#3c4454" stop-opacity=".16"/></linearGradient>'
+)
 #: A towel roll lying down: its girth (the diameter) by ``roll_size``; its length is the sheet's.
 TOWEL_SIZES = {"regular": 150, "double": 172, "triple": 194}
 #: A towel roll's ends, its axis left to right; the roll lies with its underside on this line.
@@ -88,15 +127,6 @@ def _leaf(cx: float, cy: float) -> list[str]:
     ]
 
 
-def _quilting(x0: float, y0: float, x1: float, y1: float) -> list[str]:
-    """Quilted sheets: a lattice of short diagonal stitches over the face of the roll."""
-    out = []
-    for y in range(int(y0) + 14, int(y1) - 8, 22):
-        for x in range(int(x0) + 12, int(x1) - 12, 22):
-            out.append(_line(f"M{x},{y} L{x + 10},{y + 10} M{x + 10},{y} L{x},{y + 10}", 1.0))
-    return out
-
-
 def _emboss(x0: float, y0: float, x1: float, y1: float) -> list[str]:
     """Embossed sheets: a grid of raised dots."""
     return [_ell(x, y, 2.2, 2.2, _shade(PAPER, 0.12), 0)
@@ -104,38 +134,133 @@ def _emboss(x0: float, y0: float, x1: float, y1: float) -> list[str]:
             for x in range(int(x0) + 10, int(x1) - 6, 16)]  # fmt: skip
 
 
-def _top(cx: float, cy: float, rx: float, plies: int, paint: str) -> list[str]:
-    """A roll's top face: the paper, the plies as rings at its edge and the card core."""
-    out = [_ell(cx, cy, rx, rx * 0.32, paint)]
-    out += [_ell(cx, cy, rx - 4 * i, (rx - 4 * i) * 0.32, "none", 1.0) for i in range(1, plies)]
-    out += [
-        _ell(cx, cy, 20, 7, CARD, LW_DETAIL),
-        _ell(cx, cy, 15, 5, _shade(CARD, 0.45), LW_DETAIL),
+def _round(theta: float, v: float, roll: Roll) -> tuple[float, float]:
+    """Where the point ``theta`` degrees round the roll from its front, ``v`` under its top edge,
+    is on the page."""
+    cx, top, half, _ = roll
+    turn = math.radians(theta)
+    return cx + half * math.sin(turn), top + v + half * TOP_TILT * math.cos(turn)
+
+
+def _marks(cls: str, d: str, width: float, opacity: float, stroke: str = SHADE) -> str:
+    """One finish's marks on the paper, all in one path."""
+    return (f'<path class="{cls}" d="{d}" fill="none" stroke="{stroke}" stroke-width="{width:g}" '
+            f'stroke-linecap="round" stroke-opacity="{opacity:g}"/>')  # fmt: skip
+
+
+def _dimples(roll: Roll) -> list[str]:
+    """Embossed paper: staggered rows of small dents, each shaded above and lit below."""
+    dark, light = [], []
+    for row, v in enumerate(range(12, roll[3] - 4, 12)):
+        for theta in range(-78 + 6 * (row % 2), 79, 12):
+            x, y = _round(theta, v, roll)
+            wide = 2.6 * math.cos(math.radians(theta)) + 0.3
+            arc = f"{x - wide:.1f},{{0:.1f}} q{wide:.1f},{{1}} {2 * wide:.1f},0"
+            dark.append("M" + arc.format(y, -3))
+            light.append("M" + arc.format(y + 1.6, 3))
+    return [
+        _marks("dimples", " ".join(dark), 1.3, 0.4),
+        _marks("dimples-light", " ".join(light), 1.3, 0.95, "#ffffff"),
     ]
+
+
+def _quilting(roll: Roll) -> list[str]:
+    """Quilted paper: stitched seams crossing round the roll in diamonds, each with a lit edge."""
+    height, seams = roll[3], []
+    for start in range(-80 - 20 * (height // 20), 81, 20):
+        for way in (1, -1):
+            points = [
+                _round(way * (start + v), v, roll)
+                for v in range(0, height + 1, 4)
+                if -84 <= start + v <= 84
+            ]
+            if len(points) > 1:
+                seams.append("M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in points))
+    d = " ".join(seams)
+    lit = _marks("quilting-light", d, 1.8, 0.95, "#ffffff")
+    return [f'<g transform="translate(1.4 1.8)">{lit}</g>', _marks("quilting", d, 1.5, 0.42)]
+
+
+def _flecks(roll: Roll) -> list[str]:
+    """Recycled paper: short fibres of the old paper left in the sheet."""
+    rng = random.Random("recycled")
+    d = []
+    for _ in range(46):
+        x, y = _round(rng.uniform(-76, 76), rng.uniform(6, roll[3] - 6), roll)
+        d.append(f"M{x:.1f},{y:.1f} l{rng.uniform(-4, 4):.1f},{rng.uniform(-2.5, 2.5):.1f}")
+    return [_marks("flecks", " ".join(d), 1.2, 0.6, FLECK)]
+
+
+def _top(roll: Roll, plies: int, paint: str) -> list[str]:
+    """A roll's top face: the paper wound round the card core, lit from the left, and the hollow
+    of the core. The plies part at its edge."""
+    cx, cy, half, _ = roll
+    out = [
+        _ell(cx, cy, half, half * TOP_TILT, paint),
+        f'<ellipse class="roll-top" cx="{cx}" cy="{cy}" rx="{half}" ry="{half * TOP_TILT:g}" '
+        'fill="url(#ppr-top)"/>',
+    ]
+    turns = [half - 3 * i for i in range(1, plies)]
+    turns += list(range(CORE + 7, half - 3 * plies, 6))
+    out += [
+        f'<ellipse cx="{cx}" cy="{cy}" rx="{r}" ry="{r * TOP_TILT:.1f}" fill="none" '
+        f'stroke="{SHADE}" stroke-width="1" stroke-opacity=".22"/>'
+        for r in turns
+    ]
+    return out + [
+        _ell(cx, cy, CORE, CORE * TOP_TILT, CARD, LW_DETAIL),
+        _ell(cx, cy + 1, CORE - 4, (CORE - 4) * TOP_TILT, _shade(CARD, 0.55), 0),
+        f'<path d="M{cx - CORE + 5},{cy + 2} A{CORE - 4},{(CORE - 4) * TOP_TILT:g} 0 0 0 '
+        f'{cx + CORE - 5},{cy + 2}" fill="none" stroke="{_tint(CARD, 0.25)}" stroke-width="2"/>',
+    ]
+
+
+def _loose_sheet(roll: Roll, plies: int, paint: str) -> list[str]:
+    """The roll's last sheet, come away at the right: its fold in shade, its torn edge lit, and
+    the plies parting at that edge."""
+    height = roll[3]
+    x0, y0 = _round(SHEET_FROM, 0, roll)
+    x1, y1 = roll[0] + roll[2] + SHEET_OUT, y0 - 2
+    out = []
+    for i in range(plies - 1, -1, -1):  # the innermost ply first, a little longer each time
+        x, y = x1 + 3.5 * i, y1 - 2.5 * i
+        d = (f"M{x0:.1f},{y0:.1f} Q{(x0 + x) / 2 + 4:.1f},{y0 - 7:.1f} {x:.1f},{y:.1f} "
+             f"q-5,{height / 2:g} 1,{height - 4} "
+             f"Q{(x0 + x) / 2 + 4:.1f},{y0 + height - 7:.1f} "
+             f"{x0:.1f},{y0 + height:.1f} Z")  # fmt: skip
+        out.append(_path(d, paint, LW_DETAIL, ' class="ply"'))
+    out.append(f'<path class="sheet-light" d="{d}" fill="url(#ppr-loose)"/>')
+    # the perforation the sheet tears along
+    out.append(_line(f"M{x0 + 6:.1f},{y0 + 2:.1f} v{height - 6}", 1.0, ' stroke-dasharray="4 4"'))
     return out
 
 
 def toilet_roll(paint: str, fill: Fill, label: str | None, roll_size: str = "regular",
                 ply: str = "2-ply", finish: str = "ultra soft") -> list[str]:  # fmt: skip
-    """An upright roll of toilet paper with a sheet hanging down its front."""
+    """An upright roll of soft paper, lit from the left, its last sheet come loose."""
     half, height = TOILET_SIZES[roll_size]
     cx, top = 200, 200 - height // 2 - 10
+    roll = (cx, top, half, height)
     x0, x1, bottom = cx - half, cx + half, top + height
+    body = (f"M{x0},{top} L{x0},{bottom} A{half},{half * TOP_TILT:g} 0 0 0 {x1},{bottom} "
+            f"L{x1},{top} Z")  # fmt: skip
+    foot = bottom + half * TOP_TILT - 3
     out = [
-        _path(f"M{x0},{top} L{x0},{bottom} A{half},{half * 0.32} 0 0 0 {x1},{bottom} "
-              f"L{x1},{top} Z", paint),  # fmt: skip
-        _line(f"M{x1 - 14},{top + 8} L{x1 - 14},{bottom + 2}", LW_DETAIL),
+        _ROLL_DEFS,
+        f'<ellipse class="ground" cx="{cx + 8}" cy="{foot:g}" rx="{half + 14}" ry="9" '
+        'fill="#000000" fill-opacity=".14"/>',
+        _path(body, paint),
+        f'<path class="roll-light" d="{body}" fill="url(#ppr-round)"/>',
     ]
     if finish == "quilted":
-        out += _quilting(x0, top, x1, bottom)
-    out.append(_path(f"M{cx - 30},{bottom + 8} L{cx - 30},{bottom + 66} L{cx + 30},{bottom + 66} "
-                     f"L{cx + 30},{bottom + 12}", paint))  # fmt: skip
-    tear = ' stroke-dasharray="4 4"'
-    out.append(_line(f"M{cx - 30},{bottom + 40} L{cx + 30},{bottom + 40}", 1.0, tear))
+        out += _quilting(roll)
+    else:
+        out += _dimples(roll)
     if finish == "recycled":
-        out += _leaf(cx, top + height // 2 + 4)
-    out += _top(cx, top, half, PLIES[ply], paint)
-    out.append(_highlight(f"M{x0 + 12},{top + 14} L{x0 + 12},{bottom - 6}", 5, 0.5))
+        out += _flecks(roll)
+        out += _leaf(cx - half // 4, top + height // 2 + round(half * TOP_TILT))
+    out += _loose_sheet(roll, PLIES[ply], paint)
+    out += _top(roll, PLIES[ply], paint)
     return _label(out, label)
 
 
