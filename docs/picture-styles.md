@@ -70,3 +70,10 @@ flat or not, unless its picture is found broken.
 
 The page opens with the ten to redraw first: the flat `realistic` rows with the most top-12 slots,
 then those with the most products.
+
+## A textured look for one category of a shared shape
+
+Several product types can share a shape. To redraw one and leave the others as they are, give it a
+look: a drawing in `kit_textured.DRAWINGS`, and a line in `textured_looks.LOOKS` that names the look
+for the (product type, shape). The shape's name does not change
+([textured-looks-1559](retail-prototype/textured-looks-1559.md)).

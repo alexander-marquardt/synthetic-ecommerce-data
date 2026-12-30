@@ -26,7 +26,7 @@ trophy          a two-handled cup on a stem, plinth and plate    plinth
 charging_pad    a flat disc with a metal rim and a cable         surface
 chairbed        an armchair, its foam mattress pulled out        --
 mattress        a deep sprung mattress with a quilted top        depth
-potted_tree     a small tree in a tied hessian wrap              leaves
+potted_tree     a leafy small tree in a pot or a hessian wrap     leaves, wrap
 pudding         a dome pudding with brandy butter and holly      --
 panettone       a tall domed loaf in a paper case                --
 ==============  ===============================================  =========================
@@ -40,7 +40,7 @@ from __future__ import annotations
 
 import math
 
-from synthetic_ecommerce_data.domains.retail import ground_shadow
+from synthetic_ecommerce_data.domains.retail import kit_textured
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -56,7 +56,6 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _word,
     register,
 )
-from synthetic_ecommerce_data.domains.retail.kit_furniture import _lit
 from synthetic_ecommerce_data.domains.retail.kit_garments import _dark, top
 
 GOLD = "#d6b56a"
@@ -147,80 +146,10 @@ def bouquet(
     return out
 
 
-def _foliage(cx: float, cy: float, rx: float, ry: float, count: int, leaves: str) -> list[str]:
-    """A dense crown of ``count`` leaves round (cx, cy), the lit ones at the upper left and the
-    shaded ones at the lower right, each with its midrib."""
-    tones = (_shade(leaves, 0.3), _shade(leaves, 0.12), leaves, _tint(leaves, 0.25))
-    out = [f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{_shade(leaves, 0.42)}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>']
-    # The golden angle spreads the leaves evenly; the outermost are drawn first, under the rest.
-    for i in reversed(range(count)):
-        r, a = ((i + 0.5) / count) ** 0.5, math.radians(137.508 * i)
-        ux, uy = math.cos(a) * r, math.sin(a) * r
-        x, y = cx + ux * rx * 0.95, cy + uy * ry * 0.93
-        light = -(ux + uy) / 2**0.5 + 0.35 * math.sin(2.4 * i)
-        tone = tones[min(3, max(0, round(1.5 + 1.8 * light)))]
-        turn = math.degrees(math.atan2(uy, ux)) + 25 * math.sin(1.7 * i)
-        out.append(
-            f'<g transform="translate({x:.1f} {y:.1f}) rotate({turn:.0f})">'
-            f'<path d="M-17,0 Q-3,-12 19,0 Q-3,12 -17,0 Z" fill="{tone}" stroke="{_shade(leaves, 0.55)}" stroke-width="0.9"/>'
-            f'<path d="M-14,0 L15,0" fill="none" stroke="{_shade(leaves, 0.5)}" stroke-width="0.7"/></g>'
-        )
-    return out
-
-
-def _fruit(label: str | None) -> list[str]:
-    """The fruit a labelled apple or olive tree bears, each with its own light."""
-    size, color = {"Apple": (12, "#c8312e"), "Olive": (6, "#3d3a4f")}.get(label or "", (0, ""))
-    spots = ((92, 116), (140, 78), (196, 52), (262, 82), (312, 124), (168, 134), (232, 130), (124, 168), (200, 182), (278, 172))
-    return [
-        f'<circle cx="{x}" cy="{y}" r="{size}" fill="{color}" stroke="{INK}" stroke-width="1.2"/>'
-        f'<circle cx="{x - size * 0.35:.1f}" cy="{y - size * 0.35:.1f}" r="{size * 0.28:.1f}" fill="#ffffff" fill-opacity=".6"/>'
-        for x, y in spots
-        if size
-    ]
-
-
 def potted_tree(paint: str, fill: Fill, label: str | None, leaves: str = "#6f9455", wrap: str = "pot") -> list[str]:
     """A young tree with a dense crown, in a broad pot in the record's fill, or with its pot wrapped
     in hessian (``wrap="hessian"``) and tied with twine; ``label`` on the tag."""
-    pot = "M106,250 L124,344 A76,12 0 0 0 276,344 L294,250 Z"
-    out = [
-        ground_shadow.ellipse(200, 352, 104, 10),
-        _path("M186,262 Q190,220 184,176 L216,176 Q210,220 214,262 Z", "#7a6a52", LW_DETAIL),
-        _dark("M202,262 Q203,220 202,196 L215,196 Q210,220 214,262 Z", 0.25),
-        *_foliage(200, 128, 164, 104, 120, leaves),
-        *_fruit(label),
-    ]
-    if wrap == "hessian":
-        out += [
-            _path("M104,226 L132,240 L150,222 L174,242 L200,224 L226,242 L250,222 L268,240 L296,226 L286,262 L114,262 Z", paint),
-            _path(pot, paint),
-            # the open weave of the sacking
-            _line(" ".join(f"M{x},{254} L{200 + (x - 200) * 0.82:.0f},{350}" for x in range(116, 290, 8)), 0.9, ' stroke-opacity=".35"', _shade(fill.base, 0.5)),
-            _line(" ".join(f"M{106 + (y - 250) * 0.19:.0f},{y} Q200,{y + 12} {294 - (y - 250) * 0.19:.0f},{y}" for y in range(260, 344, 8)), 0.9, ' stroke-opacity=".35"', _shade(fill.base, 0.5)),
-        ]
-    else:
-        out += [
-            _path(pot, paint),
-            _path("M96,232 L96,254 A104,14 0 0 0 304,254 L304,232 Z", paint),
-            f'<ellipse cx="200" cy="232" rx="104" ry="14" fill="{_shade(fill.base, 0.25)}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
-            '<ellipse cx="200" cy="234" rx="92" ry="10" fill="#4a3a2c"/>',
-            _path("M186,238 Q190,220 188,204 L212,204 Q210,220 214,238 Z", "#7a6a52", LW_DETAIL),
-            _dark("M98,256 A104,14 0 0 0 302,256 L300,264 Q200,284 104,264 Z", 0.2),
-        ]
-    out += [
-        _lit("M112,262 L126,340 L146,346 L136,266 Z", 0.32),
-        _dark("M232,270 Q264,266 288,260 L272,342 Q250,352 230,354 Z", 0.18),
-    ]
-    if wrap == "hessian":
-        twine = _shade(fill.accent, 0.05)
-        out += [
-            _line("M112,262 Q200,280 288,262", 4.5, stroke=twine),
-            _line("M200,271 Q184,284 176,298 M200,271 Q216,284 226,296", 3, stroke=twine),
-        ]
-    if label:
-        out += [_line("M226,262 L244,286", 1.4), *_panel(210, 286, 76, 32, label, 18)]
-    return out
+    return kit_textured.tree(paint, fill, label, leaves, wrap)
 
 
 def pudding(paint: str, fill: Fill, label: str | None) -> list[str]:
