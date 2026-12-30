@@ -18,13 +18,14 @@ KINDS = (
     "Baby Food", "Battered Fish", "Biscuit", "Biscuits", "Bread", "Brownie Mix", "Butter & Spreads",
     "Cake",
     "Cereal", "Cereal Bar", "Cheese", "Chips", "Chocolate Bar", "Chocolate Box",
-    "Christmas Pudding", "Chutney", "Cookies", "Crisps", "Doughnut", "Easy Peelers",
+    "Christmas Pudding", "Chutney", "Cookies", "Crisps", "Dip", "Doughnut", "Easy Peelers",
     "Festive Bake", "Fish", "Free From Snack", "Flour", "Fresh Fruit", "Fresh Vegetables",
     "Frozen Vegetables", "Fruit", "Granola", "Hamper", "Honey", "Ice Cream", "Jam", "Lemons",
     "Letterbox Gift", "Meat", "Meat Alternative", "Nuts & Popcorn", "Olive Oil", "Oranges",
     "Panettone", "Pasta",
-    "Pickle", "Pizza", "Porridge", "Potatoes", "Ready Meal", "Rice & Grains", "Sauce",
-    "Seasoning", "Snack Bar", "Spread", "Sugar", "Sweets", "Tinned Food", "Vinegar",
+    "Pickle", "Pizza", "Porridge", "Potatoes", "Ready Meal", "Rice & Grains", "Sandwich",
+    "Sauce",
+    "Seasoning", "Snack Bar", "Soup", "Spread", "Sugar", "Sweets", "Tinned Food", "Vinegar",
     "World Food", "Yogurt",
 )  # fmt: skip
 #: The lead words of the scale build.
@@ -242,6 +243,17 @@ STYLES = {
     "Vinegar": (
         "Aged", "Barrel Aged", "Unfiltered", "Naturally Brewed", "Slow Fermented", "Traditional",
         "Small Batch", "Oak Aged",
+    ),
+    "Dip": (
+        "Chunky", "Extra Creamy", "Thick & Creamy", "Sharing", "Home Style", "Small Batch",
+        "Whipped",
+    ),
+    "Sandwich": (
+        "Hand Cut", "Deep Filled", "Freshly Made", "Cafe Style", "Hand Prepared", "Chef Prepared",
+    ),
+    "Soup": (
+        "Slow Cooked", "Home Style", "Farmhouse", "Velvety", "Small Batch", "Chef Prepared",
+        "Kettle Cooked",
     ),
     "World Food": (
         "Street Style", "Restaurant Style", "Slow Cooked", "Home Style", "Fragrant",
