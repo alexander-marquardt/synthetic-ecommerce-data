@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
 import pytest
 
 from synthetic_ecommerce_data import picture_styles as ps
@@ -78,6 +82,41 @@ def test_the_stored_styles_are_what_the_rule_gives_today(domain: str) -> None:
     assert {t: stored.get(t) for t in built} == built, REBUILD
     ours = {t for t, s in stored.items() if s.domain == domain}
     assert ours == built.keys(), REBUILD
+
+
+def _fixed_documents(monkeypatch: pytest.MonkeyPatch) -> None:
+    """One type per domain in place of today's build."""
+    monkeypatch.setattr(
+        ps,
+        "DOCUMENTS",
+        {
+            "retail": lambda: iter([("retail", "Dress", _doc("color"))]),
+            "industrial": lambda: iter([("industrial", "bolt_hex", BOLT)]),
+        },
+    )
+
+
+def test_a_domains_styles_are_built_from_its_documents(monkeypatch: pytest.MonkeyPatch) -> None:
+    _fixed_documents(monkeypatch)
+    how = "rule: 100% of products bought on specification"
+    assert ps._built("industrial") == {"bolt_hex": ps.Style(ps.TECHNICAL, how, "industrial")}
+
+
+def test_the_rebuild_command_writes_every_domains_types(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fixed_documents(monkeypatch)
+    # threads: a patched module attribute need not reach a worker process
+    monkeypatch.setattr(ps.concurrent.futures, "ProcessPoolExecutor", ThreadPoolExecutor)
+    store = tmp_path / "picture_styles.json"
+    monkeypatch.setattr(ps, "STORE", store)
+    assert ps.main() == 0
+    written = json.loads(store.read_text(encoding="utf-8"))
+    assert {t: (row["style"], row["domain"]) for t, row in written.items()} == {
+        "Dress": (ps.REALISTIC, "retail"),
+        "bolt_hex": (ps.TECHNICAL, "industrial"),
+    }
+    assert capsys.readouterr().out == "industrial technical: 1\nretail realistic: 1\n"
 
 
 def test_every_override_names_a_product_type() -> None:
