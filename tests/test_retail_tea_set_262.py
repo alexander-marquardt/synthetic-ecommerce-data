@@ -58,10 +58,12 @@ def test_the_jug_and_the_pot_end_on_the_same_line() -> None:
 
 def test_a_shelf_lies_under_the_jug_and_the_pot_at_that_line() -> None:
     jug, pot = _jug_and_pot()
-    shelves = re.findall(r'<rect [^>]*class="shelf"[^>]*>', _svg())
-    assert len(shelves) == 1, "one shelf for the pot and the jug"
-    x, y, w = (
-        float(re.search(rf' {k}="([\d.]+)"', shelves[0]).group(1)) for k in ("x", "y", "width")
-    )
-    assert y == pot[2], "the pieces stand on the shelf's top edge"
+    shelves = [
+        [float(re.search(rf' {k}="([\d.]+)"', tag).group(1)) for k in ("x", "y", "width")]
+        for tag in re.findall(r'<rect [^>]*class="shelf"[^>]*>', _svg())
+    ]
+    # the cups and saucers have a shelf of their own, lower down
+    under = [shelf for shelf in shelves if shelf[1] == pot[2]]
+    assert len(under) == 1, "the pieces stand on one shelf's top edge"
+    x, _, w = under[0]
     assert x <= jug[0] and x + w >= pot[1], "the shelf runs from the jug to the pot"
