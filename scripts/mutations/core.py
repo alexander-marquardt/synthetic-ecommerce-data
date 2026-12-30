@@ -278,8 +278,8 @@ MUTATIONS: list[Mutation] = [
         "drop attribute values out of the searchable text",
         "core/emit.py",
         "    parts = [\n        child.title,\n        line.brand,\n        line.series,\n"
-        "        *(letter_case.sentence_case(node) for node in line.category),\n    ]\n",
-        '    parts = [child.title, line.brand, line.series]\n    return " ".join(part for part in parts if part)\n    parts = []\n',
+        "        *primary,\n",
+        '    parts = [child.title, line.brand, line.series]\n    return " ".join(part for part in parts if part)\n    parts = [\n',
         "tests/test_catalog_emit.py",
         "",
         "attribute values are reachable by full text",
