@@ -1,8 +1,9 @@
 # Ingredient lists outside the grocery build (#1518)
 
 The grocery build writes an `ingredients` list on each of its food SKUs. The food styles of the type
-specs (`type_specs/`), and every style derived from them, had none: 6,410 SKUs of the ceiling build,
-of which 2,202 coffee pods, 1,122 granolas and 684 baking products.
+specs (`type_specs/`), and every style derived from them, had none. Before this pass, 6,410 Food &
+drink SKUs of the ceiling build had no list, fresh produce included; 2,202 of them were coffee pod
+SKUs, 1,122 granola SKUs and 684 baking SKUs (flour and brownie mix).
 
 `label_lists.complete` is the last pass of `scale.build`. It labels a style whose product type is in
 `label_lists.LABELS` and that has no list, from the style's own attributes, so a derived style lists
