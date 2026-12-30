@@ -23,6 +23,7 @@ from synthetic_ecommerce_data.domains.retail import (
     kids_films,
     sale_share,
     scale,
+    type_registry,
 )
 from synthetic_ecommerce_data.domains.retail.feature_decoys import (
     fishing_golf_959,
@@ -30,6 +31,7 @@ from synthetic_ecommerce_data.domains.retail.feature_decoys import (
     misspelled_words_944,
     outdoor_winter_959,
 )
+from synthetic_ecommerce_data.domains.retail.type_specs import gift_mug
 
 FILMS = (
     "Plaything Story",
@@ -184,6 +186,12 @@ NEIGHBOR_FIELDS = (
 )
 
 
+#: The gift mugs gen#1522 added: every gift mug but the four of gen#425.
+GIFT_MUGS_1522 = type_registry.ids_of(gift_mug.SPEC) - {
+    f"BRD-{code}" for code in ("GMGSLOG", "GMGINIT", "GMGPATT", "GMGENAM")
+}
+
+
 def test_the_other_products_of_the_joined_types_are_what_they_were_on_main(catalog) -> None:
     pinned = json.loads(NEIGHBORS.read_text())
     types = set(pinned["product_types"])
@@ -195,6 +203,7 @@ def test_the_other_products_of_the_joined_types_are_what_they_were_on_main(catal
         for d in catalog
         if d["product_type"] in types
         and d["product_id"] not in kids_films.ids() | barry_plotter.ids()  # gen#925 joins them too
+        and d["product_id"] not in GIFT_MUGS_1522  # gen#1522's gift mugs join the mugs
         and d["product_id"] not in fishing_golf_959.ids()  # gen#959's decoys share these types
         and d["product_id"] not in fitness_team_959.ids()  # and so do its slice 2 decoys
         and d["product_id"] not in outdoor_winter_959.ids()  # and its slice 3 decoys
