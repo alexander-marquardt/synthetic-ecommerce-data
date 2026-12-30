@@ -508,7 +508,9 @@ def style(fam: Family, pid: str, line: str, brand: str, flavors: list[F], packs:
             skus.append(sku | {"price": _price(fam, pack, first, fi, brand), "in_stock": True})
     # Two in three food styles lead with the brand, then the model (gen#665); the rest keep the
     # range alone, as the other families do.
-    head = f"{brand} {line}" if fam.food and (fam.models or line_grammar.brand_led(pid)) else line
+    # A decoy's range (#1517) is no dealt word, so it always follows its brand, never reads as one.
+    owned = fam.models or line in {name for _query, name, _flavor in fam.decoys}
+    head = f"{brand} {line}" if fam.food and (owned or line_grammar.brand_led(pid)) else line
     head = brand if fam.brand_range else head  # the brand is the range (#1462)
     head = f"{head} Organic" if organic else head
     title = fam.title.format(line=head, flavor=flavors[0].name, abv=_abv_text(pid, flavors[0]))
@@ -658,13 +660,15 @@ def build(skus: int = TARGET, seed: int = 0) -> list[dict]:
     recs: list[dict] = []
 
     def add(fam: Family, slot: int, brand: str, flavors: list[F], packs: list[str], may: str,
-            organic: bool, decoy: bool = False) -> bool:  # fmt: skip
+            organic: bool, decoy: bool = False, named: str = "") -> bool:  # fmt: skip
         grade = flavors[0].grade or (rng.choice(fam.grades) if fam.grades else "")
         packs = stocked(fam, packs, held[fam.code + "#"])
         pid = f"GRC-{fam.code}-{held[fam.code + '#'] + 1:04d}"
         kind = line_grammar.FAMILIES.get(fam.product_type)
         turn = 0
-        if fam.models:
+        if named:  # a decoy's range is named for a word of its query (#1517)
+            model = named
+        elif fam.models:
             # A one-brand family names a style from its own words (#1380), so no dealt word moves.
             model = fam.models[slot % len(fam.models)]
         elif fam.food:
@@ -725,6 +729,10 @@ def build(skus: int = TARGET, seed: int = 0) -> list[dict]:
                 flavors = [next(f for f in fam.flavors if f.name == name) for name in names]
                 add(fam, offset, fam.brands[offset % len(fam.brands)], flavors, list(fam.packs),
                     may, False, decoy=True)  # fmt: skip
+        for k, (_query, name, flavor) in enumerate(fam.decoys):
+            own = [next(f for f in fam.flavors if f.name == flavor)]
+            add(fam, k, fam.brands[k % len(fam.brands)], own, list(fam.packs), "", False,
+                decoy=True, named=name)  # fmt: skip
         rng = dealt
         if fam.depth:
             rng = depth_rng

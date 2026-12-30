@@ -24,7 +24,9 @@ LUNCH_FAMILIES: tuple[Family, ...] = (
             F("Butternut Squash Soup", "#d98a2b", "M"), F("Pea & Mint Soup", "#5a9a4a"),
             F("Minestrone Soup", "#b84a2e", "G"), F("Spicy Black Bean Soup", "#5a3a3a"),
             F("Broccoli & Cheddar Soup", "#4a7a3a", "M"), F("Beef & Barley Soup", "#6e4028", "Gx")),
-           _MEAL, 0.0, depth=True, styles=45),
+           _MEAL, 0.0, depth=True, styles=45,
+           decoys=(("chicken soup", "Chicken Lane", "Tomato & Basil Soup"),
+                   ("mushroom soup", "Mushroom Row", "Carrot & Ginger Soup"))),
     Family("DIP", (_FD, "Chilled", "Dips"), "{line} {flavor}", "Dip", "dip_tub", "Dip", "chilled", "BC", 1.8,
            ("200g", "300g"),
            (F("Hummus", "#c9a24a"), F("Red Pepper Hummus", "#c8502e"), F("Caramelized Onion Hummus", "#8a5a34"),
@@ -32,7 +34,9 @@ LUNCH_FAMILIES: tuple[Family, ...] = (
             F("Sour Cream & Chive Dip", "#3f7a5a", "M"), F("Garlic & Herb Dip", "#5a7aa0", "ME"),
             F("Beetroot & Mint Dip", "#9a2a5a", "M"), F("Smoky Eggplant Dip", "#5a3f6a"),
             F("Nacho Cheese Dip", "#d98a1e", "M"), F("Spinach & Artichoke Dip", "#3a6a3a", "M")),
-           _MEAL, 0.0, depth=True, styles=44),
+           _MEAL, 0.0, depth=True, styles=44,
+           decoys=(("avocado dip", "Avocado Grove", "Hummus"),
+                   ("cheese dip", "Cheese Meadow", "Tomato Salsa"))),
     Family("SDW", (_FD, "Chilled", "Sandwiches"), "{line} {flavor}", "Sandwich", "sandwich_pack", "Sandwich", "chilled", "BC", 2.9,
            ("180g", "270g"),
            (F("Egg & Cress Sandwich", "#d9b03a", "GE"), F("Cheese & Pickle Sandwich", "#b8742a", "GM"),
@@ -41,7 +45,9 @@ LUNCH_FAMILIES: tuple[Family, ...] = (
             F("Chicken Salad Sandwich", "#5a8a3a", "GEx"), F("Roast Beef & Horseradish Sandwich", "#7a2e2a", "GMx"),
             F("Hummus & Carrot Sandwich", "#d9822b", "G"), F("Turkey & Cranberry Sandwich", "#9a2a3a", "Gx"),
             F("Smoked Salmon & Soft Cheese Sandwich", "#d97a6a", "GMFx"), F("Mozzarella & Tomato Sandwich", "#b8342e", "GM")),
-           _MEAL, 0.0, depth=True, styles=42),
+           _MEAL, 0.0, depth=True, styles=42,
+           decoys=(("tuna sandwich", "Tuna Quay", "Cheese & Pickle Sandwich"),
+                   ("salmon sandwich", "Salmon Wharf", "Mozzarella & Tomato Sandwich"))),
 )  # fmt: skip
 
 _MALTED = "malted wheat bread (wheat flour, water, malted wheat flakes, yeast, salt)"

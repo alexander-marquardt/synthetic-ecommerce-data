@@ -29,6 +29,22 @@ A family states its product count in `Family.styles`. Such a family is outside e
 (`grocery.budgets`) and is built last on the depth stream, so adding one moves no other family's
 products. A build under `grocery.TARGET` SKUs holds a share of the count.
 
+## The text-match decoys
+
+`Family.decoys` names each kind's decoys. A decoy's range name holds a word of the query, and its
+flavor, ingredients and allergens do not, so text search ranks it and a filter on the true fields
+drops it. The title leads with the brand, so the range does not read as
+one. Decoys are part of a kind's product count.
+
+| Query | Range | What the product is |
+|---|---|---|
+| `chicken soup` | Chicken Lane | Tomato & Basil Soup |
+| `mushroom soup` | Mushroom Row | Carrot & Ginger Soup |
+| `avocado dip` | Avocado Grove | Hummus |
+| `cheese dip` | Cheese Meadow | Tomato Salsa |
+| `tuna sandwich` | Tuna Quay | Cheese & Pickle Sandwich |
+| `salmon sandwich` | Salmon Wharf | Mozzarella & Tomato Sandwich |
+
 ## The drawings
 
 Each picture is shaded and glossed and shows the food: a bowl of the soup in front of its pot, the
