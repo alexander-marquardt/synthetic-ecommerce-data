@@ -126,6 +126,15 @@ def test_the_tiles_shade_the_grout_and_the_pull_shades_the_door() -> None:
         assert svg.index("cast-shadow") < svg.index(f'fill="{BLUE}"'), "it lies behind the metal"
 
 
+def test_a_knobs_backplate_is_square_on_it_and_a_rings_reaches_up_to_its_rose() -> None:
+    boxes = {}
+    for style in ("knob", "ring"):
+        (plate,) = _tags(_draw("cabinet_pull", style=style, backplate="yes"), "backplate")
+        xs, ys = zip(*_points(plate), strict=True)
+        boxes[style] = (min(xs), min(ys), max(xs), max(ys))
+    assert boxes == {"knob": (154, 154, 246, 246), "ring": (154, 138, 246, 256)}
+
+
 def test_no_two_tiles_side_by_side_are_alike_and_a_panel_draws_the_same_every_time() -> None:
     svg = _draw("tile")
     origins = [_points(t)[0] for t in _tags(svg, "tile")]
