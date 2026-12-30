@@ -14,7 +14,7 @@ paths as well. The industrial path is always a second path: no product has it as
 and no other retail product sits under `Workshop & safety`.
 
 **The women's range.** `footwear_rows.py` adds one women's style, `FTW-WSAFS3`, the "Composite Toe
-Cap Safety Boots S3" by Ferrowick Denim. It is cut on the women's chart in UK 3 to 9, Standard and
+Safety Boots S3" by Ferrowick Denim. It is cut on the women's chart in UK 3 to 9, Standard and
 Wide, in Black leather, Honey nubuck and Grey nubuck, with a composite toe cap and midsole, rated S3
 to EN ISO 20345. Like the men's boot, it is sold in the Footwear and Workwear & PPE departments, and
 it is drawn as the `safety_boot` kind with its S3 tag, in the same textured style as every other

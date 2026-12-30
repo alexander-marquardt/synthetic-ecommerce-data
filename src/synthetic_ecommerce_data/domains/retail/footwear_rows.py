@@ -402,7 +402,7 @@ WOMENS = (
                   W_RUN, "Lace-Up", "Rubber lug", lining="Waterproof membrane",
                   product_line="Summit", extra=(("waterproof", "Waterproof", "Yes"),)),
     # gen#1519: the women's safety boot, cut on the women's last; filed under Foot protection too.
-    FootwearStyle("WSAFS3", "Composite Toe Cap Safety Boots S3", "Ferrowick Denim", _W, "safety_boot",
+    FootwearStyle("WSAFS3", "Composite Toe Safety Boots S3", "Ferrowick Denim", _W, "safety_boot",
                   65.0, "Leather work boots cut on a women's last, with a composite toe cap and a "
                   "composite midsole, rated S3: water resistant, antistatic and slip resistant (SRC).",
                   (sh("Black", "#1f1f22", "black", "leather"), sh("Honey", "#b07a3a", "brown", "nubuck"),
