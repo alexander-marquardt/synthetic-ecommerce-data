@@ -123,7 +123,7 @@ the whole suite. The pre-merge run collects `src/synthetic_ecommerce_data/domain
 collected directories, so a prototype test your change reddens fails the PR; a new brand takes a mark no other brand
 uses, a section of the sneak-peek samples is counted from the build (`build_preview4.py`), not
 from a committed file, and a reported product is named by its hand-set id (`PLT-DXH05`), never
-by a `PLT-DA` decoy id, which moves when rows are added.
+by a `PLT-DA` decoy id, which moves when rows are added. Store the type's picture style too: `uv run python -m synthetic_ecommerce_data.picture_styles` (about 40 s) writes `src/synthetic_ecommerce_data/picture_styles.json` ([picture-styles.md](picture-styles.md)).
 
 ## 10. Looking at the SVGs
 
