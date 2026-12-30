@@ -331,8 +331,9 @@ def test_every_pad_and_liner_style_is_textured_at_every_pack(kind):
     """gen#1547: each was one flat color over most of its figure, with no shadow."""
     recs = [r for r in scale.templates() if r["product_type"] == kind]
     values = PAD_STYLES[kind]
-    for rec in recs:
-        assert all(v in values[k] for k, v in rec["drawing"]["params"].items()), rec["title"]
+    stated = {item for rec in recs for item in rec["drawing"]["params"].items()}
+    assert stated, "the built templates state the params the styles are made of"
+    assert stated <= {(key, value) for key, held in values.items() for value in held}
     packs = {sku["piece_count"]: (rec, sku) for rec in recs for sku in rec["skus"]}
     assert len(packs) >= 5
     styles = [
