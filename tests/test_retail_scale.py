@@ -1106,7 +1106,9 @@ def test_no_title_or_description_names_a_value_no_sku_carries(ceiling):
     vocab: dict[str, set[str]] = collections.defaultdict(set)
     for r in scale.derivable(ceiling.records):
         for a in r["attributes"]:
-            if any(a["key"] in s for s in r["skus"]):
+            # An allergen in prose is no claim to hold it: a granola is "good with milk", a tea
+            # "best without milk". test_label_lists_1518 holds ``contains`` to the label list.
+            if a["key"] != "contains" and any(a["key"] in s for s in r["skus"]):
                 vocab[a["key"]].update(p.strip() for p in str(a["value"]).split(","))
     checked = 0
     wrong = []
