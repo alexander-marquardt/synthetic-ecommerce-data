@@ -51,7 +51,7 @@ PACKS: dict[str, Pack] = {
     "still_water": Pack(
         ((0.05, 0.36), (0.12, 0.36), (0.3, 1), (0.42, 1), (0.45, 0.93), (0.48, 1), (0.8, 1),
          (0.83, 0.93), (0.86, 1), (0.96, 1), (1, 0.88)),
-        (0.5, 0.78), ("#ffffff", 0.15), {"500ml": (84, 70), "1.5L": (30, 90)},
+        (0.47, 0.8), ("#ffffff", 0.15), {"500ml": (84, 70), "1.5L": (30, 90)},
     ),
     "iced_tea": Pack(
         ((0.05, 0.46), (0.13, 0.46), (0.24, 0.98), (0.3, 1), (0.95, 1), (1, 0.92)),
@@ -59,15 +59,15 @@ PACKS: dict[str, Pack] = {
     ),
     "slim_can": Pack(
         ((0.02, 0.84), (0.04, 0.84), (0.1, 1), (0.93, 1), (1, 0.84)),
-        (0.58, 0.82), ("#c9ced3", 1), {"250ml": (74, 66), "500ml": (30, 84)},
+        (0.55, 0.87), ("#c9ced3", 1), {"250ml": (74, 66), "500ml": (30, 84)},
     ),
     "kombucha": Pack(
         ((0.04, 0.34), (0.26, 0.38), (0.46, 1), (0.95, 1), (1, 0.92)),
         (0.54, 0.86), ("#5a3212", 0.55), {"330ml": (74, 74), "750ml": (30, 92)},
     ),
     "flavored_milk": Pack(
-        ((0.06, 0.6), (0.14, 0.62), (0.34, 1), (0.6, 0.86), (0.86, 1), (0.95, 1), (1, 0.9)),
-        (0.44, 0.76), ("#ffffff", 0.05), {"330ml": (100, 76), "1L": (30, 94)},
+        ((0.06, 0.6), (0.14, 0.62), (0.34, 1), (0.6, 0.93), (0.86, 1), (0.95, 1), (1, 0.9)),
+        (0.42, 0.77), ("#ffffff", 0.05), {"330ml": (100, 76), "1L": (30, 94)},
     ),
 }  # fmt: skip
 
@@ -75,9 +75,9 @@ PACKS: dict[str, Pack] = {
 DRINKS: dict[str, dict[str, tuple[str, tuple[str, ...]]]] = {
     "still_water": {
         "Still Spring Water": ("#cfe8f4", ("fern",)),
-        "Sparkling Spring Water": ("#d3ecf0", ("fern", "ice")),
+        "Gently Sparkling Spring Water": ("#d3ecf0", ("fern", "ice")),
         "Still Mineral Water": ("#c9e0f0", ("pebble",)),
-        "Sparkling Mineral Water": ("#cde6ea", ("pebble", "ice")),
+        "Gently Sparkling Mineral Water": ("#cde6ea", ("pebble", "ice")),
         "Lemon & Lime Sparkling Water": ("#e6f0c0", ("lemon", "lime")),
         "Raspberry Sparkling Water": ("#f4ccd8", ("raspberry",)),
         "Black Cherry Sparkling Water": ("#e4b8c8", ("cherry",)),
@@ -138,8 +138,8 @@ GARNISH: dict[str, tuple[str, str, str]] = {
     "apple": ("slice", "#c8382e", "#fbf4d8"),
     "banana": ("slice", "#f0cc3a", "#fbf0c4"),
     "ginger": ("slice", "#b88a4e", "#f0dc9a"),
-    "peach": ("wedge", "#e8703a", "#fbc06a"),
-    "mango": ("wedge", "#e8902a", "#fcc83e"),
+    "peach": ("stone fruit", "#f4a45a", "#e8604a"),
+    "mango": ("stone fruit", "#f4b02e", "#e2603a"),
     "raspberry": ("berry", "#c8284e", "#ee6a86"),
     "strawberry": ("berry", "#d8283a", "#fbdc8a"),
     "blueberry": ("round", "#3e4a94", "#8a96d0"),
@@ -187,23 +187,15 @@ def _garnish(name: str, cx: float, cy: float, r: float) -> list[str]:
                 for t in turns
             ]
         return [*out, shine]
-    if form == "wedge":
-        d = f"M{cx - r:g},{cy + r * 0.1:g} Q{cx:g},{cy + r * 1.5:g} {cx + r:g},{cy + r * 0.1:g} "
+    if form == "stone fruit":  # whole, with its blush, the crease from its stalk and one leaf
+        wide = r * (0.92 if name == "peach" else 1.08)
+        leaf = f"M{cx:g},{cy - r * 0.8:g} Q{cx + r * 0.3:g},{cy - r * 1.5:g} {cx + r:g},{cy - r * 1.2:g} Q{cx + r * 0.7:g},{cy - r * 0.7:g} {cx:g},{cy - r * 0.8:g} Z"
+        crease = f"M{cx:g},{cy - r * 0.8:g} Q{cx - r * 0.5:g},{cy - r * 0.1:g} {cx - r * 0.1:g},{cy + r * 0.6:g}"
         return [
-            _path(
-                d + f"Q{cx:g},{cy - r * 0.9:g} {cx - r:g},{cy + r * 0.1:g} Z",
-                outside,
-                LW_DETAIL,
-                "",
-                edge,
-            ),
-            _path(
-                d + f"Q{cx:g},{cy + r * 0.5:g} {cx - r:g},{cy + r * 0.1:g} Z",
-                inside,
-                LW_DETAIL,
-                "",
-                edge,
-            ),
+            f'<ellipse cx="{cx:g}" cy="{cy:g}" rx="{wide:g}" ry="{r * 0.82:g}" fill="{outside}" stroke="{edge}" stroke-width="{LW_DETAIL}"/>',
+            f'<ellipse cx="{cx + wide * 0.4:g}" cy="{cy + r * 0.1:g}" rx="{wide * 0.48:g}" ry="{r * 0.58:g}" fill="{inside}" fill-opacity=".55"/>',
+            f'<path d="{crease}" fill="none" stroke="{edge}" stroke-width="2"/>',
+            _path(leaf, "#4f9a3e", LW_DETAIL, "", "#2f6a28"),
             shine,
         ]
     if form == "berry":
@@ -257,12 +249,38 @@ def _outline(pack: Pack, cx: float, top: float, half: float, start: float = 0.0)
         points.pop(0)
     ys = [(top + t * (BASE - top), w) for t, w in points]
     down = [f"M{cx + ys[0][1]:g},{ys[0][0]:g}"]
-    up: list[str] = [f"L{cx - ys[-1][1]:g},{ys[-1][0]:g}"]
+    rx, ry = _rim(ys[-1][1])
+    up: list[str] = [f"A{rx:g},{ry * 0.6:g} 0 0 1 {cx - ys[-1][1]:g},{ys[-1][0]:g}"]
     for (y0, w0), (y1, w1) in zip(ys, ys[1:], strict=False):
         mid = (y0 + y1) / 2
         down.append(f"C{cx + w0:g},{mid:g} {cx + w1:g},{mid:g} {cx + w1:g},{y1:g}")
         up.insert(1, f"C{cx - w1:g},{mid:g} {cx - w0:g},{mid:g} {cx - w0:g},{y0:g}")
     return " ".join([*down, *up, "Z"])
+
+
+def _wall_shade(pack: Pack, cx: float, top: float, half: float, start: float) -> str:
+    """The shade down the right wall from ``start``, inside the outline at every height."""
+    steps = [start + (0.99 - start) * k / 24 for k in range(25)]
+    at = [(top + t * (BASE - top), _half_at(pack, t) * half) for t in steps]
+    down = " L".join(f"{cx + w - 2:.1f},{y:.1f}" for y, w in at)
+    back = " L".join(f"{cx + w * 0.62:.1f},{y:.1f}" for y, w in reversed(at))
+    return _dark(f"M{down} L{back} Z")
+
+
+def _half_at(pack: Pack, t: float) -> float:
+    """The outline's half width at ``t`` of the height, as :func:`_outline`'s curves draw it."""
+    for (t0, w0), (t1, w1) in zip(pack.outline, pack.outline[1:], strict=False):
+        if t0 <= t <= t1:
+            # the curve's control points sit at mid height, so its height is not linear in u
+            lo, hi, want = 0.0, 1.0, (t - t0) / (t1 - t0)
+            for _ in range(20):
+                u = (lo + hi) / 2
+                if 1.5 * u * (1 - u) + u**3 < want:
+                    lo = u
+                else:
+                    hi = u
+            return w0 + (w1 - w0) * (3 * lo**2 - 2 * lo**3)
+    return pack.outline[-1][1]
 
 
 def _glass(cx: float, liquid: str, cold: bool, fizzy: bool, straw: str | None) -> list[str]:
@@ -321,10 +339,7 @@ def _draw(shape: str, paint: str, fill: Fill, label: str, flavor: str, pack_size
     out = [_ground(200, 316), '<g class="cold-drink">']
     if shape == "slim_can":
         out.append(_path(_outline(pack, cx, top, half), paint, LW, ' class="can"'))
-        for y in (top + 0.03 * height, BASE - 0.03 * height):
-            out.append(
-                _ellipse(cx, y, neck, neck * 0.17, tint if y < BASE - 30 else _shade(tint, 0.2))
-            )
+        out.append(_ellipse(cx, top + 0.03 * height, neck, neck * 0.17, tint))
         out.append(_ellipse(cx, top + 0.025 * height, 15, 4, _shade(tint, 0.25), LW_DETAIL))
         out.append(_bolt(cx, top + 0.34 * height, half * 0.62, _tint(fill.base, 0.75)))
     else:
@@ -354,18 +369,22 @@ def _draw(shape: str, paint: str, fill: Fill, label: str, flavor: str, pack_size
             )
         )  # fmt: skip
         out.append(_ellipse(cx, top, cap, cap * 0.17, _tint(fill.base, 0.25)))
+        walls = [(y0 + (y1 - y0) * k / 12) for k in range(13)]
+        at = [(y, _half_at(pack, (y - top) / height) * half) for y in walls]
         band = (
-            f"M{cx - half:g},{y0:g} A{rim[0]:g},{rim[1]:g} 0 0 0 {cx + half:g},{y0:g} L{cx + half:g},{y1:g} "
-            f"A{rim[0]:g},{rim[1]:g} 0 0 1 {cx - half:g},{y1:g} Z"
+            f"M{cx - at[0][1]:.1f},{y0:.1f} A{rim[0]:g},{rim[1]:g} 0 0 0 {cx + at[0][1]:.1f},{y0:.1f} "
+            + " ".join(f"L{cx + w:.1f},{y:.1f}" for y, w in at[1:])
+            + f" A{rim[0]:g},{rim[1]:g} 0 0 1 {cx - at[-1][1]:.1f},{y1:.1f} "
+            + " ".join(f"L{cx - w:.1f},{y:.1f}" for y, w in reversed(at[:-1]))
+            + " Z"
         )
         out.append(_path(band, paint, LW_DETAIL, ' class="wrap"'))
+    # the word fits its panel in a wide face too, under the range name (``kit._marked``)
+    size = min(30.0, (2 * half - 32) / (0.72 * len(label)) / 0.8)
     shoulder = max(t for t, w in pack.outline if w < 1 and t < 0.4)
     out += [
-        *_panel(cx - half + 9, y0 + 12, 2 * half - 18, y1 - y0 - 24, label, 30, rim=rim),
-        _dark(
-            f"M{cx + half * 0.6:g},{top + (shoulder + 0.1) * height:g} L{cx + half:g},{top + (shoulder + 0.12) * height:g} "
-            f"L{cx + half:g},{BASE - 14:g} L{cx + half * 0.6:g},{BASE - 2:g} Z"
-        ),
+        *_panel(cx - half + 9, y0 + 6, 2 * half - 18, y1 - y0 - 12, label, size, rim=rim),
+        _wall_shade(pack, cx, top, half, pack.outline[1][0] + 0.02),
         _gloss(
             f"M{cx - half + 12:g},{top + (shoulder + 0.12) * height:g} L{cx - half + 12:g},{BASE - 26:g}", 7
         ),

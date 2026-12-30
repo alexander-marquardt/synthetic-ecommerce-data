@@ -7,7 +7,10 @@ from __future__ import annotations
 from dataclasses import replace
 
 from synthetic_ecommerce_data.domains.retail import dark_blues
-from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import COLD_DRINK_FAMILIES
+from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import (
+    COLD_DRINK_BRANDS,
+    COLD_DRINK_FAMILIES,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
 
@@ -131,6 +134,7 @@ TIER_BRANDS: dict[tuple[str, ...], tuple[str, ...]] = {
     ("Pantry Mill", "Hearth & Table", "Brewhollow Roasters"): ("Fellbeck Roasters",),
     ("Clearbrook Household", "Soapwell"): ("Larchfield Home Care",),
     ("Hollowbrook Cellars", "Stonepine Estate"): ("Tamsworth Cellars",),
+    COLD_DRINK_BRANDS: ("Brindlemere Drinks",),
 }
 
 

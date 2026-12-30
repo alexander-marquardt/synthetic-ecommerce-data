@@ -75,6 +75,7 @@ from synthetic_ecommerce_data.domains.retail.export import (
     drawing_id,
     standard_document,
 )
+from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import COLD_DRINK_STORAGE
 from synthetic_ecommerce_data.domains.retail.grocery_ingredients import (
     NUT_ALLERGENS,
     NUT_BASES,
@@ -381,7 +382,7 @@ def _description(fam: Family, flavors: list[F], packs: list[dict], skus: list[di
     if len(names) == 1 and (fam.code, names[0]) in CUT_NOTES:
         out.append(CUT_NOTES[fam.code, names[0]])
     out.append(_available(packs))
-    out.append(STORAGE_TEXT[fam.storage])
+    out.append(COLD_DRINK_STORAGE.get(fam.product_type) or STORAGE_TEXT[fam.storage])
     # The text is the style's and the allergens are each SKU's: a line names only what every SKU
     # holds, so a Nut Free flavor never reads "Contains: Peanuts" for another flavor's (#913).
     contains = _common(s.get("contains", []) for s in skus)

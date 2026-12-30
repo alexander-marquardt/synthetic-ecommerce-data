@@ -58,7 +58,7 @@ STYLES = {
     "Ginger Beer": _FIZZY,
     "Root Beer": _FIZZY,
     "Bottled Water": (
-        "Pure", "Hillside", "Everyday", "Refreshing", "Thirst Quenching", "Naturally Filtered",
+        "Pure", "Hillside", "Clean Tasting", "Refreshing", "Thirst Quenching", "Naturally Filtered",
         "Family", "Lunchbox",
     ),
     "Iced Tea": (

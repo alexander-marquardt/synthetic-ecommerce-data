@@ -8,6 +8,8 @@ Open Food Facts itself (``scripts/off_check.py``) is tested in ``test_lunch_gaps
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from retail_ceiling import ceiling_build
@@ -106,3 +108,25 @@ def test_the_drink_shown_is_the_flavors_own_color(kind):
         )
         liquid = kit_cold_drinks.DRINKS[fam.shape][flavor.name][0]
         assert 'class="drink"' in svg and f'fill="{liquid}"' in svg, flavor.name
+
+
+@pytest.mark.parametrize("skus", [grocery.TARGET, 50_000])
+def test_no_drink_carries_a_brand_or_a_sentence_found_in_open_food_facts(skus):
+    """What ``scripts/off_check.py`` found on the dump of 2026-12-30: a real brand, "Vine &
+    Valley", and the store's stock storage sentence."""
+    mine = [r for r in grocery.build(skus) if r["product_type"] in KINDS]
+    assert len(mine) == sum(count for _leaf, _shape, count in KINDS.values())
+    assert "Vine & Valley" not in {r["brand"] for r in mine}
+    assert not [r["title"] for r in mine if grocery.STORAGE_TEXT["ambient"] in r["description"]]
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_drinks_shade_stays_inside_its_container(kind):
+    from synthetic_ecommerce_data.domains.retail import kit_cold_drinks as cold
+
+    pack = cold.PACKS[KINDS[kind][1]]
+    svg = cold._wall_shade(pack, 0.0, 0.0, 100.0, pack.outline[1][0])
+    points = [tuple(map(float, p.split(","))) for p in re.findall(r"-?[\d.]+,-?[\d.]+", svg)]
+    assert len(points) == 50
+    for x, y in points:
+        assert x <= 100 * cold._half_at(pack, y / cold.BASE) + 0.5, (x, y)

@@ -12,18 +12,19 @@ from __future__ import annotations
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
 
 _FD = "Food & Drink"
-#: The brands that sell the soft drinks (``grocery_families._DRINK``), so the 50K tier's join too.
-_DRINK = ("Vine & Valley", "Freshfold", "Pantry Mill")
+#: The grocery brands that sell them. "Vine & Valley", which sells the soft drinks, is a real brand
+#: in Open Food Facts, so it is not one of them.
+COLD_DRINK_BRANDS = ("Freshfold", "Pantry Mill")
 
 COLD_DRINK_FAMILIES: tuple[Family, ...] = (
     Family("WAT", (_FD, "Drinks", "Water"), "{line} {flavor}", "Bottled Water", "still_water", "Water", "ambient", "A", 0.7,
            ("500ml", "1.5L"),
-           (F("Still Spring Water", "#3f8fc4"), F("Sparkling Spring Water", "#2f9a8a"),
-            F("Still Mineral Water", "#4a6fb0"), F("Sparkling Mineral Water", "#2a7a9a"),
+           (F("Still Spring Water", "#3f8fc4"), F("Gently Sparkling Spring Water", "#2f9a8a"),
+            F("Still Mineral Water", "#4a6fb0"), F("Gently Sparkling Mineral Water", "#2a7a9a"),
             F("Lemon & Lime Sparkling Water", "#a8b83a"), F("Raspberry Sparkling Water", "#c8406a"),
             F("Black Cherry Sparkling Water", "#7a2a4a"), F("Peach Still Water", "#e09a5a"),
             F("Cucumber & Mint Still Water", "#5a9a5a"), F("Orange & Mango Still Water", "#e0852e")),
-           _DRINK, 0.0, depth=True, styles=41,
+           COLD_DRINK_BRANDS, 0.0, depth=True, styles=41,
            decoys=(("sparkling water", "Sparkling Brook", "Still Spring Water"),
                    ("lemon water", "Lemon Hollow", "Raspberry Sparkling Water"))),
     Family("ICT", (_FD, "Drinks", "Iced Tea"), "{line} {flavor}", "Iced Tea", "iced_tea", "Iced Tea", "ambient", "BC", 1.4,
@@ -32,7 +33,7 @@ COLD_DRINK_FAMILIES: tuple[Family, ...] = (
             F("Raspberry Iced Tea", "#c03a5a"), F("Mango Iced Tea", "#e8a02e"),
             F("Green Iced Tea with Mint", "#5a9a5a"), F("Lime & Ginger Iced Tea", "#8aa83a"),
             F("Hibiscus Iced Tea", "#a82a4a"), F("Unsweetened Iced Tea", "#8a5a34", grade="A")),
-           _DRINK, 0.0, depth=True, styles=24,
+           COLD_DRINK_BRANDS, 0.0, depth=True, styles=24,
            decoys=(("peach iced tea", "Peach Orchard", "Lemon Iced Tea"),
                    ("mint iced tea", "Mint Terrace", "Raspberry Iced Tea"))),
     Family("ENG", (_FD, "Drinks", "Energy Drinks"), "{line} {flavor}", "Energy Drink", "slim_can", "Energy", "ambient", "DE", 1.3,
@@ -41,7 +42,7 @@ COLD_DRINK_FAMILIES: tuple[Family, ...] = (
             F("Citrus Energy Drink", "#b8b82a"), F("Tropical Energy Drink", "#e8862e"),
             F("Cherry Energy Drink", "#a82038"), F("Mango Energy Drink", "#e8a52a"),
             F("Blueberry Energy Drink", "#4a4a9a"), F("Watermelon Energy Drink", "#d9506a")),
-           _DRINK, 0.0, depth=True, styles=24,
+           COLD_DRINK_BRANDS, 0.0, depth=True, styles=24,
            decoys=(("cherry energy drink", "Cherry Circuit", "Original Energy Drink"),
                    ("mango energy drink", "Mango Sprint", "Citrus Energy Drink"))),
     Family("KOM", (_FD, "Drinks", "Kombucha"), "{line} {flavor}", "Kombucha", "kombucha", "Kombucha", "chilled", "BC", 2.3,
@@ -50,7 +51,7 @@ COLD_DRINK_FAMILIES: tuple[Family, ...] = (
             F("Raspberry Kombucha", "#c03a5a"), F("Hibiscus Kombucha", "#a82a5a"),
             F("Apple & Mint Kombucha", "#7a9a3a"), F("Passion Fruit Kombucha", "#d98a2a"),
             F("Blueberry Kombucha", "#5a4a8a"), F("Peach Kombucha", "#e0905a")),
-           _DRINK, 0.0, depth=True, styles=24,
+           COLD_DRINK_BRANDS, 0.0, depth=True, styles=24,
            decoys=(("ginger kombucha", "Ginger Yard", "Raspberry Kombucha"),
                    ("apple kombucha", "Apple Loft", "Hibiscus Kombucha"))),
     Family("FMK", (_FD, "Drinks", "Flavored Milk"), "{line} {flavor}", "Flavored Milk", "flavored_milk", "Milk Drink", "chilled", "BC", 1.5,
@@ -59,7 +60,7 @@ COLD_DRINK_FAMILIES: tuple[Family, ...] = (
             F("Banana Milk", "#d9b83a"), F("Vanilla Milk", "#c9a85a"),
             F("Coffee Milk", "#8a6242"), F("Caramel Milk", "#c07a2e"),
             F("Raspberry Milk", "#b83a62"), F("Mint Chocolate Milk", "#3f8a6a")),
-           _DRINK, 0.0, base="M", depth=True, styles=24,
+           COLD_DRINK_BRANDS, 0.0, base="M", depth=True, styles=24,
            decoys=(("chocolate milk", "Chocolate Corner", "Strawberry Milk"),
                    ("banana milk", "Banana Bay", "Vanilla Milk"))),
 )  # fmt: skip
@@ -71,9 +72,9 @@ _CULTURE = "live kombucha culture"
 #: Each flavor's own recipe, in the form of ``grocery_ingredients.HEAD``.
 COLD_DRINK_INGREDIENTS: dict[tuple[str, str], str] = {
     ("WAT", "Still Spring Water"): "spring water",
-    ("WAT", "Sparkling Spring Water"): "carbonated spring water",
+    ("WAT", "Gently Sparkling Spring Water"): "carbonated spring water",
     ("WAT", "Still Mineral Water"): "natural mineral water",
-    ("WAT", "Sparkling Mineral Water"): "carbonated mineral water",
+    ("WAT", "Gently Sparkling Mineral Water"): "carbonated mineral water",
     ("WAT", "Lemon & Lime Sparkling Water"): "carbonated spring water, lemon juice from concentrate, lime juice, natural flavoring",
     ("WAT", "Raspberry Sparkling Water"): "carbonated spring water, raspberry juice, citric acid, natural flavoring",
     ("WAT", "Black Cherry Sparkling Water"): "carbonated spring water, cherry juice from concentrate, citric acid, natural flavoring",
@@ -121,4 +122,11 @@ COLD_DRINK_INTRO = {
     "Energy Drink": "{name}, a caffeinated can for long drives and late shifts.",
     "Kombucha": "{name}, tea fermented slowly until it turns tangy and lightly fizzy.",
     "Flavored Milk": "{name}, a cold milk drink to shake, open and sip.",
+}
+
+#: The storage sentence of a kind kept in the cupboard: the store's own one stands in Open Food Facts.
+COLD_DRINK_STORAGE = {
+    "Bottled Water": "Stand the bottles upright in a cupboard, away from the sun.",
+    "Iced Tea": "Stand the bottles upright in a cupboard and chill one before you pour.",
+    "Energy Drink": "Leave the cans in a cupboard and chill one before you open it.",
 }

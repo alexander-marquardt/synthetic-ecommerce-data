@@ -573,6 +573,7 @@ fruit juice: fruit juice from concentrate; dried lemon juice; dried lime juice; 
 elderflower: elderflower cordial; elderflower extract
 cornflower: cornflower petal
 jasmine: jasmine petal
+hibiscus: hibiscus extract
 olives: olive extract
 aubergines: aubergine
 broccoli: broccoli floret; broccoli
