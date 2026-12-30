@@ -208,7 +208,7 @@ def _marked(x: float, y: float, w: float, h: float, text: str, max_size: float) 
 
 def _drawn(draw, paint: str, fill: Fill, label: str | None, params: dict | None) -> list[str]:
     """``draw`` called with the shape's own params; the grocery marks ride to :func:`_panel`."""
-    own = {k: v for k, v in (params or {}).items() if k not in (*MARK_KEYS, "pairs")}
+    own = {k: v for k, v in (params or {}).items() if k not in (*MARK_KEYS, "pairs", "look")}
     _MARKS.clear()
     _MARKS.update({k: v for k, v in (params or {}).items() if k in MARK_KEYS})
     try:
@@ -914,9 +914,15 @@ def shapes() -> MappingProxyType[str, object]:
     return MappingProxyType(SHAPES)
 
 
-def _draw(shape: str):
-    """The drawing ``shape`` names; a shape not yet registered fills the registry
-    (:func:`register_all`) before it is looked up again (synth#797)."""
+def _draw(shape: str, look: str | None = None):
+    """The drawing ``shape`` names, or its ``look``'s (:mod:`kit_textured`); a shape not yet
+    registered fills the registry (:func:`register_all`) before it is looked up again (synth#797)."""
+    if look:
+        from synthetic_ecommerce_data.domains.retail import (
+            kit_textured,  # deferred: draws with this kit
+        )
+
+        return kit_textured.DRAWINGS[look]
     if shape not in SHAPES:
         register_all()
     return SHAPES[shape]
@@ -960,7 +966,7 @@ def render(
         from synthetic_ecommerce_data.domains.retail import pack_copies  # deferred: draws with kit
 
         params = pack_copies.one_item(shape, params)
-    draw = _draw(shape)
+    draw = _draw(shape, (params or {}).get("look"))
     pid = f"fill-{uid}"
     defs = pattern_defs(fill, pid)
     paint = _paint(fill, pid)

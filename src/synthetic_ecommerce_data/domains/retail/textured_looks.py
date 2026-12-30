@@ -1,0 +1,29 @@
+"""Which categories of a shared shape are drawn in a textured look of their own (gen#1559).
+
+A shape can be shared by several product types, and one of them can get a new drawing before the
+others are redrawn: a T-Shirt is drawn in its own look while a Tee keeps ``kit``'s flat
+``tshirt``, and a Cake while a Festive Bake keeps ``cake``. The shape's name stays the same, so
+what is keyed by it (a named part, a print's place, a film's emblem) still applies.
+
+:data:`LOOKS` names the look of each (product type, shape). :func:`params` puts it in the
+drawing's params as its image is drawn, as :mod:`snack_packs` does a bag's brand, and
+``kit.render`` draws :data:`kit_textured.DRAWINGS` ``[look]`` in place of the shape's drawing.
+"""
+
+from __future__ import annotations
+
+#: (product type, shape) -> the look it is drawn with.
+LOOKS = {("T-Shirt", "tshirt"): "jersey", ("Cake", "cake"): "iced"}
+#: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
+BOTTOMS = {"jersey": 0.86}
+
+
+def look(rec: dict) -> str | None:
+    """The textured look ``rec`` is drawn with, if its category has one."""
+    return LOOKS.get((rec.get("product_type", ""), rec.get("drawing", {}).get("shape", "")))
+
+
+def params(rec: dict) -> dict[str, str]:
+    """The look as a drawing param; nothing for any other category."""
+    own = look(rec)
+    return {"look": own} if own else {}
