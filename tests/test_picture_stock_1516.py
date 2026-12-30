@@ -56,6 +56,17 @@ def test_rows_come_most_products_first() -> None:
     assert list(_stock({1190})) == ["bolt_hex", "Fruit", "Clogs", "Hardback", "Kitten Heels"]
 
 
+def test_products_rank_before_skus_and_skus_break_a_tie() -> None:
+    types = [
+        _row("Clogs", "kit_footwear", 5) | {"skus": 100},
+        _row("Fruit", "kit_produce", 7) | {"skus": 10},
+        _row("Hardback", "kit_books", 5) | {"skus": 200},
+    ]
+    assert [r["type"] for r in ps.stock(types, STYLES, HITS, set())] == [
+        "Fruit", "Hardback", "Clogs"
+    ]  # fmt: skip
+
+
 @pytest.mark.parametrize(
     ("ptype", "issue"),
     [("Clogs", "#1190"), ("Hardback", "to file"), ("Fruit", "-"), ("bolt_hex", "-")],

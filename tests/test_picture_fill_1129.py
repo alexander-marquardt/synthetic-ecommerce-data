@@ -22,6 +22,8 @@ import pytest
 from synthetic_ecommerce_data.core import domain
 from synthetic_ecommerce_data.core.dimensions import parse_length
 from synthetic_ecommerce_data.core.drawing.model import Figure
+from synthetic_ecommerce_data.domains.industrial.generate import generate
+from synthetic_ecommerce_data.domains.retail import image_release as ir
 from synthetic_ecommerce_data.domains.retail import kit, sheet_cover
 from synthetic_ecommerce_data.domains.retail.build_preview import drawing_svg
 from synthetic_ecommerce_data.domains.retail.house_styles import TURN_AREA
@@ -138,6 +140,13 @@ HALVES = f'{RECT.format(BASE, "")}<rect x="200" y="100" width="100" height="200"
             + '<rect x="100" y="100" width="40" height="200" fill="url(#g)"/>',
             False,
         ),
+        # The same bar with a pale wash over its gradients: what lies under the wash still counts.
+        (
+            RECT.format(BASE, "")
+            + '<rect x="100" y="100" width="40" height="200" fill="url(#g)"/>'
+            + '<rect x="100" y="100" width="40" height="200" fill="#ffffff" fill-opacity="0.3"/>',
+            False,
+        ),
         # A gradient on a detail does not shade the figure.
         (
             RECT.format(BASE, "")
@@ -151,6 +160,7 @@ HALVES = f'{RECT.format(BASE, "")}<rect x="200" y="100" width="100" height="200"
         "shade-only",
         "shade-and-gloss",
         "gradient-part",
+        "washed-gradient-part",
         "gradient-dot",
     ],
 )
@@ -227,6 +237,14 @@ def test_the_tables_rank_worst_first_from_the_common_pack() -> None:
     assert "`kit_unused`" in pf.kit_table(kits, ["kit_unused"])
 
 
+def test_the_retail_sweep_counts_a_product_once_however_many_skus_it_has() -> None:
+    recs = [r for r in ir.records() if r["product_type"] == "Duvet"]
+    assert [len(r["skus"]) for r in recs] == [4, 3]
+    renders, served, _, _ = pf.sweep(recs)
+    assert {r["products"] for r in renders} == {2}
+    assert served == {("Duvet", "duvet"): 7}
+
+
 def test_the_render_cost_gives_the_median_p95_and_the_wall_time() -> None:
     spent = pf.cost([0.001] * 19 + [0.021], skus=500_000, vcpus=32)
     assert spent["median_s"] == pytest.approx(0.001)
@@ -255,6 +273,15 @@ def test_an_industrial_sheet_counts_its_figure_not_the_paper_a_hole_or_the_plate
     assert whole == pytest.approx((10000 - 400) / (200 * 300), abs=0.003)
     assert area.cover == pytest.approx((10000 - 400) / (164 * 200), abs=0.004)
     assert area.flat  # one solid grey, no highlight, no shadow
+
+
+def test_the_industrial_sweep_counts_a_product_once_however_many_skus_it_has() -> None:
+    catalog = generate(types=["bar_stock_hex"])
+    products, skus = len(catalog.lines), sum(len(line.children) for line in catalog.lines)
+    assert 1 < products < skus
+    renders, served, _, _ = pf.industrial_sweep(catalog)
+    assert {r["products"] for r in renders} == {products}
+    assert list(served.values()) == [skus]
 
 
 def test_a_length_is_made_longer_and_anything_else_is_not() -> None:
