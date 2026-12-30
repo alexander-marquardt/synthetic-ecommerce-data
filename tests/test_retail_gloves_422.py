@@ -33,6 +33,8 @@ PATH = ("Womens", "Accessories", "Gloves")
 KINDS = {"Knitted", "Leather", "Touchscreen", "Mittens"}
 LININGS = {"Fleece", "Wool", "Thermal", "Unlined"}
 IDS = frozenset(f"BRD-{r.code}" for r in ROWS)
+# The Womens pairs, which gen#422 added; gen#1521 added the other sections' pairs to the type.
+WOMENS_ROWS = tuple(r for r in ROWS if r.path == PATH)
 
 
 def _attr(row, key: str) -> str:
@@ -44,20 +46,20 @@ def _svg(**params) -> str:
 
 
 def test_the_type_sits_under_womens_accessories_and_no_accessories_root() -> None:
-    assert ROWS
-    assert {r.path for r in ROWS} == {PATH}
+    assert WOMENS_ROWS
     assert {r.product_type for r in ROWS} == {PTYPE}
-    docs = [d for d in scale.templates() if d["product_id"] in IDS]
-    assert len(docs) == len(ROWS)
+    womens = {f"BRD-{r.code}" for r in WOMENS_ROWS}
+    docs = [d for d in scale.templates() if d["product_id"] in womens]
+    assert len(docs) == len(WOMENS_ROWS)
     assert {tuple(d["category_path"]) for d in docs} == {PATH}
     assert "Accessories" not in {d["category_path"][0] for d in scale.templates()}
 
 
 def test_every_kind_of_the_issue_is_sold_by_two_brands_and_unisex() -> None:
-    assert {_attr(r, "glove_style") for r in ROWS} == KINDS
-    assert {_attr(r, "lining") for r in ROWS} == LININGS
-    assert len({r.brand for r in ROWS}) >= 2
-    assert {_attr(r, "audience") for r in ROWS} == {"Unisex"}
+    assert {_attr(r, "glove_style") for r in WOMENS_ROWS} == KINDS
+    assert {_attr(r, "lining") for r in WOMENS_ROWS} == LININGS
+    assert len({r.brand for r in WOMENS_ROWS}) >= 2
+    assert {_attr(r, "audience") for r in WOMENS_ROWS} == {"Unisex"}
 
 
 def test_every_key_attribute_is_a_structured_entry_in_the_export() -> None:
@@ -81,6 +83,7 @@ def test_the_glove_size_letter_has_an_output_key_no_other_option_shares() -> Non
 def test_the_sku_axis_is_the_glove_size() -> None:
     for row in ROWS:
         assert row.size_key == "glove_size_letter", row.code
+    for row in WOMENS_ROWS:
         assert [s for s, _ in row.sizes] == ["S", "M", "L", "XL"], row.code
 
 
