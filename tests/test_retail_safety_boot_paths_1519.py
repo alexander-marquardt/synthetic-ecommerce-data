@@ -82,7 +82,8 @@ def test_a_derived_safety_boot_keeps_its_toe_cap(product_type: str, varies: bool
     rec = {"category_path": ["Mens", "Shoes", "Boots"], "category_leaf": "Boots",
            "product_type": product_type, "title": "Leather Lace-Up Boots", "description": "",
            "attributes": [{"key": "toe", "value": "Steel Toe Cap"}]}  # fmt: skip
-    pools = {("Boots", "toe"): ("Steel Toe Cap", "Composite Toe Cap")}
+    two_caps: tuple[str, ...] = ("Steel Toe Cap", "Composite Toe Cap")
+    pools = {("Boots", "toe"): two_caps}
     assert ("toe" in scale_text.variable_keys(rec, pools)) is varies
 
 
