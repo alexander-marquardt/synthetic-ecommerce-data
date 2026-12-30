@@ -271,6 +271,8 @@ def overlay(shape: str, fill: Fill, drawn: list[str], paint: str, uid: str) -> s
     spec = PARTS.get(shape, {}).get(part)
     if spec is None:
         raise ValueError(f"{shape!r} shows no part named {part!r}; it shows {parts_of(shape)}")
+    if f' class="part-{part}"' in "".join(drawn):  # a look draws the part itself (gen#1559)
+        spec = marked(f"part-{part}")
     mark = f' data-part="{part}"'
     if spec["kind"] == "free":
         under = "".join(
