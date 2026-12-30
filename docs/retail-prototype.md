@@ -286,7 +286,9 @@ ball of segments in its opened foil;
 draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
 [nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); sewing pins, sewing needles,
 embroidery kits and fabric are lit and drawn in steel, felt, linen, floss and woven cloth
-([sewing-texture-1550](retail-prototype/sewing-texture-1550.md)); toilet paper is a soft embossed or
+([sewing-texture-1550](retail-prototype/sewing-texture-1550.md)); books and spiral notebooks show their
+page edges, a lit cover and a shaded spine or coil
+([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
 quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do bar stools, office
