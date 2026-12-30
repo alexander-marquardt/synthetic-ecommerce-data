@@ -160,7 +160,7 @@ ROWS = (
         (_FD, "Biscuits & Snacks", "Nuts & Popcorn"),
         "Nuts & Popcorn",
         2.8,
-        "pouch",
+        "snack_bag",
         "Whole almonds roasted in their skins, a brown snack by the handful. 200 g.",
         (cw("Brown", "#8a5a30", "solid", "#efe8d8"),),
         _a1("nut_type", "Nut type", "Almonds"),
