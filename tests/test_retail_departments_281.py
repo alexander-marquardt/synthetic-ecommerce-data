@@ -27,11 +27,13 @@ from synthetic_ecommerce_data.domains.retail import (
 )
 
 #: The store's departments, and the only values the top level of a retail ``category_path``
-#: takes: core's closed list (``core/departments.py``, slice 3 of the 2026-10-28 ruling on #125).
-DEPARTMENTS = frozenset(departments.RETAIL)
+#: takes: core's closed list (``core/departments.py``, slice 3 of the 2026-10-28 ruling on #125),
+#: and the industrial department the safety boots are also filed under (gen#1519).
+DEPARTMENTS = frozenset(departments.RETAIL) | {"Workshop & safety"}
 #: The departments that hold only further paths (``category_paths``): each product there keeps
-#: its own department as its primary path (Eyewear, gen#1520, until its own glasses land).
-FILED_ONLY = frozenset({"Eyewear"})
+#: its own department as its primary path (Eyewear, gen#1520, until its own glasses land; the
+#: safety boots' Workshop & safety, gen#1519).
+FILED_ONLY = frozenset({"Eyewear", "Workshop & safety"})
 #: The departments a primary ``category_path`` starts at.
 PRIMARY = DEPARTMENTS - FILED_ONLY
 #: The roots the build once had -> the first two nodes their subtree now starts with.
