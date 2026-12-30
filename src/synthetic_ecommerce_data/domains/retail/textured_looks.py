@@ -15,9 +15,16 @@ from __future__ import annotations
 from typing import Any
 
 #: (product type, shape) -> the look it is drawn with.
-LOOKS = {("T-Shirt", "tshirt"): "jersey", ("Cake", "cake"): "iced"}
+LOOKS = {
+    ("T-Shirt", "tshirt"): "jersey",
+    ("Cake", "cake"): "iced",
+    ("Brogues", "shoe"): "leather",
+    ("Running Shoes", "shoe"): "mesh",
+    ("Lipstick", "lipstick"): "satin",
+    ("Gift Bag", "gift_bag"): "paper",
+}
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
-BOTTOMS = {"jersey": 0.86}
+BOTTOMS = {"jersey": 0.86, "leather": 0.86, "mesh": 0.86, "paper": 0.84}
 
 
 def look(rec: dict) -> str | None:
@@ -36,7 +43,12 @@ def drawing(params: dict | None) -> Any:
     own = (params or {}).get("look")
     if not own:
         return None
-    # deferred: kit_textured draws with the kit, which imports this module
-    from synthetic_ecommerce_data.domains.retail import kit_textured
+    # deferred: these draw with the kit, which imports this module
+    from synthetic_ecommerce_data.domains.retail import (
+        kit_textured,
+        kit_textured_gifts,
+        kit_textured_shoes,
+    )
 
-    return kit_textured.DRAWINGS[own]
+    drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
+    return drawings[own]
