@@ -34,6 +34,9 @@ DEPARTMENTS = frozenset(departments.RETAIL)
 FILED_ONLY = frozenset({"Eyewear"})
 #: The departments a primary ``category_path`` starts at.
 PRIMARY = DEPARTMENTS - FILED_ONLY
+#: Every department a retail product is filed under: the store's own, and the industrial one that
+#: takes a leather gardening glove as a work glove too (gen#1521).
+FILED = DEPARTMENTS | {"Workshop & safety"}
 #: The roots the build once had -> the first two nodes their subtree now starts with.
 FOLDED_ROOTS = {
     "Food": ["Food & drink", "Fruit & vegetables"],
@@ -75,19 +78,19 @@ def _filed_tops(docs: list[dict[str, Any]], *, records: bool = False) -> set[str
 def test_the_build_records_sit_under_exactly_the_declared_departments(built: scale.Scaled) -> None:
     assert len(built.records) > len(scale.templates())  # derived styles are in it
     assert set(_top_levels(built.records)) == PRIMARY
-    assert _filed_tops(built.records, records=True) == DEPARTMENTS
+    assert _filed_tops(built.records, records=True) == FILED
 
 
 def test_the_templates_sit_under_exactly_the_declared_departments() -> None:
     assert set(_top_levels(scale.templates())) == PRIMARY
-    assert _filed_tops(scale.templates(), records=True) == DEPARTMENTS
+    assert _filed_tops(scale.templates(), records=True) == FILED
 
 
 def test_the_nested_documents_sit_under_exactly_the_declared_departments(
     nested: list[dict[str, Any]],
 ) -> None:
     assert set(_top_levels(nested)) == PRIMARY
-    assert _filed_tops(nested) == DEPARTMENTS
+    assert _filed_tops(nested) == FILED
 
 
 def test_the_flat_documents_sit_under_exactly_the_declared_departments(
@@ -95,7 +98,7 @@ def test_the_flat_documents_sit_under_exactly_the_declared_departments(
 ) -> None:
     flat = scale.flat(nested)
     assert {r["category_path"][0] for r in flat} == PRIMARY
-    assert _filed_tops(flat) == DEPARTMENTS
+    assert _filed_tops(flat) == FILED
 
 
 def test_the_authored_export_sits_under_declared_departments() -> None:
