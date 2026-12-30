@@ -57,9 +57,11 @@ def _svg(rec: dict, sku: dict) -> str:
 @pytest.mark.parametrize("shape", SOLD)
 def test_every_kind_and_sku_is_lit_shaded_and_fills_half_the_product_area(shape: str) -> None:
     seen, read, short = set(), {}, []
+    assert _records()[shape], f"_records()[shape]: the catalogue sells {shape}"
     for rec in _records()[shape]:
         params = rec["drawing"].get("params") or {}
         seen.add(params.get("theme" if shape == "jigsaw" else "kind", ""))
+        assert rec["skus"], "rec['skus']: a template is sold in at least one SKU"
         for sku in rec["skus"]:
             svg = _svg(rec, sku)
             if svg not in read:
@@ -156,6 +158,7 @@ def test_every_piece_of_a_tea_set_is_lit(counts: str, pieces: int) -> None:
     svg = _drawn("role_play", kind="tea_set", counts=counts)
     assert _count(svg, "piece") == pieces
     parts = svg.split('<g class="piece">')[1:]
+    assert parts, "parts: a tea set is drawn in pieces"
     assert all('class="light"' in part for part in parts)
 
 
