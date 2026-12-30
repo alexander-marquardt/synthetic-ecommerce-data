@@ -16,7 +16,14 @@ from pathlib import Path
 
 import pytest
 
-from synthetic_ecommerce_data.domains.retail import image_release, kit, scale
+from synthetic_ecommerce_data.domains.retail import (
+    image_release,
+    kit,
+    kit_books,
+    kit_office,
+    paper_light,
+    scale,
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -105,3 +112,48 @@ def test_a_notebook_shows_its_sheets_and_a_lit_coil_through_punched_holes(bindin
 def test_the_cover_is_still_painted_in_the_products_own_color(shape: str, base: str) -> None:
     cover = re.search(r'<[^>]*class="cover"[^>]*>', _drawn(shape, base))
     assert cover and f'fill="{base}"' in cover[0]
+
+
+def _box(svg: str, cls: str) -> list[float]:
+    found = re.search(rf'<rect class="{cls}"[^>]*>', svg)
+    assert found, cls
+    sides = dict(re.findall(r' (x|y|width|height)="([^"]+)"', found[0]))
+    return [float(sides[key]) for key in ("x", "y", "width", "height")]
+
+
+def test_a_books_cover_keeps_its_place_and_is_lit_inside_its_outline() -> None:
+    """``kit_books`` keeps the cover where it was, so its fill and its emblem do not move."""
+    svg = _drawn("book_cover")
+    x, y, w, h = kit_books.X, kit_books.Y, kit_books.W, kit_books.H
+    assert _box(svg, "cover") == [x, y, w, h] == [122, 54, 176, 292]
+    assert _box(svg, "cover-light") == [x + 1, y + 1, w - 2, h - 2]
+
+
+@pytest.mark.parametrize(
+    "binding, cover, panel, loops",
+    [
+        ("side bound", [104, 48, 222, 302], [150, 108], 18),
+        ("top bound", [90, 74, 230, 278], [140, 144], 14),
+    ],
+)
+def test_a_notebooks_coil_runs_along_its_bound_edge(binding, cover, panel, loops) -> None:
+    """``kit_office`` keeps the cover and the panel where they were, the shadow under the panel."""
+    svg = _drawn("spiral_notebook", binding=binding)
+    x, y, w, h = cover
+    assert _box(svg, "cover") == cover
+    assert _box(svg, "panel-shadow") == [panel[0] + 3, panel[1] + 4, 130, 92]
+    at = [
+        (float(a), float(b)) for a, b in re.findall(r'class="coil" cx="([^"]+)" cy="([^"]+)"', svg)
+    ]
+    if binding == "top bound":
+        assert at == [(x + 14 + 16 * k, y) for k in range(loops)]
+        assert at[-1][0] < x + w - 6
+    else:
+        assert at == [(x, y + 14 + 16 * k) for k in range(loops)]
+        assert at[-1][1] < y + h - 6
+    assert svg.count(f'stroke="{kit_office.STEEL}"') == loops
+
+
+def test_the_light_is_defined_once_in_each_drawing() -> None:
+    for shape in SOLD:
+        assert _drawn(shape).count(paper_light.LIGHT) == 1

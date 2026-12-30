@@ -3,10 +3,11 @@
 ==========  ===================================================  ==============================
 shape       draws                                                params
 ==========  ===================================================  ==============================
-book_cover  a hardback-shaped book: the page block behind, the   layout (0 to 5), genre
-            spine in a darker shade, the front cover in the      (cookery, craft, gardening,
-            title's cover color with its layout and its genre's  diy, pets, childrens, fiction,
-            emblem, and two bars where the title and author      travel), motif
+book_cover  a hardback-shaped book, lit from the upper left:     layout (0 to 5), genre
+            the back board and the page edges behind, a rounded  (cookery, craft, gardening,
+            spine that shades the front cover, the cover in the  diy, pets, childrens, fiction,
+            title's color with its layout and its genre's        travel), motif
+            emblem, and two bars where the title and author
             are printed
 book_box    a slipcase in the series' color with seven spines    motif
 _set        showing, and a motif's badge on its side
@@ -26,12 +27,11 @@ and drawn by code (ruling 2026-11-02, gen#102).
 
 from __future__ import annotations
 
-from synthetic_ecommerce_data.domains.retail import film_emblems
+from synthetic_ecommerce_data.domains.retail import film_emblems, paper_light
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW_DETAIL,
     PAPER,
     Fill,
-    _highlight,
     _line,
     _path,
     _shade,
@@ -112,22 +112,25 @@ def book_cover(
     paint: str, fill: Fill, label: str | None, layout: str = "0", genre: str = "cookery",
     motif: str = "",
 ) -> list[str]:  # fmt: skip
-    """A book: its page block, its spine and its front cover with the layout, the genre's emblem
-    (or the motif's badge) and the title and author bars."""
+    """A book: its back board and page block, its spine and its front cover with the layout, the
+    genre's emblem (or the motif's badge) and the title and author bars, lit from the upper left."""
+    box = (X, Y, W, H)
+    if motif:
+        emblem, dark = [_badge(motif, CX, CY, 62)], [_ell(CX, CY, 62, 62, "#000000", 0)]
+    else:
+        emblem, dark = _emblem(genre, _tint(fill.base, 0.7)), _emblem(genre, "#000000")
     out = [
-        _path(
-            f"M{X + 8},{Y + 8} L{X + W + 10},{Y + 8} L{X + W + 10},{Y + H + 8} L{X + 8},{Y + H + 8} Z",
-            PAPER,
-        ),
-        _rect(X - 26, Y, 28, H, _shade(fill.base, 0.3), 3),
-        _rect(X, Y, W, H, paint, 4),
+        paper_light.LIGHT,
+        *paper_light.book_block(box, fill.base),
+        *paper_light.spine(box, fill.base),
+        paper_light.cover(box, paint, 4),
+        *_layout(layout, _tint(fill.base, 0.45)),
+        paper_light.spine_shadow(box),
+        paper_light.emblem_shadow(dark),
+        *emblem,
+        paper_light.sheen(box, 3),
+        *paper_light.title_bars(box),
     ]
-    out += [_line(f"M{X + W + 4},{Y + 14 + 6 * k} L{X + W + 4},{Y + H - 6}", 0.8) for k in range(2)]
-    out += _layout(layout, _tint(fill.base, 0.45))
-    out += [_badge(motif, CX, CY, 62)] if motif else _emblem(genre, _tint(fill.base, 0.7))
-    out += [_rect(X + 34, Y + H - 66, W - 68, 12, PAPER, 3, LW_DETAIL),
-            _rect(X + 54, Y + H - 46, W - 108, 9, PAPER, 3, LW_DETAIL)]  # fmt: skip
-    out.append(_highlight(f"M{X - 18},{Y + 12} L{X - 18},{Y + H - 12}", 4, 0.35))
     return _label(out, label)
 
 
