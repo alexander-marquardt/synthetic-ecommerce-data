@@ -43,6 +43,7 @@ sold in packs only: each stands upright among its pack's others on their card
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import paper_light
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW_DETAIL,
     PAPER,
@@ -176,32 +177,27 @@ def _ruling(ruling: str, x0: float, y0: float, x1: float, y1: float) -> list[str
     return []
 
 
-def _coil(cx: float, cy: float, rx: float, ry: float) -> str:
-    """One loop of a notebook's wire coil: an open steel ring through the bound edge."""
-    return (
-        f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" '
-        f'fill="none" stroke="{STEEL}" stroke-width="3"/>'
-    )
-
-
 def spiral_notebook(
     paint: str, fill: Fill, label: str | None, binding: str = "side bound", ruling: str = "lined"
 ) -> list[str]:
-    """A closed spiral notebook: the cover, the coil on its bound edge and a panel of its ruling."""
+    """A closed spiral notebook: the back board and the sheets behind, the cover lit from the upper
+    left, a panel of its ruling, and the coil through the holes of its bound edge."""
     top = binding == "top bound"
     x0, y0, x1, y1 = (90, 74, 320, 352) if top else (104, 48, 326, 350)
-    out = [
-        _rect(x0 + 6, y0 + 6, x1 - x0, y1 - y0, PAPER, 6),
-        _rect(x0, y0, x1 - x0, y1 - y0, paint, 6),
-    ]
+    box = (x0, y0, x1 - x0, y1 - y0)
     px0, py0 = (x0 + 50, y0 + 70) if top else (x0 + 46, y0 + 60)
+    out = [
+        paper_light.LIGHT,
+        *paper_light.notebook_block(box, fill.base),
+        paper_light.cover(box, paint, 6),
+        paper_light.sheen(box, 5),
+        paper_light.crease(box, top),
+        paper_light.cast(px0, py0, 130, 92, 4),
+    ]
     out.append(_rect(px0, py0, 130, 92, PAPER, 4, LW_DETAIL))
     out += _ruling(ruling, px0, py0, px0 + 130, py0 + 92)
-    if top:
-        out += [_coil(x, y0, 5, 13) for x in range(x0 + 14, x1 - 6, 16)]
-    else:
-        out += [_coil(x0, y, 13, 5) for y in range(y0 + 14, y1 - 6, 16)]
-    out.append(_highlight(f"M{x1 - 16},{y0 + 20} L{x1 - 16},{y1 - 20}", 5, 0.4))
+    for at in range(x0 + 14, x1 - 6, 16) if top else range(y0 + 14, y1 - 6, 16):
+        out += paper_light.coil(at, y0, top, STEEL) if top else paper_light.coil(x0, at, top, STEEL)
     return _label(out, label)
 
 
