@@ -195,7 +195,7 @@ templates', to the hundred from 1,000 up):
 | 23 | Car care and car accessories | gen#1206 | `kit_automotive`, `kit_automotive_electrics`, `kit_automotive_interior` | 13 | 1,500 | 22% | 0 |
 | 24 | Tableware and kitchenware | gen#1208 | `kit_baking`, `kit_cups`, `kit_household`, `kit_tableware` | 28 | 670 | 22% | 0 |
 | 25 | Beauty, hair, grooming and health | gen#1207 | `kit_bath_shave`, `kit_beauty`, `kit_beauty_cotton`, `kit_grooming`, `kit_hair`, `kit_health`, `kit_health_care`, `kit_health_feminine`, `kit_skin` | 35 | 1,200 | 24% | 0 |
-| 26 | Toys | gen#1209 | `kit_toy_word_decoys`, `kit_toys`, `kit_toys_craft`, `kit_toys_learning`, `kit_toys_play` | 11 | 356 | 26% | 0 |
+| 26 | Toys | gen#1209 | `kit_toy_word_decoys`, `kit_toys`, `kit_toys_craft`, `kit_toys_games`, `kit_toys_learning`, `kit_toys_play`, `kit_toys_role_play` | 11 | 356 | 26% | 0 |
 | 27 | Electronics and office | gen#1210 | `kit_audio`, `kit_electronics`, `kit_gadgets`, `kit_gaming`, `kit_office`, `kit_printers`, `kit_smart_home` | 37 | 3,400 | 29% | 0 |
 | 28 | Appliances | gen#1211 | `kit_appliances`, `kit_kitchen_appliances`, `kit_large_appliances` | 16 | 460 | 30% | 0 |
 | 29 | Household goods and sewing | gen#1212 | `kit_goods`, `kit_plain_goods`, `kit_sewing` | 17 | 186 | 35% | 0 |
