@@ -12,11 +12,14 @@ spray, serum, face masks, body mist, aftershave, talc, sun cream, cotton buds, f
 deodorants and nail polish.
 Slice 3 is ``kit_health``, ``kit_health_care`` and ``kit_health_feminine``: supplement bottles,
 plasters, first-aid kits, thermometers, blood-pressure monitors, eye drops, walking sticks and
-tampons.
+tampons. The pads and panty liners, redrawn as glossy film packs (gen#1547), are held here too, and
+to being textured in every style they may state.
 """
 
 from __future__ import annotations
 
+import itertools
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -68,6 +71,24 @@ TYPES = {
     ("Eye Drops", "eye_drop_bottle"): 11,
     ("Walking Sticks", "walking_stick"): 7,
     ("Tampons", "tampon_box"): 23,
+    # gen#1547 slice 2: the film packs of pads and the film-wrapped boxes of liners
+    ("Sanitary Pads", "sanitary_pad_pack"): 20,
+    ("Panty Liners", "liner_pack"): 19,
+    ("Incontinence Pads", "pad_pack"): 16,
+}
+#: Every value each drawing param of gen#1547 slice 2 takes, so that a style the scaled build
+#: derives is held as a built one is.
+PAD_STYLES = {
+    "Sanitary Pads": {
+        "absorbency": ("light", "regular", "long", "super", "overnight"),
+        "wings": ("with wings", "without wings"),
+        "thickness": ("ultra thin", "maxi"),
+    },
+    "Panty Liners": {
+        "length": ("regular", "long", "extra long"),
+        "scent": ("unscented", "fresh scent", "aloe"),
+    },
+    "Incontinence Pads": {"absorbency": ("light", "medium", "heavy", "overnight")},
 }
 FLOOR = 0.50
 #: The named exceptions, by (type, shape, a drawing param, its value) or (type, shape, None,
@@ -303,3 +324,82 @@ def test_a_reading_fits_inside_its_display(digits):
     assert 80 < size * 0.62 * len(digits) <= 91
     wide = kh._screen(0, 0, 900, 50, digits)[1]
     assert 'font-size="31.0"' in wide
+
+
+@pytest.mark.parametrize("kind", PAD_STYLES)
+def test_every_pad_and_liner_style_is_textured_at_every_pack(kind):
+    """gen#1547: each was one flat color over most of its figure, with no shadow."""
+    recs = [r for r in scale.templates() if r["product_type"] == kind]
+    values = PAD_STYLES[kind]
+    for rec in recs:
+        assert all(v in values[k] for k, v in rec["drawing"]["params"].items()), rec["title"]
+    packs = {sku["piece_count"]: (rec, sku) for rec in recs for sku in rec["skus"]}
+    assert len(packs) >= 5
+    styles = [
+        dict(zip(values, combo, strict=True)) for combo in itertools.product(*values.values())
+    ]
+    assert styles
+    read, short = {}, []
+    for params in styles:
+        for pack, (rec, sku) in packs.items():
+            styled = rec | {"drawing": rec["drawing"] | {"params": params}}
+            svg = image_release.render(styled, sku, styled=False).decode()
+            if svg not in read:  # packs that draw alike are measured once
+                read[svg] = pf.measure(svg, pf.TURN_AREA)
+            got = read[svg]
+            if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
+                short.append((params, pack, got))
+    assert len(read) >= len(styles)
+    assert short == []
+
+
+def _pack(shape, **params):
+    from synthetic_ecommerce_data.domains.retail import kit
+
+    return "".join(kit.shapes()[shape]("#8a5a3a", _fill(), None, **params))
+
+
+@pytest.mark.parametrize("shape", ["sanitary_pad_pack", "liner_pack", "pad_pack"])
+def test_a_pad_or_liner_pack_is_folded_glossy_film_with_a_quilted_pad_on_it(shape):
+    svg = _pack(shape)
+    for mark in ("folds", "gloss", "cast", "quilting"):
+        assert f'class="{mark}"' in svg, mark
+
+
+@pytest.mark.parametrize(
+    ("shape", "steps"),
+    [
+        ("sanitary_pad_pack", ("light", "regular", "long", "super", "overnight")),
+        ("pad_pack", ("light", "medium", "heavy", "overnight")),
+    ],
+)
+def test_a_pad_pack_shows_a_drop_per_absorbency_step_and_a_moon_only_overnight(shape, steps):
+    drawn = [_pack(shape, absorbency=step) for step in steps]
+    assert [svg.count('class="drop"') for svg in drawn] == list(range(1, len(steps) + 1))
+    assert [step for step, svg in zip(steps, drawn, strict=True) if "#f2d36b" in svg] == [
+        "overnight"
+    ]
+
+
+def test_a_winged_pad_casts_two_more_shadows_and_only_an_incontinence_pad_has_guards():
+    winged = _pack("sanitary_pad_pack", wings="with wings")
+    plain = _pack("sanitary_pad_pack", wings="without wings")
+    assert winged.count('class="cast"') == plain.count('class="cast"') + 2
+    assert 'class="guards"' in _pack("pad_pack")
+    assert 'class="guards"' not in winged + plain
+
+
+def test_a_maxi_pad_is_drawn_thicker_than_an_ultra_thin_one():
+    def edge(thickness: str) -> int:
+        found = re.search(r"translate\(0 (\d+)\)", _pack("sanitary_pad_pack", thickness=thickness))
+        return int(found[1]) if found else 0
+
+    assert edge("maxi") > edge("ultra thin") > 0
+
+
+def test_a_longer_liner_is_drawn_longer_with_more_quilting():
+    def dimples(length: str) -> int:
+        found = re.search(r'd="([^"]+)"[^>]*class="quilting"', _pack("liner_pack", length=length))
+        return found[1].count("M") if found else 0
+
+    assert 0 < dimples("regular") < dimples("long") < dimples("extra long")
