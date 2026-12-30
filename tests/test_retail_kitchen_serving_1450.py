@@ -149,17 +149,19 @@ def test_every_picture_shows_the_count_its_sku_sells() -> None:
 
 
 def test_every_style_fills_half_its_picture() -> None:
-    """Each style, not only the type's most common one, one item in its largest size: a
-    tablecloth's smaller sizes are drawn smaller on purpose (:mod:`size_ladder`), and a pack of
-    four placemats is a layout of :mod:`pack_copies`."""
+    """Each style, not only the type's most common one, one item in every size: a tablecloth's
+    smaller sizes are drawn smaller (:mod:`size_ladder`), and still fill half; a pack of four
+    placemats is a layout of :mod:`pack_copies`."""
     rows = _all_rows()
     assert rows
     low = {}
     for row in rows:
         doc = row.doc()
         singles = [sku for sku in doc["skus"] if sku.get("pack_size", "Single") == "Single"]
-        svg = image_release.render(doc, singles[-1], styled=False)
-        cover = pf.measure(svg, pf.TURN_AREA).cover
-        if cover < 0.5:
-            low[row.code] = round(cover, 3)
+        assert singles, row.code
+        for sku in singles:
+            svg = image_release.render(doc, sku, styled=False)
+            cover = pf.measure(svg, pf.TURN_AREA).cover
+            if cover < 0.5:
+                low[sku["sku"]] = round(cover, 3)
     assert low == {}

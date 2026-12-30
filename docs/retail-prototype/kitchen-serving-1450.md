@@ -45,7 +45,8 @@ than the row it copies, so the two do not share a picture (`tests/test_picture_s
 A param's value is the lower-cased attribute value of its row, so a picture shows what the record
 states. A dish rack is drawn with plates in it and a drainer with cutlery, because an empty one is
 hard to recognize; the plates and the cutlery keep their own color. Every style fills at least half
-of its picture in its largest size.
+of its picture in every size: the tablecloth's smallest size draws at 0.86 / 0.90 = 0.96 of its
+largest (`size_ladder.BOTTOMS`).
 
 `tests/test_retail_kitchen_serving_1450.py` holds the leaves, the drawings, the count on each
 sheet, the fill, the colors and the decoys.

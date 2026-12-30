@@ -41,6 +41,15 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
         _ROOT,
     ),
     (
+        "a small tablecloth draws on the shared, wider size ladder",
+        "size_ladder.py",
+        '"tablecloth": 0.86,',
+        '"tablecloth": 0.55,',
+        f"{_T} -k fills_half_its_picture",
+        "every size of every style fills half its picture",
+        _ROOT,
+    ),
+    (
         "a pack of four placemats is sold as a pack of six",
         "type_specs/placemat.py",
         "sizes=_packs((1, one), (4, four))",
