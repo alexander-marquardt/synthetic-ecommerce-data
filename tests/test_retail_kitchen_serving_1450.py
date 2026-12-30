@@ -132,7 +132,9 @@ def test_every_picture_shows_the_count_its_sku_sells() -> None:
     """A pack of 4 placemats is drawn as four, and everything else as one."""
     sold: collections.Counter[int] = collections.Counter()
     wrong = {}
-    for row in _all_rows():
+    rows = _all_rows()
+    assert rows
+    for row in rows:
         doc = row.doc()
         assert doc["skus"], f"{row.title} has no SKU to draw"
         for sku in doc["skus"]:

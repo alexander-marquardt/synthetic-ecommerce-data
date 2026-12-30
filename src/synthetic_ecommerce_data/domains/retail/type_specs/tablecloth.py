@@ -1,7 +1,7 @@
 """Tablecloths (gen#1450): Home > Kitchen & Dining > Tablecloths.
 
 Four shapes, each the whole drawing (:func:`kit_kitchen_serving.tablecloth`), so ``derivable`` is
-False. A SKU is a color times its dimensions; a round cloth's are its width.
+False. A SKU is a color times its dimensions; a round cloth states its width both ways.
 """
 
 # ruff: noqa: E501 -- data rows read better whole than wrapped (prototype only).
@@ -45,7 +45,7 @@ ROWS = (
            (CREAM, BLUE, GREY), (("130 x 130 cm", 34.0), ("150 x 150 cm", 42.0)), True),
     _cloth("TCLRND", "Round Polyester Tablecloth", HEARTH, "Round", "Polyester",
            "Falls to the floor on a party table and comes out of the dryer without a crease.",
-           (WHITE, BLACK, RED), (("230 cm", 22.0), ("275 cm", 28.0), ("305 cm", 33.0)), True),
+           (WHITE, BLACK, RED), (("230 x 230 cm", 22.0), ("275 x 275 cm", 28.0), ("305 x 305 cm", 33.0)), True),
     _cloth("TCLOVL", "Oval Wipe-Clean Tablecloth", LANTERNBY, "Oval", "Vinyl",
            "A soft-backed cloth for an oval family table: spills wipe off with a damp sponge.",
            (YELLOW, GREEN, WHITE), (("150 x 210 cm", 19.0), ("150 x 260 cm", 24.0)), False),

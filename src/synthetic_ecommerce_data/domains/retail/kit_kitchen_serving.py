@@ -232,7 +232,7 @@ def _drip_tray(paint: str, y: float) -> list[str]:
 
 def _single_rack(paint: str, base: str) -> list[str]:
     return [
-        *_plates(range(84, 330, 58), 176, 108),
+        *_plates(range(88, 330, 56), 176, 106),
         *_bars(32, 372, 200, 304, base), *_rail("M22,200 H378", base), *_rail("M22,252 H378", base, 6),
         *_drip_tray(paint, 296),
     ]  # fmt: skip
