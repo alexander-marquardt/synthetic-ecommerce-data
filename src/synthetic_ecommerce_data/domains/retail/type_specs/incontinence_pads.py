@@ -1,8 +1,8 @@
 """Incontinence pads (gen#968, slice 3): Health > Incontinence > Incontinence Pads.
 
 A breadth type (``derivable``): the scaled build draws more packs by swapping the absorbency the
-title shows. A SKU is a pack of 10 to 48 pads (``piece_count``). The drawing is a soft pack with
-a pad on its front and one drop per absorbency step, a moon for overnight
+title shows. A SKU is a pack of 10 to 48 pads (``piece_count``). The drawing is a glossy film
+pack with a quilted pad on its front and one drop per absorbency step, a moon for overnight
 (:func:`kit_health_care.pad_pack`).
 """
 
