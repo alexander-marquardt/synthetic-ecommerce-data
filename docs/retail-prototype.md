@@ -206,8 +206,8 @@ Food SKUs also carry a top-level `ingredients` list (5 to 20 invented items on a
 grocery-build SKU, in label order, never in conflict with `contains`, which names the allergens the
 list holds a source of); the flat file carries each SKU's own list. A product's list is the base recipe all its flavors share, so it
 may be shorter than 5. Fresh whole fruit and vegetables carry no list: the field is
-optional. The coffee pods, granolas, flours and brownie mixes the grocery build does not make have
-lists too, and a single-ingredient pack (a coffee pod, a rye flour) lists its one item:
+optional. The foods the grocery build does not make (coffee pods, granola, baking, pasta, tea,
+cakes, chips and more) have lists too, and a single-ingredient pack (a coffee pod, a rye flour) lists its one item:
 [label-lists-1518.md](retail-prototype/label-lists-1518.md). A pizza is chilled and always contains gluten (a Vegan Garden style and a
 Four Cheese style are pinned), and a honey jar is drawn with a Honey label.
 
@@ -284,7 +284,8 @@ lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolat
 ball of segments in its opened foil;
 [chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); nuts, popcorn and coconut chips
 draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
-[nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); tables, chairs, bookcases,
+[nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); toilet paper is a soft embossed or
+quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), chests of drawers and drinks
 cabinets are drawn as lit, grained timber
