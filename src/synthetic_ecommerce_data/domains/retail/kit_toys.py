@@ -1,6 +1,6 @@
 """Toy shapes for the retail drawing kit (gen#201): sets, puzzles, games, dolls, ride-ons.
 
-Each type of :mod:`toys_rows` has its own flat drawing in the kit's house style: outlines
+Each type of :mod:`toys_rows` has its own drawing in the kit's house style: outlines
 in the kit's ink, the record's fill (color and pattern) on the product's main surface, so a
 shopper tells a jigsaw from a board game and a balance bike from a scooter at thumbnail
 size.
@@ -24,6 +24,9 @@ craft_kit     a paint tin, a bead tray, slime tubs, yarn and needles or a  kind,
 ride_on       a balance bike, a scooter, a trike or a ride-on car, each    kind, wheels
               wheel a ``class="wheel"`` group
 ============  ===========================================================  ==================
+
+The jigsaw and the board games are in :mod:`kit_toys_games` and the play sets in
+:mod:`kit_toys_role_play`, lit and shaded (gen#1548).
 
 Every shape also takes ``character``: the motif (:mod:`motifs`) of the style's invented
 range, drawn on a round badge, so a range is recognised across kinds. ``counts`` is a set's
