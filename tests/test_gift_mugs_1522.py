@@ -102,3 +102,12 @@ def test_a_printed_line_is_short_enough_to_read_unless_it_is_one_word(row) -> No
     assert lines, row.code
     long = [s for s in lines if len(s) > kit_gifts.SLOGAN_WRAP and " " in s]
     assert long == [], row.code
+
+
+@pytest.mark.parametrize("row", _slogan_rows(), ids=lambda r: r.code)
+def test_a_slogan_mug_is_not_described_with_a_picture_it_does_not_have(row) -> None:
+    """The drawing prints the words alone, so the description names nothing printed beside them."""
+    slogan = dict(row.params)["slogan"]
+    _, found, after = row.description.partition(slogan)
+    assert found, row.code
+    assert after.startswith((",", " in big letters,")), f"{row.code}: {slogan}{after}"
