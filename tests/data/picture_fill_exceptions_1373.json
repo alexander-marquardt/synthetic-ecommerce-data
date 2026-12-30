@@ -435,6 +435,7 @@
     {"kit": "kit_underwear", "type": "Slip", "shape": "slip", "area": 0.0566, "issue": 1200},
     {"kit": "kit_underwear", "type": "Tights", "shape": "tights", "area": 0.1014, "issue": 1200},
     {"kit": "kit_underwear", "type": "Vest", "shape": "vest", "area": 0.0948, "issue": 1200},
+    {"kit": "racket_sports_eyewear", "type": "Racket Sports Glasses", "shape": "racket_glasses", "area": 0.33, "issue": 1202},
     {"kit": "scarf", "type": "Scarf", "shape": "scarf", "area": 0.2991, "issue": 1198},
     {"kit": "stickers", "type": "Stickers", "shape": "sticker_sheet", "area": 0.4522, "issue": 1194},
     {"kit": "sunglasses", "type": "Sunglasses", "shape": "sunglasses", "area": 0.1873, "issue": 1198},

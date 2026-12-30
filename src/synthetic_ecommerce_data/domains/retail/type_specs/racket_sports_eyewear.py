@@ -1,0 +1,144 @@
+"""Racket Sports Glasses (gen#1520, slice 2): Sports & Outdoors > Team & Racket Sports > Racket Sports Eyewear.
+
+Squash, racquetball and pickleball glasses: a one-piece polycarbonate lens in a padded frame,
+held by temples (``Wraparound``) or by an elastic strap (``Strap``, the drawing's ``style``).
+Every pair is rated to ASTM F803, the standard for racket sports eye protection; a pair rated to
+ANSI Z87.1 as well is sold for the workshop too. :mod:`multi_path` files every pair under
+``Eyewear > Sports Eyewear`` as well, and a pair with both ratings under both protective places
+(``Eyewear > Protective Glasses`` and ``Workshop & Safety > Safety > Eye Protection > Protective
+Glasses``). A breadth type: ``derivable`` True, so the scaled build draws more pairs by the values
+the titles show (the lens coating, the frame style and the sport). The rating is not in the
+title, so a derived pair keeps its template's, and about half the pairs carry both. The frame is
+the SKU's color; each SKU is a color in a size.
+"""
+
+# ruff: noqa: E501 -- data rows and SVG path literals read better whole than wrapped (prototype only).
+
+from __future__ import annotations
+
+from synthetic_ecommerce_data.domains.retail.fitness_team_rows import TEAM
+from synthetic_ecommerce_data.domains.retail.kit import (
+    INK,
+    LW,
+    LW_DETAIL,
+    Fill,
+    _highlight,
+    _line,
+    _path,
+    _shade,
+    register,
+)
+from synthetic_ecommerce_data.domains.retail.sports_helpers import (
+    _H,
+    _L,
+    _W,
+    BLACK,
+    BLUE,
+    GREEN,
+    RED,
+    WHITE,
+    YELLOW,
+    _a,
+    _row,
+    _words,
+)
+from synthetic_ecommerce_data.domains.retail.type_registry import TypeSpec
+
+PATH = (*TEAM, "Racket Sports Eyewear")
+SPORT = "ASTM F803"
+#: The rating of a pair sold for the workshop too: :func:`work_rated` reads it.
+SPORT_AND_WORK = "ASTM F803 and ANSI Z87.1"
+
+_FRAME = "M30,170 Q200,120 370,170 Q376,262 318,284 Q262,300 236,250 Q200,230 164,250 Q138,300 82,284 Q24,262 30,170 Z"
+_LENS = "M48,180 Q200,138 352,180 Q356,252 312,268 Q266,282 244,244 Q200,220 156,244 Q134,282 88,268 Q44,252 48,180 Z"
+#: Lens coating -> the lens's tint: a photochromic lens is drawn darkened, as on an outdoor court.
+_TINTS = {"anti-fog": "#d6ebf5", "scratch-resistant": "#e4e8ee", "photochromic": "#6f6a86"}
+
+
+def racket_glasses(paint: str, fill: Fill, label: str | None, style: str = "wraparound", lens: str = "anti-fog") -> list[str]:
+    """Racket sports glasses from the front: a wide one-piece lens in a padded frame, with a
+    rubber nose bridge. ``wraparound`` pairs end in short temples; ``strap`` pairs in side clips
+    and an elastic strap across the back. ``lens`` is the coating: ``anti-fog`` (clear, vent slots
+    in the brow), ``scratch-resistant`` (clear, a hard-coat sheen) or ``photochromic`` (darkened).
+    The frame takes the style's color."""
+    lens = lens.lower()
+    dark = _shade(fill.base, 0.35)
+    out: list[str] = []
+    if style.lower() == "strap":
+        out += [
+            _line("M14,214 Q200,20 386,214", 18, stroke=INK),
+            _line("M14,214 Q200,20 386,214", 12, stroke=dark),
+            _path("M10,190 L40,186 L44,236 L14,240 Z", dark, LW),
+            _path("M390,190 L360,186 L356,236 L386,240 Z", dark, LW),
+        ]
+    else:
+        out += [_line(d, 11, stroke=INK) for d in ("M34,184 L8,166", "M366,184 L392,166")]
+        out += [_line(d, 7, stroke=paint) for d in ("M34,184 L8,166", "M366,184 L392,166")]
+    out += [
+        _path(_FRAME, paint, LW),
+        _path(_LENS, _TINTS.get(lens, _TINTS["anti-fog"]), LW_DETAIL, ' fill-opacity=".92"'),
+        _path("M176,238 Q200,222 224,238 L220,262 Q200,250 180,262 Z", dark, LW_DETAIL),
+        _line("M60,170 Q200,128 340,170", 3, stroke=dark),
+        _highlight("M74,196 Q110,176 150,172", 6, 0.8),
+        _highlight("M262,174 Q300,178 326,196", 4, 0.6),
+    ]
+    if lens == "anti-fog":
+        out += [_line(f"M{x},152 L{x + 22},148", 4, stroke=INK) for x in (120, 178, 236)]
+    elif lens == "scratch-resistant":
+        out += [_highlight("M96,250 Q200,214 304,250", 5, 0.7)]
+    return out
+
+
+register({"racket_glasses": racket_glasses})
+
+
+def work_rated(rec: dict) -> bool:
+    """Whether ``rec`` is rated for work as well as for its sport."""
+    return any(e["key"] == "safety_rating" and e["value"] == SPORT_AND_WORK for e in rec["attributes"])
+
+
+def _attrs(coating: str, frame: str, sport: str, rating: str) -> tuple[tuple, ...]:
+    return (
+        _a("lens_coating", "Lens coating", coating),
+        _a("frame_style", "Frame style", frame),
+        _a("racket_sport", "Sport", sport),
+        _a("safety_rating", "Safety rating", rating),
+        _a("lens_material", "Lens material", "Polycarbonate"),
+    )
+
+
+def _sizes(price: float) -> tuple[tuple[str, float], ...]:
+    return _words(("S", price), ("M", price), ("L", price))
+
+
+def _r(code: str, coating: str, frame: str, sport: str, brand: str, price: float, desc: str, colors: tuple, rating: str):  # noqa: ANN202 -- a Row
+    return _row(code, f"{coating} {frame} {sport} Glasses", brand, PATH, "Racket Sports Glasses", price, "racket_glasses",
+                desc, colors, _attrs(coating, frame, sport, rating), _sizes(price), "size", (("style", frame.lower()), ("lens", coating.lower())))
+
+
+SPEC = TypeSpec(
+    key="racket_sports_eyewear",
+    department="Sports & Outdoors",
+    product_type="Racket Sports Glasses",
+    derivable=True,
+    rows=(
+        _r("RSEAWS", "Anti-Fog", "Wraparound", "Squash", _W, 34.0,
+           "Squash glasses with a one-piece polycarbonate lens that stays clear in a hot court, rated to ASTM F803 for squash and to ANSI Z87.1 for the workshop.",
+           (BLACK, BLUE, RED), SPORT_AND_WORK),
+        _r("RSESSS", "Scratch-Resistant", "Strap", "Squash", _H, 29.0,
+           "Squash glasses that stay put through a dive, with a padded bridge and a polycarbonate lens rated to ASTM F803.",
+           (YELLOW, BLACK, WHITE), SPORT),
+        _r("RSEASR", "Anti-Fog", "Strap", "Racquetball", _L, 39.0,
+           "Racquetball glasses with vents above the polycarbonate lens, rated to ASTM F803 for racquetball and to ANSI Z87.1 for the workshop.",
+           (GREEN, BLUE, BLACK), SPORT_AND_WORK),
+        _r("RSESWR", "Scratch-Resistant", "Wraparound", "Racquetball", _W, 24.0,
+           "Light racquetball glasses with a polycarbonate lens that reaches round to the side, rated to ASTM F803.",
+           (RED, WHITE, YELLOW), SPORT),
+        _r("RSEPWP", "Photochromic", "Wraparound", "Pickleball", _H, 44.0,
+           "Pickleball glasses whose polycarbonate lens darkens on an outdoor court, rated to ASTM F803 for pickleball and to ANSI Z87.1 for the workshop.",
+           (WHITE, GREEN, BLUE), SPORT_AND_WORK),
+        _r("RSEPSP", "Photochromic", "Strap", "Pickleball", _L, 36.0,
+           "Pickleball glasses with a padded bridge and a polycarbonate lens that darkens in the sun, rated to ASTM F803.",
+           (BLUE, RED, GREEN), SPORT),
+    ),
+)  # fmt: skip
