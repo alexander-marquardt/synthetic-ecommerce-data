@@ -104,6 +104,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_rows import (
     chocolate_of,
 )
 from synthetic_ecommerce_data.domains.retail.kit_dairy import SKU_PARAMS as DAIRY_PARAMS
+from synthetic_ecommerce_data.domains.retail.kit_lunch import SKU_PARAMS as LUNCH_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_produce import sku_pile
 from synthetic_ecommerce_data.domains.retail.range_ownership import Deal
 from synthetic_ecommerce_data.domains.retail.variants import attr, drawing, product
@@ -444,6 +445,8 @@ def _drawing(
             (p for w, p in (("Buttons", "buttons"), ("Peanuts", "peanuts")) if w in flavor.name),
             "bites",
         )
+    if shape in LUNCH_PARAMS:  # a SKU draws its own flavor and size (gen#1517)
+        marks |= {"flavor": flavor.name, "pack_size": pack["pack_size"]}
     if shape == "snack_bag":  # a bag shows the nuts or popcorn it holds and its size (gen#1515)
         marks |= {"snack": flavor.name, "pack_size": pack["pack_size"]}
     if shape in DAIRY_PARAMS:  # a SKU draws its own fat level and size (gen#1128)
@@ -508,7 +511,9 @@ def style(fam: Family, pid: str, line: str, brand: str, flavors: list[F], packs:
             skus.append(sku | {"price": _price(fam, pack, first, fi, brand), "in_stock": True})
     # Two in three food styles lead with the brand, then the model (gen#665); the rest keep the
     # range alone, as the other families do.
-    head = f"{brand} {line}" if fam.food and (fam.models or line_grammar.brand_led(pid)) else line
+    # A decoy's range (#1517) is no dealt word, so it always follows its brand, never reads as one.
+    owned = fam.models or line in {name for _query, name, _flavor in fam.decoys}
+    head = f"{brand} {line}" if fam.food and (owned or line_grammar.brand_led(pid)) else line
     head = brand if fam.brand_range else head  # the brand is the range (#1462)
     head = f"{head} Organic" if organic else head
     title = fam.title.format(line=head, flavor=flavors[0].name, abv=_abv_text(pid, flavors[0]))
@@ -585,10 +590,14 @@ def budgets(skus: int) -> dict[str, int]:
     # (gen#376) shares ``skus`` over every family, so the total is the target.
     # A one-brand family with its own range words (#1380) is outside the total at every size,
     # and keeps its build-size share in the tier too: its few flavors hold no more titles.
-    total = sum(f.weight for f in FAMILIES if (skus > TARGET or not f.depth) and not f.models)
-    core = sum(f.weight for f in FAMILIES if not f.depth and not f.models)
+    shared = [f for f in FAMILIES if not (f.models or f.styles)]
+    total = sum(f.weight for f in shared if skus > TARGET or not f.depth)
+    core = sum(f.weight for f in shared if not f.depth)
     return {
-        f.code: max(1, round(min(skus, TARGET) * f.weight / core))
+        # A family that states its own count (#1517) holds it from TARGET up, a share of it below.
+        f.code: max(1, round(f.styles * len(f.packs) * min(1, skus / TARGET)))
+        if f.styles
+        else max(1, round(min(skus, TARGET) * f.weight / core))
         if f.models
         else max(1, round(skus * f.weight / total))
         for f in FAMILIES
@@ -654,13 +663,15 @@ def build(skus: int = TARGET, seed: int = 0) -> list[dict]:
     recs: list[dict] = []
 
     def add(fam: Family, slot: int, brand: str, flavors: list[F], packs: list[str], may: str,
-            organic: bool, decoy: bool = False) -> bool:  # fmt: skip
+            organic: bool, decoy: bool = False, named: str = "") -> bool:  # fmt: skip
         grade = flavors[0].grade or (rng.choice(fam.grades) if fam.grades else "")
         packs = stocked(fam, packs, held[fam.code + "#"])
         pid = f"GRC-{fam.code}-{held[fam.code + '#'] + 1:04d}"
         kind = line_grammar.FAMILIES.get(fam.product_type)
         turn = 0
-        if fam.models:
+        if named:  # a decoy's range is named for a word of its query (#1517)
+            model = named
+        elif fam.models:
             # A one-brand family names a style from its own words (#1380), so no dealt word moves.
             model = fam.models[slot % len(fam.models)]
         elif fam.food:
@@ -721,6 +732,10 @@ def build(skus: int = TARGET, seed: int = 0) -> list[dict]:
                 flavors = [next(f for f in fam.flavors if f.name == name) for name in names]
                 add(fam, offset, fam.brands[offset % len(fam.brands)], flavors, list(fam.packs),
                     may, False, decoy=True)  # fmt: skip
+        for k, (_query, name, flavor_name) in enumerate(fam.decoys):
+            own = [next(f for f in fam.flavors if f.name == flavor_name)]
+            add(fam, k, fam.brands[k % len(fam.brands)], own, list(fam.packs), "", False,
+                decoy=True, named=name)  # fmt: skip
         rng = dealt
         if fam.depth:
             rng = depth_rng

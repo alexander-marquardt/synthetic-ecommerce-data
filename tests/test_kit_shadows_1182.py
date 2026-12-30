@@ -60,6 +60,8 @@ PERSONAL_CARE_1207 = (
     # slice 3: kit_health and kit_health_care
     "bp_monitor", "eye_drop_bottle", "first_aid_kit", "plaster_box", "supplement_bottle",
     "thermometer", "walking_stick",
+    # gen#1547 slice 2: the film pack of incontinence pads
+    "pad_pack",
 )  # fmt: skip
 #: kit_decor_pieces' shape that #1372 redraws standing on a labelled shadow; the catalogue draws
 #: it turned.
@@ -84,6 +86,9 @@ DRESSES_TROUSERS_1189 = ("dress", "shirt_dress", "trousers")
 #: kit_cups' shapes that #1208 (slice 3) redraws standing on a labelled shadow; the catalogue draws
 #: them turned (the espresso cup set is a pack, drawn level).
 CUPS_1208 = ("measuring_cup", "party_cup", "sippy_cup", "tea_cup", "travel_cup", "tumbler")
+#: kit_lunch's shapes (#1517), drawn standing on a labelled shadow.
+LUNCH_1517 = ("dip_tub", "sandwich_pack", "soup_pot")
+
 #: The mug #1522 redraws standing on a labelled shadow; the catalogue draws it turned.
 MUGS_1522 = ("gift_mug",)
 #: Slice 1's shapes, which labelled their shadow already.
@@ -183,7 +188,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     (``NEWLY_LABELLED``, ``CLEANING_1213``, ``GOODS_1212``, ``TOYS_1209`` or
     ``ELECTRONICS_1210``, ``PERSONAL_CARE_1207``, ``DECOR_1372``,
     ``PLANTS_1372``, ``BAGS_1372``, ``SEWING_1372``, ``CUPS_1208``,
-    ``LOWERBODY_1189``, ``DRESSES_TROUSERS_1189`` or ``MUGS_1522``)."""
+    ``LOWERBODY_1189``, ``DRESSES_TROUSERS_1189``, ``LUNCH_1517`` or ``MUGS_1522``)."""
     shadowed = {
         shape
         for shape in _turned()
@@ -193,7 +198,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     labelled = set(NEWLY_LABELLED) | set(CLEANING_1213) | set(GOODS_1212) | set(TOYS_1209)
     expected = labelled | set(ELECTRONICS_1210) | set(PERSONAL_CARE_1207) | set(DECOR_1372)
     expected |= set(PLANTS_1372) | set(BAGS_1372) | set(SEWING_1372) | set(CUPS_1208)
-    expected |= set(LOWERBODY_1189) | set(DRESSES_TROUSERS_1189) | set(MUGS_1522)
+    expected |= set(LOWERBODY_1189) | set(DRESSES_TROUSERS_1189) | set(LUNCH_1517) | set(MUGS_1522)
     assert shadowed - set(SLICE_1) == expected
 
 
@@ -212,6 +217,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     + LOWERBODY_1189
     + DRESSES_TROUSERS_1189
     + CUPS_1208
+    + LUNCH_1517
     + MUGS_1522,
 )
 def test_a_turned_product_of_each_newly_labelled_shape_stands_on_a_flat_shadow(shape: str) -> None:
