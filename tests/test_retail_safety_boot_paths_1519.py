@@ -15,7 +15,7 @@ import pytest
 
 from retail_ceiling import ceiling_build
 from synthetic_ecommerce_data.core import departments, letter_case, standard
-from synthetic_ecommerce_data.domains.retail import export, multi_path, scale
+from synthetic_ecommerce_data.domains.retail import export, multi_path, scale, scale_text
 from synthetic_ecommerce_data.domains.retail import footwear_rows as fw
 from synthetic_ecommerce_data.prism import index
 
@@ -71,6 +71,19 @@ def test_other_paths_files_a_safety_boot_under_foot_protection(root: str) -> Non
 def test_other_paths_files_nothing_else_under_foot_protection(path: tuple[str, ...]) -> None:
     rec = {"product_id": "FTW-X", "category_path": list(path), "skus": []}
     assert multi_path.FOOT_PROTECTION not in multi_path.other_paths(rec)
+
+
+@pytest.mark.parametrize(
+    ("product_type", "varies"), [("Safety Boots", False), ("Work Boots", True)]
+)
+def test_a_derived_safety_boot_keeps_its_toe_cap(product_type: str, varies: bool) -> None:
+    """With two toe caps in the leaf's pool, a derived safety boot still keeps its own: the toe
+    cap is also its toe_cap and midsole facts, which a re-draw of ``toe`` would not follow."""
+    rec = {"category_path": ["Mens", "Shoes", "Boots"], "category_leaf": "Boots",
+           "product_type": product_type, "title": "Leather Lace-Up Boots", "description": "",
+           "attributes": [{"key": "toe", "value": "Steel Toe Cap"}]}  # fmt: skip
+    pools = {("Boots", "toe"): ("Steel Toe Cap", "Composite Toe Cap")}
+    assert ("toe" in scale_text.variable_keys(rec, pools)) is varies
 
 
 def test_the_foot_protection_path_is_under_an_industrial_department() -> None:
