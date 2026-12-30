@@ -31,6 +31,7 @@ import picture_fill_1129 as pf  # noqa: E402
 FLOOR = 0.5
 _KINDS = {"family", "party", "strategy"}
 #: The looks each shape is sold in: a game's or a play set's kind, a jigsaw's picture.
+#: A floor: a look the catalogue adds later needs no edit here, and is measured all the same.
 SOLD = {
     "board_game": {*_KINDS, "card", *(f"{k} board game" for k in _KINDS)},
     "card_game": {"party", *(f"{k} card game" for k in _KINDS)},
@@ -69,7 +70,7 @@ def test_every_kind_and_sku_is_lit_shaded_and_fills_half_the_product_area(shape:
             got = read[svg]
             if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
                 short.append((sku["sku"], got))
-    assert seen == SOLD[shape]
+    assert SOLD[shape] <= seen
     assert short == []
 
 
