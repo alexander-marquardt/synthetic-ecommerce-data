@@ -151,6 +151,7 @@ from synthetic_ecommerce_data.domains.retail import (
     kids_films,
     knit_sleeves,
     knitwear_rows,
+    label_lists,
     leaf_shapes,
     lighting_rows,
     line_grammar,
@@ -688,7 +689,7 @@ def build(skus: int, seed: int = 0) -> Scaled:
     held = 0  # the records' SKUs, kept as they come, not summed again a template (#1035)
     for r in tpls:
         if held >= skus:
-            return Scaled(records, {})
+            return Scaled(label_lists.complete(records), {})
         records.append(r)
         held += r["sku_count"]
     base = derivable(tpls)
@@ -728,6 +729,7 @@ def build(skus: int, seed: int = 0) -> Scaled:
         total += made["sku_count"]
         heapq.heappush(clock, (lane.step(), pid))
     stable_ids.check_unique(records)
+    label_lists.complete(records)  # last: a list moves no draw above (gen#1518)
     return scaled
 
 

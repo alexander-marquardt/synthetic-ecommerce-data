@@ -4,8 +4,8 @@ The invented films sell about 30 SKUs each from one brand at one price per type,
 with a filter leaves one product or none. These tests pin, on the ceiling build, that the range is
 large enough to filter: 500 or more SKUs in its six groups from 8 or more brands, about 60% under
 £30 and a quarter on sale, and dozens of hits for the filters a demo puts on it. They pin that the
-name is in no structured field, that only the range's products name it, and that the doc page
-states the counts the build makes.
+name is in no structured field, that only the range's products, its books and one gift mug
+(gen#1522) name it, and that the doc page states the counts the build makes.
 """
 
 from __future__ import annotations
@@ -17,12 +17,15 @@ import pytest
 
 from retail_ceiling import ceiling_build
 from synthetic_ecommerce_data.domains.retail import barry_plotter, barry_plotter_books
+from synthetic_ecommerce_data.domains.retail.type_specs import gift_mug
 
 DOC = Path(__file__).resolve().parents[1] / "docs" / "retail-prototype" / "barry-plotter-925.md"
 NAME = re.compile(r"\bbarry plotter\b", re.IGNORECASE)
 #: The share of the range's SKUs under £30 and of its products on sale the issue asks for, and
 #: how far the build may stand from each.
 UNDER_30, ON_SALE, NEAR = 0.60, 0.25, 0.05
+#: The gift mug that names the range from outside it (gen#1522).
+BIRTHDAY_MUG = {r.product_id for r in gift_mug.SPEC.rows if r.code == "GMGBPLT"}
 
 
 @pytest.fixture(scope="module")
@@ -115,7 +118,7 @@ def test_structured_names_finds_the_name_in_each_field() -> None:
 
 def test_only_the_range_names_the_range(catalog) -> None:
     named = {d["product_id"] for d in catalog if NAME.search(f"{d['title']} {d['description']}")}
-    assert named == barry_plotter.ids() | barry_plotter_books.ids()
+    assert named == barry_plotter.ids() | barry_plotter_books.ids() | BIRTHDAY_MUG
 
 
 def test_every_description_says_it_is_from_the_films_and_a_few_titles_do_not(products) -> None:
@@ -130,7 +133,7 @@ def test_the_shared_words_are_where_the_doc_says(catalog) -> None:
     """The shared words the doc lists: ``barry`` and ``plotter`` start no word of any other
     product's text; ``plot`` starts only Wrenfield's "Plot" garden series, and
     ``berry`` (one letter from ``barry``) a few products."""
-    own = barry_plotter.ids() | barry_plotter_books.ids()
+    own = barry_plotter.ids() | barry_plotter_books.ids() | BIRTHDAY_MUG
     others = [d for d in catalog if d["product_id"] not in own]
 
     def holding(word: str) -> list[dict]:

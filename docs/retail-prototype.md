@@ -199,11 +199,13 @@ rejects a food style whose title is a near-twin (`grocery.NEAR_DUPLICATE_JACCARD
 in the same leaf. `tests/test_retail_scale.py` holds the brand-first and one-brand guards, and
 `tests/test_food_titles_729.py` the model shape, the endings' truth and the product count.
 
-Food SKUs also carry a top-level `ingredients` list (5 to 20 invented items in label
-order, never in conflict with `contains`, which names the allergens the list holds a source
-of); the flat file carries each SKU's own list. A product's list is the base recipe all its flavors share, so it
+Food SKUs also carry a top-level `ingredients` list (5 to 20 invented items on a
+grocery-build SKU, in label order, never in conflict with `contains`, which names the allergens the
+list holds a source of); the flat file carries each SKU's own list. A product's list is the base recipe all its flavors share, so it
 may be shorter than 5. Fresh whole fruit and vegetables carry no list: the field is
-optional. A pizza is chilled and always contains gluten (a Vegan Garden style and a
+optional. The coffee pods, granolas, flours and brownie mixes the grocery build does not make have
+lists too, and a single-ingredient pack (a coffee pod, a rye flour) lists its one item:
+[label-lists-1518.md](retail-prototype/label-lists-1518.md). A pizza is chilled and always contains gluten (a Vegan Garden style and a
 Four Cheese style are pinned), and a honey jar is drawn with a Honey label.
 
 At product level, `contains` and `may_contain` are the union over the product's
@@ -719,12 +721,13 @@ is carried by its `safety_rating` and `toe_cap`. A consumer reads the department
 closed list), an internal classification the ceiling build's brand pools, floors and share
 read; `export.DROPPED` keeps it out of every document.
 
-**A product at several category paths: the mugs** (gen#602). A mug is a piece of kitchen drinkware
-and a gift, so it is filed at `Home > Kitchen & dining > Drinkware > Mugs` and at
-`Gifts > Mugs & drinkware`. It stays one document (one `product_id`, one listing; the
+**A product at several category paths: the mugs** (gen#602). Some mugs are kitchen drinkware,
+some are gifts and some are both (gen#1522, [retail-prototype/gift-mugs-1522.md](retail-prototype/gift-mugs-1522.md)):
+a gift mug sits at `Gifts > Mugs` only, an everyday mug at `Home > Kitchen & dining > Drinkware > Mugs`
+only, and an everyday mug that is a good gift too is filed at both. A mug at both stays one document (one `product_id`, one listing; the
 `duplicate_record` distractor is the only duplicate) and carries `category_paths`: its primary
-`category_path` first, then each further path, so a mug reads
-`"category_paths": [["Home", "Kitchen & dining", "Drinkware", "Mugs"], ["Gifts", "Mugs & drinkware"]]`.
+`category_path` first, then each further path, so such a mug reads
+`"category_paths": [["Gifts", "Mugs"], ["Home", "Kitchen & dining", "Drinkware", "Mugs"]]`.
 `category_path`, `category_leaf` and `category_depth` keep describing the primary path; a product
 with one path has no `category_paths`. This is the worked example for any later product filed twice
 (`multi_path.py` names each pair and the decoys it leaves alone). The rules: the standard

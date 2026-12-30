@@ -1,6 +1,6 @@
 # The stock of product pictures (gen#1516)
 
-Made by `scripts/picture_stock_1516.py` from the drawings of main at `32347f54`. It is a
+Made by `scripts/picture_stock_1516.py` from the drawings of main at `b26a1849`. It is a
 record of that commit: make it again, never edit it by hand. How to read `technical`,
 `realistic`, flat and textured: [picture-styles.md](picture-styles.md).
 
@@ -11,35 +11,50 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 
 | count | categories |
 |---|---|
-| all (898 product types) | 1,005 |
-| flat | 581 |
-| textured | 424 |
+| all (904 product types) | 1,010 |
+| flat | 579 |
+| textured | 431 |
 | `technical` | 182 |
-| `realistic` | 823 |
-| flat and `realistic` | 508 |
+| `realistic` | 828 |
+| flat and `realistic` | 506 |
 | of those, shown by the demo's seed queries | 40 |
-| of those, with no open redraw issue | 43 |
+| of those, with no open redraw issue | 0 |
+
+## The ten to redraw first
+
+The flat `realistic` rows with the most top-12 slots, then the most products.
+
+1. T-Shirt (`kit`: tshirt): 24 slots, 36 products, #1189
+2. Cake (`kit`: cake): 13 slots, 99 products, #1195
+3. Plant (`kit_more`: potted_tree): 12 slots, 100 products, #1192
+4. Socks (`kit_more`: socks): 12 slots, 81 products, #1192
+5. Sweatshirt (`kit_surfaces`: sweatshirt): 12 slots, 75 products, #1193
+6. Foundation (`kit_packs`: bottle): 12 slots, 52 products, #1196
+7. Brogues (`kit_footwear`: shoe): 12 slots, 39 products, #1190
+8. Running Shoes (`kit_footwear`: shoe): 12 slots, 28 products, #1190
+9. Lipstick (`kit_home`: lipstick): 12 slots, 28 products, #1191
+10. Gift Bag (`kit_round4`: gift_bag): 12 slots, 25 products, #1194
 
 ## Flat and realistic: due a redraw
 
 | category | kit: shape | products | SKUs | picture style | pictures | fill | top-12 slots | redraw issue |
 |---|---|---|---|---|---|---|---|---|
 | Rug | `kit_softfurn`: rug | 1,428 | 1,810 | realistic (rule: 0% of products bought on specification) | flat | 38% | 0 | #1191 |
-| Desk | `kit_home_furniture`: desk | 898 | 959 | realistic (rule: 0% of products bought on specification) | flat | 14% | 0 | to file |
+| Desk | `kit_home_furniture`: desk | 898 | 959 | realistic (rule: 0% of products bought on specification) | flat | 14% | 0 | #1418 |
 | Sofa | `kit_home`: sofa | 757 | 795 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | #1191 |
-| Chest of Drawers | `kit_furniture`: chest_of_drawers | 648 | 658 | realistic (rule: 0% of products bought on specification) | flat | 56% | 0 | to file |
-| Wall Art | `kit_decor_pieces`: wall_art | 647 | 658 | realistic (rule: 0% of products bought on specification) | flat | 67% | 0 | to file |
+| Chest of Drawers | `kit_furniture`: chest_of_drawers | 648 | 658 | realistic (rule: 0% of products bought on specification) | flat | 56% | 0 | #1546 |
+| Wall Art | `kit_decor_pieces`: wall_art | 647 | 658 | realistic (rule: 0% of products bought on specification) | flat | 67% | 0 | #1546 |
 | Bra | `kit`: bra | 549 | 75,491 | realistic (rule: 0% of products bought on specification) | flat | 7% | 0 | #1200 |
-| Book | `kit_books`: book_cover | 488 | 1,462 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | to file |
-| Learning Toy | `kit_toys_learning`: learning_toy | 479 | 1,911 | realistic (rule: 0% of products bought on specification) | flat | 50% | 0 | to file |
+| Book | `kit_books`: book_cover | 488 | 1,462 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | #1548 |
+| Learning Toy | `kit_toys_learning`: learning_toy | 479 | 1,911 | realistic (rule: 0% of products bought on specification) | flat | 50% | 0 | #1548 |
 | Top | `kit_garments`: top | 416 | 4,661 | realistic (rule: 0% of products bought on specification) | flat | 17% | 0 | #1189 |
-| Arts and Crafts Kit | `kit_toys_learning`: craft_tub | 383 | 1,532 | realistic (rule: 0% of products bought on specification) | flat | 74% | 0 | to file |
+| Arts and Crafts Kit | `kit_toys_learning`: craft_tub | 383 | 1,532 | realistic (rule: 0% of products bought on specification) | flat | 74% | 0 | #1548 |
 | Granola | `kit_grocery`: bag | 379 | 1,132 | realistic (rule: 0% of products bought on specification) | flat | 47% | 0 | #1195 |
 | Lampshade | `kit_lighting`: lampshade | 358 | 3,332 | realistic (rule: 0% of products bought on specification) | flat | 20% | 0 | #1205 |
-| Board Game | `kit_toys`: board_game | 350 | 1,040 | realistic (rule: 0% of products bought on specification) | flat | 85% | 0 | to file |
-| Tile | `kit_bath_kitchen`: tile | 310 | 703 | realistic (rule: 0% of products bought on specification) | flat | 65% | 0 | to file |
-| Card Game | `kit_toys_play`: card_game | 298 | 888 | realistic (rule: 0% of products bought on specification) | flat | 51% | 0 | to file |
-| Fridge & Freezer | `kit_large_appliances`: fridge | 250 | 590 | realistic (rule: 0% of products bought on specification) | flat | 57% | 0 | to file |
+| Board Game | `kit_toys`: board_game | 350 | 1,040 | realistic (rule: 0% of products bought on specification) | flat | 85% | 0 | #1548 |
+| Tile | `kit_bath_kitchen`: tile | 310 | 703 | realistic (rule: 0% of products bought on specification) | flat | 65% | 0 | #1546 |
+| Card Game | `kit_toys_play`: card_game | 298 | 888 | realistic (rule: 0% of products bought on specification) | flat | 51% | 0 | #1548 |
+| Fridge & Freezer | `kit_large_appliances`: fridge | 250 | 590 | realistic (rule: 0% of products bought on specification) | flat | 57% | 0 | #1549 |
 | Jumper | `kit_garments`: top | 210 | 2,962 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1189 |
 | Shirt | `kit`: blouse | 208 | 1,985 | realistic (rule: 0% of products bought on specification) | flat | 20% | 0 | #1189 |
 | Pet Toy | `kit_pet_gear`: pet_toy | 206 | 1,542 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1199 |
@@ -47,10 +62,10 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Sheet Set | `kit_bedding_storage`: sheet_set | 194 | 3,652 | realistic (rule: 0% of products bought on specification) | flat | 17% | 0 | #1191 |
 | Ceiling Light | `kit_lighting`: ceiling_light | 187 | 1,458 | realistic (rule: 0% of products bought on specification) | flat | 31% | 0 | #1205 |
 | Flour | `kit_grocery`: bag | 186 | 651 | realistic (rule: 0% of products bought on specification) | flat | 47% | 0 | #1195 |
-| Cushion | `kit_surfaces`: cushion | 180 | 615 | realistic (rule: 0% of products bought on specification) | flat | 48% | **1** | #1193 |
+| Cushion | `kit_surfaces`: cushion | 180 | 615 | realistic (rule: 0% of products bought on specification) | flat | 48% | **1** | #1418 |
 | Cat Food | `kit_pets`: dry_pet_food | 171 | 574 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1199 |
 | Stroller | `kit_baby_gear`: stroller | 170 | 543 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1203 |
-| Drinks Cabinet | `kit_storage_furniture`: bar_cabinet | 170 | 193 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | to file |
+| Drinks Cabinet | `kit_storage_furniture`: bar_cabinet | 170 | 193 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1546 |
 | Food Storage Container | `kit_bedding_storage`: food_storage | 169 | 2,490 | realistic (rule: 0% of products bought on specification) | flat | 41% | 0 | #1191 |
 | Coat | `kit`: coat | 166 | 2,118 | realistic (rule: 0% of products bought on specification) | flat | 22% | 0 | #1204 |
 | Crib | `kit_baby_gear`: crib | 166 | 513 | realistic (rule: 0% of products bought on specification) | flat | 24% | 0 | #1203 |
@@ -62,14 +77,13 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Pillow | `kit_bedding_storage`: bed_pillow | 152 | 456 | realistic (rule: 0% of products bought on specification) | flat | 15% | 0 | #1191 |
 | Baby Monitor | `kit_baby_gear`: baby_monitor | 151 | 408 | realistic (rule: 0% of products bought on specification) | flat | 23% | 0 | #1203 |
 | Shower Gel | `kit_packs`: bottle | 149 | 292 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
-| Cabinet Hardware | `kit_bath_kitchen`: cabinet_pull | 148 | 234 | realistic (rule: 0% of products bought on specification) | flat | 62% | 0 | to file |
+| Cabinet Hardware | `kit_bath_kitchen`: cabinet_pull | 148 | 234 | realistic (rule: 0% of products bought on specification) | flat | 62% | 0 | #1546 |
 | Baby Wipes | `kit_baby_gear`: wipes_pack | 146 | 664 | realistic (rule: 0% of products bought on specification) | flat | 42% | 0 | #1203 |
-| Toilet Paper | `kit_paper`: toilet_roll | 141 | 846 | realistic (rule: 0% of products bought on specification) | flat | 68% | 0 | to file |
+| Toilet Paper | `kit_paper`: toilet_roll | 141 | 846 | realistic (rule: 0% of products bought on specification) | flat | 68% | 0 | #1547 |
 | Car Seat | `kit_baby_gear`: car_seat | 141 | 412 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1203 |
 | High Chair | `kit_baby_gear`: high_chair | 140 | 409 | realistic (rule: 0% of products bought on specification) | flat | 16% | 0 | #1203 |
 | Ready Meal | `kit`: tray | 137 | 271 | realistic (rule: 0% of products bought on specification) | flat | 43% | 0 | #1195 |
 | Cheese | `kit`: tray | 134 | 268 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1195 |
-| Nuts & Popcorn | `kit_grocery`: bag | 134 | 268 | realistic (rule: 0% of products bought on specification) | flat | 29% | 0 | #1195 |
 | Pasta | `kit_grocery`: bag | 134 | 268 | realistic (rule: 0% of products bought on specification) | flat | 29% | 0 | #1195 |
 | Planter | `kit_patio`: planter | 131 | 1,622 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1201 |
 | Garden Chair | `kit_patio`: garden_chair | 130 | 1,673 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1201 |
@@ -77,7 +91,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Pet Bed | `kit_pet_gear`: pet_bed | 127 | 1,327 | realistic (rule: 0% of products bought on specification) | flat | 17% | **3** | #1199 |
 | Cardigan | `kit_garments`: top | 123 | 1,450 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1189 |
 | Dog Treats | `kit_pet_gear`: dog_treats | 120 | 352 | realistic (rule: 0% of products bought on specification) | flat | 46% | 0 | #1199 |
-| Sanitary Pads | `kit_health_feminine`: sanitary_pad_pack | 119 | 299 | realistic (rule: 0% of products bought on specification) | flat | 64% | 0 | to file |
+| Sanitary Pads | `kit_health_feminine`: sanitary_pad_pack | 119 | 299 | realistic (rule: 0% of products bought on specification) | flat | 64% | 0 | #1547 |
 | Jam | `kit_packs`: jar | 119 | 209 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
 | Coffee | `kit_packs`: jar | 118 | 231 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
 | Scented Candle | `kit_packs`: jar | 117 | 234 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
@@ -89,7 +103,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Hand Tool | `kit_garden_care`: hand_tool | 101 | 421 | realistic (rule: 0% of products bought on specification) | flat | 14% | 0 | #1201 |
 | Plant | `kit_more`: potted_tree | 100 | 196 | realistic (rule: 0% of products bought on specification) | flat | 38% | **12** | #1192 |
 | Cake | `kit`: cake | 99 | 166 | realistic (rule: 0% of products bought on specification) | flat | 39% | **13** | #1195 |
-| Dishwasher | `kit_large_appliances`: dishwasher | 96 | 224 | realistic (rule: 0% of products bought on specification) | flat | 54% | 0 | to file |
+| Dishwasher | `kit_large_appliances`: dishwasher | 96 | 224 | realistic (rule: 0% of products bought on specification) | flat | 54% | 0 | #1549 |
 | Cooler | `kit_outdoor_winter`: cooler | 95 | 862 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1202 |
 | Cereal | `kit`: box | 91 | 271 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
 | Spread | `kit_packs`: jar | 90 | 180 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1196 |
@@ -110,13 +124,13 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Sweatshirt | `kit_surfaces`: sweatshirt | 75 | 400 | realistic (rule: 0% of products bought on specification) | flat | 21% | **12** | #1193 |
 | Rice & Grains | `kit_grocery`: bag | 75 | 225 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1195 |
 | Floor Cleaner | `kit_packs`: bottle | 73 | 145 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
-| Hob | `kit_cooking`: hob | 73 | 89 | realistic (rule: 0% of products bought on specification) | flat | 69% | 0 | to file |
+| Hob | `kit_cooking`: hob | 73 | 89 | realistic (rule: 0% of products bought on specification) | flat | 69% | 0 | #1549 |
 | Garden Storage | `kit_garden_yard`: garden_storage | 71 | 995 | realistic (rule: 0% of products bought on specification) | flat | 14% | 0 | #1201 |
 | Grill Accessory | `kit_garden_yard`: grill_accessory | 71 | 322 | realistic (rule: 0% of products bought on specification) | flat | 12% | 0 | #1201 |
 | Bike Lock | `kit_outdoor_winter`: bike_lock | 70 | 589 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1202 |
 | Pickleball Paddle | `kit_fitness_team`: pickleball_paddle | 69 | 541 | realistic (rule: 0% of products bought on specification) | flat | 30% | 0 | #1202 |
 | Frozen Vegetables | `kit_grocery`: bag | 69 | 136 | realistic (rule: 0% of products bought on specification) | flat | 47% | 0 | #1195 |
-| Jigsaw Puzzle | `kit_toys`: jigsaw | 69 | 69 | realistic (rule: 0% of products bought on specification) | flat | 70% | 0 | to file |
+| Jigsaw Puzzle | `kit_toys`: jigsaw | 69 | 69 | realistic (rule: 0% of products bought on specification) | flat | 70% | 0 | #1548 |
 | Table Lamp | `kit_home`: table_lamp | 68 | 671 | realistic (rule: 0% of products bought on specification) | flat | 28% | **1** | #1191 |
 | Fish | `kit`: tray | 68 | 135 | realistic (rule: 0% of products bought on specification) | flat | 43% | 0 | #1195 |
 | Photo Frame | `kit_home`: photo_frame | 66 | 182 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1191 |
@@ -128,9 +142,9 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Cat Food | `kit_pets`: wet_pet_food | 61 | 208 | realistic (rule: 0% of products bought on specification) | flat | 63% | 0 | #1199 |
 | Biscuits | `kit_biscuits`: sleeve | 60 | 417 | realistic (rule: 0% of products bought on specification) | flat | 20% | 0 | #1195 |
 | Plant | `kit_garden`: potted_herb | 59 | 128 | realistic (rule: 0% of products bought on specification) | flat | 8% | 0 | #1201 |
-| Pendant | `kit_jewellery`: pendant | 56 | 492 | realistic (rule: 0% of products bought on specification) | flat | 7% | 0 | #1198 |
+| Pendant | `kit_jewellery`: pendant | 56 | 492 | realistic (rule: 0% of products bought on specification) | flat | 7% | 0 | #1418 |
 | Espadrilles | `kit_footwear`: shoe | 55 | 1,979 | realistic (rule: 0% of products bought on specification) | flat | 5% | 0 | #1190 |
-| Panty Liners | `kit_health_feminine`: liner_pack | 55 | 128 | realistic (rule: 0% of products bought on specification) | flat | 56% | 0 | to file |
+| Panty Liners | `kit_health_feminine`: liner_pack | 55 | 128 | realistic (rule: 0% of products bought on specification) | flat | 56% | 0 | #1547 |
 | Fishing Reel | `kit_fishing_golf`: fishing_reel | 54 | 540 | realistic (rule: 0% of products bought on specification) | flat | 8% | 0 | #1202 |
 | Exercise Bike | `kit_fitness_team`: exercise_bike | 54 | 486 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1202 |
 | Bike Light | `kit_outdoor_winter`: bike_light | 54 | 424 | realistic (rule: 0% of products bought on specification) | flat | 11% | 0 | #1202 |
@@ -147,7 +161,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Foundation | `kit_packs`: bottle | 52 | 711 | realistic (rule: 0% of products bought on specification) | flat | 36% | **12** | #1196 |
 | Toy Vehicle | `kit_motifs`: car | 52 | 369 | realistic (rule: 0% of products bought on specification) | flat | 24% | 0 | #1197 |
 | Hockey Stick | `kit_fitness_team`: hockey_stick | 52 | 314 | realistic (rule: 0% of products bought on specification) | flat | 5% | 0 | #1202 |
-| Cotton Pads | `kit_beauty_cotton`: cotton_pad_pack | 52 | 121 | realistic (rule: 0% of products bought on specification) | flat | 62% | 0 | to file |
+| Cotton Pads | `kit_beauty_cotton`: cotton_pad_pack | 52 | 121 | realistic (rule: 0% of products bought on specification) | flat | 62% | 0 | #1547 |
 | Leash & Collar | `kit_pet_care`: pet_leash | 51 | 736 | realistic (rule: 0% of products bought on specification) | flat | 2% | 0 | #1199 |
 | Fishing Rod | `kit_fishing_golf`: fishing_rod | 51 | 483 | realistic (rule: 0% of products bought on specification) | flat | 1% | 0 | #1202 |
 | Insulated Water Bottle | `kit_outdoor_winter`: bottle_insul | 51 | 440 | realistic (rule: 0% of products bought on specification) | flat | 11% | 0 | #1202 |
@@ -159,8 +173,8 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Blouse | `kit`: blouse | 50 | 477 | realistic (rule: 0% of products bought on specification) | flat | 20% | 0 | #1189 |
 | Polo Shirt | `kit_garments`: top | 50 | 455 | realistic (rule: 0% of products bought on specification) | flat | 17% | 0 | #1189 |
 | Bathroom Cleaner | `kit_packs`: bottle | 50 | 95 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
-| Built-in Oven | `kit_cooking`: built_in_oven | 49 | 113 | realistic (rule: 0% of products bought on specification) | flat | 59% | 0 | to file |
-| Range Cooker | `kit_cooking`: range_cooker | 49 | 113 | realistic (rule: 0% of products bought on specification) | flat | 58% | 0 | to file |
+| Built-in Oven | `kit_cooking`: built_in_oven | 49 | 113 | realistic (rule: 0% of products bought on specification) | flat | 59% | 0 | #1549 |
+| Range Cooker | `kit_cooking`: range_cooker | 49 | 113 | realistic (rule: 0% of products bought on specification) | flat | 58% | 0 | #1549 |
 | Cereal Bar | `kit_grocery`: bar | 48 | 274 | realistic (rule: 0% of products bought on specification) | flat | 41% | 0 | #1195 |
 | Meat | `kit_grocery`: steak_tray | 48 | 96 | realistic (rule: 0% of products bought on specification) | flat | 26% | 0 | #1195 |
 | Tackle Box | `kit_fishing_golf`: tackle_box | 47 | 290 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1202 |
@@ -171,9 +185,9 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Baby Food | `kit_packs`: jar | 45 | 90 | realistic (rule: 0% of products bought on specification) | flat | 15% | 0 | #1196 |
 | Free From Snack | `kit`: box | 45 | 90 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
 | Plimsolls | `kit_footwear`: shoe | 44 | 1,875 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1190 |
-| Yogurt | `kit_dairy`: yogurt | 44 | 268 | realistic (rule: 0% of products bought on specification) | flat | 59% | 0 | to file |
+| Yogurt | `kit_dairy`: yogurt | 44 | 268 | realistic (rule: 0% of products bought on specification) | flat | 59% | 0 | #1195 |
 | Wall Light | `kit_lighting`: wall_light | 44 | 252 | realistic (rule: 0% of products bought on specification) | flat | 30% | 0 | #1205 |
-| Charm | `kit_jewellery`: charm | 44 | 128 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1198 |
+| Charm | `kit_jewellery`: charm | 44 | 128 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1418 |
 | Analog Watch | `kit_jewellery`: analog_watch | 42 | 336 | realistic (rule: 0% of products bought on specification) | flat | 9% | 0 | #1198 |
 | Sandals | `kit_footwear`: shoe | 41 | 1,979 | realistic (rule: 0% of products bought on specification) | flat | 4% | 0 | #1190 |
 | Bicycle | `kit_sports`: bicycle | 41 | 492 | realistic (rule: 0% of products bought on specification) | flat | 1% | 0 | #1202 |
@@ -184,13 +198,13 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Pasta | `kit`: box | 39 | 56 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
 | Loafers | `kit_footwear`: shoe | 38 | 2,145 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1190 |
 | Wellies | `kit_footwear`: shoe | 38 | 1,414 | realistic (rule: 0% of products bought on specification) | flat | 14% | 0 | #1190 |
-| Jewellery Set | `kit_jewellery`: jewellery_set | 38 | 110 | realistic (rule: 0% of products bought on specification) | flat | 7% | 0 | #1198 |
+| Jewellery Set | `kit_jewellery`: jewellery_set | 38 | 110 | realistic (rule: 0% of products bought on specification) | flat | 7% | 0 | #1418 |
 | Formal Accessories | `kit_suits`: formal_accessory | 38 | 63 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1204 |
 | Platform Trainers | `kit_footwear`: shoe | 37 | 1,255 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1190 |
 | Slippers | `kit_footwear`: shoe | 37 | 1,184 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1190 |
 | Olive Oil | `kit_packs`: bottle | 37 | 114 | realistic (rule: 0% of products bought on specification) | flat | 17% | 0 | #1196 |
 | Soft Toy | `kit_motifs`: bird | 37 | 83 | realistic (rule: 0% of products bought on specification) | flat | 24% | 0 | #1197 |
-| Watch Strap | `kit_jewellery`: watch_strap | 36 | 468 | realistic (rule: 0% of products bought on specification) | flat | 16% | 0 | #1198 |
+| Watch Strap | `kit_jewellery`: watch_strap | 36 | 468 | realistic (rule: 0% of products bought on specification) | flat | 16% | 0 | #1418 |
 | T-Shirt | `kit`: tshirt | 36 | 153 | realistic (rule: 0% of products bought on specification) | flat | 47% | **24** | #1189 |
 | Battered Fish | `kit_grocery`: fish_bag | 36 | 72 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1195 |
 | Butter & Spreads | `kit_grocery`: butter_block | 36 | 72 | realistic (rule: 0% of products bought on specification) | flat | 23% | 0 | #1195 |
@@ -206,13 +220,13 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Night Light | `kit_motifs`: star | 32 | 75 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1197 |
 | Phone Mount | `kit_automotive_electrics`: phone_mount | 32 | 64 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1206 |
 | Court Shoes | `kit_footwear`: shoe | 31 | 1,451 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1190 |
-| Brooch | `kit_jewellery`: brooch | 31 | 89 | realistic (rule: 0% of products bought on specification) | flat | 34% | 0 | #1198 |
+| Brooch | `kit_jewellery`: brooch | 31 | 89 | realistic (rule: 0% of products bought on specification) | flat | 34% | 0 | #1418 |
 | Butter & Spreads | `kit_grocery`: lidded_tub | 31 | 62 | realistic (rule: 0% of products bought on specification) | flat | 20% | 0 | #1195 |
 | Barefoot Shoes | `kit_footwear`: shoe | 30 | 1,250 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1190 |
 | Luggage Set | `kit_luggage`: luggage_set | 30 | 165 | realistic (rule: 0% of products bought on specification) | flat | 39% | 0 | #1198 |
 | Duvet Set | `kit_home`: duvet | 30 | 61 | realistic (rule: 0% of products bought on specification) | flat | 60% | 0 | #1191 |
 | Bulbs | `kit_motifs`: tulip | 30 | 38 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1197 |
-| Spiral Notebook | `kit_office`: spiral_notebook | 29 | 366 | realistic (rule: 0% of products bought on specification) | flat | 61% | 0 | to file |
+| Spiral Notebook | `kit_office`: spiral_notebook | 29 | 366 | realistic (rule: 0% of products bought on specification) | flat | 61% | 0 | #1548 |
 | Jumper | `kit_surfaces`: sweatshirt | 29 | 292 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1193 |
 | Cabin Case | `kit_luggage`: cabin_case | 29 | 159 | realistic (rule: 0% of products bought on specification) | flat | 23% | 0 | #1198 |
 | Walking Boots | `kit_footwear`: shoe | 28 | 2,281 | realistic (rule: 0% of products bought on specification) | flat | 11% | **3** | #1190 |
@@ -230,7 +244,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Travel Organizer | `kit_luggage`: travel_organizer | 26 | 141 | realistic (rule: 0% of products bought on specification) | flat | 44% | 0 | #1198 |
 | Hat | `hat_cap`: hat | 26 | 91 | realistic (rule: 0% of products bought on specification) | flat | 20% | 0 | #1198 |
 | Apron | `kit_surfaces`: apron | 26 | 80 | realistic (rule: 0% of products bought on specification) | flat | 42% | 0 | #1193 |
-| Kids Watch | `kit_jewellery`: kids_watch | 26 | 74 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1198 |
+| Kids Watch | `kit_jewellery`: kids_watch | 26 | 74 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1418 |
 | Scarf | `scarf`: scarf | 26 | 71 | realistic (rule: 0% of products bought on specification) | flat | 30% | 0 | #1198 |
 | Whisky | `kit_packs`: bottle | 26 | 49 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
 | Stickers | `stickers`: sticker_sheet | 26 | 26 | realistic (rule: 0% of products bought on specification) | flat | 45% | 0 | #1194 |
@@ -253,7 +267,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Bikini Top | `kit_swimwear`: bikini_top | 23 | 294 | realistic (rule: 0% of products bought on specification) | flat | 2% | 0 | #1200 |
 | Trouser Suit | `kit_suit_sets`: trouser_suit | 23 | 234 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1204 |
 | Seat Cover | `kit_automotive_interior`: seat_cover | 23 | 225 | realistic (rule: 0% of products bought on specification) | flat | 37% | 0 | #1206 |
-| Cotton Wool | `kit_beauty_cotton`: cotton_wool_bag | 23 | 55 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | to file |
+| Cotton Wool | `kit_beauty_cotton`: cotton_wool_bag | 23 | 55 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | #1547 |
 | Boot Socks | `kit_footwear`: boot_sock | 23 | 53 | realistic (rule: 0% of products bought on specification) | flat | 32% | 0 | #1190 |
 | Body Cream | `kit_packs`: moisturiser_jar | 23 | 46 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
 | Eye Cream | `kit_packs`: moisturiser_jar | 23 | 46 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
@@ -267,7 +281,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Bath Toy | `kit_motifs`: bird | 22 | 69 | realistic (rule: 0% of products bought on specification) | flat | 24% | **1** | #1197 |
 | Christmas Decoration | `kit_motifs`: snowflake | 22 | 60 | realistic (rule: 0% of products bought on specification) | flat | 0% | 0 | #1197 |
 | Stud Earrings | `kit_jewellery`: stud_earrings | 22 | 54 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1198 |
-| Incontinence Pads | `kit_health_care`: pad_pack | 22 | 49 | realistic (rule: 0% of products bought on specification) | flat | 64% | 0 | to file |
+| Incontinence Pads | `kit_health_care`: pad_pack | 22 | 49 | realistic (rule: 0% of products bought on specification) | flat | 64% | 0 | #1547 |
 | Swim Shorts | `kit_swimwear`: swim_shorts | 21 | 205 | realistic (rule: 0% of products bought on specification) | flat | 13% | 0 | #1200 |
 | Boys Suit | `kit_suit_sets`: boys_suit | 21 | 198 | realistic (rule: 0% of products bought on specification) | flat | 9% | 0 | #1204 |
 | Parka | `kit_coats`: parka | 21 | 185 | realistic (rule: 0% of products bought on specification) | flat | 25% | 0 | #1204 |
@@ -285,8 +299,8 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | School Shirt | `kit_school`: school_shirt | 20 | 175 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1204 |
 | Shapewear | `kit_underwear`: shapewear | 20 | 160 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1200 |
 | School Socks | `kit_school`: school_socks | 20 | 140 | realistic (rule: 0% of products bought on specification) | flat | 12% | 0 | #1204 |
-| Anklet | `kit_jewellery`: anklet | 20 | 112 | realistic (rule: 0% of products bought on specification) | flat | 0% | 0 | #1198 |
-| Sewing Pins | `kit_sewing_notions`: sewing_pins | 20 | 104 | realistic (rule: 0% of products bought on specification) | flat | 77% | 0 | to file |
+| Anklet | `kit_jewellery`: anklet | 20 | 112 | realistic (rule: 0% of products bought on specification) | flat | 0% | 0 | #1418 |
+| Sewing Pins | `kit_sewing_notions`: sewing_pins | 20 | 104 | realistic (rule: 0% of products bought on specification) | flat | 77% | 0 | #1550 |
 | Denim Jacket | `kit`: coat | 20 | 76 | realistic (rule: 0% of products bought on specification) | flat | 61% | 0 | #1204 |
 | Vinegar | `kit_packs`: bottle | 20 | 38 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
 | Baby Bodysuit | `kit_baby`: baby_bodysuit | 19 | 455 | realistic (rule: 0% of products bought on specification) | flat | 16% | 0 | #1203 |
@@ -309,7 +323,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Neck Pillow | `kit_luggage`: neck_pillow | 19 | 99 | realistic (rule: 0% of products bought on specification) | flat | 26% | 0 | #1198 |
 | School Shoes | `kit_footwear`: shoe | 18 | 2,736 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1190 |
 | Safety Boots | `kit_footwear`: shoe | 18 | 584 | realistic (override: work boots are worn, so chosen by looking (#1516)) | flat | 12% | 0 | #1190 |
-| Fabric | `kit_sewing`: fabric | 18 | 210 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | to file |
+| Fabric | `kit_sewing`: fabric | 18 | 210 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | #1550 |
 | Bracelet | `kit_accessories`: bracelet | 18 | 102 | realistic (rule: 0% of products bought on specification) | flat | 4% | 0 | #1198 |
 | Car Interior Cleaner | `kit_round4`: trigger_spray | 18 | 54 | realistic (rule: 0% of products bought on specification) | flat | 12% | 0 | #1194 |
 | Car Shampoo | `kit_packs`: bottle | 18 | 54 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1196 |
@@ -319,7 +333,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Vodka | `kit_packs`: bottle | 18 | 36 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
 | Bathroom Cleaner | `kit_round4`: trigger_spray | 18 | 20 | realistic (rule: 0% of products bought on specification) | flat | 26% | 0 | #1194 |
 | Tea | `kit`: tin | 18 | 18 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1195 |
-| Costume | `kit_costumes`: costume | 17 | 142 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | to file |
+| Costume | `kit_costumes`: costume | 17 | 142 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1550 |
 | Bangle | `kit_jewellery`: bangle | 17 | 123 | realistic (rule: 0% of products bought on specification) | flat | 3% | 0 | #1198 |
 | BBQ | `kit_garden`: bbq | 17 | 50 | realistic (rule: 0% of products bought on specification) | flat | 34% | 0 | #1201 |
 | Sun Shade | `kit_automotive_interior`: sun_shade | 17 | 45 | realistic (rule: 0% of products bought on specification) | flat | 41% | 0 | #1206 |
@@ -337,7 +351,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Trunk Liner | `kit_automotive_interior`: trunk_liner | 14 | 180 | realistic (rule: 0% of products bought on specification) | flat | 64% | 0 | #1206 |
 | Steering Wheel Cover | `kit_automotive_interior`: steering_wheel_cover | 14 | 148 | realistic (rule: 0% of products bought on specification) | flat | 7% | 0 | #1206 |
 | Ring | `kit_accessories`: ring | 14 | 140 | realistic (rule: 0% of products bought on specification) | flat | 4% | **2** | #1198 |
-| Tablet | `kit_electronics`: tablet | 14 | 137 | realistic (rule: 0% of products bought on specification) | flat | 57% | 0 | to file |
+| Tablet | `kit_electronics`: tablet | 14 | 137 | realistic (rule: 0% of products bought on specification) | flat | 57% | 0 | #1549 |
 | Car Polish | `kit_packs`: bottle | 14 | 42 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1196 |
 | Toy Figure | `kit_motifs`: dinosaur | 14 | 40 | realistic (rule: 0% of products bought on specification) | flat | 19% | **1** | #1197 |
 | Robot Mower | `kit_garden`: robot_mower | 14 | 38 | realistic (rule: 0% of products bought on specification) | flat | 32% | 0 | #1201 |
@@ -361,8 +375,8 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Soft Toy | `kit_motifs`: whale | 11 | 22 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1197 |
 | Coffee | `kit`: box | 11 | 12 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
 | Laundry Detergent | `kit`: tub | 11 | 12 | realistic (rule: 0% of products bought on specification) | flat | 39% | 0 | #1195 |
-| Sewing Needles | `kit_sewing_notions`: sewing_needles | 10 | 48 | realistic (rule: 0% of products bought on specification) | flat | 78% | 0 | to file |
-| Embroidery Kit | `kit_sewing_notions`: embroidery_kit | 10 | 45 | realistic (rule: 0% of products bought on specification) | flat | 71% | 0 | to file |
+| Sewing Needles | `kit_sewing_notions`: sewing_needles | 10 | 48 | realistic (rule: 0% of products bought on specification) | flat | 78% | 0 | #1550 |
+| Embroidery Kit | `kit_sewing_notions`: embroidery_kit | 10 | 45 | realistic (rule: 0% of products bought on specification) | flat | 71% | 0 | #1550 |
 | Toy Figure | `kit_motifs`: whale | 10 | 20 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1197 |
 | Laundry Detergent | `kit`: box | 10 | 13 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
 | Travel Cases | `kit_round4`: pouch | 10 | 10 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1194 |
@@ -374,10 +388,10 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Air Freshener | `kit_round4`: trigger_spray | 9 | 11 | realistic (rule: 0% of products bought on specification) | flat | 26% | 0 | #1194 |
 | Glass Cleaner | `kit_packs`: bottle | 9 | 11 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
 | Dinner Set | `kit_home`: dinner_set | 8 | 35 | realistic (rule: 0% of products bought on specification) | flat | 62% | 0 | #1191 |
-| False Nails | `kit_beauty`: false_nails | 8 | 32 | realistic (rule: 0% of products bought on specification) | flat | 64% | 0 | to file |
+| False Nails | `kit_beauty`: false_nails | 8 | 32 | realistic (rule: 0% of products bought on specification) | flat | 64% | 0 | #1547 |
 | Wash Mitt | `kit_automotive`: wash_mitt | 8 | 28 | realistic (rule: 0% of products bought on specification) | flat | 38% | 0 | #1206 |
 | Bath Toy | `kit_motifs`: cat | 8 | 25 | realistic (rule: 0% of products bought on specification) | flat | 42% | 0 | #1197 |
-| Costume Mask | `kit_costumes`: costume_mask | 8 | 22 | realistic (rule: 0% of products bought on specification) | flat | 61% | 0 | to file |
+| Costume Mask | `kit_costumes`: costume_mask | 8 | 22 | realistic (rule: 0% of products bought on specification) | flat | 61% | 0 | #1550 |
 | Baby Blanket | `kit_baby`: baby_blanket | 8 | 17 | realistic (rule: 0% of products bought on specification) | flat | 34% | 0 | #1203 |
 | Nappy Caddy | `kit_baby`: nappy_caddy | 8 | 17 | realistic (rule: 0% of products bought on specification) | flat | 37% | 0 | #1203 |
 | Nursery Storage | `kit_baby`: nursery_storage | 8 | 17 | realistic (rule: 0% of products bought on specification) | flat | 43% | 0 | #1203 |
@@ -388,11 +402,11 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Clock | `kit_decor`: clock | 7 | 49 | realistic (rule: 0% of products bought on specification) | flat | 23% | 0 | #1205 |
 | Purse | `kit_accessories`: purse | 7 | 23 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1198 |
 | Olive Oil | `kit`: tin | 7 | 21 | realistic (rule: 0% of products bought on specification) | flat | 25% | 0 | #1195 |
-| Costume Accessory | `kit_costumes`: novelty_headband | 7 | 18 | realistic (rule: 0% of products bought on specification) | flat | 84% | 0 | to file |
+| Costume Accessory | `kit_costumes`: novelty_headband | 7 | 18 | realistic (rule: 0% of products bought on specification) | flat | 84% | 0 | #1550 |
 | Night Light | `kit_motifs`: dinosaur | 7 | 17 | realistic (rule: 0% of products bought on specification) | flat | 19% | **1** | #1197 |
 | Night Light | `kit_motifs`: bird | 7 | 16 | realistic (rule: 0% of products bought on specification) | flat | 24% | 0 | #1197 |
-| Drill Bit Set | `kit_drills`: drill_bit_set | 7 | 13 | realistic (rule: 0% of products bought on specification) | flat | 58% | 0 | to file |
-| Arts and Crafts Kit | `kit_toys_craft`: craft_kit | 7 | 12 | realistic (rule: 0% of products bought on specification) | flat | 56% | 0 | to file |
+| Drill Bit Set | `kit_drills`: drill_bit_set | 7 | 13 | realistic (rule: 0% of products bought on specification) | flat | 58% | 0 | #1550 |
+| Arts and Crafts Kit | `kit_toys_craft`: craft_kit | 7 | 12 | realistic (rule: 0% of products bought on specification) | flat | 56% | 0 | #1548 |
 | Pickle | `kit_packs`: jar | 7 | 8 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
 | Paint | `kit`: tin | 7 | 7 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1195 |
 | Pillow Protector | `kit_home`: pillow | 7 | 7 | realistic (rule: 0% of products bought on specification) | flat | 59% | 0 | #1191 |
@@ -407,8 +421,8 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Make-Up Bag | `kit_round4`: pouch | 6 | 21 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1194 |
 | Night Light | `kit_motifs`: cat | 6 | 16 | realistic (rule: 0% of products bought on specification) | flat | 25% | 0 | #1197 |
 | Toy Figure | `kit_motifs`: bird | 6 | 16 | realistic (rule: 0% of products bought on specification) | flat | 24% | 0 | #1197 |
-| Role Play Toy | `kit_toys`: role_play | 6 | 15 | realistic (rule: 0% of products bought on specification) | flat | 69% | 0 | to file |
-| Eye Patches | `kit_beauty`: eye_patches | 6 | 12 | realistic (rule: 0% of products bought on specification) | flat | 86% | 0 | to file |
+| Role Play Toy | `kit_toys`: role_play | 6 | 15 | realistic (rule: 0% of products bought on specification) | flat | 69% | 0 | #1548 |
+| Eye Patches | `kit_beauty`: eye_patches | 6 | 12 | realistic (rule: 0% of products bought on specification) | flat | 86% | 0 | #1547 |
 | Coffee | `kit`: tin | 6 | 7 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1195 |
 | Biscuit | `kit`: box | 6 | 6 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
 | Dish Soap | `kit_packs`: bottle | 6 | 6 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
@@ -416,7 +430,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Artificial Flowers | `kit_decor`: stems | 5 | 38 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1205 |
 | Screwdriver Set | `kit_motifs`: screwdriver | 5 | 25 | realistic (rule: 0% of products bought on specification) | flat | 30% | 0 | #1197 |
 | Car Wax | `kit_packs`: bottle | 5 | 15 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1196 |
-| Costume Accessory | `kit_costumes`: fake_mustache | 5 | 13 | realistic (rule: 0% of products bought on specification) | flat | 84% | 0 | to file |
+| Costume Accessory | `kit_costumes`: fake_mustache | 5 | 13 | realistic (rule: 0% of products bought on specification) | flat | 84% | 0 | #1550 |
 | Bouquet | `kit_more`: bouquet | 5 | 5 | realistic (rule: 0% of products bought on specification) | flat | 43% | 0 | #1192 |
 | Coffee | `kit`: box_wide | 5 | 5 | realistic (rule: 0% of products bought on specification) | flat | 56% | 0 | #1195 |
 | Valances | `kit_surfaces`: sheet | 5 | 5 | realistic (rule: 0% of products bought on specification) | flat | 46% | **1** | #1193 |
@@ -432,14 +446,14 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Mug | `kit_gifts`: gift_mug | 4 | 24 | realistic (rule: 0% of products bought on specification) | flat | 33% | **1** | #1194 |
 | Wallpaper | `kit_decor`: wallpaper | 4 | 24 | realistic (rule: 0% of products bought on specification) | flat | 19% | 0 | #1205 |
 | Wash Bag | `kit_round4`: pouch | 4 | 22 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1194 |
-| Ornament | `kit_decor`: ornament | 4 | 13 | realistic (rule: 0% of products bought on specification) | flat | 44% | 0 | #1205 |
+| Ornament | `kit_decor`: ornament | 4 | 13 | realistic (rule: 0% of products bought on specification) | flat | 44% | 0 | #1197 |
 | Car Shampoo | `kit_round4`: trigger_spray | 4 | 12 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1194 |
 | Car Wax | `kit`: tub | 4 | 8 | realistic (rule: 0% of products bought on specification) | flat | 25% | 0 | #1195 |
-| Meat Alternative | `kit`: tray | 4 | 8 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1195 |
+| Meat Alternative | `kit`: tray | 4 | 8 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1418 |
 | Watch | `kit_more`: watch | 4 | 8 | realistic (rule: 0% of products bought on specification) | flat | 23% | **1** | #1192 |
 | Baby Beakers | `kit_surfaces`: mug | 4 | 4 | realistic (rule: 0% of products bought on specification) | flat | 39% | 0 | #1193 |
 | Bath Salts | `kit_packs`: jar | 4 | 4 | realistic (rule: 0% of products bought on specification) | flat | 28% | 0 | #1196 |
-| Cable Ties | `kit_goods`: cable_ties | 4 | 4 | realistic (rule: 0% of products bought on specification) | flat | 67% | 0 | to file |
+| Cable Ties | `kit_goods`: cable_ties | 4 | 4 | realistic (rule: 0% of products bought on specification) | flat | 67% | 0 | #1550 |
 | Cutlery Set | `kit_home`: cutlery_set | 4 | 4 | realistic (rule: 0% of products bought on specification) | flat | 26% | 0 | #1191 |
 | Key Clips | `kit_more`: keyring | 4 | 4 | realistic (rule: 0% of products bought on specification) | flat | 13% | 0 | #1192 |
 | Night Light | `kit_motifs`: whale | 4 | 4 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1197 |
@@ -460,8 +474,8 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Earrings | `kit_more`: earrings | 3 | 4 | realistic (rule: 0% of products bought on specification) | flat | 44% | **1** | #1192 |
 | Belt | `kit_round4`: belt | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 8% | 0 | #1194 |
 | Bit Set | `kit_motifs`: screwdriver | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 49% | 0 | #1197 |
-| Chocolate Box | `kit`: box | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | to file |
-| Gift Card | `kit_toy_word_decoys`: gift_card | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 56% | **1** | to file |
+| Chocolate Box | `kit`: box | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
+| Gift Card | `kit_toy_word_decoys`: gift_card | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 56% | **1** | #1548 |
 | Gift Set | `kit_round4`: gift_bag | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 42% | 0 | #1194 |
 | Gift Set | `kit_round4`: pouch | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1194 |
 | Sauce | `kit_packs`: jar | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
@@ -494,7 +508,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Corner Sofa | `kit_home`: sofa | 2 | 4 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | #1191 |
 | Butter & Spreads | `kit_packs`: jar | 2 | 2 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
 | Cake | `kit_motifs`: cupcake | 2 | 2 | realistic (rule: 0% of products bought on specification) | flat | 26% | 0 | #1197 |
-| Fridge Magnets | `kit_large_appliances`: fridge_magnet | 2 | 2 | realistic (rule: 0% of products bought on specification) | flat | 61% | 0 | to file |
+| Fridge Magnets | `kit_large_appliances`: fridge_magnet | 2 | 2 | realistic (rule: 0% of products bought on specification) | flat | 61% | 0 | #1550 |
 | Gift Set | `kit_more`: wallet | 2 | 2 | realistic (rule: 0% of products bought on specification) | flat | 60% | 0 | #1192 |
 | Kitchen Roll | `kit_surfaces`: wrapping_paper | 2 | 2 | realistic (rule: 0% of products bought on specification) | flat | 56% | 0 | #1193 |
 | Socket Set | `kit`: box | 2 | 2 | realistic (rule: 0% of products bought on specification) | flat | 58% | **2** | #1195 |
@@ -523,7 +537,6 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Highlighter | `kit_more`: compact | 1 | 1 | realistic (rule: 0% of products bought on specification) | flat | 36% | **1** | #1192 |
 | Hospital Bag | `kit_round4`: pouch | 1 | 1 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1194 |
 | Laundry Detergent | `kit_grocery`: lidded_tub | 1 | 1 | realistic (rule: 0% of products bought on specification) | flat | 33% | 0 | #1195 |
-| Nuts & Popcorn | `kit_round4`: pouch | 1 | 1 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1194 |
 | Ornament | `kit_motifs`: pumpkin | 1 | 1 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1197 |
 | Panettone | `kit_more`: panettone | 1 | 1 | realistic (rule: 0% of products bought on specification) | flat | 37% | 0 | #1192 |
 | Seeds | `kit_motifs`: carrot | 1 | 1 | realistic (rule: 0% of products bought on specification) | flat | 29% | 0 | #1197 |
@@ -589,6 +602,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Hairbrush | `kit_hair`: hairbrush | 143 | 2,259 | realistic (rule: 0% of products bought on specification) | textured | 26% | 0 | - |
 | Dishwasher Tablets | `kit_cleaning_care`: tablet_box | 141 | 423 | realistic (rule: 0% of products bought on specification) | textured | 57% | 0 | - |
 | Food Wrap | `kit_bags_wrap`: wrap_box | 141 | 423 | realistic (rule: 0% of products bought on specification) | textured | 66% | 0 | - |
+| Nuts & Popcorn | `kit_snacks`: snack_bag | 135 | 269 | realistic (rule: 0% of products bought on specification) | textured | 64% | 0 | - |
 | Trash Bags | `kit_bags_wrap`: trash_bag | 131 | 1,830 | realistic (rule: 0% of products bought on specification) | textured | 59% | 0 | - |
 | Omega Oils | `kit_health`: supplement_bottle | 128 | 382 | realistic (rule: 0% of products bought on specification) | textured | 60% | 0 | - |
 | Plate | `kit_tableware`: plate | 127 | 993 | realistic (rule: 0% of products bought on specification) | textured | 63% | 0 | - |
@@ -767,12 +781,17 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Drill Driver | `kit_drills`: drill_driver | 7 | 12 | realistic (rule: 0% of products bought on specification) | textured | 56% | 0 | - |
 | Wall Hooks | `kit_goods`: hook_rail | 7 | 7 | realistic (rule: 0% of products bought on specification) | textured | 53% | 0 | - |
 | Body Mist | `kit_beauty`: body_mist | 6 | 54 | realistic (rule: 0% of products bought on specification) | textured | 54% | 0 | - |
+| Tablecloth | `kit_kitchen_serving`: tablecloth | 6 | 38 | realistic (rule: 0% of products bought on specification) | textured | 72% | 0 | - |
 | Mirror | `kit_furniture`: mirror | 6 | 33 | realistic (rule: 0% of products bought on specification) | textured | 61% | 0 | - |
+| Placemat | `kit_kitchen_serving`: placemat | 6 | 30 | realistic (rule: 0% of products bought on specification) | textured | 83% | 0 | - |
 | Chaise Sofa | `kit_seating`: chaise_sofa | 6 | 24 | realistic (rule: 0% of products bought on specification) | textured | 69% | 0 | - |
 | Kettle | `kit_appliances`: kettle | 6 | 24 | realistic (rule: 0% of products bought on specification) | textured | 56% | 0 | - |
 | Heater | `kit_appliances`: heater | 6 | 19 | realistic (rule: 0% of products bought on specification) | textured | 63% | 0 | - |
 | Face Mask | `kit_beauty`: face_mask | 6 | 17 | realistic (rule: 0% of products bought on specification) | textured | 67% | 0 | - |
+| Food Tray | `kit_kitchen_serving`: food_tray | 6 | 17 | realistic (rule: 0% of products bought on specification) | textured | 84% | 0 | - |
 | Footstool | `kit_seating`: footstool | 6 | 17 | realistic (rule: 0% of products bought on specification) | textured | 70% | 0 | - |
+| Pitcher | `kit_kitchen_serving`: pitcher | 6 | 15 | realistic (rule: 0% of products bought on specification) | textured | 66% | 0 | - |
+| Dish Rack | `kit_kitchen_serving`: dish_rack | 6 | 14 | realistic (rule: 0% of products bought on specification) | textured | 76% | 0 | - |
 | Setting Spray | `kit_beauty`: setting_spray | 6 | 13 | realistic (rule: 0% of products bought on specification) | textured | 53% | 0 | - |
 | Talc | `kit_beauty`: talc | 6 | 12 | realistic (rule: 0% of products bought on specification) | textured | 67% | 0 | - |
 | Hammer Drill | `kit_drills`: hammer_drill | 6 | 11 | realistic (rule: 0% of products bought on specification) | textured | 61% | 0 | - |
@@ -787,6 +806,7 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 | Side Table | `kit_furniture`: side_table | 5 | 15 | realistic (rule: 0% of products bought on specification) | textured | 61% | 0 | - |
 | Camera Accessory | `kit_cameras`: phone_video_kit | 5 | 12 | realistic (rule: 0% of products bought on specification) | textured | 56% | 0 | - |
 | Clothes Airer | `kit_household`: clothes_airer | 5 | 12 | realistic (rule: 0% of products bought on specification) | textured | 19% | 0 | - |
+| Cutlery Drainer | `kit_kitchen_serving`: cutlery_drainer | 5 | 12 | realistic (rule: 0% of products bought on specification) | textured | 65% | 0 | - |
 | Camera Accessory | `kit_cameras`: studio_flash | 5 | 10 | realistic (rule: 0% of products bought on specification) | textured | 79% | 0 | - |
 | Corded Drill | `kit_drills`: corded_drill | 5 | 9 | realistic (rule: 0% of products bought on specification) | textured | 60% | 0 | - |
 | Impact Driver | `kit_drills`: impact_driver | 5 | 9 | realistic (rule: 0% of products bought on specification) | textured | 56% | 0 | - |
