@@ -7,7 +7,8 @@ drawing for, in order of product count. This slice adds them as kit shapes in
 `drawings.render` ([slice 2](render-and-finishes-1022.md)) in both finishes, at a product's own
 width, height and depth. The built templates draw each of them (gen#1093). gen#1372 redrew
 all but `wall_art` larger, lit and shaded
-([home-furniture-fill-1372](home-furniture-fill-1372.md#bathroom-decor-bench-and-vanity-light)).
+([home-furniture-fill-1372](home-furniture-fill-1372.md#bathroom-decor-bench-and-vanity-light)), and
+gen#1546 drew `wall_art` as a lit, woven canvas ([wall-art-1546](wall-art-1546.md)).
 
 The kit's own `ornament` (a vase, a bird figure, a glass orb) and `stems` (loose artificial stems
 or stems in a vase) shapes in `kit_decor.py` are unchanged. The products drawn with them keep
