@@ -60,6 +60,8 @@ PERSONAL_CARE_1207 = (
     # slice 3: kit_health and kit_health_care
     "bp_monitor", "eye_drop_bottle", "first_aid_kit", "plaster_box", "supplement_bottle",
     "thermometer", "walking_stick",
+    # gen#1547 slice 2: the film pack of incontinence pads
+    "pad_pack",
 )  # fmt: skip
 #: kit_decor_pieces' shape that #1372 redraws standing on a labelled shadow; the catalogue draws
 #: it turned.
