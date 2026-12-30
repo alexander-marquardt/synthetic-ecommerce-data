@@ -2,8 +2,8 @@
 
 A breadth type (``derivable``): the title shows the pad's thickness, its absorbency and its
 wings, and the scaled build draws more packs by swapping them. A SKU is a pack of 10 to 42 pads
-(``piece_count``). The drawing is a soft pack with a pad on its front, its wings out or not, a thin
-or a thick edge, one drop per absorbency step and a moon for overnight
+(``piece_count``). The drawing is a glossy film pack with a quilted pad on its front, its wings out or
+not, a thin or a thick edge, one drop per absorbency step and a moon for overnight
 (:func:`kit_health_feminine.sanitary_pad_pack`).
 """
 
