@@ -58,10 +58,8 @@ def industrial_rows(path: Path = PIN) -> IndustrialRows:
 
 def _drop_worktree(source: Path) -> None:
     """Remove the worktree at ``source``, also one an interrupted run left behind."""
-    git = ["git", "-C", str(ROOT), "worktree"]
-    if source.exists():
-        subprocess.run([*git, "remove", "--force", str(source)], check=False)
-    subprocess.run([*git, "prune"], check=False)
+    shutil.rmtree(source, ignore_errors=True)
+    subprocess.run(["git", "-C", str(ROOT), "worktree", "prune"], check=True)
 
 
 def build_rows(pin: IndustrialRows, work: Path) -> Path:
@@ -98,7 +96,7 @@ def draw(rows: Path, archive: Path) -> tuple[str, int]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    parser = argparse.ArgumentParser(description="The industrial half of a load release.")
     parser.add_argument("--work", type=Path, required=True, help="a directory for the rows")
     parser.add_argument("--archive", type=Path, required=True, help="the `.tar.gz` to write")
     args = parser.parse_args(argv)

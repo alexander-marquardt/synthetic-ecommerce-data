@@ -228,7 +228,7 @@ def rebuild(catalog_dir: Path, recorded_bytes: bool = True) -> list[tuple[str, b
             if row is None:
                 mismatched.append(f"{image_id}: in the catalog, not in images.jsonl")
                 continue
-            if hashlib.sha256(data).hexdigest() != row["sha256"]:
+            if recorded_bytes and hashlib.sha256(data).hexdigest() != row["sha256"]:
                 mismatched.append(f"{image_id}: drawn bytes differ from the recorded sha256")
             seen.add(image_id)
             built.append((member_path(row["path"]), data))

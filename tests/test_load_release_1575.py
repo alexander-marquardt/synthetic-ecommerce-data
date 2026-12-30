@@ -72,11 +72,14 @@ def test_a_drawn_set_that_is_not_the_recorded_one_is_refused(tmp_path, fault) ->
 def test_the_pin_names_a_full_commit_lines_and_seed(tmp_path) -> None:
     pin = load_release.industrial_rows()
     assert len(pin.commit) == 40 and pin.lines > 0
+    path = tmp_path / "pin.json"
+    path.write_text(json.dumps(pin._asdict() | {"lines": 1}), "utf-8")
+    assert load_release.industrial_rows(path).lines == 1
     good = pin._asdict()
     bad = [good | {"commit": pin.commit[:12]}, good | {"lines": "39000"}, good | {"seed": None},
+           good | {"lines": 0},
            {"commit": pin.commit}]  # fmt: skip
     for held in bad:
-        path = tmp_path / "pin.json"
         path.write_text(json.dumps(held), "utf-8")
         with pytest.raises(ValueError, match="pin.json"):
             load_release.industrial_rows(path)
@@ -120,3 +123,81 @@ def test_the_rows_are_built_at_the_pinned_commit_and_no_worktree_is_left(
         assert ran == f"run --locked ecom-generate build --lines 70 --seed 9 --out {rows}\n"
         assert not (work / "rows-source").exists()
         assert len(_git(repo, "worktree", "list").splitlines()) == 1
+
+
+def test_a_directory_an_interrupted_run_left_is_dropped(tmp_path, monkeypatch) -> None:
+    repo, left = tmp_path / "repo", tmp_path / "rows-source"
+    for directory in (repo, left):
+        directory.mkdir()
+    (left / "half").write_text("x", "utf-8")
+    _git(repo, "init", "-q")
+    monkeypatch.setattr(load_release, "ROOT", repo)
+    load_release._drop_worktree(left)  # a directory git does not list as a worktree
+    assert not left.exists()
+    monkeypatch.setattr(load_release, "ROOT", tmp_path / "no-repository")
+    with pytest.raises(subprocess.CalledProcessError):
+        load_release._drop_worktree(left)
+
+
+@pytest.mark.parametrize("step", ["worktree", "build"])
+def test_a_step_that_fails_stops_the_build(tmp_path, monkeypatch, step) -> None:
+    """Each command's own failure is the one raised, not a later step's."""
+    asked: list[tuple[str, bool]] = []
+
+    def run(argv, check=False, **_kwargs) -> None:
+        name = "build" if argv[0] == "uv" else argv[4]  # git -C <root> worktree add|prune
+        asked.append((name, check))
+        if name == {"worktree": "add", "build": "build"}[step] and check:
+            raise subprocess.CalledProcessError(7, argv)
+
+    monkeypatch.setattr(load_release.subprocess, "run", run)
+    failed = False
+    try:
+        load_release.build_rows(load_release.IndustrialRows("0" * 40, 1, 1), tmp_path)
+    except subprocess.CalledProcessError:
+        failed = True
+    assert failed, asked
+
+
+def test_the_command_exits_0_with_the_archive_and_1_with_the_reason(
+    tmp_path, monkeypatch, capsys
+) -> None:
+    assert (load_release.ROOT / "golden-catalog").is_dir()
+    rows, manifest = _older_rows(tmp_path)
+    monkeypatch.setattr(load_release, "build_rows", lambda pin, work: rows)
+    archive = tmp_path / "industrial.tar.gz"
+    argv = ["--work", str(tmp_path / "new" / "work"), "--archive", str(archive)]
+    for _ in range(2):  # --work is made with its parents, and may be there already
+        code, failure = None, ""
+        try:
+            code = load_release.main(argv)
+        except OSError as exc:
+            failure = str(exc)
+        assert (code, failure) == (0, "")
+    assert f"{len(manifest)} files, content digest" in capsys.readouterr().out
+
+    _write_manifest(rows, manifest[1:])
+    assert load_release.main(argv) == 1
+    assert "industrial half REFUSED" in capsys.readouterr().err
+
+    def not_built(pin, work) -> Path:
+        raise subprocess.CalledProcessError(7, ["uv"])
+
+    monkeypatch.setattr(load_release, "build_rows", not_built)
+    assert load_release.main(argv) == 1
+    assert "NOT BUILT" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("missing", ["--work", "--archive"])
+def test_the_command_needs_both_paths(tmp_path, monkeypatch, capsys, missing) -> None:
+    monkeypatch.setattr(load_release, "build_rows", lambda pin, work: tmp_path)
+    monkeypatch.setattr(load_release, "draw", lambda rows, archive: ("0" * 64, 0))
+    argv = [w for f in ("--work", "--archive") if f != missing for w in (f, str(tmp_path / f[2:]))]
+    refused = ""
+    try:
+        load_release.main(argv)
+    except SystemExit:
+        refused = capsys.readouterr().err
+    except (AttributeError, TypeError) as exc:
+        refused = repr(exc)
+    assert f"the following arguments are required: {missing}" in refused
