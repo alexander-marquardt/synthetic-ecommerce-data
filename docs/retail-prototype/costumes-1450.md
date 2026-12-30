@@ -34,6 +34,9 @@ A param's value is the lower-cased attribute value of its row, so a picture show
 states. A costume's smallest size is drawn at 0.86 on the size ladder, as the clothing shapes are
 (`size_ladder.BOTTOMS`), so every style fills at least half of its picture at every size.
 
+Each is lit and shaded and shows the material its row states
+([costume-texture-1550](costume-texture-1550.md), gen#1550).
+
 `tests/test_retail_costumes_1450.py` holds the leaves, the drawings, the fill, the colors, the
 sizes and the decoys.
 
