@@ -16,7 +16,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import image_release, kit, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    image_release,
+    kit,
+    kit_furniture,
+    scale,
+)
 
 #: Each type, the shape that draws it, its fronts, and the fewest SKUs the templates hold of it.
 TYPES = {
@@ -58,7 +63,7 @@ def test_every_sku_fills_half_the_product_area_lit_and_shaded(ptype: str) -> Non
 
 @pytest.mark.parametrize("ptype", TYPES)
 def test_a_product_keeps_its_brand_name_and_its_own_color(ptype: str) -> None:
-    seen = {}
+    seen: dict[str, tuple[dict, dict]] = {}
     for rec in _records(ptype):
         for sku in rec["skus"]:
             seen.setdefault(sku["color"], (rec, sku))
@@ -86,14 +91,18 @@ def test_each_front_is_a_board_with_a_grain_of_its_own(shape: str, key: str, cls
 
 @pytest.mark.parametrize("shape", ["chest_of_drawers", "bar_cabinet"])
 def test_the_grain_shows_on_a_light_and_on_a_dark_finish(shape: str) -> None:
+    def luma(color: str) -> float:
+        rgb = pf._rgb(color)
+        assert rgb
+        return pf._luma(rgb)
+
     for color, lighter in ((OAK, False), (WHITE, False), (BLACK, True)):
-        svg = _draw(shape, color)
-        inks = re.findall(r'<path[^>]*class="grain"[^>]*>', svg)
+        inks = re.findall(r'<path[^>]*class="grain"[^>]*>', _draw(shape, color))
         assert inks
         for path in inks:
             ink = re.search(r'stroke="(#\w+)"', path)
             assert ink
-            assert (pf._luma(pf._rgb(ink[1])) > pf._luma(pf._rgb(color))) == lighter
+            assert (luma(ink[1]) > luma(color)) == lighter
 
 
 @pytest.mark.parametrize("form", ["tall", "wide"])
@@ -108,6 +117,9 @@ def test_a_chest_of_every_count_draws_that_many_drawers_inside_its_front(
     assert len(boxes) == int(drawers)
     edges = [(float(x), float(y), float(x) + float(w), float(y) + float(h)) for x, y, w, h in boxes]
     assert all(b > t + 12 for _, t, _, b in edges), "a drawer is taller than its handle"
+    top = [t for _, t, _, _ in edges if t == edges[0][1]]
+    paired = form == "wide" and int(drawers) in (4, 6, 8)
+    assert len(top) == (2 if paired else 1), "a wide chest of an even count has two small drawers"
     for i, (l0, t0, r0, b0) in enumerate(edges):
         for l1, t1, r1, b1 in edges[i + 1 :]:
             assert r0 <= l1 or r1 <= l0 or b0 <= t1 or b1 <= t0, "no two drawers overlap"
@@ -119,3 +131,22 @@ def test_the_piece_stands_on_a_ground_shadow_the_fill_does_not_count(shape: str)
     assert 'class="ground"' in svg
     counted = pf.measure(svg, pf.TURN_AREA, skip=()).cover
     assert pf.measure(svg, pf.TURN_AREA).cover < counted
+
+
+@pytest.mark.parametrize("form", ["tall", "wide"])
+def test_a_chest_is_centered_and_its_feet_reach_its_shadow(form: str) -> None:
+    # the kit's own figure: the sheet redraws the shadow from the figure's footprint
+    fill = kit.Fill("solid", OAK, "#333333", "#f2d14b")
+    svg = "".join(kit_furniture.chest_of_drawers(OAK, fill, None, form=form))
+    width, height = kit_furniture.CHESTS[form]
+    body = re.search(rf'<rect x="([\d.]+)" y="([\d.]+)" width="{width}" height="{height}"', svg)
+    ground = re.search(r'class="ground" cx="(\d+)" cy="([\d.]+)"', svg)
+    assert body and ground
+    middle = float(body[1]) + (width + kit_furniture.CHEST_DEPTH) / 2
+    assert middle == float(ground[1]) == 200
+    assert float(body[2]) + height == float(ground[2]) - 22, "the feet are 22 tall"
+
+
+def test_an_unknown_chest_form_is_refused() -> None:
+    with pytest.raises(ValueError, match="round"):
+        _draw("chest_of_drawers", form="round")

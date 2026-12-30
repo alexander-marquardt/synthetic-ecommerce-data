@@ -281,7 +281,9 @@ ball of segments in its opened foil;
 draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
 [nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
-([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do bar stools, office
+([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), chests of drawers and drinks
+cabinets are drawn as lit, grained timber
+([wood-furniture-1546](retail-prototype/wood-furniture-1546.md)), as do bar stools, office
 chairs, TV units, shoe storage, wall shelves, storage cabinets, faucets, storage canisters,
 bathroom storage, vanity units, artificial flowers, water features, decorative accessories, garden
 statues, benches and vanity lights, wine, beer and soft drinks lit and shaded, and cooker hoods,

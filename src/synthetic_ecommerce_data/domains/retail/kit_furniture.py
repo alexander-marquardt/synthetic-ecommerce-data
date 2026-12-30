@@ -517,30 +517,39 @@ def wardrobe(paint: str, fill: Fill, label: str | None, doors: str = "2", mirror
     return out
 
 
+#: A chest's front by its form (width, height), and the depth its top and right side recede.
+CHESTS: dict[str, tuple[float, float]] = {"tall": (212.0, 262.0), "wide": (290.0, 212.0)}
+CHEST_DEPTH = 38.0
+
+
 def chest_of_drawers(paint: str, fill: Fill, label: str | None, drawers: str = "4", form: str = "tall") -> list[str]:
     """A chest with exactly ``drawers`` drawer fronts (``class="drawer"``): a ``tall`` chest stacks
-    them in one column, a ``wide`` one sets two small drawers over full-width ones."""
+    them in one column, a ``wide`` one of an even count from 4 up sets two small drawers over
+    full-width ones. It is timber in the record's finish (:mod:`.wood_finish`), on four feet and a
+    ground shadow."""
+    from synthetic_ecommerce_data.domains.retail import (
+        wood_finish as wood,  # it draws with this kit
+    )
+
     n = int(drawers)
     if not 2 <= n <= 8:
         raise ValueError(f"a chest has 2 to 8 drawers, not {n}")
-    if form == "tall":
-        x, w, top, h = 120, 160, 60, 270
-        out = [_rect(x, top, w, h, paint), _path(f"M{x - 8},{top - 14} L{x + w + 8},{top - 14} L{x + w + 8},{top} L{x - 8},{top} Z", paint, LW_DETAIL)]
-        out += _drawer_fronts(x + 4, top + 4, w - 8, h - 8, n, paint)
-    elif form == "wide":
-        x, w, top, h = 60, 280, 120, 210
-        out = [_rect(x, top, w, h, paint), _path(f"M{x - 8},{top - 14} L{x + w + 8},{top - 14} L{x + w + 8},{top} L{x - 8},{top} Z", paint, LW_DETAIL)]
-        small = 2 if n >= 4 and n % 2 == 0 else 0 if n % 2 == 0 else 1
-        rows_full = n - (2 if small == 2 else 0)
-        if small == 2:
-            band = h / (rows_full + 1)
-            out += _drawer_fronts(x + 4, top + 4, w - 8, band, 2, paint, cols=2)
-            out += _drawer_fronts(x + 4, top + 4 + band, w - 8, h - 8 - band, rows_full, paint)
-        else:
-            out += _drawer_fronts(x + 4, top + 4, w - 8, h - 8, n, paint)
-    else:
+    if form not in CHESTS:
         raise ValueError(f"unknown chest form {form!r}; tall or wide")
-    return [*out, *_legs([x + 16, x + w - 16], top + h, top + h + 22, _shade(paint, 0.25), 12)]
+    (w, h), d = CHESTS[form], CHEST_DEPTH
+    x, floor = 200 - (w + d) / 2, 358.0
+    top = floor - 22 - h
+    rows = [2, *[1] * (n - 2)] if form == "wide" and n >= 4 and n % 2 == 0 else [1] * n
+    out = [wood.DEFS, _ground(200, floor, (w + d) / 2 + 6), *wood.foot(x + w + d - 14, top + h - 16, floor - 12, _shade(paint, 0.12), 14)]
+    out += [*wood.foot(x + 16, top + h, floor, paint), *wood.foot(x + w - 16, top + h, floor, paint), *wood.carcass(x, top, w, h, d, paint)]
+    band = (h - 18) / len(rows)
+    for r, across in enumerate(rows):
+        for c in range(across):
+            dw = (w - 16) / across
+            dx, dy = x + 8 + c * dw + 2, top + 10 + r * band + 2
+            out += wood.panel(dx, dy, dw - 4, band - 5, paint, "drawer", seed=8 * r + c)
+            out += wood.handle(dx + dw / 2 - 2, dy + band / 2 - 2, 46)
+    return [*out, wood.sheen(x, top, w, h)]
 
 
 def mirror(paint: str, fill: Fill, label: str | None, outline: str = "rectangular", kind: str = "wall") -> list[str]:

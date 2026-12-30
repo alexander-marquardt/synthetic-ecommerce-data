@@ -281,6 +281,7 @@ def test_each_judged_kit_is_a_file_the_drawing_patterns_would_leave_out() -> Non
         ("kit_punnet.py", True),
         ("kit_plain_goods.py", True),  # draws exactly the record's count
         ("bag_light.py", True),
+        ("wood_finish.py", True),
         ("diy_brand_styles.py", True),
         ("sku_prices.py", False),
         ("pack_copies.py", False),
