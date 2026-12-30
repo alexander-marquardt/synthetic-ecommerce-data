@@ -9,7 +9,8 @@ several sizes draws each size, so every size is measured. Slice 1 is ``kit_groom
 straighteners, hair dryers, shampoo and conditioner, shower gel, shave gel and razor cartridges.
 Slice 2 is ``kit_beauty``, ``kit_beauty_cotton`` and ``kit_skin``: mascara, face primer, setting
 spray, serum, face masks, body mist, aftershave, talc, sun cream, cotton buds, facial cleansers,
-deodorants and nail polish.
+deodorants and nail polish. The cotton pads, cotton wool, false nails and eye patches, redrawn in
+the textured style (gen#1547), are held with them, in every style they may state.
 Slice 3 is ``kit_health``, ``kit_health_care`` and ``kit_health_feminine``: supplement bottles,
 plasters, first-aid kits, thermometers, blood-pressure monitors, eye drops, walking sticks and
 tampons.
@@ -17,6 +18,7 @@ tampons.
 
 from __future__ import annotations
 
+import itertools
 import sys
 from pathlib import Path
 from typing import Any
@@ -56,6 +58,11 @@ TYPES = {
     ("Facial Cleanser", "facial_cleanser"): 24,
     ("Deodorant", "deodorant"): 33,
     ("Nail Polish", "nail_polish"): 114,
+    # gen#1547 slice 3
+    ("Cotton Pads", "cotton_pad_pack"): 19,
+    ("Cotton Wool", "cotton_wool_bag"): 17,
+    ("False Nails", "false_nails"): 32,
+    ("Eye Patches", "eye_patches"): 12,
     # slice 3: kit_health, kit_health_care and kit_health_feminine
     ("Vitamins", "supplement_bottle"): 87,
     ("Minerals", "supplement_bottle"): 60,
@@ -68,6 +75,20 @@ TYPES = {
     ("Eye Drops", "eye_drop_bottle"): 11,
     ("Walking Sticks", "walking_stick"): 7,
     ("Tampons", "tampon_box"): 23,
+}
+#: Every value each drawing param of gen#1547 slice 3 takes, so that a style the scaled build
+#: derives is held as a built one is.
+SOFT_STYLES: dict[str, dict[str, tuple[str, ...]]] = {
+    "Cotton Pads": {
+        "pad_shape": ("round", "oval", "square"),
+        "pad_texture": ("quilted", "smooth", "exfoliating"),
+    },
+    "Cotton Wool": {
+        "wool_form": ("balls", "pleat", "roll"),
+        "cotton_grade": ("pure", "organic"),
+    },
+    "False Nails": {"tip": ("almond", "coffin", "square", "stiletto", "oval")},
+    "Eye Patches": {"patch": ("hydrogel", "cloth")},
 }
 FLOOR = 0.50
 #: The named exceptions, by (type, shape, a drawing param, its value) or (type, shape, None,
@@ -140,6 +161,73 @@ def test_an_exception_names_a_pair_and_a_param_the_catalogue_sells():
             sold.add((kind, shape, key, str(value)))
     assert set(FLOORS) <= sold
     assert all(floor < FLOOR for floor in FLOORS.values())
+
+
+@pytest.mark.parametrize("kind", SOFT_STYLES)
+def test_every_cotton_nail_and_patch_style_is_textured_at_every_pack(kind):
+    """gen#1547: each was a flat line drawing, and a small bag of cotton wool filled 22%."""
+    recs = [r for r in scale.templates() if r["product_type"] == kind]
+    values = SOFT_STYLES[kind]
+    assert recs, "the built templates hold every one of the four types"
+    stated = {(k, v) for r in recs for k, v in r["drawing"]["params"].items() if k in values}
+    assert stated, "the built templates state the params the styles are made of"
+    assert stated <= {(key, value) for key, held in values.items() for value in held}
+    read, short = {}, []
+    for combo in itertools.product(*values.values()):
+        params = dict(zip(values, combo, strict=True))
+        for rec in recs:
+            for sku in rec["skus"]:  # NON-EMPTY-BY: the count of `read` below needs drawn SKUs
+                drawing = rec["drawing"]
+                styled = rec | {"drawing": drawing | {"params": drawing["params"] | params}}
+                svg = image_release.render(styled, sku, styled=False).decode()
+                if svg in read:  # packs that draw alike are measured once
+                    continue
+                got = read[svg] = pf.measure(svg, pf.TURN_AREA)
+                if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
+                    short.append((params, sku["sku"], got))
+    assert len(read) >= len(list(itertools.product(*values.values())))
+    assert short == []
+
+
+def test_a_pack_of_false_nails_is_one_tray_that_holds_that_many_nails():
+    packs = set()
+    recs = [r for r in scale.templates() if r["product_type"] == "False Nails"]
+    assert recs, "the built templates hold false nails"
+    for rec in recs:
+        for sku in rec["skus"]:  # NON-EMPTY-BY: two pack counts are asserted below
+            svg = image_release.render(rec, sku, styled=False).decode()
+            assert svg.count('class="nail"') == int(sku["units_per_pack"]), sku["sku"]
+            assert 'class="pack-copy"' not in svg, sku["sku"]
+            packs.add(int(sku["units_per_pack"]))
+    assert len(packs) >= 2
+
+
+def _drawn(shape, **params):
+    from synthetic_ecommerce_data.domains.retail import kit
+
+    draw: Any = kit.shapes()[shape]
+    return "".join(draw("#8a5a3a", _fill(), None, **params))
+
+
+def test_an_eye_patch_sachet_holds_one_pair_of_wet_gel_or_woven_cloth():
+    gel, cloth = _drawn("eye_patches", patch="hydrogel"), _drawn("eye_patches", patch="cloth")
+    assert gel.count('class="cast"') == cloth.count('class="cast"') == 2
+    assert 'class="gloss"' in gel and 'class="weave"' not in gel
+    assert 'class="weave"' in cloth and 'class="gloss"' not in cloth
+
+
+@pytest.mark.parametrize("shape", ["cotton_pad_pack", "cotton_wool_bag"])
+def test_a_cotton_bag_is_folded_glossy_film_and_its_cotton_casts_a_shadow(shape):
+    svg = _drawn(shape, **({"wool_form": "roll"} if shape == "cotton_wool_bag" else {}))
+    for mark in ("folds", "gloss", "cast"):
+        assert f'class="{mark}"' in svg, mark
+
+
+def test_organic_cotton_wool_is_drawn_unbleached():
+    organic = _drawn("cotton_wool_bag", cotton_grade="organic")
+    pure = _drawn("cotton_wool_bag", cotton_grade="pure")
+    assert "#f3ead6" in organic
+    assert "#f3ead6" not in pure
 
 
 def _fill():
