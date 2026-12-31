@@ -236,6 +236,9 @@ def test_a_jar_drawn_lit_or_open_stands_level_and_a_closed_one_keeps_its_tilt():
 def test_a_coffee_whose_color_is_its_packs_is_still_brown_in_the_jar():
     rec = _record("Coffee", "Without the Buzz")
     svg = _svg(rec, rec["skus"][0])
+    decaf = _record("Coffee", "Decaf Instant Coffee with")
+    assert decaf["drawing"]["base"] == "#7a5a3a"
+    assert 'id="granule-7a5a3a"' in _svg(decaf, decaf["skus"][0])
     assert 'fill="#5a3a26"' in svg and 'id="granule-5a3a26"' in svg
     assert 'id="granule-d9782e"' not in svg
 
@@ -337,3 +340,36 @@ def test_a_jar_with_no_scent_is_drawn_without_one():
     assert _svg(rec, rec["skus"][0]).count("</text>") == 2  # the word and the brand's tag
     coffee = _records("Coffee")[0] | {"attributes": [{"key": "scent", "value": "Rose"}]}
     assert textured_looks.params(coffee) == {"look": "instant coffee"}
+    assert jar_goods_looks.params(coffee) == {}
+
+
+def test_a_grain_draws_each_mark_and_none_past_the_tiles_reach():
+    parts = kit_dry_jar_parts
+    tile = parts.grain("reach", 40, 5, (("#112233", parts.dot(1.0)),), 4)
+    # a dot's path opens at its left edge, up to 1.3 from its center
+    marks = [(float(x), float(y)) for x, y in re.findall(r"M(-?[\d.]+),(-?[\d.]+) a", tile)]
+    inside = [(x, y) for x, y in marks if 0 <= x < 38 and 0 <= y < 40]
+    assert 18 <= len(inside) <= 25
+    assert 25 < len(marks) < 60, "each mark once, and again only near an edge"
+    assert min(min(m) for m in marks) >= -5.4 and max(max(m) for m in marks) < 44
+
+
+def test_a_box_is_square_or_rounded():
+    assert kit_dry_jar_parts.box(10, 20, 30, 40) == "M10,20 L40,20 L40,60 L10,60 Z"
+    rounded = kit_dry_jar_parts.box(10, 20, 30, 40, 5)
+    assert rounded.startswith("M15,20 L35,20 Q40,20 40,25") and rounded.count("Q") == 4
+
+
+def test_the_surface_of_what_a_jar_holds_is_its_own_color_or_a_paler_one():
+    own = kit_dry_jar_parts.filled(200, 100, 120, 340, 10, "#804020", top="#abcdef")
+    paler = kit_dry_jar_parts.filled(200, 100, 120, 340, 10, "#804020")
+    assert 'fill="#804020"' in own[0] and 'fill="#abcdef"' in own[1]
+    assert f'fill="{kit._tint("#804020", 0.25)}"' in paler[1]
+
+
+def test_a_ribbed_lids_ribs_stand_inside_its_edges():
+    lid = "".join(kit_dry_jar_parts.screw_lid(200, 100, 40, 90, "#333333", ribs=21))
+    # the lid's own side runs down at 100
+    ribs = [float(x) for x in re.findall(r"M([\d.]+),[\d.]+ L\1,", lid) if x != "100"]
+    assert 15 <= len(ribs) <= 21
+    assert 101 < min(ribs) < 115 and 285 < max(ribs) < 299
