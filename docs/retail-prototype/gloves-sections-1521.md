@@ -30,8 +30,11 @@ knitted pairs: `Insulated` (quilted rows and a cinched cuff with a toggle), `Coa
 dipped at the fingers and thumb, the dip stippled) and `Gauntlet` (a leather glove with a long
 flared cuff, stitched and grained).
 
-**Later slices.** The industrial `Work gloves` and `Insulated work gloves` types beside the
-cut-resistant ones, the cut-resistant gloves suited to gardening also under the gardening gloves,
-the insulated work gloves also under the Mens gloves, and the load with its recorded searches.
+**The industrial gloves.** Slice 2 added the `Work gloves` and `Insulated work gloves` types beside
+the cut-resistant ones. The insulated ones are also filed under the Mens gloves, and the
+latex-coated cut-resistant ones under the gardening gloves:
+[work-gloves-1521](../industrial-types/work-gloves-1521.md).
+
+**Later slice.** The load with its recorded searches.
 
 `tests/test_retail_gloves_sections_1521.py` pins it.
