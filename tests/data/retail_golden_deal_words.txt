@@ -43,6 +43,7 @@ carry
 casual
 celestial
 charm
+chill
 classic
 clear
 club
@@ -275,6 +276,7 @@ splendor
 sport
 spotlight
 spread
+sprint
 stack
 stalwart
 standard
@@ -309,6 +311,7 @@ terrace
 thanks
 thorough
 thread
+throttle
 tidy
 toast
 torque
