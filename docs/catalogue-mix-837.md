@@ -172,7 +172,7 @@ starts before the build stops crashing at larger sizes. A row that does not grow
 | Workshop & safety | industrial | existing | 413 | 413 | 0 | none | none |
 | Womens | retail | existing | 163,904 | 163,904 | 0 | none | none |
 | Mens | retail | existing | 47,998 | 47,998 | 0 | none | none |
-| Eyewear | retail | existing | 0 | 0 | 0 | none | none: each pair is filed here as a further path (gen#1520) and counted in its own department |
+| Eyewear | retail | existing | 0 | 0 | 0 | none | none: the prescription and reading glasses sit here (gen#1520, slice 3, after this record was measured); every other pair is filed here as a further path and counted in its own department |
 | **Total** | | | **394,766** | **498,815** | **104,049** | | |
 
 The new targets put 363,902 SKUs in retail and 134,913 in industrial. The growth is 104,049:

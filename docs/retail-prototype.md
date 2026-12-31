@@ -754,8 +754,8 @@ The decoy mugs of `decor_rows.py` (an ornament, a thank-you card) keep their one
 drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet filed twice;
 `tests/test_retail_mug_paths_602.py` pins it. The eyewear already in the catalogue, industrial
 protective glasses among it, is filed under `Eyewear` too, and a racket sports pair rated for
-work as well sits at both protective places:
-[eyewear-1520.md](retail-prototype/eyewear-1520.md). A leather gardening glove is filed at
+work as well sits at both protective places; prescription and reading glasses have
+`Eyewear > Glasses` as their one path: [eyewear-1520.md](retail-prototype/eyewear-1520.md). A leather gardening glove is filed at
 `Garden > Garden tools > Gardening gloves` and at `Workshop & safety > Safety > Hand protection > Work gloves`
 ([gloves-sections-1521](retail-prototype/gloves-sections-1521.md)). The retail loader in
 `elastic/prism-retail-and-industrial` builds `category_path_joined` as the same union

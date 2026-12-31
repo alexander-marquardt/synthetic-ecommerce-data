@@ -28,9 +28,10 @@ retail shape. The flat `text` holds the primary path and then the nodes the furt
 `eyewear` reaches a pair of protective glasses. The prism projection (`prism/index.py`) makes
 `category_path_joined` the union of both trees.
 
-**Eyewear holds no primary path yet.** Every pair there is counted in its own department, so the
-retail figures and the catalogue mix ([catalogue-mix-837.md](../catalogue-mix-837.md)) show
-Eyewear at 0 SKUs, and `tests/test_retail_departments_281.py` lists it in `FILED_ONLY`.
+**Eyewear holds primary paths too (slice 3).** The prescription and reading glasses sit at
+`Eyewear > Glasses` as their one path, so `tests/test_retail_departments_281.py` no longer lists
+Eyewear in `FILED_ONLY`. Every other pair keeps its own department as its primary path and is
+counted there.
 
 **Racket sports glasses (slice 2).** The type `Racket Sports Glasses`
 (`type_specs/racket_sports_eyewear.py`) sells squash, racquetball and pickleball glasses at
@@ -44,12 +45,38 @@ protective places overlap a lot but not fully. The rating is not in the title, s
 keeps its template's: three of the six templates carry both. The drawing (`racket_glasses`) is a
 one-piece lens in a padded frame, with temples (`Wraparound`) or an elastic strap (`Strap`).
 
-**Still to come in gen#1520.** Men's and kids' sunglasses; prescription and reading glasses, with
-pictures. Once the reading and prescription glasses sit there, Eyewear holds primary paths and
-leaves `FILED_ONLY`.
+**Prescription and reading glasses (slice 3).** Two types sit under `Eyewear > Glasses`, a node
+that names their head noun, so `Eyewear` does not hold three `... glasses` siblings (tree rule b,
+`tree_guard.py`; `Protective glasses` is the third).
+
+| Type | Path | Title | SKU axis |
+| --- | --- | --- | --- |
+| `Prescription Glasses` | `Eyewear > Glasses > Prescription glasses` | shape: `Round Prescription Glasses` | frame color |
+| `Reading Glasses` | `Eyewear > Glasses > Reading glasses` | style: `Half-Eye Reading Glasses` | color in five strengths, `+1.00` to `+3.00` (`lens_strength`) |
+
+Both are derivable, so the ceiling build holds about 150 SKUs of each, the unit the issue counts
+in (a search lists one SKU per document). A derived style varies only what its title shows, so the
+title holds one value: a frame's material and a reader's shape are attributes, kept from the
+template. A prescription frame states its `frame_width`
+(`Narrow`, `Medium`, `Wide`) and `lens_type: Prescription`. The build record's department is
+`Health`, where a pharmacy sells reading glasses; it classifies the record only (brand pools,
+rates), and the document's department is the path's top level. Their three invented brands are on
+the scale roster (`range_ownership.SCALE`).
+
+Both are drawn by `spectacles` (`type_specs/prescription_glasses.py`) in the textured style of
+gen#1559: the pair stands in front of its open hard case, which every description names, both
+shaded with gradients, with a gloss line on each lens and a shadow under the pair. Each picture
+fills 64% of the product area. `rim="half"` draws a half-eye reader: a shallow lens under a bar.
+
+![A cat-eye prescription frame and a round reading pair](../images/eyewear-glasses-1520.png)
+
+**Still to come in gen#1520.** Men's and kids' sunglasses, to about 200 sunglasses SKUs.
 
 `tests/test_eyewear_paths_1520.py` pins it: every pair at each primary path carries its Eyewear
 path, the primary first; no other retail product gains a path; in the golden catalog only the
 protective glasses are filed twice. `tests/test_racket_sports_eyewear_1520.py` pins the racket
 sports glasses: about 60 pairs, every one under Sports eyewear, the work-rated ones and only they
-at both protective places.
+at both protective places. `tests/test_glasses_1520.py` pins the
+prescription and reading glasses: about 150 SKUs each, one path each, five strengths per reading
+pair, every template SKU textured over half the product area, and each frame shape and rim
+drawn as its own pair.
