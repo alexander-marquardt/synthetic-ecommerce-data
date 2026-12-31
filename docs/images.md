@@ -375,7 +375,7 @@ twenty SKUs of every type -- for judging the drawings by eye.
 
 ```sh
 uv run python -m synthetic_ecommerce_data.domains.retail.image_release --out out/images --archive out/images.tar.gz \
-    [--skus ceiling] [--industrial-catalog out/catalog-100k]
+    [--skus ceiling] [--industrial-catalog out/catalog-100k] [--jobs 32]
 ```
 
 packages the combined catalog's drawings as ONE image set under ONE pin (gen#706): every retail
@@ -384,7 +384,9 @@ SKU's image, and with `--industrial-catalog` every SKU of that industrial catalo
 industrial bundle's shape, so the same installer takes it. Members are `retail/<image_id>.svg`
 and `industrial/<image_id>.svg` in one archive, unpacked into one images folder; every
 `image_url` is its member under `/images/`. The deterministic archive, the content digest and
-the file count are printed and written beside it as `.content-sha256`.
+the file count are printed and written beside it as `.content-sha256`. The retail drawings
+render in `--jobs` worker processes (default: the machine's CPU count, gen#1375), each drawing
+once; every output is the bytes `--jobs 1` writes in one process.
 
 **Every SKU has its own file.** A retail `image_id` is `<type>/<product>/<sku>`, as an
 industrial one is. What the file draws is keyed separately (`export.drawing_id`): the style and

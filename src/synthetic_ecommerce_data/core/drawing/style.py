@@ -83,6 +83,12 @@ MATERIAL_FILL: dict[str, str] = {
     "Aramid": "#d9b740",
     "Aramid Blend": "#c9ad52",
     "Acrylic": "#e8e2d4",
+    # The work glove shells (#1521): the leathers and the plain knit yarns.
+    "Cowhide Leather": "#c08a4e",
+    "Goatskin Leather": "#e0cfa8",
+    "Synthetic Leather": "#6b625a",
+    "Cotton": "#efe9da",
+    "Polyester": "#d5d9dc",
     # The O-ring compounds (#53): black nitrile and EPDM, brown FKM and the
     # red-orange silicone is commonly moulded in.
     "Buna-N": "#2e2e2e",
@@ -203,6 +209,12 @@ MATERIAL_HATCH: dict[str, Hatch] = {
     "Aramid": Hatch((), 4.0, dots=True),
     "Aramid Blend": Hatch((135,), 4.0, dots=True),
     "Acrylic": Hatch((), 7.0, dots=True),
+    # The work glove shells (#1521): a new angle each.
+    "Cowhide Leather": Hatch((25,), 4.5, dots=True),
+    "Goatskin Leather": Hatch((55,), 4.5, dots=True),
+    "Synthetic Leather": Hatch((65,), 4.5, dots=True),
+    "Cotton": Hatch((115,), 4.5, dots=True),
+    "Polyester": Hatch((155,), 4.5, dots=True),
     # The O-ring compounds: the elastomers' dotted single line, a new angle each.
     "Buna-N": Hatch((75,), 2.5, dots=True),
     "FKM": Hatch((105,), 2.5, dots=True),
