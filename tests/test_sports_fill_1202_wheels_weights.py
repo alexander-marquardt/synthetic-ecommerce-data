@@ -52,8 +52,31 @@ FORMS = {
     "roll_mat": ("form", {"rolled", "folded"}),
 }
 FLOOR = 0.50
-#: The named exceptions, keyed by (shape, form), each held at its measured floor (#1202).
-FLOORS: dict[tuple[str, str], float] = {}
+#: The named exceptions, keyed by (shape, form), each held at its measured floor (#1202). A
+#: bicycle's wheels and frame are open: only its tires, rims, saddle and chainring are filled
+#: (6% road to 14% mountain). A skateboard deck is about 8 by 32 inches: seen from below on the
+#: slant, with its trucks and wheels, it covers 28% to 30%. A bat, at twice its true thickness on
+#: the diagonal, covers 13%. A kick scooter is a deck, a stem and two wheels: 12% to 19%. A kayak
+#: is long and low: from above its side, a paddle across, 35%. A floor pump is a thin barrel on a
+#: wide base (37%); a hand pump is a short barrel on the diagonal (21%).
+FLOORS = {
+    ("bicycle", "road"): 0.06,
+    ("bicycle", "kids"): 0.075,
+    ("bicycle", "mountain"): 0.135,
+    ("bicycle", "electric"): 0.10,
+    ("skateboard", "street"): 0.29,
+    ("skateboard", "cruiser"): 0.29,
+    ("skateboard", "longboard"): 0.275,
+    ("baseball_bat", "wood"): 0.13,
+    ("baseball_bat", "alloy"): 0.13,
+    ("kick_scooter", "commuter"): 0.185,
+    ("kick_scooter", "folding"): 0.155,
+    ("kick_scooter", "stunt"): 0.12,
+    ("kayak", "sit_on_top"): 0.35,
+    ("kayak", "inflatable"): 0.35,
+    ("bike_pump", "floor"): 0.37,
+    ("bike_pump", "hand"): 0.215,
+}
 
 
 def _templates(pair: tuple[str, str]) -> list[dict]:
@@ -84,3 +107,10 @@ def test_every_sku_fills_half_textured_with_a_highlight_and_a_shadow(pair):
     assert checked >= TYPES[pair], (pair, checked)
     assert forms == FORMS[shape][1], (pair, forms)
     assert short == [], f"{len(short)} of {checked} {kind} SKUs: {short[:3]}"
+
+
+def test_each_named_floor_is_a_form_sold_and_under_the_floor():
+    assert FLOORS
+    for (shape, form), floor in FLOORS.items():
+        assert form in FORMS[shape][1], (shape, form)
+        assert floor < FLOOR, (shape, form, floor)
