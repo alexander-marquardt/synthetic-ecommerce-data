@@ -7,16 +7,23 @@ import hashlib
 import json
 import shutil
 import subprocess
+import sys
 import tarfile
 from pathlib import Path
 
 import pytest
+import yaml
 
 from synthetic_ecommerce_data import load_publish, load_release
 from synthetic_ecommerce_data.core import bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "golden-catalog"
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import local_ci_jobs  # noqa: E402
+
+WORKFLOW = ROOT / ".github" / "workflows" / "load-release.yaml"
 FILES = ("nested.jsonl", "flat.jsonl", "images.jsonl", "authored_names.json")
 
 
@@ -235,3 +242,159 @@ def test_an_asset_that_is_not_its_sidecars_is_named(tmp_path, name) -> None:
     assert [line.split(":")[0] for line in load_publish.problems(out)] == [name]
     sidecar.unlink()
     assert [line.split(":")[0] for line in load_publish.problems(out)] == [name]
+
+
+def test_a_cut_archive_is_named_and_not_raised(tmp_path) -> None:
+    out = _assets(tmp_path / "out")
+    for name in load_publish.ASSETS:
+        (out / name).write_bytes((out / name).read_bytes()[: (out / name).stat().st_size // 2])
+    named = [line.split(":")[0] for line in load_publish.problems(out)]
+    assert named == list(load_publish.ASSETS)
+
+
+def test_the_export_is_packed_with_the_sha256_and_lines_of_the_file_itself(tmp_path) -> None:
+    flat = tmp_path / "flat.jsonl"
+    flat.write_bytes(b'{"sku": "a"}\n' * 3)
+    packed = []
+    for name in ("one.jsonl.gz", "two.jsonl.gz"):
+        archive = tmp_path / name
+        argv = ["pack", "--flat", str(flat), "--archive", str(archive)]
+        assert load_publish.main(argv) == 0
+        assert gzip.decompress(archive.read_bytes()) == flat.read_bytes()
+        sidecar = (tmp_path / f"{name}.content-sha256").read_text("utf-8")
+        assert sidecar == f"{hashlib.sha256(flat.read_bytes()).hexdigest()}  3\n"
+        packed.append(archive.read_bytes())
+    assert packed[0] == packed[1], "the same export packs to the same bytes"
+
+
+SHA = "a" * 40
+
+
+class _GitHub:
+    """``gh release`` over a dict: what each call leaves, and the calls in order."""
+
+    def __init__(self, monkeypatch) -> None:
+        self.releases: dict[str, dict] = {}
+        self.calls: list[tuple[str, ...]] = []
+        self.damage = ""  # an asset the upload spoils
+        monkeypatch.setattr(load_publish, "_gh", self)
+
+    def hold(self, tag: str, day: int, draft: bool = False) -> None:
+        stamp = None if draft else f"2026-12-{day:02d}T00:00:00Z"
+        self.releases[tag] = {"isDraft": draft, "publishedAt": stamp, "files": {}}
+
+    def __call__(self, verb: str, *args: str) -> str:
+        self.calls.append((verb, *args))
+        if verb == "list":
+            keys = ("isDraft", "publishedAt")
+            rows = [{"tagName": t} | {k: r[k] for k in keys} for t, r in self.releases.items()]
+            return json.dumps(rows)
+        tag = args[0]
+        if verb == "create":
+            assert "--draft" in args and args[args.index("--target") + 1] == SHA
+            self.hold(tag, 0, draft=True)
+            paths = [Path(arg) for arg in args[1:] if Path(arg).is_file()]
+            self.releases[tag]["files"] = {path.name: path.read_bytes() for path in paths}
+            if self.damage:
+                self.releases[tag]["files"][self.damage] = b"spoiled"
+        elif verb == "download":
+            for name, data in self.releases[tag]["files"].items():
+                (Path(args[args.index("--dir") + 1]) / name).write_bytes(data)
+        elif verb == "edit":
+            assert args[1:] == ("--draft=false", "--latest=false")
+            self.releases[tag] |= {"isDraft": False, "publishedAt": "2026-12-31T00:00:00Z"}
+        elif verb == "delete":
+            assert ("--cleanup-tag" in args) is not self.releases[tag]["isDraft"]
+            del self.releases[tag]
+        else:
+            raise AssertionError(f"gh release {verb}")
+        return ""
+
+    def verbs(self) -> list[str]:
+        return [call[0] for call in self.calls]
+
+
+def _publish(out: Path) -> int:
+    return load_publish.main(["publish", "--assets", str(out), "--commit", SHA])
+
+
+def test_the_release_is_visible_only_after_its_downloaded_copy_checks_out(
+    tmp_path, monkeypatch
+) -> None:
+    out, github = _assets(tmp_path / "out"), _GitHub(monkeypatch)
+    assert _publish(out) == 0
+    assert github.verbs() == ["list", "create", "download", "edit", "list"]
+    release = github.releases[f"load-{SHA}"]
+    sidecars = {f"{name}.content-sha256" for name in load_publish.ASSETS}
+    assert set(release["files"]) == {*load_publish.ASSETS, *sidecars, "release.json"}
+    pin = load_release.industrial_rows()._asdict()
+    assert json.loads(release["files"]["release.json"]) == {"commit": SHA, "industrial": pin}
+    assert _publish(out) == 0  # a second run of the commit changes nothing
+    assert github.releases[f"load-{SHA}"] is release
+    assert "create" not in github.verbs()[5:]
+
+
+@pytest.mark.parametrize("name", ["retail.tar.gz", "release.json", "flat.jsonl.gz.content-sha256"])
+def test_a_spoiled_upload_stays_a_draft_and_the_next_run_replaces_it(
+    tmp_path, monkeypatch, capsys, name
+) -> None:
+    out, github = _assets(tmp_path / "out"), _GitHub(monkeypatch)
+    github.damage = name
+    assert _publish(out) == 1
+    assert name in capsys.readouterr().err
+    assert github.releases[f"load-{SHA}"]["isDraft"] is True
+    github.damage = ""
+    assert _publish(out) == 0
+    assert github.releases[f"load-{SHA}"]["isDraft"] is False
+
+
+def test_a_wrong_asset_or_a_short_sha_creates_no_release(tmp_path, monkeypatch) -> None:
+    out, github = _assets(tmp_path / "out"), _GitHub(monkeypatch)
+    assert load_publish.main(["publish", "--assets", str(out), "--commit", SHA[:12]]) == 1
+    (out / "industrial.tar.gz").unlink()
+    assert _publish(out) == 1
+    assert github.releases == {} and "create" not in github.verbs()
+
+
+def test_only_the_newest_load_releases_stay_and_no_other_release_is_touched(
+    tmp_path, monkeypatch
+) -> None:
+    out, github = _assets(tmp_path / "out"), _GitHub(monkeypatch)
+    loads = [f"load-{day:040x}" for day in range(1, load_publish.KEEP + 3)]
+    for day, tag in enumerate(loads, start=1):
+        github.hold(tag, day)
+    others = ["wands-drawings-42994-20261130", "v1.0", "load-notes"]
+    for tag in others:
+        github.hold(tag, 1)
+    github.hold("v2.0", 1, draft=True)
+    github.hold(f"load-{'b' * 40}", 1, draft=True)
+    assert _publish(out) == 0
+    assert set(github.releases) == {*others, "v2.0", f"load-{SHA}", *loads[3:]}
+    held = [tag for tag in github.releases if load_publish.TAG.fullmatch(tag)]
+    assert len(held) == load_publish.KEEP
+    assert f"The newest {load_publish.KEEP} stay" in (ROOT / "docs/releasing.md").read_text("utf-8")
+
+
+def test_the_workflow_builds_main_with_the_loads_own_commands_and_one_at_a_time() -> None:
+    held = yaml.safe_load(WORKFLOW.read_text("utf-8"))
+    triggers = held.get("on", held.get(True))
+    assert triggers == {"push": {"branches": ["main"]}, "workflow_dispatch": None}
+    group = {"group": "load-release-${{ github.ref }}", "cancel-in-progress": False}
+    assert held["concurrency"] == group
+    build, publishing = held["jobs"]["build"], held["jobs"]["publish"]
+    assert build["if"] == "github.ref == 'refs/heads/main'" and publishing["needs"] == "build"
+    for job in (build, publishing):
+        assert '\'["self-hosted","synth-ci"]\'' in job["runs-on"]
+    parts = {
+        row["part"]: " ".join(row["run"].split()) for row in build["strategy"]["matrix"]["include"]
+    }
+    assert set(parts) == set(load_publish.ASSETS)
+    assert "retail.scale \\ --skus ceiling --seed 0 --flat" in parts["flat.jsonl.gz"]
+    assert "retail.image_release \\ --skus ceiling --out" in parts["retail.tar.gz"]
+    assert "synthetic_ecommerce_data.load_release \\ --work" in parts["industrial.tar.gz"]
+    for name, run in parts.items():
+        assert f"--archive out/{name}" in run
+    assert held["permissions"] == {"contents": "read"}
+    assert publishing["permissions"] == {"contents": "write"} and "permissions" not in build
+    assert "secrets." not in WORKFLOW.read_text("utf-8")
+    assert WORKFLOW.name in local_ci_jobs.NOT_A_CHECK
