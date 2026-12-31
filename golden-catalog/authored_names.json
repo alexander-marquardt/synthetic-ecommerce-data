@@ -336,6 +336,9 @@
  "induction_heaters": {
   "Maximum workpiece weight": "Maximum Workpiece Weight"
  },
+ "insulated_work_gloves": {
+  "Measurement system": "Measurement System"
+ },
  "key_stock": {
   "Measurement system": "Measurement System",
   "Stock fit": "Stock Fit"
@@ -713,6 +716,9 @@
  },
  "wheel_mandrels": {
   "Shank diameter": "Shank Diameter"
+ },
+ "work_gloves": {
+  "Measurement system": "Measurement System"
  },
  "zerk_grease_fittings": {
   "Thread designation": "Thread Size"
