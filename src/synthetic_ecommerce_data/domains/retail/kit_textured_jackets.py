@@ -519,7 +519,10 @@ def _topper(paint: str, fill: Fill, style: str, sleeve: str, cloth: str) -> list
             f"M{200 - c + 18},{low - 22} Q{200 - c + 14},{fit.pit + 40} {200 - c + 34},{fit.pit - 30}"
         )
     ]
-    return out
+    shine = (
+        f"M{200 - c + 26},{fit.pit - 26} Q{200 - c + 20},{fit.pit + 30} {200 - c + 30},{low - 34}"
+    )
+    return [*out, *[j.gloss(d, cloth, 8) for d in j.sides(shine)]]
 
 
 def _sleeve_edge(fit: j.Fit, paint: str, fill: Fill, shrug: bool, cloth: str) -> list[str]:
