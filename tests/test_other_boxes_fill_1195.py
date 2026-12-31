@@ -21,7 +21,6 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
-    boxed_looks,
     export,
     film_emblems,
     house_styles,
@@ -166,9 +165,7 @@ def test_every_type_has_looks_of_its_own():
             owners[params.get("look")].add(pair)
     assert None not in owners, owners[None]
     assert {look: pairs for look, pairs in owners.items() if len(pairs) > 1} == {}
-    assert set(owners) == set(boxed_looks.drawings()), "a drawing no product uses"
     assert len(owners) == 24
-    assert set(boxed_looks.LOOKS) == set(FEWEST)
 
 
 @pytest.mark.parametrize("title", CONTENTS)
@@ -207,18 +204,12 @@ def test_a_films_emblem_is_on_the_middle_of_the_lid():
 def test_a_box_of_pods_is_laid_out_by_its_own_drawing():
     rec = _record("Brazilian Coffee Pods, Pack of 30")
     sku = rec["skus"][0]
-    assert (boxed_looks.count(rec), pack_copies.shown(rec), pack_copies.copies(rec, sku)) == (
-        30, 30, 1,
-    )  # fmt: skip
+    assert (pack_copies.shown(rec), pack_copies.copies(rec, sku)) == (30, 1)
     assert pack_copies.printed(rec, sku) is None, "the box prints its own count"
-    lone = rec | {"title": "Brazilian Coffee Pods"}
-    assert boxed_looks.count(lone) is None
-    assert "count" not in boxed_looks.params(lone, sku)
 
 
 def test_a_socket_set_still_prints_its_count():
     rec = _record("Socket Set, 94 Piece")
-    assert boxed_looks.count(rec) is None
     assert pack_copies.printed(rec, rec["skus"][0]) == 94
 
 
@@ -226,45 +217,11 @@ def test_the_smaller_bag_of_a_line_is_drawn_a_little_smaller():
     rec = _record("Brewhollow Roasters Without the Buzz Decaf Coffee Beans")
     assert [s["net_weight_g"] for s in rec["skus"]] == [500.0, 1000.0]
     assert [pack_scale.factor(rec, s) for s in rec["skus"]] == [0.948, None]
-    assert [boxed_looks.weight(rec, s) for s in rec["skus"]] == ["500 g", "1 kg"]
-
-
-def _rec(ptype: str, text: str, shape: str = "box", **more: object) -> dict:
-    return {"product_type": ptype, "title": "", "description": text,
-            "drawing": {"shape": shape}} | more  # fmt: skip
-
-
-@pytest.mark.parametrize(
-    ("rec", "look"),
-    [
-        (_rec("Lunch Box", "With a clip lid and three compartments."), "clip lunch box"),
-        (_rec("Lunch Box", "Three compartments."), "compartment lunch box"),
-        (_rec("Lunch Box", "A plain tin."), None),
-        (_rec("Coffee", "Whole beans."), "coffee bean bag"),
-        (_rec("Coffee", "Compostable pods.", "box_wide"), "coffee pod box"),
-        (_rec("Coffee", "Whole beans.", "tin"), None),
-        (_rec("Biscuit", "Oat biscuits."), None),
-        (_rec("Cake", "A sponge.", "cake"), "iced"),
-        (_rec("Tea", "Whole beans."), None),
-        (_rec("Sugar", "Light muscovado."), None),
-    ],
-)
-def test_a_look_is_read_from_the_type_and_the_words(rec, look):
-    assert textured_looks.look(rec) == look
-
-
-def test_a_product_with_no_look_keeps_the_plain_carton():
-    rec = _rec("Biscuit", "Oat biscuits.")
-    assert boxed_looks.params(rec, {}) == {}
-    assert orientation.level_because(rec) is None
+    params = [export.drawing_spec(rec, s)["params"] for s in rec["skus"]]
+    assert [p["weight"] for p in params] == ["500 g", "1 kg"]
 
 
 def test_what_a_record_does_not_state_is_not_drawn():
-    beans = _rec("Coffee", "Whole beans.")
-    assert boxed_looks.params(beans, {}) == {}
-    assert boxed_looks.params(_rec("Coffee", "Beans with a one-way valve, 500g."), {}) == {
-        "valve": "yes", "weight": "500 g",
-    }  # fmt: skip
     ethiopian, sumatran = (
         _svg(r, r["skus"][0])
         for r in map(_record, ("Ethiopian Coffee Beans, 1kg", "Sumatran Dark Roast Espresso Beans"))
@@ -275,7 +232,6 @@ def test_what_a_record_does_not_state_is_not_drawn():
         for r in map(_record, ("Silver Sedge Caster Sugar", "Silver Sedge Demerara Sugar"))
     )
     assert ('class="spout"' in caster, 'class="spout"' in demerara) == (True, False)
-    assert boxed_looks.params(_rec("Laundry Detergent", "A powder."), {}) == {}
 
 
 def test_a_derived_scent_and_origin_are_printed():
@@ -287,15 +243,6 @@ def test_a_derived_scent_and_origin_are_printed():
     assert [scent in _words(svg) for scent, svg in pictures.items()] == [True] * 5
     bare = {svg.replace(scent, "") for scent, svg in pictures.items()}
     assert len(bare) == 5
-    several = [{"key": "origin", "value": v} for v in ("Kenyan", "Peruvian")]
-    beans = _rec("Coffee", "Whole beans.", attributes=several)
-    assert boxed_looks.params(beans, {}) == {}
-    assert boxed_looks.params(beans, {"origin": "Kenyan"}) == {"origin": "Kenyan"}
-
-
-def test_a_name_keeps_every_word_but_its_brand():
-    rec = _rec("Cookies", "With orange.", title="Acre Vegan Orange Cookies", brand="Acre")
-    assert boxed_looks.params(rec, {}) == {"name": "Vegan Orange Cookies"}
 
 
 def test_every_color_is_painted_in_its_own_hex():

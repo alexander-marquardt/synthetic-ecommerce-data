@@ -48,4 +48,5 @@ share.
 
 `tests/test_other_boxes_fill_1195.py` holds every SKU to 50%, a highlight and a shadow, and checks
 the looks, the counts, the words, the colors, the sheet's edge, the brand's logo and the pictures of
-the other types of the shapes. `tests/test_other_boxes_kits_1195.py` holds the bytes of each drawing.
+the other types of the shapes. `tests/test_other_boxes_kits_1195.py` holds the bytes of each drawing,
+and `tests/test_other_boxes_looks_1195.py` what each record tells its drawing.
