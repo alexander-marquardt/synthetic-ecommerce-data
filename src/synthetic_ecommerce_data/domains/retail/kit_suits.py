@@ -24,6 +24,7 @@ jacket length are SKU sizes (gen#206).
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections.abc import Callable
 from typing import NamedTuple
@@ -115,10 +116,8 @@ def _panel(cut: Cut, front: Front, square: bool) -> str:
         if square
         else f"Q18,{end + 0.6} 9.5,{end} Q2.4,{end - 1} {x},{end - 18}"
     )
-    neck = f"Q6,9 {x},{top} " if top < 20 else f"L{x},{top} "
-    if top < 20:
-        return f"M7.5,0.5 {side} {foot} L{x},{top} Q6,9.6 7.5,0.5 Z"
-    return f"M7.5,0.5 {side} {foot} {neck}L7.5,0.5 Z"
+    neck = "Q6,9.6 " if top < 20 else "L"  # round, or straight under the lapel
+    return f"M7.5,0.5 {side} {foot} L{x},{top} {neck}7.5,0.5 Z"
 
 
 def _hem_band(cut: Cut, front: Front, square: bool) -> str:
@@ -281,8 +280,11 @@ class Leg(NamedTuple):
     def end(self) -> float:
         return self.outer[-1][0]
 
+    def inseam(self, v: float) -> float:
+        return parts.curve(self.inner, max(v, 28))
+
     def crease(self, v: float) -> float:
-        return (parts.curve(self.outer, v) + parts.curve(self.inner, max(v, 28))) / 2
+        return (parts.curve(self.outer, v) + self.inseam(v)) / 2
 
 
 def leg(knee: float, hem: float, end: float = 107.0, gap: tuple[float, float] = (1.4, 3.2)) -> Leg:
@@ -342,18 +344,18 @@ def _pressed(
     lies."""
     rows = parts.steps(12, cut.end, 24)
     ridge = [(side * cut.crease(v), v) for v in rows]
-    far = cut.outer if side > 0 else cut.inner  # the light is at the upper left
-    away = [(side * parts.curve(far, v if side > 0 else max(v, 28)), v) for v in rows]
-    # the shade opens out below the pleat, and lies the full half of the leg from the thigh down
-    away = [
-        (u + (w - u) * min(1, (v - 12) / 24), v) for (u, v), (w, _) in zip(ridge, away, strict=True)
-    ]
+    away = []
+    for u, v in ridge:
+        # the light is at the upper left, so the shade is on the right of each crease
+        far = parts.curve(cut.outer, v) if side > 0 else -cut.inseam(v)
+        # it opens out below the pleat, and lies the full half of the leg from the thigh down
+        away.append((u + (far - u) * min(1, (v - 12) / 24), v))
     run = [move((side * cut.crease(v), v)) for v in parts.steps(*span, 16)]
     lit = [move((side * cut.crease(v) - 0.5, v)) for v in parts.steps(*span, 16)]
     return [
         _dim(lay.poly(shape([*ridge, *reversed(away)])), 0.12),
-        _highlight(lay.poly(lit, close=False), 0.7 * lay.k, 0.26),
-        _line(lay.poly(run, close=False), 1.3, ' stroke-opacity=".75"', parts.seam(base)),
+        _highlight(lay.run(lit), 0.7 * lay.k, 0.26),
+        _line(lay.run(run), 1.3, ' stroke-opacity=".75"', parts.seam(base)),
     ]
 
 
@@ -365,7 +367,7 @@ def _stripe(
     outer = [(side * parts.curve(cut.outer, v), v) for v in rows]
     inner = [(u - side * 2.2, v) for u, v in reversed(outer)]
     d = lay.poly([move(p) for p in [*outer, *inner]])
-    lit = lay.poly([move((u - side * 1.1, v)) for u, v in outer], close=False)
+    lit = lay.run([move((u - side * 1.1, v)) for u, v in outer])
     return [_path(d, SATIN, 1.2), _highlight(lit, 0.6 * lay.k, 0.4)]
 
 
@@ -410,7 +412,7 @@ def _cuffs(lay: Lay, paint: str, fill: Fill, cut: Leg, move: Move = _same) -> li
         band = [move(p) for p in _hem(cut, side)]
         if fill.detail and fill.detail[0] == "cuffs":
             out.append(parts.trim("cuffs", lay.poly(band), paint))
-        stitch = lay.poly([band[0], band[3]], close=False)
+        stitch = lay.run([band[0], band[3]])
         out.append(_line(stitch, 1.0, ' stroke-dasharray="3 2.4"', parts.seam(fill.base)))
     return out
 
@@ -449,7 +451,7 @@ def _side_of_fold(points: list[Point], below: bool) -> list[Point]:
     """The part of a shape above the fold, or ``below`` it."""
     sign = 1 if below else -1
     out: list[Point] = []
-    for a, b in zip(points, [*points[1:], points[0]], strict=True):
+    for a, b in itertools.pairwise([*points, points[0]]):
         pa, pb = sign * _past(a), sign * _past(b)
         if pa >= 0:
             out.append(a)
@@ -466,6 +468,12 @@ def _fold_at(cut: Leg, side: int) -> float:
         mid = (low + high) / 2
         low, high = (mid, high) if _past((side * cut.crease(mid), mid)) < 0 else (low, mid)
     return low
+
+
+def _cast(front: list[Point], behind: list[Point]) -> list[Point]:
+    """The shade the front throws on the legs behind it, where they come out from under it."""
+    high = min(v for u, v in behind if 23 < u < 29)
+    return [(u + 1.8, v) for u, v in front if u > 20 and v > high]
 
 
 def suit_trousers(
@@ -494,12 +502,9 @@ def suit_trousers(
         front += piece(lay.poly(upper[side]), paint, base, cloth)
         front += _pressed(lay, base, cut, side, (18, meet), _same, kept)
     behind += _cuffs(lay, paint, fill, cut, _over)
-    # the shade the front throws on the legs behind it, where they come out from under it
-    high = min(v for u, v in lower[-1] if 23 < u < 29)
-    under = [(u + 1.8, v) for u, v in upper[1] if u > 20 and v > high]
-    cast = [_dim(lay.poly(under), 0.26)]
+    cast = [_dim(lay.poly(_cast(upper[1], lower[-1])), 0.26)]
     edges = [min(upper[-1], key=lambda p: -_past(p)), max(upper[1], key=lambda p: p[0] + p[1])]
-    roll = lay.poly([(u, v - 1.1) for u, v in edges], close=False)
+    roll = lay.run([(u, v - 1.1) for u, v in edges])
     return [
         parts.defs(cloth),
         ellipse(200, 352, 120, 8),

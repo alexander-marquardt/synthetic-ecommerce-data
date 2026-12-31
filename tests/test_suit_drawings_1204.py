@@ -149,7 +149,7 @@ def test_a_lay_puts_centimeters_on_the_sheet():
     assert lay.d("M1,2 Q-3,4 5,6 Z") == "M102.0,14.0 Q94.0,18.0 110.0,22.0 Z"
     assert lay.d("M1,2", flip=True) == "M98.0,14.0"
     assert lay.poly([(0, 0), (1, 1)]) == "M100.0,10.0 L102.0,12.0 Z"
-    assert lay.poly([(0, 0), (1, 1)], close=False) == "M100.0,10.0 L102.0,12.0"
+    assert lay.run([(0, 0), (1, 1)]) == "M100.0,10.0 L102.0,12.0"
     assert ' d="M102.6,13.8"' in parts.shade_under(lay, "M1,1")
 
 
@@ -202,10 +202,66 @@ def test_a_jacket_fastens_with_its_own_buttons(style, count):
     assert _marks(own, "neck-facing") == (2 if style == "collarless" else 0)
 
 
-def test_a_jacket_has_two_hip_pockets_and_a_chest_welt():
-    svg = _draw("suit_jacket")
+@pytest.mark.parametrize("shape", ["suit_jacket", "waistcoat"])
+def test_each_side_of_a_garment_has_its_own_hip_pocket(shape):
+    svg = _draw(shape)
     assert _marks(svg, "pocket") == 2
-    assert _marks(svg, "welt") == 1
+    sides = sorted(_box(_group(svg, "pocket", n), GREY)[::2] for n in (0, 1))
+    assert sides[0][1] < 200 < sides[1][0]
+    assert _marks(svg, "welt") == (1 if shape == "suit_jacket" else 0)
+
+
+def _dots(svg: str, cls: str) -> list[tuple[float, float]]:
+    found = re.findall(rf'<circle class="{cls}" cx="([\d.]+)" cy="([\d.]+)"', svg)
+    return [(float(x), float(y)) for x, y in found]
+
+
+def test_the_cuff_buttons_run_up_the_edge_of_each_sleeve():
+    dots = _dots(_draw("suit_jacket"), "cuff-button")
+    left, right = ([d for d in dots if (d[0] > 200) == side] for side in (False, True))
+    assert len(left) == len(right) == 4
+    for sleeve in (left, right):
+        low, high = max(sleeve, key=lambda d: d[1]), min(sleeve, key=lambda d: d[1])
+        assert abs(low[0] - 200) > abs(high[0] - 200), "a sleeve hangs outward"
+
+
+@pytest.mark.parametrize("count", ["2", "3"])
+def test_a_suit_jacket_has_the_buttons_its_record_states(count):
+    assert _marks(_draw("suit_jacket", buttons=count), "button") == int(count)
+
+
+def _front(svg: str) -> str:
+    """The outline of the front that lies on top, the one with the buttonholes."""
+    return re.findall(rf' d="([^"]*)" fill="{GREY}"', _group(svg, "panel", 1))[0]
+
+
+def test_a_double_breasted_front_is_square_at_the_foot_and_a_single_one_cut_away():
+    def inner_edge(style: str) -> float:
+        points = details._coords(
+            _front(_group(_draw("trouser_suit", jacket=style), f"jacket-{style}"))
+        )
+        left, foot = min(x for x, _ in points), max(y for _, y in points)
+        return foot - max(y for x, y in points if x < left + 0.2)
+
+    assert inner_edge("double") < 5
+    assert inner_edge("single") > 20
+
+
+def test_only_a_collarless_front_is_cut_round_at_the_neck():
+    round_ = {
+        name: "Q6,9.6" in kit_suits._panel(kit_suits.WOMENS, front, False)
+        for name, front in kit_suits.FRONTS.items()
+    }
+    assert [name for name, cut in round_.items() if cut] == ["collarless"]
+
+
+@pytest.mark.parametrize(("shape", "under", "over"), [("suit_jacket", 0, 1), ("waistcoat", 1, 2)])
+def test_only_the_front_on_top_has_a_stitched_edge_and_throws_a_shade(shape, under, over):
+    svg = _draw(shape)
+    stitched = [_group(svg, "panel", n).count("stroke-dasharray") for n in (0, 1)]
+    assert stitched == [under, over]
+    first = [re.findall(r"<path [^>]*>", _group(svg, "panel", n))[0] for n in (0, 1)]
+    assert [f'fill="{GREY}"' in path for path in first] == [True, False]
 
 
 # --- the trousers ---------------------------------------------------------------------------
@@ -218,6 +274,30 @@ def test_trousers_at_full_length_are_long_and_narrow(fit):
     assert high / wide >= (1.6 if fit == "wide" else 2.0), (fit, high / wide)
     assert _marks(svg, "belt-loop") == 4
     assert _marks(svg, "waist-button") == 1
+
+
+def test_the_belt_loops_are_on_both_sides_and_only_dress_trousers_have_a_braid():
+    svg = _draw("suit_trousers")
+    loops = sorted(_box(_group(svg, "belt-loop", n), GREY)[0] for n in range(4))
+    assert loops[1] < _dots(svg, "waist-button")[0][0] < loops[2]
+    assert len(set(loops)) == 4
+    for shape in ("trouser_suit", "boys_suit", "suit_trousers"):
+        assert kit_suits.SATIN not in _draw(shape)
+
+
+def test_the_shade_lies_on_the_right_of_each_crease():
+    cut, lay = kit_suits.leg(20, 18), parts.Lay(200, 0, 1)
+    for side, far in ((-1, 200.0), (1, 200 + parts.curve(cut.outer, 40))):
+        shade, *_ = kit_suits._pressed(lay, GREY, cut, side, (18, 107))
+        xs = [x for x, _ in details._coords(re.findall(r' d="([^"]*)"', shade)[0])]
+        assert min(xs) >= 200 + min(side * cut.crease(v) for v in range(12, 108)) - 0.2
+        assert max(xs) == pytest.approx(far, abs=2)
+
+
+def test_the_front_shades_the_legs_only_where_they_come_out():
+    front = [(10.0, 0.0), (21.0, 50.0), (22.0, 70.0), (5.0, 90.0)]
+    behind = [(10.0, 10.0), (25.0, 60.0), (40.0, 20.0)]
+    assert kit_suits._cast(front, behind) == [(23.8, 70.0)]
 
 
 def test_a_wider_leg_is_drawn_wider():
@@ -292,6 +372,7 @@ def test_a_boys_suit_is_drawn_at_one_scale(pieces):
     assert 1.25 <= legs[1] / top[1] <= 1.55, "trousers are longer than the jacket"
     if pieces == "3":
         vest = _size(_box(_group(svg, "piece", 2), GREY))
+        assert _marks(_group(svg, "piece", 2), "button") == 5
         assert 0.75 <= vest[1] / top[1] < 1, "a waistcoat is shorter than its jacket"
 
 

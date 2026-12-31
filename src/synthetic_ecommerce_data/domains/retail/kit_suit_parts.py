@@ -48,10 +48,14 @@ class Lay(NamedTuple):
                 out.append(tok)
         return " ".join(out)
 
-    def poly(self, points: Iterable[Point], close: bool = True) -> str:
-        """The outline through ``points``."""
+    def run(self, points: Iterable[Point]) -> str:
+        """The open line through ``points``."""
         on = [self.at(*p) for p in points]
-        return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in on) + (" Z" if close else "")
+        return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in on)
+
+    def poly(self, points: Iterable[Point]) -> str:
+        """The outline through ``points``."""
+        return self.run(points) + " Z"
 
 
 def fit_in(box: tuple[float, float, float, float], pieces: Iterable[Iterable[Point]]) -> Lay:
