@@ -399,3 +399,36 @@ def test_the_kits_draw_every_look_and_share_none():
     kits = (kit_christmas_decorations, kit_christmas_trees, kit_garden_packs, kit_ornament_figures)
     looks = [look for one in kits for look in one.DRAWINGS]
     assert len(looks) == len(set(looks)) == len(christmas_garden_looks.drawings())
+
+
+@pytest.mark.parametrize(
+    "faces",
+    [
+        kit_christmas_decorations._facets(200, 212, 172),
+        kit_christmas_decorations._puffed(200, 234, 178, 112),
+    ],
+    ids=["snowflake", "star"],
+)
+def test_a_cut_face_is_lit_from_above_and_shaded_below(faces):
+    part = re.compile(r'd="([^"]+)" fill="(#\w+)" fill-opacity="([-\d.]+)"')
+    seen = [part.search(face) for face in faces if part.search(face)]
+    assert len(seen) >= 6
+    heights = collections.defaultdict(list)
+    for found in seen:
+        assert 0 <= float(found[3]) <= 0.6, found[0]
+        heights[found[2]].append(sum(y for _, y in _points(found[1])) / 3)
+    lit, shaded = heights["#ffffff"], heights["#000000"]
+    assert lit and shaded
+    assert sum(lit) / len(lit) < sum(shaded) / len(shaded)
+
+
+def test_the_thread_and_the_ribbon_stand_out_from_what_they_hold():
+    gold, natural = kit_festive_parts.GOLD, "#d9d2c2"
+    gilded = _drawn("felt snowflake", finish="Gilded")
+    plain = _drawn("felt snowflake", finish="Painted")
+    seam = 'stroke-dasharray="11 8"'
+    assert re.search(rf'stroke="{gold}"[^>]*{seam}|{seam}[^>]*stroke="{gold}"', gilded)
+    assert not re.search(rf'stroke="{gold}"[^>]*{seam}|{seam}[^>]*stroke="{gold}"', plain)
+    assert natural in plain and natural not in gilded
+    assert "#2f6b3c" in _drawn("glass star") and "#a8262b" not in _drawn("glass star")
+    assert "#a8262b" in _drawn("glass star", "#d4af37")
