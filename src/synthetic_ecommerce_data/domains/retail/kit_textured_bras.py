@@ -138,8 +138,7 @@ def _straps(kind: Kind, paint: str, fill: Fill, web: str) -> list[str]:
     if kind.straps == "low":
         out += [x for s in (-1, 1) for x in _strap(((200 + s * 74, 40), (200 + s * 24, ay + 46)), kind.wide, paint, fill, 0)]
     tops = {"halter": (186.0, 214.0), "cross": (238.0, 162.0), "racer": (138.0, 262.0)}.get(kind.straps, (ax + 14, 386 - ax))
-    lows = (ax, 400 - ax)
-    for x0, x1 in zip(tops, lows, strict=True):
+    for x0, x1 in ((tops[0], ax), (tops[1], 400 - ax)):
         out += _strap(((x0, 32), (x1, ay + 3)), kind.wide, paint, fill)
     return out
 

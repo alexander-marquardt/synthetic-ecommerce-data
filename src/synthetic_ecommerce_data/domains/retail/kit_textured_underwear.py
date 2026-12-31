@@ -170,7 +170,7 @@ def care_label(x: float, y: float) -> list[str]:
     ]
 
 
-def waistband(x0: float, x1: float, y: float, deep: float, dip: float, fill: Fill, paint: str, ribbed: bool = True, lean: float = 0.0) -> list[str]:
+def waistband(x0: float, x1: float, y: float, deep: float, dip: float, fill: Fill, paint: str, ribbed: bool, lean: float = 0.0) -> list[str]:
     """An elastic waistband whose front edge sags by ``dip``: its ribs, its stitching and its light,
     marked as one ``waistband``. ``lean`` is how far each end moves out over its depth."""
     d = f"M{x0:g},{y:g} Q200,{y + 2 * dip:g} {x1:g},{y:g} L{x1 + lean:g},{y + deep:g} Q200,{y + deep + 2 * dip:g} {x0 - lean:g},{y + deep:g} Z"

@@ -172,6 +172,7 @@ def test_a_bra_is_drawn_as_the_kind_the_fabric_and_the_wiring_its_record_states(
     assert read(record("Zip Front Sports Bra")) == {
         "kind": "sports", "fabric": "smooth", "wired": "no", "zip": "yes"
     }  # fmt: skip
+    assert read(record("Lace Bra"))["fabric"] == "lace"
     assert read(record("Lace-Look Bra", wiring="Non-Wired"))["fabric"] == "smooth"
     assert read(record("Everyday Bra", "An underwired bra."))["wired"] == "yes"
 
@@ -283,6 +284,16 @@ def test_a_form_keeps_the_drawing_that_was_looked_at() -> None:
     pinned, drawn = json.loads(FORMS.read_text()), _digests()
     assert set(pinned) == set(drawn)
     assert [name for name in sorted(pinned) if pinned[name] != drawn[name]] == []
+
+
+@pytest.mark.parametrize(("color", "lighter"), [("red", True), ("pale", False)])
+def test_seams_and_the_inside_of_a_waist_are_shades_of_the_cloth(color: str, lighter: bool) -> None:
+    def light(shade: str) -> int:
+        return sum(int(shade[i : i + 2], 16) for i in (1, 3, 5))
+
+    fill = FILLS[color]
+    for shade in (kit_textured_underwear.seam(fill), kit_textured_underwear.inside(fill)):
+        assert (light(shade) > light(fill.base)) is lighter
 
 
 def test_a_look_and_a_records_own_words_are_both_params_of_the_drawing() -> None:
