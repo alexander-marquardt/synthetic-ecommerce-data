@@ -9,7 +9,7 @@ flat, lit from the upper left, in its own cloth, on a ground shadow.
 | Puffer Jacket (`puffer`) | 163 | broad blown-up baffles and a chest badge | 15% to 67% | 52% to 71% |
 | Coat (`puffer`) | 130 | fine baffles and a drawn-in waist | 19% to 52% | 58% to 72% |
 | Jacket (`puffer`) | 120 | baffles under a smooth yoke in a second tone, and a zipped chest pocket | 19% to 52% | 58% to 71% |
-| Gilet | 175 | no sleeves, bound armholes; padded, diamond quilted or fleece | 10% to 28% | 57% to 61% |
+| Gilet | 175 | no sleeves, bound armholes; padded, diamond quilted or fleece | 10% to 28% | 56% to 60% |
 | Bolero | 135 | a bolero, a ribbed shrug or a cape with a clasp | 7% to 39% | 55% to 61% |
 | Utility Jacket | 180 | a field jacket with four flapped pockets, or a chore jacket with two open ones | 19% to 50% | 66% to 69% |
 | Windbreaker | 180 | a thin shell with a chevron panel; a half-zip one is an anorak with a pouch | 19% to 52% | 59% to 69% |
