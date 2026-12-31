@@ -27,15 +27,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data import picture_styles  # noqa: E402
-from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
-    export,
-    image_release,
-    kit,
-    scale,
-)
+from synthetic_ecommerce_data.domains.retail import scale  # noqa: E402
 
 EXCEPTIONS = ROOT / "tests" / "data" / "picture_fill_exceptions_1373.json"
-FLOOR = 0.50
+FLOOR = pf.FLOOR
 #: A listed row may measure this much under its listed area before the test calls it a drop,
 #: so a shared helper's rounding does not red a type nobody redrew.
 SLACK = 0.01
@@ -43,29 +38,6 @@ SLACK = 0.01
 PARTS = ("redraw", "named_floor", "technical")
 
 Unit = tuple[str, str]
-
-
-def common_rows(recs: list[dict]) -> dict[Unit, dict]:
-    """``(type, shape)`` to its kit, most common pack's SKU and plain-sheet area, as the sweep
-    reads them (``picture_fill_1129.sweep``'s ``common`` row)."""
-    shapes = kit.shapes()
-    groups: dict[Unit, list[tuple[dict, dict, tuple]]] = collections.defaultdict(list)
-    for rec in recs:
-        unit = (rec["product_type"], rec["drawing"]["shape"])
-        for sku in rec["skus"]:
-            groups[unit].append((rec, sku, pf.pack_key(export.drawing_spec(rec, sku))))
-    out = {}
-    for unit, members in sorted(groups.items()):
-        keys = [k for _, _, k in members]
-        _, common = pf.chosen_packs(keys)[0]
-        rec, sku, _ = members[keys.index(common)]
-        plain = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
-        out[unit] = {
-            "kit": pf._kit_of(shapes[unit[1]])[0],
-            "sku": sku["sku"],
-            "area": round(plain.cover, 4),
-        }
-    return out
 
 
 def load(path: Path = EXCEPTIONS) -> dict[str, dict[Unit, dict]]:
@@ -101,7 +73,7 @@ def problems(measured: dict[Unit, dict], listed: dict[str, dict[Unit, dict]]) ->
 
 @functools.cache
 def _measured() -> dict[Unit, dict]:
-    return common_rows(scale.templates())
+    return pf.common_rows(scale.templates())
 
 
 def test_every_type_fills_half_its_area_or_is_a_listed_exception():
