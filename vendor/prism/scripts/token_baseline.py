@@ -13,7 +13,7 @@ Inputs:
   (``~/.claude/projects/<dir named after the checkout>``): every
   ``<session>/subagents/*.jsonl`` file is one dispatched agent, a top-level
   ``<session>.jsonl`` file whose first prompt opens with a v3 job's
-  ``BRIEF (<kind>) — elastic/prism`` line is one too (``JOB_BRIEF``; a sister
+  ``BRIEF (<kind>)`` line is one too (``JOB_BRIEF``; a sister
   repository's job is in neither table), and every other top-level file is a
   coordinator session (#16302);
 * merged pull requests from GitHub (``gh api graphql``), with their arm time,
@@ -115,8 +115,9 @@ from token_session_roles import (  # noqa: E402  (path set up just above)
     BRIEF_CHARS,
     JOB_ROLES,
     _message_text,
+    agent_files,  # noqa: F401  (re-exported to the readers of sub-agents alone)
+    agent_transcripts,
     coordinator_files,
-    job_files,
     session_role,
 )
 
@@ -820,10 +821,6 @@ def scan_coordinator(
             idle.setdefault(day, Usage()).add(request.usage)
         days[day] = (count + 1, usage)
     return days
-
-
-def agent_files(transcripts: Path) -> list[Path]:
-    return sorted(transcripts.glob("*/subagents/*.jsonl"))
 
 
 # --------------------------------------------------------------------------
@@ -2799,7 +2796,7 @@ def main(argv: list[str] | None = None) -> int:
         prs = fetch_prs(days[0], days[-1])
         opened = fetch_opened(days[0], days[-1])
         checked = set()
-    agents = scan_agents([*agent_files(transcripts), *job_files(transcripts)])
+    agents = scan_agents(agent_transcripts(transcripts))
     # A cited PR outside both fetches may have merged after the window; its
     # state keeps the agent that served it off abandoned.
     known = {pr["number"] for pr in prs} | {pr["number"] for pr in opened} | checked
