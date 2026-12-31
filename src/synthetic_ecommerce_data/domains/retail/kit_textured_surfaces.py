@@ -94,7 +94,7 @@ def wool(paint: str, fill: Fill, label: str | None, neckline: str = "crew") -> l
             f"M{x},{12 + abs(x - 200) / 8:.1f} L{x},{90 - abs(x - 200) / 3:.1f}"
             for x in range(158, 244, 7)
         )
-        fold = _line("M150,30 Q200,44 250,30", 1.6, ' stroke-opacity=".7"', seam)
+        fold = _line("M150,30 Q200,44 250,30", 1.6, ' class="neck-fold" stroke-opacity=".7"', seam)
     else:
         collar_ribs = " ".join(
             f"M{x0},{y0} L{x1},{y1} M{400 - x0},{y0} L{400 - x1},{y1}"
@@ -124,7 +124,7 @@ def wool(paint: str, fill: Fill, label: str | None, neckline: str = "crew") -> l
         *[p for d in (_CUFF, _mirror(_CUFF)) for p in _shaded(d, paint, "wool-light")],
         _path(_HEM, paint, 3.0, ' class="part-hem"'),
         f'<path d="{_HEM}" fill="url(#wool-light)"/>',
-        *([_path(inside, _shade(fill.base, 0.35), LW_DETAIL)] if inside else []),
+        *([_path(inside, _shade(fill.base, 0.35), LW_DETAIL, ' class="neck-inside"')] if inside else []),
         _path(collar, paint, 2.2, f' class="part-collar" data-neckline="{neckline}"'),
         f'<path d="{collar}" fill="url(#wool-light)"/>',
         fold,
@@ -227,7 +227,7 @@ def beaker(paint: str, fill: Fill, label: str | None) -> list[str]:
     """A baby's beaker: a two-handled cup with measure marks, under a screw lid with a soft spout."""
     lid = _tint(fill.base, 0.6)
     marks = " ".join(
-        f"M118,{y} L{140 if i % 2 else 132},{y}" for i, y in enumerate(range(200, 330, 22))
+        f"M118,{y} L{132 + 8 * (i % 2)},{y}" for i, y in enumerate(range(200, 330, 22))
     )
     return [
         _round("beaker-round", 0.46, 0.3),
