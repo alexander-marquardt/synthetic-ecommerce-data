@@ -54,6 +54,25 @@ fill is measured on the plain sheet, over every SKU of the built templates.
 
 ![Brogues, Running Shoes, Lipstick and Gift Bag, before (top) and after (bottom)](../images/textured-looks-1559-slice-3.png)
 
+Eight types of `kit_surfaces` are drawn by `kit_textured_surfaces` (gen#1193), measured the same
+way, and `tests/test_textured_surfaces_1193.py` holds them:
+
+| Type | Before | After |
+|---|---|---|
+| Pyjamas | 15% to 42% | 65% to 71% |
+| Jumper | 21% to 58% | 71% to 79% |
+| Mug | 39% | 62% |
+| Baby Beakers | 39% | 54% |
+| Apron | 42% | 56% |
+| Valances | 46% | 69% |
+| Tea Towels | 45% to 54% | 59% to 62% |
+| Wrapping Paper | 53% | 69% |
+
+Every picture of the eight was flat before; none is now. A Kitchen Roll shares `wrapping_paper` and
+keeps its flat drawing until its own redraw.
+
+![Pyjamas, Jumper, Mug and Baby Beakers, then Apron, Valances, Tea Towels and Wrapping Paper, each before (above) and after (below)](../images/textured-surfaces-1193.png)
+
 ## A look: one category of a shared shape
 
 A Tee is drawn by the same `tshirt` shape as a T-Shirt, and a Festive Bake by the same `cake` as a
