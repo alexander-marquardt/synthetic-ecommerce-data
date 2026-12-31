@@ -44,3 +44,36 @@ def test_a_drawing_measured_at_every_lean_reads_each_transform_once(
     assert len(read) <= elements + len(angles), (
         f"{len(read)} transform reads for {elements} elements"
     )
+
+
+ANGLES = [0, *(a for lean in ground_shadow.LEANS for a in (lean, -lean))]
+PATH = "M10,20 C10,-30 90,-30 90,20 A30,15 20 0 1 40,60 Z"
+
+
+@pytest.mark.parametrize(
+    ("drawn", "same"),
+    [
+        ('<rect x="5" y="7" width="80" height="30"/>', '<path d="M5,7 H85 V37 H5 Z"/>'),
+        (
+            f'<path transform="translate(30 10) rotate(20)" d="{PATH}"/>',
+            f'<g transform="translate(30 10) rotate(20)"><path d="{PATH}"/></g>',
+        ),
+        (f'<defs><path id="p" d="{PATH}"/></defs><use href="#p"/>', f'<path d="{PATH}"/>'),
+    ],
+    ids=["rect-is-its-corners", "own-transform-is-a-group's", "use-is-what-it-draws"],
+)
+def test_the_same_drawing_written_two_ways_reaches_the_same_at_every_lean(
+    drawn: str, same: str
+) -> None:
+    svg = '<svg xmlns="http://www.w3.org/2000/svg">{}</svg>'
+    assert sheet_extent.reaches(svg.format(drawn), ANGLES) == sheet_extent.reaches(
+        svg.format(same), ANGLES
+    )
+
+
+def test_a_clip_that_draws_nothing_lets_nothing_through() -> None:
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="e"/></defs>'
+        '<rect x="5" y="7" width="80" height="30" clip-path="url(#e)"/></svg>'
+    )
+    assert sheet_extent.reaches(svg, [0, 12]) == [(0.0, 0.0, 0.0, 0.0)] * 2
