@@ -114,7 +114,8 @@ def _words(svg: str) -> set[str]:
 
 def _food(rec: dict, sku: dict) -> str:
     """The food the build tells the drawing of ``sku``."""
-    return export.drawing_spec(rec, sku)["params"]["food"]
+    food: str = export.drawing_spec(rec, sku)["params"]["food"]
+    return food
 
 
 def _one_of_each() -> list[tuple[dict, dict]]:
