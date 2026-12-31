@@ -14,7 +14,8 @@ own drawing.
 up and to the right. **From 4 to 24** they stand in rows: the front row is full size and each row
 behind is 10% smaller and higher, so a six-pack is two in front with two more rows behind. A wide
 item takes fewer columns, and a tall one no more than a square would. A stack past the product's
-area on the sheet is scaled down as a whole and centered.
+area on the sheet is scaled down as a whole and centered. A shape in `pack_copies.RISING` (a toy car,
+gen#1197) steps up further, until the pack is the shape of the product's area.
 
 **Socks and knickers fan** (gen#734). In rows, socks read as a heap and knickers as a stepped pyramid,
 with most of each item hidden. A shop's listing lays them flat in one overlapped sweep, so `pack_copies.FANS`
