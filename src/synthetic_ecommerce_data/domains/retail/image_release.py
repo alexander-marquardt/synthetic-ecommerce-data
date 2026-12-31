@@ -4,7 +4,7 @@ Usage::
 
     uv run python -m synthetic_ecommerce_data.domains.retail.image_release \\
         --out out/images --archive out/images.tar.gz [--skus 20000] \\
-        [--industrial-catalog out/catalog-100k]
+        [--industrial-catalog out/catalog-100k] [--jobs 32]
     uv run python -m synthetic_ecommerce_data.domains.retail.image_release \\
         --lookup <image_url | product id | sku> --drawings out/drawings.jsonl.gz
 
@@ -35,6 +35,9 @@ release side by side.
   and written beside the archive as ``<archive>.content-sha256`` with the file
   count; the archive's own sha256 goes in ``<archive>.sha256``. The archive is
   :func:`..core.bundle.write_archive`'s: sorted members, zeroed times and owners.
+- THE POOL (gen#1375). The retail drawings render in ``--jobs`` worker processes (default:
+  the machine's CPU count), one task per record; the files, digest and archive are the bytes
+  a one-process run (``--jobs 1``) writes.
 
 Unlike the industrial bundle there is no committed ``images.jsonl`` to check
 the retail render against: the retail build is this folder's code, not a
@@ -55,7 +58,10 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import sys
+from collections.abc import Iterator
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -141,26 +147,53 @@ def drawing_for(path: Path, key: str) -> list[dict]:
     ]
 
 
-def image_files(recs: list[dict] | None = None) -> list[tuple[str, bytes]]:
+def image_files(recs: list[dict] | None = None, jobs: int = 1) -> list[tuple[str, bytes]]:
     """``(member path, svg bytes)`` for every SKU's own image file, sorted.
 
     Each drawing is rendered once, from its first SKU, and written to the file
     of every SKU that draws it. Raises ``ValueError`` when a ``drawing_id`` names
     two different colorway drawings: the id would then show one color's image
-    on another color's SKU.
+    on another color's SKU. ``jobs`` above 1 renders in a pool of that many
+    worker processes (gen#1375); the files are the same bytes either way.
     """
-    drawings: dict[str, tuple[dict, bytes]] = {}
-    files: list[tuple[str, bytes]] = []
-    for rec in records() if recs is None else recs:
-        for sku in rec["skus"]:
+    recs = records() if recs is None else recs
+    drawings: dict[str, dict] = {}
+    firsts: dict[int, list[int]] = {}
+    keyed: list[tuple[str, str]] = []
+    for at, rec in enumerate(recs):
+        for index, sku in enumerate(rec["skus"]):
             key = export.drawing_id(rec, sku)
             drawing = colorway_drawing(rec, sku)
             if key not in drawings:
-                drawings[key] = (drawing, render(rec, sku))
-            elif drawings[key][0] != drawing:
+                drawings[key] = drawing
+                firsts.setdefault(at, []).append(index)
+            elif drawings[key] != drawing:
                 raise ValueError(f"{key} names 2 different drawings ({sku['sku']})")
-            files.append((member_path(export.image_id(rec, sku)), drawings[key][1]))
-    return sorted(files)
+            keyed.append((member_path(export.image_id(rec, sku)), key))
+    tasks = [(recs[at], indexes) for at, indexes in firsts.items()]
+    svgs = dict(row for rows in _render_all(tasks, jobs) for row in rows)
+    return sorted((path, svgs[key]) for path, key in keyed)
+
+
+#: One pool task: a record and the indexes of the SKUs that draw its drawings first.
+_Task = tuple[dict, list[int]]
+
+
+def _render_firsts(task: _Task) -> list[tuple[str, bytes]]:
+    """``(drawing_id, svg bytes)`` of the SKUs at ``indexes`` in one record: one pool task."""
+    rec, indexes = task
+    return [(export.drawing_id(rec, rec["skus"][i]), render(rec, rec["skus"][i])) for i in indexes]
+
+
+def _render_all(tasks: list[_Task], jobs: int) -> Iterator[list[tuple[str, bytes]]]:
+    """:func:`_render_firsts` of every task, in this process or in ``jobs`` workers. A task is
+    one record, so each record is sent to a worker once, with the SKUs it draws first."""
+    if jobs <= 1:
+        yield from map(_render_firsts, tasks)
+        return
+    chunk = max(1, len(tasks) // (jobs * 8))
+    with ProcessPoolExecutor(max_workers=jobs) as pool:
+        yield from pool.map(_render_firsts, tasks, chunksize=chunk)
 
 
 def sku_urls(recs: list[dict]) -> list[tuple[str, str]]:
@@ -180,11 +213,24 @@ def industrial(catalog: Path) -> tuple[list[tuple[str, bytes]], list[tuple[str, 
     return bundle.rebuild(catalog), [(row["sku"], row["image_url"]) for row in rows]
 
 
+def _jobs(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("--jobs must be at least 1")
+    return value
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="image_release.py", description=__doc__.split("\n")[0])
     parser.add_argument("--out", type=Path, default=Path("out/images"))
     parser.add_argument("--archive", type=Path, default=None)
     parser.add_argument("--skus", type=scale._target, default=None)
+    parser.add_argument(
+        "--jobs",
+        type=_jobs,
+        default=os.cpu_count() or 1,
+        help="worker processes that render the drawings (default: the machine's CPU count)",
+    )
     parser.add_argument(
         "--industrial-catalog",
         type=Path,
@@ -211,7 +257,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"no image row names {args.lookup!r}", file=sys.stderr)
         return 0 if found else 1
     recs = records(args.skus)
-    files = image_files(recs)
+    files = image_files(recs, args.jobs)
     skus = sku_urls(recs)
     drawings = drawing_rows(recs)
     try:

@@ -16,8 +16,9 @@ Eyewear``, each beside its own place, which stays primary (the industrial protec
 them from :mod:`...industrial.multi_path`). A safety boot (gen#1519) is sold in a retailer's boots
 section and in a trade supplier's safety section: the men's and the women's sit at ``<Root> >
 Shoes > Boots > Safety Boots`` and are filed at :data:`FOOT_PROTECTION` too. A leather gardening
-glove is filed at Hand Protection > Work Gloves too (gen#1521). Those two industrial paths are only
-ever a second one for a retail product, so neither has a pair. Nothing else in the catalog is filed
+glove is filed at Hand Protection > Work Gloves too, and :mod:`...industrial.multi_path` files two
+kinds of industrial glove in a retail section (gen#1521). Foot Protection and Work Gloves are only
+ever a second path for a retail product, so neither has a pair. Nothing else in the catalog is filed
 twice yet.
 
 A pair is keyed by the path the build record sits at. The decoy mugs of :mod:`decor_rows` (an
