@@ -311,7 +311,8 @@ shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
-([textured-looks-1559](retail-prototype/textured-looks-1559.md)), body lotion, shower gel, hand wash,
+([textured-looks-1559](retail-prototype/textured-looks-1559.md)), each product sold as a pouch
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), body lotion, shower gel, hand wash,
 skin tint, face and body oil and perfume
 ([care-perfume-fill-1196](retail-prototype/care-perfume-fill-1196.md)), wall art, a painted canvas with a
 shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
