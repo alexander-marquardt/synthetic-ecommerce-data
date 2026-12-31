@@ -180,7 +180,8 @@ def _bottled(kind: str, shape: str = "bottle") -> list[dict]:
 
 @pytest.mark.parametrize("kind", BOTTLED)
 def test_every_bottled_sku_is_textured_fills_half_the_area_and_stays_on_the_sheet(kind):
-    short, checked = [], 0
+    short: list[tuple] = []
+    checked = 0
     for rec in _bottled(kind):
         assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
@@ -209,7 +210,7 @@ def test_another_type_of_the_shape_keeps_its_pictures(category):
 
 
 def test_no_two_bottled_types_share_a_drawing():
-    shapes = {}
+    shapes: dict[bytes, list[str]] = {}
     for kind in BOTTLED:
         rec = _bottled(kind)[0]
         drawing = rec["drawing"] | {"base": "#808080", "accent": "#ffffff", "label": "X"}

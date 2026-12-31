@@ -49,6 +49,7 @@ from synthetic_ecommerce_data.domains.retail.kit_appliances import _shadow
 from synthetic_ecommerce_data.domains.retail.kit_bottle_parts import (
     FLAT_LIGHT,
     ROUND_LIGHT,
+    Step,
     carton,
     cork,
     glass,
@@ -425,6 +426,7 @@ def sauce(paint: str, fill: Fill, label: str | None) -> list[str]:
     sauce is thick, upright under a flip top where it pours."""
     cx = 200
     cap = CAPS.get(label or "", _shade(paint, 0.55))
+    side: tuple[Step, ...]
     if label in THICK:
         side = (
             ((82, 30), (102, 50)),
