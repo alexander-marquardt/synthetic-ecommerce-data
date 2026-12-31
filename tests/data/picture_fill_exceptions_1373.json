@@ -430,6 +430,7 @@
     {"kit": "kit_household", "type": "Drying Racks", "shape": "clothes_airer", "area": 0.186, "test": "tests/test_tableware_fill_1208.py"},
     {"kit": "kit_tableware", "type": "Glassware", "shape": "drinking_glass", "area": 0.4657, "test": "tests/test_tableware_fill_1208.py"},
     {"kit": "kit_tableware", "type": "Kitchen Knife", "shape": "kitchen_knife", "area": 0.2509, "test": "tests/test_tableware_fill_1208.py"},
+    {"kit": "kit_textured_swimwear", "type": "Swimsuit", "shape": "swimsuit", "area": 0.4132, "test": "tests/test_swimwear_fill_1200.py"},
     {"kit": "kit_toy_word_decoys", "type": "Caulking Gun", "shape": "caulking_gun", "area": 0.2523, "test": "tests/test_toys_fill_1209.py"},
     {"kit": "kit_toys_craft", "type": "Ride-On Toy", "shape": "ride_on", "area": 0.2929, "test": "tests/test_toys_fill_1209.py"},
     {"kit": "kit_utensils", "type": "Kitchen Utensil", "shape": "kitchen_utensil", "area": 0.1772, "test": "tests/test_tableware_fill_1208.py"},

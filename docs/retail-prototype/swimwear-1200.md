@@ -23,8 +23,8 @@ has a fine light line inside its outline. What the record states is drawn:
   suit with short or long sleeves. A UPF suit has a sun badge, a nappy friendly one doubled leg bands.
 - **Cover-ups**: a V neck kaftan, mini, midi or maxi, in slubbed cotton or pleated voile (the row's
   `fabric` is now a drawing param).
-- **Changing robes**: hip, knee or full length, with a pale fleece or towelling lining in the hood
-  and cuffs. A waterproof one has a storm flap with press studs.
+- **Changing robes**: hip, knee or full length, with a raised hood round a deep opening, and a pale
+  fleece or towelling lining in the hood and cuffs. A waterproof one has a storm flap with press studs.
 
 A part a title names (straps, a waistband, a hem) is colored on the drawing's own outline, with its
 stitching over the color. A swimsuit's hem is its gusset. The smallest size is drawn at 88/90 of the
@@ -32,18 +32,31 @@ largest (`size_ladder.BOTTOMS`).
 
 | Type | SKUs | Fill before | Fill now |
 | --- | --- | --- | --- |
-| Bikini Bottoms | 222 | 4.5% to 26.2% | 56.8% to 74.2% |
+| Bikini Bottoms | 222 | 4.5% to 26.2% | 43.9% to 63.2% |
 | Bikini Top | 294 | 2.2% to 12.8% | 55.8% to 63.5% |
-| Changing Robe | 170 | 12.3% to 49.2% | 56.5% to 63.7% |
-| Cover-Up | 170 | 10.6% to 41.2% | 57.8% to 64.8% |
-| Kids Swimsuit | 161 | 7.5% to 26.4% | 62.0% to 66.7% |
-| Swim Bottoms | 198 | 6.5% to 24.2% | 63.8% to 76.6% |
+| Changing Robe | 170 | 12.3% to 49.2% | 41.6% to 61.8% |
+| Cover-Up | 170 | 10.6% to 41.2% | 47.4% to 65.2% |
+| Kids Swimsuit | 161 | 7.5% to 26.4% | 51.4% to 66.7% |
+| Swim Bottoms | 198 | 6.5% to 24.2% | 52.4% to 65.1% |
 | Swim Shorts | 205 | 9.6% to 46.7% | 71.7% to 80.2% |
-| Swimsuit | 1,392 | 6.9% to 22.2% | 56.4% to 62.1% |
-| Tankini | 192 | 5.4% to 27.1% | 55.4% to 61.8% |
+| Swimsuit | 1,392 | 6.9% to 22.2% | 38.4% to 42.3% |
+| Tankini | 192 | 5.4% to 27.1% | 51.4% to 58.8% |
 
 The fill is measured on the plain sheet, over every SKU of the built templates; none is sold in a
-pack. None is flat now, and none needs a floor of its own. `tests/test_retail_swimwear_212.py` holds
-every picture of the nine types to a highlight, a shadow and 50%.
+pack, and none is flat now.
+
+**A garment keeps its true proportions**, so some have a floor of their own under 50%. A first
+version stretched them to fill the square, and a full-length robe then looked like a short jacket.
+`FLOORS` in `tests/test_swimwear_fill_1200.py` names each:
+
+| Garment | Floor | Why |
+| --- | --- | --- |
+| Swimsuit | 38% | one and a half times as long as it is wide, with a bare neck and legs |
+| Bikini bottoms, mid and low rise | 48% and 43% | wide and short, and cut away at the legs |
+| Maxi kaftan | 47% | ankle length, about 1.4 times as long as its sleeves are wide |
+| Full-length changing robe | 41% | long and narrow under a raised hood |
+
+`PROPORTIONS` there bounds the height of a garment over its width, so it cannot be stretched to fill
+the square again. Every other picture is held to 50%, and all of them to a highlight and a shadow.
 
 ![Two SKUs or more of most of the nine types, before (top) and after (bottom)](../images/swimwear-1200.png)

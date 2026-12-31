@@ -16,6 +16,7 @@ filled ribbons, not strokes.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 from synthetic_ecommerce_data.domains.retail.kit import (
@@ -168,6 +169,24 @@ def _across(points: Sequence[Point]) -> list[Point]:
     return [(400 - x, y) for x, y in points]
 
 
+def _at_width(parts: list[str], share: float) -> list[str]:
+    """``parts``, plotted on the whole sheet, at ``share`` of that width: a long garment keeps its
+    true proportions. Outlines and stitches keep their thickness, and a cloth's weave its scale."""
+
+    def nearer(x: str) -> str:
+        return f"{round(200 + share * (float(x) - 200), 1):g}"
+
+    def drawn(part: str) -> str:
+        if part.startswith(("<pattern", "<linearGradient")):
+            return part
+        part = re.sub(r' d="([^"]+)"', lambda d: f' d="{re.sub(r"(-?[0-9.]+),", lambda x: nearer(x[1]) + ",", d[1])}"', part)
+        part = re.sub(r' cx="([^"]+)"', lambda x: f' cx="{nearer(x[1])}"', part)
+        part = re.sub(r' rx="([0-9.]+)" ry=', lambda x: f' rx="{float(x[1]) * share:.1f}" ry=', part)
+        return re.sub(r'<rect x="([^"]+)" y="([^"]+)" width="([^"]+)"', lambda x: f'<rect x="{nearer(x[1])}" y="{x[2]}" width="{float(x[3]) * share:.1f}"', part)
+
+    return [drawn(part) for part in parts]
+
+
 def _care_label(x: float, y: float) -> list[str]:
     """The woven label sewn inside a neck or a waist, with no words on it."""
     return [
@@ -210,6 +229,8 @@ _NECKS = {
 }
 #: leg cut -> (hip y, hip x, the front leg curve's pull x and y, the back's)
 _LEGS = {"regular": (276, 42, 104, 284, 72, 322), "high": (238, 38, 116, 240, 68, 292)}
+#: A one piece is about two thirds as wide as it is long.
+_SUIT_WIDTH = 0.68
 #: cut -> a padded cup, its upper edge along the neck and the arm
 _CUPS = {
     "scoop": "M94,122 Q74,144 72,166 Q82,208 134,208 Q182,204 192,152 Q150,146 132,122 Z",
@@ -292,7 +313,7 @@ def swimsuit(
     bind = f"M{hx + 10},{hy - 6} Q{qx + 10},{qy - 8} 171,346"
     for d in (bind, _mirror(bind)):
         out.append(_g("leg-opening", [_stitched(d, fill, 1.5)]))
-    return [*out, *straps]
+    return _at_width([*out, *straps], _SUIT_WIDTH)
 
 
 def _backwards(half: str, down: str) -> str:
@@ -441,11 +462,11 @@ def bikini_top(paint: str, fill: Fill, label: str | None, top_shape: str = "tria
 #: rise or cut -> (waist y, waist half-width, hip y, hip half-width, foot y, gusset half-width, the
 #: front leg curve's pull x and y from the middle, the back's, how far the front dips)
 _BRIEFS = {
-    "high": (38, 138, 208, 168, 352, 46, 84, 226, 128, 256, 8),
-    "mid": (66, 156, 192, 171, 350, 46, 82, 214, 130, 248, 11),
-    "low": (92, 164, 164, 171, 348, 46, 82, 196, 134, 240, 14),
-    "bikini": (70, 160, 176, 171, 350, 48, 84, 206, 132, 246, 12),
-    "high_waisted": (34, 136, 214, 170, 352, 50, 90, 232, 132, 260, 7),
+    "high": (58, 126, 222, 168, 338, 34, 70, 236, 108, 262, 8),
+    "mid": (84, 150, 188, 171, 330, 34, 68, 206, 108, 234, 11),
+    "low": (104, 162, 166, 171, 322, 34, 66, 186, 108, 218, 14),
+    "bikini": (84, 154, 182, 171, 330, 36, 70, 200, 110, 230, 12),
+    "high_waisted": (54, 124, 226, 168, 340, 36, 74, 240, 110, 266, 7),
 }
 
 
@@ -534,8 +555,8 @@ def swim_bottoms(paint: str, fill: Fill, label: str | None, cut: str = "bikini")
     deep = 46 if high else 26
     out = [_light(_LIGHT), tricot, _shadow(200, 354, 112), *body, *_care_label(200, wy - 7)]
     out.append(_g("waistband", _top_band(wy, ww, deep, dip, deep * (hw - ww) / (hy - wy), paint, fill, web)))
-    foot = 296 if high else 294
-    panel = f"M{200 - ww * 0.5:g},{wy + deep + dip * 1.5:g} Q{200 - ww * 0.42:g},{(wy + foot) / 2 + 20:g} 150,{foot}"
+    foot = 286 if high else 276  # where the panels meet the gusset
+    panel = f"M{200 - ww * 0.5:g},{wy + deep + dip * 1.5:g} Q{200 - ww * 0.42:g},{(wy + foot) / 2 + 10:g} 164,{foot}"
     for d in (panel, _mirror(panel)):
         out.append(_line(d, 1.8, "", _seam(fill)))
     for d in (bind, _mirror(bind)):
@@ -551,9 +572,9 @@ def swim_bottoms(paint: str, fill: Fill, label: str | None, cut: str = "bikini")
 
 #: length -> (strap top, neck y, underarm y, bust half-width, hem y, hem half-width)
 _TANKINIS = {
-    "crop": (44, 104, 164, 164, 330, 128),
-    "hip": (34, 98, 158, 152, 346, 127),
-    "long": (28, 86, 140, 136, 358, 128),
+    "crop": (44, 104, 164, 156, 322, 128),
+    "hip": (28, 86, 140, 126, 354, 128),
+    "long": (26, 74, 122, 108, 360, 120),
 }
 
 
@@ -743,7 +764,7 @@ def kids_swimsuit(paint: str, fill: Fill, label: str | None, sleeve: str = "none
             f'<circle cx="{x}" cy="{y}" r="10" fill="#f6b23c" stroke="{INK}" stroke-width="1.4"/>',
             _line(rays, 2.4, "", "#d98a1c"),
         ]))  # fmt: skip
-    return out
+    return out if long_ or short else _at_width(out, 0.83)
 
 
 # --------------------------------------------------------------------------
@@ -753,8 +774,8 @@ def kids_swimsuit(paint: str, fill: Fill, label: str | None, sleeve: str = "none
 #: length -> (shoulder y, chest half-width, hem y, hem half-width, cuff: outer x, top y, bottom y)
 _COVERS = {
     "mini": (54, 104, 326, 128, 30, 160, 246),
-    "midi": (40, 88, 346, 128, 34, 128, 204),
-    "maxi": (30, 74, 358, 126, 52, 104, 168),
+    "midi": (36, 88, 354, 116, 34, 124, 200),
+    "maxi": (28, 84, 360, 122, 40, 112, 184),
 }
 
 
@@ -768,7 +789,7 @@ def cover_up(paint: str, fill: Fill, label: str | None, length: str = "midi", fa
     arm = y + 96
     out = [_light(_LIGHT), weave, _shadow(200, hem + 8, 124)]
     sleeve = f"M138,{y + 5} Q{(138 + cx) / 2 + 6:g},{(y + cy) / 2 - 12:g} {cx},{cy} Q{cx + 4},{(cy + cb) / 2:g} {cx + 26},{cb} Q{(cx + 26 + 200 - cw) / 2 + 6:g},{cb - 14} {200 - cw + 2},{arm} Z"
-    cuff = f"M{cx},{cy} Q{cx + 4},{(cy + cb) / 2:g} {cx + 26},{cb} L{cx + 40},{cb - 7} Q{cx + 20},{(cy + cb) / 2 - 4:g} {cx + 13},{cy - 9} Z"
+    cuff = f"M{cx},{cy} Q{cx + 4},{(cy + cb) / 2:g} {cx + 26},{cb} L{cx + 38},{cb - 12} Q{cx + 20},{(cy + cb) / 2 - 4:g} {cx + 13},{cy - 9} Z"
     fold = f"M{(138 + cx) / 2 + 14:g},{(y + cy) / 2 + 4:g} Q{(150 + cx) / 2:g},{cy + 12} {cx + 34},{cb - 16} Q{(cx + 170) / 2:g},{cy + 26} {(150 + cx) / 2 + 22:g},{(y + cy) / 2 + 6:g} Z"
     for flip in (lambda p: p, _mirror):
         out.append(_g("sleeve", [
@@ -798,18 +819,20 @@ def cover_up(paint: str, fill: Fill, label: str | None, length: str = "midi", fa
         out += [_path(_ribbon(pts, 4), trim, 1.2), _path(f"M{tx - 5},{ty - 2} L{tx + 5},{ty - 2} L{tx + 8},{ty + 24} L{tx - 8},{ty + 24} Z", trim, 1.4), _line(f"M{tx - 2},{ty + 4} L{tx - 3},{ty + 23} M{tx + 2},{ty + 4} L{tx + 3},{ty + 23}", 0.9, "", _seam(fill))]
     fx = _half_at(((200 - cw, arm), (196 - cw, (arm + hem) / 2), (200 - hw, hem)), hem - 20)
     band = f"M{200 - fx:.1f},{hem - 20} Q200,{hem - 3} {200 + fx:.1f},{hem - 20} L{200 + hw},{hem} Q200,{hem + 16} {200 - hw},{hem} Z"
-    return [*out, *_cloth(band, paint, web, "hem", 2), _stitched(f"M{206 - hw},{hem - 14} Q200,{hem + 3} {194 + hw},{hem - 14} M{206 - hw},{hem - 5} Q200,{hem + 11} {194 + hw},{hem - 5}", fill, part="hem")]
+    out += [*_cloth(band, paint, web, "hem", 2), _stitched(f"M{206 - hw},{hem - 14} Q200,{hem + 3} {194 + hw},{hem - 14} M{206 - hw},{hem - 5} Q200,{hem + 11} {194 + hw},{hem - 5}", fill, part="hem")]
+    return _at_width(out, 0.76) if length == "maxi" else out
 
 
 # --------------------------------------------------------------------------
 # Changing robe
 # --------------------------------------------------------------------------
 
-#: length -> (hood top, shoulder y, chest half-width, hem y, hem half-width, cuff: outer x, top y, bottom y)
+#: length -> (hood top, shoulder y, chest half-width, hem y, hem half-width, cuff: outer x, top y,
+#: bottom y, shoulder half-width, hood half-width)
 _ROBES = {
-    "hip": (38, 122, 112, 330, 124, 30, 252, 292),
-    "knee": (28, 104, 100, 346, 126, 32, 226, 264),
-    "full": (26, 92, 88, 358, 124, 48, 196, 230),
+    "hip": (26, 124, 102, 350, 112, 30, 258, 296, 64, 56),
+    "knee": (24, 104, 80, 360, 93, 50, 232, 264, 54, 47),
+    "full": (23, 90, 64, 362, 78, 82, 204, 232, 44, 39),
 }
 
 
@@ -823,17 +846,17 @@ def changing_robe(
     pale = fill.base.lower() in _WHITES
     soft = Fill("solid", _shade(fill.base, 0.12) if pale else _tint(fill.base, 0.62), fill.accent, fill.third)
     pile, pile_web = _weave("fleece" if lining == "fleece" else "towelling", soft)
-    top, y, cw, hem, hw, cx, cy, cb = _ROBES.get(length, _ROBES["knee"])
+    top, y, cw, hem, hw, cx, cy, cb, sh, u = _ROBES.get(length, _ROBES["knee"])
     arm = y + 74
     out = [_light(_LIGHT), shell, pile, _shadow(200, hem + 8, 124)]
-    sleeve = f"M142,{y + 2} Q{(142 + cx) / 2:g},{y + 12} {cx + 18},{(y + cy) / 2 + 4:g} L{cx},{cy + 14} Q{cx + 20},{cb} {cx + 54},{cb - 2} L{202 - cw},{arm + 6} Z"
+    sleeve = f"M{206 - sh},{y + 2} Q{(206 - sh + cx) / 2:g},{y + 12} {cx + 18},{(y + cy) / 2 + 4:g} L{cx},{cy + 14} Q{cx + 20},{cb} {cx + 54},{cb - 2} L{202 - cw},{arm + 6} Z"
     cuff = f"M{cx},{cy + 14} Q{cx + 20},{cb} {cx + 54},{cb - 2} L{cx + 57},{cb - 16} Q{cx + 26},{cb - 16} {cx + 5},{cy} Z"
     crease = f"M{200 - cw - 4},{arm - 8} Q{(200 - cw + cx) / 2 + 12:g},{(arm + cb) / 2 - 12:g} {cx + 46},{cb - 24} Q{(200 - cw + cx) / 2 + 4:g},{(arm + cb) / 2 - 24:g} {200 - cw - 4},{arm - 22} Z"
     for flip in (lambda p: p, _mirror):
         out.append(_g("sleeve", [
             *_cloth(flip(sleeve), paint, web), _dim(flip(crease), 0.11), *_cloth(flip(cuff), soft.base, pile_web, width=2), *_edge(flip(sleeve), fill),
         ]))  # fmt: skip
-    body = f"M152,{y - 8} L136,{y + 4} Q{198 - cw},{y + 40} {200 - cw},{arm} Q{198 - cw},{(arm + hem) / 2:g} {200 - hw},{hem} Q200,{hem + 14} {200 + hw},{hem} Q{202 + cw},{(arm + hem) / 2:g} {200 + cw},{arm} Q{202 + cw},{y + 40} 264,{y + 4} L248,{y - 8} Q200,{y + 34} 152,{y - 8} Z"
+    body = f"M{216 - sh},{y - 8} L{200 - sh},{y + 4} Q{198 - cw},{y + 40} {200 - cw},{arm} Q{198 - cw},{(arm + hem) / 2:g} {200 - hw},{hem} Q200,{hem + 14} {200 + hw},{hem} Q{202 + cw},{(arm + hem) / 2:g} {200 + cw},{arm} Q{202 + cw},{y + 40} {200 + sh},{y + 4} L{184 + sh},{y - 8} Q200,{y + 34} {216 - sh},{y - 8} Z"
     out += _cloth(body, paint, web)
     out += [
         _dim(f"M{200 + cw},{arm} Q{202 + cw},{(arm + hem) / 2:g} {200 + hw},{hem} L{168 + hw},{hem + 4} Q{176 + cw},{(arm + hem) / 2:g} {180 + cw},{arm - 4} Z", 0.09),
@@ -841,21 +864,31 @@ def changing_robe(
         _dim(f"M{206 + cw * 0.42:g},{hem + 6} Q{200 + cw * 0.34:g},{(arm + hem) / 2 + 20:g} {200 + cw * 0.52:g},{arm + 40} Q{218 + cw * 0.36:g},{(arm + hem) / 2 + 30:g} {226 + cw * 0.42:g},{hem + 5} Z", 0.09),
         _highlight(f"M{214 - cw},{arm + 6} Q{211 - cw},{(arm + hem) / 2:g} {215 - hw},{hem - 30}", 7, 0.36),
     ]
-    side = f"M136,{y + 4} Q{198 - cw},{y + 40} {200 - cw},{arm} Q{198 - cw},{(arm + hem) / 2:g} {200 - hw},{hem}"
+    side = f"M{200 - sh},{y + 4} Q{198 - cw},{y + 40} {200 - cw},{arm} Q{198 - cw},{(arm + hem) / 2:g} {200 - hw},{hem}"
     out += [*_edge(side, fill), *_edge(_mirror(side), fill)]
     # the hood: its shell, and the pile inside it down to the open neck
-    hood = f"M150,{y - 2} Q126,{(top + y) / 2 - 4:g} 146,{top + 22} Q168,{top} 200,{top} Q232,{top} 254,{top + 22} Q274,{(top + y) / 2 - 4:g} 250,{y - 2} Q230,{y + 26} 200,{y + 34} Q170,{y + 26} 150,{y - 2} Z"
-    face = f"M200,{y + 46} Q166,{y + 14} 160,{(top + y) / 2 + 8:g} Q160,{top + 20} 200,{top + 17} Q240,{top + 20} 240,{(top + y) / 2 + 8:g} Q234,{y + 14} 200,{y + 46} Z"
-    out.append(_g("hood", [*_cloth(hood, paint, web), *_edge(hood, fill), _highlight(f"M148,{(top + y) / 2 - 2:g} Q150,{top + 24} 178,{top + 9}", 5, 0.34)]))
-    out.append(_g("lining", [
-        *_cloth(face, soft.base, pile_web, width=2.4),
-        _dim(f"M168,{(top + y) / 2 + 6:g} Q170,{top + 30} 200,{top + 27} Q230,{top + 30} 232,{(top + y) / 2 + 6:g} Q226,{y + 6} 200,{y + 30} Q174,{y + 6} 168,{(top + y) / 2 + 6:g} Z", 0.12),
+    h = y - top
+    crown = f"C{200 - 1.22 * u:.1f},{y - 0.36 * h:.1f} {200 - 1.12 * u:.1f},{top} 200,{top} C{200 + 1.12 * u:.1f},{top} {200 + 1.22 * u:.1f},{y - 0.36 * h:.1f}"
+    hood = f"M{200 - 0.8 * u:.1f},{y + 4} {crown} {200 + 0.8 * u:.1f},{y + 4} Q200,{y + 38} {200 - 0.8 * u:.1f},{y + 4} Z"
+    rim = f"M{200 - 0.36 * u:.1f},{y + 8} C{200 - 0.98 * u:.1f},{y - 0.3 * h:.1f} {200 - 0.8 * u:.1f},{top + 0.2 * h:.1f} 200,{top + 0.2 * h:.1f} C{200 + 0.8 * u:.1f},{top + 0.2 * h:.1f} {200 + 0.98 * u:.1f},{y - 0.3 * h:.1f} {200 + 0.36 * u:.1f},{y + 8}"
+    out.append(_g("hood", [
+        *_cloth(hood, paint, web), *_edge(hood, fill),
+        _highlight(f"M{200 - 0.86 * u:.1f},{y - 0.42 * h:.1f} Q{200 - 0.8 * u:.1f},{top + 0.16 * h:.1f} {200 - 0.3 * u:.1f},{top + 0.09 * h:.1f}", 5, 0.34),
+        _dim(f"M200,{top} C{200 + 1.12 * u:.1f},{top} {200 + 1.22 * u:.1f},{y - 0.36 * h:.1f} {200 + 0.8 * u:.1f},{y + 4} L{200 + 0.4 * u:.1f},{y + 12} C{200 + 1.02 * u:.1f},{y - 0.3 * h:.1f} {200 + 0.84 * u:.1f},{top + 0.2 * h:.1f} 200,{top + 0.16 * h:.1f} Z", 0.1),
     ]))  # fmt: skip
-    out += _care_label(200, (top + y) / 2 - 2)
-    for pts in ([(172, y + 22), (166, y + 44), (170, y + 66)], [(228, y + 22), (234, y + 44), (230, y + 62)]):
+    # the way in: the pile at the back of the hood, in the shade of its rim, with its middle seam
+    out.append(_g("lining", [
+        *_cloth(f"{rim} Q200,{y + 32} {200 - 0.36 * u:.1f},{y + 8} Z", soft.base, pile_web, width=2.8),
+        _dim(f"{rim} C{200 + 0.62 * u:.1f},{y - 0.3 * h:.1f} {200 + 0.52 * u:.1f},{top + 0.36 * h:.1f} 200,{top + 0.36 * h:.1f} C{200 - 0.52 * u:.1f},{top + 0.36 * h:.1f} {200 - 0.62 * u:.1f},{y - 0.3 * h:.1f} {200 - 0.36 * u:.1f},{y + 8} Z", 0.24),
+        _line(f"M200,{top + 0.36 * h:.1f} L200,{y - 16}", 1.4, "", _shade(soft.base, 0.3)),
+    ]))  # fmt: skip
+    outer = rim.replace(f"{y + 8}", f"{y + 14}")
+    out.append(_stitched(re.sub(r"(-?[0-9.]+),", lambda x: f"{200 + 1.16 * (float(x[1]) - 200):.1f},", outer).replace(f",{top + 0.2 * h:.1f}", f",{top + 0.14 * h:.1f}"), fill))
+    out += _care_label(200, y - 14)
+    for pts in ([(200 - 0.5 * u, y + 16), (195 - 0.6 * u, y + 40), (200 - 0.55 * u, y + 62)], [(200 + 0.5 * u, y + 16), (205 + 0.6 * u, y + 40), (200 + 0.55 * u, y + 58)]):
         ex, ey = pts[-1]
         out += [_path(_ribbon(pts, 5), "#f3f1ea", 1.2), _path(_ribbon([(ex, ey - 2), (ex, ey + 12)], 7), _METAL, 1.2)]
-    neck = y + 46
+    neck = y + 24
     out += [_line(f"M200,{neck} L200,{hem + 6}", 6, "", INK), _line(f"M200,{neck + 1} L200,{hem + 5}", 3.4, ' stroke-dasharray="2.4 2"', _METAL)]
     if waterproof == "yes":
         flap = f"M200,{neck + 6} L224,{neck + 2} L224,{hem + 5} L200,{hem + 6} Z"

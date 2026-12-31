@@ -30,10 +30,11 @@ from synthetic_ecommerce_data.domains.retail import (
     house_styles,
     image_release,
     kit,
+    kit_textured_swimwear,
     scale,
-    sheet_extent,
     type_registry,
 )
+from test_swimwear_fill_1200 import RED, _box, _drawn, _floor, _parts
 
 #: Each spec key, its product type, and every key attribute the issue lists for it, by the export
 #: key. Size, color and audience are pinned as well as the listed ones.
@@ -207,6 +208,17 @@ def test_a_seam_shows_on_a_dark_and_on_a_pale_cloth() -> None:
         assert {_light(t) > _light(base) for t in threads} == {lighter}, base
 
 
+def test_a_band_across_a_garment_ends_on_its_side_curve() -> None:
+    """A side from 100 to 60 off the middle, straight or bowed, read halfway and at its foot."""
+    straight = ((100, 0), (140, 100))
+    bowed = ((100, 0), (100, 50), (140, 100))
+    assert kit_textured_swimwear._point(straight, 0.25) == (110, 25)
+    assert kit_textured_swimwear._point(bowed, 0.5) == (110, 50)
+    assert kit_textured_swimwear._half_at(straight, 50) == pytest.approx(80, abs=0.01)
+    assert kit_textured_swimwear._half_at(bowed, 50) == pytest.approx(90, abs=0.01)
+    assert kit_textured_swimwear._half_at(bowed, 100) == pytest.approx(60, abs=0.01)
+
+
 def test_every_param_axis_changes_the_drawing() -> None:
     """Two readings of one axis draw differently, so a style's param is not decoration."""
     pairs = [
@@ -290,7 +302,6 @@ FEWEST = {
     "Swimsuit": 300, "Bikini Top": 200, "Bikini Bottoms": 150, "Swim Bottoms": 140, "Tankini": 140,
     "Swim Shorts": 150, "Kids Swimsuit": 120, "Cover-Up": 120, "Changing Robe": 120,
 }  # fmt: skip
-RED = "#cc2222"
 WHITE_ON_RED = kit.Fill("solid", RED, "#ffffff", "#ffffff")
 
 
@@ -309,17 +320,8 @@ def _plain(rec: dict, sku: dict) -> bytes:
     return image_release.render(rec, sku, styled=False)
 
 
-def _drawn(shape: str, base: str = RED, **params: str) -> str:
-    return kit.render(shape, kit.Fill("solid", base, "#ffffff", "#ffffff"), params=params)
-
-
 def _light(color: str) -> int:
     return sum(int(color[i : i + 2], 16) for i in (1, 3, 5))
-
-
-def _parts(cls: str, svg: str) -> list[str]:
-    """What is drawn in each group marked ``cls``."""
-    return re.findall(rf'<g class="{cls}">(.*?)</g>', svg)
 
 
 @pytest.mark.parametrize("ptype", FEWEST)
@@ -330,7 +332,7 @@ def test_every_picture_is_textured_and_fills_half_the_product_area(ptype: str) -
     for rec, sku in pairs:
         svg = _plain(rec, sku)
         got = pf.measure(svg, pf.TURN_AREA)
-        if got.cover < 0.5 or not got.highlight or not got.shadow or got.flat:
+        if got.cover < _floor(ptype, rec, sku) or not got.highlight or not got.shadow or got.flat:
             short.append((sku["sku"], got))
         if b'class="pack-copy"' in svg:
             short.append((sku["sku"], "is not sold in a pack"))
@@ -344,14 +346,7 @@ def test_no_garment_reaches_past_the_product_area(ptype: str) -> None:
     past = []
     for title, (rec, sku) in {rec["title"]: (rec, sku) for rec, sku in pairs}.items():
         params = export.colorway_drawing(rec, sku).get("params", {})
-        svg = re.sub(
-            r'<rect width="400".*?/>|<rect x="6".*?/>',
-            "",
-            _drawn(rec["drawing"]["shape"], **params),
-        )
-        box = sheet_extent.reach(re.sub(r'<ellipse class="ground".*?/>', "", svg))
-        assert box, title
-        x0, y0, x1, y1 = box
+        x0, y0, x1, y1 = _box(_drawn(rec["drawing"]["shape"], **params))
         if x0 < 24 or y0 < 22 or x1 > 376 or y1 > 370:
             past.append((title, x0, y0, x1, y1))
     assert past == []
@@ -439,6 +434,45 @@ def test_a_swimsuits_cut_and_its_pads_are_drawn() -> None:
         left, right = _parts("cup", _drawn("swimsuit", cut=cut, padded="yes"))
         outlines = [re.findall(r' d="([^"]+)"', side)[0] for side in (left, right)]
         assert (kit._mirror(outlines[0]) == outlines[1]) is mirrored, cut
+
+
+def test_a_high_leg_is_cut_higher_than_a_regular_one() -> None:
+    top = {}
+    for leg in ("regular", "high"):
+        binding = re.findall(
+            r' d="M[^,]+,(\d+)', _parts("leg-opening", _drawn("swimsuit", leg=leg))[0]
+        )
+        top[leg] = int(binding[0])
+    assert top == {"regular": 270, "high": 232}
+
+
+def test_a_dark_swimsuits_neck_is_edged_on_both_sides_but_on_one_shoulder_once() -> None:
+    edge = 'stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.5"'
+    lines = {c: _drawn("swimsuit", "#22222a", cut=c).count(edge) for c in ("scoop", "one_shoulder")}
+    # two sides and two legs, and the neck
+    assert lines == {"scoop": 6, "one_shoulder": 5}
+
+
+def test_a_halter_has_a_low_back_and_no_cloth_behind_its_neck() -> None:
+    """The lined back, drawn first, starts at its middle: low under a halter's bare neck."""
+    top = {}
+    for cut in ("scoop", "plunge", "halter"):
+        lined = re.findall(r'<path d="M200,(\d+)', _drawn("swimsuit", cut=cut))
+        top[cut] = int(lined[0])
+    assert top == {"scoop": 112, "plunge": 112, "halter": 176}
+
+
+def test_the_two_halves_of_a_swimsuit_and_of_a_triangle_top_mirror_each_other() -> None:
+    """Each half's outline and seams are the other's turned over; only the light is not."""
+    for svg in (_drawn("swimsuit", padded="yes"), _drawn("bikini_top", top_shape="triangle")):
+        halves = [
+            [_box(f'<svg xmlns="http://www.w3.org/2000/svg"><path d="{d}"/></svg>')
+             for d in re.findall(r' d="([^"]+)"', cup)]
+            for cup in _parts("cup", svg)
+        ]  # fmt: skip
+        left, right = halves
+        assert left and len(left) == len(right)
+        assert max(b[2] for b in left) <= 200.5 and min(b[0] for b in right) >= 199.5
 
 
 def test_each_shape_of_bikini_top_and_each_padding_has_its_own_drawing() -> None:
