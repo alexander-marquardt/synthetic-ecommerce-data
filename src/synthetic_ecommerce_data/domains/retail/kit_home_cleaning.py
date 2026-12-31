@@ -7,9 +7,9 @@ and its accent the closure. What a label shows is what the product cleans.
 ==================  =======================================  ===============================
 look                the pack                                 on its label
 ==================  =======================================  ===============================
-wall plug-in        a wall unit, its refill bottle in it     a blossom
-aerosol             a steel can beside its cap               a blossom in the spray
-room mist           a clear bottle, a fine-mist pump         a cut bergamot
+wall plug-in        a wall unit, its refill bottle in it     curls of scent
+aerosol             a steel can beside its cap               curls of scent
+room mist           a clear bottle, a fine-mist pump         an armchair, curls of scent
 bath spray          a waisted trigger bottle, a foam nozzle  a bath under a shower
 limescale gel       a bottle with a bent neck                a tap with a drip of gel
 kitchen spray       a square-shouldered trigger bottle       a pan and a wiped arc
@@ -17,7 +17,7 @@ worktop spray       a clear round trigger bottle             cut lemons
 stain spray         a flat trigger bottle                    a spilled glass of red wine
 glass refill        a square bottle, a screw cap             a window, a recycling loop
 window concentrate  a stout bottle under a measuring cap     a bucket and squeegee
-soap pump           a clear bottle, a lotion pump            a pomegranate
+soap pump           a clear bottle, a lotion pump            a plate in suds
 rinse aid           a tapered bottle, a flip cap             a clear glass
 floor cleaner       a handled bottle, a measuring cap        a mopped, tiled floor
 ==================  =======================================  ===============================
@@ -71,16 +71,18 @@ def _stand(parts: list[str], cx: float = 200, reach: float = 130) -> list[str]:
     return [f"<defs>{LIGHTS}</defs>", _shadow(cx, 358, reach), *parts]
 
 
-def _blossom(cx: float, cy: float, k: float, petal: str, heart: str) -> list[str]:
-    """A five-petaled blossom, its petals notched like a cherry's, ``k`` times 40 across."""
-    one = "M0,-3 Q-11,-8 -9,-17 Q-6,-21 0,-17 Q6,-21 9,-17 Q11,-8 0,-3 Z"
+def _breeze(x: float, y: float, k: float, color: str, width: float = 5) -> list[str]:
+    """Three curls of scented air, ``k`` times 100 wide. No fruit or flower: a line sells the pack in
+    several scents, and one drawing serves them all."""
+    curls = (
+        "M0,20 L58,20 Q78,20 78,8 Q78,-2 68,-2 Q59,-2 59,7",
+        "M8,34 L84,34 Q100,34 100,48 Q100,60 89,60 Q79,60 79,51",
+        "M0,48 L46,48 Q60,48 60,60 Q60,70 50,70 Q42,70 42,62",
+    )
     return [
-        f'<g transform="translate({cx:g} {cy:g}) scale({k:g})">',
-        *(
-            f'<path d="{one}" transform="rotate({a})" fill="{petal}" stroke="{INK}" stroke-width="1"/>'
-            for a in range(0, 360, 72)
-        ),
-        disk(0, 0, 4, heart, 0.8),
+        f'<g transform="translate({x:g} {y:g}) scale({k:g})">',
+        *(_line(d, width + 2.4) for d in curls),
+        *(_line(d, width, "", color) for d in curls),
         "</g>",
     ]
 
@@ -109,8 +111,7 @@ def wall_plug_in(paint: str, fill: Fill, label: str | None) -> list[str]:
         *lit(unit, fill.accent, width=LW),
         _dim("M296,60 Q308,80 311,160 Q310,206 290,214 Q300,150 296,60 Z", 0.14),
         _line(vents, 5, ' stroke-opacity=".7"', _shade(fill.accent, 0.45)),
-        *_blossom(142, 134, 1.25, _tint(fill.base, 0.1), fill.third),
-        *_blossom(110, 168, 0.7, _tint(fill.base, 0.35), fill.third),
+        *_breeze(100, 106, 0.8, fill.base),
         disk(236, 134, 21, _shade(fill.accent, 0.12), 2),
         _path("M231,117 L241,117 L241,142 L231,142 Z", _tint(fill.base, 0.2), 1.2),
         *_panel_word(110, 172, 164, 34, label, 26),
@@ -134,9 +135,8 @@ def aerosol(paint: str, fill: Fill, label: str | None) -> list[str]:
         *sticker(f"M{x0},122 Q137,134 {x1},122 L{x1},320 Q137,337 {x0},320 Z", fill),
         _path(f"M{x0},122 Q137,134 {x1},122 L{x1},138 Q137,150 {x0},138 Z M{x0},306 Q137,322 {x1},306 L{x1},320 Q137,337 {x0},320 Z", ink, LW_DETAIL),
         _path("M66,178 Q104,150 140,172 Q176,192 212,160 L212,232 Q176,252 140,236 Q100,220 66,244 Z", _tint(fill.base, 0.72), 1),
-        *_blossom(134, 204, 1.7, "#fff7ec", "#e8a13a"),
-        *_blossom(82, 176, 0.8, "#fff7ec", "#e8a13a"),
-        *_blossom(192, 232, 0.8, "#fff7ec", "#e8a13a"),
+        *_breeze(84, 172, 1.02, _tint(fill.base, 0.1)),
+        *(gleam(x, y, z, "#ffffff") for x, y, z in ((202, 190, 9), (78, 232, 7), (166, 176, 6))),
         *_panel_word(60, 254, 154, 46, label, 32),
         _highlight(f"M{x0 + 13},104 L{x0 + 13},330", 5, 0.6),
         *lit(cap, fill.accent, width=LW),
@@ -159,10 +159,10 @@ def room_mist(paint: str, fill: Fill, label: str | None) -> list[str]:
         *lit("M225,46 L238,48 L238,64 L226,64 Z", STEEL, "head-light", 1.4),
         _highlight("M184,80 L186,50 Q188,41 198,40", 4, 0.5),
         *sticker("M100,186 Q200,194 300,186 L300,338 Q200,346 100,338 Z", fill),
-        _path("M130,232 Q104,226 112,204 Q138,204 146,226 Z M270,232 Q296,226 288,204 Q262,204 254,226 Z", LEAF, LW_DETAIL),
-        *slice_of(200, 238, 40, "#b7c23a", "#dfe07a"),
-        *slice_of(254, 258, 20, "#b7c23a", "#dfe07a"),
-        gleam(140, 262, 10, _tint(ink, 0.2)),
+        # an armchair by a lamp, in the scented air of the room
+        *lit("M118,262 Q118,250 130,250 Q140,250 141,260 L141,232 Q142,218 158,218 L182,218 Q198,218 199,232 L199,260 Q200,250 210,250 Q222,250 222,262 L220,288 L120,288 Z", _tint(ink, 0.25), "head-light", 2),
+        _line("M141,262 L141,274 L199,274 L199,262 M126,288 L124,294 M214,288 L216,294", 2.4),
+        *_breeze(212, 206, 0.76, _tint(fill.base, 0.25)),
         *_panel_word(108, 290, 184, 44, label, 30),
         _highlight("M88,186 L88,332 M92,158 Q97,138 126,134", 5, 0.65),
     ])  # fmt: skip
@@ -346,21 +346,9 @@ def window_concentrate(paint: str, fill: Fill, label: str | None) -> list[str]:
 
 
 def soap_pump(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """Dish soap that stands by the sink: a clear bottle under a lotion pump, a pomegranate on its
-    label."""
+    """Dish soap that stands by the sink: a clear bottle under a lotion pump, a clean plate in suds
+    on its label."""
     body = outline(200, (36, 118), (((36, 130),), ((40, 140), (92, 142)), ((122, 146), (122, 182)), ((122, 338),), ((122, 360), (100, 360))))  # fmt: skip
-    seeds = (
-        (-12, -8),
-        (0, -13),
-        (12, -8),
-        (-16, 4),
-        (-5, -1),
-        (6, 0),
-        (16, 5),
-        (-10, 14),
-        (2, 12),
-        (12, 16),
-    )
     return _stand([
         _line("M200,120 L206,350", 7, ' stroke-opacity=".5"'),
         *molded(body, paint),
@@ -373,13 +361,12 @@ def soap_pump(paint: str, fill: Fill, label: str | None) -> list[str]:
         _highlight("M178,42 L238,41 Q270,42 284,58", 4, 0.5),
         _highlight("M164,96 L163,118", 4, 0.45),
         *sticker("M100,196 Q200,206 300,196 L300,338 Q200,348 100,338 Z", fill),
-        # a pomegranate, cut open
-        _path("M186,214 L190,200 L198,208 L204,198 L210,208 L218,202 L218,216 Z", _shade("#c43a4e", 0.15), LW_DETAIL),
-        *lit("M200,212 Q246,212 246,252 Q246,290 200,290 Q154,290 154,252 Q154,212 200,212 Z", "#c43a4e", "side-light", 2),
-        _path("M200,224 Q232,226 230,252 Q226,282 200,282 Q174,282 170,252 Q168,226 200,224 Z", "#fbe9d8", 1.2),
-        *(disk(200 + x * 1.35, 251 + y * 1.35, 6.4, "#a3152f", 0.8) for x, y in seeds),
-        _path("M250,284 Q252,262 282,256 Q284,282 250,284 Z", LEAF, LW_DETAIL),
-        *bubbles(((122, 226, 9), (136, 212, 6), (124, 246, 6), (278, 228, 8), (268, 214, 5))),
+        # a clean plate standing in suds
+        disk(200, 246, 42, "#ffffff", 2),
+        '<circle cx="200" cy="246" r="42" fill="url(#side-light)"/>',
+        disk(200, 246, 27, "none", 2.4),
+        gleam(222, 224, 15, _tint(printed(fill), 0.3)),
+        *bubbles(((150, 276, 11), (168, 284, 10), (186, 288, 9), (204, 289, 9), (222, 286, 10), (240, 280, 11), (254, 270, 8), (136, 266, 7), (128, 224, 9), (142, 210, 6), (272, 226, 8), (262, 212, 5))),
         *_panel_word(108, 292, 184, 46, label, 36),
         _highlight("M90,184 L90,332", 6, 0.6),
     ])  # fmt: skip

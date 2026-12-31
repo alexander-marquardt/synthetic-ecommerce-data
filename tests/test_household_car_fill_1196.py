@@ -25,6 +25,10 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     house_styles,
     household_car_looks,
     image_release,
+    kit,
+    kit_car_care,
+    kit_home_cleaning,
+    kit_plastic_bottle,
     pack_scale,
     scale,
     sheet_extent,
@@ -117,6 +121,11 @@ def test_each_product_is_drawn_as_itself():
     assert drawn == DRAWN_AS
     looks = {own for rows in household_car_looks.LOOKS.values() for _, own in rows}
     assert set(DRAWN_AS.values()) == looks == set(household_car_looks.drawings())
+    car_care = {
+        own for kind in FEWEST if "Car " in kind for _, own in household_car_looks.LOOKS[kind]
+    }
+    assert set(kit_car_care.DRAWINGS) == car_care
+    assert set(kit_home_cleaning.DRAWINGS) == looks - car_care
 
 
 def test_no_two_looks_share_a_picture_and_no_two_types_a_bottle():
@@ -157,6 +166,39 @@ def test_every_picture_stays_on_its_sheet_and_clear_of_its_logo(kind):
         top, bottom = _product_rows(styled)
         low, high = _free_rows(rec)
         assert low - SLACK <= top and bottom <= high + SLACK, sku["sku"]
+
+
+def test_a_bottles_outline_is_its_right_side_and_the_mirror_of_it():
+    side = (((30, 20),), ((50, 40), (60, 80)), ((60, 90), (55, 95), (40, 100)))
+    assert kit_plastic_bottle.outline(200, (30, 10), side) == (
+        "M230,10 L230,20 Q250,40 260,80 C260,90 255,95 240,100 "
+        "L160,100 C145,95 140,90 140,80 Q150,40 170,20 L170,10 Z"
+    )
+
+
+def test_a_pale_product_prints_in_a_darker_ink_and_a_near_white_one_has_a_tinted_label():
+    deep, pale, white = (
+        kit.Fill(base=c, accent="#2f62a8") for c in ("#1d3f6e", "#f3e5ab", "#fcfcfc")
+    )
+    assert kit_plastic_bottle.printed(deep) == "#1d3f6e"
+    assert kit_plastic_bottle.luma(kit_plastic_bottle.printed(pale)) < 190
+    box = kit_plastic_bottle.box(0, 0, 10, 10)
+    assert 'fill="#ffffff"' in kit_plastic_bottle.sticker(box, pale)[0]
+    assert 'fill="#ffffff"' not in kit_plastic_bottle.sticker(box, white)[0]
+    assert 'fill="#23272d"' in kit_plastic_bottle.sticker(box, white, "#23272d")[0]
+
+
+def test_a_trigger_heads_nozzle_stands_off_its_shroud_and_only_a_foam_one_has_a_mesh():
+    for color in ("#ffffff", "#2a2a2e"):
+        head = kit_plastic_bottle.trigger(color)
+        lever = head[0]
+        assert f'fill="{color}"' in "".join(head) and f'fill="{color}"' not in lever
+        found = re.search(r'fill="(#\w+)"', lever)
+        assert found
+        tip = kit_plastic_bottle.luma(found[1])
+        assert abs(tip - kit_plastic_bottle.luma(color)) > 40
+        assert kit_plastic_bottle.STEEL not in "".join(head)
+        assert kit_plastic_bottle.STEEL in "".join(kit_plastic_bottle.trigger(color, foam=True))
 
 
 def test_each_size_of_a_line_has_a_scale_of_its_own():

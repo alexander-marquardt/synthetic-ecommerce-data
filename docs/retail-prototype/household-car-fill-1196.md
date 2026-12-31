@@ -31,6 +31,8 @@ Remover" is a scratch remover, and a "Ceramic Coast pH Neutral" shampoo is a pH-
 drawings are in `kit_home_cleaning.py` and `kit_car_care.py`; `kit_plastic_bottle.py` holds the
 parts they share: the molded bottle, a trigger head, a screw cap, a flip cap and the label.
 
+Only the lemon surface spray, a single product, has its scent on its label. The other packs are sold
+in several scents, and a derived style keeps the drawing.
 A line's sizes are drawn between 0.95 and 1.0 of the largest, each at a scale of its own.
 
 `tests/test_household_car_fill_1196.py` holds every SKU to 50%, a highlight, a shadow, the record's
