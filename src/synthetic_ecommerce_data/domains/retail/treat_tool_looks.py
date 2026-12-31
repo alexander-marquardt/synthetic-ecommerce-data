@@ -62,16 +62,16 @@ def count(rec: dict[str, Any]) -> int | None:
 
 
 def params(rec: dict[str, Any], sku: dict[str, Any]) -> dict[str, str]:
-    """What a look draws besides its colors: the count of a pack, the variety of a growing kit's
-    mushrooms and the weight of a punnet. Nothing for a product with no look."""
+    """What a look draws besides its colors: the count of a pack, the variety of its mushrooms
+    or its strawberry plants, and the weight of a punnet. Nothing for a product with no look."""
     own = look(rec)
     if own is None:
         return {}
     stated, ptype = count(rec), rec["product_type"]
     out = {"count": str(stated)} if stated else {}
-    if ptype == "Growing Kit":
+    if ptype in ("Growing Kit", "Plant"):
         varieties = [a["value"] for a in rec.get("attributes", ()) if a["key"] == "variety"]
-        out["variety"] = str(sku.get("variety") or varieties[0])
+        out["variety"] = str(sku.get("variety") or next(iter(varieties), ""))
     if ptype == "Fresh Fruit":
         out["weight"] = str(sku["size"])
     return out

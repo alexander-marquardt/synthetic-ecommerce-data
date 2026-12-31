@@ -31,12 +31,7 @@ LOOKS = {
 }
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
-    "jersey": 0.86,
-    "fleece": 0.86,
-    "knit": 0.88,
-    "leather": 0.86,
-    "mesh": 0.86,
-    "paper": 0.84,
+    "jersey": 0.86, "fleece": 0.86, "knit": 0.88, "leather": 0.86, "mesh": 0.86, "paper": 0.84,
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
 PACK_BOTTOMS = {"glass": 0.92}

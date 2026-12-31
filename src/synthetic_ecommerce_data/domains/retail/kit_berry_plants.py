@@ -18,6 +18,7 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _path,
     _shade,
     _tint,
+    _word,
 )
 from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim
 
@@ -60,6 +61,28 @@ def _potted(color: str) -> list[str]:
     ]
 
 
+def _named(variety: str, y: float) -> list[str]:
+    """The grower's label with the plants' variety on it, its top at ``y``; nothing for a plant
+    whose variety is not stated."""
+    if not variety:
+        return []
+    return [parts.tag(118, y, 164, 28, [_word(variety, 200, y + 14, 150, 17)])]
+
+
+def _picture_card(color: str, variety: str) -> str:
+    """The grower's card at the front of plants sold without fruit: the berry in the record's own
+    red, over the name of the variety."""
+    ripe = parts.berry(color)
+    printed = [
+        parts.at(172, 308, 0.5, -12, ripe),
+        parts.at(228, 308, 0.5, 12, ripe),
+        parts.at(200, 312, 0.5, 0, ripe),
+    ]
+    if variety:
+        printed.append(_word(variety, 200, 346, 136, 16))
+    return parts.tag(126, 280, 148, 78, printed)
+
+
 def _rows(n: int) -> list[int]:
     """How many plants stand in each row, back row first: two rows, or three from nine up. The
     rows nearest the front hold the plants left over."""
@@ -67,7 +90,9 @@ def _rows(n: int) -> list[int]:
     return [n // deep + (1 if row >= deep - n % deep else 0) for row in range(deep)]
 
 
-def berry_pots(paint: str, fill: Fill, label: str | None, count: str = UNCOUNTED) -> list[str]:
+def berry_pots(
+    paint: str, fill: Fill, label: str | None, count: str = UNCOUNTED, variety: str = ""
+) -> list[str]:
     """A pack of young plants in pots, in rows, the nearer ones in front."""
     rows = _rows(int(count))
     size = min(344 / (1 + 0.66 * (max(rows) - 1)) / 136, 1.06)
@@ -82,10 +107,12 @@ def berry_pots(paint: str, fill: Fill, label: str | None, count: str = UNCOUNTED
             potted.at(200 + pitch * (i - (across - 1) / 2), y, size, cls="plant")
             for i in range(across)
         ]
-    return out
+    return [*out, *_named(variety, foot - 27)]
 
 
-def berry_plugs(paint: str, fill: Fill, label: str | None, count: str = "9") -> list[str]:
+def berry_plugs(
+    paint: str, fill: Fill, label: str | None, count: str = "9", variety: str = ""
+) -> list[str]:
     """Plug plants, each a few leaves on a plug of compost, in the cells of a nursery tray."""
     rows = _rows(int(count))
     across, deep = max(rows), len(rows)
@@ -116,17 +143,7 @@ def berry_plugs(paint: str, fill: Fill, label: str | None, count: str = "9") -> 
         *pouch.cloth(front, TRAY, 2.6),
         _highlight("M36,322 L364,322", 2.4, 0.5),
         _line("M112,328 L114,356 M288,328 L286,356", 2, ' stroke-opacity=".7"', "#000000"),
-        # the grower's picture card, pushed in at the front, shows the fruit's own red
-        parts.tag(
-            164,
-            292,
-            72,
-            66,
-            [
-                parts.at(186, 326, 0.52, -10, parts.berry(paint)),
-                parts.at(215, 328, 0.52, 12, parts.berry(paint)),
-            ],
-        ),
+        _picture_card(paint, variety),
     ]
     return out
 
@@ -151,7 +168,9 @@ def _runner(i: int) -> list[str]:
     ]
 
 
-def berry_runners(paint: str, fill: Fill, label: str | None, count: str = "12") -> list[str]:
+def berry_runners(
+    paint: str, fill: Fill, label: str | None, count: str = "12", variety: str = ""
+) -> list[str]:
     """Bare-root runners laid out in two rows, each row tied with twine, with the grower's card."""
     n = int(count)
     back = n // 2
@@ -170,12 +189,7 @@ def berry_runners(paint: str, fill: Fill, label: str | None, count: str = "12") 
             _line(tie, 7.6, ' stroke-dasharray="2 5" stroke-opacity=".4"', "#5a3f1c"),
             _highlight(tie, 1.6, 0.5),
         ]
-    card = [
-        parts.at(178, 322, 0.62, -12, parts.berry(paint)),
-        parts.at(222, 324, 0.62, 12, parts.berry(paint)),
-        parts.at(200, 330, 0.62, 0, parts.berry(paint)),
-    ]
-    return [*out, parts.tag(146, 284, 108, 74, card)]
+    return [*out, _picture_card(paint, variety)]
 
 
 def _tuft(color: str, turn: float, berries: tuple[tuple[float, float], ...]) -> list[str]:
@@ -187,7 +201,7 @@ def _tuft(color: str, turn: float, berries: tuple[tuple[float, float], ...]) -> 
     ]
 
 
-def berry_basket(paint: str, fill: Fill, label: str | None) -> list[str]:
+def berry_basket(paint: str, fill: Fill, label: str | None, variety: str = "") -> list[str]:
     """A 30 cm hanging basket on its chain, lined with coir, with five plants in it."""
     chains = ("M200,30 L46,226", "M200,30 L354,226", "M200,30 L200,170")
     bowl = "M44,226 L356,226 C352,312 280,352 200,352 C120,352 48,312 44,226 Z"
@@ -216,10 +230,10 @@ def berry_basket(paint: str, fill: Fill, label: str | None) -> list[str]:
     )
     for x, y, scale, turn, berries in plants:
         out.append(parts.at(x, y, scale, 0, _tuft(paint, turn, berries), "plant"))
-    return parts.fit(out, 0.94)
+    return [*parts.fit(out, 0.94), *_named(variety, 326)]
 
 
-def berry_tower(paint: str, fill: Fill, label: str | None) -> list[str]:
+def berry_tower(paint: str, fill: Fill, label: str | None, variety: str = "") -> list[str]:
     """Three planters stacked into a tower, each narrower than the one below, three plants in each."""
     tiers = ((356, 160, 128, 84), (252, 132, 104, 76), (152, 104, 80, 70))
     out = parts.stage(360, 140)
@@ -262,7 +276,7 @@ def berry_tower(paint: str, fill: Fill, label: str | None) -> list[str]:
         )
     for body, plants in zip(bodies, tufts, strict=True):
         out += [body, plants]
-    return parts.fit(out, 0.86)
+    return [*parts.fit(out, 0.86), *_named(variety, 326)]
 
 
 DRAWINGS = {

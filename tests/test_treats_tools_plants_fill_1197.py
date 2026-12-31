@@ -101,7 +101,8 @@ def _svg(rec: dict, sku: dict, styled: bool = False) -> str:
 
 
 def _params(rec: dict, sku: dict) -> dict[str, str]:
-    return export.drawing_spec(rec, sku).get("params", {})
+    params: dict[str, str] = export.drawing_spec(rec, sku).get("params", {})
+    return params
 
 
 @pytest.mark.parametrize("pair", FEWEST, ids=lambda pair: pair[0])
@@ -205,9 +206,27 @@ def test_a_growing_kit_shows_its_own_variety():
     assert treat_tool_looks.params(rec, rec["skus"][0]) == {"variety": "Chestnut"}
 
 
+def test_strawberry_plants_state_their_variety():
+    recs = _records(("Plant", "strawberry"))
+    names = [next(a["value"] for a in r["attributes"] if a["key"] == "variety") for r in recs]
+    assert len(set(names)) >= 6
+    assert [
+        n for r, n in zip(recs, names, strict=True) if f">{n}</text>" not in _svg(r, r["skus"][0])
+    ] == []
+    other = _svg(recs[0], recs[0]["skus"][0] | {"variety": "Honeoye"})
+    assert ">Honeoye</text>" in other
+
+
+def test_a_plant_of_no_stated_variety_has_no_name_on_it():
+    rec = _record("Blue Heddon Strawberry Plants") | {"attributes": []}
+    assert treat_tool_looks.params(rec, rec["skus"][0]) == {"variety": ""}
+    assert 'class="card"' not in _svg(rec, rec["skus"][0])
+
+
 def test_a_punnet_states_its_weight_and_the_larger_one_holds_more():
     rec = _record("Fresh British Strawberries")
     held = {}
+    assert rec["skus"], "the punnet is sold in no weight"
     for sku in rec["skus"]:
         svg = _svg(rec, sku)
         assert f">{sku['size']}</text>" in svg
@@ -224,6 +243,7 @@ def test_a_cake_label_is_still_printed():
 def test_every_color_is_painted_in_its_own_hex():
     seen, missing = 0, []
     for rec in _records():
+        assert rec["skus"], rec["title"]
         for sku in rec["skus"]:
             drawing = export.colorway_drawing(rec, sku)
             if rec["product_type"] == "Growing Kit":  # its base is the mushrooms' pale flesh

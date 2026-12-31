@@ -13,7 +13,7 @@ left on a ground shadow, with the count and the colors its record states.
 | Doughnut | four ring doughnuts rolled in sugar | 64% | 65% |
 | Fresh Fruit (`strawberry`) | berries heaped in a card punnet that states its weight; 800 g is a larger heap | 53% | 65% to 81% |
 | Growing Kit | a box opened at the front, a boxed block with a cross cut in its bag, a log, a grow bag, a block of substrate, fifty dowels | 54% | 63% to 92% |
-| Plant (`strawberry`) | 6 or 8 potted plants, 9 plug plants in a tray, 12 bare-root runners, a basket of five, a tower of nine | 53% to 75% | 52% to 81% |
+| Plant (`strawberry`) | 6 or 8 potted plants, 9 plug plants in a tray, 12 bare-root runners, a basket of five, a tower of nine | 52% to 75% | 55% to 81% |
 | Screwdriver Set | a canvas roll opened flat, half slotted and half Phillips | 11% to 30% | 91% |
 
 Every one of the 35 SKUs was flat before and none is now. The fill is measured on the plain sheet
@@ -33,7 +33,8 @@ drawings of [gen#1559](textured-looks-1559.md).
   100 piece bit sets also print their count. The Blue Heddon plants and the Black Larch
   screwdriver set state no count, and show four.
 - **Varieties.** A growing kit shows the mushroom its SKU names: pearl oyster, shiitake, chestnut,
-  king oyster or lion's mane. Any other variety is a pale oyster.
+  king oyster or lion's mane. Any other variety is a pale oyster. Strawberry plants carry a label
+  with the name of theirs, so two varieties of one pack are two pictures (gen#1023).
 - **Picture cards.** Plug plants, bare-root runners and dowels bear no fruit when they are sold. A
   grower's card in the picture shows the berry in the record's red, or the mushroom.
 - **Level.** The products stand on their base, so `orientation.level_because` never turns them.
