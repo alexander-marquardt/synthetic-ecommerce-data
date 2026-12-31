@@ -95,8 +95,8 @@ def _lasagne(rng: random.Random, color: str) -> list[str]:
     top = curve([(float(x), float(y)) for x, y in crust])
     out += [*lump(top, "#f0c368", 2, 5), over(top, "side")]
     for i in range(3):
-        y = 116 + i * 58
-        ridge = f"M72,{y} Q104,{y - 14} 136,{y} T200,{y} T264,{y} T328,{y}"
+        row = 116 + i * 58
+        ridge = f"M72,{row} Q104,{row - 14} 136,{row} T200,{row} T264,{row} T328,{row}"
         out += [_line(ridge, 7, ' stroke-opacity=".5"', "#c98a2e"), f'<g transform="translate(0 -6)">{_highlight(ridge, 5, 0.5)}</g>']
     for x, y in scatter(rng, 26, BED, 30):
         r = rng.uniform(7, 16)
@@ -186,7 +186,8 @@ def meal(paint: str, fill: Fill, label: str | None, trim: str = BLACK, *, dish: 
     ]
 
 
-DISHES = {
+Dish = Callable[[random.Random, str], list[str]]
+DISHES: dict[str, Dish] = {
     "tikka": _tikka,
     "lasagne": _lasagne,
     "macaroni": _macaroni,

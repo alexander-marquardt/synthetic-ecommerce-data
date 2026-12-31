@@ -6,6 +6,7 @@ lemon and pepper, and baked cod fillets. :mod:`tray_looks` says which product ge
 from __future__ import annotations
 
 import random
+from collections.abc import Sequence
 
 from synthetic_ecommerce_data.domains.retail.kit import (
     Fill,
@@ -33,7 +34,7 @@ SKIN = "#5b6670"
 Spot = tuple[float, float, float, float]
 
 
-def _bend(pts: list[Point], spot: Spot) -> str:
+def _bend(pts: Sequence[Point], spot: Spot) -> str:
     (ax, ay), (bx, by), (cx, cy) = at(pts, *spot)
     return f"M{ax:.1f},{ay:.1f} Q{bx:.1f},{by:.1f} {cx:.1f},{cy:.1f}"
 

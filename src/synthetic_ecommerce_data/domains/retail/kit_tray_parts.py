@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 import random
+from collections.abc import Sequence
 
 from synthetic_ecommerce_data.domains.retail import bag_light as light
 from synthetic_ecommerce_data.domains.retail.kit import (
@@ -67,7 +68,7 @@ def box(x0: float, y0: float, x1: float, y1: float, r: float = 18) -> str:
     )
 
 
-def curve(pts: list[Point]) -> str:
+def curve(pts: Sequence[Point]) -> str:
     """The smooth closed outline that rounds off the corners of the polygon ``pts``."""
     mids = [((ax + bx) / 2, (ay + by) / 2) for (ax, ay), (bx, by) in zip(pts, [*pts[1:], pts[0]], strict=True)]
     out = f"M{mids[-1][0]:.1f},{mids[-1][1]:.1f}"
@@ -76,7 +77,7 @@ def curve(pts: list[Point]) -> str:
     return out + " Z"
 
 
-def at(pts: list[Point], cx: float, cy: float, scale: float = 1.0, turn: float = 0.0) -> list[Point]:
+def at(pts: Sequence[Point], cx: float, cy: float, scale: float = 1.0, turn: float = 0.0) -> list[Point]:
     """``pts``, drawn about (0, 0), scaled, turned ``turn`` degrees and moved to (cx, cy)."""
     c, s = math.cos(math.radians(turn)) * scale, math.sin(math.radians(turn)) * scale
     return [(cx + x * c - y * s, cy + x * s + y * c) for x, y in pts]

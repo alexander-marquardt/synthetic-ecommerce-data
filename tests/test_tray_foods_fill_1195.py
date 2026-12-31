@@ -178,7 +178,7 @@ def test_a_look_is_read_from_the_type_and_the_words_of_the_title(ptype, shape, t
 
 def test_a_dish_shows_vegetables_only_where_its_ingredients_list_them():
     beans = 'stroke="#3f7d2c"'
-    seen = collections.Counter()
+    seen: collections.Counter = collections.Counter()
     for rec in _templates(("Ready Meal", "tray")):
         if "Thai Green Curry" in rec["title"]:
             listed = "green beans" in rec["ingredients"]
@@ -188,7 +188,7 @@ def test_a_dish_shows_vegetables_only_where_its_ingredients_list_them():
 
 
 def test_a_pack_of_two_steaks_shows_two_on_one_tray():
-    seen = collections.Counter()
+    seen: collections.Counter = collections.Counter()
     for rec in _templates(("Meat", STEAKS)):
         assert rec["skus"], rec["title"]
         for sku in rec["skus"]:
@@ -260,7 +260,7 @@ def test_the_cup_holder_is_painted_in_each_of_its_colors():
 
 def test_every_picture_stays_on_the_sheet_and_clear_of_its_brands_logo():
     checked = 0
-    packs = {}  # one product of each look and brand: the rest differ in the words of the label
+    packs: dict = {}  # one product of each look and brand: the rest differ in their words
     for rec in _records():
         packs.setdefault((_look(rec), rec["brand"]), rec)
     assert packs
