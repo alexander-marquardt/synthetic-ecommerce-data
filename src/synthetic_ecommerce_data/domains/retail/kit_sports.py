@@ -373,7 +373,9 @@ def resistance_band(paint: str, fill: Fill, label: str | None, form: str = "loop
         f"M32,{cy} A168,90 0 0 1 368,{cy} L368,{cy + h} A168,90 0 0 1 32,{cy + h} Z "
         f"M{cx - gx:.1f},{cy + h / 2:g} A154,78 0 0 0 {cx + gx:.1f},{cy + h / 2:g} A154,78 0 0 0 {cx - gx:.1f},{cy + h / 2:g} Z"
     )
-    back = f"M46,{cy} A154,78 0 0 1 354,{cy} A154,78 0 0 1 {cx + gx:.1f},{cy + h / 2:g} A154,78 0 0 0 {cx - gx:.1f},{cy + h / 2:g} A154,78 0 0 1 46,{cy} Z"
+    # the opening's short ends are quadratics: `motifs.drawn_box` bounds a short arc far too wide
+    qy = cy + h / 2 / (1 + gx / 154)
+    back = f"M46,{cy} A154,78 0 0 1 354,{cy} Q354,{qy:.1f} {cx + gx:.1f},{cy + h / 2:g} A154,78 0 0 0 {cx - gx:.1f},{cy + h / 2:g} Q46,{qy:.1f} 46,{cy} Z"
     ribs = []
     for x in range(48, 360, 14):
         s = (1 - ((x - cx) / 168) ** 2) ** 0.5
