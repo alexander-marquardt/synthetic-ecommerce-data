@@ -59,7 +59,7 @@ way, and `tests/test_textured_surfaces_1193.py` holds them:
 
 | Type | Before | After |
 |---|---|---|
-| Pyjamas | 15% to 42% | 65% to 71% |
+| Pyjamas | 15% to 42% | 69% to 76% |
 | Jumper | 21% to 58% | 71% to 79% |
 | Mug | 39% | 62% |
 | Baby Beakers | 39% | 54% |

@@ -137,8 +137,8 @@ def wool(paint: str, fill: Fill, label: str | None, neckline: str = "crew") -> l
 # --------------------------------------------------------------------------
 
 _PJ_TORSO = "M150,34 Q200,48 250,34 L296,52 Q300,140 300,236 Q200,248 100,236 Q100,140 104,52 Z"
-_PJ_SLEEVE = "M106,52 Q74,60 62,94 L26,206 Q50,222 80,220 L102,150 Z"
-_PJ_CUFF = "M26,204 Q50,220 80,218 L76,240 Q50,242 24,228 Z"
+_PJ_SLEEVE = "M106,52 Q74,60 62,94 L34,272 Q58,288 88,286 L102,150 Z"
+_PJ_CUFF = "M34,270 Q58,286 88,284 L86,306 Q58,308 32,294 Z"
 _PJ_LEGS = "M98,198 L302,198 L310,356 L212,356 L200,262 L188,356 L90,356 Z"
 _PJ_ANKLE = "M91,334 L190,334 L188,356 L90,356 Z"
 _PJ_LAPEL = "M150,34 Q156,40 200,120 Q178,104 148,82 L136,58 Q144,46 150,34 Z"
@@ -169,7 +169,7 @@ def flannel(paint: str, fill: Fill, label: str | None) -> list[str]:
         *_shaded(_mirror(_PJ_SLEEVE), paint, "flannel-light"),
         *_shaded(_PJ_TORSO, paint, "flannel-light"),
         *[p for d in (_PJ_CUFF, _mirror(_PJ_CUFF)) for p in (_path(d, paint, 2.4, ' class="part-cuffs"'), f'<path d="{d}" fill="url(#flannel-light)"/>')],
-        _line("M27,206 Q50,222 79,220 M373,206 Q350,222 321,220", 3, "", piping),
+        _line("M35,272 Q58,288 87,286 M365,272 Q342,288 313,286", 3, "", piping),
         _dim("M104,170 Q130,196 140,232 L118,234 Q114,206 104,190 Z", 0.1),
         _dim("M296,170 Q270,196 260,232 L282,234 Q286,206 296,190 Z", 0.1),
         _path("M160,37 Q200,50 240,37 L200,120 Z", _shade(fill.base, 0.35), LW_DETAIL),
@@ -179,7 +179,7 @@ def flannel(paint: str, fill: Fill, label: str | None) -> list[str]:
         *_shaded(_PJ_POCKET, paint, "flannel-light", 2.0),
         _line("M226,130 L268,130", 3, "", piping),
         buttons,
-        _highlight("M114,66 Q108,140 110,222 M70,104 L40,200", 5, 0.32),
+        _highlight("M114,66 Q108,140 110,222 M70,104 L46,250", 5, 0.32),
         _line("M102,236 Q200,248 298,236 M108,56 Q104,120 104,160 M292,56 Q296,120 296,160", 1.1, ' stroke-dasharray="4 3"', seam),
     ]  # fmt: skip
 
