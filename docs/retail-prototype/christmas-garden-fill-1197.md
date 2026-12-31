@@ -26,8 +26,8 @@ bulbs. A net draws each of its bulbs; a sack prints its 50. So `pack_copies` lay
 again. The bulbs of a pack whose title gives no number are counted from its description.
 
 A derived style is folded into another only when both draw one picture (gen#1023). A finish, a
-variety and a flower form now show, so 18 styles that were folded are products of their own again:
-8 of bulbs, 6 decorations and 4 trees. The titles and SKUs of the 19 products they had been
+variety and a flower form now show, so some that were folded are products of their own again:
+8 of bulbs, 6 decorations and 4 trees. The titles and SKUs of the products they had been
 folded into change with them. No other type's record changes.
 
 The shortest tree is drawn at 0.86, where the tallest is at 0.90. A plant in its pot, the bulb tin
