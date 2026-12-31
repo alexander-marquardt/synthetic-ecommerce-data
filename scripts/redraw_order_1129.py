@@ -351,6 +351,7 @@ GROUPS = (
 #: may still hold single shapes of such a kit.
 #: tests/test_redraw_order_1129.py refuses a shape that is in no group and not here.
 NO_REDRAW = {
+    "kit_basic_clothing": "fills 50% or more",
     "kit_books": "fills 55% or more",
     "kit_cameras": "fills 54% or more",
     "kit_costumes": "fills 50% or more",
