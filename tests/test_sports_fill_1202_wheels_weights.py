@@ -13,6 +13,7 @@ scooter, a dumbbell, a kayak, a yoga strap, a kettlebell, a bike pump and a roll
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -21,7 +22,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import export, image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import export, image_release, kit, scale  # noqa: E402
 
 #: Each (product type, shape) this test holds, and the fewest SKUs the built templates hold of
 #: it, so an emptied type cannot pass unseen.
@@ -116,3 +117,51 @@ def test_each_named_floor_is_a_form_sold_and_under_the_floor():
     for (shape, form), floor in FLOORS.items():
         assert form in FORMS[shape][1], (shape, form)
         assert floor < FLOOR, (shape, form, floor)
+
+
+def _svg(shape: str, **params: str) -> str:
+    return kit.render(shape, kit.Fill("solid", "#123456", "#654321"), params=params)
+
+
+def _span(svg: str) -> float:
+    """The width of the first path drawn inside the turned group: the deck, before it turns."""
+    d = re.search(r'd="([^"]+)"', svg[svg.index("rotate(") :]).group(1)
+    xs = [float(x) for x in re.findall(r"(-?[\d.]+),-?[\d.]+", d)]
+    return max(xs) - min(xs)
+
+
+#: Each form's mark, the class it draws and how many: a hex head's bevel, a two-seat kayak's
+#: seats, a strap's clip or its two D-rings, a folded mat's dimples or a rolled one's two
+#: straps, a kid's bicycle's stabilizer.
+MARKS = [
+    ("dumbbell", {"style": "hex"}, "bevel", 1),
+    ("dumbbell", {"style": "round"}, "bevel", 0),
+    ("kayak", {"seats": "1"}, "seat", 1),
+    ("kayak", {"seats": "2"}, "seat", 2),
+    ("yoga_strap", {"buckle": "clip"}, "clip", 1),
+    ("yoga_strap", {"buckle": "clip"}, "d-ring", 0),
+    ("yoga_strap", {"buckle": "ring"}, "d-ring", 2),
+    ("yoga_strap", {"buckle": "ring"}, "clip", 0),
+    ("roll_mat", {"form": "folded"}, "dimple", 1),
+    ("roll_mat", {"form": "folded"}, "strap", 0),
+    ("roll_mat", {"form": "rolled"}, "strap", 2),
+    ("roll_mat", {"form": "rolled"}, "dimple", 0),
+    ("bicycle", {"style": "kids"}, "stabilizer", 1),
+    ("bicycle", {"style": "road"}, "stabilizer", 0),
+]
+
+
+@pytest.mark.parametrize(("shape", "params", "mark", "count"), MARKS, ids=lambda v: str(v))
+def test_each_form_draws_its_own_mark(shape, params, mark, count):
+    assert len(re.findall(rf'class="{mark}"', _svg(shape, **params))) == count
+
+
+def test_a_round_dumbbell_head_is_drawn_round_and_a_hex_one_six_sided():
+    corners = {style: _svg("dumbbell", style=style).count(" L") for style in ("hex", "round")}
+    assert corners["round"] > 4 * corners["hex"], corners
+
+
+def test_a_longboard_deck_is_longer_than_a_street_or_a_cruiser_deck():
+    styles = ("longboard", "street", "cruiser")
+    spans = {style: _span(_svg("skateboard", style=style)) for style in styles}
+    assert spans["longboard"] > max(spans["street"], spans["cruiser"]) + 60, spans
