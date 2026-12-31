@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -35,8 +36,10 @@ import picture_fill_1129 as pf  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
     kit_beer,
+    kit_bottle_parts,
     kit_drinks,
     kit_soft_drinks,
+    kit_spirits_oils,
     pack_scale,
     scale,
     sheet_extent,
@@ -237,3 +240,67 @@ def test_a_bottled_product_shows_its_color_its_label_and_each_size_at_its_own_sc
         assert drawn == sorted(set(drawn)), (rec["title"], scales)
         ladders += len(drawn) > 1
     assert ladders >= 5, kind
+
+
+def _first(kind: str, label: str) -> str:
+    rec = next(r for r in _bottled(kind) if r["drawing"].get("label") == label)
+    return image_release.render(rec, rec["skus"][-1], styled=False).decode()
+
+
+def test_a_gin_carton_prints_round_juniper_berries_and_an_oil_carton_oval_olives():
+    berry = re.compile(r'<ellipse [^>]*rx="([\d.]+)" ry="([\d.]+)" fill="(#3b4a7c|#3f4a2a)"')
+    gin = berry.findall(_first("Gin", "Pink Gin"))
+    oil = berry.findall(_first("Olive Oil", "Olive Oil"))
+    assert gin == [("7", "7", "#3b4a7c")] * 4
+    assert oil == [("7", "9.5", "#3f4a2a")] * 4
+
+
+def test_the_agave_is_lit_from_the_left():
+    svg = _first("Tequila", "Tequila")
+    tone = {
+        turn: re.search(rf'rotate\({turn}\)"[^>]*fill="(#\w+)"', svg) for turn in (-78, 0, 19, 78)
+    }
+    assert all(tone.values()), tone
+    left, middle, near, right = (m[1] for m in tone.values() if m)
+    assert left == middle == "#5f9a72"
+    assert near == right != left
+
+
+@pytest.mark.parametrize(
+    ("label", "cap", "stands_on_it"),
+    [
+        ("Tomato Ketchup", "#f4f4f0", True),
+        ("Mayonnaise", "#2f62a8", True),
+        ("Dressing", "#3f6b3a", False),
+    ],
+)
+def test_a_thick_sauce_stands_on_its_cap_and_a_pourable_one_wears_it(label, cap, stands_on_it):
+    svg = _first("Sauce", label)
+    drawn = re.search(rf'<path d="M[\d.]+,([\d.]+) [^"]*" fill="{cap}"', svg)
+    word = re.search(rf'<text x="[\d.]+" y="([\d.]+)"[^>]*>{label}</text>', svg)
+    assert drawn and word, label
+    assert (float(drawn[1]) > float(word[1])) is stands_on_it
+
+
+@pytest.mark.parametrize(("kind", "mark"), [("Vinegar", 'r="9"'), ("Sauce", "M200,186 Q234,226")])
+def test_the_grapes_and_the_drop_are_printed_where_there_is_no_word(kind, mark):
+    seen = {
+        (bool(r["drawing"].get("label")), mark in image_release.render(r, r["skus"][0]).decode())
+        for r in _bottled(kind)
+    }
+    assert seen == {(True, False), (False, True)}
+
+
+def test_the_glass_stands_round_its_liquid_with_a_thick_foot():
+    parts = kit_bottle_parts
+    side = (((20.0, 60.0),), ((50.0, 80.0),), ((50.0, 300.0),))
+    assert parts.outline(200, (20, 20), side) == (
+        "M220,20 L220,60 L250,80 L250,300 L150,300 L150,80 L180,60 L180,20 Z"
+    )
+    body, held, *_ = parts.glass(200, (20, 20), side, "#aa5500", 40)
+    assert 'fill="#dfe9ea"' in body and "L250,300 L150,300" in body
+    assert 'fill="#aa5500"' in held and held.startswith('<path d="M215,40 L215,60 L245,80 L245,288')
+
+
+def test_every_look_of_the_kit_is_one_types():
+    assert set(kit_spirits_oils.DRAWINGS) == {k.lower().replace(" ", "_") for k in BOTTLED}
