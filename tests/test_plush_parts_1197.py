@@ -176,6 +176,21 @@ def test_felt_is_stitched_on_unless_it_is_too_small():
     assert "stroke-dasharray" not in "".join(kit_plush_parts.felt(piece, "#e8963a", stitched=False))
 
 
+#: Each toy -> the lines of stitches on it. Its large pieces of felt (a wing, a mane, a back plate)
+#: are sewn on with one; a nose, a cheek, an inner ear, a horn or a spot is too small to show it.
+STITCHES = {
+    "cat": 0, "ghost cat": 0, "lion": 1, "beast": 0,
+    "owl": 11, "sleep owl": 6, "small bird": 5, "duckling": 4, "seagull": 4,
+    "whale": 0, "big-foot dinosaur": 10, "nervous dinosaur": 10,
+    "long-neck dinosaur": 2, "star": 0,
+}  # fmt: skip
+
+
+def test_only_the_large_pieces_of_felt_on_a_toy_show_stitches():
+    drawn = {toy: _drawn(kit_soft_toys.soft, toy, "plush") for toy in kit_soft_toys.TOYS}
+    assert {toy: svg.count('stroke-dasharray="7 5"') for toy, svg in drawn.items()} == STITCHES
+
+
 def test_the_toy_and_its_material_are_read_from_the_record():
     def read(ptype: str, shape: str, title: str, *made: str) -> dict[str, str]:
         facts = [{"key": "line", "value": "Foam"}, *({"key": "fabric", "value": m} for m in made)]
