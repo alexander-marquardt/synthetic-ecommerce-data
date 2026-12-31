@@ -14,7 +14,8 @@ The gates of ``test_type_lock_nuts_nylon_insert.py``, the template (#53 step 3):
 
 And this type's own: it is filed under ``Tools``; every length is one its unit system
 stocks, and the blade width is the one that length is sold with; every material, lock,
-unit system and main color (gen#275) is built; and some titles are text-match decoys
+unit system and main color (gen#275) is built; every length carries a unit code, a
+metric one ``MTR`` and its millimetres (gen#1514); and some titles are text-match decoys
 (gen#294) that name another tool while every attribute stays true.
 """
 
@@ -27,7 +28,7 @@ from pathlib import Path
 import pytest
 
 import type_gates
-from published import authored_attributes
+from published import authored_attributes, authored_entries
 from synthetic_ecommerce_data.core import typespec
 from synthetic_ecommerce_data.core.dimensions import parse_length
 from synthetic_ecommerce_data.domains.industrial import names, taxonomy
@@ -112,6 +113,24 @@ def test_every_length_is_stocked_and_its_blade_width_goes_with_it():
             assert unit == "m", doc["sku"]
             assert int(size) in METRIC, doc["sku"]
             assert width * 25.4 == pytest.approx(METRIC[int(size)], abs=0.05), doc["sku"]
+
+
+def test_every_length_carries_a_unit_code_and_a_metric_one_its_millimetres():
+    """A metric length is measured like a feet one (gen#1514): ``5 m`` is ``MTR``, 5,000 mm.
+    Bare text would leave it out of every length filter and size search."""
+    lengths = [
+        entry
+        for doc in _default_docs()
+        for entry in authored_entries(doc)
+        if entry["name"] == "Length"
+    ]
+    assert lengths, "no tape length was built"
+    assert [entry for entry in lengths if "unit_code" not in entry] == []
+    assert {entry["unit_code"] for entry in lengths} == {"FOT", "MTR"}
+    metric = [entry for entry in lengths if entry["unit_code"] == "MTR"]
+    assert {entry["value"] for entry in metric} == {str(size) for size in METRIC}
+    assert all(entry["value_canonical"] == int(entry["value"]) * 1000.0 for entry in metric)
+    assert next(entry for entry in metric if entry["value"] == "5")["value_canonical"] == 5000.0
 
 
 def test_the_modules_stocked_lengths_are_the_ones_listed_here():
