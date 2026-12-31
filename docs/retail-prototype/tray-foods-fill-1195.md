@@ -43,3 +43,4 @@ The drawings are in `kit_cheese_packs`, `kit_meat_trays`, `kit_steak_trays`, `ki
 
 `tests/test_tray_foods_fill_1195.py` holds every SKU to 50%, a highlight and a shadow, and checks the
 looks, the steak count, the labels, the brand bands, the colors, the sheet's edge and the logo.
+`tests/test_tray_food_looks_1195.py` holds each drawing by its digest, so a change to one is seen.

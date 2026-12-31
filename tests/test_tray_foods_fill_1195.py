@@ -3,10 +3,9 @@ themselves and fill half the area (#1195).
 
 Six of these types shared one black tray, the steaks had another, and a panettone was the tiered
 cake. Every SKU of every built template is rendered on the plain sheet and measured with #1129's
-sweep (``picture_fill_1129.measure``), as ``tests/test_textured_looks_1559.py`` does. The drawings
-are in ``kit_tray_parts``, ``kit_meat_trays``, ``kit_steak_trays``, ``kit_fish_trays``,
-``kit_meal_trays``, ``kit_cheese_packs``, ``kit_tray_goods`` and ``kit_festive_bakes``;
-``tray_looks`` says which product gets which."""
+sweep (``picture_fill_1129.measure``), as ``tests/test_textured_looks_1559.py`` does.
+``tests/test_tray_food_looks_1195.py``
+holds the drawings themselves, without building the catalog."""
 
 from __future__ import annotations
 
@@ -27,18 +26,8 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     house_styles,
     image_release,
     kit,
-    kit_cheese_packs,
-    kit_festive_bakes,
-    kit_fish_trays,
-    kit_meal_trays,
-    kit_meat_trays,
-    kit_steak_trays,
-    kit_tray_goods,
-    kit_tray_parts,
     scale,
     sheet_extent,
-    textured_looks,
-    tray_looks,
 )
 
 FLOOR = 0.50
@@ -63,13 +52,6 @@ KEPT = {
 }
 STEAKS = "steak_tray"
 WORDS = re.compile(r"<text.*?</text>")
-IN_A_TRAY = (
-    *kit_meat_trays.DRAWINGS,
-    *kit_steak_trays.DRAWINGS,
-    *kit_fish_trays.DRAWINGS,
-    *kit_meal_trays.DRAWINGS,
-    *kit_tray_goods.POTATOES,
-)
 
 
 @functools.cache
@@ -101,8 +83,12 @@ def _measured(svg: str) -> pf.Measure:
     return pf.measure(svg, pf.TURN_AREA)
 
 
+def _params(rec: dict) -> dict:
+    return export.drawing_spec(rec, rec["skus"][0]).get("params", {})
+
+
 def _look(rec: dict) -> str | None:
-    return textured_looks.params(rec).get("look")
+    return _params(rec).get("look")
 
 
 @pytest.mark.parametrize("category", FEWEST, ids=lambda c: f"{c[0]} {c[1]}")
@@ -129,51 +115,14 @@ def test_a_type_that_shares_the_shape_keeps_its_pictures(category):
     assert digest.hexdigest() == KEPT[category]
 
 
-def test_every_food_has_a_look_of_its_own_and_every_drawing_is_used():
+def test_every_food_has_a_look_of_its_own():
     owners = collections.defaultdict(set)
     for rec in _records():
         named = {a["value"] for a in rec["attributes"] if a["key"] in ("flavor", "variety")}
         owners[_look(rec)].add((rec["product_type"], *(named or {rec["title"]})))
     assert None not in owners, owners[None]
     assert {look: foods for look, foods in owners.items() if len(foods) > 1} == {}
-    assert set(owners) == set(tray_looks.drawings())
-
-
-def test_the_drawings_of_every_module_are_registered():
-    modules = (
-        kit_cheese_packs,
-        kit_festive_bakes,
-        kit_fish_trays,
-        kit_meal_trays,
-        kit_meat_trays,
-        kit_steak_trays,
-        kit_tray_goods,
-    )
-    drawn = [look for module in modules for look in module.DRAWINGS]
-    assert len(drawn) == len(set(drawn)), "two modules draw one look"
-    assert (
-        set(drawn)
-        == set(tray_looks.drawings())
-        == set(tray_looks.PACK_BOTTOMS) | {other for _, other in tray_looks.WITHOUT.values()}
-    )
-
-
-@pytest.mark.parametrize(
-    ("ptype", "shape", "title", "look"),
-    [
-        ("Cheese", "tray", "Own Range Vegan Cheddar Style", "vegan block"),
-        ("Cheese", "tray", "A Cheese of No Listed Kind", "cheddar block"),
-        ("Meat", "steak_tray", "British Beef T-Bone Steak", "t-bone"),
-        ("Fish", "tray", "Baked Cod Fillets", "baked cod"),
-        ("Festive Bake", "cake", "Cherry & Orange Christmas Pudding", "christmas pudding"),
-        ("Cake", "cake", "Lemon Drizzle Cake", "iced"),
-        ("Meat Alternative", "tray", "Plant Based Smoked Bacon", None),
-        ("Fish", "box", "Cod Loins", None),
-    ],
-)
-def test_a_look_is_read_from_the_type_and_the_words_of_the_title(ptype, shape, title, look):
-    rec = {"product_type": ptype, "title": title, "drawing": {"shape": shape, "label": None}}
-    assert textured_looks.params(rec) == ({"look": look} if look else {})
+    assert len(owners) == 42
 
 
 def test_a_dish_shows_vegetables_only_where_its_ingredients_list_them():
@@ -199,12 +148,6 @@ def test_a_pack_of_two_steaks_shows_two_on_one_tray():
     assert set(seen) == {1, 2}
 
 
-def test_the_jacket_potatoes_are_the_four_of_the_record():
-    rec = next(r for r in _templates(("Potatoes", "tray")) if r["title"] == "Jacket Potatoes")
-    assert rec["description"].startswith("Four large")
-    assert len(kit_tray_goods.POTATOES[str(_look(rec))][0]) == 4
-
-
 def test_every_product_and_every_pack_has_a_picture_of_its_own():
     pictures = collections.defaultdict(set)
     for rec in _records():
@@ -220,7 +163,7 @@ def test_a_labeled_pack_wears_its_brands_color_and_prints_its_label():
     for rec in _records():
         label = rec["drawing"]["label"]
         svg = _svg(rec, rec["skus"][0])
-        trim = textured_looks.params(rec).get("trim")
+        trim = _params(rec).get("trim")
         assert bool(trim) == bool(label), rec["title"]
         if label:
             assert f">{label.replace('&', '&amp;')}</text>" in svg, rec["title"]
@@ -231,11 +174,6 @@ def test_a_labeled_pack_wears_its_brands_color_and_prints_its_label():
     assert len(trims) >= 7
     assert all(len(colors) == 1 for colors in trims.values())
     assert len(set().union(*trims.values())) == len(trims), "two brands share a band"
-
-
-def test_a_label_is_drawn_only_where_there_is_one():
-    assert kit_tray_parts.card(0, 0, 100, 60, None, 30, "#112233") == []
-    assert "#112233" in "".join(kit_tray_parts.card(0, 0, 100, 60, "Mince", 30, "#112233"))
 
 
 def test_a_smaller_pack_is_drawn_smaller():
@@ -282,12 +220,3 @@ def test_every_picture_stays_on_the_sheet_and_clear_of_its_brands_logo():
                 assert own[3] <= kit.SIZE - bottom + 0.06, (rec["title"], own, bottom)
                 checked += 1
     assert checked >= 120
-
-
-@pytest.mark.parametrize("look", sorted(IN_A_TRAY))
-def test_the_food_lies_inside_its_tray(look):
-    """The tray's rim holds everything drawn after it, so no fillet hangs over the side."""
-    drawn = tray_looks.drawings()[look]("#b04a3a", kit.Fill("solid", "#b04a3a"), None)
-    box = sheet_extent.reach(f'<svg xmlns="http://www.w3.org/2000/svg">{"".join(drawn[5:])}</svg>')
-    assert box is not None
-    assert box[0] >= 34 and box[1] >= 50 and box[2] <= 366 and box[3] <= 335, box

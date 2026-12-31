@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 import random
 from collections.abc import Sequence
+from itertools import pairwise
 
 from synthetic_ecommerce_data.domains.retail import bag_light as light
 from synthetic_ecommerce_data.domains.retail.kit import (
@@ -70,9 +71,10 @@ def box(x0: float, y0: float, x1: float, y1: float, r: float = 18) -> str:
 
 def curve(pts: Sequence[Point]) -> str:
     """The smooth closed outline that rounds off the corners of the polygon ``pts``."""
-    mids = [((ax + bx) / 2, (ay + by) / 2) for (ax, ay), (bx, by) in zip(pts, [*pts[1:], pts[0]], strict=True)]
+    mids = [((ax + bx) / 2, (ay + by) / 2) for (ax, ay), (bx, by) in pairwise([*pts, pts[0]])]
     out = f"M{mids[-1][0]:.1f},{mids[-1][1]:.1f}"
-    for (x, y), (mx, my) in zip(pts, mids, strict=True):
+    for i, (x, y) in enumerate(pts):
+        mx, my = mids[i]
         out += f" Q{x:.1f},{y:.1f} {mx:.1f},{my:.1f}"
     return out + " Z"
 
