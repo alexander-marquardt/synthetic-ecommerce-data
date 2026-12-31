@@ -1,8 +1,8 @@
 """Underwear and nightwear types (gen#208): knickers, tights, vests, slips, shapewear,
 dressing gowns and boxers.
 
-:mod:`underwear_rows` holds the styles, :mod:`kit_textured_underwear` and :mod:`kit_textured_bras`
-draw them and :mod:`underwear_looks` reads what a record says of itself. These checks hold what
+:mod:`underwear_rows` holds the styles; ``test_retail_underwear_drawn_values_245.py`` holds what
+each drawing shows. These checks hold what
 the issue asked for: every type has its range (three styles, three brands), each style draws as
 its own shape, each key attribute the issue lists is a structured entry in the export, a count the
 record states is the count the drawing shows, and the styles reach the scaled build.
@@ -28,11 +28,8 @@ from synthetic_ecommerce_data.domains.retail import (
     export,
     image_release,
     kit,
-    kit_textured_bras,
-    kit_textured_underwear,
     kit_underwear,
     scale,
-    underwear_looks,
     underwear_rows,
 )
 
@@ -345,67 +342,3 @@ def test_a_bras_named_part_is_colored_on_the_drawings_own_outline(part: str) -> 
         assert marked, rec["title"]
         assert set(marked) == set(colored), rec["title"]
         assert f'fill="{rec["drawing"]["detail"]["color"]}"' in svg, rec["title"]
-
-
-def test_a_bra_is_drawn_as_the_kind_the_fabric_and_the_wiring_its_record_states() -> None:
-    def record(title: str, description: str = "", **attributes: str) -> dict:
-        return {
-            "title": title,
-            "description": description,
-            "product_type": "Bra",
-            "drawing": {"shape": "bra"},
-            "attributes": [{"key": k, "value": v} for k, v in attributes.items()],
-        }
-
-    read = underwear_looks.params
-    row = record("A Balcony Row Bra", bra_style="Plunge", wiring="Underwired", fabric="Lace")
-    assert read(row) == {"kind": "plunge", "fabric": "lace", "wired": "yes"}
-    assert read(record("Zip Front Sports Bra")) == {
-        "kind": "sports", "fabric": "smooth", "wired": "no", "zip": "yes"
-    }  # fmt: skip
-    assert read(record("Lace-Look Bra", wiring="Non-Wired"))["fabric"] == "smooth"
-    assert read(record("Everyday Bra", "An underwired bra."))["wired"] == "yes"
-
-
-def test_only_the_underwear_reads_its_fabric_for_its_drawing() -> None:
-    def fabric(ptype: str, shape: str, value: str = "Cotton Rich") -> dict:
-        attributes = [{"key": "fabric", "value": value}] if value else []
-        drawing = {"shape": shape}
-        return underwear_looks.params(
-            {"product_type": ptype, "drawing": drawing, "attributes": attributes}
-        )
-
-    assert fabric("Pants", "knickers") == fabric("Slip", "slip") == {"fabric": "cotton_rich"}
-    assert fabric("Pants", "trousers") == fabric("Tee", "vest") == fabric("Vest", "vest", "") == {}
-
-
-def test_every_kind_of_bra_a_record_can_name_has_its_own_drawing() -> None:
-    named = {kind for _, kind in underwear_looks.BRA_KINDS} | {"t_shirt"}
-    assert named == set(kit_textured_bras.KINDS) | {"sports"}
-    drawn = {k: kit.render("bra", WHITE_ON_RED, params={"kind": k}) for k in sorted(named)}
-    assert len(set(drawn.values())) == len(named)
-
-
-@pytest.mark.parametrize("shape", ["bra", *kit_underwear.SHAPES])
-def test_a_garment_is_outlined_in_the_kits_ink_and_never_in_its_cloths_color(shape: str) -> None:
-    """A house style recolors the ink's outlines only (gen#1194)."""
-    svg = kit.render(shape, WHITE_ON_RED)
-    outlined = re.findall(r'<path [^>]*fill="#cc2222"[^>]*>', svg)
-    assert outlined
-    assert [p for p in outlined if f'stroke="{kit.INK}"' not in p] == []
-    assert 'stroke="#cc2222"' not in svg
-
-
-def test_the_underwear_module_registers_the_shapes_it_draws() -> None:
-    drawn = {kit.shapes()[shape].__module__ for shape in kit_underwear.SHAPES}
-    assert drawn == {kit_textured_underwear.__name__}
-    assert kit.shapes()["bra"].__module__ == kit_textured_bras.__name__
-
-
-def test_a_bra_sold_with_named_straps_shows_them_whatever_its_kind() -> None:
-    red = kit.Fill("solid", "#ffffff", "#000000", "#ffffff", detail=("straps", "#cc2222"))
-    bare = kit.render(
-        "bra", kit.Fill("solid", "#ffffff", "#000000", "#ffffff"), params={"kind": "strapless"}
-    )
-    assert 'class="part-straps"' not in bare
-    assert 'data-part="straps"' in kit.render("bra", red, params={"kind": "strapless"})
