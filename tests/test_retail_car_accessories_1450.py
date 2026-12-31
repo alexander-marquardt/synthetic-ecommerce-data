@@ -25,6 +25,8 @@ from retail_ceiling import ceiling_build  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
     kit,
+    main_colors,
+    scale,
     type_registry,
 )
 
@@ -114,6 +116,15 @@ def test_each_type_sold_by_color_offers_its_colors(ptype) -> None:
         assert all(row.colorless for row in rows)
     else:
         assert sold >= LENS_COLORED.get(ptype, MAIN)
+
+
+@pytest.mark.parametrize("ptype", sorted(LENS_COLORED))
+def test_a_lens_colored_type_is_built_in_its_lens_colors_only(ptype) -> None:
+    """The build gives a type that lacks a main color that color, unless ``main_colors.EXCEPTIONS``
+    lists it: a tail light lens is never blue."""
+    styles = [r for r in scale.templates() if r["product_type"] == ptype and r.get("color_options")]
+    assert styles, ptype
+    assert main_colors.offered(styles) == LENS_COLORED[ptype]
 
 
 @pytest.mark.parametrize("ptype", TYPES)

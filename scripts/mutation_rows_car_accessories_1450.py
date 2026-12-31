@@ -56,8 +56,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
         '    "Tail Light Repair Tape": "the lens it mends: red, amber, clear or smoked grey'
         ' (gen#1450)",\n',
         "",
-        "tests/test_retail_main_colors_275.py",
-        "a type sold by color offers the six main colors unless it is an exception",
+        f"{_T} -k lens_colors_only",
+        "a lens colored type is built in its lens colors only",
         _ROOT,
     ),
 ]
