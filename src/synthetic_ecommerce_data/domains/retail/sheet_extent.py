@@ -22,9 +22,7 @@ import functools
 import math
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Iterator, Sequence
-
-import numpy as np
+from collections.abc import Iterable, Iterator, Sequence
 
 NS = "{http://www.w3.org/2000/svg}"
 
@@ -39,6 +37,9 @@ IDENTITY: Matrix = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
 _NOT_DRAWN = {"title", "desc", "text", "svg", "g"}
 #: Elements whose children are a definition (a tile, a clip, a mask, a gradient), not a drawing.
 _DEFINITIONS = ("defs", "clipPath", "pattern", "mask", "linearGradient", "radialGradient")
+#: Twice the area, in square units, of the triangle a point makes with the line it is inside: far
+#: above the rounding of the sums (about 1e-11) and far below anything drawn.
+_INSIDE = 1e-6
 _ARGS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
 _NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 _TRANSFORM = re.compile(r"([A-Za-z]+)\(([^)]*)\)")
@@ -52,7 +53,6 @@ def _mul(m: Matrix, n: Matrix) -> Matrix:
             a * t + c * u + e, b * t + d * u + f)  # fmt: skip
 
 
-@functools.lru_cache(maxsize=4096)  # a drawing's few transforms, read once per drawing
 def _transform(text: str | None) -> Matrix:
     """The matrix of a ``transform`` attribute: ``translate(x y)``, ``rotate(deg [cx cy])``,
     ``scale(s [sy])`` and ``matrix(...)``."""
@@ -154,9 +154,33 @@ def _arc_points(
 
 @functools.lru_cache(maxsize=8192)
 def _local_points(d: str) -> tuple[Point, ...]:
-    """:func:`_path_points` of ``d``, read once: a drawing measured at many leans (gen#1182), and
-    every size and colorway of one shape, reach the same paths, only placed by another matrix."""
-    return tuple(_path_points(d))
+    """The :func:`_outer` points of ``d``, read once: every size and colorway of one shape reach
+    the same paths, only placed by another matrix."""
+    return _outer(_path_points(d))
+
+
+def _outer(points: Iterable[Point]) -> tuple[Point, ...]:
+    """``points`` without those that lie clearly inside the outline of the rest, which can set no
+    side of the box at any angle (gen#1508). A point on the outline, or within rounding of it, is
+    kept, so the box is the one all the points give."""
+    pts = sorted(set(points))
+    if len(pts) < 4:
+        return tuple(pts)
+    return (*_chain(pts), *_chain(pts[::-1]))
+
+
+def _chain(pts: list[Point]) -> list[Point]:
+    """One side of the outline of the sorted ``pts``: a point is dropped when it is inside the line
+    between two others by more than :data:`_INSIDE`."""
+    out: list[Point] = []
+    for x, y in pts:
+        while len(out) > 1:
+            (x0, y0), (x1, y1) = out[-2], out[-1]
+            if (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0) >= -_INSIDE:
+                break
+            out.pop()
+        out.append((x, y))
+    return out
 
 
 def _path_points(d: str) -> Iterator[Point]:
@@ -232,33 +256,17 @@ def _use_target(el: ET.Element, named: dict[str, ET.Element]) -> ET.Element:
     return named[ref]
 
 
-#: The points :func:`_walk` gathers, by the matrix that places them: ``id(m) -> (m, points)``.
-_Runs = dict[int, tuple[np.ndarray, list[np.ndarray]]]
-
-
 @dataclasses.dataclass(frozen=True)
 class _Part:
     """One element of a drawing as :func:`reaches` reads it, once for every angle: its own
-    ``transform`` (``step``), then what it draws: local points (a path's or a rect's corners), an
-    ``oval`` (cx, cy, rx, ry), or the ``parts`` of a group or of what a ``<use>`` draws."""
+    ``transform`` (``step``, ``None`` when it has none), then what it draws: the local points of
+    a path or a rect, an ``oval`` (cx, cy, rx, ry), or the ``parts`` of a group or a ``<use>``."""
 
-    move: str
-    step: Matrix
-    points: np.ndarray | None = None
+    step: Matrix | None
+    points: Sequence[Point] = ()
     oval: tuple[float, float, float, float] | None = None
     parts: tuple[_Part, ...] = ()
     clip: tuple[_Part, ...] | None = None
-
-
-@functools.lru_cache(maxsize=8192)
-def _local_array(d: str) -> np.ndarray | None:
-    """:func:`_local_points` as a ``(2, N)`` array, or ``None`` when the path reaches no point."""
-    pts = _local_points(d)
-    if not pts:
-        return None
-    out = np.array(pts).T
-    out.flags.writeable = False  # kept, and shared by every drawing that draws this path
-    return out
 
 
 def _read(el: ET.Element, named: dict[str, ET.Element]) -> _Part | None:
@@ -267,33 +275,45 @@ def _read(el: ET.Element, named: dict[str, ET.Element]) -> _Part | None:
     tag = el.tag.removeprefix(NS)
     if "transform" in el.get("style", ""):
         raise ValueError(f"<{tag}> style transform is not read by sheet_extent")
-    move = el.get("transform") or ""
-    step = _transform(move)
+    move = el.get("transform")
+    step = _transform(move) if move else None
     if tag in _DEFINITIONS:
         return None  # a definition paints nothing until something uses it
     if tag == "path":
-        points = _local_array(el.get("d", ""))
-        if points is None:
-            return None
-        return _Part(move, step, points=points, clip=_clip(el, named))
+        pts = _local_points(el.get("d", ""))
+        return _Part(step, points=pts, clip=_clip(el, named)) if pts else None
     if tag == "rect":
         x, y, w, h = (_num(el, k) for k in ("x", "y", "width", "height"))
-        corners = np.array([[x, x + w, x, x + w], [y, y, y + h, y + h]])
-        return _Part(move, step, points=corners, clip=_clip(el, named))
+        pts = ((x, y), (x + w, y), (x, y + h), (x + w, y + h))
+        return _Part(step, points=pts, clip=_clip(el, named))
     if tag == "circle":
         r = _num(el, "r")
-        return _Part(move, step, oval=(_num(el, "cx"), _num(el, "cy"), r, r), clip=_clip(el, named))
+        return _Part(step, oval=(_num(el, "cx"), _num(el, "cy"), r, r), clip=_clip(el, named))
     if tag == "ellipse":
         oval = (_num(el, "cx"), _num(el, "cy"), _num(el, "rx"), _num(el, "ry"))
-        return _Part(move, step, oval=oval, clip=_clip(el, named))
+        return _Part(step, oval=oval, clip=_clip(el, named))
     if tag == "use":
         drawn = _read(_use_target(el, named), named)
-        return _Part(move, step, parts=(drawn,) if drawn else ())
+        return _Part(step, parts=_gathered([drawn] if drawn else []))
     if tag not in _NOT_DRAWN:
         raise ValueError(f"<{tag}> is not read by sheet_extent")
     if tag in ("g", "svg"):
-        return _Part(move, step, parts=tuple(p for child in el if (p := _read(child, named))))
+        return _Part(step, parts=_gathered([p for child in el if (p := _read(child, named))]))
     return None
+
+
+def _gathered(parts: list[_Part]) -> tuple[_Part, ...]:
+    """``parts`` with the points one matrix places (no ``transform`` and no clip of their own) as
+    one part, so a group of many paths is placed at each angle by its few outer points."""
+    points: list[Point] = []
+    rest: list[_Part] = []
+    for part in parts:
+        for p in part.parts if part.parts and part.step is None else (part,):
+            if p.points and p.step is None and p.clip is None:
+                points.extend(p.points)
+            else:
+                rest.append(p)
+    return (_Part(None, points=_outer(points)), *rest) if points else tuple(rest)
 
 
 def _clip(el: ET.Element, named: dict[str, ET.Element]) -> tuple[_Part, ...] | None:
@@ -308,79 +328,40 @@ def _clip(el: ET.Element, named: dict[str, ET.Element]) -> tuple[_Part, ...] | N
     return tuple(p for child in named[found.group(1)] if (p := _read(child, named)))
 
 
-def _mul_all(m: np.ndarray, n: Matrix) -> np.ndarray:
-    """:func:`_mul` at every angle at once. ``m`` is ``(3, 2, K)``, its columns ``(a, b)``,
-    ``(c, d)`` and ``(e, f)`` at each of K angles; the sums are :func:`_mul`'s, in its order, so
-    each angle's matrix is the one :func:`_mul` gives to the last bit."""
-    p, q, r, s, t, u = n
-    first, second = np.array([p, r, t])[:, None, None], np.array([q, s, u])[:, None, None]
-    out: np.ndarray = m[0] * first + m[1] * second
-    out[2] += m[2]
-    return out
-
-
-def _walk(
-    parts: Sequence[_Part],
-    m: np.ndarray,
-    runs: _Runs,
-    boxes: list[np.ndarray],
-) -> None:
-    """Gather what ``parts`` draw under ``m``: the points of each unclipped path or rect into
-    ``runs``, by the matrix that places them (an element with no ``transform`` keeps its
-    parent's, so a group's paths are placed together), and the ``(4, K)`` box of each other one
-    into ``boxes``."""
-    for part in parts:
-        # Keeping ``m`` where :func:`_mul` would multiply by IDENTITY changes no placed point: that
-        # product differs from ``m`` only in the sign of a zero, and e and f are never -0.0.
-        here = _mul_all(m, part.step) if part.move else m
-        if part.points is not None and part.clip is None:
-            runs.setdefault(id(here), (here, []))[1].append(part.points)
-            continue
-        if part.points is not None:
-            box = _placed(here, part.points)
-        elif part.oval is not None:
-            box = _oval(here, part.oval)
-        else:
-            _walk(part.parts, here, runs, boxes)
-            continue
-        boxes.append(box if part.clip is None else _clipped(box, here, part.clip))
-
-
-def _placed(m: np.ndarray, points: np.ndarray) -> np.ndarray:
-    """The ``(4, K)`` box of ``points`` placed by ``m`` at each angle, by :func:`_apply`'s sums."""
-    xy = m[0][:, :, None] * points[0] + m[1][:, :, None] * points[1] + m[2][:, :, None]
-    return np.concatenate([xy.min(axis=2), xy.max(axis=2)])
-
-
-def _oval(m: np.ndarray, oval: tuple[float, float, float, float]) -> np.ndarray:
-    """:func:`_ellipse_box` at each angle; ``math.hypot`` itself, so the half-extents are its."""
-    cx, cy, rx, ry = oval
-    center = m[0] * cx + m[1] * cy + m[2]
-    half = np.array(
-        [[math.hypot(a * rx, c * ry) for a, c in zip(*m[:2, 0].tolist(), strict=True)],
-         [math.hypot(b * rx, d * ry) for b, d in zip(*m[:2, 1].tolist(), strict=True)]]
-    )  # fmt: skip
-    return np.concatenate([center - half, center + half])
-
-
-def _union(runs: _Runs, boxes: list[np.ndarray]) -> np.ndarray | None:
-    """The ``(4, K)`` box that covers what :func:`_walk` gathered, or ``None`` when it is none."""
-    every = boxes + [_placed(m, np.concatenate(pts, axis=1)) for m, pts in runs.values()]
-    if not every:
+def _box(parts: Sequence[_Part], m: Matrix) -> Box | None:
+    """The box around what ``parts`` draw, placed by ``m``, or ``None`` when they draw nothing."""
+    boxes: list[Box] = []
+    _place(parts, m, boxes)
+    if not boxes:
         return None
-    stacked = np.stack(every)
-    return np.concatenate([stacked[:, :2].min(axis=0), stacked[:, 2:].max(axis=0)])
+    x0, y0, x1, y1 = zip(*boxes, strict=True)
+    return (min(x0), min(y0), max(x1), max(y1))
 
 
-def _clipped(box: np.ndarray, m: np.ndarray, clip: tuple[_Part, ...]) -> np.ndarray:
+def _place(parts: Sequence[_Part], m: Matrix, boxes: list[Box]) -> None:
+    """Add to ``boxes`` the box of each run of points and each oval in ``parts``, placed by
+    ``m``."""
+    for part in parts:
+        here = _mul(m, part.step) if part.step else m
+        if part.parts:
+            _place(part.parts, here, boxes)
+        elif part.oval:
+            boxes.append(_clipped(_ellipse_box(*part.oval, here), part.clip, here))
+        elif part.points:
+            a, b, c, d, e, f = here  # _apply's sums, written out: this is the hot loop
+            xs = [a * x + c * y + e for x, y in part.points]
+            ys = [b * x + d * y + f for x, y in part.points]
+            boxes.append(_clipped((min(xs), min(ys), max(xs), max(ys)), part.clip, here))
+
+
+def _clipped(box: Box, clip: tuple[_Part, ...] | None, m: Matrix) -> Box:
     """``box`` cut to the box of its clip's parts placed by ``m``, the clipped element's matrix."""
-    runs: _Runs = {}
-    boxes: list[np.ndarray] = []
-    _walk(clip, m, runs, boxes)
-    cut = _union(runs, boxes)
+    if clip is None:
+        return box
+    cut = _box(clip, m)
     if cut is None:
-        return np.zeros_like(box)
-    return np.concatenate([np.maximum(box[:2], cut[:2]), np.minimum(box[2:], cut[2:])])
+        return (0.0, 0.0, 0.0, 0.0)
+    return (max(box[0], cut[0]), max(box[1], cut[1]), min(box[2], cut[2]), min(box[3], cut[3]))
 
 
 def reach(svg: str | bytes) -> Box | None:
@@ -390,7 +371,7 @@ def reach(svg: str | bytes) -> Box | None:
 
 def reaches(svg: str | bytes, angles: Sequence[float]) -> list[Box | None]:
     """:func:`reach` of the SVG turned by each of ``angles`` (degrees, about the origin): the
-    drawing is read once and placed at every angle at once, since :mod:`.ground_shadow` measures
+    drawing is read once and then only placed at each angle, since :mod:`.ground_shadow` measures
     one drawing leaned twenty ways for each shadow (gen#1508)."""
     root = ET.fromstring(svg)
     if any(el is not root for el in root.iter(f"{NS}svg")):
@@ -400,15 +381,9 @@ def reaches(svg: str | bytes, angles: Sequence[float]) -> list[Box | None]:
         if clip.get("transform") or clip.get("clipPathUnits"):
             raise ValueError("a <clipPath> transform or clipPathUnits is not read by sheet_extent")
     drawing = _read(root, named)
+    parts = (drawing,) if drawing else ()
     turns = [_transform(f"rotate({angle})") if angle else IDENTITY for angle in angles]
-    runs: _Runs = {}
-    boxes: list[np.ndarray] = []
-    if drawing is not None:
-        _walk((drawing,), np.array(turns).T.reshape(3, 2, len(turns)), runs, boxes)
-    box = _union(runs, boxes)
-    if box is None:
-        return [None] * len(turns)
-    return [(x0, y0, x1, y1) for x0, y0, x1, y1 in box.T.tolist()]
+    return [_box(parts, turn) for turn in turns]
 
 
 def overrun(svg: str | bytes, sheet: float = 400.0, slack: float = 0.5) -> float:

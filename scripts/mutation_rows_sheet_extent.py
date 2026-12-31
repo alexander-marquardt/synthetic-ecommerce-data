@@ -17,8 +17,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "a rect's lower edge is not measured",
         "sheet_extent.py",
-        "[[x, x + w, x, x + w], [y, y, y + h, y + h]]",
-        "[[x, x + w, x, x + w], [y, y, y, y]]",
+        "((x, y), (x + w, y), (x, y + h), (x + w, y + h))",
+        "((x, y), (x + w, y), (x, y), (x + w, y))",
         f"{_T} -k pedestal_fan_pole",
         "a pole drawn past the bottom of the sheet is found",
         _ROOT,
