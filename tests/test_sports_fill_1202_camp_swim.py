@@ -113,7 +113,9 @@ def test_only_a_tube_band_has_handles(form, handles):
     assert svg.count('class="handle"') == handles, form
 
 
-@pytest.mark.parametrize(("cover", "raised", "pebbled"), [("leather", 0, False), ("synthetic", 2, True)])
+@pytest.mark.parametrize(
+    ("cover", "raised", "pebbled"), [("leather", 0, False), ("synthetic", 2, True)]
+)
 def test_a_synthetic_baseball_has_raised_seams_over_a_pebbled_skin(cover, raised, pebbled):
     svg = kit.render("baseball", PAINT, params={"cover": cover})
     assert svg.count('stroke-width="9"') == raised, cover
