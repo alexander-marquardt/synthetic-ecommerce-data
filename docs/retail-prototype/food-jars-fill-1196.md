@@ -21,8 +21,9 @@ built templates, on the plain sheet.
 
 One type holds unlike things, so `food_jar_looks.LOOKS` picks the drawing by the product type and the
 words of the title: a jar of marmalade shows shreds of peel, a crunchy peanut butter its nuts, a
-lemon curd nothing but the curd. A derived style keeps those words, so it keeps the drawing. The two
-sizes of a line are drawn between 0.92 and 1.0 (`textured_looks.PACK_BOTTOMS`). A product with no label
+lemon curd nothing but the curd. A derived style can name another
+fruit than its template (a Raspberry Jam Gift Jar), and it is drawn with the fruit it names, in the
+color its record gives. The two sizes of a line are drawn between 0.92 and 1.0 (`textured_looks.PACK_BOTTOMS`). A product with no label
 word shows its food on the label.
 
 - `kit_food_jars` draws the jars.

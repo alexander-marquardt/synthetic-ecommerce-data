@@ -64,6 +64,8 @@ GOLD = "#d3a83f"
 TWINE = "#b08a52"
 KRAFT = "#d9bd8f"
 PAPER = "#fbf7ec"
+#: What is cut or stirred into a chutney: each piece, its spacing and its scale.
+Bits = tuple[tuple[Food, float, float], ...]
 
 
 def _pieces(
@@ -171,7 +173,9 @@ def jam(
     ]  # fmt: skip
 
 
-def gift_jam(paint: str, fill: Fill, label: str | None) -> list[str]:
+def gift_jam(
+    food: Food, bit: Food, step: float, scale: float, paint: str, fill: Fill, label: str | None
+) -> list[str]:
     """The preserve jar under a gingham cloth tied with twine, a tag hung from the knot."""
     jar, cloth = _JAM, fill.accent
     cap = "M104,56 Q104,38 140,34 Q200,27 260,34 Q296,38 296,56 L300,86 Q200,112 100,86 Z"
@@ -188,10 +192,10 @@ def gift_jam(paint: str, fill: Fill, label: str | None) -> list[str]:
         LIGHT,
         _shadow(200, 352, 120),
         *glass(jar, paint, 90),
-        *_pieces(jar, foods.berry, _shade(paint, 0.1), 122, 336, 24, 0.62),
+        *_pieces(jar, bit, _shade(paint, 0.1), 122, 336, step, scale),
         *_flutes(jar, paint),
         *glaze(jar),
-        *_label(jar, 178, 122, label, foods.currants, paint, _tint(cloth, 0.6)),
+        *_label(jar, 178, 122, label, food, paint, _tint(cloth, 0.6)),
         _path(skirt, "#ffffff"),
         _path(cap, "#ffffff"),
         _line(down, 9, soft, cloth),
@@ -300,7 +304,7 @@ def _tag(x: float, y: float, food: Food, paint: str) -> list[str]:
     ]
 
 
-def _belly(jar: Jar, food: Food, bits: tuple[tuple[Food, float, float], ...], paint: str, fill: Fill, label: str | None) -> list[str]:
+def _belly(jar: Jar, food: Food, bits: Bits, paint: str, fill: Fill, label: str | None) -> list[str]:
     """The round-bellied jar of a chutney, its cut pieces and its spice, under a lacquered lid."""
     seen = []
     for k, (bit, step, scale) in enumerate(bits):
@@ -316,7 +320,7 @@ def _belly(jar: Jar, food: Food, bits: tuple[tuple[Food, float, float], ...], pa
     ]  # fmt: skip
 
 
-def chutney(food: Food, bits: tuple[tuple[Food, float, float], ...], paint: str, fill: Fill, label: str | None) -> list[str]:
+def chutney(food: Food, bits: Bits, paint: str, fill: Fill, label: str | None) -> list[str]:
     """A squat, round-bellied jar with a kraft tag tied at its neck."""
     jar = Jar(neck=96, top=72, collar=98, shoulder=150, half=134, foot=350, low=112, bulge=13, heel=26)
     return [
@@ -324,11 +328,11 @@ def chutney(food: Food, bits: tuple[tuple[Food, float, float], ...], paint: str,
         _shadow(200, 352, 124),
         *_belly(jar, food, bits, paint, fill, label),
         _line("M272,112 Q292,116 300,130", 3, stroke=TWINE),
-        *_tag(300, 130, food, paint),
+        *_tag(300, 130, food, _tint(paint, 0.3) if food is foods.onion else paint),
     ]  # fmt: skip
 
 
-def gift_chutney(paint: str, fill: Fill, label: str | None) -> list[str]:
+def gift_chutney(food: Food, bits: Bits, paint: str, fill: Fill, label: str | None) -> list[str]:
     """The jar before the box it is given in, and the recipe card that comes with it."""
     jar = Jar(neck=70, top=128, collar=146, shoulder=182, half=98, foot=352, low=84, bulge=9, heel=22, cx=246)
     box = "#7b5a3c"
@@ -348,9 +352,9 @@ def gift_chutney(paint: str, fill: Fill, label: str | None) -> list[str]:
         _path("M178,36 L322,36 L322,56 L178,56 Z", fill.accent, 1.4),
         _word("Recipe", 250, 46, 90, 15),
         _line("M192,70 L262,70 M192,82 L256,82 M192,94 L262,94", 2.2, ' stroke-opacity=".5"'),
-        put(foods.apple, paint, 292, 86, 0.95),
+        put(food, _tint(paint, 0.3) if food is foods.onion else paint, 292, 86, 0.95),
         "</g>",
-        *_belly(jar, foods.apple, ((foods.chunk, 26, 0.6), (foods.pip, 34, 0.36)), paint, fill, label),
+        *_belly(jar, food, bits, paint, fill, label),
         # the bow on the box
         _path("M89,108 Q58,78 50,100 Q52,122 89,108 Q120,78 128,100 Q126,122 89,108 Z", fill.accent, 2),
         _path("M80,102 L98,102 L98,116 L80,116 Z", _shade(fill.accent, 0.15), 1.6),
@@ -633,13 +637,22 @@ DRAWINGS = {
     "marmalade": _f(jam, foods.citrus, foods.peel, 28, 0.8),
     "thin cut marmalade": _f(jam, foods.citrus, foods.peel, 20, 0.52),
     "lemon curd": _f(jam, foods.lemon, None, 0, 0),
-    "gift jam": gift_jam,
+    "blackcurrant jam": _f(jam, foods.currants, foods.berry, 24, 0.5),
+    "gift blackcurrant jam": _f(gift_jam, foods.currants, foods.berry, 24, 0.62),
+    "gift raspberry jam": _f(gift_jam, foods.raspberry, foods.pip, 17, 0.36),
+    "gift strawberry jam": _f(gift_jam, foods.strawberry, foods.hulled, 34, 0.76),
+    "gift apricot jam": _f(gift_jam, foods.apricot, foods.apricot, 38, 0.8),
+    "gift damson jam": _f(gift_jam, foods.damson, foods.berry, 33, 0.76),
     "clear honey": _f(honey, True),
     "set honey": _f(honey, False),
     "onion chutney": _f(chutney, foods.onion, ((foods.strand, 25, 0.68),)),
     "tomato chutney": _f(chutney, foods.tomato, ((foods.chunk, 30, 0.72), (foods.pip, 30, 0.3))),
     "mango chutney": _f(chutney, foods.mango, ((foods.chunk, 32, 0.8), (foods.nigella, 26, 0.36))),
-    "gift chutney": gift_chutney,
+    "apple chutney": _f(chutney, foods.apple, ((foods.chunk, 27, 0.66), (foods.pip, 32, 0.34))),
+    "gift apple chutney": _f(gift_chutney, foods.apple, ((foods.chunk, 26, 0.6), (foods.pip, 34, 0.36))),
+    "gift onion chutney": _f(gift_chutney, foods.onion, ((foods.strand, 23, 0.6),)),
+    "gift tomato chutney": _f(gift_chutney, foods.tomato, ((foods.chunk, 24, 0.58), (foods.pip, 26, 0.3))),
+    "gift mango chutney": _f(gift_chutney, foods.mango, ((foods.chunk, 28, 0.7), (foods.nigella, 24, 0.32))),
     "peanut butter": _f(nut_butter, foods.peanut, False),
     "crunchy peanut butter": _f(nut_butter, foods.peanut, True),
     "almond butter": _f(nut_butter, foods.almond, False),

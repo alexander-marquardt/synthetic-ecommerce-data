@@ -252,11 +252,11 @@ KEPT = {
 }
 #: A product -> what its jar holds, which is not what the type's other products hold.
 HELD = {
-    "Blackcurrant Jam Gift Jar": "gift jam",
+    "Blackcurrant Jam Gift Jar": "gift blackcurrant jam",
     "Seedless Raspberries Jam, 340g": "seedless jam",
     "Blood Orange Marmalade, 340g": "thin cut marmalade",
     "Clear Blossom Honey": "clear honey",
-    "Apple and Ale Chutney Gift Jar": "gift chutney",
+    "Apple and Ale Chutney Gift Jar": "gift apple chutney",
     "Houmous with Roasted Carrots": "houmous pot",
     "Olive Oil Spread": "spread tub",
     "Preserved Lemons, 350g": "preserved lemons",
@@ -281,7 +281,8 @@ def _jars(kind: str) -> list[dict]:
 
 @pytest.mark.parametrize("kind", FOODS)
 def test_every_food_jar_is_textured_fills_half_the_area_and_stays_on_the_sheet(kind: str) -> None:
-    short, checked = [], 0
+    short: list[tuple[str, object]] = []
+    checked = 0
     for rec in _jars(kind):
         for sku in rec["skus"]:
             svg = image_release.render(rec, sku, styled=False)
@@ -323,6 +324,33 @@ def test_no_two_foods_share_a_drawing() -> None:
 def test_a_product_is_drawn_as_what_its_own_title_says(title: str) -> None:
     rec = next(r for r in RECORDS.values() if r["title"] == title)
     assert textured_looks.look(rec) == HELD[title]
+
+
+#: A type, and the food a derived style's title can name in place of its template's -> its look.
+SWAPPED = {
+    ("Jam", "Raspberry Jam Gift Jar"): "gift raspberry jam",
+    ("Jam", "Strawberry Jam Gift Jar"): "gift strawberry jam",
+    ("Jam", "Apricot Jam Gift Jar"): "gift apricot jam",
+    ("Jam", "Damson Jam Gift Jar"): "gift damson jam",
+    ("Jam", "Blackcurrant Preserve, Farmhouse Recipe"): "blackcurrant jam",
+    ("Jam", "Raspberry Reduced Sugar Jam"): "raspberry jam",
+    ("Chutney", "Mango Chutney Gift Jar"): "gift mango chutney",
+    ("Chutney", "Caramelised Onion Chutney Gift Jar"): "gift onion chutney",
+    ("Chutney", "Spiced Tomato Chutney Gift Jar"): "gift tomato chutney",
+    ("Chutney", "Apple and Ale Chutney, Large Jar"): "apple chutney",
+    ("Chutney", "Spiced Tomato Chutney with Nigella Seeds"): "tomato chutney",
+    ("Chutney", "Chutney with Nigella Seeds"): "mango chutney",
+}
+
+
+@pytest.mark.parametrize("kind, words", SWAPPED)
+def test_a_derived_style_is_drawn_with_the_food_its_title_names(kind: str, words: str) -> None:
+    rec = _jars(kind)[0] | {"title": f"Pantry Mill Finest Small Batch {words}"}
+    look = textured_looks.look(rec)
+    assert look == SWAPPED[kind, words]
+    svg = image_release.render(rec, rec["skus"][0], styled=False)
+    got = pf.measure(svg, pf.TURN_AREA)
+    assert got.cover >= 0.50 and not got.flat and not sheet_extent.overrun(svg), (look, got)
 
 
 @pytest.mark.parametrize("kind", FOODS)
