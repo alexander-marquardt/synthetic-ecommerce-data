@@ -103,3 +103,18 @@ def test_a_kitchen_roll_keeps_its_pictures():
             assert "look" not in export.drawing_spec(rec, sku).get("params", {})
             digest.update(image_release.render(rec, sku, styled=False))
     assert digest.hexdigest() == KITCHEN_ROLL
+
+
+@pytest.mark.parametrize(
+    ("title", "rolled"),
+    [
+        ("Crew Neck Knit Jumper", False),
+        ("Soft Touch V Neck Jumper", False),
+        ("Fine Gauge Roll Neck Jumper", True),
+    ],
+)
+def test_only_a_roll_neck_is_folded_over_and_hides_the_back(title, rolled):
+    """A roll neck is folded over and closed; a crew or V neck shows the inside of the back."""
+    svg = _svg(("Jumper", "sweatshirt"), title)
+    assert ('class="neck-fold"' in svg) is rolled
+    assert ('class="neck-inside"' in svg) is not rolled
