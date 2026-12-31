@@ -42,7 +42,9 @@ def named(dresses: list[dict]) -> list[tuple[dict, str]]:
     """Each dress whose title leads with an orange shade after its section word, and the shade."""
     out = []
     for d in dresses:
-        lead = SECTIONS[_section(d)]
+        section = _section(d)
+        assert section, d["product_id"]
+        lead = SECTIONS[section]
         shade = next((c for c in ORANGES if d["title"].startswith(f"{lead} {c} ")), None)
         if shade:
             out.append((d, shade))
@@ -84,3 +86,22 @@ def test_the_orange_dresses_include_a_shade_beside_plain_orange(
 ) -> None:
     shades = {shade for _d, shade in named}
     assert ORANGE in shades and shades - {ORANGE}, shades
+
+
+def test_a_dress_titled_orange_says_its_shade_fit_and_sleeves(
+    named: list[tuple[dict, str]],
+) -> None:
+    """The description agrees with the record: it names the shade of the title, says "close to the
+    body" only for a Fitted dress, and "no sleeves" only for a Sleeveless one."""
+    assert named
+    for d, shade in named:
+        attrs = {a["key"]: a["value"] for a in d["attributes"]}
+        desc = d["description"].lower()
+        assert f" in {shade.lower()}," in desc, (d["product_id"], desc)
+        fitted = attrs["fit"] == "Fitted"
+        assert ("close to the body" in desc) == fitted, (d["product_id"], desc)
+        assert (f"{attrs['fit'].lower()} fit" in desc) != fitted, (d["product_id"], desc)
+        sleeves = attrs["sleeve_length"].lower()
+        word = "no sleeves" if sleeves == "sleeveless" else f"{sleeves} sleeves"
+        assert word in desc, (d["product_id"], word, desc)
+        assert ("no sleeves" in desc) == (sleeves == "sleeveless"), (d["product_id"], desc)
