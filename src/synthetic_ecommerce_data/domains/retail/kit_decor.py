@@ -1,6 +1,6 @@
 """Home accessories and decor shapes for the retail drawing kit (gen#217).
 
-Each type of the specs of gen#217 (``type_specs/clock.py`` and the rest) has its own flat drawing in the kit's house style: outlines in the
+Each type of the specs of gen#217 (``type_specs/clock.py`` and the rest) has its own drawing in the kit's house style (the clock, stems, trinket tray and door stop lit by :mod:`kit_toy_light`, gen#1205): outlines in the
 kit's ink, the record's fill (color and pattern) on the product's main surface.
 
 ===============  ==========================================  ==========================

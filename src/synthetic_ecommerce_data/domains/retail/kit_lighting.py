@@ -1,8 +1,9 @@
 """Lighting shapes for the retail drawing kit (gen#197): floor, desk, ceiling and wall lights,
 and lampshades.
 
-Same house style as :mod:`kit`: flat outlines in the kit's ink, the record's fill (color and
-pattern) on the product's main surface. On a light that surface is the shade (a wall light's
+Same house style as :mod:`kit`: outlines in the kit's ink, the record's fill (color and pattern)
+on the product's main surface, lit from the upper left by :mod:`kit_toy_light` (gen#1205: each
+light fills its product area or the floor it is held to, ``docs/retail-prototype/lighting-decor-fill-1205.md``). On a light that surface is the shade (a wall light's
 glass, a desk lamp's whole body); the frame, pole or ceiling rose is drawn in the ``finish``,
 a SKU option, so a brass SKU's image shows a brass frame (``export.drawing_spec`` draws a
 SKU's own value of a param its drawing takes).
@@ -39,10 +40,12 @@ module's palettes (:data:`SHADE_COLORS`) serve. Every params value is a string, 
 
 from __future__ import annotations
 
+import itertools
 import math
 import re
 
 from synthetic_ecommerce_data.domains.retail import dark_blues
+from synthetic_ecommerce_data.domains.retail import kit_toy_light as light
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -146,7 +149,8 @@ def _dome(cx: float, top: float, w: float, h: float, paint: str) -> list[str]:
 
 
 def _cone(x: float, y: float, angle: float, length: float, mouth: float, paint: str) -> list[str]:
-    """A task shade: a cone from its pivot (x, y) along ``angle`` degrees, open at the mouth."""
+    """A task shade: a cone from its pivot (x, y) along ``angle`` degrees, open at the mouth, lit
+    on its upper side (:mod:`kit_toy_light`)."""
     a = math.radians(angle)
     ux, uy = math.cos(a), math.sin(a)
     px, py = -uy, ux
@@ -159,7 +163,79 @@ def _cone(x: float, y: float, angle: float, length: float, mouth: float, paint: 
     d = "M" + " L".join(f"{u:.1f},{v:.1f}" for u, v in pts) + " Z"
     gx, gy = ex + ux * length * 1.6, ey + uy * length * 1.6
     glow = f"M{pts[1][0]:.1f},{pts[1][1]:.1f} L{gx + px * mouth * 1.2:.1f},{gy + py * mouth * 1.2:.1f} L{gx - px * mouth * 1.2:.1f},{gy - py * mouth * 1.2:.1f} L{pts[2][0]:.1f},{pts[2][1]:.1f} Z"
-    return [_glow(glow), _path(d, paint), _circle(x, y, neck * 0.9, _shade(paint, 0.15) if paint.startswith("#") else INK)]
+    knuckle = _shade(paint, 0.15) if paint.startswith("#") else INK
+    return [
+        _glow(glow),
+        _path(d, paint),
+        light.wash(d, "sheen"),
+        *_knob(x, y, min(neck * 0.9, 16), knuckle),
+    ]
+
+
+def _knob(cx: float, cy: float, r: float, paint: str) -> list[str]:
+    """A round joint or knuckle, lit on its upper left: a ``<circle>``, as the joints have been
+    drawn since gen#238, whose tests find a lamp's head by its joints."""
+    return [_circle(cx, cy, r, paint), light.wash_ell(cx, cy, r, r, "ball")]
+
+
+def _band(x0: float, y0: float, x1: float, y1: float, w: float) -> str:
+    """The outline of a straight band ``w`` wide from (x0, y0) to (x1, y1)."""
+    n = math.hypot(x1 - x0, y1 - y0)
+    px, py = -(y1 - y0) / n * w / 2, (x1 - x0) / n * w / 2
+    return f"M{x0 + px:.1f},{y0 + py:.1f} L{x1 + px:.1f},{y1 + py:.1f} L{x1 - px:.1f},{y1 - py:.1f} L{x0 - px:.1f},{y0 - py:.1f} Z"
+
+
+def _tube(x0: float, y0: float, x1: float, y1: float, w: float, metal: str) -> list[str]:
+    """A straight pole, leg or arm ``w`` thick from (x0, y0) to (x1, y1), lit across."""
+    d = _band(x0, y0, x1, y1, w)
+    return [_path(d, metal, LW_DETAIL), light.wash(d, "tube")]
+
+
+def _lit_rod(pts: list[tuple[float, float]], w: float, metal: str) -> list[str]:
+    """A pole that bends into an arm, through ``pts``: one stroked ``_rod`` (the path the gen#238
+    tests read as the pole), lit across each straight run as a ``_tube`` is."""
+    out = _rod("M" + " L".join(f"{x:g},{y:g}" for x, y in pts), metal, w)
+    return out + [light.wash(_band(*a, *b, w), "tube") for a, b in itertools.pairwise(pts)]
+
+
+def _foot(cx: float, rx: float, metal: str) -> list[str]:
+    """A round weighted base on the floor, lit on its top, on the shadow it throws."""
+    ry = rx * 0.24
+    return [
+        light.wash_ell(cx + 10, FLOOR - 2, rx * 1.3, ry * 1.2, "spot"),
+        f'<ellipse cx="{cx:g}" cy="{FLOOR - 6}" rx="{rx:g}" ry="{ry:.1f}" fill="{_shade(metal, 0.25)}" stroke="{INK}" stroke-width="{LW}"/>',
+        *light.ball(cx, FLOOR - 13, rx, metal, ry),
+    ]
+
+
+def _lit_drum(cx: float, top: float, w_top: float, w_bot: float, h: float, paint: str) -> list[str]:
+    """:func:`_drum`, lit on its left and in shade on its right."""
+    x0, x1, b0, b1 = cx - w_top / 2, cx + w_top / 2, cx - w_bot / 2, cx + w_bot / 2
+    d = f"M{x0:.1f},{top:.1f} L{x1:.1f},{top:.1f} L{b1:.1f},{top + h:.1f} L{b0:.1f},{top + h:.1f} Z"
+    return [*_drum(cx, top, w_top, w_bot, h, paint), light.wash(d, "tube")]
+
+
+def _lit_dome(cx: float, top: float, w: float, h: float, paint: str) -> list[str]:
+    """:func:`_dome`, lit on its upper left."""
+    x0, x1, y1 = cx - w / 2, cx + w / 2, top + h
+    d = f"M{x0:.1f},{y1:.1f} C{x0 + 2:.1f},{top + h * 0.2:.1f} {cx - w * 0.2:.1f},{top:.1f} {cx:.1f},{top:.1f} C{cx + w * 0.2:.1f},{top:.1f} {x1 - 2:.1f},{top + h * 0.2:.1f} {x1:.1f},{y1:.1f} Z"
+    parts = _dome(cx, top, w, h, paint)
+    return [*parts[:3], light.wash(d, "ball"), *parts[3:]]
+
+
+def _bowl(cx: float, y: float, w: float, h: float, paint: str) -> list[str]:
+    """An uplighter's bowl, open at the top, throwing its light up onto the ceiling."""
+    x0, x1 = cx - w / 2, cx + w / 2
+    d = f"M{x0:.1f},{y:.1f} L{x1:.1f},{y:.1f} Q{x1 - w * 0.06:.1f},{y + h:.1f} {cx:.1f},{y + h:.1f} Q{x0 + w * 0.06:.1f},{y + h:.1f} {x0:.1f},{y:.1f} Z"
+    inner = _tint(paint, 0.4) if paint.startswith("#") else BULB
+    return [
+        _glow(
+            f"M{x0 + 6:.1f},{y:.1f} L{x1 - 6:.1f},{y:.1f} L{x1 + w * 0.2:.1f},30 L{x0 - w * 0.2:.1f},30 Z"
+        ),
+        _path(d, paint),
+        light.wash(d, "tube"),
+        f'<ellipse cx="{cx:g}" cy="{y:g}" rx="{w / 2:g}" ry="{w * 0.05:.1f}" fill="{inner}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+    ]
 
 
 # --------------------------------------------------------------------------
@@ -167,36 +243,42 @@ def _cone(x: float, y: float, angle: float, length: float, mouth: float, paint: 
 # --------------------------------------------------------------------------
 
 
-def floor_lamp(paint: str, fill: Fill, label: str | None, style: str = "arc", finish: str = "brass") -> list[str]:
-    """A floor lamp: ``style`` sets its form, ``finish`` its frame, the fill its shade."""
+def floor_lamp(
+    paint: str, fill: Fill, label: str | None, style: str = "arc", finish: str = "brass"
+) -> list[str]:
+    """A floor lamp: ``style`` sets its form, ``finish`` its frame, the fill its shade. The shade
+    and the base are lit from the upper left and the base throws a shadow (:mod:`kit_toy_light`)."""
     metal = finish_color(finish)
     style = style.lower()
+    out = [light.LIGHT]
     if style == "arc":
-        out = [*_base(108, 46, metal), *_rod("M108,350 L108,206 C108,78 214,40 296,112", metal, 7)]
-        out += _rod("M296,112 L296,150", INK, 1.5)
-        return out + _dome(296, 150, 116, 66, paint)
+        out += [*_foot(104, 66, metal), *_rod("M104,346 L104,190 C104,50 226,24 274,98", metal, 10)]
+        out += _rod("M274,98 L274,116", INK, 2)
+        return out + _lit_dome(274, 116, 196, 118, paint)
     if style == "tripod":
-        out = _rod("M200,196 L118,360 M200,196 L282,360 M200,196 L204,372", metal, 7)
-        out += [_circle(200, 196, 7, metal)]
-        out += _rod("M200,196 L200,160", metal, 5)
-        return out + _drum(200, 58, 132, 150, 110, paint)
+        out.append(light.wash_ell(206, FLOOR - 2, 150, 14, "spot"))
+        out.append(_glow("M90,206 L310,206 L356,350 L44,350 Z"))
+        out += [
+            *_tube(200, 200, 92, 356, 14, metal),
+            *_tube(200, 200, 308, 356, 14, metal),
+            *_tube(200, 200, 202, 364, 14, metal),
+        ]
+        return out + _lit_drum(200, 36, 196, 252, 170, paint)
     if style == "uplighter":
-        out = [*_base(200, 52, metal), *_rod("M200,350 L200,128", metal, 7)]
-        out += [_glow("M120,104 L280,104 L340,30 L60,30 Z")]
-        out.append(_path("M118,100 L282,100 Q270,148 200,150 Q130,148 118,100 Z", paint))
-        out.append(f'<ellipse cx="200" cy="100" rx="82" ry="10" fill="{_tint(paint, 0.4) if paint.startswith("#") else BULB}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
-        return out
+        out += [*_foot(200, 84, metal), *_tube(200, 352, 200, 150, 16, metal)]
+        return out + _bowl(200, 84, 290, 96, paint)
     if style == "task":
-        out = [*_base(150, 46, metal), *_rod("M150,350 L150,110 L232,64", metal, 7)]
-        out += [_circle(150, 110, 7, metal), _circle(232, 64, 6, metal)]
-        return out + _cone(232, 64, 52, 80, 92, paint)
+        out += [*_foot(130, 78, metal), *_lit_rod([(130, 352), (130, 112), (218, 66)], 16, metal)]
+        out += _knob(130, 112, 11, metal)
+        return out + _cone(218, 66, 52, 120, 150, paint)
     if style == "mother-and-child":
-        out = [*_base(190, 52, metal), *_rod("M190,350 L190,128 M190,236 L238,196 L262,160", metal, 6)]
-        out += [_glow("M118,104 L262,104 L320,30 L60,30 Z")]
-        out.append(_path("M116,100 L264,100 Q252,144 190,146 Q128,144 116,100 Z", paint))
-        out.append(f'<ellipse cx="190" cy="100" rx="74" ry="9" fill="{BULB}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
-        out += [_circle(238, 196, 5, metal)]
-        return out + _cone(262, 160, 20, 48, 58, paint)
+        out += [
+            *_foot(170, 84, metal),
+            *_tube(170, 352, 170, 150, 16, metal),
+            *_tube(170, 250, 236, 200, 12, metal),
+        ]
+        out += [*_bowl(170, 84, 260, 90, paint), *light.ball(236, 200, 8, metal)]
+        return out + _cone(236, 200, 28, 80, 104, paint)
     raise ValueError(f"unknown floor lamp style {style!r}")
 
 
@@ -223,43 +305,50 @@ def _charging_pad(cx: float, y: float, paint: str) -> list[str]:
     ]
 
 
-def desk_lamp(paint: str, fill: Fill, label: str | None, arm: str = "adjustable", base: str = "round") -> list[str]:
+def desk_lamp(
+    paint: str, fill: Fill, label: str | None, arm: str = "adjustable", base: str = "round"
+) -> list[str]:
     """A desk lamp painted all over in the fill: ``arm`` sets its form, a ``pad`` base marks
-    the phone-charging coil."""
+    the phone-charging coil. Its base, arms and shade are lit from the upper left."""
     arm = arm.lower()
     dark = _shade(paint, 0.3) if paint.startswith("#") else INK
-    out: list[str] = []
+    out: list[str] = [light.LIGHT]
     if arm == "clamp-on":
-        out.append(_path("M40,300 L300,300 L300,330 L40,330 Z", "#c69c6d"))
-        out.append(_line("M60,308 L280,308", 1.2, ' stroke-opacity=".4"'))
-        out.append(_path("M276,284 L316,284 L316,350 L292,350 L292,334 L304,334 L304,296 L276,296 Z", paint))
-        out += _rod("M298,350 L298,372", INK, 4)
-        out.append(_path("M284,370 L312,370 L312,378 L284,378 Z", dark))
-        out += _rod("M296,284 L250,170", paint, 9)
-        out += _rod("M250,170 L140,112", paint, 9)
-        out += [_circle(296, 284, 8, dark), _circle(250, 170, 9, dark)]
-        out += _line("M286,262 L262,206", 1.4, "", "#ffffff")
-        return out + _cone(140, 112, 112, 70, 86, paint)
-    width = 150 if base == "pad" else 110
-    cx = 150
-    out.append(f'<ellipse cx="{cx}" cy="350" rx="{width / 2:g}" ry="16" fill="{dark}" stroke="{INK}" stroke-width="{LW}"/>')
-    out.append(f'<ellipse cx="{cx}" cy="342" rx="{width / 2:g}" ry="16" fill="{paint}" stroke="{INK}" stroke-width="{LW}"/>')
+        out.append(_path("M28,296 L330,296 L330,332 L28,332 Z", "#c69c6d"))
+        out.append(light.wash("M28,296 L330,296 L330,332 L28,332 Z", "sheen"))
+        out.append(_line("M48,306 L310,306", 1.2, ' stroke-opacity=".4"'))
+        out.append(
+            _path(
+                "M300,278 L344,278 L344,352 L318,352 L318,334 L330,334 L330,292 L300,292 Z", paint
+            )
+        )
+        out += _rod("M324,352 L324,372", INK, 4)
+        out.append(_path("M308,368 L340,368 L340,378 L308,378 Z", dark))
+        out += [*_tube(322, 280, 268, 156, 16, paint), *_tube(268, 156, 146, 92, 16, paint)]
+        out += [*light.ball(322, 280, 11, dark), *light.ball(268, 156, 12, dark)]
+        return out + _cone(146, 92, 112, 112, 150, paint)
+    width = 200 if base == "pad" else 176
+    cx = 130
+    out.append(light.wash_ell(cx + 12, 356, width * 0.66, 18, "spot"))
+    out.append(
+        f'<ellipse cx="{cx}" cy="348" rx="{width / 2:g}" ry="20" fill="{dark}" stroke="{INK}" stroke-width="{LW}"/>'
+    )
+    out += light.ball(cx, 338, width / 2, paint, 20)
     if base == "pad":
-        out += _charging_pad(cx, 342, paint)
+        out += _charging_pad(cx, 338, paint)
     if arm == "adjustable":
-        out += _rod(f"M{cx},336 L210,214", paint, 9)
-        out += _rod("M210,214 L300,150", paint, 9)
-        out += _line(f"M{cx + 12},322 L216,232 M216,206 L292,156", 1.4, ' stroke-dasharray="3 3"')
-        out += [_circle(cx, 336, 8, dark), _circle(210, 214, 9, dark)]
-        return out + _cone(300, 150, 100, 66, 84, paint)
+        out += [*_tube(cx, 330, 196, 196, 18, paint), *_tube(196, 196, 290, 126, 18, paint)]
+        out += [*light.ball(cx, 330, 11, dark), *light.ball(196, 196, 12, dark)]
+        return out + _cone(290, 126, 100, 106, 150, paint)
     if arm == "gooseneck":
-        out += _rod(f"M{cx},336 L{cx},240", paint, 9)
-        neck = f"M{cx},240 C{cx},160 200,98 280,100"
-        out += _rod(neck, paint, 9)
-        out += [_line(f"M{cx - 6 + t * 2:.0f},{240 - t * 13:.0f} l12,0", 1.0) for t in range(0, 7)]
-        out.append(_path("M262,92 L340,98 Q350,100 348,110 L344,118 L262,112 Z", paint))
-        out.append(_glow("M266,114 L342,120 L360,210 L240,200 Z"))
-        out.append(_line("M270,112 L340,118", 2.2, "", BULB))
+        out += _tube(cx, 332, cx, 230, 18, paint)
+        neck = f"M{cx},232 C{cx},140 190,76 270,78"
+        out += _rod(neck, paint, 16)
+        out += [_line(f"M{cx - 9 + t * 3:.0f},{228 - t * 15:.0f} l18,0", 1.0) for t in range(0, 7)]
+        head = "M246,64 L356,72 Q370,74 368,90 L362,104 L246,96 Z"
+        out.append(_glow("M252,100 L360,106 L392,300 L208,286 Z"))
+        out += [_path(head, paint), light.wash(head, "sheen")]
+        out.append(_line("M254,96 L358,103", 2.6, "", BULB))
         return out
     raise ValueError(f"unknown desk lamp arm {arm!r}")
 
@@ -278,59 +367,106 @@ def _ceiling() -> str:
     return _line("M30,34 L370,34", 2.0, ' stroke-opacity=".35"')
 
 
-def ceiling_light(paint: str, fill: Fill, label: str | None, kind: str = "pendant", lights: str = "1", finish: str = "brass") -> list[str]:
+def ceiling_light(
+    paint: str,
+    fill: Fill,
+    label: str | None,
+    kind: str = "pendant",
+    lights: str = "1",
+    finish: str = "brass",
+) -> list[str]:
     """A ceiling light: ``kind`` sets its form, ``lights`` how many shades or heads it has,
-    ``finish`` its rose, rods and arms, the fill its shades."""
+    ``finish`` its rose, rods and arms, the fill its shades. The shades are lit from the upper
+    left (:mod:`kit_toy_light`)."""
     metal = finish_color(finish)
     kind, n = kind.lower(), max(1, int(lights))
-    out = [_ceiling()]
+    out = [light.LIGHT, _ceiling()]
     if kind == "pendant":
         if n == 1:
-            out += [_rose(200, 64, metal), *_rod("M200,48 L200,170", INK, 1.6)]
-            return out + _dome(200, 170, 190, 100, paint)
-        xs = [70 + (260 * i / (n - 1)) for i in range(n)]
-        out.append(_path(f"M{xs[0] - 22:.1f},34 L{xs[-1] + 22:.1f},34 L{xs[-1] + 16:.1f},46 L{xs[0] - 16:.1f},46 Z", metal))
-        w = min(96.0, 300 / n)
+            out += [_rose(200, 70, metal), *_rod("M200,48 L200,120", INK, 2)]
+            return out + _lit_dome(200, 120, 290, 150, paint)
+        w = min(124.0, 420 / n)
+        xs = [28 + w / 2 + (344 - w) * i / (n - 1) for i in range(n)]
+        out.append(
+            _path(
+                f"M{xs[0] - 22:.1f},34 L{xs[-1] + 22:.1f},34 L{xs[-1] + 16:.1f},48 L{xs[0] - 16:.1f},48 Z",
+                metal,
+            )
+        )
+        domes = [
+            _lit_dome(x, 120 + 44 * ((i + 1) % 2), w, w * 0.7, paint) for i, x in enumerate(xs)
+        ]
+        out += [dome[0] for dome in domes]  # every pool of light, under every shade
         for i, x in enumerate(xs):
-            drop = 150 + 40 * ((i + 1) % 2)
-            out += _rod(f"M{x:.1f},46 L{x:.1f},{drop}", INK, 1.4)
-            out += _dome(x, drop, w, w * 0.62, paint)
+            out += [
+                *_rod(f"M{x:.1f},48 L{x:.1f},{120 + 44 * ((i + 1) % 2)}", INK, 1.6),
+                *domes[i][1:],
+            ]
         return out
     if kind == "flush":
-        out.append(_path("M78,36 L322,36 L316,92 Q200,112 84,92 Z", paint))
-        out.append(f'<ellipse cx="200" cy="96" rx="112" ry="12" fill="{_tint(paint, 0.45) if paint.startswith("#") else BULB}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
-        out.append(_path("M78,34 L322,34 L322,42 L78,42 Z", metal, LW_DETAIL))
-        out.append(_glow("M100,110 L300,110 L360,240 L40,240 Z"))
+        body = "M52,40 L348,40 L338,138 Q200,166 62,138 Z"
+        out.append(_glow("M80,156 L320,156 L380,330 L20,330 Z"))
+        out += [_path(body, paint), light.wash(body, "tube")]
+        out.append(
+            f'<ellipse cx="200" cy="140" rx="136" ry="16" fill="{_tint(paint, 0.45) if paint.startswith("#") else BULB}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
+        )
+        out.append(_path("M52,34 L348,34 L348,44 L52,44 Z", metal, LW_DETAIL))
         return out
     if kind == "semi-flush":
-        out += [_rose(200, 90, metal), *_rod("M170,48 L140,124 M230,48 L260,124 M200,48 L200,124", metal, 4)]
-        out.append(_glow("M100,180 L300,180 L350,300 L50,300 Z"))
-        out.append(_path("M86,120 L314,120 Q300,190 200,192 Q100,190 86,120 Z", paint))
-        out.append(f'<ellipse cx="200" cy="120" rx="114" ry="12" fill="{_shade(paint, 0.15) if paint.startswith("#") else INK}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
-        out += [_circle(200, 122, 5, metal)]
+        out += [
+            _rose(200, 96, metal),
+            *_rod("M164,48 L120,120 M236,48 L280,120 M200,48 L200,120", metal, 5),
+        ]
+        out.append(_glow("M80,220 L320,220 L380,340 L20,340 Z"))
+        bowl = "M48,116 L352,116 Q336,232 200,234 Q64,232 48,116 Z"
+        out += [_path(bowl, paint), light.wash(bowl, "tube")]
+        out.append(
+            f'<ellipse cx="200" cy="116" rx="152" ry="15" fill="{_shade(paint, 0.15) if paint.startswith("#") else INK}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
+        )
+        out += light.ball(200, 118, 7, metal)
         return out
     if kind == "chandelier":
-        out += [_rose(200, 60, metal), *_rod("M200,48 L200,150", metal, 4)]
-        out.append(_path("M186,150 L214,150 L220,222 Q200,236 180,222 Z", metal))
+        out += [_rose(200, 70, metal), *_tube(200, 48, 200, 150, 8, metal)]
+        body = "M180,150 L220,150 L230,232 Q200,252 170,232 Z"
+        out += [_path(body, metal), light.wash(body, "tube")]
+        w = min(220.0, 380 / n)
+        arms: list[str] = []
         for i in range(n):
-            t = (i + 0.5) / n
-            x = 50 + 300 * t
-            sag = 238 + 30 * math.sin(math.pi * t)
-            out += _rod(f"M200,210 Q{(200 + x) / 2:.1f},{sag + 30:.1f} {x:.1f},{sag - 40:.1f}", metal, 4)
-            out.append(_path(f"M{x - 10:.1f},{sag - 40:.1f} L{x + 10:.1f},{sag - 40:.1f} L{x + 8:.1f},{sag - 52:.1f} L{x - 8:.1f},{sag - 52:.1f} Z", metal, LW_DETAIL))
-            out.append(_path(f"M{x - 4:.1f},{sag - 52:.1f} L{x + 4:.1f},{sag - 52:.1f} L{x + 4:.1f},{sag - 70:.1f} L{x - 4:.1f},{sag - 70:.1f} Z", "#ffffff", LW_DETAIL))
-            out += _drum(x, sag - 104, 26, 44, 40, paint)
+            t = i / (n - 1) if n > 1 else 0.5
+            x = 28 + w / 2 + (344 - w) * t
+            sag = 300 - 40 * math.sin(math.pi * t)
+            out.append(
+                _glow(
+                    f"M{x - w * 0.4:.1f},{sag - 30:.1f} L{x + w * 0.4:.1f},{sag - 30:.1f} L{x + w * 0.56:.1f},{sag + 56:.1f} L{x - w * 0.56:.1f},{sag + 56:.1f} Z"
+                )
+            )
+            arms += _rod(
+                f"M200,226 Q{(200 + x) / 2:.1f},{sag + 34:.1f} {x:.1f},{sag - 20:.1f}", metal, 6
+            )
+            cup = f"M{x - 14:.1f},{sag - 20:.1f} L{x + 14:.1f},{sag - 20:.1f} L{x + 10:.1f},{sag - 36:.1f} L{x - 10:.1f},{sag - 36:.1f} Z"
+            arms += [_path(cup, metal, LW_DETAIL), light.wash(cup, "tube")]
+            arms += _lit_drum(x, sag - 30 - w * 0.8, w * 0.56, w * 0.9, w * 0.8, paint)
+        out += arms
         return out
     if kind == "spotlight bar":
-        out.append(_path("M54,36 L346,36 L346,56 L54,56 Z", metal))
+        bar = "M40,36 L360,36 L360,60 L40,60 Z"
+        out += [_path(bar, metal), light.wash(bar, "tube")]
+        w = min(120.0, 300 / n)
         for i in range(n):
-            x = 54 + 292 * (i + 0.5) / n
+            x = 40 + 320 * (i + 0.5) / n
             tilt = -18 + 36 * (i / (n - 1)) if n > 1 else 0
-            out += _rod(f"M{x:.1f},56 L{x:.1f},76", metal, 4)
-            out.append(f'<g transform="rotate({tilt:.1f} {x:.1f} 80)">')
-            out.append(_glow(f"M{x - 20:.1f},156 L{x + 20:.1f},156 L{x + 48:.1f},280 L{x - 48:.1f},280 Z"))
-            out.append(_path(f"M{x - 22:.1f},76 L{x + 22:.1f},76 L{x + 24:.1f},156 L{x - 24:.1f},156 Z", paint))
-            out.append(f'<ellipse cx="{x:.1f}" cy="156" rx="24" ry="6" fill="{BULB}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
+            out += _rod(f"M{x:.1f},60 L{x:.1f},84", metal, 5)
+            out.append(f'<g transform="rotate({tilt:.1f} {x:.1f} 88)">')
+            out.append(
+                _glow(
+                    f"M{x - w * 0.42:.1f},196 L{x + w * 0.42:.1f},196 L{x + w:.1f},340 L{x - w:.1f},340 Z"
+                )
+            )
+            can = f"M{x - w / 2:.1f},84 L{x + w / 2:.1f},84 L{x + w / 2 + 2:.1f},196 L{x - w / 2 - 2:.1f},196 Z"
+            out += [_path(can, paint), light.wash(can, "tube")]
+            out.append(
+                f'<ellipse cx="{x:.1f}" cy="196" rx="{w / 2 + 2:.1f}" ry="7" fill="{BULB}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
+            )
             out.append("</g>")
         return out
     raise ValueError(f"unknown ceiling light kind {kind!r}")
@@ -359,34 +495,53 @@ def _battery(out: list[str], x: float, y: float) -> None:
     out += [f'<rect x="{x + 4 + 10 * i:g}" y="{y + 4:g}" width="7" height="8" fill="#5fae5a"/>' for i in range(3)]
 
 
-def wall_light(paint: str, fill: Fill, label: str | None, kind: str = "sconce", power: str = "hardwired", finish: str = "brass") -> list[str]:
+def wall_light(
+    paint: str,
+    fill: Fill,
+    label: str | None,
+    kind: str = "sconce",
+    power: str = "hardwired",
+    finish: str = "brass",
+) -> list[str]:
     """A wall light seen from the side or the front: ``kind`` sets its form, ``power`` adds a
-    plug-in cable or a cordless light's battery, ``finish`` its plate and arm, the fill its shade."""
+    plug-in cable or a cordless light's battery, ``finish`` its plate and arm, the fill its shade.
+    Its shade, plate and arm are lit from the upper left (:mod:`kit_toy_light`)."""
     metal = finish_color(finish)
     kind, power = kind.lower(), power.lower()
-    out: list[str] = [_line("M48,30 L48,370", 2.0, ' stroke-opacity=".35"')]
+    out: list[str] = [light.LIGHT, _line("M40,30 L40,370", 2.0, ' stroke-opacity=".35"')]
     if kind == "sconce":
-        out.append(_plate(48, 150, 34, 110, metal))
-        out += _rod("M82,206 C130,206 168,196 188,150", metal, 6)
-        out += [_circle(188, 150, 6, metal)]
-        out.append(_glow("M140,64 L240,64 L280,10 L100,10 Z"))
-        out.append(_glow("M140,206 L240,206 L270,280 L110,280 Z"))
-        out += _drum(190, 70, 104, 132, 136, paint)
-        cable_at = (65, 260)
+        out += [_plate(40, 136, 44, 150, metal), light.wash_rect(40, 136, 44, 150, "tube", 22)]
+        out += _rod("M84,226 C140,226 190,214 212,168", metal, 8)
+        out += light.ball(212, 168, 8, metal)
+        out.append(_glow("M140,40 L300,40 L340,28 L100,28 Z"))
+        out.append(_glow("M130,240 L294,240 L340,350 L84,350 Z"))
+        out += _lit_drum(212, 40, 160, 210, 200, paint)
+        cable_at = (62, 286)
     elif kind == "swing arm":
-        out.append(_plate(48, 120, 30, 90, metal))
-        out += _rod("M78,164 L120,164 M120,164 L230,128", metal, 6)
-        out += [_circle(120, 164, 7, metal), _circle(230, 128, 6, metal)]
-        out += _cone(230, 128, 40, 74, 96, paint)
-        cable_at = (63, 210)
+        out += [_plate(40, 110, 40, 130, metal), light.wash_rect(40, 110, 40, 130, "tube", 20)]
+        out += [*_tube(80, 176, 130, 176, 10, metal), *_tube(130, 176, 236, 120, 10, metal)]
+        out += [*light.ball(130, 176, 9, metal)]
+        out += _cone(236, 120, 44, 136, 190, paint)
+        cable_at = (60, 210)
     elif kind == "picture light":
-        out.append(f'<rect x="92" y="150" width="236" height="190" fill="#8a6a4a" stroke="{INK}" stroke-width="{LW}"/>')
-        out.append(f'<rect x="108" y="166" width="204" height="158" fill="#cfe0e8" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
-        out.append(_path("M108,290 L160,236 L196,270 L246,214 L312,284 L312,324 L108,324 Z", "#7f9f6f", LW_DETAIL))
+        out.append(
+            f'<rect x="92" y="150" width="236" height="190" fill="#8a6a4a" stroke="{INK}" stroke-width="{LW}"/>'
+        )
+        out.append(
+            f'<rect x="108" y="166" width="204" height="158" fill="#cfe0e8" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
+        )
+        out.append(
+            _path(
+                "M108,290 L160,236 L196,270 L246,214 L312,284 L312,324 L108,324 Z",
+                "#7f9f6f",
+                LW_DETAIL,
+            )
+        )
         out.append(_glow("M100,106 L320,106 L328,220 L92,220 Z"))
         out.append(_plate(190, 96, 40, 40, metal))
         out += _rod("M210,116 L210,86", metal, 5)
-        out.append(_path("M96,70 L324,70 Q334,70 330,84 L318,108 L102,108 L90,84 Q86,70 96,70 Z", paint))
+        hood = "M96,70 L324,70 Q334,70 330,84 L318,108 L102,108 L90,84 Q86,70 96,70 Z"
+        out += [_path(hood, paint), light.wash(hood, "sheen")]
         out.append(_line("M108,102 L312,102", 2.6, "", BULB))
         cable_at = (210, 136)
     else:
@@ -394,7 +549,7 @@ def wall_light(paint: str, fill: Fill, label: str | None, kind: str = "sconce", 
     if power == "plug-in":
         _plug(out, *cable_at)
     elif power == "rechargeable":
-        _battery(out, 280, 330)
+        _battery(out, 300, 336)
     return out
 
 
