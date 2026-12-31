@@ -628,7 +628,7 @@ def swim_armbands(paint: str, fill: Fill, label: str | None, chambers: str = "tw
             h = hx * max(0.0, 1 - ((y - cy) / hy) ** 2) ** 0.5
             seams.append(f"M{cx - w:.1f},{y:.1f} L{cx - h:.1f},{y:.1f} M{cx + h:.1f},{y:.1f} L{cx + w:.1f},{y:.1f}")
             out.append(_ell(cx + 52, y - 2 * ry / (cuts + 1) / 2, 8, 8, _tint(fill.base, 0.5), 2))
-        out.append(_path(" ".join(seams), "none", 4, ' class="chamber-seam" stroke-opacity=".7"', _shade(fill.base, 0.5)))
+        out += [_path(seam, "none", 4, ' class="chamber-seam" stroke-opacity=".7"', _shade(fill.base, 0.5)) for seam in seams]
         out.append(_ell(cx + 52, cy + ry - 2 * ry / (cuts + 1) / 2, 8, 8, _tint(fill.base, 0.5), 2))
         out.append(_highlight(f"M{cx - 70},{cy - 30} Q{cx - 64},{cy - 104} {cx - 22},{cy - 126}", 9, 0.5))
     return _label(out, label)
