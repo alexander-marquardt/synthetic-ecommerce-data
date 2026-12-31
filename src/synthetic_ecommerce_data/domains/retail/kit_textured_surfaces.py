@@ -68,8 +68,9 @@ def wool(paint: str, fill: Fill, label: str | None, neckline: str = "crew") -> l
         f"M{x},{70 + abs(x - 200) // 6} Q{x + (x - 200) / 40:.1f},200 {x},316"
         for x in range(116, 290, 12)
     )
+    # down the sleeve's slant to y=325, under the cuff that is drawn over them
     sleeve_columns = " ".join(
-        f"M{x},{y} L{x - 38},{y + 214}" for x, y in ((96, 90), (84, 120), (74, 150))
+        f"M{x},{y} L{x - 38 * (325 - y) / 214:.1f},325" for x, y in ((96, 90), (84, 120), (74, 150))
     )
     sleeve_columns += " " + _mirror(sleeve_columns)
     hem_ribs = " ".join(

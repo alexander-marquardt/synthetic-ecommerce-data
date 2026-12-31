@@ -68,8 +68,8 @@ way, and `tests/test_textured_surfaces_1193.py` holds them:
 | Tea Towels | 45% to 54% | 59% to 62% |
 | Wrapping Paper | 53% | 69% |
 
-Every picture of the eight was flat before; none is now. A Kitchen Roll shares `wrapping_paper` and
-keeps its flat drawing until its own redraw.
+Every picture of the eight was flat before except 16 of the 356 Pyjamas, and none is now. A Kitchen
+Roll shares `wrapping_paper` and keeps its flat drawing until its own redraw.
 
 ![Pyjamas, Jumper, Mug and Baby Beakers, then Apron, Valances, Tea Towels and Wrapping Paper, each before (above) and after (below)](../images/textured-surfaces-1193.png)
 
