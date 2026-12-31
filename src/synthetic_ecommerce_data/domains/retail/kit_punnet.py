@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import functools
 import math
+from collections.abc import Callable
 
 from synthetic_ecommerce_data.domains.retail import (
     kit_produce,
@@ -101,11 +102,11 @@ def _herb() -> list[str]:
     ]
 
 
-def _pepper() -> list[str]:
+def _pepper(body: str = "#c8312e") -> list[str]:
     return [
         _path(
             "M-16,-16 C-26,0 -20,24 -4,28 C0,30 6,30 10,28 C24,22 26,-2 16,-16 C8,-22 -8,-22 -16,-16 Z",
-            "#c8312e",
+            body,
             2,
         ),
         _path("M-3,-18 L-1,-30 L4,-30 L4,-18 Z", "#4c9a3c", 1.4, STEM_MARK),
@@ -115,7 +116,7 @@ def _pepper() -> list[str]:
 
 #: What a punnet holds, by the ``produce`` param (a punnet of strawberries when it is absent):
 #: (one item drawn about its own center, the color its body is painted and glossed in).
-PRODUCE = {
+PRODUCE: dict[str, tuple[Callable[[], list[str]], str]] = {
     "strawberry": (_strawberry, "#d23a3a"),
     "tomato": (_tomato, "#c8312e"),
     "mushroom": (_mushroom, "#cdb797"),
@@ -123,7 +124,12 @@ PRODUCE = {
     "bean": (_bean, "#5a9a3a"),
     "herb": (_herb, "#47a57a"),
     "pepper": (_pepper, "#c8312e"),
+    "green_pepper": (functools.partial(_pepper, "#5a9e2e"), "#5a9e2e"),
+    "yellow_pepper": (functools.partial(_pepper, "#f2d51c"), "#f2d51c"),
 }
+#: A punnet of mixed produce: its items take each of these in turn, so a pack of mixed peppers
+#: shows a red, a yellow and a green one (#1512).
+MIXED = {"mixed_pepper": ("pepper", "yellow_pepper", "green_pepper")}
 #: Where the items lie, back row first so nearer items overlap farther ones: the back row stands
 #: over the rim and the rest fill the tray behind its film.
 HEAP = (
@@ -183,14 +189,16 @@ def item_body(produce: str, v: Variation) -> str:
 def punnet(
     paint: str, fill: Fill, label: str | None, produce: str = "strawberry", seed: str = ""
 ) -> list[str]:
-    """A punnet heaped with ``produce`` (one of :data:`PRODUCE`): the fruit or vegetable it is
-    named for, each item the product's own (``seed``, its product id: gen#1311)."""
+    """A punnet heaped with ``produce`` (one of :data:`PRODUCE` or :data:`MIXED`): the fruit or
+    vegetable it is named for, each item the product's own (``seed``, its product id: gen#1311)."""
     # no product id: the figure as drawn, its own berry red
-    body = item_body(produce, produce_variation.of(seed) if seed else produce_variation.PLAIN)
-    k = _scale(produce)
+    v = produce_variation.of(seed) if seed else produce_variation.PLAIN
+    members = MIXED.get(produce, (produce,))
+    bodies = [item_body(m, v) for m in members]
+    k = _scale(members[0])
     items = []
     for i, (x, y) in enumerate(HEAP):
-        item = f'rotate({(i * 37) % 31 - 15}) {k}">{body}</g>'
+        item = f'rotate({(i * 37) % 31 - 15}) {k}">{bodies[i % len(bodies)]}</g>'
         box = sheet_extent.reach(_SVG.format(f'<g transform="translate({x} {y}) {item}'))
         if box is not None:  # a larger or wider item of this product's is moved inside the sheet
             x += max(0.0, SHEET_EDGE - box[0]) - max(0.0, box[2] - (400 - SHEET_EDGE))
