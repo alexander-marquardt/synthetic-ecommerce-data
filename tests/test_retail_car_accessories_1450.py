@@ -111,6 +111,7 @@ def test_each_type_sold_by_color_offers_its_colors(ptype) -> None:
     """The six main colors, or the lens colors a tail light tape matches; a kit and a bottle carry
     no color a shopper picks."""
     rows = _spec(ptype).rows
+    assert rows, ptype
     sold = {color[0] for row in rows if not row.colorless for color in row.colors}
     if ptype in COLORLESS:
         assert all(row.colorless for row in rows)
