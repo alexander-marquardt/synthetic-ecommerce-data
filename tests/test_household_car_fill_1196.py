@@ -96,7 +96,8 @@ def _svg(rec: dict, sku: dict, styled: bool = False) -> str:
 
 
 def _look(rec: dict) -> str | None:
-    return export.drawing_spec(rec, rec["skus"][0]).get("params", {}).get("look")
+    look: str | None = export.drawing_spec(rec, rec["skus"][0]).get("params", {}).get("look")
+    return look
 
 
 @pytest.mark.parametrize("kind", FEWEST, ids=lambda k: k.replace(" ", "_"))
@@ -119,7 +120,8 @@ def test_each_product_is_drawn_as_itself():
 
 
 def test_no_two_looks_share_a_picture_and_no_two_types_a_bottle():
-    pictures, bottles = {}, {}
+    pictures: dict[str, tuple[str, ...]] = {}
+    bottles: dict[str, set[str]] = {}
     for title, look in DRAWN_AS.items():
         rec = next(r for r in _bottles() if r["title"] == title)
         drawn = _svg(rec, rec["skus"][-1])
