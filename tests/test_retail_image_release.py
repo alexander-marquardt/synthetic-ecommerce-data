@@ -274,10 +274,13 @@ def test_jobs_above_1_render_in_a_pool_of_that_many_workers(monkeypatch):
 
 
 def test_the_command_renders_on_every_cpu_unless_jobs_says_otherwise(monkeypatch, tmp_path):
-    asked: list[int] = []
-    monkeypatch.setattr(
-        image_release, "image_files", lambda recs, jobs=None: asked.append(jobs) or []
-    )
+    asked: list[int | None] = []
+
+    def _image_files(recs: list, jobs: int | None = None) -> list:
+        asked.append(jobs)
+        return []
+
+    monkeypatch.setattr(image_release, "image_files", _image_files)
     image_release.main(["--out", str(tmp_path / "a")])
     image_release.main(["--out", str(tmp_path / "b"), "--jobs", "2"])
     assert asked == [os.cpu_count(), 2]
