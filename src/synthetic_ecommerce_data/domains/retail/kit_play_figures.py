@@ -33,7 +33,7 @@ _REX = p.blob(
 _JAW = p.blob((56, 196), (88, 184), (128, 168), (158, 170), (160, 200), (116, 220), (72, 216))
 
 
-def rex(paint: str, fill: Fill, label: str | None) -> list[str]:
+def rex(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
     """A T. rex of hard plastic, painted by hand, its hinged jaw open on its teeth."""
     dark, belly = _shade(fill.base, 0.32), _tint(fill.base, 0.62)
     leg = p.blob((196, 214), (242, 202), (284, 230), (286, 274), (262, 304), (264, 334), (232, 354), (178, 354), (170, 342), (206, 326), (208, 300), (188, 262))
@@ -93,21 +93,12 @@ _STEGO = p.blob(
 )  # fmt: skip
 
 
-def _felt(d: str, color: str, light: str = "matte") -> list[str]:
-    """A piece of felt: matte, with a line of thread sewn just inside its edge."""
-    thread = _tint(color, 0.55)
-    return [
-        *p.solid(d, color, light, 2.2),
-        _line(d, 7, ' stroke-opacity=".12" stroke-dasharray="1 5"', thread),
-    ]
-
-
-def stegosaurus(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A stegosaurus of stuffed felt pieces, blanket-stitched, standing on a flat felt base."""
+def stegosaurus(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
+    """A stegosaurus on a flat base. A felt one is stuffed pieces sewn with a running stitch."""
     plate, thread = _shade(fill.base, 0.34), _tint(fill.base, 0.62)
     leaf = p.blob((-24, 14), (-22, -20), (0, -52), (0, -52), (22, -20), (24, 14), (0, 22))
     plates = ((104, 172, -44, 0.72), (138, 134, -32, 0.95), (182, 104, -12, 1.12), (232, 98, 10, 1.15), (280, 126, 34, 1), (316, 170, 48, 0.74))
-    fuzz = [(x + (y * 7) % 13, y) for y in range(140, 272, 15) for x in range(96, 330, 21)]
+    sewn = material == "Felt"
     legs = [p.box(x, 238, 46, 86, 14) for x in (118, 238)]
     far = [p.box(x, 238, 42, 78, 14) for x in (164, 284)]
     spikes = "M352,212 L366,170 L366,208 Z M334,214 L342,176 L350,212 Z"
@@ -119,22 +110,25 @@ def stegosaurus(paint: str, fill: Fill, label: str | None) -> list[str]:
         # the flat base: two layers of felt over card
         *p.solid(p.drum(200, 322, 166, 13, 24), _shade(plate, 0.2), "drum"),
         *p.solid(p.oval(200, 322, 166, 24), _tint(fill.base, 0.4), "matte"),
-        _line(p.oval(200, 322, 157, 19), 1.8, seam, _shade(fill.base, 0.4)),
+        *([_line(p.oval(200, 322, 157, 19), 1.8, seam, _shade(fill.base, 0.4))] if sewn else []),
         *(part for d in far for part in p.solid(d, _shade(fill.base, 0.24), "matte", 2)),
         *(
             f'<g transform="translate({x} {y}) rotate({a}) scale({s})">{"".join(p.solid(leaf, plate, "matte", 2.2))}'
-            f'{_line("M0,-40 L0,10", 1.8, seam, thread)}</g>'
+            f'{_line("M0,-40 L0,10", 1.8, seam if sewn else "", thread if sewn else _shade(plate, 0.3))}</g>'
             for x, y, a, s in plates
         ),
         *p.solid(spikes, CREAM, "matte", 1.8),
         *p.solid(_STEGO, paint, "matte"),
-        *(p.within("stego", p.ink(f"M{x},{y} l{5 if (x + y) % 2 else -4},{4 if x % 3 else -3}", 1.3, 0.32, thread if (x // 3) % 2 else _shade(fill.base, 0.4))) for x, y in fuzz),
-        *(part for d in legs for part in (*p.solid(d, paint, "matte", 2.2), _line(d, 1.6, seam + ' stroke-opacity=".0"', thread))),
-        _line(p.curve((56, 244), (96, 244), (126, 260), (200, 272), (292, 262), (330, 246), (362, 222)), 2, seam, thread),
-        _line(p.curve((52, 212), (86, 202), (122, 190), (160, 148), (214, 128), (266, 148), (302, 196), (338, 218)), 2, seam, thread),
-        *(_line(f"M{x},314 L{x + 34},314", 2, seam, thread) for x in (124, 244)),
+        *p.skin("stego", material, fill.base),
+        *(part for d in legs for part in p.solid(d, paint, "matte", 2.2)),
+        *([
+            _line(p.curve((56, 244), (96, 244), (126, 260), (200, 272), (292, 262), (330, 246), (362, 222)), 2, seam, thread),
+            _line(p.curve((52, 212), (86, 202), (122, 190), (160, 148), (214, 128), (266, 148), (302, 196), (338, 218)), 2, seam, thread),
+        ] if sewn else []),
+        *([_line(f"M{x},314 L{x + 34},314", 2, seam, thread) for x in (124, 244)] if sewn else [p.ink(f"M{x + 9},323 L{x + 9},313 M{x + 21},323 L{x + 21},313", 2) for x in (126, 246)]),
         # sewn spots and a bead eye
-        *(part for x, y, r in ((186, 176, 17), (234, 168, 13), (222, 212, 15), (278, 202, 11), (150, 208, 11)) for part in (_path(p.oval(x, y, r, r * 0.9), plate, 1.2), _line(p.oval(x, y, r - 4, (r - 4) * 0.9), 1.4, ' stroke-dasharray="4 4"', thread))),
+        *(part for x, y, r in ((186, 176, 17), (234, 168, 13), (222, 212, 15), (278, 202, 11), (150, 208, 11)) for part in (_path(p.oval(x, y, r, r * 0.9), plate, 1.2), *([_line(p.oval(x, y, r - 4, (r - 4) * 0.9), 1.4, ' stroke-dasharray="4 4"', thread)] if sewn else []))),
+        *([] if sewn else [p.gloss(p.curve((158, 154), (186, 134), (218, 128)), 7, 0.55)]),
         *p.solid(p.oval(72, 216, 6.4, 6.4), "#20242b", "ball", 1),
         p.ink("M36,240 Q50,248 66,240", 2.4, 0.8),
     ]  # fmt: skip
@@ -147,7 +141,7 @@ _CHUNKY = p.blob(
 )  # fmt: skip
 
 
-def chunky(paint: str, fill: Fill, label: str | None) -> list[str]:
+def chunky(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
     """A chunky long-necked dinosaur of thick, glossy plastic with painted spots and toes."""
     dark, belly = _shade(fill.base, 0.3), _tint(fill.base, 0.6)
     far = [p.box(150, 262, 52, 88, 18), p.box(274, 262, 50, 88, 18)]
@@ -160,6 +154,7 @@ def chunky(paint: str, fill: Fill, label: str | None) -> list[str]:
         _path(_CHUNKY, paint),
         *_marks("chunky", belly, p.blob((92, 170), (126, 172), (136, 224), (170, 276), (290, 290), (290, 316), (100, 316), (80, 250))),
         *_marks("chunky", dark, p.oval(214, 164, 24, 19), p.oval(266, 176, 17, 14), p.oval(240, 212, 14, 12), p.oval(300, 222, 16, 14), p.oval(168, 200, 12, 11), p.oval(160, 92, 13, 15), p.oval(336, 276, 12, 9)),
+        *p.skin("chunky", material, fill.base),
         p.wash(_CHUNKY, "round"),
         p.ink(_CHUNKY, p.EDGE, 1),
         *(part for d in near for part in p.solid(d, paint, "round")),
@@ -188,8 +183,8 @@ _FACE = p.blob(
 )  # fmt: skip
 
 
-def sitting_cat(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A sitting cat cast in resin and painted: tabby bars, a pale bib, a varnish that shines."""
+def sitting_cat(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
+    """A sitting cat, painted: tabby bars, a pale bib and green eyes."""
     dark, pale = _shade(fill.base, 0.42), _tint(fill.base, 0.72)
     tail = p.blob((300, 268), (346, 250), (366, 282), (358, 330), (314, 356), (222, 358), (206, 342), (222, 326), (300, 322), (326, 300))
     paws = [p.blob((132, 330), (150, 314), (178, 316), (192, 334), (190, 356), (132, 356)), p.blob((208, 334), (222, 316), (250, 314), (268, 330), (268, 356), (210, 356))]
@@ -206,6 +201,7 @@ def sitting_cat(paint: str, fill: Fill, label: str | None) -> list[str]:
         _path(_CAT, paint),
         *_marks("cat", dark, "M82,228 Q116,232 132,250 Q108,250 80,246 Z", "M76,264 Q112,266 128,284 Q104,286 76,282 Z", "M72,302 Q106,302 120,318 Q100,322 72,320 Z", "M318,228 Q284,232 268,250 Q292,250 320,246 Z", "M324,264 Q288,266 272,284 Q296,286 324,282 Z", "M328,302 Q294,302 280,318 Q300,322 328,320 Z"),
         p.flat(p.blob((158, 184), (200, 190), (242, 184), (240, 246), (200, 296), (160, 246)), pale),
+        *p.skin("cat", material, fill.base),
         p.wash(_CAT, "round"),
         p.ink(_CAT, p.EDGE, 1),
         *(part for d in paws for part in p.solid(d, pale, "round", 2)),
@@ -214,6 +210,7 @@ def sitting_cat(paint: str, fill: Fill, label: str | None) -> list[str]:
         *_marks("face", dark, "M184,50 L194,50 L196,92 L190,92 Z", "M206,50 L216,50 L210,92 L204,92 Z", "M164,56 L174,52 L180,82 L174,84 Z", "M226,52 L236,56 L226,84 L220,82 Z", "M86,116 Q112,118 124,130 Q104,132 88,128 Z", "M94,142 Q118,142 130,150 Q112,156 98,152 Z", "M314,116 Q288,118 276,130 Q296,132 312,128 Z", "M306,142 Q282,142 270,150 Q288,156 302,152 Z"),
         p.flat("M106,50 L108,90 L136,70 Z M294,50 L292,90 L264,70 Z", "#e9a3a3"),
         p.flat(p.blob((150, 158), (174, 140), (200, 148), (226, 140), (250, 158), (232, 186), (200, 190), (168, 186)), pale),
+        *p.skin("face", material, fill.base),
         p.wash(_FACE, "round"),
         p.ink(_FACE, p.EDGE, 1),
         *(p.flat(p.oval(x, 118, 15, 16), "#a9c65a") for x in (156, 244)),
@@ -235,7 +232,7 @@ _BLOCK = p.blob(
 )  # fmt: skip
 
 
-def wooden_cat(paint: str, fill: Fill, label: str | None) -> list[str]:
+def wooden_cat(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
     """A standing cat sawn from a block of wood, sanded round, with the grain showing, painted
     patches and a face drawn with a brush."""
     patch, line = _shade(fill.base, 0.38), _shade(fill.base, 0.55)
@@ -286,7 +283,7 @@ _LOG = p.blob(
 )  # fmt: skip
 
 
-def wooden_whale(paint: str, fill: Fill, label: str | None) -> list[str]:
+def wooden_whale(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
     """A whale carved from one piece of wood and sanded smooth: painted above, bare below."""
     line = _tint(fill.base, 0.35)
     below = "M10,232 C90,266 160,262 240,240 C300,222 340,230 392,190 L392,360 L10,360 Z"
@@ -319,8 +316,8 @@ _BATH = p.blob(
 )  # fmt: skip
 
 
-def rubber_whale(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A round whale of soft molded rubber in one piece, its mold seam and grooves showing."""
+def round_whale(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
+    """A round whale made in one piece, its seam and the grooves of its belly showing."""
     dark, pale = _shade(fill.base, 0.3), _tint(fill.base, 0.66)
     fluke = p.blob((288, 182), (300, 142), (280, 112), (286, 88), (316, 92), (334, 118), (346, 84), (368, 72), (376, 94), (366, 138), (344, 176), (322, 232))
     return [
@@ -334,6 +331,7 @@ def rubber_whale(paint: str, fill: Fill, label: str | None) -> list[str]:
         *(p.within("bath", p.ink(f"M{x},352 Q{x + 6},300 {x + 14},272", 2.4, 0.45, dark)) for x in range(64, 270, 26)),
         p.within("bath", p.ink("M10,238 C80,280 190,284 330,226", 2.6, 0.7)),
         p.within("bath", p.ink(p.curve((176, 58), (232, 120), (262, 196)), 1.6, 0.28, dark)),
+        *p.skin("bath", material, fill.base),
         p.wash(_BATH, "round"),
         p.ink(_BATH, p.EDGE, 1),
         *p.solid(p.blob((214, 226), (258, 224), (296, 262), (292, 298), (254, 290), (222, 262)), paint, "round", 2.2),
@@ -357,8 +355,8 @@ _ROBIN = p.blob(
 )  # fmt: skip
 
 
-def robin(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A robin of soft molded rubber: its breast in the record's color, a brown back and a flat
+def robin(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
+    """A robin: its breast in the record's color, a brown back and a flat
     base to stand on."""
     back = fill.accent
     wing = p.blob((176, 172), (222, 152), (270, 176), (326, 216), (282, 258), (228, 262), (188, 228))
@@ -375,6 +373,7 @@ def robin(paint: str, fill: Fill, label: str | None) -> list[str]:
         _path(_ROBIN, back),
         *_marks("robin", "#efe3cf", p.blob((96, 220), (170, 226), (222, 262), (260, 290), (200, 340), (120, 330), (70, 260))),
         *_marks("robin", paint, p.blob((52, 128), (84, 78), (128, 66), (158, 96), (178, 156), (178, 216), (150, 252), (106, 252), (60, 214))),
+        *p.skin("robin", material, back),
         p.wash(_ROBIN, "round"),
         p.ink(_ROBIN, p.EDGE, 1),
         *p.solid(wing, _shade(back, 0.1), "round", 2.2),
@@ -391,11 +390,11 @@ def robin(paint: str, fill: Fill, label: str | None) -> list[str]:
 #: look -> its drawing.
 DRAWINGS = {
     "chunky dinosaur": chunky,
-    "felt stegosaurus": stegosaurus,
+    "stegosaurus": stegosaurus,
     "painted T. rex": rex,
-    "resin cat": sitting_cat,
+    "sitting cat": sitting_cat,
     "robin figure": robin,
-    "rubber whale": rubber_whale,
+    "round whale": round_whale,
     "wooden cat": wooden_cat,
     "wooden whale": wooden_whale,
 }

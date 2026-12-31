@@ -61,6 +61,33 @@ def _lead(d: str) -> list[str]:
     return [_line(d, 8.4), _line(d, 5.4, "", CORD), p.gloss(d, 1.6, 0.8)]
 
 
+def _socket(power: str, x: float, y: float) -> list[str]:
+    """What a base shows at (``x``, ``y``) of the lamp's own power: a charging port and its light, or
+    the door over its batteries. A lamp on a lead shows neither (:func:`_tail`)."""
+    if power == "Rechargeable":
+        return [*p.solid(p.box(x - 13, y - 4, 26, 9, 4), "#4a5058", "slab", 1.2), p.flat(p.oval(x + 22, y, 4.2, 3.4), ON)]
+    if power == "Battery-Powered":
+        return [
+            *p.solid(p.box(x - 20, y - 7, 40, 14, 4), "#dcd9d0", "slab", 1.2),
+            p.ink(f"M{x - 14:g},{y:g} h9 M{x - 9.5:g},{y - 4:g} v8 M{x + 5:g},{y:g} h9", 1.6, 0.8),
+        ]
+    return []
+
+
+def _tail(power: str, x: float) -> list[str]:
+    """The lead of a USB or a plug-in lamp, out of the right of its base at ``x`` to its connector."""
+    if power not in ("USB-Powered", "Plug-In"):
+        return []
+    usb = power == "USB-Powered"
+    mid = (x + 364) / 2
+    pins = [(357.5, 12, "#c9ced4")] if usb else [(355.5, 5, BRASS), (366.5, 5, BRASS)]
+    return [
+        *_lead(p.curve((x - 12, 336), (x + 8, 330), (mid + 2, 306), (360, 306), (363.5, 322))),
+        *(part for left, wide, color in pins for part in p.solid(p.box(left, 343, wide, 14, 1), color, "drum", 1.3)),
+        *p.solid(p.box(355, 318, 17, 26, 3) if usb else p.box(352, 318, 23, 26, 6), "#ffffff", "drum", 1.6),
+    ]
+
+
 # --------------------------------------------------------------------------
 # Animals
 # --------------------------------------------------------------------------
@@ -74,18 +101,15 @@ _PLATES = ((166, 84, -62), (188, 132, -40), (234, 136, -8), (282, 154, 26), (316
 
 
 def dinosaur(paint: str, fill: Fill, label: str | None, power: str = "") -> list[str]:
-    """A long-necked dinosaur of molded silicone on its touch base. A USB one has its lead and the
-    dots of its three brightness levels."""
+    """A long-necked dinosaur of molded silicone on its touch base. One that states its power shows
+    it, and the dots of its three brightness levels."""
     dark = _shade(fill.base, 0.2)
     plate = p.blob((-19, 8), (-9, -20), (0, -30), (9, -20), (19, 8), (0, 14))
-    usb = power == "USB-Powered"
     return [
         p.LIGHT,
         _shadow(186, 358, 160),
         _halo(200, 190, 160),
-        *(_lead(p.curve((322, 336), (342, 326), (350, 306), (360, 306), (364, 326))) if usb else []),
-        *(p.solid(p.box(355, 318, 17, 26, 3), "#ffffff", "drum", 1.6) if usb else []),
-        *(p.solid(p.box(357.5, 343, 12, 14, 1), "#c9ced4", "drum", 1.4) if usb else []),
+        *_tail(power, 336),
         *_dock(186, 306, 150, 26),
         *(
             f'<g transform="translate({x} {y}) rotate({a})">{"".join(_shell(plate, dark, p.PART))}</g>'
@@ -106,7 +130,8 @@ def dinosaur(paint: str, fill: Fill, label: str | None, power: str = "") -> list
         # the touch mark on the base: a finger's ring
         *p.solid(p.oval(176, 343, 25, 9), "#ffffff", "ball", 1.4),
         p.ink(p.oval(176, 343, 14, 4.6), 1.8, 0.8, "#3f7fb0"),
-        *(p.flat(p.oval(x, 340, 4.4, 3.2), c) for x, c in (((222, ON), (238, ON), (254, "#c9ced4")) if usb else ())),
+        *(p.flat(p.oval(x, 340, 4.4, 3.2), c) for x, c in (((222, ON), (238, ON), (254, "#c9ced4")) if power else ())),
+        *_socket(power, 102, 338),
     ]  # fmt: skip
 
 
@@ -117,13 +142,14 @@ _BIRD = p.blob(
 
 
 def bird(paint: str, fill: Fill, label: str | None, power: str = "") -> list[str]:
-    """A plump bird of molded silicone on a battery base, with its sleep timer's button."""
+    """A plump bird of molded silicone on a base, with its sleep timer's button."""
     dark = _shade(fill.base, 0.2)
     wing = p.blob((176, 196), (210, 162), (268, 176), (326, 212), (290, 250), (232, 262), (190, 238))
     return [
         p.LIGHT,
         _shadow(196, 358, 140),
         _halo(208, 188, 156),
+        *_tail(power, 332),
         *_dock(196, 304, 136, 28),
         *_shell(_BIRD, paint),
         *_shell(wing, paint, p.PART),
@@ -136,9 +162,7 @@ def bird(paint: str, fill: Fill, label: str | None, power: str = "") -> list[str
         p.gloss(p.curve((112, 86), (142, 66), (180, 62)), 8, 0.75),
         *_button(196, 340, 15),
         _moon(197, 340, 7),
-        p.flat(p.oval(232, 337, 4, 3.2), ON),
-        *p.solid(p.box(120, 326, 28, 11, 5), "#dcd9d0", "slab", 1.2),
-        *p.solid(p.box(121, 327, 12, 9, 4), "#ffffff", "slab", 1),
+        *_socket(power, 128, 336),
     ]  # fmt: skip
 
 
@@ -153,15 +177,16 @@ _CAT_HEAD = p.blob(
 
 
 def cat(paint: str, fill: Fill, label: str | None, power: str = "") -> list[str]:
-    """A sleeping cat of molded silicone, curled on a battery base with its one-hour timer."""
+    """A sleeping cat of molded silicone, curled on a base with its one-hour timer."""
     line = "#6d5a52"
     tail = p.blob((352, 238), (374, 276), (352, 316), (284, 326), (214, 326), (194, 310), (214, 296), (290, 294), (326, 276))
     return [
         p.LIGHT,
         _shadow(200, 358, 160),
         _halo(204, 206, 150),
-        *p.solid(p.box(40, 306, 328, 52, 22), PLASTIC, "slab"),
-        p.ink("M42,344 L366,344", 1.2, 0.35),
+        *_tail(power, 336),
+        *p.solid(p.box(36, 306, 306, 52, 22), PLASTIC, "slab"),
+        p.ink("M38,344 L340,344", 1.2, 0.35),
         *_shell(_CAT_BODY, paint),
         p.ink(p.curve((262, 292), (252, 244), (286, 206), (332, 214)), 2.2, 0.4),
         *_shell(tail, paint, 2.2),
@@ -178,7 +203,7 @@ def cat(paint: str, fill: Fill, label: str | None, power: str = "") -> list[str]
         p.gloss(p.curve((200, 124), (238, 116), (276, 122)), 7, 0.8),
         *_button(204, 342, 14),
         p.ink("M204,342 L204,335 M204,342 L209,344", 2, 0.9, "#4c5f86"),
-        p.flat(p.oval(238, 342, 4, 3.4), ON),
+        *_socket(power, 116, 342),
     ]  # fmt: skip
 
 
@@ -189,19 +214,30 @@ _WHALE = p.blob(
 
 
 def whale(paint: str, fill: Fill, label: str | None, power: str = "") -> list[str]:
-    """A plump silicone whale that glows, with the lead and the two-pin plug it runs from."""
-    fluke = p.blob((336, 132), (300, 92), (290, 48), (316, 46), (344, 72), (360, 40), (374, 44), (374, 88), (358, 134))
-    return [
-        p.LIGHT,
-        _shadow(196, 356, 160),
-        _halo(190, 180, 158),
+    """A plump silicone whale that glows, with the lead it runs from, or the port or the battery door
+    of one that has none."""
+    plug = [
         *_lead(p.curve((318, 246), (352, 282), (352, 330), (300, 340), (246, 338), (214, 338))),
-        # the plug: its strain relief, its body and its pins
+        # the strain relief, the body and the pins
         *p.solid(p.box(192, 330, 26, 16, 4), CORD, "slab", 1.6),
         *p.solid(p.box(122, 316, 74, 42, 11), PLASTIC, "slab", 2.2),
         *p.solid(p.box(92, 322, 31, 8, 2), BRASS, "slab", 1.4),
         *p.solid(p.box(92, 344, 31, 8, 2), BRASS, "slab", 1.4),
         p.ink("M146,322 L146,352 M156,322 L156,352 M166,322 L166,352", 1.8, 0.35),
+    ]
+    lead = [
+        *_lead(p.curve((318, 246), (352, 282), (352, 330), (300, 340), (246, 338), (214, 338))),
+        *p.solid(p.box(150, 324, 66, 28, 6), "#ffffff", "slab", 2),
+        *p.solid(p.box(112, 328, 39, 20, 2), "#c9ced4", "slab", 1.6),
+        p.ink("M120,334 h10 M120,342 h10", 3, 0.6),
+    ]
+    cable = {"Plug-In": plug, "USB-Powered": lead}.get(power, _dock(172, 306, 110, 30))
+    fluke = p.blob((336, 132), (300, 92), (290, 48), (316, 46), (344, 72), (360, 40), (374, 44), (374, 88), (358, 134))
+    return [
+        p.LIGHT,
+        _shadow(196, 356, 160),
+        _halo(190, 180, 158),
+        *cable,
         *_shell(fluke, paint),
         *_shell(_WHALE, paint),
         p.flat(p.blob((34, 226), (92, 244), (176, 240), (246, 216), (252, 270), (172, 300), (88, 284), (44, 252)), "#ffffff", 0.5),
@@ -211,6 +247,7 @@ def whale(paint: str, fill: Fill, label: str | None, power: str = "") -> list[st
         *p.eye(92, 186, 10),
         p.flat(p.oval(118, 208, 15, 9), CHEEK, 0.55),
         p.ink(p.curve((166, 66), (180, 60), (194, 66)), 4, 0.5),
+        *_socket(power, 172, 340),
         p.gloss(p.curve((72, 118), (106, 88), (150, 74)), 9, 0.8),
     ]  # fmt: skip
 
@@ -221,13 +258,14 @@ def whale(paint: str, fill: Fill, label: str | None, power: str = "") -> list[st
 
 
 def star_lamp(paint: str, fill: Fill, label: str | None, power: str = "") -> list[str]:
-    """A plump silicone star standing on its charging base, with the charge light and the port."""
+    """A plump silicone star standing on its base, with the charge light and the port of a rechargeable one."""
     body = p.star(200, 204, 190, 118, 0.36)
     inner = p.star(200, 204, 156, 96, 0.36)
     return [
         p.LIGHT,
         _shadow(200, 358, 130),
         _halo(200, 190, 156),
+        *_tail(power, 304),
         *_dock(200, 326, 104, 18),
         *_shell(body, paint),
         p.ink(inner, 2, 0.16),
@@ -238,22 +276,21 @@ def star_lamp(paint: str, fill: Fill, label: str | None, power: str = "") -> lis
         p.flat(p.oval(254, 226, 14, 9), CHEEK, 0.55),
         p.gloss(p.curve((160, 122), (174, 92), (192, 56)), 9, 0.85),
         p.gloss(p.curve((58, 166), (84, 162), (106, 160)), 7, 0.7),
-        *p.solid(p.box(186, 341, 28, 9, 4), "#4a5058", "slab", 1.2),
-        p.flat(p.oval(232, 343, 4.4, 3.4), ON),
+        *_socket(power, 200, 345),
     ]  # fmt: skip
 
 
 def star_plug(paint: str, fill: Fill, label: str | None, power: str = "") -> list[str]:
-    """A star shade on the plug it hangs from: the housing with its light sensor behind the star,
-    and two pins to the wall. The star's face is plain, for a film's badge."""
+    """A star shade on its housing. A plug-in one hangs from two pins to the wall, with a light
+    sensor; another has its USB lead or its battery door. The star's face is plain, for a film's badge."""
     face = p.star(192, 202, 188, 114, 0.28)
     back = p.star(206, 208, 188, 114, 0.28)
     return [
         p.LIGHT,
         _shadow(200, 358, 90),
         _halo(196, 190, 156),
-        *p.solid(p.box(276, 268, 62, 9, 3), BRASS, "slab", 1.6),
-        *p.solid(p.box(276, 312, 62, 9, 3), BRASS, "slab", 1.6),
+        *(part for y in ((268, 312) if power == "Plug-In" else ()) for part in p.solid(p.box(276, y, 62, 9, 3), BRASS, "slab", 1.6)),
+        *(_tail(power, 290) if power == "USB-Powered" else []),
         *p.solid(p.box(140, 236, 140, 122, 20), PLASTIC, "slab"),
         p.flat(p.box(254, 246, 20, 102, 10), "#000000", 0.1),
         p.ink("M148,332 L272,332", 1.2, 0.35),
@@ -262,7 +299,7 @@ def star_plug(paint: str, fill: Fill, label: str | None, power: str = "") -> lis
         p.ink(p.star(192, 202, 162, 98, 0.28), 2, 0.22),
         p.gloss(p.curve((154, 118), (168, 86), (184, 52)), 8, 0.85),
         p.gloss(p.curve((50, 158), (78, 154), (100, 152)), 7, 0.7),
-        *p.solid(p.oval(200, 345, 7, 7), "#4a5058", "ball", 1.4),
+        *(_socket(power, 200, 346) or p.solid(p.oval(200, 345, 7, 7), "#4a5058", "ball", 1.4)),
     ]  # fmt: skip
 
 
@@ -291,6 +328,7 @@ def star_lantern(paint: str, fill: Fill, label: str | None, power: str = "") -> 
         _halo(200, 190, 156),
         _line(p.oval(200, 34, 13, 13), 5.6),
         _line(p.oval(200, 34, 13, 13), 3, "", metal),
+        *_tail(power, 292),
         *_dock(200, 332, 92, 13, metal),
         *p.solid("M176,300 L224,300 L236,334 L164,334 Z", metal, "drum"),
         _path(outline, paint, 5),
@@ -302,8 +340,7 @@ def star_lantern(paint: str, fill: Fill, label: str | None, power: str = "") -> 
         *p.solid(p.oval(200, 206, 9, 9), metal, "ball", 1.4),
         *p.solid(p.box(184, 42, 32, 14, 4), metal, "drum", p.PART),
         p.gloss("M190,62 L166,104", 3, 0.7),
-        *p.solid(p.box(186, 344, 28, 8, 4), "#4a5058", "slab", 1.2),
-        p.flat(p.oval(228, 345, 4, 3.2), ON),
+        *_socket(power, 200, 348),
     ]
 
 

@@ -6,11 +6,20 @@ in a drawing: its ids are fixed, because every copy of it is the same. The light
 upper left, as in :mod:`ground_shadow`.
 """
 
+# ruff: noqa: E501 -- the drawn marks read better whole than wrapped.
+
 from __future__ import annotations
 
 import math
 
-from synthetic_ecommerce_data.domains.retail.kit import INK, _highlight, _line, _path
+from synthetic_ecommerce_data.domains.retail.kit import (
+    INK,
+    _highlight,
+    _line,
+    _path,
+    _shade,
+    _tint,
+)
 from synthetic_ecommerce_data.domains.retail.kit_garments import smooth
 
 Point = tuple[float, float]
@@ -193,3 +202,51 @@ def grain(cid: str, x0: float, y0: float, x1: float, y1: float, color: str,
         )
         k += 1
     return [within(cid, ink(d, 1.3 + (i % 3) * 0.5, 0.34, color)) for i, d in enumerate(lines)]
+
+
+#: The materials a record names that are laid down in their own grain.
+GRAINED = frozenset({"Wooden", "Bamboo"})
+
+
+def _specks(step: float) -> list[tuple[int, float, float]]:
+    """Points scattered over the sheet about ``step`` apart, the same on every call."""
+    across = int(400 / step)
+    return [
+        (j * across + i, step * (i + (j * 0.37 + i * j * 0.11) % 0.8), step * (j + (i * 0.43) % 0.7))
+        for j in range(across)
+        for i in range(across)
+    ]
+
+
+def skin(cid: str, material: str, color: str) -> list[str]:
+    """What the surface of a body in ``color`` shows of its ``material``, cut to the clip ``cid``:
+    the grain of wood, bamboo's straight fibers and nodes, felt's loose fibers, the pimples of
+    soft rubber, the colored flecks of recycled plastic, or the sheen of resin or cast metal. A
+    material not named here adds nothing."""
+    dark, light = _shade(color, 0.5), _tint(color, 0.6)
+    if material == "Wooden":
+        return grain(cid, 10, 24, 390, 360, dark, 14)
+    if material == "Bamboo":
+        fibers = [within(cid, ink(f"M10,{y} L390,{y}", 1.1, 0.3, dark)) for y in range(30, 360, 9)]
+        nodes = " ".join(f"M{x},20 L{x},360 M{x + 4},20 L{x + 4},360" for x in range(64, 390, 78))
+        return [*fibers, within(cid, ink(nodes, 1.6, 0.4, dark))]
+    if material == "Felt":
+        return [
+            within(cid, ink(f"M{x:.0f},{y:.0f} l{5 - k % 9},{4 - k % 7}", 1.2, 0.34, (dark, light)[k % 2]))
+            for k, x, y in _specks(17)
+        ]
+    if material == "Rubber":
+        dots = " ".join(oval(round(x), round(y), 1.3, 1.3) for _, x, y in _specks(19))
+        return [within(cid, flat(dots, dark, 0.3))]
+    if material == "Recycled Plastic":
+        inks = (dark, light, "#7a9cc0", "#d98a6a")
+        return [
+            within(cid, flat(oval(round(x), round(y), 1.8 + k % 3 * 0.7, 1.5 + k % 2), inks[k % 4], 0.6))
+            for k, x, y in _specks(27)
+        ]
+    if material in ("Resin", "Die-Cast"):
+        lean = -60 if material == "Resin" else 60
+        bands = ((90, 26), (134, 8), (262, 16))
+        sheen = " ".join(f"M{x},0 L{x + w},0 L{x + w + lean},400 L{x + lean},400 Z" for x, w in bands)
+        return [within(cid, flat(sheen, LIT, 0.2 if material == "Resin" else 0.26))]
+    return []

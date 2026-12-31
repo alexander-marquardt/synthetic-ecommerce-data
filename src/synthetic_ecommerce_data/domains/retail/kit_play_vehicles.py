@@ -39,6 +39,19 @@ def _wheel(cx: float, cy: float, r: float, hub: str, kind: str = "alloy") -> lis
     return [*out, *p.solid(p.oval(cx, cy, r * 0.17, r * 0.17), _shade(hub, 0.14), "ball", 1.4)]
 
 
+def _raw(material: str, base: str) -> str:
+    """The color of a part left bare in a toy of ``material``: a ladder, a boom, a wheel's disk."""
+    bare = {"Bamboo": "#e3c07c", "Die-Cast": CHROME, "Recycled Plastic": _tint(base, 0.6)}
+    return bare.get(material, WOOD)
+
+
+def _hub(material: str) -> str:
+    """The kind of wheel (:func:`_wheel`) a toy of ``material`` runs on."""
+    if material == "Die-Cast":
+        return "alloy"
+    return "disk" if material == "Recycled Plastic" else "wood"
+
+
 def _arch(cid: str, cx: float, cy: float, r: float) -> str:
     """The dark well a wheel turns in, cut out of the body of clip ``cid``."""
     return p.within(cid, p.flat(p.oval(cx, cy, r, r), "#1d2025", 0.82))
@@ -49,11 +62,12 @@ def _glass(d: str, *shines: str) -> list[str]:
     return [*p.solid(d, GLASS, "slab", 2), *(p.flat(s, "#ffffff", 0.5) for s in shines)]
 
 
-def _body(cid: str, d: str, paint: str, *marks: str) -> list[str]:
+def _body(cid: str, d: str, paint: str, material: str, *marks: str) -> list[str]:
     """A car's body: its paint, what is painted on it, the light over both and its edge."""
     return [
         p.clip(cid, d),
         _path(d, paint),
+        *p.skin(cid, material, paint),
         *(p.within(cid, m) for m in marks),
         p.wash(d, "slab"),
         p.wash(d, "round"),
@@ -86,8 +100,8 @@ _SEDAN = p.blob(
 )  # fmt: skip
 
 
-def police_car(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A die-cast police car: its stripe and checks in the record's second color, a light bar on
+def police_car(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
+    """A police car: its stripe and checks in the record's second color, a light bar on
     its roof and doors that open."""
     navy = fill.accent
     checks = " ".join(f"M{28 + 24 * k},{226 + 11 * (k % 2)} h24 v11 h-24 Z" for k in range(15))
@@ -98,7 +112,7 @@ def police_car(paint: str, fill: Fill, label: str | None) -> list[str]:
         *p.solid(p.box(144, 62, 50, 30, 11), "#2f66c8", "drum", 2.2),
         *p.solid(p.box(206, 62, 50, 30, 11), "#2f66c8", "drum", 2.2),
         p.gloss("M154,70 L180,70 M216,70 L242,70", 4, 0.75),
-        *_body("police", _SEDAN, paint, p.flat(p.box(20, 226, 360, 34), navy), p.flat(checks, "#ffffff", 0.9)),
+        *_body("police", _SEDAN, paint, material, p.flat(p.box(20, 226, 360, 34), navy), p.flat(checks, "#ffffff", 0.9)),
         _arch("police", 110, 300, 54), _arch("police", 296, 300, 54),
         *_glass("M104,188 L126,146 Q138,122 164,118 L192,116 L192,188 Z", "M124,184 L154,124 L168,121 L140,184 Z"),
         *_glass("M206,188 L206,116 L240,121 Q264,126 278,152 L298,188 Z", "M226,184 L240,126 L252,130 L242,184 Z"),
@@ -121,13 +135,13 @@ _COUPE = p.blob(
 )  # fmt: skip
 
 
-def die_cast_car(paint: str, fill: Fill, label: str | None) -> list[str]:
+def die_cast_car(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
     """A pocket-size die-cast car in gloss enamel, with a stripe in its color's own trim."""
     trim = fill.accent
     return [
         p.LIGHT,
         _shadow(200, 344, 160),
-        *_body("coupe", _COUPE, paint, p.flat("M20,232 C120,222 280,226 384,244 L384,258 C280,240 120,236 20,248 Z", trim)),
+        *_body("coupe", _COUPE, paint, material, p.flat("M20,232 C120,222 280,226 384,244 L384,258 C280,240 120,236 20,248 Z", trim)),
         _arch("coupe", 108, 292, 56), _arch("coupe", 298, 292, 56),
         *_glass("M74,186 Q104,136 158,122 L184,120 L184,186 Z", "M102,182 L142,128 L160,122 L124,182 Z"),
         *_glass("M198,186 L198,120 Q236,122 254,146 L280,186 Z", "M218,182 L228,125 L242,132 L238,182 Z"),
@@ -147,15 +161,15 @@ _CAB = p.blob(
 )  # fmt: skip
 
 
-def taxi(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A die-cast London taxi: its tall cab, the lit sign on its roof and a chrome grille."""
+def taxi(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
+    """A London taxi: its tall cab, the lit sign on its roof and a chrome grille."""
     return [
         p.LIGHT,
         _shadow(200, 350, 160),
         *p.solid(p.box(108, 76, 104, 14, 5), "#4b515a", "slab", 2),
         *p.solid(p.box(114, 42, 92, 38, 10), "#f7b733", "slab", 2.2),
         *([_word(label, 160, 61, 86, 27)] if label else []),
-        *_body("cab", _CAB, paint),
+        *_body("cab", _CAB, paint, material),
         _arch("cab", 104, 300, 54), _arch("cab", 294, 300, 54),
         *_glass("M56,178 L74,126 Q82,110 104,108 L152,106 L152,178 Z", "M82,174 L106,112 L122,110 L98,174 Z"),
         *_glass("M166,178 L166,106 L222,109 Q240,112 248,134 L260,178 Z", "M186,174 L200,111 L214,112 L204,174 Z"),
@@ -185,15 +199,15 @@ _RACER = p.blob(
 )  # fmt: skip
 
 
-def racing_car(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A chunky wooden racing car with rubber tires, its peg driver sitting in the cockpit."""
-    trim, line = fill.accent, _shade(fill.base, 0.5)
+def racing_car(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
+    """A chunky racing car with rubber tires, its peg driver sitting in the cockpit."""
+    trim, raw = fill.accent, _raw(material, fill.base)
     return [
         p.LIGHT,
         _shadow(200, 352, 160),
         # the rear wing on its two posts
-        *p.solid(p.box(50, 128, 14, 40, 2), WOOD, "drum", p.PART),
-        *p.solid(p.box(82, 124, 14, 40, 2), WOOD, "drum", p.PART),
+        *p.solid(p.box(50, 128, 14, 40, 2), raw, "drum", p.PART),
+        *p.solid(p.box(82, 124, 14, 40, 2), raw, "drum", p.PART),
         *p.solid(p.box(28, 106, 90, 26, 8), paint, "slab", 2.2),
         # the driver: a turned peg in a helmet
         *p.solid(p.box(146, 108, 66, 72, 20), _tint(fill.base, 0.35), "drum", 2.2),
@@ -201,64 +215,60 @@ def racing_car(paint: str, fill: Fill, label: str | None) -> list[str]:
         *p.solid("M142,90 C138,34 222,34 218,82 L218,82 L186,82 L178,96 Z", trim, "round", 2.2),
         p.flat(p.oval(202, 92, 3.8, 5), "#20242b"),
         p.ink("M194,106 Q202,112 210,106", 2.2, 0.8),
-        *_body("racer", _RACER, paint,
+        *_body("racer", _RACER, paint, material,
                p.flat("M10,196 C120,186 260,190 390,250 L390,270 C260,212 120,206 10,216 Z", trim)),
-        *p.grain("racer", 20, 164, 380, 304, line, 16),
         # the cockpit's rim, the roundel and the nose
         p.flat(p.oval(180, 156, 52, 9), "#1d2025", 0.75),
         *p.solid("M226,152 L240,120 L252,124 L246,156 Z", GLASS, "slab", p.PART),
         *p.solid(p.oval(200, 232, 33, 33), "#fbf7ec", "round", p.PART),
         p.ink(p.oval(200, 232, 22, 22), 6, 0.95, fill.base if fill.base != "#f4f1ea" else trim),
         *p.solid(p.oval(362, 250, 11, 17), trim, "ball", p.PART),
-        *_wheel(102, 296, 54, WOOD, "wood"), *_wheel(300, 296, 54, WOOD, "wood"),
+        *_wheel(102, 296, 54, raw, _hub(material)), *_wheel(300, 296, 54, raw, _hub(material)),
         p.gloss(p.curve((48, 178), (84, 162), (128, 160)), 6, 0.55),
         p.gloss(p.curve((262, 172), (302, 186), (336, 208)), 6, 0.55),
     ]  # fmt: skip
 
 
-def tow_truck(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A wooden tow truck: its cab, and on its bed the boom, the winch and a cord to the hook."""
-    line, trim = _shade(fill.base, 0.5), fill.accent
+def tow_truck(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
+    """A tow truck: its cab, and on its bed the boom, the winch and a cord to the hook."""
+    raw, trim = _raw(material, fill.base), fill.accent
     cab = p.blob((178, 296), (178, 296), (178, 116), (178, 116), (190, 98), (214, 92), (276, 92), (300, 108), (318, 168), (330, 182), (358, 190), (372, 216), (372, 296), (372, 296))
     bed = p.box(28, 208, 170, 88, 12)
     return [
         p.LIGHT,
         _shadow(200, 352, 160),
         # the boom and its strut stand on the bed, behind the cab
-        *p.solid("M128,216 L148,216 L112,120 L94,130 Z", WOOD, "slab", 2.2),
-        *p.solid("M176,214 L176,176 L66,50 L42,52 L42,76 L148,214 Z", WOOD, "round"),
+        *p.solid("M128,216 L148,216 L112,120 L94,130 Z", raw, "slab", 2.2),
+        *p.solid("M176,214 L176,176 L66,50 L42,52 L42,76 L148,214 Z", raw, "round"),
         p.ink("M156,200 L56,66 M166,190 L70,68", 1.5, 0.4, GRAIN),
         _line("M54,66 L54,140", 4.6), _line("M54,66 L54,140", 2.4, "", "#efe6d2"),
         _line("M54,62 L146,190", 4.6), _line("M54,62 L146,190", 2.4, "", "#efe6d2"),
         *p.solid(p.oval(54, 62, 14, 14), CHROME, "ball", p.PART),
         *p.solid(p.box(44, 136, 20, 18, 5), CHROME, "drum", p.PART),
         _line("M54,154 L54,166 C54,196 88,192 82,170", 11), _line("M54,154 L54,166 C54,196 88,192 82,170", 6.4, "", CHROME),
-        *_body("bed", bed, paint, p.flat(p.box(20, 262, 190, 14), trim)),
-        *p.grain("bed", 24, 222, 204, 290, line, 15),
-        *p.solid(p.box(26, 200, 160, 16, 5), WOOD, "slab", 2.2),
+        *_body("bed", bed, paint, material, p.flat(p.box(20, 262, 190, 14), trim)),
+        *p.solid(p.box(26, 200, 160, 16, 5), raw, "slab", 2.2),
         # the winch and its crank
-        *p.solid(p.oval(142, 192, 25, 25), WOOD, "ball", 2.2),
+        *p.solid(p.oval(142, 192, 25, 25), raw, "ball", 2.2),
         p.ink(p.oval(142, 192, 16, 16) + " " + p.oval(142, 192, 9, 9), 1.8, 0.55, GRAIN),
         *p.solid(p.oval(142, 192, 5, 5), CHROME, "ball", 1.3),
         *p.solid(p.box(220, 76, 42, 18, 8), "#ef9a2f", "drum", 2),
-        *_body("truck", cab, paint, p.flat(p.box(170, 262, 210, 14), trim)),
-        *p.grain("truck", 176, 110, 376, 290, line, 16),
+        *_body("truck", cab, paint, material, p.flat(p.box(170, 262, 210, 14), trim)),
         *_glass("M214,108 L268,108 Q284,110 290,126 L302,172 L214,172 Z", "M234,168 L250,112 L264,112 L250,168 Z"),
         p.ink("M206,104 L206,284 M308,180 L308,250", 2, 0.5),
         *p.solid(p.box(212, 190, 88, 48, 8), "#fbf7ec", "slab", 1.6),
         *([_word(label, 256, 214, 76, 38)] if label else []),
         *p.solid(p.oval(362, 224, 10, 14), LAMP, "ball", p.PART),
-        *p.solid(p.box(340, 276, 36, 16, 6), WOOD, "slab", p.PART),
-        *_wheel(92, 300, 50, WOOD, "wood"), *_wheel(300, 300, 50, WOOD, "wood"),
+        *p.solid(p.box(340, 276, 36, 16, 6), raw, "slab", p.PART),
+        *_wheel(92, 300, 50, raw, _hub(material)), *_wheel(300, 300, 50, raw, _hub(material)),
         p.gloss(p.curve((194, 116), (206, 102), (236, 100)), 5, 0.6),
         p.gloss("M42,222 L150,222", 5, 0.5),
     ]  # fmt: skip
 
 
-def fire_engine(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A bamboo fire engine: a painted body, and on its turntable a bare bamboo ladder that
-    slides out."""
-    line, bamboo = _shade(fill.base, 0.5), "#e3c07c"
+def fire_engine(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
+    """A fire engine: a painted body, and on its turntable a bare ladder that slides out."""
+    raw = _raw(material, fill.base)
     body = p.blob((28, 292), (28, 292), (28, 176), (28, 176), (44, 160), (44, 160), (228, 160), (228, 160), (234, 124), (252, 112), (318, 112), (344, 128), (366, 196), (372, 226), (372, 292), (372, 292))
     rungs = " ".join(f"M{x},{-15} L{x},{15}" for x in range(24, 262, 24))
     upper = " ".join(f"M{x},{-10} L{x},{10}" for x in range(150, 312, 24))
@@ -270,26 +280,25 @@ def fire_engine(paint: str, fill: Fill, label: str | None) -> list[str]:
         *p.solid(p.box(90, 112, 44, 32, 8), _shade(fill.base, 0.18), "slab", 2.2),
         # the ladder, its second length run out past the first
         '<g transform="translate(50 134) rotate(-17)">',
-        _line(upper, 6.6), _line(upper, 3.6, "", bamboo),
-        *p.solid(p.box(140, -16, 182, 9, 4), bamboo, "slab", 1.8),
-        *p.solid(p.box(140, 7, 182, 9, 4), bamboo, "slab", 1.8),
-        _line(rungs, 7.6), _line(rungs, 4.6, "", bamboo),
-        *p.solid(p.box(0, -25, 266, 12, 5), bamboo, "slab", 2),
-        *p.solid(p.box(0, 13, 266, 12, 5), bamboo, "slab", 2),
+        _line(upper, 6.6), _line(upper, 3.6, "", raw),
+        *p.solid(p.box(140, -16, 182, 9, 4), raw, "slab", 1.8),
+        *p.solid(p.box(140, 7, 182, 9, 4), raw, "slab", 1.8),
+        _line(rungs, 7.6), _line(rungs, 4.6, "", raw),
+        *p.solid(p.box(0, -25, 266, 12, 5), raw, "slab", 2),
+        *p.solid(p.box(0, 13, 266, 12, 5), raw, "slab", 2),
         p.ink("M58,-25 L58,-13 M130,-25 L130,-13 M204,-25 L204,-13 M58,13 L58,25 M130,13 L130,25 M204,13 L204,25", 2, 0.6, GRAIN),
         "</g>",
         *p.solid(p.box(276, 92, 40, 22, 9), "#2f66c8", "drum", 2.2),
-        *_body("engine", body, paint, p.flat(p.box(20, 246, 360, 13), "#f4f1ea")),
-        *p.grain("engine", 24, 172, 376, 290, line, 14),
-        # two lockers with slatted bamboo shutters, and the reel
-        *(part for x in (44, 108) for part in (*p.solid(p.box(x, 176, 54, 56, 5), bamboo, "slab", p.PART), p.ink(" ".join(f"M{x + 2},{y} h50" for y in range(185, 230, 9)), 1.6, 0.55, GRAIN))),
+        *_body("engine", body, paint, material, p.flat(p.box(20, 246, 360, 13), "#f4f1ea")),
+        # two lockers with slatted raw shutters, and the reel
+        *(part for x in (44, 108) for part in (*p.solid(p.box(x, 176, 54, 56, 5), raw, "slab", p.PART), p.ink(" ".join(f"M{x + 2},{y} h50" for y in range(185, 230, 9)), 1.6, 0.55, GRAIN))),
         *_glass("M250,130 L312,130 Q326,132 332,148 L348,190 L250,190 Z", "M272,186 L290,134 L304,134 L290,186 Z"),
         p.ink("M240,124 L240,284 M352,200 L352,250", 2, 0.55),
         *p.solid(p.box(170, 176, 62, 56, 6), "#fbf7ec", "slab", 1.6),
         *([_word(label, 201, 204, 56, 34)] if label else []),
         *p.solid(p.oval(362, 226, 9, 13), LAMP, "ball", p.PART),
-        *p.solid(p.box(338, 274, 38, 16, 6), bamboo, "slab", p.PART),
-        *_wheel(98, 298, 50, bamboo, "wood"), *_wheel(298, 298, 50, bamboo, "wood"),
+        *p.solid(p.box(338, 274, 38, 16, 6), raw, "slab", p.PART),
+        *_wheel(98, 298, 50, raw, _hub(material)), *_wheel(298, 298, 50, raw, _hub(material)),
         p.gloss(p.curve((246, 128), (262, 120), (302, 120)), 5, 0.6),
         p.gloss("M40,170 L214,170", 4, 0.5),
     ]  # fmt: skip
@@ -305,15 +314,10 @@ _TUB = p.blob(
 )  # fmt: skip
 
 
-def vintage_car(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A rounded vintage car of recycled plastic: a roof on posts over one open seat, sweeping
-    mudguards, round lamps and spoked wheels, with flecks of other colors in the plastic."""
+def vintage_car(paint: str, fill: Fill, label: str | None, material: str = "") -> list[str]:
+    """A rounded vintage car: a roof on posts over one open seat, sweeping
+    mudguards, round lamps and spoked wheels."""
     dark = _shade(fill.base, 0.3)
-    fleck = (_shade(fill.base, 0.4), _tint(fill.base, 0.6), "#7a9cc0", "#d98a6a")
-    flecks = [
-        p.flat(p.oval(34 + (k * 67) % 326, 160 + (k * 41) % 122, 1.8 + k % 3 * 0.7, 1.5 + k % 2 * 0.8), fleck[k % 4], 0.6)
-        for k in range(64)
-    ]
     rear = "M24,296 C24,198 176,198 182,284 L222,284 L222,300 L166,300 C160,226 44,226 40,296 Z"
     front = "M218,300 L218,284 C226,198 376,198 376,296 L360,296 C356,226 246,226 236,300 Z"
     return [
@@ -326,7 +330,7 @@ def vintage_car(paint: str, fill: Fill, label: str | None) -> list[str]:
         _line("M196,186 L166,150", 5),
         _line("M156,166 L176,136", 9), _line("M156,166 L176,136", 5, "", "#4a4f57"),
         *p.solid("M194,164 L206,98 L218,98 L208,164 Z", GLASS, "slab", p.PART),
-        *_body("tub", _TUB, paint, *flecks),
+        *_body("tub", _TUB, paint, material),
         *p.solid(p.blob((26, 74), (40, 52), (122, 44), (214, 52), (236, 74), (232, 90), (232, 90), (28, 90), (28, 90)), dark, "round"),
         p.gloss(p.curve((52, 62), (120, 54), (190, 58)), 5, 0.6),
         p.ink("M198,166 L198,276 M100,200 L100,276 M100,276 L198,276", 2, 0.5),
@@ -353,5 +357,5 @@ DRAWINGS = {
     "taxi": taxi,
     "tow truck": tow_truck,
     "vintage car": vintage_car,
-    "wooden racing car": racing_car,
+    "racing car": racing_car,
 }

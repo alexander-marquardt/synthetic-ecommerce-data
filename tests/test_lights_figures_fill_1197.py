@@ -147,10 +147,10 @@ def test_every_look_is_drawn_by_a_product_and_no_two_shapes_share_one():
         ("Night Light", "star", "Rechargeable Star Night Light", "star lamp"),
         ("Night Light", "star", "Potting Shed Star Night Light", "star plug light"),
         ("Toy Figure", "cat", "Wooden Cat Ornament Figure", "wooden cat"),
-        ("Toy Figure", "cat", "Resin Cat Figure", "resin cat"),
+        ("Toy Figure", "cat", "Resin Cat Figure", "sitting cat"),
         ("Toy Figure", "dinosaur", "Dinosaur Figure", "painted T. rex"),
         ("Toy Vehicle", "car", "Die-Cast Cars, Pack of 3", "die-cast car"),
-        ("Toy Vehicle", "car", "Wooden Racing Cars, Pack of 3", "wooden racing car"),
+        ("Toy Vehicle", "car", "Wooden Racing Cars, Pack of 3", "racing car"),
         ("Soft Toy", "cat", "Plush Cat Soft Toy", None),
         ("Night Light", "lamp", "Night Light", None),
     ],
@@ -160,24 +160,61 @@ def test_a_look_is_read_from_the_type_the_shape_and_the_title(ptype, shape, titl
     assert textured_looks.look(rec) == look
 
 
-def test_only_a_night_light_that_states_its_power_carries_it():
+def test_a_look_carries_the_power_or_the_material_its_record_states():
     found = {
         rec["title"]: textured_looks.params(rec)
         for ptype, shape in FEWEST
         for rec in _records(ptype, shape)
     }
     assert found["USB-Powered Dinosaur Night Light"]["power"] == "USB-Powered"
+    assert found["Bamboo Fire Engine with Ladder"]["material"] == "Bamboo"
     assert set(found["Dinosaur Night Light"]) == {"look"}
     assert set(found["Dinosaur Figure"]) == {"look"}
 
 
-def test_a_usb_dinosaur_shows_its_lead_and_three_levels():
-    svgs = {rec["title"]: _svg(rec, rec["skus"][0]) for rec in _records("Night Light", "dinosaur")}
+#: The materials and the powers the scaled build gives one look, whatever its template's was.
+MATERIALS = {
+    "stegosaurus": ("Felt", "Resin", "Rubber", "Wooden"),
+    "sitting cat": ("Felt", "Resin", "Rubber"),
+    "robin figure": ("Felt", "Resin", "Rubber", "Wooden"),
+    "round whale": ("Felt", "Resin", "Rubber"),
+} | dict.fromkeys(
+    ("fire engine", "police car", "racing car", "taxi", "tow truck", "vintage car"),
+    ("Bamboo", "Die-Cast", "Recycled Plastic", "Wooden"),
+)
+POWERS = ("Battery-Powered", "Plug-In", "Rechargeable", "USB-Powered")
+
+
+def _fill(look: str, **own: str) -> tuple[str, pf.Measure]:
+    svg = kit.render("star", kit.Fill(base="#6f8f4a"), params={"look": look, **own})
+    assert sheet_extent.overrun(svg) == 0, (look, own)
+    return svg, pf.measure(HALO.sub("", svg), pf.TURN_AREA)
+
+
+@pytest.mark.parametrize("look", MATERIALS)
+def test_each_material_of_a_toy_is_a_drawing_of_its_own_that_fills_half(look):
+    drawn = {material: _fill(look, material=material) for material in MATERIALS[look]}
+    assert len({svg for svg, _ in drawn.values()}) == len(MATERIALS[look])
+    assert all(got.cover >= FLOOR and not got.flat for _, got in drawn.values()), look
+
+
+@pytest.mark.parametrize("look", kit_night_lights.DRAWINGS)
+def test_each_power_of_a_lamp_is_a_drawing_of_its_own_that_fills_half(look):
+    drawn = {power: _fill(look, power=power) for power in POWERS}
+    assert len({svg for svg, _ in drawn.values()}) == len(POWERS)
+    assert all(got.cover >= FLOOR and not got.flat for _, got in drawn.values()), look
+
+
+def test_only_felt_is_sewn():
+    felt, wood = (_fill("stegosaurus", material=m)[0] for m in ("Felt", "Wooden"))
+    assert "stroke-dasharray" in felt and "stroke-dasharray" not in wood
+
+
+def test_only_a_usb_or_a_plug_in_lamp_has_a_lead():
     lead = f'stroke="{kit_night_lights.CORD}"'
-    level = f'fill="{kit_night_lights.ON}"'
-    assert (svgs["USB-Powered Dinosaur Night Light"].count(level)) == 2
-    assert lead in svgs["USB-Powered Dinosaur Night Light"]
-    assert lead not in svgs["Dinosaur Night Light"] and level not in svgs["Dinosaur Night Light"]
+    for look in ("bird night light", "cat night light", "dinosaur night light", "star lamp"):
+        led = {power for power in POWERS if lead in _fill(look, power=power)[0]}
+        assert led == {"Plug-In", "USB-Powered"}, look
 
 
 @pytest.mark.parametrize(("ptype", "shape"), FEWEST)
@@ -279,14 +316,12 @@ def test_a_part_reaches_as_far_as_its_sizes_say(d, box):
     assert sheet_extent.reach(svg) == pytest.approx(box, abs=0.06)
 
 
-def test_what_stands_on_a_base_is_level_and_a_figure_to_hold_keeps_its_angle():
-    level = {
+def test_every_product_stands_level():
+    why = {
         rec["title"]: orientation.level_because(rec)
         for ptype, shape in FEWEST
         for rec in _records(ptype, shape)
     }
-    assert level["Plug-In Whale Night Light"] == "stands"
-    assert level["Rubber Bird Figure"] == "stands"
-    assert level["Felt Stegosaurus Figure"] == "stands"
-    assert level["Dinosaur Figure"] is None and level["Wooden Whale Figure"] is None
-    assert set(light_figure_looks.drawings()) > light_figure_looks.LEVEL
+    assert why["Plug-In Whale Night Light"] == why["Dinosaur Figure"] == "stands"
+    assert why["Die-Cast Cars, Pack of 3"] == "pack"
+    assert None not in why.values()

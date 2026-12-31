@@ -25,15 +25,15 @@ LOOKS: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ),
     ("Night Light", "whale"): (("", "whale night light"),),
     ("Toy Figure", "bird"): (("", "robin figure"),),
-    ("Toy Figure", "cat"): (("Wooden", "wooden cat"), ("", "resin cat")),
+    ("Toy Figure", "cat"): (("Wooden", "wooden cat"), ("", "sitting cat")),
     ("Toy Figure", "dinosaur"): (
-        ("Stegosaurus", "felt stegosaurus"),
+        ("Stegosaurus", "stegosaurus"),
         ("Set", "chunky dinosaur"),
         ("", "painted T. rex"),
     ),
-    ("Toy Figure", "whale"): (("Wooden", "wooden whale"), ("", "rubber whale")),
+    ("Toy Figure", "whale"): (("Wooden", "wooden whale"), ("", "round whale")),
     ("Toy Vehicle", "car"): (
-        ("Racing", "wooden racing car"),
+        ("Racing", "racing car"),
         ("Police", "police car"),
         ("Vintage", "vintage car"),
         ("Tow Truck", "tow truck"),
@@ -43,22 +43,6 @@ LOOKS: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ),
 }
 
-#: The looks drawn standing on a base, or hanging from a plug, which no angle turns
-#: (:mod:`orientation`). A figure with no base is a small thing to hold, and keeps its own angle.
-LEVEL = frozenset(
-    {
-        "bird night light",
-        "cat night light",
-        "dinosaur night light",
-        "felt stegosaurus",
-        "robin figure",
-        "star lamp",
-        "star lantern",
-        "star plug light",
-        "whale night light",
-    }
-)
-
 
 def look(rec: dict) -> str | None:
     """The look ``rec`` is drawn with, if it is a product of one of the types above."""
@@ -67,12 +51,14 @@ def look(rec: dict) -> str | None:
 
 
 def params(rec: dict) -> dict[str, str]:
-    """What a night light runs from, as its record says: its drawing has the lead of a USB one.
-    Nothing for any other product."""
-    if rec.get("product_type") != "Night Light" or look(rec) is None:
+    """What the drawing shows of the record: what a night light runs from, or the material of a
+    figure or a vehicle. The scaled build sells one figure in several materials, and one lamp with a
+    plug, a USB lead or a battery. Nothing for any other product."""
+    if look(rec) is None:
         return {}
-    power = [a["value"] for a in rec.get("attributes", ()) if a["key"] == "power"]
-    return {"power": power[0]} if power else {}
+    return {
+        a["key"]: a["value"] for a in rec.get("attributes", ()) if a["key"] in ("power", "material")
+    }
 
 
 def drawings() -> dict[str, Any]:

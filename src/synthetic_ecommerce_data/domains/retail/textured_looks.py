@@ -48,8 +48,8 @@ def look(rec: dict) -> str | None:
 
 
 def params(rec: dict) -> dict[str, str]:
-    """The look as a drawing param, with what a night light runs from; nothing for any other
-    category."""
+    """The look as a drawing param, with a night light's power or a toy's material; nothing for
+    any other category."""
     own = look(rec)
     return {"look": own} | light_figure_looks.params(rec) if own else {}
 
