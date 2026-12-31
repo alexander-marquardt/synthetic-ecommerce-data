@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from synthetic_ecommerce_data.domains.retail import food_jar_looks
+
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
     ("T-Shirt", "tshirt"): "jersey",
@@ -32,12 +34,15 @@ BOTTOMS = {
     "jersey": 0.86, "fleece": 0.86, "knit": 0.88, "leather": 0.86, "mesh": 0.86, "paper": 0.84,
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
-PACK_BOTTOMS = {"glass": 0.92}
+PACK_BOTTOMS = {"glass": 0.92} | food_jar_looks.PACK_BOTTOMS
 
 
 def look(rec: dict) -> str | None:
-    """The textured look ``rec`` is drawn with, if its category has one."""
-    return LOOKS.get((rec.get("product_type", ""), rec.get("drawing", {}).get("shape", "")))
+    """The textured look ``rec`` is drawn with, if its category has one. A food's jar is its own
+    product's (:mod:`food_jar_looks`)."""
+    shape = rec.get("drawing", {}).get("shape", "")
+    own = LOOKS.get((rec.get("product_type", ""), shape))
+    return own or (food_jar_looks.look(rec) if shape == "jar" else None)
 
 
 def params(rec: dict) -> dict[str, str]:
@@ -53,10 +58,11 @@ def drawing(params: dict | None) -> Any:
         return None
     # deferred: these draw with the kit, which imports this module
     from synthetic_ecommerce_data.domains.retail import (
+        kit_food_jars,
         kit_textured,
         kit_textured_gifts,
         kit_textured_shoes,
     )
 
     drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
-    return drawings[own]
+    return (drawings | kit_food_jars.DRAWINGS)[own]
