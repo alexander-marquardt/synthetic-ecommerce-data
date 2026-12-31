@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from synthetic_ecommerce_data.core.drawing import draw_product
+from synthetic_ecommerce_data.core.drawing import draw_product, drawing_spec
 from synthetic_ecommerce_data.core.drawing.model import Figure
 from synthetic_ecommerce_data.core.drawing.sheet import paint
 from synthetic_ecommerce_data.core.drawing.style import house_style, material_hatch, part_fill
@@ -63,6 +63,21 @@ def test_the_picture_shows_the_color_the_record_states(product_type):
     red, blue = _svg(product_type, "Red"), _svg(product_type, "Blue")
     assert RED in red and BLUE not in red
     assert BLUE in blue and RED not in blue
+
+
+@pytest.mark.parametrize("product_type", sorted(RECORDS))
+def test_the_spec_beside_the_image_names_the_fill_the_picture_shows(product_type):
+    record = {**RECORDS[product_type], "Color": "Red"}
+    assert drawing_spec(product_type, record)["fill"] == RED
+    assert f'fill="{RED}"' in _svg(product_type, "Red")
+
+
+def test_the_spec_of_a_type_with_no_fill_of_its_own_names_the_material_color():
+    record = {"Style": "Straight", "Material": "Stainless Steel", "Thread Size": '1/4"'}
+    [(data, _)] = draw_product("zerk_grease_fittings", BRAND, [record])
+    steel = part_fill(None, "Stainless Steel")
+    assert drawing_spec("zerk_grease_fittings", record)["fill"] == steel
+    assert f'fill="{steel}"' in data.decode("utf-8")
 
 
 def test_a_part_with_no_fill_of_its_own_keeps_the_material_color_and_both_keep_its_hatch():
