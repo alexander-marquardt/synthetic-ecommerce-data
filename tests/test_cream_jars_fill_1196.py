@@ -261,3 +261,9 @@ def test_each_tube_cap_has_the_outline_of_its_own_top():
         "tiered": (0, 7, 244.4, 0, 4),
         "knob": (0, 3, 260.0, 0, 4),
     }
+
+
+@pytest.mark.parametrize(("half", "mouth"), [(80.0, "207.2"), (50.0, "235")])
+def test_a_sample_pot_is_taller_for_its_width_than_a_travel_jar(half, mouth):
+    wall = kit_cream_jars._pot(200, 300, half, "#e3eef0", True)[0]
+    assert f'd="M{200 + 0.9 * half:g},{mouth} ' in wall, wall

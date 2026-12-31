@@ -500,7 +500,7 @@ def tint(
 # --------------------------------------------------------------------------
 
 
-def _pot(cx: float, foot: float, half: float, clear: str, capped: bool = True) -> list[str]:
+def _pot(cx: float, foot: float, half: float, clear: str, capped: bool) -> list[str]:
     """An empty clear pot standing at ``foot``, under its screw lid or open."""
     high = half * (1.16 if half > 60 else 1.3)
     top = foot - high
