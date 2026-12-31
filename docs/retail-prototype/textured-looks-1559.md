@@ -58,7 +58,8 @@ fill is measured on the plain sheet, over every SKU of the built templates.
 
 Eight shapes that each draw one category are redrawn themselves, so they need no look:
 `kit_textured_presents` draws the first five and `kit_textured_party` the last three.
-`tests/test_textured_gifts_party_1194.py` holds every SKU of them, measured the same way.
+`tests/test_textured_gifts_party_1194.py` holds every SKU of them, measured the same way, and
+`tests/test_textured_gifts_party_marks_1194.py` holds what each param draws.
 
 | Category | Fill before | Fill now |
 | --- | --- | --- |
