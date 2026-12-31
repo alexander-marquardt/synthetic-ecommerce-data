@@ -61,7 +61,8 @@ Cake. Those two keep their flat drawing until their own issues redraw them (gen#
 Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bottle`.
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
 the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of
-`kit_textured`, `kit_textured_shoes` or `kit_textured_gifts`. The shape keeps its
+`kit_textured`, `kit_textured_shoes`, `kit_textured_gifts` or `kit_textured_pairs`
+(ten more kinds of shoe, drawn as a pair seen from above, gen#1190). The shape keeps its
 name, so its named parts, print place and film emblem still apply. A look that draws a named part
 itself marks it `class="part-<part>"`, and `details.overlay` colors that outline: a contrast collar
 follows the rib.

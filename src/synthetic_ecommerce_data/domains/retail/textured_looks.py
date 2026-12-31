@@ -26,11 +26,26 @@ LOOKS = {
     ("Running Shoes", "shoe"): "mesh",
     ("Lipstick", "lipstick"): "satin",
     ("Gift Bag", "gift_bag"): "paper",
+    ("Kitten Heels", "shoe"): "court-kitten",
+    ("Block Heels", "shoe"): "court-block",
+    ("Mules", "shoe"): "mule",
+    ("Jelly Shoes", "shoe"): "jelly",
+    ("Sandals", "shoe"): "sandal",
+    ("Espadrilles", "shoe"): "espadrille",
+    ("Clogs", "shoe"): "clog",
+    ("Slippers", "shoe"): "slipper",
+    ("Loafers", "shoe"): "loafer",
+    ("School Shoes", "shoe"): "school",
 }
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
     "jersey": 0.86, "fleece": 0.86, "knit": 0.88, "leather": 0.86, "mesh": 0.86, "paper": 0.84,
-}
+    **dict.fromkeys(
+        ("court-kitten", "court-block", "mule", "jelly", "sandal", "espadrille", "clog",
+         "slipper", "loafer", "school"),
+        0.86,
+    ),
+}  # fmt: skip
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
 PACK_BOTTOMS = {"glass": 0.92}
 
@@ -55,8 +70,14 @@ def drawing(params: dict | None) -> Any:
     from synthetic_ecommerce_data.domains.retail import (
         kit_textured,
         kit_textured_gifts,
+        kit_textured_pairs,
         kit_textured_shoes,
     )
 
-    drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
+    drawings = (
+        kit_textured.DRAWINGS
+        | kit_textured_shoes.DRAWINGS
+        | kit_textured_gifts.DRAWINGS
+        | kit_textured_pairs.DRAWINGS
+    )
     return drawings[own]
