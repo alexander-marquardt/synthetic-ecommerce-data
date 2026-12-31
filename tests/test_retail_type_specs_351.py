@@ -641,6 +641,40 @@ def test_the_scaffold_takes_the_code_it_is_given(tmp_path: Path) -> None:
     assert 'code="ABCXYZ"' in (out / "sample_c.py").read_text(encoding="utf-8")
 
 
+def test_the_scaffold_prints_its_area_against_the_fill_floor(tmp_path: Path) -> None:
+    """The author reads the new type's area when the spec is written, not first in CI (#1373)."""
+    run = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "new_type.py"), "sample_area", "--kind",
+         "clothing", "--product-type", "Sample Area", "--out", str(tmp_path)],
+        capture_output=True, text=True, check=False, cwd=ROOT,
+    )  # fmt: skip
+    assert run.returncode == 0, run.stdout + run.stderr
+    areas = [line for line in run.stdout.splitlines() if line.startswith("area: ")]
+    assert len(areas) == 1 and "'Sample Area'" in areas[0], run.stdout
+    assert "the 50% floor" in areas[0], areas
+    assert "tests/test_fill_floor_1373.py" in run.stdout, run.stdout
+    pf = _new_type_module()._fill()
+    mod_spec = importlib.util.spec_from_file_location("sample_area", tmp_path / "sample_area.py")
+    mod = importlib.util.module_from_spec(mod_spec)
+    mod_spec.loader.exec_module(mod)
+    ((unit, row),) = pf.common_rows(mod.SPEC.docs()).items()
+    assert unit == ("Sample Area", "top") and 0 < row["area"] < 1
+    assert f"fills {row['area']:.1%} of the product area" in areas[0], (areas, row)
+
+
+@pytest.mark.parametrize(("area", "side"), [(0.4999, "under"), (0.5, "meets")])
+def test_the_area_line_names_the_side_of_the_floor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, area: float, side: str
+) -> None:
+    new_type = _new_type_module()
+    path, _ = _scaffold(tmp_path, "beauty", "sample_side", "Sample Side")
+    assert hasattr(new_type, "area_lines"), "new_type.py measures no area"
+    unit = ("Sample Side", "bottle")
+    monkeypatch.setattr(new_type._fill(), "common_rows", lambda recs: {unit: {"area": area}})
+    (line,) = new_type.area_lines(path)
+    assert line.endswith(f", {side} the 50% floor"), line
+
+
 @pytest.mark.parametrize(
     ("code", "why"), [("abcxyz", "capitals"), ("AB", "too short"), ("TSTMFL", "in use")]
 )
