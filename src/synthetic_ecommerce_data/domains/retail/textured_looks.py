@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import pouch_looks
+from synthetic_ecommerce_data.domains.retail import pouch_looks, suit_looks
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -47,9 +47,10 @@ def look(rec: dict) -> str | None:
 
 
 def params(rec: dict) -> dict[str, str]:
-    """The look as a drawing param; nothing for any other category."""
+    """The look as a drawing param, and a suit's cloth (:mod:`suit_looks`); nothing for any other
+    category."""
     own = look(rec)
-    return {"look": own} if own else {}
+    return ({"look": own} if own else {}) | suit_looks.params(rec)
 
 
 def drawing(params: dict | None) -> Any:

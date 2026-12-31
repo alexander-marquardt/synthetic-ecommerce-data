@@ -55,7 +55,8 @@ from itertools import product as _product
 
 from synthetic_ecommerce_data.domains.retail import (
     dark_blues,
-    kit_suits,  # noqa: F401 -- registers suit_jacket, suit_trousers, waistcoat, dinner_suit, formal_accessory
+    kit_formal_accessories,  # noqa: F401 -- registers formal_accessory
+    kit_suits,  # noqa: F401 -- registers suit_jacket, suit_trousers, waistcoat, dinner_suit
     named_parts,
     sock_titles,
     type_colors,
