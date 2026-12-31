@@ -169,6 +169,8 @@ Goga Cola and Schlepsi Cola, two made-up cola brands in the soft drinks (#1462):
 
 Soups, dips and sandwiches, the three largest gaps against Open Food Facts (#1517):
 [retail-prototype/lunch-gaps-1517.md](retail-prototype/lunch-gaps-1517.md).
+Fresh peppers by color, in a Peppers category under Fresh Vegetables (#1512):
+[retail-prototype/peppers-by-color-1512.md](retail-prototype/peppers-by-color-1512.md).
 
 Bottled water, iced tea, energy drinks, kombucha and flavored milk, the next group (#1517):
 [retail-prototype/drinks-gaps-1517.md](retail-prototype/drinks-gaps-1517.md).
