@@ -20,7 +20,11 @@ laptop sleeves, mice, keyboards, monitors, memory cards). The rows are in `elect
 `Accessories > Power Banks`, `Computers > Webcams`, `Wearables > Smartwatches` (gen#956's gadgets, see
 [retail-prototype/electronics-gadgets-956.md](retail-prototype/electronics-gadgets-956.md)),
 `Printers > {Printers, Ink Cartridges}` (gen#956, see
-[retail-prototype/electronics-printers-956.md](retail-prototype/electronics-printers-956.md))
+[retail-prototype/electronics-printers-956.md](retail-prototype/electronics-printers-956.md)),
+`Storage Drives > {External Hard Drives, Internal Hard Drives, Solid State Drives, USB Flash Drives,
+Disc Drives}`, `Computers > {Graphics Cards > External Graphics Cards, Single-Board Computers}` and
+`Accessories > Mouse Pads` (gen#1450, see
+[retail-prototype/computer-parts-1450.md](retail-prototype/computer-parts-1450.md))
 and `Accessories > <leaf>`. Each type nests under its generic node
 and no sibling label is a word-suffix of another (`tree_guard`).
 

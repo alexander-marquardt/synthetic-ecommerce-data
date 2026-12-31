@@ -17,7 +17,7 @@ _PATH = ("Womens", "Rompers")
 def _romper(code: str, title: str, brand: str, sleeve: str, made_of: str, price: float,
             description: str, colors: tuple[tuple, ...]) -> Row:  # fmt: skip
     return bc.wear(code, title, brand, _PATH, "Romper", a("sleeve", "Sleeve", sleeve), price,
-                   description, colors, bc.ADULT, bc.fabric(made_of), audience="adult")  # fmt: skip
+                   description, colors, bc.ADULT, bc.material(made_of), audience="adult")  # fmt: skip
 
 
 SPEC = TypeSpec(

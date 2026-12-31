@@ -56,6 +56,7 @@ def wear(code: str, title: str, brand: str, path: tuple[str, ...], product_type:
                audience=audience)  # fmt: skip
 
 
-def fabric(value: str) -> tuple[str, str, str]:
-    """What the garment is made of, which no picture shows."""
-    return a("fabric", "Fabric", value)
+def material(value: str) -> tuple[str, str, str]:
+    """What the garment is made of, which no picture shows. The document's ``fabric`` facet is read
+    from it (``facet_leaves.MATERIAL_FABRICS``), as a dress's or a coat's is."""
+    return a("material", "Material", value)

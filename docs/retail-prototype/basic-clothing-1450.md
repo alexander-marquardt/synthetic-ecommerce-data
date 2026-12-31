@@ -27,7 +27,9 @@ adults.
 ## Colors, attributes and decoys
 
 Each type offers the six main colors (gen#275) across its rows, and some rows also pink, grey or
-navy. Each row states the drawn attribute and its fabric or material, which no picture shows.
+navy. Each row states the drawn attribute and its `material`, which no picture shows. A clothing
+type's `fabric` facet is derived from that material (`facet_leaves.MATERIAL_FABRICS`), as a dress's
+is. No kids' underwear title says "pants": that search finds the adult underwear leaves (gen#780).
 
 The six clothing types carry the apparel decoys of their `ApparelPlan` (gen#311), each with three
 real compounds (`tests/decoy_real_compounds/basic_clothing.py`). A class 1 decoy names a part in a
