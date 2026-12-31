@@ -12,8 +12,6 @@ import importlib
 import json
 from pathlib import Path
 
-import pytest
-
 import type_gates
 from published import authored_attributes, authored_entries
 from synthetic_ecommerce_data.core import typespec
@@ -145,8 +143,7 @@ def test_two_builds_are_byte_identical():
     first, second = type_gates.builds_under_two_hash_seeds(KEY)
     assert first, f"{KEY} built nothing"
     report = type_gates.difference(first, second)
-    if report:
-        pytest.fail(f"{KEY} builds differently under two hash seeds: {report}")
+    assert not report, f"{KEY} builds differently under two hash seeds: {report}"
 
 
 def test_the_committed_golden_slice_is_a_fresh_build():
@@ -154,8 +151,7 @@ def test_the_committed_golden_slice_is_a_fresh_build():
     assert SLICE.is_file(), f"no golden slice at {SLICE}"
     committed = SLICE.read_text(encoding="utf-8").splitlines()
     report = type_gates.difference(committed, type_gates.default_records(KEY))
-    if report:
-        pytest.fail(f"{SLICE.name} is not a fresh build: {report}")
+    assert not report, f"{SLICE.name} is not a fresh build: {report}"
 
 
 if __name__ == "__main__":

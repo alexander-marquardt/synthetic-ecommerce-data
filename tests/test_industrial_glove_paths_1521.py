@@ -10,8 +10,6 @@ from __future__ import annotations
 
 import json
 
-import pytest
-
 import type_gates
 from synthetic_ecommerce_data.core import emit
 from synthetic_ecommerce_data.core.config import GeneratorConfig
@@ -62,19 +60,19 @@ def test_some_cut_resistant_gloves_suit_the_garden_and_most_do_not() -> None:
     assert 0 < len(garden) < len(docs) / 2, (len(garden), len(docs))
 
 
-@pytest.mark.parametrize(
-    ("key", "further", "word"),
-    [("cut_resistant_gloves", GARDEN, "Gardening gloves"), ("insulated_work_gloves", MENS, "Mens")],
-)
-def test_a_glove_is_found_by_either_path(key: str, further: tuple[str, ...], word: str) -> None:
-    rows = [d for d in _flat(key) if "category_paths" in d]
-    assert rows, f"no {key} is filed twice"
-    for row in rows:
-        joined = index.project(row)[index.CATEGORY_PATH_FIELD]
-        want = {index.PATH_SEPARATOR.join(p) for p in (row["category_path"], further)}
-        assert want <= set(joined), row["sku"]
-        assert len(joined) == len(set(joined)), row["sku"]
-        assert word in row["text"], row["sku"]
+def test_a_glove_is_found_by_either_path() -> None:
+    for key, further, word in (
+        ("cut_resistant_gloves", GARDEN, "Gardening gloves"),
+        ("insulated_work_gloves", MENS, "Mens"),
+    ):
+        rows = [d for d in _flat(key) if "category_paths" in d]
+        assert rows, f"no {key} is filed twice"
+        for row in rows:
+            joined = index.project(row)[index.CATEGORY_PATH_FIELD]
+            want = {index.PATH_SEPARATOR.join(p) for p in (row["category_path"], further)}
+            assert want <= set(joined), row["sku"]
+            assert len(joined) == len(set(joined)), row["sku"]
+            assert word in row["text"], row["sku"]
 
 
 def test_every_insulated_work_glove_is_titled_as_a_winter_glove() -> None:
