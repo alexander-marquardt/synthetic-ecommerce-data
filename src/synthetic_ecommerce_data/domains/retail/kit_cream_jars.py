@@ -489,7 +489,7 @@ def tint(
             1.2,
             ' stroke-opacity=".45"',
         ),
-        _highlight(f"M{cx - wide + 18:g},70 L{cx - low + 16:g},222", 7, 0.8),
+        _highlight(f"M{cx - wide + 18:g},70 L{cx + 16 - low:g},222", 7, 0.8),
         *_lipstick_emblem(emblem, cx, 92, trim),
         *_panel(cx - 58, 126, 116, 74, label, 30),
     ]
