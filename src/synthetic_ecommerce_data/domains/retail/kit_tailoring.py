@@ -13,7 +13,8 @@ and returns the kit's elements.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from itertools import pairwise
+from typing import NamedTuple
 
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
@@ -34,8 +35,7 @@ OUTLINE = 2.8
 STITCH = ' stroke-dasharray="4 3"'
 
 
-@dataclass(frozen=True)
-class Cut:
+class Cut(NamedTuple):
     """Where a garment's units lie on the sheet: ``k`` sheet units to one, from ``top`` down to
     the hem at ``hem``."""
 
@@ -172,7 +172,7 @@ def span(path: str, v: float) -> tuple[float, float]:
     starts and ends."""
     points = outline(path)
     hits = []
-    for (x0, y0), (x1, y1) in zip(points, [*points[1:], points[0]], strict=True):
+    for (x0, y0), (x1, y1) in pairwise([*points, points[0]]):
         if min(y0, y1) <= v <= max(y0, y1) and y0 != y1:
             hits.append(x0 + (x1 - x0) * (v - y0) / (y1 - y0))
     if not hits:

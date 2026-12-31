@@ -144,6 +144,9 @@ def test_a_hood_stands_above_the_shoulders():
 def test_a_fur_trim_and_a_packed_hood_are_drawn_as_such():
     trimmed = _draw("cotton parka", hood="faux_fur")
     assert _marks(trimmed, "fur") == _marks(trimmed, "hood") == 1
+    assert "None" not in trimmed, "every tuft and hair has its points"
+    ruff = _box(_group(trimmed, "fur"))
+    assert ruff[1] < _box(_group(_draw("cotton parka"), "hood"))[1] + 8, "round the hood's edge"
     packed = _draw("rain mac", hood="packaway")
     assert _marks(packed, "hood-pack") == _marks(packed, "hood") == 1
     assert _marks(packed, "collar-stand") == 0
@@ -232,6 +235,7 @@ def test_a_checked_car_coat_has_a_contrast_collar_and_a_plain_one_its_own():
 def test_a_garments_pieces_are_outlined_in_the_kits_ink(look, color):
     """A house style redraws ink strokes in its brand's color and leaves every other one (#849)."""
     svg = _draw(look, color)
+    assert "None" not in svg
     pieces = re.findall(rf'<path d="[^"]*" fill="{color}" stroke="([^"]*)"', svg)
     assert len(pieces) >= 6
     assert set(pieces) == {kit.INK}
@@ -278,6 +282,9 @@ def test_an_arm_is_lit_a_third_of_the_way_across_and_a_body_from_its_corner():
     arm, trunk = parts.light("a", 0.3, 0.4, across=True), parts.light("b", 0.3, 0.4)
     white = [re.findall(r'offset="([^"]*)" stop-color="#ffffff"', g)[0] for g in (arm, trunk)]
     assert white == ["0.3", "0"]
+    body, sleeve = parts.cloth_light().split("</linearGradient>")[:2]
+    assert ('id="cloth-light"' in body, 'id="arm-light"' in sleeve) == (True, True)
+    assert 'offset="0.3"' in sleeve and 'offset="0.3"' not in body
 
 
 def test_a_cut_places_the_garments_units_on_the_sheet_and_mirrors_them():
@@ -307,6 +314,9 @@ def test_a_yoke_is_the_top_of_its_piece():
             a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1], strict=True)
         )
         assert abs(area) / 2 == 300, "the ring crosses itself"
+    yoke = [(-10, 15), (-10, 0), (0, 0), (10, 0), (10, 15)]
+    from_its_top = parts.outline(parts.above("M0,0 L10,0 L10,40 L-10,40 L-10,0 Z", 15))
+    assert from_its_top in (yoke, yoke[::-1]), from_its_top
 
 
 def test_the_open_neck_of_a_tailored_coat_shows_a_label_and_a_shirt_collars_does_not():
