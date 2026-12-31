@@ -26,6 +26,7 @@ half its picture or more (gen#1373). A shape prints no size and no label.
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import details
 from synthetic_ecommerce_data.domains.retail.garment_light import fold, ground
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
@@ -187,11 +188,15 @@ def romper(paint: str, fill: Fill, label: str | None, sleeve: str = "short sleev
     return out
 
 
+#: The leotard's scoop neck: the trim line drawn inside its neck edge, the same for every sleeve.
+_NECK_TRIM = "M150,36 Q176,96 200,92 Q224,96 250,36"
+
+
 def leotard(paint: str, fill: Fill, label: str | None, sleeve: str = "sleeveless") -> list[str]:
     """A high-cut leotard with a scoop neck, sleeveless or with short or long sleeves."""
     body = [(200, 90), (150, 36), (98, 42), (88, 134), (88, 262), (130, 318), (168, 352), (200, 354)]
     out = [ground(366, 140), *_shaded(_with_sleeve(body, 2, sleeve), paint)]
-    out += [_line("M150,36 Q176,96 200,92 Q224,96 250,36", 1.4, ' stroke-opacity=".6"'), fold("M126,180 Q160,200 196,196")]
+    out += [_line(_NECK_TRIM, 1.4, ' stroke-opacity=".6"'), fold("M126,180 Q160,200 196,196")]
     return out
 
 
@@ -199,6 +204,8 @@ def leotard(paint: str, fill: Fill, label: str | None, sleeve: str = "sleeveless
 # Overalls
 # --------------------------------------------------------------------------
 
+#: The bib pocket, the same at every length.
+_BIB_POCKET = _rect(160, 64, 240, 112)
 #: By length: the bib's half width and foot, and the legs' outer seam and crotch.
 _OVERALLS = {
     "full length": (70, 140, 56, 248),
@@ -216,7 +223,7 @@ def overalls(paint: str, fill: Fill, label: str | None, length: str = "full leng
     out += [_path(bib, paint), _dark(bib, 0.05), _line(bib, LW)]
     out += [_path(f"M{204 - half},40 L{220 - half},40 L{outer + 26},{top} L{outer + 10},{top} Z", paint)]
     out += [_path(f"M{196 + half},40 L{180 + half},40 L{SIZE - outer - 26},{top} L{SIZE - outer - 10},{top} Z", paint)]
-    out += [_path(_rect(160, 64, 240, 112), paint), _line("M160,76 L240,76", 1.2, ' stroke-dasharray="4 3"')]
+    out += [_path(_BIB_POCKET, paint), _line("M160,76 L240,76", 1.2, ' stroke-dasharray="4 3"')]
     out += [_dot(214 - half, 52, 6, BRASS), _dot(186 + half, 52, 6, BRASS), _dot(outer + 18, top + 22, 5, BRASS), _dot(SIZE - outer - 18, top + 22, 5, BRASS)]
     out.append(_line(f"M200,{top:g} L200,{crotch:g}", 1.6, ' stroke-opacity=".6"'))
     if length != "full length":
@@ -286,3 +293,13 @@ SHAPES = {
     "girls_skirt": girls_skirt,
 }
 register(SHAPES)
+#: The part a class 1 decoy's title names ("Baby Trousers with Red Waistband"), where each shape
+#: draws it: the apparel plan gives every type three such decoys, so a shape with none cannot be
+#: planned. Snow trousers sit in Sports & Outdoors, outside the plan, and name none.
+details.register_parts("kids_underwear", {"waistband": details.WAIST})
+details.register_parts("baby_trousers", {"waistband": details.WAIST})
+details.register_parts("girls_skirt", {"waistband": details.WAIST})
+#: The romper's tie belt: 206 to 230 of its height, 44 to 352.
+details.register_parts("romper", {"belt": details.band((0.0, 0.53, 1.0, 0.6))})
+details.register_parts("leotard", {"trim": details.free((_NECK_TRIM, 5.0))})
+details.register_parts("overalls", {"pocket": details.shapes(_BIB_POCKET)})
