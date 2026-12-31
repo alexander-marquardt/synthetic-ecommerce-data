@@ -774,15 +774,15 @@ def bike_helmet(paint: str, fill: Fill, label: str | None, style: str = "road") 
 
 
 def kayak(paint: str, fill: Fill, label: str | None, style: str = "sit_on_top", seats: str = "1") -> list[str]:
-    """A kayak seen from above its side, a paddle across it: a ``sit_on_top`` hull with a
-    molded seat (and a footwell) for each of its ``seats``, or an ``inflatable`` one, two side
-    tubes round a floor, with a valve and a seat for each."""
+    """A kayak on the slant, seen from above its side, a paddle across it: a ``sit_on_top``
+    hull with a molded seat (and a footwell) for each of its ``seats``, or an ``inflatable``
+    one, two side tubes round a floor, with a valve and a seat for each."""
     count = 2 if str(seats) == "2" else 1
     dark = _shade(fill.base, 0.35)
     seat_x = (200,) if count == 1 else (140, 262)
     deck = "M14,214 Q90,140 200,134 Q312,134 386,186 Q312,236 200,242 Q100,240 14,214 Z"
     side = "M14,214 Q100,240 200,242 Q312,236 386,186 Q350,266 200,282 Q70,280 14,214 Z"
-    out = [_light(LIGHT), _shadow(200, 340, 180), *_shaded(side, dark, LIGHT)]
+    out = [*_shaded(side, dark, LIGHT)]
     if style.lower() == "inflatable":
         out += [
             *_shaded(deck, paint, LIGHT),
@@ -797,12 +797,14 @@ def kayak(paint: str, fill: Fill, label: str | None, style: str = "sit_on_top", 
     for x in seat_x:
         out += [_ell(x, 190, 36, 16, dark, 2.4), _path(f"M{x - 34},{186} Q{x - 40},{150} {x - 22},{146} L{x - 6},{146} Q{x + 4},{150} {x + 2},{184} Z", FABRIC_DARK, 2.4, ' class="seat"')]
     out += [
-        _path(_bar(70, 112, 330, 60, 4), POLE, 2),
-        *_shaded("M26,124 Q28,96 54,98 L82,108 Q90,128 64,136 Q38,140 26,124 Z", FABRIC_DARK, LIGHT),
-        *_shaded("M318,64 Q330,38 354,44 L378,56 Q380,80 352,86 Q328,88 318,64 Z", FABRIC_DARK, LIGHT),
+        _path(_bar(110, 268, 300, 128, 4), POLE, 2),
+        *_shaded("M84,300 Q78,272 100,262 L122,262 Q134,284 116,300 Q98,312 84,300 Z", FABRIC_DARK, LIGHT),
+        *_shaded("M290,130 Q282,104 306,96 L326,98 Q336,120 318,134 Q300,144 290,130 Z", FABRIC_DARK, LIGHT),
         _highlight("M60,200 Q120,160 190,154", 6, 0.5),
     ]
-    return _label(out, label)
+    # turned and enlarged about the hull's middle, so the hull spans the picture's width
+    slant = '<g transform="translate(200 206) rotate(-24) scale(1.12) translate(-200 -208)">'
+    return _label([_light(LIGHT), _shadow(200, 348, 180), slant, *out, "</g>"], label)
 
 
 def kick_scooter(paint: str, fill: Fill, label: str | None, style: str = "folding") -> list[str]:

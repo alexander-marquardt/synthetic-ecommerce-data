@@ -57,8 +57,10 @@ FLOOR = 0.50
 #: (6% road to 14% mountain). A skateboard deck is about 8 by 32 inches: seen from below on the
 #: slant, with its trucks and wheels, it covers 28% to 30%. A bat, at twice its true thickness on
 #: the diagonal, covers 13%. A kick scooter is a deck, a stem and two wheels: 12% to 19%. A kayak
-#: is long and low: from above its side, a paddle across, 35%. A floor pump is a thin barrel on a
-#: wide base (37%); a hand pump is a short barrel on the diagonal (21%).
+#: is long and low: on the slant, seen from above its side with a paddle across, 41% (any
+#: fuller and the hull is wider than a kayak). A floor pump is a thin barrel on a wide base
+#: (37%); a hand pump is a short barrel on the diagonal (21%). Drawn wider, each would no longer
+#: look like what it is.
 FLOORS = {
     ("bicycle", "road"): 0.06,
     ("bicycle", "kids"): 0.075,
@@ -72,8 +74,8 @@ FLOORS = {
     ("kick_scooter", "commuter"): 0.185,
     ("kick_scooter", "folding"): 0.155,
     ("kick_scooter", "stunt"): 0.12,
-    ("kayak", "sit_on_top"): 0.35,
-    ("kayak", "inflatable"): 0.35,
+    ("kayak", "sit_on_top"): 0.41,
+    ("kayak", "inflatable"): 0.41,
     ("bike_pump", "floor"): 0.37,
     ("bike_pump", "hand"): 0.215,
 }
