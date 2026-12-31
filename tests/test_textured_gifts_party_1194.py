@@ -169,6 +169,7 @@ def test_bunting_alternates_the_color_and_its_tint_on_every_swag(flag):
     swag = kit_textured_party._FLAGS
     assert len(flags) == swag * len(kit_textured_party._SWAGS)
     swags = [flags[i : i + swag] for i in range(0, len(flags), swag)]
+    assert len(swags) == 4
     assert all(set(row[::2]).isdisjoint(row[1::2]) for row in swags), flags
 
 
