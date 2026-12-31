@@ -10,6 +10,7 @@ sticks, so ``derivable`` is False. A SKU is one clay color, sold singly; the wei
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail import craft_supplies_rows as cs
+from synthetic_ecommerce_data.domains.retail.toys_play_common import measured
 from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Row, TypeSpec, a
 
 _PATH = (*cs.ART, "Modeling Clay")
@@ -18,7 +19,7 @@ _PATH = (*cs.ART, "Modeling Clay")
 def _clay(code: str, title: str, brand: str, clay_type: str, kg: float, price: float, description: str,
           colors: tuple[tuple, ...]) -> Row:  # fmt: skip
     return cs.goods(code, title, brand, _PATH, "Modeling Clay", a("clay_type", "Clay type", clay_type), price,
-                    description, colors, ("weight", "Weight", f"{kg:g}", "KGM"))  # fmt: skip
+                    description, colors, measured("weight", "Weight", kg, "KGM"))  # fmt: skip
 
 
 ROWS = (

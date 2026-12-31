@@ -10,6 +10,7 @@ sold singly; the width is an attribute.
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail import craft_supplies_rows as cs
+from synthetic_ecommerce_data.domains.retail.toys_play_common import measured
 from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Row, TypeSpec, a
 
 _PATH = (*cs.SEWING, "Iron-On Patches")
@@ -18,7 +19,7 @@ _PATH = (*cs.SEWING, "Iron-On Patches")
 def _patch(code: str, title: str, brand: str, design: str, made_of: str, cm: int, price: float,
            description: str, colors: tuple[tuple, ...]) -> Row:  # fmt: skip
     return cs.goods(code, title, brand, _PATH, "Iron-On Patch", a("design", "Design", design), price, description,
-                    colors, cs.material(made_of), ("item_width", "Item width", str(cm), "CMT"))  # fmt: skip
+                    colors, cs.material(made_of), measured("item_width", "Item width", cm, "CMT"))  # fmt: skip
 
 
 ROWS = (

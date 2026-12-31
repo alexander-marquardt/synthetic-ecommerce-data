@@ -18,7 +18,7 @@ _PATH = (*cs.ART, "Craft Beads")
 def _beads(code: str, title: str, brand: str, bead_type: str, made_of: str, n: int, price: float,
            description: str, colors: tuple[tuple, ...]) -> Row:  # fmt: skip
     return cs.goods(code, title, brand, _PATH, "Craft Beads", a("bead_type", "Bead type", bead_type), price,
-                    description, colors, cs.material(made_of), count("count", "Beads in pack", n))  # fmt: skip
+                    description, colors, cs.material(made_of), count("bead_count", "Beads in pack", n))  # fmt: skip
 
 
 ROWS = (

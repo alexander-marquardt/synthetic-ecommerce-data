@@ -243,7 +243,7 @@ def _foam_sheets(paint: str, base: str) -> list[str]:
     out: list[str] = []
     for i, turn in enumerate((-18, -10, -4, 0)):
         out.append(f'<g transform="rotate({turn} 200 200)">')
-        out += _face(_rr(30, 50, 340, 300, 6), _shade(base, 0.06 * (3 - i)), LW)
+        out += _face(_rr(45, 50, 310, 300, 6), _shade(base, 0.06 * (3 - i)), LW)
         out.append("</g>")
     return out
 
@@ -346,8 +346,8 @@ _STAR = "M" + " L".join(
     for i, r in enumerate((200, 118) * 5)
 ) + " Z"
 _HEART = "M200,388 C110,316 10,250 10,138 C10,62 64,14 124,14 C162,14 188,36 200,66 C212,36 238,14 276,14 C336,14 390,62 390,138 C390,250 290,316 200,388 Z"
-_FLOWER = "M" + " A86,86 0 1 1 ".join(
-    f"{200 + 118 * math.cos(math.radians(-90 + 72 * i)):.0f},{204 + 118 * math.sin(math.radians(-90 + 72 * i)):.0f}"
+_FLOWER = "M" + " A69,69 0 1 1 ".join(
+    f"{200 + 94 * math.cos(math.radians(-90 + 72 * i)):.0f},{200 + 94 * math.sin(math.radians(-90 + 72 * i)):.0f}"
     for i in (*range(5), 0)
 ) + " Z"
 

@@ -32,10 +32,10 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
         _ROOT,
     ),
     (
-        "a jar of paint is drawn as a short stub",
+        "foam sheets are drawn as narrow strips",
         "kit_craft_supplies.py",
-        "*_face(_rr(36, 120, 328, 268, 26), paint, LW),",
-        "*_face(_rr(150, 120, 100, 60, 26), paint, LW),",
+        "out += _face(_rr(45, 50, 310, 300, 6), _shade(base, 0.06 * (3 - i)), LW)",
+        "out += _face(_rr(45, 180, 310, 40, 6), _shade(base, 0.06 * (3 - i)), LW)",
         f"{_T} -k fills_half_its_picture",
         "every style fills half its picture",
         _ROOT,

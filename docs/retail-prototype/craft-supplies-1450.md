@@ -31,7 +31,7 @@ grey air dry clay, grey denim patches.
 
 The attributes no picture shows: a paint's `volume` (in milliliters) and `finish`, a clay's
 `weight`, and the `material` of the beads, the foam, the sewing kits and the patches. A bag of
-beads states how many beads it holds (`count`), a pack of foam and a sewing kit how many pieces
+beads states how many beads it holds (`bead_count`), a pack of foam and a sewing kit how many pieces
 (`piece_count`), and a patch its `item_width`.
 
 ## Decoys
