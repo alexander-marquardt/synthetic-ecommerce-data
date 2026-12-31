@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from synthetic_ecommerce_data.domains.retail import jar_goods_looks
+
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
     ("T-Shirt", "tshirt"): "jersey",
@@ -30,14 +32,18 @@ LOOKS = {
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
     "jersey": 0.86, "fleece": 0.86, "knit": 0.88, "leather": 0.86, "mesh": 0.86, "paper": 0.84,
+    **jar_goods_looks.BOTTOMS,
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
-PACK_BOTTOMS = {"glass": 0.92}
+PACK_BOTTOMS = {"glass": 0.92} | jar_goods_looks.PACK_BOTTOMS
 
 
 def look(rec: dict) -> str | None:
-    """The textured look ``rec`` is drawn with, if its category has one."""
-    return LOOKS.get((rec.get("product_type", ""), rec.get("drawing", {}).get("shape", "")))
+    """The textured look ``rec`` is drawn with, if its category has one. Some jars' looks are
+    their own product's (:mod:`jar_goods_looks`)."""
+    shape = rec.get("drawing", {}).get("shape", "")
+    own = jar_goods_looks.look(rec) if shape == "jar" else None
+    return own or LOOKS.get((rec.get("product_type", ""), shape))
 
 
 def params(rec: dict) -> dict[str, str]:
@@ -59,4 +65,4 @@ def drawing(params: dict | None) -> Any:
     )
 
     drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
-    return drawings[own]
+    return (drawings | jar_goods_looks.drawings())[own]

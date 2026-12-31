@@ -12,6 +12,8 @@ from __future__ import annotations
 import collections
 import functools
 import hashlib
+import random
+import re
 import sys
 from pathlib import Path
 
@@ -24,9 +26,14 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
     house_styles,
     image_release,
+    jar_goods_looks,
     kit,
+    kit_dry_jar_parts,
+    kit_packs,
+    orientation,
     scale,
     sheet_extent,
+    textured_looks,
 )
 
 FLOOR = 0.50
@@ -128,3 +135,137 @@ def test_every_picture_stays_on_the_sheet_and_clear_of_its_logo(ptype):
                 assert box[3] <= kit.SIZE - bottom + 0.06, (rec["title"], box, bottom)
             checked += 1
     assert checked >= FEWEST[ptype][1]
+
+
+def _record(ptype: str, title: str) -> dict:
+    return next(r for r in _records(ptype) if title in r["title"])
+
+
+def test_every_look_is_drawn_by_a_product_and_every_scale_is_a_looks():
+    used = {textured_looks.look(rec) for ptype in FEWEST for rec in _records(ptype)}
+    drawings = set(jar_goods_looks.drawings())
+    assert used == drawings
+    scaled = set(jar_goods_looks.BOTTOMS) | set(jar_goods_looks.PACK_BOTTOMS)
+    assert scaled and scaled <= drawings
+    assert jar_goods_looks.LEVEL and drawings >= jar_goods_looks.LEVEL
+
+
+@pytest.mark.parametrize(
+    ("ptype", "title", "look"),
+    [
+        ("Coffee", "Brisk Medium Roast Instant Coffee", "instant coffee"),
+        ("Coffee", "Bubbly Colombian Ground Coffee", "ground coffee"),
+        ("Coffee", "Cheery Hazelnut Flavored Ground Coffee", "hazelnut coffee"),
+        ("Seasoning", "Smoky Steak Rub", "rub shaker"),
+        ("Seasoning", "Black Pepper, Whole Peppercorns", "peppercorns"),
+        ("Scented Candle", "Garden Shed Candle", "jar candle"),
+        ("Scented Candle", "Tool Shed Candle", "candle trio"),
+        ("Jam", "Strawberry Jam", None),
+    ],
+)
+def test_a_look_is_read_from_the_type_and_the_words_of_the_title(ptype, title, look):
+    rec = {"product_type": ptype, "title": title, "drawing": {"shape": "jar"}}
+    assert textured_looks.look(rec) == look
+
+
+def test_a_type_sold_in_another_shape_keeps_that_shapes_drawing():
+    for shape in ("bottle", "tin", "box", "trigger_spray"):
+        rec = {"product_type": "Coffee", "title": "Ground Coffee", "drawing": {"shape": shape}}
+        assert textured_looks.look(rec) is None, shape
+
+
+@pytest.mark.parametrize("ptype", FEWEST)
+def test_every_product_shows_its_color_and_its_label(ptype):
+    checked = 0
+    for rec in _records(ptype):
+        label = rec["drawing"].get("label")
+        for sku in rec["skus"]:
+            svg = _svg(rec, sku)
+            base = image_release.colorway_drawing(rec, sku)["base"]
+            assert f'fill="{base}"' in svg, (rec["title"], base)
+            assert not label or f">{label}</text>" in svg, (rec["title"], label)
+            checked += 1
+    assert checked >= FEWEST[ptype][1]
+
+
+@pytest.mark.parametrize(
+    ("ptype", "title", "scales"),
+    [
+        ("Storage Jar", "Glass Storage Jar", 3),
+        ("Scented Candle", "Lavender Soy", 2),
+        ("Coffee", "Medium Roast Instant", 2),
+        ("Seasoning", "Smoky Steak Rub", 2),
+    ],
+)
+def test_each_size_of_a_line_is_drawn_larger_than_the_one_before(ptype, title, scales):
+    rec = _record(ptype, title)
+    fills = [pf.measure(_svg(rec, sku), pf.TURN_AREA).cover for sku in rec["skus"]]
+    assert len(fills) == scales
+    assert fills == sorted(set(fills)), fills
+
+
+@pytest.mark.parametrize(
+    ("ptype", "title", "part", "count"),
+    [
+        ("Scented Candle", "Three-Wick Candle", 'fill="#fff0b0"', 3),
+        ("Scented Candle", "Fresh Linen Candle Gift Set", 'class="item"', 3),
+        ("Scented Candle", "Tool Shed Candle", 'class="item"', 3),
+        ("Air Freshener", "Reed Diffuser", 'class="reed"', 8),
+    ],
+)
+def test_a_product_shows_as_many_as_its_record_says(ptype, title, part, count):
+    rec = _record(ptype, title)
+    assert _svg(rec, rec["skus"][0]).count(part) == count
+
+
+def test_a_jar_drawn_lit_or_open_stands_level_and_a_closed_one_keeps_its_tilt():
+    candles, coffee = _records("Scented Candle"), _records("Coffee")
+    assert {orientation.level_because(rec) for rec in candles} == {"open"}
+    assert {orientation.drawn_angle(rec) for rec in candles} == {0}
+    assert {orientation.level_because(rec) for rec in coffee} == {None}
+    assert len({orientation.drawn_angle(rec) for rec in coffee}) > 1
+
+
+def test_a_coffee_whose_color_is_its_packs_is_still_brown_in_the_jar():
+    rec = _record("Coffee", "Without the Buzz")
+    svg = _svg(rec, rec["skus"][0])
+    assert 'fill="#5a3a26"' in svg and 'id="granule-5a3a26"' in svg
+    assert 'id="granule-d9782e"' not in svg
+
+
+@pytest.mark.parametrize("form", kit_packs.JARS)
+def test_bath_salts_fill_half_the_area_in_every_form_and_lid_a_line_can_have(form):
+    outlines = set()
+    for top in kit_packs.LIDS:
+        params = {
+            "look": "bath salts", "form": form, "top": top,
+            "emblem": "dot", "top_color": "#123456", "trim": "#654321",
+        }  # fmt: skip
+        fill = kit.Fill("solid", "#2a7f80", "#ffffff")
+        svg = kit.render("jar", fill, "Bath Salts", params=params)
+        got = pf.measure(svg, pf.TURN_AREA)
+        assert got.cover >= FLOOR and got.highlight and got.shadow, (top, got)
+        assert sheet_extent.overrun(svg) == 0, top
+        assert 'fill="#123456"' in svg and 'fill="#654321"' in svg, top
+        outlines.add(svg)
+    assert len(outlines) == len(kit_packs.LIDS)
+
+
+def test_a_grain_repeats_without_a_seam():
+    """A mark that crosses an edge of the tile comes in again at the opposite one."""
+    parts = kit_dry_jar_parts
+    tile = parts.grain("seam", 40, 5, (("#112233", parts.dot(3.0)),), 4)
+    marks = {(float(x), float(y)) for x, y in re.findall(r"M(-?[\d.]+),(-?[\d.]+) a", tile)}
+    over = [(x, y) for x, y in marks if x < 0]
+    assert over
+    for x, y in over:
+        assert any(abs(a - x - 40) < 0.11 and abs(b - y) < 0.11 for a, b in marks), (x, y)
+
+
+def test_a_mark_is_drawn_round_its_place():
+    parts = kit_dry_jar_parts
+    d = parts.chunk(5.0)(random.Random(1), 100, 50)
+    points = [(float(x), float(y)) for x, y in re.findall(r"(-?[\d.]+),(-?[\d.]+)", d)]
+    assert len(points) == 5
+    assert max(abs(x - 100) for x, _ in points) < 8 and max(abs(y - 50) for _, y in points) < 8
+    assert min(x for x, _ in points) < 100 < max(x for x, _ in points)
