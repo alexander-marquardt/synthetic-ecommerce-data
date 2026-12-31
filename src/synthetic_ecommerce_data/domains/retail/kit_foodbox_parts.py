@@ -141,15 +141,17 @@ def put(x: float, y: float, size: float, parts: list[str], turn: float = 0, squa
 
 def crowd(name: str, pieces: list[list[str]], places: list[tuple[float, float, float, float]]) -> list[str]:
     """``pieces`` in turn at each of ``places`` (x, y, size, turn), back one first. Each piece is
-    written once and used many times, which keeps a bowl of flakes a small file; ``name`` is its
-    own in one drawing."""
+    written at its first place and used at the others, which keeps a bowl of flakes a small file;
+    ``name`` is its own in one drawing."""
     n = len(pieces)
-    defs = "".join(f'<g id="foodbox-{name}-{i}">{"".join(parts)}</g>' for i, parts in enumerate(pieces))
-    uses = [
-        f'<use class="piece" href="#foodbox-{name}-{i % n}" transform="translate({x:.1f} {y:.1f}) scale({size:.3g}) rotate({turn:.0f})"/>'
-        for i, (x, y, size, turn) in enumerate(places)
-    ]
-    return [f"<defs>{defs}</defs>", *uses]
+    out = []
+    for i, (x, y, size, turn) in enumerate(places):
+        at = f'class="piece" transform="translate({x:.1f} {y:.1f}) scale({size:.3g}) rotate({turn:.0f})"'
+        if i < n:
+            out.append(f'<g {at}><g id="foodbox-{name}-{i}">{"".join(pieces[i])}</g></g>')
+        else:
+            out.append(f'<use href="#foodbox-{name}-{i % n}" {at}/>')
+    return out
 
 
 def inside(name: str, d: str, parts: list[str]) -> list[str]:

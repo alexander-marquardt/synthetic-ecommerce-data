@@ -53,15 +53,15 @@ def _draw(ptype: str, food: str, base: str = "#c9a34a", label: str | None = "Foo
 #: Each type's drawings: every food, on a pale and a dark pack, with and without a size, a brand
 #: and a count, and as one item of a multipack. The digest changes with any line of any of them.
 DRAWN = {
-    "Biscuits": "59b92bf82867e2ca",
-    "Cereal Bar": "e7d948b65c1910d1",
+    "Biscuits": "0da38e350b4be079",
+    "Cereal Bar": "2ce36650b9f21886",
     "Juice": "65f2d28982bb6781",
-    "Cereal": "8366ab69d305dde9",
-    "Porridge": "dbd6f99b59e2d7b5",
-    "Free From Snack": "4ed4e2cc1272f68a",
-    "Pasta": "df272bdb788c37bc",
-    "Chips": "cd7863384b84b44b",
-    "Snack Bar": "e7664ea297e3eac0",
+    "Cereal": "baf31de6f9cbf33a",
+    "Porridge": "e44cdee1b0ada541",
+    "Free From Snack": "f8f2eb4e23d8dc47",
+    "Pasta": "e4bc43bea4885f42",
+    "Chips": "17289fee0d0aaeea",
+    "Snack Bar": "6608c9ac5f19a3f6",
 }
 
 
@@ -259,5 +259,5 @@ def test_black_pasta_is_black_and_a_box_of_five_holds_five_bars():
     assert kit_foodbox_pasta.INKED in black and kit_foodbox_pasta.DURUM not in black
     assert kit_foodbox_pasta.DURUM in _draw("Pasta", "farfalle", name="Farfalle Pasta")
     held = _draw("Snack Bar", "banana", holds="4")
-    assert held.count('href="#foodbox-flavor-0"') == 4 and ">4 BARS<" in held
+    assert held.count('foodbox-flavor-0"') == 4 and ">4 BARS<" in held
     assert "BARS" not in _draw("Snack Bar", "banana")

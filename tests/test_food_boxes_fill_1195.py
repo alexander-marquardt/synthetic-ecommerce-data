@@ -152,7 +152,7 @@ def test_a_multipack_draws_its_true_count_and_a_box_of_five_holds_five_bars():
     boxed = [r for r in _records("Snack Bar") if "box of 5" in r["description"]]
     assert len(boxed) == 2
     for rec in boxed:
-        assert _svg(rec, rec["skus"][0]).count('href="#foodbox-flavor-0"') == 5, rec["title"]
+        assert _svg(rec, rec["skus"][0]).count('foodbox-flavor-0"') == 5, rec["title"]
 
 
 def test_no_two_foods_ranges_or_brands_of_one_type_share_a_picture():
@@ -214,11 +214,13 @@ def test_what_stands_loose_is_level_and_a_closed_carton_may_be_turned():
     assert ("Snack Bar", "banana") in level
 
 
-def test_an_id_is_used_once_in_a_picture():
+def test_an_id_is_used_once_in_a_picture_and_no_definitions_hold_others():
     checked = 0
     for rec, sku in _one_of_each():
-        ids = re.findall(r'\bid="([^"]+)"', _svg(rec, sku))
+        svg = _svg(rec, sku)
+        ids = re.findall(r'\bid="([^"]+)"', svg)
         assert ids and len(ids) == len(set(ids)), rec["title"]
+        assert not re.search(r"<defs>(?:(?!</defs>).)*<defs>", svg), rec["title"]
         checked += 1
     assert checked >= 200
 
