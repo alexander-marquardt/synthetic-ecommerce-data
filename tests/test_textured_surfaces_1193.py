@@ -135,7 +135,7 @@ def _curve(start, control, end):
     ]
 
 
-def _inside(point, polygon) -> bool:
+def _inside(point: tuple[float, ...], polygon: list[tuple[float, ...]]) -> bool:
     x, y = point
     edges = zip(polygon, polygon[1:] + polygon[:1], strict=True)
     crossed = sum(
