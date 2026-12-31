@@ -93,6 +93,9 @@ CUPS_1208 = ("measuring_cup", "party_cup", "sippy_cup", "tea_cup", "travel_cup",
 LUNCH_1517 = ("dip_tub", "sandwich_pack", "soup_pot")
 #: kit_cold_drinks' shapes (#1517), drawn standing on a labelled shadow.
 COLD_DRINKS_1517 = ("flavored_milk", "iced_tea", "kombucha", "slim_can", "still_water")
+#: kit_luggage's soft shapes #1198 redraws standing on a labelled shadow; the catalogue draws them
+#: turned (the cases are drawn level).
+LUGGAGE_1198 = ("holdall", "neck_pillow", "travel_organizer", "weekend_bag")
 
 #: The mug #1522 redraws standing on a labelled shadow; the catalogue draws it turned.
 MUGS_1522 = ("gift_mug",)
@@ -191,7 +194,7 @@ def _turned() -> dict[str, dict]:
 def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> None:
     """Every shape drawn turned whose kit draws a shadow is one of slice 1's or listed here
     (``NEWLY_LABELLED``, ``CLEANING_1213``, ``GOODS_1212``, ``TOYS_1209``,
-    ``GAMES_1548`` or
+    ``GAMES_1548``, ``LUGGAGE_1198`` or
     ``ELECTRONICS_1210``, ``PERSONAL_CARE_1207``, ``DECOR_1372``,
     ``PLANTS_1372``, ``BAGS_1372``, ``SEWING_1372``, ``CUPS_1208``,
     ``LOWERBODY_1189``, ``DRESSES_TROUSERS_1189``, ``LUNCH_1517``,
@@ -203,7 +206,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
         in "".join(kit._drawn(kit.shapes()[shape], _FILL.base, _FILL, None, None))
     }
     labelled = set(NEWLY_LABELLED) | set(CLEANING_1213) | set(GOODS_1212) | set(TOYS_1209)
-    labelled |= set(GAMES_1548)
+    labelled |= set(GAMES_1548) | set(LUGGAGE_1198)
     expected = labelled | set(ELECTRONICS_1210) | set(PERSONAL_CARE_1207) | set(DECOR_1372)
     expected |= set(PLANTS_1372) | set(BAGS_1372) | set(SEWING_1372) | set(CUPS_1208)
     expected |= set(LOWERBODY_1189) | set(DRESSES_TROUSERS_1189) | set(LUNCH_1517) | set(MUGS_1522)
@@ -218,6 +221,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     + GOODS_1212
     + TOYS_1209
     + GAMES_1548
+    + LUGGAGE_1198
     + ELECTRONICS_1210
     + PERSONAL_CARE_1207
     + DECOR_1372
