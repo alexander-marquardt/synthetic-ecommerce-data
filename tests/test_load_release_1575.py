@@ -53,7 +53,9 @@ def test_rows_an_older_commit_recorded_are_drawn_by_this_one(tmp_path) -> None:
     assert refused == ""
     with tarfile.open(tmp_path / "industrial.tar.gz") as tar:
         files = []
-        for member in tar:
+        members = tar.getmembers()
+        assert members, "the draw archives one drawing per manifest row"
+        for member in members:
             handle = tar.extractfile(member)
             assert handle is not None, member.name
             files.append((member.name, handle.read()))
