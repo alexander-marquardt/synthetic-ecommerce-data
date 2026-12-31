@@ -184,10 +184,20 @@ def _flame(cx: float, foot: float, s: float = 1) -> list[str]:
 def _emblem(cx: float, cy: float) -> list[str]:
     """A printed flame in a ring, on the label of a candle that has no label word."""
     return [
+        f'<g transform="translate({cx * 0.2:g} {cy * 0.2:g}) scale(.8)">',
         f'<circle cx="{cx:g}" cy="{cy:g}" r="30" fill="none" stroke="{GOLD}" stroke-width="2.4"/>',
         _path(f"M{cx:g},{cy + 18:g} Q{cx - 18:g},{cy + 14:g} {cx - 12:g},{cy - 4:g} Q{cx - 6:g},{cy - 12:g} {cx + 2:g},{cy - 22:g} Q{cx + 5:g},{cy - 10:g} {cx + 12:g},{cy - 2:g} Q{cx + 17:g},{cy + 14:g} {cx:g},{cy + 18:g} Z", "#ee8f2c", 1.2),
         _path(f"M{cx:g},{cy + 17:g} Q{cx - 9:g},{cy + 13:g} {cx - 5:g},{cy + 4:g} L{cx + 1:g},{cy - 6:g} L{cx + 6:g},{cy + 5:g} Q{cx + 9:g},{cy + 14:g} {cx:g},{cy + 17:g} Z", "#fff0b0", 0, stroke="none"),
+        "</g>",
     ]  # fmt: skip
+
+
+def _titled(cx: float, y: float, h: float, w: float, label: str | None, scent: str, size: float) -> list[str]:
+    """What a paper label ``h`` tall from ``y`` prints: the product's word, or the flame where it has
+    none, over the scent."""
+    high = 0.42 if scent else 0.5
+    word = [_word(label, cx, y + h * high, w, size)] if label else _emblem(cx, y + h * high)
+    return [*word, *([_word(scent, cx, y + h * 0.78, w, h * 0.18, "#5a5f66")] if scent else [])]
 
 
 def _tumbler(
@@ -222,20 +232,17 @@ def _tumbler(
     ]
 
 
-def _dress(cx: float, half: float, y: float, h: float, label: str | None, size: float = 40) -> list[str]:
-    """A candle's paper label with its gold rules, and the flame where it has no word."""
-    rules = " ".join(
-        f"M{cx - half * 0.62:g},{row:g} Q{cx:g},{row + half * 0.05:g} {cx + half * 0.62:g},{row:g}"
-        for row in (y + 16, y + h - 6)
-    )
+def _dress(cx: float, half: float, y: float, h: float, label: str | None, scent: str, size: float = 40) -> list[str]:
+    """A candle's paper label with its gold rule."""
+    rule = f"M{cx - half * 0.62:g},{y + 16:g} Q{cx:g},{y + 16 + half * 0.05:g} {cx + half * 0.62:g},{y + 16:g}"
     return [
-        *wrapped(cx, half, y, h, label, size, inset=half * 0.2),
-        _line(rules, 1.8, stroke=GOLD),
-        *([] if label else _emblem(cx, y + h / 2 + 5)),
+        *wrapped(cx, half, y, h, None, inset=half * 0.2),
+        _line(rule, 1.8, stroke=GOLD),
+        *_titled(cx, y + half * 0.08, h, half * 1.42, label, scent, size),
     ]
 
 
-def jar_candle(paint: str, fill: Fill, label: str | None) -> list[str]:
+def jar_candle(paint: str, fill: Fill, label: str | None, scent: str = "") -> list[str]:
     """A scented candle poured into a glass tumbler, lit."""
     cx, half = 200, 126
     return [
@@ -243,11 +250,11 @@ def jar_candle(paint: str, fill: Fill, label: str | None) -> list[str]:
         _GLOW,
         _shadow(cx, 354, 126),
         *_tumbler(cx, half, 66, 356, paint, 150),
-        *_dress(cx, half, 196, 104, label),
+        *_dress(cx, half, 196, 104, label, scent),
     ]
 
 
-def three_wick(paint: str, fill: Fill, label: str | None) -> list[str]:
+def three_wick(paint: str, fill: Fill, label: str | None, scent: str = "") -> list[str]:
     """A wide low glass of wax with three lit wicks."""
     cx, half = 200, 166
     return [
@@ -255,7 +262,7 @@ def three_wick(paint: str, fill: Fill, label: str | None) -> list[str]:
         _GLOW,
         _shadow(cx, 350, 166),
         *_tumbler(cx, half, 106, 352, paint, 180, (-78, 0, 78)),
-        *_dress(cx, half, 220, 90, label, 44),
+        *_dress(cx, half, 220, 90, label, scent, 44),
     ]
 
 
@@ -274,7 +281,7 @@ def _bow(cx: float, cy: float, satin: str) -> list[str]:
     ]  # fmt: skip
 
 
-def votive_set(paint: str, fill: Fill, label: str | None) -> list[str]:
+def votive_set(paint: str, fill: Fill, label: str | None, scent: str = "") -> list[str]:
     """Three votives in frosted glass, standing in their open box, its front tied with a ribbon."""
     card, satin, frost = "#4d6672", "#d9b56a", paler(paint, 0.45)
     votives = []
@@ -294,14 +301,14 @@ def votive_set(paint: str, fill: Fill, label: str | None) -> list[str]:
         *lit(box(32, 218, 336, 134, 4), card, "jar-flat"),
         _highlight("M42,228 L42,338", 4, 0.4),
         *lit(box(32, 318, 336, 20), satin, width=LW_DETAIL),
-        *_panel(52, 234, 150, 72, label, 34),
-        *([] if label else _emblem(127, 270)),
+        *_panel(52, 234, 150, 72, None),
+        *_titled(127, 234, 72, 136, label, scent, 34),
         *lit(box(268, 218, 22, 134), satin, width=LW_DETAIL),
         *_bow(279, 274, satin),
     ]  # fmt: skip
 
 
-def pot_candle(paint: str, fill: Fill, label: str | None) -> list[str]:
+def pot_candle(paint: str, fill: Fill, label: str | None, scent: str = "") -> list[str]:
     """Wax poured into a glazed stoneware pot that is a plant pot once it burns down."""
     cx, top, foot, wax = 200, 104, 354, "#f3ead6"
     pot = f"M{cx - 126},146 L{cx + 126},146 L{cx + 104},338 Q{cx + 102},{foot} {cx + 86},{foot} L{cx - 86},{foot} Q{cx - 102},{foot} {cx - 104},338 Z"
@@ -319,8 +326,8 @@ def pot_candle(paint: str, fill: Fill, label: str | None) -> list[str]:
         *_flame(cx, top + 6, 1.15),
         *lit(rim, _tint(paint, 0.12)),
         _line(f"M{cx - 136},158 A137,20 0 0 0 {cx + 136},158", 5, ' stroke-opacity=".25"', "#000000"),
-        *wrapped(cx, 116, 206, 84, label, 42, inset=22),
-        *([] if label else _emblem(cx, 254)),
+        *wrapped(cx, 116, 206, 84, None, inset=22),
+        *_titled(cx, 214, 84, 172, label, scent, 42),
         # the unglazed clay at the foot
         _path(f"M{cx - 105.5:g},326 A106,12 0 0 0 {cx + 105.5:g},326 L{cx + 104},338 Q{cx + 102},{foot} {cx + 86},{foot} L{cx - 86},{foot} Q{cx - 102},{foot} {cx - 104},338 Z", "#b58a63", LW_DETAIL),
         _highlight(f"M{cx - 126},118 Q{cx - 116},126 {cx - 88},130", 4, 0.6),
@@ -328,7 +335,7 @@ def pot_candle(paint: str, fill: Fill, label: str | None) -> list[str]:
     ]  # fmt: skip
 
 
-def pillar_candle(paint: str, fill: Fill, label: str | None) -> list[str]:
+def pillar_candle(paint: str, fill: Fill, label: str | None, scent: str = "") -> list[str]:
     """A hand-poured beeswax pillar with its drips, on a glass dish."""
     cx, half, top, foot = 200, 104, 84, 326
     body = f"M{cx - half},{top} L{cx - half},{foot} A{half},16 0 0 0 {cx + half},{foot} L{cx + half},{top} Z"
@@ -348,8 +355,8 @@ def pillar_candle(paint: str, fill: Fill, label: str | None) -> list[str]:
         disc(cx, top, half, 15, _tint(paint, 0.35), 3),
         disc(cx, top + 1, half * 0.7, 9, _tint(paint, 0.6), 1),
         *_flame(cx, top + 2, 1.05),
-        *wrapped(cx, half, 210, 82, label, 42, inset=14),
-        *([] if label else _emblem(cx, 256)),
+        *wrapped(cx, half, 210, 82, None, inset=14),
+        *_titled(cx, 217, 82, 164, label, scent, 42),
         f'<path d="{dish}" fill="{CLEAR}" fill-opacity=".62" stroke="{INK}" stroke-width="3"/>',
         f'<path d="{dish}" fill="url(#jar-round)" fill-opacity=".7"/>',
         _highlight(f"M{cx - 144},328 Q{cx - 134},344 {cx - 104},346", 4, 0.85),
@@ -357,13 +364,13 @@ def pillar_candle(paint: str, fill: Fill, label: str | None) -> list[str]:
     ]  # fmt: skip
 
 
-def candle_trio(paint: str, fill: Fill, label: str | None) -> list[str]:
+def candle_trio(paint: str, fill: Fill, label: str | None, scent: str = "") -> list[str]:
     """A kit of three jar candles, one standing before the other two."""
     out = [LIGHTS, _GLOW, _shadow(200, 354, 168)]
     for cx, top, foot in ((118, 52, 306), (282, 52, 306), (200, 124, 356)):
         parts = [
             *_tumbler(cx, 82, top, foot, paint, top + 58, s=0.78),
-            *_dress(cx, 82, top + 92, 74, label, 30),
+            *_dress(cx, 82, top + 92, 74, label, scent, 30),
         ]
         out.append(f'<g class="item">{"".join(parts)}</g>')
     return out
@@ -372,7 +379,7 @@ def candle_trio(paint: str, fill: Fill, label: str | None) -> list[str]:
 # --- a reed diffuser ---------------------------------------------------------------------
 
 
-def reed_diffuser(paint: str, fill: Fill, label: str | None) -> list[str]:
+def reed_diffuser(paint: str, fill: Fill, label: str | None, scent: str = "") -> list[str]:
     """A squat glass bottle of scented oil with its eight rattan reeds, before its carton."""
     cx, half, foot, reed = 256, 88, 356, fill.accent
     x, y, w, side = 40, 62, 184, 22
@@ -414,7 +421,8 @@ def reed_diffuser(paint: str, fill: Fill, label: str | None) -> list[str]:
         *glazed(glass),
         *lit(box(cx - 36, 178, 72, 28, 5), "#b98a5a"),
         _line(f"M{cx - 34},186 Q{cx},191 {cx + 34},185 M{cx - 34},197 Q{cx},202 {cx + 34},196", 1.1, stroke="#6e4a28"),
-        *wrapped(cx, half, 268, 60, label, 30, inset=18),
+        *wrapped(cx, half, 262, 70, None, inset=16),
+        *_titled(cx, 269, 70, 134, label, scent, 30),
         *shines(cx, half, 226, foot),
         _highlight(f"M{cx - 60},350 L{cx + 60},350", 3, 0.7),
     ]  # fmt: skip

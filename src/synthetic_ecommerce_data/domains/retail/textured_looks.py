@@ -49,6 +49,8 @@ def look(rec: dict) -> str | None:
 def params(rec: dict) -> dict[str, str]:
     """The look as a drawing param; nothing for any other category."""
     own = look(rec)
+    if rec.get("drawing", {}).get("shape") == "jar" and own in jar_goods_looks.LEVEL:
+        return {"look": own} | jar_goods_looks.params(rec)
     return {"look": own} if own else {}
 
 

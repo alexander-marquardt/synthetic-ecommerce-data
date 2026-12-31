@@ -24,7 +24,8 @@ built templates, on the plain sheet.
 
 The smallest size of a line is drawn at no less than 0.94 of its largest (a candle 0.93, a storage
 jar 0.91), in `jar_goods_looks.PACK_BOTTOMS` and `BOTTOMS`. The records do not mention the
-diffuser's carton. A product with no label word prints a picture in its place. One decaf coffee's
+diffuser's carton. A candle and a diffuser print their scent under the word, so two of one color
+can be told apart. A product with no label word prints a picture in its place. One decaf coffee's
 color is its pack's orange, so its lid is orange and its granules are brown.
 
 A lit candle and an open diffuser stand level in every house style (`jar_goods_looks.LEVEL`, read by

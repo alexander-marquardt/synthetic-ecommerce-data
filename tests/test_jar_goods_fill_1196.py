@@ -12,6 +12,7 @@ from __future__ import annotations
 import collections
 import functools
 import hashlib
+import html
 import random
 import re
 import sys
@@ -88,6 +89,7 @@ def test_every_sku_is_textured_and_fills_half_the_product_area(ptype):
     recs = _records(ptype)
     short, checked = [], 0
     for rec in recs:
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             got = pf.measure(_svg(rec, sku), pf.TURN_AREA)
             checked += 1
@@ -111,6 +113,7 @@ def test_each_product_has_a_look_and_no_two_types_share_one():
 def test_another_type_of_the_shape_keeps_its_pictures(ptype):
     digest = hashlib.sha256()
     for rec in _records(ptype):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             digest.update(image_release.render(rec, sku, styled=False))
     assert digest.hexdigest() == KEPT[ptype]
@@ -122,6 +125,7 @@ def test_every_picture_stays_on_the_sheet_and_clear_of_its_logo(ptype):
     for rec in _records(ptype):
         style = house_styles.HOUSE_STYLES[rec["brand"]]
         top, bottom = house_styles.reach(style, rec["brand"])
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             assert sheet_extent.overrun(_svg(rec, sku)) == 0, rec["title"]
             svg = _svg(rec, sku, styled=True)
@@ -181,6 +185,7 @@ def test_every_product_shows_its_color_and_its_label(ptype):
     checked = 0
     for rec in _records(ptype):
         label = rec["drawing"].get("label")
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             svg = _svg(rec, sku)
             base = image_release.colorway_drawing(rec, sku)["base"]
@@ -238,6 +243,7 @@ def test_a_coffee_whose_color_is_its_packs_is_still_brown_in_the_jar():
 @pytest.mark.parametrize("form", kit_packs.JARS)
 def test_bath_salts_fill_half_the_area_in_every_form_and_lid_a_line_can_have(form):
     outlines = set()
+    assert kit_packs.LIDS, "a jar has lids"
     for top in kit_packs.LIDS:
         params = {
             "look": "bath salts", "form": form, "top": top,
@@ -295,12 +301,13 @@ def test_each_flavor_of_baby_food_prints_its_own_picture(emblem):
 
 
 def test_a_candle_prints_a_flame_only_where_it_has_no_word():
-    flame = "".join(kit_jar_scents._emblem(200, 253))
+    ring = 'r="30" fill="none"'
+    assert ring in kit_jar_scents._emblem(200, 253)[1]
     seen = set()
     for rec in _records("Scented Candle"):
         if textured_looks.look(rec) == "jar candle":
             svg = _svg(rec, rec["skus"][0])
-            seen.add((bool(rec["drawing"].get("label")), flame in svg))
+            seen.add((bool(rec["drawing"].get("label")), ring in svg))
     assert seen == {(True, False), (False, True)}
 
 
@@ -309,3 +316,24 @@ def test_lavender_buds_are_only_in_the_lavender_soak():
         rec["title"]: 'id="salt-bud-' in _svg(rec, rec["skus"][0]) for rec in _records("Bath Salts")
     }
     assert [title for title, buds in seen.items() if buds] == ["Relaxing Bath Salts"]
+
+
+@pytest.mark.parametrize("ptype", ["Scented Candle", "Air Freshener"])
+def test_a_scented_jar_prints_its_scent(ptype):
+    scents = set()
+    for rec in _records(ptype):
+        stated = [a["value"] for a in rec["attributes"] if a["key"] == "scent"]
+        assert stated, f"{rec['title']} states no scent"
+        printed = f">{html.escape(stated[0])}</text>"
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        assert printed in _svg(rec, rec["skus"][0]), (rec["title"], printed)
+        scents.add(stated[0])
+    assert len(scents) >= 5
+
+
+def test_a_jar_with_no_scent_is_drawn_without_one():
+    rec = _record("Scented Candle", "Three-Wick") | {"attributes": []}
+    assert jar_goods_looks.params(rec) == {}
+    assert _svg(rec, rec["skus"][0]).count("</text>") == 2  # the word and the brand's tag
+    coffee = _records("Coffee")[0] | {"attributes": [{"key": "scent", "value": "Rose"}]}
+    assert textured_looks.params(coffee) == {"look": "instant coffee"}

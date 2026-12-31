@@ -79,6 +79,15 @@ def look(rec: dict) -> str | None:
     return next((own for words, own in rows if words in rec.get("title", "")), None)
 
 
+def params(rec: dict) -> dict[str, str]:
+    """The scent printed on the label of a candle or a diffuser: the record's own, so two of one
+    color can be told apart (gen#1023). Nothing for any other jar."""
+    if look(rec) not in LEVEL:
+        return {}
+    scents = [a["value"] for a in rec.get("attributes", ()) if a["key"] == "scent"]
+    return {"scent": scents[0]} if scents else {}
+
+
 def drawings() -> dict[str, Any]:
     """look -> its drawing."""
     # deferred: these draw with the kit, which imports this module through textured_looks
