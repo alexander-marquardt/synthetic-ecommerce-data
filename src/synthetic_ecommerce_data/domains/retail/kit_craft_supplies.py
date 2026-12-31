@@ -195,12 +195,11 @@ def _letter(base: str) -> list[str]:
 
 def _at(d: str, x: float, y: float) -> str:
     """Path data of short moves and lines, drawn about ``(x, y)``: each ``M`` point is shifted."""
-    parts = d.split("M")[1:]
     out = []
-    for part in parts:
-        head, *rest = part.split(" ", 1)
+    for part in d.split("M")[1:]:
+        head, _, rest = part.partition(" ")
         dx, dy = (float(v) for v in head.split(","))
-        out.append(f"M{x + dx:g},{y + dy:g} {rest[0] if rest else ''}".strip())
+        out.append(f"M{x + dx:g},{y + dy:g} {rest}".strip())
     return " ".join(out)
 
 

@@ -25,6 +25,7 @@ from retail_ceiling import ceiling_build  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
     kit,
+    kit_craft_supplies,
     type_registry,
 )
 
@@ -136,3 +137,23 @@ def test_every_style_fills_half_its_picture() -> None:
             if cover < 0.5:
                 low[sku["sku"]] = round(cover, 3)
     assert low == {}
+
+
+def test_the_beads_fill_their_tray_from_edge_to_edge() -> None:
+    """Rows of beads run from the tray's top to its bottom and each from its left to its right
+    side, every other row offset by half a step, as beads settle in a tray."""
+    step, lo, hi = 40, 50, 350
+    places = kit_craft_supplies._grid(step, lo, lo, hi, hi)
+    rows = sorted({y for _, y in places})
+    assert rows[0] == lo and rows[-1] > hi - step
+    firsts = [min(x for x, y in places if y == row) for row in rows]
+    assert firsts == [lo + step / 2 * (i % 2) for i in range(len(rows))]
+    assert [row for row in rows if max(x for x, y in places if y == row) <= hi - step] == []
+
+
+def test_a_letter_mark_is_drawn_about_its_bead() -> None:
+    """Each move of a letter's path is shifted to the bead, and the lines after it are kept."""
+    assert kit_craft_supplies._at("M-10,-12 v24 M10,-12 v24 M-10,0 h20", 100, 50) == (
+        "M90,38 v24 M110,38 v24 M90,50 h20"
+    )
+    assert kit_craft_supplies._at("M0,-12 v24 M-8,-12 h16", 7.5, 0) == "M7.5,-12 v24 M-0.5,-12 h16"
