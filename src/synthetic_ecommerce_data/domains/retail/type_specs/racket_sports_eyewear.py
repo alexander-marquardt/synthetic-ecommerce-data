@@ -55,12 +55,13 @@ _LENS = "M48,180 Q200,138 352,180 Q356,252 312,268 Q266,282 244,244 Q200,220 156
 _TINTS = {"anti-fog": "#d6ebf5", "scratch-resistant": "#e4e8ee", "photochromic": "#6f6a86"}
 
 
-def racket_glasses(paint: str, fill: Fill, label: str | None, style: str = "wraparound", lens: str = "anti-fog") -> list[str]:
+def racket_glasses(paint: str, fill: Fill, label: str | None, style: str = "wraparound", lens: str = "anti-fog", sport: str = "squash") -> list[str]:
     """Racket sports glasses from the front: a wide one-piece lens in a padded frame, with a
     rubber nose bridge. ``wraparound`` pairs end in short temples; ``strap`` pairs in side clips
     and an elastic strap across the back. ``lens`` is the coating: ``anti-fog`` (clear, vent slots
     in the brow), ``scratch-resistant`` (clear, a hard-coat sheen) or ``photochromic`` (darkened).
-    The frame takes the style's color."""
+    ``sport`` marks the brow: a racquetball pair has a vented brow bar, a pickleball pair a
+    printed brow stripe, a squash pair a plain brow. The frame takes the style's color."""
     lens = lens.lower()
     dark = _shade(fill.base, 0.35)
     out: list[str] = []
@@ -82,6 +83,10 @@ def racket_glasses(paint: str, fill: Fill, label: str | None, style: str = "wrap
         _highlight("M74,196 Q110,176 150,172", 6, 0.8),
         _highlight("M262,174 Q300,178 326,196", 4, 0.6),
     ]
+    if sport.lower() == "racquetball":
+        out += [f'<circle cx="{x}" cy="{150 - abs(200 - x) // 12}" r="5" fill="{INK}"/>' for x in (90, 130, 270, 310)]
+    elif sport.lower() == "pickleball":
+        out += [_line("M70,160 Q200,122 330,160", 6, stroke=_shade(fill.base, 0.5))]
     if lens == "anti-fog":
         out += [_line(f"M{x},152 L{x + 22},148", 4, stroke=INK) for x in (120, 178, 236)]
     elif lens == "scratch-resistant":
@@ -113,7 +118,7 @@ def _sizes(price: float) -> tuple[tuple[str, float], ...]:
 
 def _r(code: str, coating: str, frame: str, sport: str, brand: str, price: float, desc: str, colors: tuple, rating: str):  # noqa: ANN202 -- a Row
     return _row(code, f"{coating} {frame} {sport} Glasses", brand, PATH, "Racket Sports Glasses", price, "racket_glasses",
-                desc, colors, _attrs(coating, frame, sport, rating), _sizes(price), "size", (("style", frame.lower()), ("lens", coating.lower())))
+                desc, colors, _attrs(coating, frame, sport, rating), _sizes(price), "size", (("style", frame.lower()), ("lens", coating.lower()), ("sport", sport.lower())))
 
 
 SPEC = TypeSpec(
