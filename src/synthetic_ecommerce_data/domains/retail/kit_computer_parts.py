@@ -390,11 +390,10 @@ def disc_drive(
 
 
 def _fan(cx: float, cy: float, r: float, base: str) -> list[str]:
-    blades = " ".join(
-        f"M{cx:.0f},{cy:.0f} q{r * 0.5:.0f},{-r * 0.1:.0f} {r * 0.8:.0f},{r * 0.4:.0f}" if i % 2 else
+    blades = (
         f"M{cx:.0f},{cy:.0f} q{-r * 0.5:.0f},{r * 0.1:.0f} {-r * 0.8:.0f},{-r * 0.4:.0f}"
-        for i in range(2)
-    )  # fmt: skip
+        f" M{cx:.0f},{cy:.0f} q{r * 0.5:.0f},{-r * 0.1:.0f} {r * 0.8:.0f},{r * 0.4:.0f}"
+    )
     return [
         _ell(cx, cy, r, r, _shade(base, 0.55), LW),
         _line(
