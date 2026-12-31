@@ -77,4 +77,5 @@ Several product types can share a shape. To redraw one and leave the others as t
 look: a drawing in the `DRAWINGS` of `kit_textured`, `kit_textured_shoes`, `kit_textured_gifts` or
 `kit_cream_jars`, and
 a line in `textured_looks.LOOKS` that names the look for the (product type, shape). The shape's name does not change
-([textured-looks-1559](retail-prototype/textured-looks-1559.md)).
+([textured-looks-1559](retail-prototype/textured-looks-1559.md)). A pouch's look is picked by its title too, in `pouch_looks.LOOKS`
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)).
