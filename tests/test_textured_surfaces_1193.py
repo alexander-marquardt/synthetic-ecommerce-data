@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -18,7 +19,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import export, image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    export,
+    image_release,
+    kit_textured,
+    scale,
+)
 
 FLOOR = 0.50
 #: (product type, shape) -> the SKUs its built templates hold at least, so an emptied category
@@ -118,3 +124,36 @@ def test_only_a_roll_neck_is_folded_over_and_hides_the_back(title, rolled):
     svg = _svg(("Jumper", "sweatshirt"), title)
     assert ('class="neck-fold"' in svg) is rolled
     assert ('class="neck-inside"' in svg) is not rolled
+
+
+def _curve(start, control, end):
+    """Points along a quadratic curve."""
+    axes = list(zip(start, control, end, strict=True))
+    return [
+        tuple((1 - t) ** 2 * a + 2 * t * (1 - t) * b + t**2 * c for a, b, c in axes)
+        for t in (i / 50 for i in range(51))
+    ]
+
+
+def _inside(point, polygon) -> bool:
+    x, y = point
+    edges = zip(polygon, polygon[1:] + polygon[:1], strict=True)
+    crossed = sum(
+        (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0)
+        for (x0, y0), (x1, y1) in edges
+    )
+    return crossed % 2 == 1
+
+
+def test_every_sleeve_stroke_of_a_jumper_ends_inside_its_cuff():
+    """A knit column stops under its cuff, never below it on the bare sheet."""
+    n = [float(v) for v in re.findall(r"\d+", kit_textured._CUFF)]
+    p = list(zip(n[::2], n[1::2], strict=True))
+    left = _curve(*p[0:3]) + _curve(*p[3:6])
+    cuffs = [left, [(400 - x, y) for x, y in left]]
+    svg = _svg(("Jumper", "sweatshirt"), "Crew Neck Knit Jumper")
+    # the knit's columns are the one path drawn this faint; its straight strokes are the sleeves'
+    (knit,) = [tag for tag in re.findall(r"<path[^>]*>", svg) if 'stroke-opacity=".28"' in tag]
+    ends = [(float(x), float(y)) for x, y in re.findall(r" L([\d.]+),([\d.]+)", knit)]
+    assert len(ends) == 6, knit
+    assert [e for e in ends if not any(_inside(e, cuff) for cuff in cuffs)] == []
