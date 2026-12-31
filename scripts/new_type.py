@@ -7,15 +7,19 @@ writes ``domains/retail/type_specs/<key>.py``: one ``SPEC = TypeSpec(...)`` with
 working example row. Edit that file and nothing else: the registry finds it, the scaled build
 and the figures read the registry, and ``tests/test_retail_type_specs_351.py`` holds every spec
 to the same checks. Then regenerate the figures (``docs/new-type-quick-path.md``). The command
+prints the share of the product area the example row's drawing fills, against the 50% floor
+``tests/test_fill_floor_1373.py`` holds every type to (gen#1373). It
 refuses a key whose file exists, and a key that is not lower-case words joined by underscores.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import re
 import sys
 from pathlib import Path
+from types import ModuleType
 
 SPECS = (
     Path(__file__).resolve().parent.parent
@@ -129,6 +133,30 @@ def _taken() -> set[str]:
     return {i for s in type_registry.specs().values() for i in type_registry.ids_of(s)}
 
 
+def _fill() -> ModuleType:
+    """The measure ``tests/test_fill_floor_1373.py`` holds every type to."""
+    root = Path(__file__).resolve().parent.parent
+    sys.path[:0] = [str(root / "src"), str(root / "scripts")]
+    import picture_fill_1129
+
+    return picture_fill_1129
+
+
+def area_lines(path: Path) -> list[str]:
+    """One line for each (type, shape) the spec at ``path`` draws: the share of the product area
+    its most common pack fills, against the floor (gen#1373)."""
+    fill = _fill()
+    spec = importlib.util.spec_from_file_location(f"new_type_{path.stem}", path)
+    assert spec is not None and spec.loader is not None, path
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [
+        f"area: {unit} fills {row['area']:.1%} of the product area,"
+        f" {'under' if row['area'] < fill.FLOOR else 'meets'} the {fill.FLOOR:.0%} floor"
+        for unit, row in fill.common_rows(module.SPEC.docs()).items()
+    ]
+
+
 def render(key: str, kind: str, ptype: str, code: str | None = None) -> str:
     spec = KINDS[kind]
     leaf = ptype + ("es" if ptype.endswith("s") else "s")
@@ -168,7 +196,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     code = args.code or pick_code(args.key, taken)
     path.write_text(render(args.key, args.kind, args.product_type, code), encoding="utf-8")
-    print(f"wrote {path}\nnext: edit it, then see docs/new-type-quick-path.md")
+    print(f"wrote {path}")
+    print("\n".join(area_lines(path)))
+    print("that is the example row's drawing; tests/test_fill_floor_1373.py measures your own")
+    print("next: edit it, then see docs/new-type-quick-path.md")
     return 0
 
 
