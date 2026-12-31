@@ -44,9 +44,7 @@ FEWEST = {
 @functools.cache
 def _records(ptype: str, shape: str) -> list[dict]:
     found = [
-        r
-        for r in scale.templates()
-        if (r["product_type"], r["drawing"]["shape"]) == (ptype, shape)
+        r for r in scale.templates() if (r["product_type"], r["drawing"]["shape"]) == (ptype, shape)
     ]
     assert found, f"no built template is a {ptype} drawn as {shape}"
     return found
