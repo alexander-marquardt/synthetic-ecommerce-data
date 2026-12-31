@@ -35,11 +35,13 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _line,
     _path,
     _shade,
+    _tint,
     register,
 )
 from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
 from synthetic_ecommerce_data.domains.retail.kit_goods import _circle, _crescent
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
+from synthetic_ecommerce_data.domains.retail.sewing_light import LIGHT, threads, wash
 
 #: The pale plastic of a spool's flanges and a cone's base.
 FLANGE = "#efe9dc"
@@ -176,52 +178,87 @@ def yarn(
     return _label(out, label)
 
 
-def _weave(style: str, x0: float, y0: float, x1: float, y1: float, ink: str) -> list[str]:
-    """The weave of one folded layer's face, in the box ``(x0, y0)`` to ``(x1, y1)``."""
-    out: list[str] = []
-    if style == "canvas":
-        out += [
-            _line(f"M{x},{y0} L{x},{y1}", 0.9, stroke=ink) for x in range(int(x0) + 8, int(x1), 9)
-        ]
-        out += [
-            _line(f"M{x0},{y} L{x1},{y}", 0.9, stroke=ink) for y in range(int(y0) + 8, int(y1), 9)
-        ]
-    elif style == "jersey":
-        for y in range(int(y0) + 10, int(y1) - 4, 12):
-            for x in range(int(x0) + 8, int(x1) - 8, 14):
-                out.append(_line(f"M{x},{y} L{x + 7},{y + 7} L{x + 14},{y}", 0.9, stroke=ink))
+def _weave(style: str, x0: float, y0: float, x1: float, y1: float, fill: Fill) -> list[str]:
+    """The cloth of one folded layer's face, in the box ``(x0, y0)`` to ``(x1, y1)``, each thread
+    a dark line with its lit side beside it: a canvas's coarse grid, a jersey's columns of knit
+    loops, a crepe's crinkle, or the close, fine threads of a poplin and any other style."""
+    w, h = x1 - x0, y1 - y0
+    dark, light, width = [], [], 1.0
+    if style == "jersey":
+        rows = int(h // 8)
+        for x in range(int(x0), int(x1) - 9, 10):
+            dark.append(f"M{x},{y0:g}" + " l5,5 l5,-5 m-10,8" * rows)
+            light.append(f"M{x},{y0 + 2:g}" + " l5,5 m-5,3" * rows)
     elif style == "crepe":
-        for y in range(int(y0) + 10, int(y1) - 4, 11):
-            d = f"M{x0 + 6},{y}" + "".join(
-                " q5,-4 10,0 q5,4 10,0" for _ in range(int((x1 - x0 - 12) // 20))
-            )
-            out.append(_line(d, 0.9, stroke=ink))
-    return out
+        for k, y in enumerate(range(int(y0) + 4, int(y1) - 2, 7)):
+            waves = " q5,-5 10,0 q5,4 10,0" * int((w - 10) // 20)
+            dark.append(f"M{x0 + (k * 7) % 11:g},{y}{waves}")
+            light.append(f"M{x0 + (k * 7) % 11:g},{y + 2}{waves}")
+    else:
+        step, width = (8, 1.5) if style == "canvas" else (4, 0.6)
+        for x in range(int(x0) + step, int(x1), step):
+            dark.append(f"M{x},{y0:g} v{h:g}")
+            light.append(f"M{x + width:g},{y0:g} v{h:g}")
+        for y in range(int(y0) + step, int(y1), step):
+            dark.append(f"M{x0:g},{y} h{w:g}")
+            light.append(f"M{x0:g},{y + width:g} h{w:g}")
+    return [
+        threads(" ".join(dark), _shade(fill.base, 0.32), width, 0.6),
+        threads(" ".join(light), _tint(fill.base, 0.4), width, 0.5),
+    ]
+
+
+#: Where the three folded layers lie, bottom first: each one's top edge, left and right.
+LAYERS = ((250, 60, 322), (170, 66, 330), (90, 58, 326))
+
+
+def _cloth_layer(y: float, x0: float, x1: float) -> str:
+    """The outline of one folded layer: cut straight at the left, round where it folds, its long
+    edges sagging a little."""
+    return (
+        f"M{x0},{y + 4} C{x0 + 80},{y} {x1 - 90},{y + 6} {x1 - 6},{y + 2} "
+        f"C{x1 + 24},{y + 2} {x1 + 24},{y + 80} {x1 - 6},{y + 80} "
+        f"C{x1 - 90},{y + 84} {x0 + 80},{y + 78} {x0},{y + 82} "
+        f"L{x0 + 2},{y + 45} L{x0 - 2},{y + 41} Z"
+    )
+
+
+def _plies(y: float, x0: float, x1: float) -> list[str]:
+    """The two plies a layer is folded into, upper and lower, as they meet along its front."""
+    meet = f"C{x1 - 90},{y + 45} {x0 + 80},{y + 39} {x0 - 2},{y + 42}"
+    return [
+        f"M{x0},{y + 4} C{x0 + 80},{y} {x1 - 90},{y + 6} {x1 - 6},{y + 2} "
+        f"Q{x1 + 14},{y + 8} {x1 + 16},{y + 41} L{x1 - 8},{y + 41} {meet} Z",
+        f"M{x0 + 2},{y + 42} C{x0 + 80},{y + 39} {x1 - 90},{y + 45} {x1 - 8},{y + 41} "
+        f"L{x1 + 16},{y + 41} Q{x1 + 14},{y + 76} {x1 - 6},{y + 80} "
+        f"C{x1 - 90},{y + 84} {x0 + 80},{y + 78} {x0},{y + 82} Z",
+    ]
 
 
 def fabric(
     paint: str, fill: Fill, label: str | None, style: str = "poplin", material: str = "cotton"
 ) -> list[str]:
-    """Three folded layers of a fabric, stacked: each layer's face in the fabric's color, the
-    fold rounded at the right, the weave of ``style`` on each face (a poplin plain, a canvas a
-    grid, a jersey a knit, a crepe a crinkle), slubs for a linen and a sheen for a polyester."""
-    ink = _shade(fill.base, 0.24)
-    out: list[str] = []
-    for i, y in enumerate((250, 172, 94)):
-        x0, x1 = 64 + 6 * i, 316 + 6 * i
-        out += [
-            _path(
-                f"M{x1},{y} C{x1 + 26},{y + 4} {x1 + 26},{y + 74} {x1},{y + 78}",
-                _shade(fill.base, 0.16),
-            ),
-            _rect(x0, y, x1 - x0, 78, paint, 4),
-        ]
-        out += _weave(style, x0, y, x1, y + 78, ink)
+    """Three folded layers of a fabric, stacked, each two plies that turn at the right: in the
+    fabric's color, its weave thread by thread (a canvas a coarse grid, a jersey a knit, a crepe a
+    crinkle, a poplin fine and close), each ply lit along its length and each layer shading the
+    one under it. A linen shows its slubs, and a polyester or a viscose shines."""
+    out = [LIGHT, ground_shadow.ellipse(200, 333, 146, 9)]
+    for i, (y, x0, x1) in enumerate(LAYERS):
+        d = _cloth_layer(y, x0, x1)
+        out.append(_path(d, paint))
+        out += _weave(style, x0 + 3, y + 7, x1 + 3, y + 77, fill)
         if material == "linen":
-            out += [_line(f"M{x},{y + 16 + (x * 7) % 50} l14,0", 1.6, stroke=ink)
-                    for x in range(int(x0) + 14, int(x1) - 20, 34)]  # fmt: skip
+            slubs = " ".join(f"M{x},{y + 16 + (x * 7) % 50} l14,0" for x in range(x0 + 14, x1, 34))
+            out.append(threads(slubs, _shade(fill.base, 0.35), 2.2, 0.8))
+        out += [wash(ply, "roll") for ply in _plies(y, x0, x1)] + [wash(d, "fold")]
+        meet = f"M{x0 - 1},{y + 42} C{x0 + 80},{y + 39} {x1 - 90},{y + 45} {x1 - 8},{y + 41}"
+        out.append(threads(meet, _shade(fill.base, 0.55), 2, 0.85))
         if material in ("polyester", "viscose"):
-            out.append(_highlight(f"M{x0 + 16},{y + 14} L{x0 + 120},{y + 14}", 6, 0.45))
+            for top in (y + 13, y + 52):
+                gleam = f"M{x0 + 18},{top} Q{x0 + 100},{top - 3} {x1 - 40},{top + 2}"
+                out.append(_highlight(gleam, 5, 0.42))
+        if i < 2:  # the layer above presses on this one
+            out.append(threads(f"M{x0 + 8},{y + 6} L{x1 - 4},{y + 6}", "#000000", 8, 0.16))
     return _label(out, label)
 
 
