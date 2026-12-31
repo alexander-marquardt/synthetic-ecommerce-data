@@ -8,6 +8,7 @@ drawing changed on purpose: look at its picture, then paste the digest the failu
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 
 import pytest
 
@@ -21,7 +22,7 @@ from synthetic_ecommerce_data.domains.retail import (
 from synthetic_ecommerce_data.domains.retail.kit import Fill
 
 PAINT = "#c8312e"
-DRAWINGS = (
+DRAWINGS: dict[str, Callable[..., list[str]]] = (
     kit_treats.DRAWINGS
     | kit_tool_cases.DRAWINGS
     | kit_berry_plants.DRAWINGS
