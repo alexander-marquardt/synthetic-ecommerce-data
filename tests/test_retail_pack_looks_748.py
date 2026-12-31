@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import re
+from typing import Any
 
 import pytest
 
@@ -235,7 +236,7 @@ def test_a_jar_of_either_shape_draws_a_jar_under_a_lid() -> None:
 # The body, bath, face and fragrance bottles (gen#1196)
 # --------------------------------------------------------------------------
 
-CARE = kit_care_bottles.DRAWINGS | kit_scent_bottles.DRAWINGS
+CARE: dict[str, Any] = kit_care_bottles.DRAWINGS | kit_scent_bottles.DRAWINGS
 GREEN = kit.Fill("solid", "#3c8d4f", "#ffffff")
 #: (product type, shape, title) -> its look. The last word of each type's rows is any other title.
 PICKED = {
@@ -298,6 +299,15 @@ def test_a_flacon_and_its_carton_print_their_strength(name: str, strength: str) 
     svg = _care(name)
     assert svg.count(">EAU DE</text>") == svg.count(f">{strength}</text>") == 2
     assert _care(name, "Dusk").count(">Dusk</text>") == 2
+
+
+def _reach(parts: list[str]) -> tuple[float, float, float, float]:
+    """The box ``parts`` cover on the sheet."""
+    box = sheet_extent.reach(
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">{"".join(parts)}</svg>'
+    )
+    assert box, "nothing is drawn"
+    return box
 
 
 def _paper(svg: str) -> tuple[float, float]:
@@ -401,21 +411,17 @@ def test_the_light_falls_on_filled_parts_only_and_never_strokes_them_twice() -> 
 def test_a_part_is_drawn_where_it_is_asked_for(part, box) -> None:
     drawn = part(kit_care_parts)
     assert drawn and all(drawn), "the part draws nothing"
-    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">{"".join(drawn)}</svg>'
-    assert sheet_extent.reach(svg) == pytest.approx(box, abs=0.1), (
-        "its outline, its stroke not counted"
-    )
+    assert _reach(drawn) == pytest.approx(box, abs=0.1), "its outline, its stroke not counted"
 
 
 def test_a_pump_and_a_dropper_stand_on_the_mouth_they_close() -> None:
     pump = kit_care_parts.pump_head(200, 120, "#ffffff", 42, 104)
     dropper = kit_care_parts.dropper_top(200, 120, 31, "#2e2b2a", "#c9a24a")
     assert pump and dropper
-    sheet = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">{}</svg>'
-    left, top, right, foot = sheet_extent.reach(sheet.format("".join(pump)))
+    left, top, right, foot = _reach(pump)
     assert (left, foot) == (96, 120)
     assert 200 - left > 2 * (right - 200), "the spout reaches out to one side"
-    left, top, right, foot = sheet_extent.reach(sheet.format("".join(dropper)))
+    left, top, right, foot = _reach(dropper)
     assert foot == 120 and 200 - left == pytest.approx(right - 200)
     assert foot - top > 80
 
