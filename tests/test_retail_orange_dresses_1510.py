@@ -1,10 +1,10 @@
 """Orange dresses for the "orange" disambiguation demo (gen#1510).
 
 ``orange dress`` filters to the Dresses of Womens and of Kids > Girls with a Color of Orange, and
-the catalogue held one orange dress, so a demo of "orange" the colour beside "orange" the fruit had
+the catalogue held one orange dress, so a demo of "orange" the color beside "orange" the fruit had
 nothing to show. The ceiling build now holds at least ten orange dress products, at least four in
 each section, each in its sizes. A dress whose title names an orange shade is that shade in every
-SKU and in its picture, so neither the colour filter nor the shopper's eye is misled.
+SKU and in its picture, so neither the color filter nor the shopper's eye is misled.
 """
 
 from __future__ import annotations
