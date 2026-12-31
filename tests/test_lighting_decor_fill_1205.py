@@ -1,12 +1,14 @@
-"""Clocks, artificial flowers, trays and door stops are lit, shaded and fill half the area (#1205).
+"""Lights, clocks, flowers, trays and door stops are lit, shaded and fill half the area (#1205).
 
-Slice 1 of gen#1205: four shapes of ``kit_decor`` (clock, artificial flowers, decorative tray,
-door stop); the light fittings of ``kit_lighting`` are a later slice. Every SKU of every built
-template that draws one of them is rendered on the plain sheet and measured with #1129's sweep
-(``picture_fill_1129.measure``), as ``tests/test_plants_fill_1372.py`` does for the house
-plants: it fills half the product area, with a highlight and a shadow, and is not flat (#1516).
-The built templates draw only some forms of each shape, so every other combination of its params
-is drawn and measured too."""
+Slice 1 of gen#1205: the four light fittings of ``kit_lighting`` (floor lamp, desk lamp, ceiling
+light, wall light) and four shapes of ``kit_decor`` (clock, artificial flowers, decorative tray,
+door stop). Every SKU of every built template that draws one of them is rendered on the plain
+sheet and measured with #1129's sweep (``picture_fill_1129.measure``), as
+``tests/test_plants_fill_1372.py`` does for the house plants: it fills half the product area, with
+a highlight and a shadow, and is not flat (#1516). The built templates draw only some forms of
+each shape, so every other combination of its params is drawn and measured too. A light that is a
+pole or an arm with a shade cannot fill half its frame in its true outline, so it holds its own
+measured floor (:data:`FLOORS`)."""
 
 from __future__ import annotations
 
@@ -24,25 +26,56 @@ from synthetic_ecommerce_data.domains.retail import image_release, scale  # noqa
 
 #: The shape each type of the slice draws, and the type.
 TYPES = {
+    "ceiling_light": "Ceiling Light",
     "clock": "Clock",
+    "desk_lamp": "Desk Lamp",
     "door_stop": "Door Stop",
+    "floor_lamp": "Floor Lamp",
     "stems": "Artificial Flowers",
     "trinket_tray": "Decorative Tray",
+    "wall_light": "Wall Light",
 }
 #: The SKUs a shape's built templates hold at least, so an emptied shape cannot pass unseen.
-FEWEST = {"clock": 40, "door_stop": 8, "stems": 30, "trinket_tray": 25}
+FEWEST = {
+    "ceiling_light": 40, "clock": 40, "desk_lamp": 12, "door_stop": 8, "floor_lamp": 40,
+    "stems": 30, "trinket_tray": 25, "wall_light": 18,
+}  # fmt: skip
 FLOOR = 0.50
 #: A shape's own measured floor, under :data:`FLOOR`, with its reason in the comment above it.
-FLOORS: dict[str, float] = {}
-#: Every value of every param each shape draws.
+FLOORS: dict[str, float] = {
+    # A floor lamp is a pole on a base under one shade: the task lamp (a cone on an angled arm)
+    # paints 39.4%, the arc and the uplighter about 41.5%, with the shade drawn as large as its
+    # pole allows and its pool of light.
+    "floor_lamp": 0.39,
+    # A desk lamp is a base, a thin neck and a head: the gooseneck's slim head paints 34.7%, the
+    # adjustable and the clamp-on arms about 41%.
+    "desk_lamp": 0.34,
+    # A ceiling light with one spotlight is one can on a bar (40.0%), and a five-arm chandelier is
+    # five small shades on open arms (43.2%); every pendant, flush and semi-flush light fills half.
+    "ceiling_light": 0.40,
+    # A swing-arm wall light is a back plate, two thin arms and a cone (33.0%); the sconce and the
+    # picture light fill half.
+    "wall_light": 0.33,
+}
+#: Every value of every param each shape draws (a finish only colors the metal: one is drawn).
 PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
+    "ceiling_light": {
+        "kind": ("pendant", "flush", "semi-flush", "chandelier", "spotlight bar"),
+        "lights": ("1", "2", "3", "4", "5"),
+    },
     "clock": {"type": ("wall", "mantel", "alarm")},
+    "desk_lamp": {"arm": ("adjustable", "gooseneck", "clamp-on"), "base": ("round", "pad")},
     "door_stop": {"kind": ("wedge", "weighted")},
+    "floor_lamp": {"style": ("arc", "tripod", "uplighter", "task", "mother-and-child")},
     "stems": {
         "flower": ("eucalyptus", "peony", "rose", "pampas"),
         "holder": ("loose", "vase"),
     },
     "trinket_tray": {"outline": ("round", "rectangular")},
+    "wall_light": {
+        "kind": ("sconce", "swing arm", "picture light"),
+        "power": ("hardwired", "plug-in", "rechargeable"),
+    },
 }
 
 
