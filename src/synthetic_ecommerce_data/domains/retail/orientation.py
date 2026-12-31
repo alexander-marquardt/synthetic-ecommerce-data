@@ -39,6 +39,7 @@ in a category of :data:`NEVER_TILT` (furniture, large appliances, bikes, kick sc
 ride-ons) is drawn level, and so is a product whose stated height or length is over
 :data:`MAX_TILT_CM` (:func:`stated_cm`). The shape alone used to decide: a shape nobody was sure
 of went to ``upright``, so every fridge and washing machine was turned by up to 36 degrees.
+So is a tin drawn open, with its handle up, or as a kit laid out (:data:`tin_looks.LEVEL`, #1195).
 """
 
 from __future__ import annotations
@@ -49,7 +50,7 @@ import re
 from typing import Any
 
 from synthetic_ecommerce_data.core.drawing import product_look
-from synthetic_ecommerce_data.domains.retail import orientations, pack_copies
+from synthetic_ecommerce_data.domains.retail import orientations, pack_copies, tin_looks
 
 _SETS: tuple[str, ...] = ("ANY", "SLIGHT", "UPRIGHT", "LEVEL")
 
@@ -158,7 +159,7 @@ def level_because(rec: dict[str, Any]) -> str | None:
     """Why product ``rec`` is drawn level whatever its shape, or ``None``: ``"pack"`` when any of
     its SKUs is a pack of several items (#884), ``"category"`` when its category is under
     :data:`NEVER_TILT`, ``"size"`` when it states a height or length over :data:`MAX_TILT_CM`
-    (#1101)."""
+    (#1101), ``"open"`` when it is a tin of :data:`tin_looks.LEVEL`."""
     if any(pack_copies.count(rec, sku) > 1 for sku in rec.get("skus", ())):
         return "pack"
     path = tuple(rec.get("category_path", ()))
@@ -167,6 +168,8 @@ def level_because(rec: dict[str, Any]) -> str | None:
     cm = stated_cm(rec)
     if cm is not None and cm > MAX_TILT_CM:
         return "size"
+    if rec["drawing"]["shape"] == "tin" and tin_looks.look(rec) in tin_looks.LEVEL:
+        return "open"
     return None
 
 
