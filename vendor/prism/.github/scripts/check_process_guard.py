@@ -109,7 +109,8 @@ names it. A guard row with no guard is also an invalid row.
 
 The body is read as GitHub RENDERS it, through the docs-impact gate's reader
 (imported, not copied): a line in an HTML comment, a code span, a fence, a
-block quote or struck-through text is not a declaration. The recorded
+block quote, a <details> block or struck-through text is not a declaration
+(the reader's one UNREAD_TAGS, #11714). The recorded
 renderings are ``tests/data/process_guard_rendered_bodies.json``.
 
 What this check CANNOT see
@@ -176,6 +177,7 @@ from check_docs_impact import (  # noqa: E402
     COULD_NOT_JUDGE_EXIT_STATUS,
     DECLARATION_RE,
     REASON_PLACEHOLDER,
+    UNREAD_TAGS,
     GitRunner,
     could_not_judge,
     has_reason_placeholder,
@@ -210,9 +212,6 @@ _EXCEPTION_LABEL_RE = re.compile(
 )
 _RAW_EXCEPTION_RE = re.compile(r"process-guard-exception\s*:", re.IGNORECASE)
 _EXCEPTION_VALUE_RE = re.compile(r"(?P<row>\S+)\s+(?:—|–|--?)\s+(?P<reason>.+)")
-
-#: Rendered elements whose text is quoted or withdrawn, never declared.
-UNREAD_TAGS: frozenset[str] = frozenset({"blockquote", "del", "s", "strike"})
 
 #: ``none`` on its own, or followed by anything: a ``none`` attempt, never
 #: looked up as a row id.
