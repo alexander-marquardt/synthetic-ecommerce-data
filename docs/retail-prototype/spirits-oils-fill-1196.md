@@ -6,7 +6,7 @@ Olive Oil, Vinegar and Sauce. Each now has a look of its own (`textured_looks.LO
 The record's color is the liquid's, seen through clear glass. An olive oil's is its glass, a mead's
 its glaze, and a sauce's the sauce in its bottle.
 
-A tall bottle alone covers about a third of the area. So the spirits and the olive oil stand beside
+A tall bottle alone covers well under half of the area. So the spirits and the olive oil stand beside
 the carton or tube they are gift boxed in, as a Foundation stands beside its carton. The other three
 are drawn in a stout pack they are really sold in, and stand alone.
 

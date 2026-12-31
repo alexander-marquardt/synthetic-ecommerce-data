@@ -4,7 +4,7 @@ All nine are the ``bottle`` shape of :mod:`kit_packs`, and :mod:`textured_looks`
 the look named here. The record's color is the liquid's, seen through the glass; an olive oil's is
 its glass, which is dark to keep the light out.
 
-A tall bottle covers about a third of the product area, so a spirit and an olive oil stand beside
+A tall bottle covers well under half of the product area, so a spirit and an olive oil stand beside
 the carton or the tube they are boxed in. The other three are stout enough to stand alone: a mead's
 stoneware flagon, a vinegar's glass flagon with its finger ring, and a sauce's squeezy bottle.
 
