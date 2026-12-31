@@ -31,7 +31,7 @@ ROWS = (
     _highlighter("HLTCHS", "Chisel Tip Highlighter Pens", THISTLE, "Chisel", 4.0, 5.5,
                  "Fluorescent ink that does not smear printed text, from a chisel tip for a broad or a thin line."),
     _highlighter("HLTDUA", "Dual Tip Highlighter Pens", CALDERBY, "Dual", 6.0, 8.5,
-                 "A broad chisel nib at one end and a fine nib at the other, each under its own cap."),
+                 "A broad slanted nib at one end and a fine nib at the other, each under its own cap."),
     _highlighter("HLTGEL", "Gel Highlighter Pens", LANTERNBY, "Gel", 5.0, 7.0,
                  "A twist-up stick of solid gel that glides over thin Bible and textbook pages without bleeding."),
     _highlighter("HLTRET", "Retractable Highlighter Pens", THISTLE, "Retractable", 5.5, 8.0,

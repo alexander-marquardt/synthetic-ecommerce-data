@@ -27,7 +27,7 @@ ROWS = (
     _eraser("ERSBLK", "Block Eraser", THISTLE, "Block", "Vinyl", 1.5,
             "A soft vinyl block in a paper sleeve that rubs out pencil cleanly without tearing the page."),
     _eraser("ERSGUM", "Art Gum Eraser", LANTERNBY, "Art Gum", "Natural Rubber", 2.0,
-            "A beveled block of crumbly gum that lifts graphite and charcoal from drawing paper."),
+            "A beveled bar of crumbly gum that lifts graphite and charcoal from drawing paper."),
     _eraser("ERSCAP", "Pencil Cap Eraser", CALDERBY, "Pencil Cap", "Synthetic Rubber", 1.0,
             "A wedge that pushes onto the end of a pencil, for when its own eraser is worn down."),
     _eraser("ERSKND", "Kneaded Eraser", LANTERNBY, "Kneaded", "Putty", 2.5,

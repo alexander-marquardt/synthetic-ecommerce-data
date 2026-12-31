@@ -31,7 +31,7 @@ ROWS = (
     _pair("SCIFAB", "Fabric Scissors", LANTERNBY, "Fabric", "9.5 in", 18.0,
           "Long bent shears that rest the fabric flat on the table as they cut, with a three-finger handle."),
     _pair("SCIPNK", "Pinking Scissors", THISTLE, "Pinking", "9 in", 16.0,
-          "Shears with a zigzag edge that cuts fabric so it does not fray, and paper with a decorative edge."),
+          "Shears with a zigzag edge that cuts cloth so it does not fray, and paper with a decorative edge."),
 )
 
 SPEC = TypeSpec(
