@@ -78,6 +78,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import base_set_cache  # noqa: E402  # the same
 from git_at_merge_base import (  # noqa: E402  # the sibling module, found through the path line above
     CouldNotJudge,
     CouldNotLoad,
@@ -357,11 +358,17 @@ def _shape(rel: str) -> tuple[str, str | None]:
     return rel.split("/")[1], _kind(rel.split("/", 1)[1])
 
 
-def base_texts(root: Path, rev: str, names: Iterable[str]) -> dict[str, str]:
+def base_texts(
+    root: Path,
+    rev: str,
+    names: Iterable[str],
+    sets: base_set_cache.BaseSets | None = None,
+) -> dict[str, str]:
     """The pages ``rev`` holds, read out of ``rev``. A page git reports renamed to one
     of ``names`` with its audience and kind kept is keyed by its new name; every
     other page by the name it had there, so a page deleted since still counts (an
-    appendix's parent, one copy of a sentence)."""
+    appendix's parent, one copy of a sentence). ``sets`` keeps them
+    (``--base-set-cache``)."""
     followed = {
         new: old
         for new, old in renamed_from(root, rev, "docs").items()
@@ -374,11 +381,15 @@ def base_texts(root: Path, rev: str, names: Iterable[str]) -> dict[str, str]:
         for rel in pages(dict.fromkeys(gone_from(root, rev, "docs")))
         if rel not in gone
     }
-    return {
-        rel: git(root, "show", f"{rev}:{old}").decode("utf-8", errors="replace")
-        for rel, old in sorted(at.items())
-        if holds(root, rev, old)
-    }
+
+    def read() -> dict[str, str]:
+        return {
+            rel: git(root, "show", f"{rev}:{old}").decode("utf-8", errors="replace")
+            for rel, old in sorted(at.items())
+            if holds(root, rev, old)
+        }
+
+    return (sets or base_set_cache.BaseSets()).get("texts", read, inputs=at)
 
 
 def _sentence(measured: Measure, key: str) -> str:
@@ -418,11 +429,15 @@ def refusals(
     return problems
 
 
-def judge(root: Path, rev: str) -> list[str]:
-    """Every refusal of the working tree against ``rev``, a resolved merge base, by both rulebooks."""
+def judge(root: Path, rev: str, cache: Path | None = None) -> list[str]:
+    """Every refusal of the working tree against ``rev``, a resolved merge base, by both rulebooks.
+
+    ``cache`` keeps the texts and violations of ``rev`` (``--base-set-cache``)."""
+    sets = base_set_cache.BaseSets.at(cache, root, rev, SELF, [SELF])
     head = tree_texts(root)
-    base = base_texts(root, rev, head)
-    mine_head, mine_base = violations(head), violations(base)
+    base = base_texts(root, rev, head, sets)
+    mine_head = violations(head)
+    mine_base = sets.get("violations", lambda: violations(base), inputs=base)
     ours = set(mine_head) - set(mine_base)
     print(
         f"docs page structure: this rulebook counts {len(mine_head)} at head, "
@@ -431,7 +446,10 @@ def judge(root: Path, rev: str) -> list[str]:
     theirs: set[str] = set()
     try:
         entry = base_entry(root, rev, SELF, ENTRY_POINT, __file__)
-        at_head, at_base = entry(head), entry(base)
+        at_head = entry(head)
+        at_base = sets.get(
+            "violations-by-base-rulebook", lambda: entry(base), inputs=base
+        )
         theirs = set(at_head) - set(at_base)
         print(
             f"docs page structure: the merge base's rulebook counts {len(at_head)} at head, "
@@ -470,6 +488,7 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="print every violation the tree holds and exit 0",
     )
+    base_set_cache.add_argument(parser)
     args = parser.parse_args(argv)
     root: Path = args.root
     try:
@@ -483,7 +502,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"docs page structure: {NOT_IN_FORCE}: {rev[:12]} does not hold {SELF}"
             )
             return 0
-        problems = judge(root, rev)
+        problems = judge(root, rev, args.base_set_cache)
     except CouldNotJudge as error:
         print(
             f"docs page structure: could not judge: {error}. To fix: fetch the base "
