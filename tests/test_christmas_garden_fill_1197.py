@@ -411,12 +411,12 @@ def test_the_kits_draw_every_look_and_share_none():
 )
 def test_a_cut_face_is_lit_from_above_and_shaded_below(faces):
     part = re.compile(r'd="([^"]+)" fill="(#\w+)" fill-opacity="([-\d.]+)"')
-    seen = [part.search(face) for face in faces if part.search(face)]
+    seen = [found for face in faces if (found := part.search(face))]
     assert len(seen) >= 6
-    heights = collections.defaultdict(list)
+    heights: dict[str, list[float]] = collections.defaultdict(list)
     for found in seen:
         assert 0 <= float(found[3]) <= 0.6, found[0]
-        heights[found[2]].append(sum(y for _, y in _points(found[1])) / 3)
+        heights[found[2]].append(sum(point[1] for point in _points(found[1])) / 3)
     lit, shaded = heights["#ffffff"], heights["#000000"]
     assert lit and shaded
     assert sum(lit) / len(lit) < sum(shaded) / len(shaded)
