@@ -4,7 +4,7 @@
 
 **Lines.** A line is one brand's tapes with one case material (ABS, rubber-coated ABS or chrome-plated ABS), one lock (slide, auto or push button) and one case color, in inches or metric. Its SKUs are a run of blade lengths: 10 to 35 ft or 3 to 10 m. The blade width goes with the length. No standard fixes either, and the provenance says so.
 
-**Lengths.** A length is published the way a listing writes it ("25 ft", "5 m"). Its value is carried in inches, like every other length.
+**Lengths.** A length is published the way a listing writes it ("25 ft", "5 m"). Its value is carried in inches, like every other length. Its nested entry is measured either way: `FOT`, or `MTR` with `value_canonical` in millimetres (`5 m` is 5,000). The type names the metre unit on the attribute (`bare_unit`), because `m` alone is no unit marker: a retail plant publishes "1.2 m" as a size word (gen#1514).
 
 **Names.** The lock is published as `Lock`, a census name. `Lock Type` is in the census too, but its key `lock_type` was retired by gen#497, so the one-key-per-concept rule refuses it.
 
