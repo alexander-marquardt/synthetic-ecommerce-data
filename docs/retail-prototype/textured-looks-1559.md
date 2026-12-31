@@ -79,3 +79,22 @@ Trainers, Loafers, Lip Balm and Gift Set to the bytes they had before.
 
 Trainers and the other `shoe` types, Lip Balm (`lipstick`) and Gift Set (`gift_bag`) keep their
 drawings. The smallest shoe is drawn at 86/90 of the largest and the smallest bag at 84/90.
+
+## Bedding, towels and eyeliner (gen#1191, slice 1)
+
+`kit_textured_bedding` draws eight types, each by its own look in `textured_looks.LOOKS`, and
+`tests/test_textured_bedding_1191.py` holds every SKU to a 50% fill, a highlight and a shadow, with
+nothing painted past the product area. Fill on the plain sheet, every SKU of the built templates:
+
+| Type | Before | After |
+|---|---|---|
+| Eyeliner | 7% | 63% |
+| Mattress Protector | 12% to 31% | 61% to 68% |
+| Mattress Topper | 13% to 36% | 62% to 74% |
+| Bath Mat | 14% to 38% | 57% to 61% |
+| Towel | 13% to 35% | 56% to 64% |
+| Pillow (`bed_pillow`) | 13% to 42% | 57% to 70% |
+| Sheet Set | 17% to 46% | 55% to 61% |
+| Throws | 19% to 50% | 61% to 66% |
+
+![Eyeliner, Mattress Protector, Mattress Topper and Bath Mat, then Towel, Pillow, Sheet Set and Throws, each before (above) and after (below)](../images/textured-bedding-1191.png)
