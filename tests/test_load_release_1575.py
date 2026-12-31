@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import gzip
+import hashlib
 import json
 import shutil
 import subprocess
@@ -10,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from synthetic_ecommerce_data import load_release
+from synthetic_ecommerce_data import load_publish, load_release
 from synthetic_ecommerce_data.core import bundle
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -207,3 +209,29 @@ def test_the_command_needs_both_paths(tmp_path, monkeypatch, capsys, missing) ->
     except (AttributeError, TypeError) as exc:
         refused = repr(exc)
     assert f"the following arguments are required: {missing}" in refused
+
+
+def _assets(directory: Path) -> Path:
+    """The three assets of a load release, small, each with the sidecar its build writes."""
+    directory.mkdir()
+    flat = b'{"sku": "a"}\n{"sku": "b"}\n'
+    (directory / "flat.jsonl.gz").write_bytes(gzip.compress(flat))
+    held = {"flat.jsonl.gz": f"{hashlib.sha256(flat).hexdigest()}  2\n"}
+    for half in ("retail", "industrial"):
+        files = [(f"{half}/{name}.svg", f"<svg>{name}</svg>".encode()) for name in "abc"]
+        bundle.write_archive(files, directory / f"{half}.tar.gz")
+        held[f"{half}.tar.gz"] = f"{bundle.files_digest(files)}  3\n"
+    for name, text in held.items():
+        (directory / f"{name}.content-sha256").write_text(text, "utf-8")
+    return directory
+
+
+@pytest.mark.parametrize("name", ["flat.jsonl.gz", "retail.tar.gz", "industrial.tar.gz"])
+def test_an_asset_that_is_not_its_sidecars_is_named(tmp_path, name) -> None:
+    out = _assets(tmp_path / "out")
+    assert load_publish.problems(out) == []
+    sidecar = out / f"{name}.content-sha256"
+    sidecar.write_text(f"{'0' * 64}  2\n", "utf-8")
+    assert [line.split(":")[0] for line in load_publish.problems(out)] == [name]
+    sidecar.unlink()
+    assert [line.split(":")[0] for line in load_publish.problems(out)] == [name]
