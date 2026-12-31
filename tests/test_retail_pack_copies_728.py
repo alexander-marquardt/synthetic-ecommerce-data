@@ -22,6 +22,7 @@ from synthetic_ecommerce_data.domains.retail import (
     pack_scale,
     scale,
     sheet_extent,
+    treat_tool_looks,
 )
 from synthetic_ecommerce_data.domains.retail.kit import Fill
 
@@ -166,6 +167,8 @@ def test_every_pack_of_2_to_24_draws_its_count() -> None:
             copied = svg.count('class="pack-copy"')
             if pack_copies.self_drawn(rec, n):
                 assert copied == 0, (shape, n)
+                if treat_tool_looks.count(rec) == n:  # its own test counts its items (gen#1197)
+                    continue
                 params = rec["drawing"].get("params") or {}
                 assert shape in pack_copies.SELF_DRAWN_SHAPES or str(n) in map(str, params.values())
             else:

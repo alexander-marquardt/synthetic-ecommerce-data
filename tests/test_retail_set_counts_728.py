@@ -59,6 +59,7 @@ def test_a_count_above_24_is_printed_or_boxed(rows):
 #: shows the set's parts, or more than 24 items; a pack of clothes hangers draws its nested stack
 #: at full size with the count printed (gen#1212, ``pack_copies.SELF_DRAWN_SHAPES``).
 PRINTED = {
+    "Bit Set",
     "Arts and Crafts Kit",
     "Clothes Hangers",
     "Cutlery Set",
@@ -80,7 +81,7 @@ def test_laid_out_copies_are_the_count_drawn(rows):
     """Guard (gen#728): the count read off an image is the copies it really draws. Metric: rows
     laid out as copies whose ``pack-copy`` uses are not their count."""
     copied = [r for r in rows if r.how == "copies"]
-    assert {"Screwdriver Set", "Chopping Board", "Toy Figure"} <= {r.product_type for r in copied}
+    assert {"Chopping Board", "Toy Figure"} <= {r.product_type for r in copied}
     assert [(r.title, r.uses, r.drawn) for r in copied if r.uses != r.drawn] == []
 
 

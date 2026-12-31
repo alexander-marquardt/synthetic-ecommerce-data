@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import pouch_looks
+from synthetic_ecommerce_data.domains.retail import pouch_looks, treat_tool_looks
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -43,6 +43,8 @@ def look(rec: dict) -> str | None:
     shape = rec.get("drawing", {}).get("shape", "")
     if shape == "pouch":
         return pouch_looks.look(rec)
+    if (rec.get("product_type", ""), shape) in treat_tool_looks.LOOKS:
+        return treat_tool_looks.look(rec)
     return LOOKS.get((rec.get("product_type", ""), shape))
 
 
@@ -65,4 +67,4 @@ def drawing(params: dict | None) -> Any:
     )
 
     drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
-    return (drawings | pouch_looks.drawings())[own]
+    return (drawings | pouch_looks.drawings() | treat_tool_looks.drawings())[own]

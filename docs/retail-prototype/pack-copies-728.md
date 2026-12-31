@@ -64,11 +64,12 @@ states a count. A title's count (`Set of 4`, `Box of 12`, `Set of Three`, `6 Pac
 `..., Pair`) is `pack_copies.title_count`, and every such count is drawn one of four ways:
 
 - **copies**: the layout above. A piece set whose piece is one item (`pack_copies.PIECE_COPIES`:
-  a screwdriver set, a set of chopping boards, a dinosaur figure set) lays out its "N Piece" too.
+  a set of chopping boards, a dinosaur figure set) lays out its "N Piece" too.
 - **outer box**: above 24, as above.
 - **own drawing**: the shape draws its count itself (`pack_copies.shown`): a suit's 2 or 3
   pieces, a nest of 3 tables, a craft kit's paints and brushes (its `counts`), a drill bit case
-  with every bit its contents name and the case (up to 23 bits), a knife block's 5 knives and the
+  with every bit its contents name and the case (up to 23 bits), a roll of screwdrivers or a tray
+  of strawberry plants ([gen#1197](treats-tools-plants-fill-1197.md)), a knife block's 5 knives and the
   block.
 - **printed**: a piece set whose drawing shows its parts rather than N items (a dinner set's
   plate, bowl and mug, a cutlery set's fork, knife and spoon, a tool kit's case and tools), or a
@@ -93,8 +94,8 @@ reading, made by `uv run python -m synthetic_ecommerce_data.domains.retail.pack_
 | Bath Toy | 3 | 3 | copies | Foam Cat Bath Floaters, Set of 3 |
 | Battery | 4 | 4 | own drawing | AA Alkaline Batteries, 4 Pack |
 | Battery | 8 | 8 | own drawing | AAA Alkaline Batteries, 8 Pack |
-| Bit Set | 32 | 32 | outer box | Screwdriver Bit Set, 32 Piece |
-| Bit Set | 100 | 100 | outer box | Screwdriver Bit Set, 100 Piece |
+| Bit Set | 32 | 32 | printed | Screwdriver Bit Set, 32 Piece |
+| Bit Set | 100 | 100 | printed | Screwdriver Bit Set, 100 Piece |
 | Boot Socks | 3 | 3 | copies | Grey Boot Socks 3 Pack |
 | Boys Suit | 2 | 2 | own drawing | Boys 2 Piece Slim Fit Polyester Suit |
 | Boys Suit | 3 | 3 | own drawing | Boys 3 Piece Regular Fit Wool Suit |
@@ -120,7 +121,7 @@ reading, made by `uv run python -m synthetic_ecommerce_data.domains.retail.pack_
 | Dinner Set | 16 | 16 | printed | Speckled Stoneware Dinner Set, 16 Piece |
 | Dish Soap | 60 | 60 | outer box | Dishwasher Tablets, 60 Pack |
 | Doll | 4 | 4 | own drawing | Doll's House Family Figures, 4 Piece |
-| Doughnut | 4 | 4 | copies | Sugar Ring Doughnuts, Pack of 4 |
+| Doughnut | 4 | 4 | own drawing | Sugar Ring Doughnuts, Pack of 4 |
 | Dress | 2 | 2 | copies | Womens Cotton Jersey T-Shirt Dresses, Pack of 2 |
 | Dress | 3 | 3 | copies | Womens Cotton Jersey T-Shirt Dresses, Pack of 3 |
 | Drill Bit Set | 6 | 6 | own drawing | SDS-Plus Masonry Drill Bit Set, 6 Piece |
@@ -161,10 +162,10 @@ reading, made by `uv run python -m synthetic_ecommerce_data.domains.retail.pack_
 | Pillow | 2 | 2 | copies | Microfibre Pillow Pair |
 | Pillow Protector | 2 | 2 | copies | Pillow Protectors, Pair |
 | Pillowcase | 2 | 2 | copies | Percale Pillowcase Pair |
-| Plant | 6 | 6 | copies | Elsanta Strawberry Plants, Pack of 6 |
-| Plant | 8 | 8 | copies | Symphony Strawberry Plants, Pack of 8 |
-| Plant | 9 | 9 | copies | Cambridge Favourite Strawberry Plants, Pack of 9 |
-| Plant | 12 | 12 | copies | Honeoye Strawberry Plants, Pack of 12 |
+| Plant | 6 | 6 | own drawing | Elsanta Strawberry Plants, Pack of 6 |
+| Plant | 8 | 8 | own drawing | Symphony Strawberry Plants, Pack of 8 |
+| Plant | 9 | 9 | own drawing | Cambridge Favourite Strawberry Plants, Pack of 9 |
+| Plant | 12 | 12 | own drawing | Honeoye Strawberry Plants, Pack of 12 |
 | Ring | 3 | 3 | own drawing | Set of Three Stacking Rings |
 | Role Play Toy | 10 | 10 | own drawing | Puddlecombe Toys Driftwhistle Bay Wooden Tea Set, 10 Piece |
 | Saucepan | 3 | 3 | own drawing | Stainless Steel Saucepan Set, 3 Piece |
@@ -177,7 +178,7 @@ reading, made by `uv run python -m synthetic_ecommerce_data.domains.retail.pack_
 | School Socks | 5 | 5 | copies | Ankle School Socks, 5 Pack |
 | School Socks | 7 | 7 | copies | Ankle School Socks, 7 Pack |
 | School Trousers | 2 | 2 | copies | Regular Fit School Trousers, 2 Pack |
-| Screwdriver Set | 6 | 6 | copies | Slotted and Phillips Screwdriver Set, 6 Piece |
+| Screwdriver Set | 6 | 6 | own drawing | Slotted and Phillips Screwdriver Set, 6 Piece |
 | Side Table | 3 | 3 | own drawing | Oak Nest of Tables, Set of 3 |
 | Socket Set | 40 | 40 | printed | Socket Set, 40 Piece |
 | Socket Set | 94 | 94 | printed | Socket Set, 94 Piece |

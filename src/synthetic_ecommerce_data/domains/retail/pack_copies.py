@@ -47,7 +47,12 @@ import re
 from html import escape
 from typing import Any, NamedTuple
 
-from synthetic_ecommerce_data.domains.retail import ground_shadow, kit_produce, sheet_extent
+from synthetic_ecommerce_data.domains.retail import (
+    ground_shadow,
+    kit_produce,
+    sheet_extent,
+    treat_tool_looks,
+)
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -230,6 +235,9 @@ def shown(rec: dict[str, Any]) -> int | None:
     """The items the product's own drawing shows, where it shows a count of its own: a kind of a
     fixed count (:data:`KIND_COUNT`), a drill bit case's bits and the case, a shape's ``count``,
     ``pieces`` or ``units``, or the sum of its ``counts`` (a craft kit's paints and brushes)."""
+    own = treat_tool_looks.count(rec)
+    if own is not None:
+        return own
     drawing = rec["drawing"]
     params = drawing.get("params") or {}
     shape = drawing["shape"]
@@ -262,6 +270,8 @@ def count(rec: dict[str, Any], sku: dict[str, Any]) -> int:
 
 def self_drawn(rec: dict[str, Any], n: int) -> bool:
     """Whether the product's own drawing already shows ``n`` items."""
+    if treat_tool_looks.count(rec) == n:  # a roll of drivers, a tray of plants (gen#1197)
+        return True
     drawing = rec["drawing"]
     params = drawing.get("params") or {}
     return drawing["shape"] in SELF_DRAWN_SHAPES or any(
