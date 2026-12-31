@@ -1,0 +1,115 @@
+"""Lights, clocks, flowers, trays and door stops are lit, shaded and fill half the area (#1205).
+
+Slice 1 of gen#1205: the four light fittings of ``kit_lighting`` (floor lamp, desk lamp, ceiling
+light, wall light) and four shapes of ``kit_decor`` (clock, artificial flowers, decorative tray,
+door stop). Every SKU of every built template that draws one of them is rendered on the plain
+sheet and measured with #1129's sweep (``picture_fill_1129.measure``), as
+``tests/test_garden_fill_1201.py`` does for the garden machines: it fills half the product area,
+with a highlight and a shadow, and is not flat (#1516). The built templates draw only some forms
+of each shape, so every other combination of its params is drawn and measured too."""
+
+from __future__ import annotations
+
+import functools
+import itertools
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+import picture_fill_1129 as pf  # noqa: E402
+
+from synthetic_ecommerce_data.domains.retail import image_release, scale  # noqa: E402
+
+#: The shape each type of the slice draws, and the type.
+TYPES = {
+    "ceiling_light": "Ceiling Light",
+    "clock": "Clock",
+    "desk_lamp": "Desk Lamp",
+    "door_stop": "Door Stop",
+    "floor_lamp": "Floor Lamp",
+    "stems": "Artificial Flowers",
+    "trinket_tray": "Decorative Tray",
+    "wall_light": "Wall Light",
+}
+#: The SKUs a shape's built templates hold at least, so an emptied shape cannot pass unseen.
+FEWEST = {
+    "ceiling_light": 40, "clock": 40, "desk_lamp": 12, "door_stop": 8, "floor_lamp": 40,
+    "stems": 30, "trinket_tray": 25, "wall_light": 18,
+}  # fmt: skip
+FLOOR = 0.50
+#: A shape's own measured floor, under :data:`FLOOR`, with its reason in the comment above it.
+FLOORS: dict[str, float] = {}
+#: Every value of every param each shape draws (a finish only colors the metal: one is drawn).
+PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
+    "ceiling_light": {
+        "kind": ("pendant", "flush", "semi-flush", "chandelier", "spotlight bar"),
+        "lights": ("1", "2", "3", "4", "5"),
+    },
+    "clock": {"type": ("wall", "mantel", "alarm")},
+    "desk_lamp": {"arm": ("adjustable", "gooseneck", "clamp-on"), "base": ("round", "pad")},
+    "door_stop": {"kind": ("wedge", "weighted")},
+    "floor_lamp": {"style": ("arc", "tripod", "uplighter", "task", "mother-and-child")},
+    "stems": {
+        "flower": ("eucalyptus", "peony", "rose", "pampas"),
+        "holder": ("loose", "vase"),
+    },
+    "trinket_tray": {"outline": ("round", "rectangular")},
+    "wall_light": {
+        "kind": ("sconce", "swing arm", "picture light"),
+        "power": ("hardwired", "plug-in", "rechargeable"),
+    },
+}
+
+
+def _short(shape: str, got: pf.Measure) -> bool:
+    return got.cover < FLOORS.get(shape, FLOOR) or not got.highlight or not got.shadow or got.flat
+
+
+@functools.cache
+def _templates(shape: str) -> list[dict]:
+    return [
+        r
+        for r in scale.templates()
+        if r["drawing"]["shape"] == shape and r["product_type"] == TYPES[shape]
+    ]
+
+
+@pytest.mark.parametrize("shape", TYPES)
+def test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow(shape):
+    short, checked, recs = [], 0, _templates(shape)
+    assert recs, f"the built templates draw no {shape}"
+    for rec in recs:
+        # NON-EMPTY-BY: a built template holds at least one SKU, and FEWEST counts them below.
+        for sku in rec["skus"]:
+            got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
+            checked += 1
+            if _short(shape, got):
+                short.append((sku["sku"], got))
+    assert checked >= FEWEST[shape], (shape, checked)
+    assert short == [], f"{len(short)} of {checked} {shape} SKUs: {short[:3]}"
+
+
+def _drawn(shape: str, **params: str) -> str:
+    """``shape`` drawn on the plain sheet with exactly ``params``, over its first built template."""
+    rec = _templates(shape)[0]
+    rec = rec | {"drawing": rec["drawing"] | {"params": params}}
+    return image_release.render(rec, rec["skus"][0], styled=False).decode()
+
+
+@pytest.mark.parametrize("shape", TYPES)
+def test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow(shape):
+    short, forms = [], list(itertools.product(*PARAMS[shape].values()))
+    assert forms
+    for values in forms:
+        params = dict(zip(PARAMS[shape], values, strict=True))
+        got = pf.measure(_drawn(shape, **params), pf.TURN_AREA)
+        if _short(shape, got):
+            short.append((params, got))
+    assert short == []
+
+
+def test_a_named_floor_is_under_the_floor_and_names_a_shape_of_the_slice():
+    assert set(FLOORS) <= set(TYPES)
+    assert all(0 < floor < FLOOR for floor in FLOORS.values())
