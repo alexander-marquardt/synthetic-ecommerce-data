@@ -13,6 +13,13 @@ is Socks, Sweatshirt and Foundation; slice 3 is Brogues, Running Shoes, Lipstick
   color. An apple or an olive tree bears its fruit. Three trees are wrapped in sacking and
   tied with twine (`wrap="hessian"`): the olive tree sold in a hessian gift bag and the two apple
   trees sent bare root, which have no pot. The others stand in an open pot of soil.
+- **Socks**: knitted crew socks with rows of stitches down the leg and round the foot, a ribbed cuff,
+  folds at the ankle, and a heel and toe patch. A pack still fans one sock for each pair. Seven pairs
+  sweep 64 degrees, not 96, so each sock is drawn larger.
+- **Sweatshirt**: laid flat, with long set-in sleeves, folds, and a ribbed collar, cuffs and hem.
+- **Foundation**: the shade behind a thick glass wall and base, beside the carton it is sold in. The
+  carton carries the line's emblem and the shade as a dot. The bottle's form, top and emblem are
+  still its line's (`pack_looks.py`).
 - **Brogues**: a pair in polished leather, one shoe above the other, with punched wing-tip seams, a
   toe medallion, waxed laces, a stitched welt and a stacked heel. One shoe seen from the side is too
   low and wide to fill half the area.
@@ -29,23 +36,29 @@ is Socks, Sweatshirt and Foundation; slice 3 is Brogues, Running Shoes, Lipstick
 | Cake, single | 39% | 63% |
 | Cake, pack of 6 | 59% | 68% |
 | Plant | 14% to 38% | 61% to 67% |
+| Socks | 16% to 57% | 51% to 66% |
+| Sweatshirt | 21% to 56% | 71% to 78% |
+| Foundation | 12% to 36% | 58% to 76% |
 | Brogues | 6% to 16% | 52% to 57% |
 | Running Shoes | 9% to 24% | 56% to 61% |
 | Lipstick | 24% to 26% | 65% to 67% |
 | Gift Bag | 15% to 42% | 53% to 59% |
 
-Every T-Shirt, Cake, Brogues, Lipstick and Gift Bag picture was flat before, 45 of the 47 Plant
-pictures, and 1,221 of the 1,605 Running Shoes pictures. None is now. The
+Every T-Shirt, Cake, Socks, Sweatshirt, Foundation, Brogues, Lipstick and Gift Bag picture was flat
+before, 45 of the 47 Plant pictures, and 1,221 of the 1,605 Running Shoes pictures. None is now. The
 fill is measured on the plain sheet, over every SKU of the built templates.
 
 ![T-Shirt, Cake and Plant, before (top) and after (bottom)](../images/textured-looks-1559.png)
+
+![Socks, Sweatshirt and Foundation, before (top) and after (bottom)](../images/textured-looks-1559-slice-2.png)
 
 ![Brogues, Running Shoes, Lipstick and Gift Bag, before (top) and after (bottom)](../images/textured-looks-1559-slice-3.png)
 
 ## A look: one category of a shared shape
 
 A Tee is drawn by the same `tshirt` shape as a T-Shirt, and a Festive Bake by the same `cake` as a
-Cake. Those two keep their flat drawing until their own issues redraw them (gen#1189, gen#1195).
+Cake. Those two keep their flat drawing until their own issues redraw them (gen#1189, gen#1195). So do a
+Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bottle`.
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
 the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of
 `kit_textured`, `kit_textured_shoes` or `kit_textured_gifts`. The shape keeps its
@@ -56,11 +69,14 @@ follows the rib.
 Only Plant is drawn by `potted_tree`, so that shape is redrawn itself and needs no look.
 
 The smallest T-Shirt and the smallest potted tree are drawn at 86/90 of the largest
-(`textured_looks.BOTTOMS`, `size_ladder.BOTTOMS`), so no size falls under the floor.
+(`textured_looks.BOTTOMS`, `size_ladder.BOTTOMS`), so no size falls under the floor. The smallest
+Sweatshirt is drawn at 86/90 too, and the smallest Socks at 88/90. A Foundation line's sizes
+are drawn between 0.92 and 1.0 (`textured_looks.PACK_BOTTOMS`), each at a scale of its own.
 
-`tests/test_textured_looks_1559.py` holds every SKU to a highlight, a shadow and 50%, and Tee's and
-Festive Bake's pictures to the bytes they had before.
+`tests/test_textured_looks_1559.py` holds every SKU of slices 1 and 2 to a highlight, a shadow and
+50%, and the pictures of Tee, Festive Bake, Jumper, Foot Cream, Skin Tint and Body Lotion to the
+bytes they had before.
 
 Trainers and the other `shoe` types, Lip Balm (`lipstick`) and Gift Set (`gift_bag`) keep their
 drawings. The smallest shoe is drawn at 86/90 of the largest and the smallest bag at 84/90.
-`tests/test_textured_looks_1559_shoes_gifts.py` holds these four categories the same way.
+`tests/test_textured_looks_1559_shoes_gifts.py` holds the four categories of slice 3 the same way.

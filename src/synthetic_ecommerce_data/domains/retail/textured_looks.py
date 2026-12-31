@@ -2,8 +2,9 @@
 
 A shape can be shared by several product types, and one of them can get a new drawing before the
 others are redrawn: a T-Shirt is drawn in its own look while a Tee keeps ``kit``'s flat
-``tshirt``, and Brogues while the other shoes keep ``shoe``. The shape's name stays the same, so
-what is keyed by it (a named part, a print's place, a film's emblem) still applies.
+``tshirt``, Brogues while the other shoes keep ``shoe``, and a Foundation while a Body Lotion
+keeps ``bottle``. The shape's name stays the same, so what is keyed by it (a named part, a print's
+place, a film's emblem) still applies.
 
 :data:`LOOKS` names the look of each (product type, shape). :func:`params` puts it in the
 drawing's params as its image is drawn, as :mod:`snack_packs` does a bag's brand, and
@@ -18,13 +19,20 @@ from typing import Any
 LOOKS = {
     ("T-Shirt", "tshirt"): "jersey",
     ("Cake", "cake"): "iced",
+    ("Socks", "socks"): "knit",
+    ("Sweatshirt", "sweatshirt"): "fleece",
+    ("Foundation", "bottle"): "glass",
     ("Brogues", "shoe"): "leather",
     ("Running Shoes", "shoe"): "mesh",
     ("Lipstick", "lipstick"): "satin",
     ("Gift Bag", "gift_bag"): "paper",
 }
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
-BOTTOMS = {"jersey": 0.86, "leather": 0.86, "mesh": 0.86, "paper": 0.84}
+BOTTOMS = {
+    "jersey": 0.86, "fleece": 0.86, "knit": 0.88, "leather": 0.86, "mesh": 0.86, "paper": 0.84,
+}
+#: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
+PACK_BOTTOMS = {"glass": 0.92}
 
 
 def look(rec: dict) -> str | None:

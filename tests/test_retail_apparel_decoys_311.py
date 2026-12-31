@@ -713,6 +713,15 @@ def test_a_hem_is_the_torsos_and_does_not_color_the_sleeve_cuffs(
         ):
             continue
         svg = _svg(doc)
+        own = re.search(r'<path [^>]*class="part-hem"[^>]*/>', svg)
+        if own:  # a textured look draws its hem band itself, and only that outline is colored
+            colored = svg[: svg.index('data-part="hem"')].rpartition("<")[2]
+            band = re.search(r' d="([^"]+)"', own.group(0))
+            assert band and band.group(1) in colored, (r.pid, "the look's own hem is colored")
+            box = details._bbox(details._flat([own.group(0)]))
+            assert box and box[0] < 200 < box[2] and box[2] - box[0] < 260, (r.pid, box)
+            n += 1
+            continue
         mask = re.search(r"<mask\b.*?</mask>", svg, flags=re.S)
         assert mask, (r.pid, "a hem is cut by a mask of the body")
         box = details._bbox(details._flat([mask.group(0)]))
