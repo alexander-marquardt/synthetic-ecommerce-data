@@ -123,9 +123,9 @@ def coil(paint: str, fill: Fill, label: str | None, kind: str = "jeans") -> list
                     _shade(fill.base, 0.7),
                 ),
             ]
-        rim = (7, 28, wide - 28, wide - 7)
+        rim = [7, 28, wide - 28, wide - 7]
     else:
-        rim = (9, wide - 9)
+        rim = [9, wide - 9]
     dash = ' stroke-dasharray="7 4"'
     out += [_line(f"M{along(-1.5, 1.5, v)}", 1.8, dash, _tint(fill.base, 0.45)) for v in rim]
     # the tip, laid over the strap through the buckle and the keeper
