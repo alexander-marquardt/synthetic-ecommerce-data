@@ -299,13 +299,13 @@ def cream_pot(paint: str, fill: Fill, label: str | None, flavor: str = "Double C
               pack_size: str = "150ml") -> list[str]:  # fmt: skip
     """A lidded pot, taller by size, beside a glass dish of the cream."""
     cream, sits, garnish = LOOKS["cream_pot"][flavor]
-    top, a = {"150ml": (166.0, 70.0), "300ml": (120.0, 80.0), "600ml": (72.0, 88.0)}[pack_size]
+    top, a = {"150ml": (126.0, 82.0), "300ml": (94.0, 88.0), "600ml": (62.0, 94.0)}[pack_size]
     cx, b = 128.0, a - 14
     t0, t1 = top + 30, BASE - 22
     body = f"M{cx - a:g},{top:g} L{cx - b:g},{BASE - 8:g} Q{cx:g},{BASE + 12:g} {cx + b:g},{BASE - 8:g} L{cx + a:g},{top:g} Z"
     x0, x1 = (a - 14 * (t - top) / (BASE - 8 - top) for t in (t0, t1))
     band = f"M{cx - x0:g},{t0:g} Q{cx:g},{t0 + 14:g} {cx + x0:g},{t0:g} L{cx + x1:g},{t1:g} Q{cx:g},{t1 + 14:g} {cx - x1:g},{t1:g} Z"
-    dish, rim, rx = 290.0, 262.0, 86.0
+    dish, rim, rx = 286.0, 230.0, 86.0
     bowl = f"M{dish - rx:g},{rim:g} C{dish - rx + 8:g},{BASE - 20:g} {dish - 30:g},{BASE - 14:g} {dish - 26:g},{BASE - 8:g} L{dish - 40:g},{BASE:g} L{dish + 40:g},{BASE:g} L{dish + 26:g},{BASE - 8:g} C{dish + 30:g},{BASE - 14:g} {dish + rx - 8:g},{BASE - 20:g} {dish + rx:g},{rim:g} Z"
     return [
         _ground(206, 316),
@@ -540,7 +540,7 @@ def _flat(form: str, x: float, y: float, bread: str) -> str:
     if form == "slab":  # a rough rectangle
         d = f"M{x - 128:g},{y - 52:g} Q{x:g},{y - 64:g} {x + 126:g},{y - 52:g} Q{x + 146:g},{y - 48:g} {x + 150:g},{y - 6:g} Q{x + 154:g},{y + 46:g} {x + 132:g},{y + 52:g} Q{x:g},{y + 64:g} {x - 134:g},{y + 52:g} Q{x - 154:g},{y + 44:g} {x - 150:g},{y:g} Q{x - 148:g},{y - 48:g} {x - 128:g},{y - 52:g} Z"
         return _path(d, bread, LW_DETAIL, "", edge)
-    return _oval(x, y, *((152, 66) if form == "round" else (140, 52)), bread)
+    return _oval(x, y, *((152, 66) if form == "round" else (146, 58)), bread)
 
 
 def flatbread_pack(paint: str, fill: Fill, label: str | None, flavor: str = "Plain Naan Breads",
@@ -548,8 +548,8 @@ def flatbread_pack(paint: str, fill: Fill, label: str | None, flavor: str = "Pla
     """A stack of breads, one above the other, standing in a printed paper sleeve."""
     form, bread, flecks = LOOKS["flatbread_pack"][flavor]
     count = _units(pack_size)
-    step = {2: 30.0, 4: 21.0, 6: 17.0}[count]
-    low = 256.0
+    step = {2: 54.0, 4: 29.0, 6: 21.0}[count]
+    low = 226.0
     out = [_ground(200, 316), '<g class="bakery-chilled">']
     for k in range(count):
         out.append(
@@ -598,7 +598,7 @@ def salad_bowl(paint: str, fill: Fill, label: str | None, flavor: str = "Potato 
                pack_size: str = "200g") -> list[str]:  # fmt: skip
     """A clear bowl heaped with the salad, deeper by size, a printed band around it."""
     pieces = LOOKS["salad_bowl"][flavor]
-    rim, a = {"200g": (214.0, 138.0), "400g": (184.0, 152.0), "600g": (154.0, 164.0)}[pack_size]
+    rim, a = {"200g": (184.0, 156.0), "400g": (158.0, 164.0), "600g": (130.0, 172.0)}[pack_size]
     b = a - 34
     bowl = f"M{200 - a:g},{rim:g} C{200 - a + 6:g},{BASE - 40:g} {200 - b:g},{BASE:g} {200 - b + 14:g},{BASE:g} L{200 + b - 14:g},{BASE:g} C{200 + b:g},{BASE:g} {200 + a - 6:g},{BASE - 40:g} {200 + a:g},{rim:g} Z"
     bed = pieces[0][1]

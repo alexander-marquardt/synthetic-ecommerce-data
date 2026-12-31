@@ -8,10 +8,16 @@ Open Food Facts itself (``scripts/off_check.py``) is tested in ``test_lunch_gaps
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pytest
 
-from retail_ceiling import ceiling_build
-from synthetic_ecommerce_data.domains.retail import grocery, kit
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import picture_fill_1129 as picture_fill  # noqa: E402
+
+from retail_ceiling import ceiling_build  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import grocery, kit  # noqa: E402
 
 #: A kind -> its path under Food & Drink, its shape, and the allergens every SKU of it contains.
 KINDS = {
@@ -85,9 +91,20 @@ def test_a_picture_is_shaded_and_changes_with_the_flavor_and_the_pack(kind):
         assert 'class="gloss"' in svg and 'class="shade"' in svg and 'class="ground"' in svg
 
 
+@pytest.mark.parametrize("kind", KINDS)
+def test_every_size_fills_half_of_its_picture(kind):
+    """``test_fill_floor_1373.py`` measures one size of a kind; this measures each."""
+    drawn = _pictures(kind)
+    assert drawn, "a kind has flavors and packs"
+    for (flavor, pack), svg in drawn.items():
+        assert picture_fill.measure(svg, picture_fill.TURN_AREA).cover >= 0.5, (flavor, pack)
+
+
 @pytest.mark.parametrize("kind", ["Eggs", "Pastries", "Bagels", "Flatbreads", "Burgers"])
 def test_a_count_pack_shows_as_many_pieces_as_it_holds(kind):
-    for (flavor, pack), svg in _pictures(kind).items():
+    drawn = _pictures(kind)
+    assert drawn, "a kind has flavors and packs"
+    for (flavor, pack), svg in drawn.items():
         units = grocery.parse_pack(pack)["units_per_pack"]
         assert svg.count('class="item"') == units, (flavor, pack)
 
@@ -128,3 +145,20 @@ def test_no_bakery_kind_carries_the_storage_sentence_found_in_open_food_facts(sk
     mine = [r for r in grocery.build(skus) if r["product_type"] in KINDS]
     assert len(mine) == COUNT * len(KINDS)
     assert not [r["title"] for r in mine if grocery.STORAGE_TEXT["ambient"] in r["description"]]
+
+
+@pytest.mark.parametrize("skus", [grocery.TARGET, 50_000])
+def test_no_kind_carries_the_words_the_check_found_in_open_food_facts(skus):
+    """``scripts/off_check.py`` found a brand, two range words and a traces line."""
+    mine = [r for r in grocery.build(skus) if r["product_type"] in KINDS]
+    assert len(mine) == COUNT * len(KINDS)
+    for r in mine:
+        assert not [w for w in ("Crofter's", "Dairy Fresh", "Bakery Style") if w in r["title"]]
+        assert "may contain: tree nuts, soy" not in r["description"].lower()
+        assert "may contain tree nuts, soy" not in r["description"].lower()
+
+
+def test_the_50k_tier_adds_its_bread_brand_to_the_bakery_kinds():
+    kinds = {"Pastries", "Bagels", "Flatbreads"}
+    brands = {r["brand"] for r in grocery.build(50_000) if r["product_type"] in kinds}
+    assert "Dunnock Bakehouse" in brands

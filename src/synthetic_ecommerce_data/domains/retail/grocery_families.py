@@ -9,6 +9,7 @@ from dataclasses import replace
 from synthetic_ecommerce_data.domains.retail import dark_blues
 from synthetic_ecommerce_data.domains.retail.grocery_bakery_chilled_families import (
     BAKERY_CHILLED_FAMILIES,
+    BAKERY_GAP_BRANDS,
 )
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import (
     COLD_DRINK_BRANDS,
@@ -138,6 +139,7 @@ TIER_BRANDS: dict[tuple[str, ...], tuple[str, ...]] = {
     ("Clearbrook Household", "Soapwell"): ("Larchfield Home Care",),
     ("Hollowbrook Cellars", "Stonepine Estate"): ("Tamsworth Cellars",),
     COLD_DRINK_BRANDS: ("Brindlemere Drinks",),
+    BAKERY_GAP_BRANDS: ("Dunnock Bakehouse",),
 }
 
 

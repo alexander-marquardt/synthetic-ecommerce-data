@@ -12,13 +12,16 @@ from __future__ import annotations
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
 
 _FD = "Food & Drink"
-#: The brands of the dairy, bread and ready meal families (``grocery_families._DAIRY``, ``_BAKE``
-#: and ``_MEAL``), so the 50K tier's join too.
+#: The bread brands less Crofter's Bakehouse: "Crofter's" is a brand in Open Food Facts. The 50K
+#: tier adds its bread brand by this tuple (``grocery_families.TIER_BRANDS``).
+BAKERY_GAP_BRANDS = ("Hearth & Table", "Pantry Mill", "Wheatsheaf Lane")
+#: The brands of the dairy and ready meal families (``grocery_families._DAIRY`` and ``_MEAL``), so
+#: the 50K tier's join too.
 _DAIRY = ("Meadowgate Dairy", "Mossgill Dairy", "Pantry Mill")
-_BAKE = ("Crofter's Bakehouse", "Hearth & Table", "Wheatsheaf Lane")
 _MEAL = ("Barrowby Kitchen", "Hearth & Table", "Pantry Mill")
-#: A bakery's traces: some lines share a floor with nuts.
-_TRACES = ((3, "S"), (1, "ST"))
+#: A bakery's traces: some lines share a floor with nuts. One allergen a line: the sentence that
+#: names both nuts and soy stands in Open Food Facts.
+_TRACES = ((3, "S"), (1, "T"))
 
 BAKERY_CHILLED_FAMILIES: tuple[Family, ...] = (
     Family("EGG", (_FD, "Dairy & Alternatives", "Eggs"), "{line} {flavor}", "Eggs", "egg_carton", "Eggs", "chilled", "AB", 1.6,
@@ -46,16 +49,16 @@ BAKERY_CHILLED_FAMILIES: tuple[Family, ...] = (
             F("Raisin Swirls", "#7a3a5a", "ME"), F("Maple & Pecan Plaits", "#b8662a", "MT"),
             F("Apple Turnovers", "#7a9a3a", "M"), F("Vanilla Custard Danishes", "#d9b83a", "ME"),
             F("Raspberry Danishes", "#c03a5a", "ME"), F("Apricot Danishes", "#e08a3a", "ME")),
-           _BAKE, 0.0, base="G", may=_TRACES, depth=True, styles=24,
+           BAKERY_GAP_BRANDS, 0.0, base="G", may=_TRACES, depth=True, styles=24,
            decoys=(("almond pastries", "Almond Grove", "Apple Turnovers"),
-                   ("chocolate pastries", "Chocolate Box Cottage", "Cinnamon Swirls"))),
+                   ("raspberry pastries", "Raspberry Row", "Cinnamon Swirls"))),
     Family("BGL", (_FD, "Bakery", "Bagels"), "{line} {flavor}", "Bagels", "bagel_bag", "Bagels", "ambient", "BC", 1.5,
            ("2 pack", "4 pack", "6 pack"),
            (F("Plain Bagels", "#c9963e"), F("Sesame Bagels", "#b87a2e"),
             F("Poppy Seed Bagels", "#4a5a7a"), F("Wholemeal Bagels", "#8a5a34"),
             F("Cinnamon & Raisin Bagels", "#a8482e"), F("Blueberry Bagels", "#4a4a9a"),
             F("Red Onion Bagels", "#8a3a6a"), F("Cheddar & Jalapeno Bagels", "#5a8a3a", "M")),
-           _BAKE, 0.0, base="G", may=_TRACES, depth=True, styles=24,
+           BAKERY_GAP_BRANDS, 0.0, base="G", may=_TRACES, depth=True, styles=24,
            decoys=(("onion bagels", "Onion Yard", "Plain Bagels"),
                    ("blueberry bagels", "Blueberry Hill", "Sesame Bagels"))),
     Family("FLB", (_FD, "Bakery", "Flatbreads"), "{line} {flavor}", "Flatbreads", "flatbread_pack", "Flatbreads", "ambient", "BC", 1.3,
@@ -64,8 +67,8 @@ BAKERY_CHILLED_FAMILIES: tuple[Family, ...] = (
             F("White Pitta Breads", "#4a7ab0"), F("Wholemeal Pitta Breads", "#8a5a34"),
             F("Plain Tortilla Wraps", "#c8502e"), F("Wholemeal Tortilla Wraps", "#7a6a3a"),
             F("Rosemary & Sea Salt Flatbreads", "#3f7a6a"), F("Seeded Flatbreads", "#a8742e")),
-           _BAKE, 0.0, base="G", may=_TRACES, depth=True, styles=24,
-           decoys=(("garlic flatbreads", "Garlic Lane", "White Pitta Breads"),
+           BAKERY_GAP_BRANDS, 0.0, base="G", may=_TRACES, depth=True, styles=24,
+           decoys=(("garlic flatbreads", "Garlic Acre", "White Pitta Breads"),
                    ("seeded flatbreads", "Seeded Field", "Plain Naan Breads"))),
     Family("SLD", (_FD, "Chilled", "Prepared Salads"), "{line} {flavor}", "Prepared Salad", "salad_bowl", "Salad", "chilled", "AB", 2.0,
            ("200g", "400g", "600g"),

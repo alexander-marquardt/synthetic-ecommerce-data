@@ -74,18 +74,19 @@ _VEGETABLE = (
 #: words a shelf label uses, one row per kind, so "Greek Style" never reaches the crisps.
 STYLES = {
     "Eggs": (
-        "Farm Fresh", "Hand Collected", "Breakfast", "Farmhouse", "Family", "Hillside", "Daily",
+        "Farm Fresh", "Hand Collected", "Breakfast", "Farmhouse", "Family", "Hillside",
+        "Meadow Laid",
     ),
     "Cream": (
         "Farmhouse", "Silky", "Velvety", "Farm Fresh", "Traditional", "Pouring Style",
-        "Dairy Fresh",
+        "Rich & Smooth",
     ),
     "Pastries": (
-        "Bakery Style", "Hand Finished", "Hand Folded", "Flaky", "Golden Baked", "Cafe Style",
+        "Patisserie Style", "Hand Finished", "Hand Folded", "Flaky", "Golden Baked", "Cafe Style",
         "Oven Baked",
     ),
     "Bagels": (
-        "New York Style", "Chewy", "Kettle Boiled", "Bakery Style", "Hand Rolled", "Oven Baked",
+        "New York Style", "Chewy", "Kettle Boiled", "Bakeshop Style", "Hand Rolled", "Oven Baked",
         "Breakfast",
     ),
     "Flatbreads": (
