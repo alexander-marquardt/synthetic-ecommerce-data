@@ -23,7 +23,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import export, image_release, kit, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    export,
+    image_release,
+    kit,
+    kit_sports,
+    scale,
+)
 
 #: Each (product type, shape) this test holds, and the fewest SKUs the built templates hold of
 #: it, so an emptied type cannot pass unseen.
@@ -156,3 +162,21 @@ def test_mirrored_goggle_lenses_are_dark_and_clear_ones_pale():
     clear, mirrored = _svg("swim_goggles", lens="clear"), _svg("swim_goggles", lens="mirrored")
     assert "#cfe8f5" in clear and "#4b5d78" not in clear
     assert "#4b5d78" in mirrored and "#cfe8f5" not in mirrored
+
+
+def _football(base: str, panels: str) -> str:
+    return kit.render("football", kit.Fill("solid", base, base), params={"panels": panels})
+
+
+def test_a_black_classic_ball_draws_pale_pentagons_and_a_white_one_ink_ones():
+    def panels(base: str) -> set[str]:
+        svg = _football(base, "classic")
+        return set(re.findall(r'<path d="[^"]+" fill="([^"]+)"[^>]*class="panel"', svg))
+
+    assert panels("#000000") == {kit_sports.PAPER2}
+    assert panels("#ffffff") == {kit_sports.INK}
+
+
+def test_a_modern_balls_seams_are_a_shade_of_its_own_color():
+    seam = re.search(r'stroke="([^"]+)"[^>]*class="seam"', _football("#3366cc", "modern"))
+    assert seam.group(1) == kit_sports._shade("#3366cc", 0.6)
