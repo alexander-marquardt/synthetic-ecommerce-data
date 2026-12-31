@@ -29,7 +29,7 @@ ROWS = (
     _patch("IOPHRT", "Embroidered Heart Iron-On Patch", cs.BOBBINMERE, "Heart", "Polyester", 7, 4.0,
            "A stitched heart with a heat-set glue back, for jeans, jackets and school bags.", (cs.RED, cs.PINK, cs.WHITE)),
     _patch("IOPFLW", "Embroidered Flower Iron-On Patch", cs.PURLWICK, "Flower", "Polyester", 7, 4.0,
-           "A stitched five-petal flower with a heat-set glue back, for clothes and bags.", (cs.WHITE, cs.PINK, cs.BLUE)),
+           "A stitched flower of five rounded parts with a heat-set glue back, for clothes and bags.", (cs.WHITE, cs.PINK, cs.BLUE)),
     _patch("IOPRPR", "Denim Repair Iron-On Patch", cs.BOBBINMERE, "Repair", "Denim", 12, 6.0,
            "A square of twill cloth with a heat-set glue back, to mend a torn knee or elbow from the inside or the outside.",
            (cs.BLUE, cs.BLACK, cs.GREY)),
