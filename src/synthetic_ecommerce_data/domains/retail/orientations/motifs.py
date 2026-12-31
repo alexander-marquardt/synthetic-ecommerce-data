@@ -1,6 +1,6 @@
 """The orientation of each shape ``kit_motifs.py`` registers (#1045)."""
 
-ANY: tuple[str, ...] = ("lemon", "orange", "screw", "snowflake")
+ANY: tuple[str, ...] = ("lemon", "orange", "screw")
 UPRIGHT: tuple[str, ...] = (
     "apple",
     "bird",
@@ -17,6 +17,7 @@ UPRIGHT: tuple[str, ...] = (
     "mushroom",
     "pumpkin",
     "screwdriver",
+    "snowflake",
     "star",
     "strawberry",
     "tulip",
