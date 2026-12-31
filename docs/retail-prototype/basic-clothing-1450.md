@@ -36,7 +36,10 @@ shapes registers the part it draws, beside the shapes in `kit_basic_clothing.py`
 of kids' underwear, baby trousers and girls' skirts, the romper's tie belt, the leotard's neck
 trim and the overalls' bib pocket. Snow trousers are winter sports
 gear, so they carry two authored decoys instead, as Sports & Outdoors types do: a class 4 that
-names a jacket, and a class 6 whose range name holds a color word they are not sold in.
+names a jacket, and a class 6 whose range name holds a color word they are not sold in. Like every
+Sports & Outdoors type (gen#368), they also get two class 8 decoys from other departments, a cushion
+and a tote bag printed with snow trousers (`feature_decoys/basic_clothing_1450.py`). Their row is
+in `docs/retail-sports-tree.md`.
 
 ## Pictures
 
