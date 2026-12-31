@@ -379,6 +379,10 @@ SPLIT_ORACLE: tuple[tuple[str, str, str | None, dict[str, Any]], ...] = (
     ("Thread Size", "#10", None, {"value": "#10", "unit_code": "INH", "value_canonical": 4.826}),
     # A bare number whose unit nothing states stays text: no unit is guessed.
     ("Thread Pitch", "32", None, {"value": "32"}),
+    # ``m`` is read only where the generator names metres: a tape's length (gen#1514),
+    # never a retail plant's size word "1.2 m" beside "60 cm".
+    ("Length", "5 m", "MTR", {"value": "5", "unit_code": "MTR", "value_canonical": 5000.0}),
+    ("Size", "1.2 m", None, {"value": "1.2 m"}),
 )
 
 
@@ -397,7 +401,7 @@ _ORACLE_NUMBER = (
     r"|[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
 )
 _ORACLE_SPELLING = re.compile(
-    rf"^(?P<number>{_ORACLE_NUMBER})(?:\s*(?P<suffix>lbf|lb|in\.|in|mm|ft|oz|Degrees|\"))?$"
+    rf"^(?P<number>{_ORACLE_NUMBER})(?:\s*(?P<suffix>lbf|lb|in\.|in|mm|m|ft|oz|Degrees|\"))?$"
 )
 ORACLE_UNIT_FOR_SUFFIX = {
     '"': "INH",
@@ -405,6 +409,8 @@ ORACLE_UNIT_FOR_SUFFIX = {
     "in.": "INH",
     "mm": "MMT",
     "ft": "FOT",
+    # Metres: only a tape's length publishes one in the industrial catalog (gen#1514).
+    "m": "MTR",
     "Degrees": "DD",
     "oz": "ONZ",
     "lbf": "C78",

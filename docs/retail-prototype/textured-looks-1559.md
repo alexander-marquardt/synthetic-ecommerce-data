@@ -13,6 +13,13 @@ is Socks, Sweatshirt and Foundation; slice 3 is Brogues, Running Shoes, Lipstick
   color. An apple or an olive tree bears its fruit. Three trees are wrapped in sacking and
   tied with twine (`wrap="hessian"`): the olive tree sold in a hessian gift bag and the two apple
   trees sent bare root, which have no pot. The others stand in an open pot of soil.
+- **Socks**: knitted crew socks with rows of stitches down the leg and round the foot, a ribbed cuff,
+  folds at the ankle, and a heel and toe patch. A pack still fans one sock for each pair. Seven pairs
+  sweep 64 degrees, not 96, so each sock is drawn larger.
+- **Sweatshirt**: laid flat, with long set-in sleeves, folds, and a ribbed collar, cuffs and hem.
+- **Foundation**: the shade behind a thick glass wall and base, beside the carton it is sold in. The
+  carton carries the line's emblem and the shade as a dot. The bottle's form, top and emblem are
+  still its line's (`pack_looks.py`).
 
 | Category | Fill before | Fill now |
 | --- | --- | --- |
@@ -20,16 +27,23 @@ is Socks, Sweatshirt and Foundation; slice 3 is Brogues, Running Shoes, Lipstick
 | Cake, single | 39% | 63% |
 | Cake, pack of 6 | 59% | 68% |
 | Plant | 14% to 38% | 61% to 67% |
+| Socks | 16% to 57% | 51% to 66% |
+| Sweatshirt | 21% to 56% | 71% to 78% |
+| Foundation | 12% to 36% | 58% to 76% |
 
-Every T-Shirt and Cake picture was flat before, and 45 of the 47 Plant pictures. None is now. The
+Every T-Shirt and Cake picture was flat before, 45 of the 47 Plant pictures, and
+every Socks, Sweatshirt and Foundation picture. None is now. The
 fill is measured on the plain sheet, over every SKU of the built templates.
 
-![Pictures of the three categories, before (top) and after (bottom)](../images/textured-looks-1559.png)
+![T-Shirt, Cake and Plant, before (top) and after (bottom)](../images/textured-looks-1559.png)
+
+![Socks, Sweatshirt and Foundation, before (top) and after (bottom)](../images/textured-looks-1559-slice-2.png)
 
 ## A look: one category of a shared shape
 
 A Tee is drawn by the same `tshirt` shape as a T-Shirt, and a Festive Bake by the same `cake` as a
-Cake. Those two keep their flat drawing until their own issues redraw them (gen#1189, gen#1195).
+Cake. Those two keep their flat drawing until their own issues redraw them (gen#1189, gen#1195). So do a
+Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bottle`.
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
 the drawing's params, and `kit.render` then draws `kit_textured.DRAWINGS[look]`. The shape keeps its
 name, so its named parts, print place and film emblem still apply. A look that draws a named part
@@ -39,7 +53,10 @@ follows the rib.
 Only Plant is drawn by `potted_tree`, so that shape is redrawn itself and needs no look.
 
 The smallest T-Shirt and the smallest potted tree are drawn at 86/90 of the largest
-(`textured_looks.BOTTOMS`, `size_ladder.BOTTOMS`), so no size falls under the floor.
+(`textured_looks.BOTTOMS`, `size_ladder.BOTTOMS`), so no size falls under the floor. The smallest
+Sweatshirt is drawn at 86/90 too, and the smallest Socks at 88/90. A Foundation line's sizes
+are drawn between 0.92 and 1.0 (`textured_looks.PACK_BOTTOMS`), each at a scale of its own.
 
-`tests/test_textured_looks_1559.py` holds every SKU to a highlight, a shadow and 50%, and Tee's and
-Festive Bake's pictures to the bytes they had before.
+`tests/test_textured_looks_1559.py` holds every SKU to a highlight, a shadow and 50%, and the
+pictures of Tee, Festive Bake, Jumper, Foot Cream, Skin Tint and Body Lotion to the bytes they had
+before.
