@@ -29,6 +29,8 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     jar_goods_looks,
     kit,
     kit_dry_jar_parts,
+    kit_jar_goods,
+    kit_jar_scents,
     kit_packs,
     orientation,
     scale,
@@ -269,3 +271,41 @@ def test_a_mark_is_drawn_round_its_place():
     assert len(points) == 5
     assert max(abs(x - 100) for x, _ in points) < 8 and max(abs(y - 50) for _, y in points) < 8
     assert min(x for x, _ in points) < 100 < max(x for x, _ in points)
+
+
+def test_the_two_kits_draw_every_look_and_share_none():
+    goods, scents = set(kit_jar_goods.DRAWINGS), set(kit_jar_scents.DRAWINGS)
+    assert goods and scents and not goods & scents
+    assert goods | scents == set(jar_goods_looks.drawings())
+    assert set(kit_jar_goods.FLAVORS) == {look for look in goods if look.startswith("baby food")}
+
+
+@pytest.mark.parametrize("emblem", ["banana", "carrot", "porridge", "pear"])
+def test_each_flavor_of_baby_food_prints_its_own_picture(emblem):
+    titles = {"banana": "Mango", "carrot": "Carrot", "porridge": "Porridge", "pear": "Pear"}
+    rec = _record("Baby Food", titles[emblem])
+    look = textured_looks.look(rec)
+    assert look in kit_jar_goods.FLAVORS
+    picture = "".join(kit_jar_goods.FLAVORS[look](200, 218))
+    svg = _svg(rec, rec["skus"][0])
+    assert picture in svg
+    others = {name for name in kit_jar_goods.FLAVORS if name != look}
+    assert len(others) == 3
+    assert not any("".join(kit_jar_goods.FLAVORS[o](200, 218)) in svg for o in others)
+
+
+def test_a_candle_prints_a_flame_only_where_it_has_no_word():
+    flame = "".join(kit_jar_scents._emblem(200, 253))
+    seen = set()
+    for rec in _records("Scented Candle"):
+        if textured_looks.look(rec) == "jar candle":
+            svg = _svg(rec, rec["skus"][0])
+            seen.add((bool(rec["drawing"].get("label")), flame in svg))
+    assert seen == {(True, False), (False, True)}
+
+
+def test_lavender_buds_are_only_in_the_lavender_soak():
+    seen = {
+        rec["title"]: 'id="salt-bud-' in _svg(rec, rec["skus"][0]) for rec in _records("Bath Salts")
+    }
+    assert [title for title, buds in seen.items() if buds] == ["Relaxing Bath Salts"]
