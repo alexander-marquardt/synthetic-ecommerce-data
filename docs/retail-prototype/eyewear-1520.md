@@ -78,4 +78,5 @@ protective glasses are filed twice. `tests/test_racket_sports_eyewear_1520.py` p
 sports glasses: about 60 pairs, every one under Sports eyewear, the work-rated ones and only they
 at both protective places. `tests/test_glasses_1520.py` pins the
 prescription and reading glasses: about 150 SKUs each, one path each, five strengths per reading
-pair, and every template SKU textured over half the product area.
+pair, every template SKU textured over half the product area, and each frame shape and rim
+drawn as its own pair.

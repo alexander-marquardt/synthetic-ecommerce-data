@@ -14,7 +14,7 @@ build). Every name here is invented.
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail.type_registry import Option, Row, TypeSpec, a
-from synthetic_ecommerce_data.domains.retail.type_specs.prescription_glasses import BLACK, GREY, NAVY, RED
+from synthetic_ecommerce_data.domains.retail.type_specs.prescription_glasses import BLACK, GREEN, GREY, NAVY, RED
 
 PATH = ("Eyewear", "Glasses", "Reading Glasses")
 STRENGTHS = ("+1.00", "+1.50", "+2.00", "+2.50", "+3.00")
@@ -52,5 +52,8 @@ SPEC = TypeSpec(
         _r("RDGOHE", "Oval", "Half-Eye", _P, 11.0,
            "Light oval half-eye readers that sit low on the nose, in five strengths, with a hard case.",
            (RED,)),
+        _r("RDGCFF", "Cat-Eye", "Full-Frame", _P, 15.0,
+           "Cat-eye reading glasses with upswept corners and spring hinges, in five strengths, with a hard case.",
+           (GREEN,)),
     ),
 )  # fmt: skip

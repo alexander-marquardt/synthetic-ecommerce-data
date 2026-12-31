@@ -17,7 +17,7 @@ import pytest
 
 from retail_ceiling import ceiling_build
 from synthetic_ecommerce_data.core import standard
-from synthetic_ecommerce_data.domains.retail import image_release, real_classes, scale
+from synthetic_ecommerce_data.domains.retail import image_release, kit, real_classes, scale
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
@@ -27,7 +27,9 @@ READING = ("Eyewear", "Glasses", "Reading glasses")
 FLOOR = 0.50
 STRENGTHS = ["+1.00", "+1.50", "+2.00", "+2.50", "+3.00"]
 #: Product type -> the SKUs its built templates hold at least, so an emptied type cannot pass.
-FEWEST = {"Prescription Glasses": 18, "Reading Glasses": 40}
+FEWEST = {"Prescription Glasses": 18, "Reading Glasses": 50}
+#: Every lens shape ``spectacles`` draws, each its own outline.
+FRAMES = ["round", "oval", "square", "rectangle", "cat-eye", "browline"]
 
 
 @pytest.fixture(scope="module")
@@ -91,3 +93,15 @@ def test_every_sku_is_textured_and_fills_half_the_product_area(ptype: str) -> No
                 short.append((sku["sku"], got))
     assert checked >= FEWEST[ptype], (ptype, checked)
     assert short == [], f"{len(short)} of {checked} {ptype} SKUs: {short[:3]}"
+
+
+def test_each_frame_shape_and_rim_draws_its_own_pair() -> None:
+    assert "spectacles" in kit.shapes(), "no spectacles shape is registered"
+    fill = kit.Fill("solid", "#26406b", "#ffffff")
+    drawn = {
+        (frame, rim): kit.render("spectacles", fill, params={"frame": frame, "rim": rim})
+        for frame in FRAMES
+        for rim in ("full", "half")
+        if (frame, rim) != ("browline", "half")  # the brow bar is a full rim's; a half-eye has its own
+    }
+    assert len(set(drawn.values())) == len(drawn), "two frame shapes or rims draw the same pair"
