@@ -3,10 +3,10 @@
     "price_pins": {}
   },
   "hundred_k": {
-    "lines": 54139,
+    "lines": 54742,
     "price_pins": {},
     "release_lines": 39000,
-    "skus": 186243,
+    "skus": 187359,
     "skus_by_type": {
       "abrasive_flap_disc": 2398,
       "anaerobic_threadlockers": 2,
@@ -91,6 +91,7 @@
       "hose_clamps": 2,
       "household_tool_sets": 394,
       "induction_heaters": 2,
+      "insulated_work_gloves": 343,
       "key_stock": 1000,
       "keyed_padlocks": 2,
       "kit_assortment": 742,
@@ -180,6 +181,7 @@
       "wedge_anchors": 2,
       "wheel_depressed_center": 10149,
       "wheel_mandrels": 2,
+      "work_gloves": 773,
       "wrench_organizers": 2,
       "zerk_grease_fittings": 2
     }
