@@ -51,11 +51,13 @@ that names their head noun, so `Eyewear` does not hold three `... glasses` sibli
 
 | Type | Path | Title | SKU axis |
 | --- | --- | --- | --- |
-| `Prescription Glasses` | `Eyewear > Glasses > Prescription glasses` | shape, material: `Round Acetate Prescription Glasses` | frame color |
-| `Reading Glasses` | `Eyewear > Glasses > Reading glasses` | shape, style: `Oval Half-Eye Reading Glasses` | color in five strengths, `+1.00` to `+3.00` (`lens_strength`) |
+| `Prescription Glasses` | `Eyewear > Glasses > Prescription glasses` | shape: `Round Prescription Glasses` | frame color |
+| `Reading Glasses` | `Eyewear > Glasses > Reading glasses` | style: `Half-Eye Reading Glasses` | color in five strengths, `+1.00` to `+3.00` (`lens_strength`) |
 
 Both are derivable, so the ceiling build holds about 150 SKUs of each, the unit the issue counts
-in (a search lists one SKU per document). A prescription frame states its `frame_width`
+in (a search lists one SKU per document). A derived style varies only what its title shows, so the
+title holds one value: a frame's material and a reader's shape are attributes, kept from the
+template. A prescription frame states its `frame_width`
 (`Narrow`, `Medium`, `Wide`) and `lens_type: Prescription`. The build record's department is
 `Health`, where a pharmacy sells reading glasses; it classifies the record only (brand pools,
 rates), and the document's department is the path's top level. Their three invented brands are on

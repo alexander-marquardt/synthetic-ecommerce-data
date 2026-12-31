@@ -4,8 +4,9 @@ Ready-made readers, sold by strength: every pair comes in five, +1.00 to +3.00, 
 (``lens_strength``). A pair is a frame shape (``frame_shape``) in a style: ``Full-Frame`` rings
 each lens, ``Half-Eye`` is a shallow lens to look over (the drawing's ``rim``). Drawn by
 ``spectacles`` (:mod:`prescription_glasses`), in its open hard case. A breadth type:
-``derivable`` True, so the scaled build draws more pairs by the shape and the style the titles
-show. Every name here is invented.
+``derivable`` True, so the scaled build draws more pairs by the style the title shows; the shape
+is not in the title, so a derived pair keeps its template's (about 150 SKUs at the ceiling
+build). Every name here is invented.
 """
 
 # ruff: noqa: E501 -- data rows read better whole than wrapped (prototype only).
@@ -26,7 +27,7 @@ def _r(code: str, frame: str, style: str, brand: str, price: float, desc: str, c
         a("lens_type", "Lens type", "Reading"), a("audience", "Audience", "Unisex"),
     )  # fmt: skip
     rim = "half" if style == "Half-Eye" else "full"
-    return Row(code, f"{frame} {style} Reading Glasses", brand, "Health", PATH, "Reading Glasses", price,
+    return Row(code, f"{style} Reading Glasses", brand, "Health", PATH, "Reading Glasses", price,
                "spectacles", desc, colors, attrs, tuple((s, price) for s in STRENGTHS), size_key="strength",
                params=(("frame", frame.lower()), ("rim", rim)))  # fmt: skip
 

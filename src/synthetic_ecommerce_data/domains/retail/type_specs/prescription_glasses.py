@@ -4,8 +4,9 @@ Frames sold to take the shopper's own prescription lenses: the first glasses who
 is Eyewear, so the department holds primary paths as well as further ones. A frame is a shape
 (``frame_shape``, the drawing's ``frame``) in a material (``frame_material``), and states its
 width (``frame_width``) and that it takes prescription lenses. The SKU axis is the frame color.
-A breadth type: ``derivable`` True, so the scaled build draws more frames by the shape and the
-material the titles show.
+A breadth type: ``derivable`` True, so the scaled build draws more frames by the shape the title
+shows; the material is not in the title, so a derived frame keeps its template's. The ceiling
+build holds about 150 SKUs, the unit gen#1520 counts in.
 
 The drawing, ``spectacles``, is shared with the reading glasses (:mod:`reading_glasses`). It draws
 the textured style of gen#1559: the pair stands in front of its open hard case, both shaded, so a
@@ -144,7 +145,7 @@ def _r(code: str, frame: str, material: str, width: str, brand: str, price: floa
         a("frame_width", "Frame width", width), a("lens_type", "Lens type", "Prescription"),
         a("audience", "Audience", "Unisex"),
     )  # fmt: skip
-    return Row(code, f"{frame} {material} Prescription Glasses", brand, "Health", PATH, "Prescription Glasses", price,
+    return Row(code, f"{frame} Prescription Glasses", brand, "Health", PATH, "Prescription Glasses", price,
                "spectacles", desc, colors, attrs, params=(("frame", frame.lower()), ("rim", "full")))  # fmt: skip
 
 

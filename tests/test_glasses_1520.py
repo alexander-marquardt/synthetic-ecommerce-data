@@ -26,6 +26,8 @@ PRESCRIPTION = ("Eyewear", "Glasses", "Prescription glasses")
 READING = ("Eyewear", "Glasses", "Reading glasses")
 FLOOR = 0.50
 STRENGTHS = ["+1.00", "+1.50", "+2.00", "+2.50", "+3.00"]
+#: Product type -> the SKUs its built templates hold at least, so an emptied type cannot pass.
+FEWEST = {"Prescription Glasses": 18, "Reading Glasses": 40}
 
 
 @pytest.fixture(scope="module")
@@ -77,7 +79,7 @@ def test_every_reading_pair_comes_in_five_strengths(documents: list[dict]) -> No
         assert sorted(got) == STRENGTHS, (doc["title"], got)
 
 
-@pytest.mark.parametrize("ptype", ["Prescription Glasses", "Reading Glasses"])
+@pytest.mark.parametrize("ptype", FEWEST)
 def test_every_sku_is_textured_and_fills_half_the_product_area(ptype: str) -> None:
     short, checked = [], 0
     for rec in _templates(ptype):
@@ -87,5 +89,5 @@ def test_every_sku_is_textured_and_fills_half_the_product_area(ptype: str) -> No
             checked += 1
             if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
                 short.append((sku["sku"], got))
-    assert checked >= 30, (ptype, checked)
+    assert checked >= FEWEST[ptype], (ptype, checked)
     assert short == [], f"{len(short)} of {checked} {ptype} SKUs: {short[:3]}"
