@@ -21,9 +21,26 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    export,
+    house_styles,
+    image_release,
+    kit,
+    kit_night_lights,
+    kit_play_figures,
+    kit_play_parts,
+    kit_play_vehicles,
+    light_figure_looks,
+    orientation,
+    pack_copies,
+    scale,
+    sheet_extent,
+    textured_looks,
+)
 
 FLOOR = 0.50
+#: A lamp's light on what is round it, which is not the product, so the fill leaves it out.
+HALO = re.compile(r'<path class="halo"[^>]*/>')
 COLOR = re.compile(r"#[0-9a-f]{6}")
 #: (product type, shape) -> the (products, SKUs) its built templates hold at least, so an emptied
 #: type cannot pass unseen.
@@ -80,7 +97,7 @@ def test_every_sku_is_textured_and_fills_half_the_product_area(ptype, shape):
     for rec in recs:
         assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
-            got = pf.measure(_svg(rec, sku), pf.TURN_AREA)
+            got = pf.measure(HALO.sub("", _svg(rec, sku)), pf.TURN_AREA)
             checked += 1
             if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
                 short.append((rec["title"], sku["sku"], got))
@@ -111,3 +128,153 @@ def test_another_type_of_the_shape_keeps_its_pictures(ptype, shape):
         for sku in rec["skus"]:
             digest.update(image_release.render(rec, sku, styled=False))
     assert digest.hexdigest()[:40] == KEPT[ptype, shape]
+
+
+def test_every_look_is_drawn_by_a_product_and_no_two_shapes_share_one():
+    owners = collections.defaultdict(set)
+    for ptype, shape in FEWEST:
+        for rec in _records(ptype, shape):
+            spec = export.drawing_spec(rec, rec["skus"][0])
+            owners[spec.get("params", {}).get("look")].add((ptype, shape))
+    assert set(owners) == set(light_figure_looks.drawings())
+    assert {look: own for look, own in owners.items() if len(own) > 1} == {}
+
+
+@pytest.mark.parametrize(
+    ("ptype", "shape", "title", "look"),
+    [
+        ("Night Light", "star", "Rechargeable Star Lantern", "star lantern"),
+        ("Night Light", "star", "Rechargeable Star Night Light", "star lamp"),
+        ("Night Light", "star", "Potting Shed Star Night Light", "star plug light"),
+        ("Toy Figure", "cat", "Wooden Cat Ornament Figure", "wooden cat"),
+        ("Toy Figure", "cat", "Resin Cat Figure", "resin cat"),
+        ("Toy Figure", "dinosaur", "Dinosaur Figure", "painted T. rex"),
+        ("Toy Vehicle", "car", "Die-Cast Cars, Pack of 3", "die-cast car"),
+        ("Toy Vehicle", "car", "Wooden Racing Cars, Pack of 3", "wooden racing car"),
+        ("Soft Toy", "cat", "Plush Cat Soft Toy", None),
+        ("Night Light", "lamp", "Night Light", None),
+    ],
+)
+def test_a_look_is_read_from_the_type_the_shape_and_the_title(ptype, shape, title, look):
+    rec = {"product_type": ptype, "title": title, "drawing": {"shape": shape}}
+    assert textured_looks.look(rec) == look
+
+
+def test_only_a_night_light_that_states_its_power_carries_it():
+    found = {
+        rec["title"]: textured_looks.params(rec)
+        for ptype, shape in FEWEST
+        for rec in _records(ptype, shape)
+    }
+    assert found["USB-Powered Dinosaur Night Light"]["power"] == "USB-Powered"
+    assert set(found["Dinosaur Night Light"]) == {"look"}
+    assert set(found["Dinosaur Figure"]) == {"look"}
+
+
+def test_a_usb_dinosaur_shows_its_lead_and_three_levels():
+    svgs = {rec["title"]: _svg(rec, rec["skus"][0]) for rec in _records("Night Light", "dinosaur")}
+    lead = f'stroke="{kit_night_lights.CORD}"'
+    level = f'fill="{kit_night_lights.ON}"'
+    assert (svgs["USB-Powered Dinosaur Night Light"].count(level)) == 2
+    assert lead in svgs["USB-Powered Dinosaur Night Light"]
+    assert lead not in svgs["Dinosaur Night Light"] and level not in svgs["Dinosaur Night Light"]
+
+
+@pytest.mark.parametrize(("ptype", "shape"), FEWEST)
+def test_every_picture_stays_on_the_sheet_and_clear_of_its_logo(ptype, shape):
+    checked = 0
+    for rec in _records(ptype, shape):
+        style = house_styles.HOUSE_STYLES[rec["brand"]]
+        top, bottom = house_styles.reach(style, rec["brand"])
+        assert orientation.drawn_angle(rec) == 0, rec["title"]
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        for sku in rec["skus"]:
+            assert sheet_extent.overrun(_svg(rec, sku)) == 0, rec["title"]
+            svg = _svg(rec, sku, styled=True)
+            defs = svg[svg.index("<defs>") : svg.index("</defs>") + 7] if "<defs>" in svg else ""
+            product = svg[svg.index('<g class="product"') : svg.index('<g class="brand">')]
+            box = sheet_extent.reach(
+                f'<svg xmlns="http://www.w3.org/2000/svg">{defs}{product}</svg>'
+            )
+            assert box is not None, rec["title"]
+            assert min(box) >= 0 and max(box) <= kit.SIZE, (rec["title"], box)
+            if style.mark != house_styles.NO_MARK:
+                assert box[1] >= top - 0.06, (rec["title"], box, top)
+                assert box[3] <= kit.SIZE - bottom + 0.06, (rec["title"], box, bottom)
+            checked += 1
+    assert checked >= FEWEST[ptype, shape][1]
+
+
+@pytest.mark.parametrize(("ptype", "shape"), FEWEST)
+def test_every_product_shows_its_color_and_its_label(ptype, shape):
+    checked = 0
+    for rec in _records(ptype, shape):
+        label = rec["drawing"].get("label")
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        for sku in rec["skus"]:
+            svg = _svg(rec, sku)
+            base = image_release.colorway_drawing(rec, sku)["base"]
+            assert f'fill="{base}"' in svg, (rec["title"], base)
+            assert not label or f">{label}</text>" in svg, (rec["title"], label)
+            checked += 1
+    assert checked >= FEWEST[ptype, shape][1]
+
+
+@pytest.mark.parametrize("draw", [kit_play_vehicles.taxi, kit_play_vehicles.tow_truck])
+def test_a_vehicle_with_no_label_prints_no_word(draw):
+    assert "<text" not in "".join(draw("#c8312e", kit.Fill(), None))
+    assert ">Cab</text>" in "".join(draw("#c8312e", kit.Fill(), "Cab"))
+
+
+def test_only_a_night_light_is_lit_from_inside():
+    lit = 'fill="url(#play-glow)"'
+    lamps, others = kit_night_lights.DRAWINGS, kit_play_figures.DRAWINGS
+    others = others | kit_play_vehicles.DRAWINGS
+    assert lamps and all(lit in "".join(d("#8fb8de", kit.Fill(), None)) for d in lamps.values())
+    assert others and not any(
+        lit in "".join(d("#8fb8de", kit.Fill(), None)) for d in others.values()
+    )
+
+
+@pytest.mark.parametrize("count", [3, 5])
+@pytest.mark.parametrize("height", [200.0, 300.0])
+def test_a_pack_of_cars_is_spread_until_it_is_the_shape_of_the_sheet(count, height):
+    laid = pack_copies._risen(count, 340.0, height)
+    assert len(laid) == count and laid[0][1] == 0
+    wide = max(x + s * 170 for x, _, s in laid) - min(x - s * 170 for x, _, s in laid)
+    tall = -min(y - s * height for _, y, s in laid)
+    x0, y0, x1, y1 = pack_copies.AREA
+    step = -laid[1 if count == 3 else 2][1] / height
+    assert step <= pack_copies.MOST_RISE + 1e-9
+    if step < pack_copies.MOST_RISE - 1e-9:
+        assert tall / wide == pytest.approx((y1 - y0) / (x1 - x0))
+
+
+def test_a_flat_or_a_tall_item_keeps_to_the_least_and_the_most_step():
+    flat, tall = pack_copies._risen(3, 340.0, 60.0), pack_copies._risen(3, 100.0, 300.0)
+    assert flat[1][1] == pytest.approx(-pack_copies.MOST_RISE * 60)
+    assert tall == pack_copies.places(3, 100.0, 300.0)
+
+
+def test_an_outline_passes_through_its_points_and_a_doubled_one_is_a_corner():
+    square = [(0, 0), (0, 0), (90, 0), (90, 0), (90, 90), (90, 90), (0, 90), (0, 90)]
+    corners = "M0,0 C0.0,0.0 90.0,0.0 90,0 C90.0,0.0 90.0,90.0 90,90 "
+    assert kit_play_parts.blob(*square) == (
+        corners + "C90.0,90.0 0.0,90.0 0,90 C0.0,90.0 0.0,0.0 0,0 Z"
+    )
+    smooth = kit_play_parts.blob((0, 0), (60, 0), (60, 60), (0, 60))
+    assert smooth.startswith("M0,0 C10.0,-10.0 50.0,-10.0 60,0 ")
+
+
+@pytest.mark.parametrize(
+    ("d", "box"),
+    [
+        (kit_play_parts.oval(50, 40, 20, 10), (30, 30, 70, 50)),
+        (kit_play_parts.box(10, 20, 30, 40, 5), (10, 20, 40, 60)),
+        (kit_play_parts.drum(50, 20, 30, 40, 6), (20, 20, 80, 66)),
+        (kit_play_parts.star(100, 100, 50, 25, 0.0), (52.4, 50, 147.6, 140.5)),
+    ],
+)
+def test_a_part_reaches_as_far_as_its_sizes_say(d, box):
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg"><path d="{d}"/></svg>'
+    assert sheet_extent.reach(svg) == pytest.approx(box, abs=0.06)
