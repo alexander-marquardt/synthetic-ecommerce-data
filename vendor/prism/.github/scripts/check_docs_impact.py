@@ -53,10 +53,11 @@ buys here, measured against the live renderer on 2026-10-01 and pinned in
 * the template placeholder ``<reason>`` is stripped by GitHub's sanitiser, so a
   body that copied the form without filling it in renders an EMPTY reason and
   reds;
-* a line inside a blockquote or a ``<details>`` block is not read at all
-  (:data:`UNREAD_TAGS`, #9921): a quoted line is another pull request's
-  declaration, not this one's, and a collapsed one hides from the reviewer who
-  judges its reason. Neither satisfies the check, and neither can malform it.
+* a line inside a blockquote, a ``<details>`` block or struck-through text
+  is not read at all (:data:`UNREAD_TAGS`, #9921, #11714): a quoted line is
+  another pull request's declaration, not this one's, a collapsed one hides
+  from the reviewer who judges its reason, and a struck one is withdrawn. None
+  satisfies the check, and none can malform it.
 
 A declaration is a line that OPENS with ``Docs-Impact:`` inside a rendered
 paragraph or list item. A sentence that merely mentions the label mid-line is
@@ -67,7 +68,7 @@ What this check CANNOT see -- the forcing function, not the truth check
 * **WHICH doc should have changed.** Any change under a docs surface satisfies
   it: a one-word edit to an unrelated chapter turns it green.
 * **Whether the changed doc is now TRUE.** It reads paths, never content. Truth
-  stays a review obligation (``CONTRIBUTING_REVIEW.md``), and the #8483
+  stays a review obligation (``contributing/review.md``), and the #8483
   validation -- executable examples, generated reference -- is what makes parts
   of it mechanical.
 * **Whether a ``Docs-Impact: none`` reason is true.** The reason is a claim a
@@ -188,7 +189,6 @@ DOCS_SURFACE_GLOBS: tuple[str, ...] = (
     "docs/**",
     "contributing/**",
     "CONTRIBUTING.md",
-    "CONTRIBUTING_REVIEW.md",
     *INTEGRATOR_DOC_GLOBS,
     "packages/prism-engine/customization.schema.json",
 )
@@ -230,10 +230,12 @@ _HAS_CONTENT_RE = re.compile(r"[^\W_]")
 #: with no paragraph inside, so skipping ``code`` inside a block covers both.)
 _CODE_TAGS = frozenset({"code", "pre"})
 
-#: Elements whose text is not read for a declaration at all, wherever they sit
-#: (#9921): a blockquote quotes someone else's line, and ``<details>`` renders
-#: collapsed, out of the sight of the reviewer who judges the reason.
-UNREAD_TAGS = frozenset({"blockquote", "details"})
+#: Elements whose text is not read for a declaration at all, wherever they sit:
+#: a blockquote quotes someone else's line, ``<details>`` renders collapsed, out
+#: of the sight of the reviewer who judges the reason (#9921), and ``del``,
+#: ``s`` and ``strike`` are the author's withdrawal. The one set every
+#: body-reading gate imports, never a copy that drifts (#11714).
+UNREAD_TAGS = frozenset({"blockquote", "details", "del", "s", "strike"})
 
 #: Elements whose own lines are read for a declaration.
 _BLOCK_TAGS = frozenset({"p", "li"})
@@ -436,9 +438,9 @@ def labelled_lines(
     the same way for the same reasons.
 
     ``skip`` names further tags whose text is not read at all, wherever they
-    sit: a gate that treats quoted or struck-through text as not declared
-    passes ``blockquote`` and ``del``. The default reads everything outside
-    code; the docs-impact gate passes :data:`UNREAD_TAGS`.
+    sit. The default reads everything outside code; the docs-impact and
+    process-guard gates both pass :data:`UNREAD_TAGS` (quoted, collapsed or
+    struck-through text is not declared, #11714).
 
     ``spans`` keeps the text of an inline code span in ``rest`` (never in the
     label: a line that opens in a span is not labelled), for a line whose value
@@ -674,7 +676,7 @@ def main(
             "  remedy: update the docs that describe this behaviour in this PR "
             "(docs/, contributing/, CONTRIBUTING.md, an integrator README, or "
             "the generated reference), OR add a line to the PR body, outside "
-            "code, a blockquote and a <details> block, reading "
+            "code, a blockquote, a <details> block and struck-through text, reading "
             "'Docs-Impact: none — <why no doc describes this change>'. The "
             "reason is reviewed as a claim. Editing the body re-runs this "
             f"check.\n  shape (state your own reason): {example_line(verdict.served[0])}\n  rule: CONTRIBUTING.md -> 'Docs travel with the code'.\n"
