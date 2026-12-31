@@ -53,7 +53,7 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     register,
 )
 from synthetic_ecommerce_data.domains.retail.kit_appliances import _shadow
-from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
+from synthetic_ecommerce_data.domains.retail.kit_furniture import _area, _dim, _lit
 from synthetic_ecommerce_data.domains.retail.kit_sports import (
     FABRIC_DARK,
     POLE,
@@ -300,15 +300,17 @@ def bbq(paint: str, fill: Fill, label: str | None, kind: str = "kettle", burners
     out = [_shadow(200, 348, 168)]
     if kind == "barrel":
         out += [
-            pt.mark("legs", _bar(96, 254, 80, 336, 12, pt.fill("legs", GREASE))),
-            pt.mark("legs", _bar(284, 254, 300, 336, 12, pt.fill("legs", GREASE))),
-            _rect(74, 290, 236, 14, POLE, 3, 2.4),
-            _path("M44,88 L74,88 L74,124 L44,124 Z", dark, 2.4),
-            _rect(306, 170, 66, 92, dark, 10),
-            _path("M60,110 L300,110 Q332,110 332,182 Q332,254 300,254 L60,254 Q28,254 28,182 Q28,110 60,110 Z", paint),
-            _line("M60,110 L60,254 M300,110 L300,254 M28,182 L332,182", 2.4, ' stroke-opacity=".5"'),
-            *_box_light(28, 112, 304, 140),
-            _bar(120, 140, 240, 140, 10, POLE),
+            pt.mark("legs", _bar(96, 268, 80, 336, 12, pt.fill("legs", GREASE))),
+            pt.mark("legs", _bar(284, 268, 300, 336, 12, pt.fill("legs", GREASE))),
+            _rect(74, 292, 236, 14, POLE, 3, 2.4),
+            _path("M44,46 L76,46 L76,92 L44,92 Z", dark, 2.4),
+            _rect(306, 160, 66, 108, dark, 10),
+            # The lid, the drum's upper half, in the paint; the firebox below it a tone darker.
+            _path("M24,172 Q24,268 58,268 L302,268 Q336,268 336,172 Z", _shade(fill.base, 0.2)),
+            _path("M58,76 L302,76 Q336,76 336,172 L24,172 Q24,76 58,76 Z", paint),
+            _line("M58,76 L58,268 M302,76 L302,268", 2.4, ' stroke-opacity=".5"'),
+            *_box_light(24, 78, 312, 188),
+            _bar(120, 118, 240, 118, 10, POLE),
             _ell(80, 336, 16, 16, GREASE, 2.4),
         ]
     elif kind == "kamado":
@@ -319,6 +321,8 @@ def bbq(paint: str, fill: Fill, label: str | None, kind: str = "kettle", burners
             _ell(110, 334, 12, 12, GREASE, 2.4),
             _ell(290, 334, 12, 12, GREASE, 2.4),
             _path("M200,36 Q324,38 332,176 Q334,306 200,314 Q66,306 68,176 Q76,38 200,36 Z", paint),
+            # The base, under the band, a tone darker than the dome.
+            _path("M70,160 Q200,184 330,160 Q334,306 200,314 Q66,306 70,160 Z", _shade(fill.base, 0.2)),
             *_oval_light(200, 176, 132, 138),
             _line("M72,156 Q200,180 328,156", 7, stroke=POLE),
             _path("M176,36 L176,20 L224,20 L224,36", dark, 2.4),
@@ -327,15 +331,15 @@ def bbq(paint: str, fill: Fill, label: str | None, kind: str = "kettle", burners
         ]
     elif kind == "portable":
         out += [
-            pt.mark("legs", _bar(96, 270, 60, 340, 10, pt.fill("legs", GREASE))),
-            pt.mark("legs", _bar(304, 270, 340, 340, 10, pt.fill("legs", GREASE))),
-            _path("M36,200 L364,200 Q352,296 200,302 Q48,296 36,200 Z", dark),
-            _path("M48,204 Q48,72 200,72 Q352,72 352,204 Z", paint),
-            *_oval_light(200, 204, 152, 132, 0.3, 0.0),
-            _dim("M276,90 Q348,120 350,202 L300,202 Q300,140 262,100 Z", 0.2),
-            _lit("M60,212 L340,212 L332,228 L68,228 Z", 0.18),
-            _bar(130, 86, 270, 86, 12, POLE),
-            _bar(352, 196, 372, 196, 10, POLE),
+            pt.mark("legs", _bar(96, 284, 60, 340, 10, pt.fill("legs", GREASE))),
+            pt.mark("legs", _bar(304, 284, 340, 340, 10, pt.fill("legs", GREASE))),
+            _path("M28,198 L372,198 Q360,308 200,314 Q40,308 28,198 Z", dark),
+            _path("M42,202 Q42,52 200,52 Q358,52 358,202 Z", paint),
+            *_oval_light(200, 202, 158, 150, 0.3, 0.0),
+            _dim("M278,74 Q354,110 356,200 L304,200 Q304,130 264,86 Z", 0.2),
+            _lit("M52,210 L348,210 L340,228 L60,228 Z", 0.18),
+            _bar(130, 70, 270, 70, 12, POLE),
+            _bar(358, 194, 380, 194, 10, POLE),
         ]
     elif kind == "gas":
         try:
@@ -368,6 +372,8 @@ def bbq(paint: str, fill: Fill, label: str | None, kind: str = "kettle", burners
             _ell(288, 334, 14, 14, GREASE, 2.4),
             _path("M128,296 L272,296 L262,314 L138,314 Z", POLE, 2.4),
             _ell(200, 168, 144, 132, paint),
+            # The bowl, under the lid's rim, a tone darker than the lid.
+            _path("M56,176 Q200,206 344,176 A144,132 0 0 1 56,176 Z", _shade(fill.base, 0.2)),
             *_oval_light(200, 168, 144, 132),
             _line("M56,176 Q200,206 344,176", 3, ' stroke-opacity=".6"'),
             _bar(170, 160, 230, 160, 10, POLE),
@@ -421,6 +427,9 @@ def garden_hose(paint: str, fill: Fill, label: str | None, style: str = "coiled"
         _fitting(348, 334, 26, 30, pt),
         _line("M362,326 L372,322 M362,342 L372,346", 3),
         _path(_ellipse_d(cx, cy, rx, ry), paint),
+        # Every other turn lies a tone darker, so the coil reads as turns of tube, not one disc.
+        *(_area(_ellipse_d(cx, cy + (1 - f) * 8, rx * f, ry * f), _shade(fill.base, 0.14) if i % 2 == 0 else paint, 1)
+          for i, f in enumerate(COIL_TURNS)),
         *(_line(_ellipse_d(cx, cy + (1 - f) * 8, rx * f, ry * f), 3 if expandable else 2.4, turn) for f in COIL_TURNS),
         _path(_ellipse_d(cx, cy - 4, rx * 0.44, ry * 0.44), _shade(fill.base, 0.4), 2.4),
         _dim(_ellipse_d(cx, cy - 12, rx * 0.36, ry * 0.3), 0.15),

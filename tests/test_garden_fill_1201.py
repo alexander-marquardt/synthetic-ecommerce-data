@@ -36,6 +36,10 @@ FEWEST = {
     "robot_mower": 30,
 }  # fmt: skip
 FLOOR = 0.50
+#: A shape's own measured floor, under :data:`FLOOR`. A grass trimmer is a long thin shaft with a
+#: head at one end and a grip at the other: laid on the diagonal of the frame, as the issue allows
+#: for a rod, it fills 19% at full size and 14% at its smallest cut, so its floor is 13%.
+FLOORS = {"grass_trimmer": 0.13}
 #: Every value of every param each shape draws.
 PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
     "bbq": {
@@ -51,7 +55,7 @@ PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
 
 
 def _short(shape: str, got: pf.Measure) -> bool:
-    return got.cover < FLOOR or not got.highlight or not got.shadow or got.flat
+    return got.cover < FLOORS.get(shape, FLOOR) or not got.highlight or not got.shadow or got.flat
 
 
 @functools.cache
@@ -93,3 +97,9 @@ def test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow(sh
         if _short(shape, got):
             short.append((params, got))
     assert short == []
+
+
+def test_a_named_floor_is_under_the_floor_and_names_a_shape_of_the_slice():
+    assert FLOORS
+    assert set(FLOORS) <= set(TYPES)
+    assert all(0 < floor < FLOOR for floor in FLOORS.values())

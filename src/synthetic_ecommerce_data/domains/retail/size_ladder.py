@@ -61,7 +61,9 @@ __all__ = [
 #: smallest size, and a knitting needle's and a crochet hook's smallest size in millimeters
 #: (#1372), and the smallest size of leggings, joggers, shorts, cycling shorts, a tracksuit, a
 #: skirt, men's pants, trousers, a dress and a shirt dress (#1189), and of a costume and a
-#: tablecloth (#1450), and a potted tree's smallest height (#1559).
+#: tablecloth (#1450), and a potted tree's smallest height (#1559), and a garden hose's shortest
+#: length, a potted herb's smallest pot, a lawn mower's and a grass trimmer's smallest cut and a
+#: barbecue's smallest grill (#1201).
 BOTTOMS: dict[str, float] = {
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
     "skirt": 0.86, "tracksuit": 0.86, "trousers": 0.86, "dress": 0.86, "shirt_dress": 0.86,
@@ -75,6 +77,8 @@ BOTTOMS: dict[str, float] = {
     "brownie_tin": 0.86, "tumbler": 0.86, "travel_cup": 0.86, "microwave": 0.86,
     "house_plant": 0.86, "cut_flowers": 0.86, "crossbody_bag": 0.86, "shoulder_bag": 0.86,
     "messenger_bag": 0.86, "laptop_bag": 0.86, "tablecloth": 0.86, "potted_tree": 0.86,
+    "garden_hose": 0.86, "potted_herb": 0.86, "lawn_mower": 0.86, "grass_trimmer": 0.86,
+    "bbq": 0.86,
 }  # fmt: skip
 
 
