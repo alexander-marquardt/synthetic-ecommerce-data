@@ -390,8 +390,8 @@ def plump(
 ) -> list[str]:
     """A bed pillow from the front: ``kind`` is the fill, which sets the cover's make, and
     ``support`` how far its sides bulge and how deep the gusset below the face stands."""
-    bulge, side = SUPPORT[support]
-    bulge, side = bulge * 1.2, side * 1.5
+    out_by, deep = SUPPORT[support]
+    bulge, side = out_by * 1.2, deep * 1.5
     x0, x1, y0 = 54, 346, 84
     y1 = 330 - side
     if kind in ("memory foam", "cooling gel"):  # a solid block: straight sides, round corners
@@ -466,13 +466,13 @@ def plump(
                 face, "none", 1.2, ' transform="translate(200 210) scale(.92) translate(-200 -210)"'
             )
         )
-        for (x, y), (dx, dy) in (
+        for (px, py), (dx, dy) in (
             ((x0, y0), (-10, -8)),
             ((x1, y0), (10, -8)),
             ((x0, y1), (-10, 8)),
             ((x1, y1), (10, 8)),
         ):
-            out.append(_line(f"M{x},{y} L{x + dx},{y + dy}", 2.0))
+            out.append(_line(f"M{px},{py} L{px + dx},{py + dy}", 2.0))
     out.append(_highlight(f"M{x0 + 34},{y0 + 28} Q150,{y0 + 10} 200,{y0 + 10}", 6, 0.35))
     return out
 
