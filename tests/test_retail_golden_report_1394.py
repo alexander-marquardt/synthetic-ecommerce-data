@@ -32,7 +32,7 @@ NEW = [
 RETITLED = [
     f'{old[0]}: "{old[1]}" -> "{new[1]}"' for old, new in zip(OLD[:2], NEW[:2], strict=True)
 ]
-#: Fixed templates: "bounce" and "giggle" are lead words of the deal, "trampoline" is not.
+#: Fixed templates: "bounce", "giggle" and "pile" are lead words of the deal, "trampoline" is not.
 TEMPLATES = [
     {"title": "Giggle Pile Card Game", "brand": "Pipwick Toys", "attributes": []},
     {"title": "Garden Trampoline", "brand": "Pipwick Toys", "description": "Bounce all day."},
@@ -45,9 +45,9 @@ BARE = re.compile(
 
 @pytest.fixture
 def fixed_deal(monkeypatch, tmp_path) -> None:
-    """The golden build had "giggle" in its texts; the templates now also hold "bounce"."""
+    """The golden build used "giggle" and "pile"; the templates now also use "bounce"."""
     record = tmp_path / "words.txt"
-    record.write_text("giggle\n", encoding="utf-8")
+    record.write_text("giggle\npile\n", encoding="utf-8")
     monkeypatch.setattr(retail_golden, "RECORD", record)
     monkeypatch.setattr(scale, "templates", lambda: TEMPLATES)
 
