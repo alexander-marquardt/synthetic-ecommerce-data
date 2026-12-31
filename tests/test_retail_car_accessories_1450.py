@@ -8,6 +8,8 @@ every example type of the group in a category leaf of its own, and each drawn at
 picture.
 """
 
+# ruff: noqa: E501 -- the example table reads better a type per line than wrapped.
+
 from __future__ import annotations
 
 import collections

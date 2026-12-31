@@ -13,7 +13,12 @@ from dataclasses import replace
 
 from synthetic_ecommerce_data.domains.retail import car_accessories_rows as ca
 from synthetic_ecommerce_data.domains.retail.automotive_fluids_rows import HOLTVANE
-from synthetic_ecommerce_data.domains.retail.automotive_rows import DRAYFIELD, KESTROVA, OSTREL, _decoy
+from synthetic_ecommerce_data.domains.retail.automotive_rows import (
+    DRAYFIELD,
+    KESTROVA,
+    OSTREL,
+    _decoy,
+)
 from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Row, TypeSpec, a
 from synthetic_ecommerce_data.domains.retail.vehicle_parts_rows import OWNED
 
@@ -30,7 +35,7 @@ ROWS = (
     _tape("AUTSHT", "Tail Light Repair Tape Sheets", HOLTVANE, "Sheet", 11.0,
           "Four 6 x 8 in sheets on a gridded backing, to cut a patch for a large break.", (ca.LENS_RED, ca.AMBER, ca.CLEAR, ca.SMOKE)),
     _tape("AUTKIT", "Tail Light Repair Tape Kit with Squeegee", DRAYFIELD, "Kit", 15.0,
-          "A roll of lens tape with a felt squeegee to press out bubbles and a blade to trim the edge.", (ca.LENS_RED, ca.CLEAR, ca.SMOKE)),
+          "Lens tape with a felt squeegee to press out bubbles and a blade to trim the edge.", (ca.LENS_RED, ca.CLEAR, ca.SMOKE)),
 )  # fmt: skip
 
 SPEC = TypeSpec(

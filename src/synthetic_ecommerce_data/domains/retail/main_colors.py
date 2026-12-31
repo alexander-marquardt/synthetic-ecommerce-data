@@ -69,7 +69,7 @@ EXCEPTIONS = {
     "Pillow": "inner bedding: sold in its natural white cover",
     "Pillow Protector": "inner bedding: sold in its natural white cover",
     "Smart Bulb": "white frosted glass: the light color is set in the app (gen#956)",
-    "Tail Light Repair Tape": "the color of the lens it mends: red, amber, clear or smoked grey (gen#1450)",
+    "Tail Light Repair Tape": "the lens it mends: red, amber, clear or smoked grey (gen#1450)",
 }
 
 

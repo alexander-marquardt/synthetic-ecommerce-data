@@ -8,11 +8,14 @@ Three kit types, each the whole drawing (:func:`kit_car_accessories.dent_repair_
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from synthetic_ecommerce_data.domains.retail import car_accessories_rows as ca
 from synthetic_ecommerce_data.domains.retail.automotive_fluids_rows import HOLTVANE
-from synthetic_ecommerce_data.domains.retail.automotive_rows import GLOSSMERE, KESTROVA, OSTREL, _decoy
+from synthetic_ecommerce_data.domains.retail.automotive_rows import (
+    GLOSSMERE,
+    KESTROVA,
+    OSTREL,
+    _decoy,
+)
 from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Row, TypeSpec, a
 from synthetic_ecommerce_data.domains.retail.vehicle_parts_rows import OWNED
 

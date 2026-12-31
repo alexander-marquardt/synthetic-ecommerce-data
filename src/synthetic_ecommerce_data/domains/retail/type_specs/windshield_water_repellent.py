@@ -8,10 +8,13 @@ Three forms, each the whole drawing (:func:`kit_car_accessories.water_repellent`
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from synthetic_ecommerce_data.domains.retail import car_accessories_rows as ca
-from synthetic_ecommerce_data.domains.retail.automotive_rows import GLOSSMERE, KESTROVA, OSTREL, _decoy
+from synthetic_ecommerce_data.domains.retail.automotive_rows import (
+    GLOSSMERE,
+    KESTROVA,
+    OSTREL,
+    _decoy,
+)
 from synthetic_ecommerce_data.domains.retail.tableware_rows import _ml
 from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Row, TypeSpec, a
 from synthetic_ecommerce_data.domains.retail.vehicle_parts_rows import OWNED
@@ -28,7 +31,7 @@ ROWS = (
     _repellent("AUWRSP", "Windshield Water Repellent Spray", GLOSSMERE, "Spray", 12.0,
                "Spray on clean dry glass and buff off: rain beads and blows away at road speed.", _ml(200)),
     _repellent("AUWRWO", "Wipe-On Windshield Water Repellent", KESTROVA, "Wipe-On", 10.0,
-               "A bottle with a felt pad on its neck that wipes an even coat on the windshield and the side windows.", _ml(100)),
+               "A bottle with a felt pad on its neck that spreads an even coat on the windshield and the side windows.", _ml(100)),
     _repellent("AUWRWP", "Windshield Water Repellent Wipes", OSTREL, "Wipes", 9.0,
                "Twenty-five wipes in a resealable pack, each enough for one windshield, for the glove box."),
 )  # fmt: skip
