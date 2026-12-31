@@ -204,10 +204,6 @@ def grain(cid: str, x0: float, y0: float, x1: float, y1: float, color: str,
     return [within(cid, ink(d, 1.3 + (i % 3) * 0.5, 0.34, color)) for i, d in enumerate(lines)]
 
 
-#: The materials a record names that are laid down in their own grain.
-GRAINED = frozenset({"Wooden", "Bamboo"})
-
-
 def _specks(step: float) -> list[tuple[int, float, float]]:
     """Points scattered over the sheet about ``step`` apart, the same on every call."""
     across = int(400 / step)
