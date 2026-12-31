@@ -6,10 +6,11 @@ with #1129's sweep (``picture_fill_1129.measure``): the share of the product are
 (``house_styles.TURN_AREA``) it paints, its highlight and its shadow. Each shape is measured too in
 each params value a row sells and each main color, since a new row may sell any of them.
 
-Two pairs keep a named floor under half. A dish-soap squeeze bottle stands about three times as
-tall as it is wide, and a toilet cleaner's bottle is a narrow body with its bent neck open beside
-it: at the full height of the product area, each outline is narrower than half its width, so it
-cannot paint half of it. Each one's floor is its measure, less a point for panel marks.
+Two shapes keep a named floor under half. The plain squeeze bottle stands about three times as tall
+as it is wide (dish soap has a drawing of its own since #1194), and a toilet cleaner's bottle is a
+narrow body with its bent neck open beside it: at the full height of the product area, each outline
+is narrower than half its width, so it cannot paint half of it. Each one's floor is its measure,
+less a point for panel marks.
 
 Slice 2 adds the five pairs of ``kit_cleaning_care`` and ``kit_paper``: a sponge or a cloth, a box
 of dishwasher tablets, a tub of laundry pods, a box of tissues and a roll of paper towels. Each
@@ -46,7 +47,7 @@ from synthetic_ecommerce_data.domains.retail.main_color_hex import MAIN_COLORS  
 FLOOR = 0.50
 #: (product type, shape, kind) -> its floor; a kind of "-" is a shape that takes none.
 PAIRS: dict[tuple[str, str, str], float] = {
-    ("Dish Soap", "squeeze_bottle", "-"): 0.33,  # a 1:3 bottle, narrower than half the area
+    ("Dish Soap", "squeeze_bottle", "-"): FLOOR,  # drawn in a look of its own, #1194
     ("Toilet Cleaner", "angled_bottle", "-"): 0.39,  # a narrow body, its neck open beside it
     ("Laundry Detergent", "angled_bottle", "machine"): FLOOR,
     ("Toilet Cleaner", "rim_block", "-"): FLOOR,

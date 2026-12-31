@@ -57,7 +57,7 @@ FORM = {"pliers": "jaw", "knitting_needles": "needle_type", "crochet_hook": "han
 FLOORS: dict[tuple[str, str | None], float] = {
     # a 1:3 can under its actuator, drawn as tall as the area: #1207's floor for it
     ("shave_gel_can", None): 0.33,
-    # the 1:3 bottle Dish Soap draws: #1213's floor for it
+    # a 1:3 bottle: #1213's floor for the plain shape
     ("squeeze_bottle", None): 0.33,
     # a line's smaller cartons keep #1151's pack scale; its largest fills half (tested below)
     ("brownie_mix", None): 0.33,

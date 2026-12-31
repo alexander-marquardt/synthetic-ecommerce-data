@@ -54,10 +54,15 @@ KEPT = {
 
 
 @functools.cache
+def _templates() -> tuple[dict, ...]:
+    return tuple(scale.templates())
+
+
+@functools.cache
 def _skus(category: tuple[str, str]) -> list[tuple[dict, dict]]:
     return [
         (rec, sku)
-        for rec in scale.templates()
+        for rec in _templates()
         if (rec["product_type"], rec["drawing"]["shape"]) == category
         for sku in rec["skus"]
     ]
