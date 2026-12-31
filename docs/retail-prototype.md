@@ -169,6 +169,8 @@ Goga Cola and Schlepsi Cola, two made-up cola brands in the soft drinks (#1462):
 
 Soups, dips and sandwiches, the three largest gaps against Open Food Facts (#1517):
 [retail-prototype/lunch-gaps-1517.md](retail-prototype/lunch-gaps-1517.md).
+Fresh peppers by color, in a Peppers category under Fresh Vegetables (#1512):
+[retail-prototype/peppers-by-color-1512.md](retail-prototype/peppers-by-color-1512.md).
 
 Bottled water, iced tea, energy drinks, kombucha and flavored milk, the next group (#1517):
 [retail-prototype/drinks-gaps-1517.md](retail-prototype/drinks-gaps-1517.md).
@@ -294,7 +296,9 @@ page edges, a lit cover and a shaded spine or coil
 ([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
 quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
-([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do bar stools, office
+([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), chests of drawers and drinks
+cabinets are drawn as lit, grained timber
+([wood-furniture-1546](retail-prototype/wood-furniture-1546.md)), as do bar stools, office
 chairs, TV units, shoe storage, wall shelves, storage cabinets, faucets, storage canisters,
 bathroom storage, vanity units, artificial flowers, water features, decorative accessories, garden
 statues, benches and vanity lights, wine, beer and soft drinks lit and shaded, and cooker hoods,
@@ -306,7 +310,7 @@ shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 ([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
-socks, sweatshirts and foundations
+socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
 ([textured-looks-1559](retail-prototype/textured-looks-1559.md)), wall art, a painted canvas with a
 shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
@@ -324,7 +328,9 @@ blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers an
 ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),
 kites, marble runs, water guns, trading card products, ride-on toys, glue guns, caulking guns,
 kitchen scales, dolls, wooden toys and remote-control vehicles
-([toys-fill-1209](retail-prototype/toys-fill-1209.md)), and
+([toys-fill-1209](retail-prototype/toys-fill-1209.md)), board games, jigsaws, card games, role play
+toys and gift cards, which are also lit and shaded
+([games-1548](retail-prototype/games-1548.md)), and
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
 devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges,
 phones, computers, screens, cables, chargers and their accessories

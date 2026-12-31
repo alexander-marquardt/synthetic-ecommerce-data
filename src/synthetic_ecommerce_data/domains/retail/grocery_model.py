@@ -91,10 +91,10 @@ class Family:
         return self.department == "Food & Drink"
 
     def path_of(self, flavors: list[F]) -> tuple[str, ...]:
-        """A style's category: ``path``, then its first flavor's child when the family has them."""
-        if not self.children:
-            return self.path
-        return (*self.path, dict(self.children)[flavors[0].name])
+        """A style's category: ``path``, then its first flavor's child when the family names one for
+        it. A flavor it names none for stays in ``path`` (VEG's Sweet Peppers alone move, #1512)."""
+        child = dict(self.children).get(flavors[0].name)
+        return (*self.path, child) if child else self.path
 
     def kin(self, flavor: F) -> tuple[F, ...]:
         """The flavors that share ``flavor``'s child: what one style of the family draws from
