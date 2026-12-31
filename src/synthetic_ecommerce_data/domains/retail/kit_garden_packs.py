@@ -76,9 +76,8 @@ def _fringed(x: float, wide: float, top: float, lean: float = 0) -> str:
 def _on_curve(points: list[tuple[float, float]], t: float) -> tuple[float, float]:
     """The point ``t`` of the way along the cubic curve through its four control ``points``."""
     weights = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3)
-    return sum(w * p[0] for w, p in zip(weights, points, strict=True)), sum(
-        w * p[1] for w, p in zip(weights, points, strict=True)
-    )
+    pairs = list(zip(weights, points, strict=True))
+    return sum(w * p[0] for w, p in pairs), sum(w * p[1] for w, p in pairs)
 
 
 def bloom(form: str, paint: str, base: str) -> list[str]:
@@ -157,13 +156,15 @@ def _tulip(x: float, foot: float, tall: float, s: float, name: str, lean: float 
     )
 
 
+#: Where the tunic of each fourth bulb is split: whole, on its left, whole, on its right.
+SPLITS = ("", "M-14,-22 Q2,-10 -4,12 Q-20,8 -22,-6 Z", "", "M8,-26 Q24,-10 20,6 Q8,0 6,-14 Z")
+
+
 def _bulb(x: float, y: float, r: float, turn: float, n: int) -> str:
     """A tulip bulb about (``x``, ``y``), ``r`` across its belly's half: its papery brown tunic
     split over the pale flesh, and the tuft of dry roots under it."""
     tone = (TUNIC, _tint(TUNIC, 0.14), _shade(TUNIC, 0.12))[n % 3]
-    split = (
-        "M-14,-22 Q2,-10 -4,12 Q-20,8 -22,-6 Z" if n % 4 == 1 else "M8,-26 Q24,-10 20,6 Q8,0 6,-14 Z" if n % 4 == 3 else ""
-    )
+    split = SPLITS[n % 4]
     body = "M0,-46 C6,-30 36,-22 36,6 C36,28 18,34 0,34 C-18,34 -36,28 -36,6 C-36,-22 -6,-30 0,-46 Z"
     return (
         f'<g class="bulb" transform="translate({x:.1f} {y:.1f}) rotate({turn:.0f}) scale({r / 36:.3f})">'

@@ -458,3 +458,36 @@ def test_a_tree_is_lit_from_its_left(variety):
     dark, pale = twigs[kit._shade(base, 0.5)], twigs[tips]
     assert dark and pale
     assert sum(dark) / len(dark) < sum(pale) / len(pale), "a dark twig on a lit bough"
+
+
+def test_a_point_on_a_curve_is_weighed_from_its_four_control_points():
+    points = [(0.0, 0.0), (0.0, 8.0), (8.0, 8.0), (8.0, 0.0)]
+    assert kit_garden_packs._on_curve(points, 0) == (0, 0)
+    assert kit_garden_packs._on_curve(points, 0.5) == (4, 6)
+    with pytest.raises(ValueError, match="shorter"):
+        kit_garden_packs._on_curve(points[:3], 0.5)
+
+
+def test_a_late_tulip_is_slimmer_than_an_early_one():
+    wide = {}
+    for form in ("Single Late", "Single Early"):
+        body = "".join(kit_garden_packs.bloom(form, "#c8312e", "#c8312e"))
+        box = sheet_extent.reach(f'<svg xmlns="http://www.w3.org/2000/svg"><g>{body}</g></svg>')
+        assert box is not None
+        wide[form] = box[2] - box[0]
+    assert wide["Single Late"] < wide["Single Early"]
+
+
+def test_the_flowers_of_a_daisy_are_spread_over_its_dome():
+    svg = _drawn("daisy pot", "#ffffff")
+    place = r'class="flower"[^>]*translate\((-?[\d.]+) (-?[\d.]+)\)'
+    heads = [(float(x), float(y)) for x, y in re.findall(place, svg)]
+    assert len(heads) >= 25
+    apart = [math.dist(a, b) for i, a in enumerate(heads) for b in heads[:i]]
+    assert apart and min(apart) > 35.8
+
+
+def test_the_middle_of_a_painted_flower_stands_out_from_its_petals():
+    assert 'fill="#f4c542"' in _drawn("painted bird", "#2f6db5")
+    pale = _drawn("painted bird", "#efe8d8")
+    assert 'fill="#2f6b8f"' in pale and 'fill="#f4c542"' not in pale
