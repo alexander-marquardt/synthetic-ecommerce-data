@@ -98,6 +98,7 @@ def exercise_bike(paint: str, fill: Fill, label: str | None, bike_style: str = "
             _line("M60,80 Q50,140 58,200 M84,66 Q92,140 90,206", LW_DETAIL, ' stroke-opacity=".4"', "#ffffff"),
             *_lit(_bar(84, 250, 178, 250, 16), STEEL),
             _ell(338, 194, 16, 16, STEEL, 2), _path(_bar(338, 194, 356, 166, 10), GRIP, 2),
+            _highlight("M68,302 Q84,272 130,268", 5, 0.4),
         ]
     elif kind == "folding":
         out += [
@@ -110,6 +111,7 @@ def exercise_bike(paint: str, fill: Fill, label: str | None, bike_style: str = "
             *_lit(_bar(282, 72, 350, 52, 16), GRIP),
             *_lit(_rr(304, 76, 58, 38, 8), GRIP), _path(_rr(312, 82, 42, 22, 4), "#8fc7bd", 2),
             _ell(204, 290, 14, 14, STEEL, 2), _path(_bar(204, 290, 236, 312, 10), GRIP, 2),
+            _highlight("M136,208 Q146,172 186,158", 5, 0.4),
         ]
     else:
         out += [
@@ -124,8 +126,8 @@ def exercise_bike(paint: str, fill: Fill, label: str | None, bike_style: str = "
             *_lit(_rr(282, 30, 84, 48, 9), GRIP), _path(_rr(294, 40, 60, 28, 5), "#8fc7bd", 2),
             _ell(196, 272, 18, 18, STEEL, 2), _path(_bar(196, 272, 172, 316, 11), GRIP, 2),
             _path(_rr(150, 310, 44, 12, 4), GRIP, 2),
+            _highlight("M100,316 L150,140", 5, 0.4),
         ]
-    out.append(_highlight("M100,316 L150,140", 5, 0.4))
     return _label(out, label)
 
 
@@ -174,6 +176,7 @@ def weight_bench(paint: str, fill: Fill, label: str | None, bench_type: str = "f
             *_lit(_rr(204, 186, 154, 24, 10), top),
             *_lit("M38,80 L84,40 L232,196 L188,236 Z", paint),
             *_lit("M84,40 L232,196 L242,186 L94,30 Z", top),
+            _highlight("M86,58 L165,142", 6, 0.45),
         ]
     elif kind == "decline":
         out += [
@@ -183,6 +186,7 @@ def weight_bench(paint: str, fill: Fill, label: str | None, bench_type: str = "f
             *_lit("M48,226 L60,212 L314,126 L316,140 Z", top),
             *_lit(_disk(330, 92, 30), GRIP), *_lit(_disk(330, 200, 30), GRIP),
             _path(_bar(300, 92, 360, 92, 8), STEEL, 2), _path(_bar(300, 200, 360, 200, 8), STEEL, 2),
+            _highlight("M68,229 L203,186", 6, 0.45),
         ]
     else:
         out += [
@@ -192,8 +196,8 @@ def weight_bench(paint: str, fill: Fill, label: str | None, bench_type: str = "f
             *_lit(_rr(36, 150, 328, 76, 24), paint),
             *_lit(_rr(48, 118, 304, 40, 16), top),
             _line("M54,192 L346,192", 2, ' stroke-dasharray="6 5" stroke-opacity=".5"', "#ffffff"),
+            _highlight("M60,130 L200,130", 6, 0.45),
         ]
-    out.append(_highlight("M60,130 L200,130", 6, 0.45))
     return _label(out, label)
 
 
@@ -271,7 +275,7 @@ def hockey_stick(paint: str, fill: Fill, label: str | None, hockey_type: str = "
     kind = hockey_type.lower()
     out = [_light(LIGHT), _shadow(220, 352, 150), *_lit(_bar(58, 44, 268, 300, 30), paint),
            *_lit(_bar(58, 44, 104, 100, 32), GRIP),
-           _line(" ".join(f"M{62 + 9 * i},{30 + 11 * i} l-22,18" for i in range(1, 6)), 1.4, ' stroke-opacity=".5"', "#ffffff"),
+           _line(" ".join(f"M{68 + 7.6 * i:.1f},{35.7 + 9.3 * i:.1f} l-20,16.6" for i in range(1, 6)), 1.4, ' stroke-opacity=".5"', "#ffffff"),
            _line("M150,146 L200,208", 5, ' stroke-opacity=".6"', _tint(fill.base, 0.6))]
     if kind == "street":
         out += [*_lit("M248,276 L292,300 Q330,300 368,288 Q378,318 364,344 Q300,356 252,330 Z", _tint(fill.base, 0.3)),
@@ -282,6 +286,15 @@ def hockey_stick(paint: str, fill: Fill, label: str | None, hockey_type: str = "
                 _line(" ".join(f"M{298 + 12 * i},306 L{296 + 12 * i},332" for i in range(6)), 1.2, ' class="tape" stroke-opacity=".4"', "#9aa0a6")]
     out.append(_highlight("M70,40 L250,272", 5, 0.35))
     return _label(out, label)
+
+
+def _face_line(x: float, bend: float = 0) -> str:
+    """A line down a paddle's face at ``x``, bowed ``bend`` to the right, its ends stopped by the
+    face's rounded corners so it never reaches the edge guard."""
+    left, right, top, bottom, r = 116, 284, 56, 284, 46
+    d = min(x - left, right - x, r)
+    rise = r * (1 - math.sqrt(d / r)) ** 2
+    return f"M{x},{top + rise:.1f} Q{x + bend},{(top + bottom) / 2:g} {x},{bottom - rise:.1f}"
 
 
 def pickleball_paddle(paint: str, fill: Fill, label: str | None, face: str = "graphite") -> list[str]:
@@ -297,9 +310,9 @@ def pickleball_paddle(paint: str, fill: Fill, label: str | None, face: str = "gr
     if kind in ("graphite", "carbon fiber"):
         step = 14 if kind == "graphite" else 10
         twill = "" if kind == "graphite" else ' stroke-dasharray="6 4"'
-        parts.append(_line(" ".join(f"M{116 + step * i},56 L{116 + step * i},284" for i in range(int(168 / step) + 1)), LW_DETAIL, f' stroke-opacity=".3" class="weave"{twill}', dark))
+        parts.append(_line(" ".join(_face_line(116 + step * i) for i in range(int(168 / step) + 1)), LW_DETAIL, f' stroke-opacity=".3" class="weave"{twill}', dark))
     elif kind == "wood":
-        parts.append(_line(" ".join(f"M{124 + 22 * i},56 Q{136 + 22 * i},170 {124 + 22 * i},284" for i in range(8)), LW_DETAIL, ' class="grain"', WOOD))
+        parts.append(_line(" ".join(_face_line(124 + 22 * i, 12) for i in range(8)), LW_DETAIL, ' class="grain"', WOOD))
     else:
         parts.append(_highlight("M130,90 Q200,64 272,96", 14, 0.55))
     parts += [_path(body, "none", 9).replace(f'stroke="{INK}"', f'stroke="{GRIP}"'), _highlight("M124,110 L124,240", 6, 0.4)]
@@ -311,13 +324,15 @@ def table_tennis_bat(paint: str, fill: Fill, label: str | None, blade: str = "wo
     flared handle shows a ``wood`` blade's grain or a ``carbon`` blade's dark weave layers."""
     kind = blade.lower()
     hx, hy, r = 198, 141, 126
+    # the rubber's lines, each ended 4 inside the disc
+    grain = [(hx + dx, 1.03 * math.sqrt(r * r - dx * dx) - 4) for dx in range(14 - r, r - 9, 12)]
     parts = [*_lit(f"M{hx - 18},250 L{hx + 18},250 L{hx + 24},392 Q{hx},400 {hx - 24},392 Z", WOOD)]
     if kind == "carbon":
         parts.append(_line(" ".join(f"M{hx - 20},{270 + 24 * i} L{hx + 20},{270 + 24 * i}" for i in range(5)), 3, ' class="ply"', GRIP))
     else:
         parts.append(_line(" ".join(f"M{hx - 10 + 7 * i},256 L{hx - 12 + 8 * i},388" for i in range(4)), LW_DETAIL, ' stroke-opacity=".5" class="ply"', _shade(WOOD, 0.4)))
     parts += [_path(_ellipse_d(hx + 6, hy + 4, r, r * 1.03), WOOD), *_lit(_ellipse_d(hx, hy, r, r * 1.03), paint),
-              _line(" ".join(f"M{hx - r + 14 + 12 * i},{hy - 90} L{hx - r + 14 + 12 * i},{hy + 90}" for i in range(0, 20)), 0.8, ' stroke-opacity=".15"', "#000000"),
+              _line(" ".join(f"M{x},{hy - half:.1f} L{x},{hy + half:.1f}" for x, half in grain), 0.8, ' stroke-opacity=".15"', "#000000"),
               _highlight(f"M{hx - 96},{hy - 40} Q{hx - 70},{hy - 100} {hx - 10},{hy - 118}", 8, 0.5)]
     return _label([_light(LIGHT), _shadow(200, 352, 140), *_tilted(parts, 45, 198, 198)], label)
 

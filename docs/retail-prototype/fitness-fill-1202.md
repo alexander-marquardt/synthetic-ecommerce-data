@@ -51,8 +51,11 @@ The smallest basketball, volleyball, weight plate and shin guard are drawn at 86
 (`size_ladder.BOTTOMS`), so no size falls under the floor.
 
 Four types keep a floor under 50%, each held at its measured value in
-`tests/test_fitness_fill_1202.py` (`FLOORS`) and listed under `named_floor` in
-`tests/data/picture_fill_exceptions_1373.json`:
+`tests/test_fitness_fill_1202.py` (`FLOORS`). Three of them, Weight Bench, Hockey Stick and
+Pickleball Paddle, are also listed under `named_floor` in
+`tests/data/picture_fill_exceptions_1373.json`. That file holds a type at its most common pack's
+fill, and the most common Exercise Bike is an upright one (55%), so the folding bike's floor is
+held only in `FLOORS`:
 
 | Type | Form | Fill | Floor | Why |
 | --- | --- | --- | --- | --- |
@@ -65,4 +68,6 @@ Four types keep a floor under 50%, each held at its measured value in
 to a highlight, a shadow, no flat fill and 50% of the product area or its named floor. It also pins
 each form's own parts: a plate's grip holes, a ball's pebble and channel width, a volleyball's
 stitches, each shin guard's sleeve and cups, a blade's tape or ribs, a paddle face's weave, twill
-and grain, a carbon bat's layers, and each bike's frame and bench's pad.
+and grain, a carbon bat's layers, and each bike's frame and bench's pad. Every form's highlight
+must lie on the product (on a bike or a bench, on one part), and the lines of a paddle's or a bat's
+face must end inside its outline.
