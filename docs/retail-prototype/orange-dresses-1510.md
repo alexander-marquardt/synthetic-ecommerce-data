@@ -20,8 +20,9 @@ rest of both modules, so no derived style copies one into another color.
 None is printed: the carrot-print dresses of gen#1511 are white, cream or navy, so they stay out
 of `orange dress`.
 
-The Dress type carries 8 apparel decoys a class (`decoy_apparel._MORE`, was 7), so its decoys
-stay at a tenth of its styles (`tests/test_retail_apparel_decoys_311.py`).
+The Dress type carries one more apparel decoy, an eighth of class 7 (`decoy_apparel._BRAND_DECOYS`),
+so its 39 decoys stay at a tenth of its 389 styles (`tests/test_retail_apparel_decoys_311.py`).
+Class 7 is the last class a type builds, so no other decoy moves to another exemplar.
 
 `tests/test_retail_orange_dresses_1510.py` holds it on the ceiling build: at least ten dress
 products with an `Orange` SKU, at least four in each section, and every dress whose title leads

@@ -121,12 +121,13 @@ class Spec:
     per_class: int = 3
     prefix: str = ""  # what a decoy id of the type starts with after ``PLT-D``
     compounds: tuple[tuple[str, str], ...] = ()  # a registry type's own (word, phrase) pairs
+    brand_decoys: int = 0  # class 7 decoys, where more than ``per_class``
 
     @property
     def classes(self) -> dict[int, int]:
         n = self.per_class
         audience = AUDIENCE_DECOYS if self.product_type in AUDIENCE_TYPES else 0  # #781
-        out = {1: n, 2: n, 3: audience, 4: n, 6: n, 7: min(n, len(BRANDS))}
+        out = {1: n, 2: n, 3: audience, 4: n, 6: n, 7: min(max(n, self.brand_decoys), len(BRANDS))}
         if self.product_type in FIT_WORDS:
             out[8] = WORD_DECOYS * len(FIT_WORDS[self.product_type])
         return out
@@ -194,10 +195,18 @@ _PLANNED: tuple[Spec, ...] = (
 #: tenth of 376, 361, 202 and 184 styles: Top and Dress carry 7 a class, Jumper and Shirt 4.
 #: Class 3 leaving every type outside the audience table (#781) took Top (5 classes of 7) and Coat
 #: (5 of 3) under a tenth of 376 and 161 styles: Top carries 8 a class, Coat 4.
-#: The orange dresses (#1510) took Dress to 388 styles: Dress carries 8 a class.
-_MORE = {"Top": 8, "Dress": 8, "Jumper": 4, "Shirt": 4, "Coat": 4}
+_MORE = {"Top": 8, "Dress": 7, "Jumper": 4, "Shirt": 4, "Coat": 4}
+#: The orange dresses (#1510) took Dress to 389 styles: its 39th decoy is an eighth of class 7.
+#: Class 7 is the last class, so its extra decoy moves no other decoy to another exemplar; one
+#: more of every class did, and took two Dress decoys into the Girls dresses.
+_BRAND_DECOYS = {"Dress": 8}
 BASE_TYPES: tuple[Spec, ...] = tuple(
-    replace(s, prefix=f"A{ti:02d}", per_class=_MORE.get(s.product_type, s.per_class))
+    replace(
+        s,
+        prefix=f"A{ti:02d}",
+        per_class=_MORE.get(s.product_type, s.per_class),
+        brand_decoys=_BRAND_DECOYS.get(s.product_type, 0),
+    )
     for ti, s in enumerate(_PLANNED)
 )
 #: Types of the three departments that carry no decoys, each with its reason.
