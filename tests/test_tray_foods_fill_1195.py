@@ -13,6 +13,7 @@ from __future__ import annotations
 import collections
 import functools
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -61,6 +62,7 @@ KEPT = {
     ),
 }
 STEAKS = "steak_tray"
+WORDS = re.compile(r"<text.*?</text>")
 IN_A_TRAY = (
     *kit_meat_trays.DRAWINGS,
     *kit_steak_trays.DRAWINGS,
@@ -78,7 +80,9 @@ def _templates(category: tuple[str, str]) -> list[dict]:
 
 
 def _records() -> list[dict]:
-    return [rec for category in FEWEST for rec in _templates(category)]
+    found = [rec for category in FEWEST for rec in _templates(category)]
+    assert found, "no built template"
+    return found
 
 
 _DRAWN: dict[tuple[str, str, bool], str] = {}
@@ -91,6 +95,12 @@ def _svg(rec: dict, sku: dict, styled: bool = False) -> str:
     return _DRAWN[key]
 
 
+@functools.cache
+def _measured(svg: str) -> pf.Measure:
+    """One measure per picture less its words, which the measure does not read."""
+    return pf.measure(svg, pf.TURN_AREA)
+
+
 def _look(rec: dict) -> str | None:
     return textured_looks.params(rec).get("look")
 
@@ -101,7 +111,7 @@ def test_every_sku_is_textured_and_fills_half_the_product_area(category):
     for rec in _templates(category):
         assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
-            got = pf.measure(_svg(rec, sku), pf.TURN_AREA)
+            got = _measured(WORDS.sub("", _svg(rec, sku)))
             checked += 1
             if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
                 short.append((rec["title"], sku["sku"], got))
@@ -200,7 +210,7 @@ def test_every_product_and_every_pack_has_a_picture_of_its_own():
     for rec in _records():
         assert rec["skus"], rec["title"]
         for sku in rec["skus"]:
-            pictures[_svg(rec, sku, styled=True)].add(sku["sku"])
+            pictures[_svg(rec, sku)].add(sku["sku"])
     assert len(pictures) >= 1000
     assert [skus for skus in pictures.values() if len(skus) > 1] == []
 
@@ -253,6 +263,7 @@ def test_every_picture_stays_on_the_sheet_and_clear_of_its_brands_logo():
     packs = {}  # one product of each look and brand: the rest differ in the words of the label
     for rec in _records():
         packs.setdefault((_look(rec), rec["brand"]), rec)
+    assert packs
     for rec in packs.values():
         assert rec["skus"], rec["title"]
         style = house_styles.HOUSE_STYLES[rec["brand"]]

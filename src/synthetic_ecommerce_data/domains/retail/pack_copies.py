@@ -123,7 +123,8 @@ OWN_COUNT = ("count", "pieces", "units")
 #: A soft drink's multipack draws its own cans, in two rows under a card carrier, and a beer's
 #: 4-pack its own cans or bottles (gen#1127). A pack of hangers is its nested stack at full size,
 #: its count printed on it: six shrunken lone hangers filled a fifth of the area (gen#1212).
-#: A pack of false nails is one tray that holds that many nails (gen#1547).
+#: A pack of false nails is one tray that holds that many nails (gen#1547), and two steaks lie on
+#: one tray (gen#1195).
 SELF_DRAWN_SHAPES = frozenset(
     {
         "anti_vibration_mat",
@@ -134,6 +135,7 @@ SELF_DRAWN_SHAPES = frozenset(
         "produce_pile",
         "side_table",
         "soft_drink",
+        "steak_tray",
         "yogurt",
     }
 )
@@ -304,6 +306,9 @@ def pile_count(rec: dict[str, Any], sku: dict[str, Any]) -> dict[str, int | str]
     (:func:`kit_produce.weight_counts`). A product of one pack keeps its own pile, at the SKU's
     count."""
     drawing = rec["drawing"]
+    if drawing["shape"] == "steak_tray":  # the steaks on the tray (gen#1195)
+        steaks = count(rec, sku)
+        return {"count": steaks} if steaks > 1 else {}
     if drawing["shape"] != "produce_pile":
         return {}
     params = drawing.get("params") or {}
