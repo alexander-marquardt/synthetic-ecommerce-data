@@ -44,6 +44,7 @@ from synthetic_ecommerce_data.domains.retail.kit_appliances import _shadow
 from synthetic_ecommerce_data.domains.retail.kit_dry_jar_parts import (
     CLEAR,
     LIGHTS,
+    Mark,
     box,
     chunk,
     disc,
@@ -130,8 +131,7 @@ def bath_salts(
     cx = 200
     glass, wide = _salt_form(form, 0)
     held, _ = _salt_form(form, 7)
-    marks = (("#ffffff", _glint), (_tint(paint, 0.62), _crystal), (_tint(paint, 0.35), _crystal), (_shade(paint, 0.2), _crystal), (_tint(paint, 0.8), _crystal))
-    tile = 60
+    marks: tuple[tuple[str, Mark], ...] = (("#ffffff", _glint), (_tint(paint, 0.62), _crystal), (_tint(paint, 0.35), _crystal), (_shade(paint, 0.2), _crystal), (_tint(paint, 0.8), _crystal))
     if buds:
         marks = (*marks, ("#5b3f86", chunk(4)), ("#7d8f5c", _glint))
     lid = packs.LIDS[top](120, 92, top_color, trim)
@@ -140,7 +140,7 @@ def bath_salts(
         LIGHTS,
         _shadow(cx, 354, wide),
         _path(glass, CLEAR),
-        *grained(held, paint, grain(f"salt-{'bud-' if buds else ''}{paint[1:]}", tile, 8, marks, 8)),
+        *grained(held, paint, grain(f"salt-{'bud-' if buds else ''}{paint[1:]}", 60, 8, marks, 8)),
         *glazed(glass),
         *(e for e in lid if e not in lines),
         *(_over(e, "jar-round") for e in lid if e not in lines),
