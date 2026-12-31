@@ -3,7 +3,8 @@
 Sideboards, bar cabinets, office storage cabinets, shoe storage and wall shelves, each a front
 drawing in the kit's house style with the record's fill on the main surface (a sideboard, a
 storage cabinet and shoe storage also show their top and right side, lit and shaded, on a ground
-shadow, gen#1214 and gen#1372; a wall shelf shows each board's top), drawn from
+shadow, gen#1214 and gen#1372; a bar cabinet is drawn as timber by :mod:`.wood_finish`, gen#1546;
+a wall shelf shows each board's top), drawn from
 the attributes a record states, as slice 1's shapes (:mod:`kit_home_furniture`) are: the variant
 axis that changes how the piece looks is a param, and the drawn count of doors, drawers,
 shelves, tiers and stools is the stated count.
@@ -39,6 +40,7 @@ these shapes in a finish; no generator product uses them yet.
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail import ground_shadow
+from synthetic_ecommerce_data.domains.retail import wood_finish as wood
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -68,7 +70,7 @@ from synthetic_ecommerce_data.domains.retail.kit_furniture import (
     _rect,
     _side,
 )
-from synthetic_ecommerce_data.domains.retail.kit_home_furniture import FLOOR, _group, _slab
+from synthetic_ecommerce_data.domains.retail.kit_home_furniture import FLOOR, _group
 
 #: Each shape's params and the values it draws, in the order a picker would list them.
 PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
@@ -181,31 +183,66 @@ def _stool(cx: float, paint: str) -> list[str]:
     return _group("stool", [_line(legs, 6, stroke=METAL), _line(f"M{cx - 28},{FLOOR - 36} L{cx + 28},{FLOOR - 36}", 4, stroke=METAL), _rect(cx - 34, seat_y, 68, 16, _tint(paint, 0.35), LW, rx=8)])
 
 
+#: A drinks cabinet's front (width, height), and the depth its top and right side recede (gen#1546).
+BAR = (216.0, 266.0, 38.0)
+
+
+def _bar_bottle(cx: float, base: float, height: float, color: str) -> list[str]:
+    """One full bottle: its glass lit down the left and shaded at the right, a cap and a label."""
+    r, neck = 8.0, height * 0.36
+    shoulder = base - height + neck
+    d = (f"M{cx - r:.1f},{base:.1f} L{cx - r:.1f},{shoulder + 7:.1f} Q{cx - r:.1f},{shoulder:.1f} {cx - 3:.1f},{shoulder - 5:.1f} L{cx - 3:.1f},{base - height:.1f} "
+         f"L{cx + 3:.1f},{base - height:.1f} L{cx + 3:.1f},{shoulder - 5:.1f} Q{cx + r:.1f},{shoulder:.1f} {cx + r:.1f},{shoulder + 7:.1f} L{cx + r:.1f},{base:.1f} Z")  # fmt: skip
+    label = _rect(cx - r + 1, base - height * 0.36, 2 * r - 2, height * 0.2, "#f3ead6", 0.6)
+    return [_path(d, color, 1.0), label, f'<path d="{d}" fill="url(#wood-glass)"/>', _rect(cx - 3.8, base - height - 3, 7.6, 7, _shade(color, 0.4), 0.8, rx=1.5)]
+
+
+def _hung_glass(gx: float, y: float) -> list[str]:
+    """A wine glass hung by its foot, its bowl open downward, with a glint on the bowl."""
+    d = f"M{gx - 8},{y} L{gx + 8},{y} M{gx},{y} L{gx},{y + 15} M{gx - 9},{y + 36} C{gx - 13},{y + 22} {gx - 6},{y + 15} {gx},{y + 15} C{gx + 6},{y + 15} {gx + 13},{y + 22} {gx + 9},{y + 36} Z"
+    glass = _path(d, GLASS, 1.2, ' fill-opacity=".72"').replace("<path", '<path class="wine_glass"', 1)
+    return [glass, _highlight(f"M{gx - 6.5},{y + 32} Q{gx - 8.5},{y + 23} {gx - 3},{y + 19}", 1.8, 0.85)]
+
+
 def bar_cabinet(paint: str, fill: Fill, label: str | None, doors: str = "2", glass_rack: str = "yes", stools: str = "0") -> list[str]:
     """A drinks cabinet: an open upper bay with a rack of bottles, wine glasses
     (``class="wine_glass"``) hung under its top when ``glass_rack`` is yes, exactly ``doors``
     door fronts (``class="door"``) below (no door: a shelf of laid bottles), and the bar set's
-    exactly ``stools`` stools (``class="stool"``) standing in front."""
+    exactly ``stools`` stools (``class="stool"``) standing in front. It is timber in the record's
+    finish (:mod:`.wood_finish`), on a plinth and a ground shadow."""
     _valid("bar_cabinet", doors=doors, glass_rack=glass_rack, stools=stools)
     nd, ns = int(doors), int(stools)
-    x0, w, y0, y1 = 104, 192, 58, FLOOR - 14
+    w, h, d = BAR
+    x0 = 200 - (w + d) / 2
+    y1 = FLOOR - 14
+    y0 = y1 - h
     mid = y0 + 128
-    out = [_rect(x0, y0, w, y1 - y0, paint), _slab(x0 - 8, y0 - 12, 16 + w, 12, paint), _rect(x0 + 10, y1, w - 20, 14, _shade(paint, 0.1), LW_DETAIL)]
-    out.append(_rect(x0 + 8, y0 + 8, w - 16, mid - y0 - 12, _shade(paint, 0.12), LW_DETAIL))
-    rack = mid - 8
-    out.append(_rect(x0 + 10, rack - 4, w - 20, 6, paint, 1.0))
-    for i, cx in enumerate(range(x0 + 24, x0 + w - 16, 22)):
-        out += _bottle(cx, rack - 4, 58 + 6 * (i % 3), BOOKS[i % len(BOOKS)])
+    out = [wood.DEFS, ground_shadow.ellipse(200, FLOOR, (w + d) / 2 + 4, 8.0)]
+    out += [_side(x0 + w - 8, y1 - 2, 16, d, paint), _rect(x0 + 8, y1 - 2, w - 16, 16, _shade(paint, 0.12), LW_DETAIL), *wood.carcass(x0, y0, w, h, d, paint)]
+    bay = (x0 + 10, y0 + 10, w - 20, mid - y0 - 14)
+    out += [_rect(*bay, _shade(paint, 0.1), LW_DETAIL, rx=3), wood.grain(*bay, paint, 40), wood.shaded_bay(*bay)]
+    rack = mid - 12
+    for i in range(8):
+        out += _bar_bottle(x0 + 27 + i * (w - 54) / 7, rack, 56 + 6 * (i % 3), BOOKS[i % len(BOOKS)])
+    out += [_rect(x0 + 11, rack - 1, w - 22, 8, paint, 1.0, rx=2), _highlight(f"M{x0 + 14:.1f},{rack + 1:.1f} L{x0 + w - 14:.1f},{rack + 1:.1f}", 1.8, 0.5)]
     if glass_rack == "yes":
-        out.append(_line(f"M{x0 + 14},{y0 + 14} L{x0 + w - 14},{y0 + 14}", 3, stroke=METAL))
-        for gx in range(x0 + 30, x0 + w - 20, 34):
-            out.append(_path(f"M{gx},{y0 + 14} L{gx},{y0 + 30} M{gx - 11},{y0 + 30} Q{gx},{y0 + 54} {gx + 11},{y0 + 30} Z", GLASS, 1.2).replace("<path", '<path class="wine_glass"', 1))
+        out += wood.handle(x0 + w / 2, y0 + 15, w - 28)
+        for i in range(5):
+            out += _hung_glass(round(x0 + 32 + i * (w - 64) / 4), round(y0 + 16))
     if nd:
-        out += _doors(x0 + 4, mid, w - 8, y1 - mid - 4, nd, paint)
+        dw = (w - 16) / nd
+        for i in range(nd):
+            dx, dy, dh = x0 + 8 + i * dw + 2, mid + 6, y1 - mid - 14
+            out += wood.panel(dx, dy, dw - 4, dh, paint, "door", seed=50 + i, upright=True)
+            out += wood.sunk(dx + 16, dy + 16, dw - 36, dh - 32)
+            out += wood.knob(dx + dw - 12 if i % 2 == 0 else dx + 8, dy + dh / 2)
     else:
-        out.append(_rect(x0 + 8, mid + 4, w - 16, y1 - mid - 12, _shade(paint, 0.12), LW_DETAIL))
-        for k, cx in enumerate(range(x0 + 28, x0 + w - 20, 30)):
-            out.append(f'<circle cx="{cx}" cy="{y1 - 26}" r="11" fill="{BOOKS[(k + 2) % len(BOOKS)]}" stroke="{INK}" stroke-width="1"/>')
+        low = (x0 + 10, mid + 6, w - 20, y1 - mid - 16)
+        out += [_rect(*low, _shade(paint, 0.1), LW_DETAIL, rx=3), wood.shaded_bay(*low)]
+        for k in range(6):
+            cx, cy = x0 + 32 + k * (w - 64) / 5, y1 - 25
+            out += [f'<circle cx="{cx:.1f}" cy="{cy}" r="14" fill="{BOOKS[(k + 2) % len(BOOKS)]}" stroke="{INK}" stroke-width="1"/>', *wood.knob(cx, cy, 5)]
+    out.append(wood.sheen(x0, y0, w, h))
     if ns:
         span = 260
         for i in range(ns):
