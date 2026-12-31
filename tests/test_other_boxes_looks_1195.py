@@ -171,3 +171,16 @@ def test_a_product_with_a_look_is_level_and_its_small_size_is_near_the_large():
 def test_a_look_is_drawn_by_its_own_drawing():
     drawings = boxed_looks.drawings()
     assert {own: textured_looks.drawing({"look": own}) for own in drawings} == drawings
+
+
+@pytest.mark.parametrize(
+    ("title", "tag"),
+    [("Socket Set", None), ("Socket Set, 1 Piece", None), ("Socket Set, 2 Piece", 2)],
+)
+def test_a_socket_set_is_tagged_with_a_count_above_one(title, tag):
+    assert pack_copies.printed(_rec("Socket Set", SOCKETS, title=title), {}) == tag
+
+
+def test_a_pack_laid_out_as_copies_has_no_tag():
+    beans = _rec("Coffee", "Beans.", title="Beans, Pack of 2")
+    assert (pack_copies.copies(beans, {}), pack_copies.printed(beans, {})) == (2, None)
