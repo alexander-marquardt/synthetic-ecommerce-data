@@ -188,7 +188,9 @@ SCALE = Roster(
            # The luggage brands, derived from gen#1114 on.
            "Tarnwick", "Fenmoor & Co", "Skerry Travel",
            # The jewelry and watch brands, derived from gen#1113 on.
-           "Tidewell", "Skerry & Cole"),
+           "Tidewell", "Skerry & Cole",
+           # The prescription and reading glasses brands, derived from gen#1520 on.
+           "Clearholm", "Brightmere", "Pagefield"),
     # The scale-half words skipped when the base was dealt: the excluded words in the half and
     # Fenmere, a brand's own word. Never edit: a word dropped later leaves its owner alone.
     gaps=frozenset({
