@@ -74,7 +74,9 @@ OVERRIDES: dict[str, tuple[str, str]] = {
     "hammer_framing": (REALISTIC, _HAMMER),
     "hammer_rubber_mallet": (REALISTIC, _HAMMER),
     "hammer_sledge": (REALISTIC, _HAMMER),
+    "insulated_work_gloves": (REALISTIC, "gloves are worn, so chosen by looking (#1521)"),
     "safety_glasses": (REALISTIC, "glasses are worn, so chosen by looking (#1217)"),
+    "work_gloves": (REALISTIC, "gloves are worn, so chosen by looking (#1521)"),
 }
 
 
