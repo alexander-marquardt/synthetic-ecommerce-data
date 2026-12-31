@@ -2,25 +2,29 @@
 
 Each type is drawn as its own object, on the kit's 400 x 400 sheet, in its house style: ink
 outlines, the record's fill on the product's main surface (the metal of an earring, the strap of
-a watch). A statement a row makes about the product is a parameter here, so a title that says
+a watch), lit from the upper left and close up, so it fills half of the product area (gen#1198).
+A statement a row makes about the product is a parameter here, so a title that says
 "twisted" or "pearl" or "four buttons" is a drawing that shows it.
 
 ==============  ==================================================  ===========================
 shape           draws                                               params
 ==============  ==================================================  ===========================
-hoop_earrings   a pair of hoops hung from ear wires                 size (small, medium, large),
+hoop_earrings   a pair of open hoops, overlapping (gen#1198)        size (small, medium, large),
                                                                     band (plain, twisted, beaded)
-drop_earrings   a pair of posts, each with a hanging drop           drop (pearl, teardrop, bar),
+drop_earrings   a pair of studs, each with a hanging drop (gen#1198) drop (pearl, teardrop, bar),
                                                                     gem (a color, default pearl)
 analog_watch    a round case, dial and hands on a strap             strap (leather, mesh, fabric,
                                                                     silicone), case (steel, gold,
                                                                     rose), dial (plain, chrono,
                                                                     dive; gen#1113)
-digital_watch   a square case with an LCD and side buttons          buttons (2, 4)
-fitness_band    a slim touch screen on a ribbed silicone band       screen (heart, steps, clock)
+digital_watch   a square case with an LCD and side buttons, close   buttons (2, 4)
+                up (gen#1198)
+fitness_band    a slim touch screen on a ribbed band, closed as     screen (heart, steps, clock)
+                worn (gen#1198)
 stud_earrings   a pair of studs, each on a post with a butterfly    stud (ball, gem, pearl, knot),
                 back (gen#1113)                                     stone (a stone name, for gem)
-bangle          a rigid round bangle seen at an angle (gen#1113)    style (plain, hammered,
+bangle          a rigid bangle seen from above, its inside showing  style (plain, hammered,
+                (gen#1113, gen#1198)
                                                                     twisted, stacked)
 cufflinks       a pair of cufflinks, each a face on a swivel bar    face (round, square, knot,
                 (gen#1113)                                          stone), stone (a stone name)
@@ -51,6 +55,7 @@ from __future__ import annotations
 
 import math
 
+from synthetic_ecommerce_data.domains.retail import bag_light as light
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -64,14 +69,22 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _word,
     register,
 )
-from synthetic_ecommerce_data.domains.retail.kit_accessories import STONES, _annulus, _chain, _gem
+from synthetic_ecommerce_data.domains.retail.kit_accessories import STONES, _chain, _gem
+from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
 from synthetic_ecommerce_data.domains.retail.kit_more import _circle, _ring
 
 STEEL, GOLD_CASE, ROSE_CASE = "#cfd5da", "#d4af37", "#d8a28f"
 CASES = {"steel": STEEL, "gold": GOLD_CASE, "rose": ROSE_CASE}
 PEARL = "#f4efe6"
 SCREEN = "#c9d6c4"
-HOOP_RADIUS = {"small": 30.0, "medium": 44.0, "large": 58.0}
+#: A hoop's outer radius by size, and the tube every size is drawn in (gen#1198): a pair fills the
+#: frame side by side, a small hoop smaller and so thicker for its size.
+HOOP_RADIUS = {"small": 76.0, "medium": 92.0, "large": 106.0}
+HOOP_TUBE = 24.0
+#: How much bigger than the old 400 x 400 dial an analog watch's face is drawn (gen#1198).
+DIAL_SCALE = 1.62
+
+Point = tuple[float, float]
 
 
 def _choice(what: str, value: str, options: tuple[str, ...]) -> str:
@@ -80,60 +93,87 @@ def _choice(what: str, value: str, options: tuple[str, ...]) -> str:
     return value
 
 
+def _arc(cx: float, cy: float, rx: float, ry: float, a0: float, a1: float, n: int = 24) -> list[Point]:
+    """The points of the ellipse (cx, cy, rx, ry) from ``a0`` to ``a1`` degrees (0 at the right, 90 at the bottom)."""
+    return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * k / n)), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+
+
+def _poly(pts: list[Point]) -> str:
+    return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + " Z"
+
+
+def _open(pts: list[Point]) -> str:
+    return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+
+def _lit_part(d: str, paint: str, edge: float = LW) -> list[str]:
+    """A metal or strap part ``d`` in ``paint``, lit as a bag is (:func:`bag_light.shading`)."""
+    return [_path(d, paint, 0), *light.shading(d), _line(d, edge)]
+
+
+def _disc(cx: float, cy: float, r: float, paint: str, rim: float = 10) -> list[str]:
+    """A round face seen from the front and a little above: its edge ``rim`` deep below it, in
+    shade, and the face lit from the upper left."""
+    face = _poly(_arc(cx, cy, r, r, 0, 360, 48))
+    return [_path(_poly(_arc(cx, cy + rim, r, r, 0, 360, 48)), _shade(paint, 0.3)), *_lit_part(face, paint),
+            _highlight(_open(_arc(cx, cy, r * 0.78, r * 0.78, 195, 250, 8)), 5, 0.7)]  # fmt: skip
+
+
+def _word_below(out: list[str], label: str | None) -> list[str]:
+    return out + ([_word(label, 200, 340, 200, 22)] if label else [])
+
+
 def hoop_earrings(paint: str, fill: Fill, label: str | None, size: str = "medium", band: str = "plain") -> list[str]:
-    """A pair of hoops in the record's metal: ``size`` sets the diameter, ``band`` the wire (plain, twisted rope or beaded)."""
+    """A pair of hoops in the record's metal, the front one overlapping the back one, each open
+    at the top where its hinged post crosses: ``size`` sets the diameter, ``band`` the wire
+    (plain, twisted rope or beaded)."""
     r = HOOP_RADIUS[_choice("hoop size", size, tuple(HOOP_RADIUS))]
     _choice("hoop band", band, ("plain", "twisted", "beaded"))
+    t, dx = HOOP_TUBE, r * 0.6
     out: list[str] = []
-    for cx in (118, 282):
-        cy = 150 + r
-        out += [_line(f"M{cx},{cy - r - 22:.1f} L{cx},{cy - r:.1f}", 4), _circle(cx, cy - r - 24, 5, paint, 1.6)]
+    for cx, cy in ((200 + dx, 190.0), (200 - dx, 202.0)):
+        hoop = _poly(_arc(cx, cy, r, r, 280, 620, 40) + _arc(cx, cy, r - t, r - t, 620, 280, 40))
+        out.append(_path(hoop, paint, 0))
+        mid = r - t / 2
         if band == "beaded":
-            out += _ring(cx, cy, r, paint, 4)
-            for k in range(14):
-                a = math.radians(k * 360 / 14)
-                out.append(_circle(cx + r * math.sin(a), cy - r * math.cos(a), 5, paint, 1.4))
-        else:
-            out += _ring(cx, cy, r, paint, 11 if band == "twisted" else 9)
-            if band == "twisted":
-                for k in range(22):
-                    a = math.radians(k * 360 / 22)
-                    d = f"M{cx + (r - 6) * math.sin(a):.1f},{cy - (r - 6) * math.cos(a):.1f} L{cx + (r + 6) * math.sin(a + 0.25):.1f},{cy - (r + 6) * math.cos(a + 0.25):.1f}"
-                    out.append(_line(d, 1.4, ' stroke-opacity=".55"'))
-        out.append(_highlight(f"M{cx - r * 0.7:.1f},{cy - r * 0.5:.1f} Q{cx - r * 0.55:.1f},{cy - r * 0.85:.1f} {cx - r * 0.1:.1f},{cy - r * 1.02:.1f}", 3, 0.6))
-    if label:
-        out.append(_word(label, 200, 330, 200, 22))
-    return out
+            n = int(2 * math.pi * mid / (t * 1.1))
+            for k in range(n):
+                a = 270 + 360 * (k + 0.5) / n
+                if abs(a - 450) > 14:  # the gap at the top
+                    out.append(_circle(cx + mid * math.cos(math.radians(a)), cy + mid * math.sin(math.radians(a)), t * 0.55, paint, 1.4))
+        out += light.shading(hoop)
+        out.append(_line(hoop, LW))
+        if band == "twisted":
+            marks = []
+            for k in range(36):
+                a = math.radians(285 + k * 9.4)
+                b = a + 0.12
+                marks.append(f"M{cx + (r - t) * math.cos(a):.1f},{cy + (r - t) * math.sin(a):.1f} L{cx + r * math.cos(b):.1f},{cy + r * math.sin(b):.1f}")
+            out.append(_line(" ".join(marks), 1.8, ' stroke-opacity=".55"'))
+        top = cy - mid
+        out += [_line(f"M{cx - 14:.1f},{top + 6:.1f} L{cx + 10:.1f},{top - 2:.1f}", 6, stroke=_shade(paint, 0.35)),
+                _highlight(_open(_arc(cx, cy, mid + t * 0.18, mid + t * 0.18, 150, 245, 12)), 4, 0.75)]  # fmt: skip
+    return _word_below(out, label)
 
 
 def drop_earrings(paint: str, fill: Fill, label: str | None, drop: str = "pearl", gem: str = PEARL) -> list[str]:
-    """A pair of drop earrings: a metal post and cap, a short chain and a hanging ``drop`` (pearl, teardrop or bar) of the ``gem`` color."""
+    """A pair of drop earrings, the front one overlapping the back one: a metal stud top, a bail
+    and a hanging ``drop`` (pearl, teardrop or bar) of the ``gem`` color."""
     _choice("drop", drop, ("pearl", "teardrop", "bar"))
     out: list[str] = []
-    for cx in (130, 270):
-        out += [
-            _circle(cx, 70, 12, paint),
-            _line(f"M{cx},82 L{cx},150", 3),
-            *[_circle(cx, y, 4, paint, 1.2) for y in (96, 112, 128)],
-            _circle(cx, 150, 8, paint, 2),
-        ]
+    for cx, dy in ((262.0, -8.0), (140.0, 0.0)):
+        out += [*_disc(cx, 68 + dy, 30, paint, 6), *_lit_part(_poly(_arc(cx, 116 + dy, 13, 20, 0, 360, 24)), _shade(paint, 0.1), LW_DETAIL)]
         if drop == "pearl":
-            out += [_circle(cx, 200, 38, gem), _highlight(f"M{cx - 22},188 Q{cx - 18},172 {cx - 4},166", 5, 0.8)]
+            out += [*_lit_part(_poly(_arc(cx, 234 + dy, 100, 100, 0, 360, 48)), gem), _path(_poly(_arc(cx, 140 + dy, 24, 12, 180, 360, 12)), paint, LW_DETAIL),
+                    _highlight(_open(_arc(cx, 234 + dy, 74, 74, 200, 250, 8)), 7, 0.8)]  # fmt: skip
         elif drop == "teardrop":
-            out += [
-                _path(f"M{cx},158 Q{cx + 46},228 {cx},268 Q{cx - 46},228 {cx},158 Z", gem),
-                _path(f"M{cx},158 Q{cx + 46},228 {cx},268 Q{cx - 46},228 {cx},158 Z", "none", LW_DETAIL, stroke=_shade(paint, 0.2)),
-                _line(f"M{cx},170 L{cx},256 M{cx - 16},210 L{cx + 16},210", 1.0, ' stroke-opacity=".4"'),
-                _highlight(f"M{cx - 14},206 Q{cx - 12},192 {cx - 4},184", 4, 0.8),
-            ]
+            d = f"M{cx},{132 + dy} C{cx + 30},{170 + dy} {cx + 104},{232 + dy} {cx + 100},{278 + dy} C{cx + 96},{332 + dy} {cx + 46},{352 + dy} {cx},{352 + dy} C{cx - 46},{352 + dy} {cx - 96},{332 + dy} {cx - 100},{278 + dy} C{cx - 104},{232 + dy} {cx - 30},{170 + dy} {cx},{132 + dy} Z"
+            out += [*_lit_part(d, gem), _line(f"M{cx},{150 + dy} L{cx - 56},{290 + dy} L{cx},{340 + dy} L{cx + 56},{290 + dy} Z M{cx - 56},{290 + dy} L{cx + 56},{290 + dy}", 1.2, ' stroke-opacity=".45"'),
+                    _highlight(f"M{cx - 60},{280 + dy} Q{cx - 58},{236 + dy} {cx - 24},{196 + dy}", 6, 0.8)]  # fmt: skip
         else:
-            out += [
-                f'<rect x="{cx - 9}" y="158" width="18" height="108" rx="6" fill="{paint}" stroke="{INK}" stroke-width="{LW}"/>',
-                _line(f"M{cx - 4},168 L{cx - 4},254", 3, ' stroke-opacity=".5"', "#ffffff"),
-            ]
-    if label:
-        out.append(_word(label, 200, 330, 200, 22))
-    return out
+            out += [*_lit_part(f"M{cx - 22},{136 + dy} L{cx + 22},{136 + dy} L{cx + 22},{344 + dy} Q{cx + 22},{354 + dy} {cx + 12},{354 + dy} L{cx - 12},{354 + dy} Q{cx - 22},{354 + dy} {cx - 22},{344 + dy} Z", gem),
+                    _highlight(f"M{cx - 12},{148 + dy} L{cx - 12},{340 + dy}", 4, 0.7)]  # fmt: skip
+    return _word_below(out, label)
 
 
 def _dial_ticks(cx: float, cy: float, r: float, color: str = INK) -> str:
@@ -151,10 +191,10 @@ DIALS = ("plain", "chrono", "dive")
 
 
 def _silicone_strap(paint: str, metal: str) -> list[str]:
-    """A plain silicone strap's adjustment holes, its keeper and its buckle."""
+    """A plain silicone strap's adjustment holes and its keeper."""
     return [
-        *[_circle(200, y, 3, INK, 1) for y in (276, 290, 304, 318, 332)],
-        _path("M176,344 L224,344 L224,358 L176,358 Z", _shade(metal, 0.1), LW_DETAIL),
+        *[_circle(200, y, 4.5, INK, 1) for y in (300, 316, 332)],
+        *_lit_part("M120,340 L280,340 L279,356 L121,356 Z", _shade(paint, 0.12), LW_DETAIL),
     ]
 
 
@@ -177,77 +217,109 @@ def _dial(kind: str, metal: str) -> list[str]:
 
 
 def analog_watch(paint: str, fill: Fill, label: str | None, strap: str = "leather", case: str = "steel", dial: str = "plain") -> list[str]:
-    """An analog wristwatch: a round case in ``case`` metal, a ``dial`` (plain, chrono or dive) with hands and a ``leather`` (stitched, with a buckle), ``mesh``, ``fabric`` (striped) or ``silicone`` (with holes) strap in the record's fill."""
+    """An analog wristwatch close up: a round case in ``case`` metal with its crown, a ``dial``
+    (plain, chrono or dive) with hands under glass, and a ``leather`` (stitched, with a buckle),
+    ``mesh``, ``fabric`` (striped) or ``silicone`` (with holes) strap in the record's fill."""
     _choice("strap", strap, ("leather", "mesh", "fabric", "silicone"))
     _choice("dial", dial, DIALS)
     metal = CASES[_choice("case", case, tuple(CASES))]
-    upper, lower = "M170,30 L230,30 L238,150 L162,150 Z", "M162,250 L238,250 L230,370 L170,370 Z"
-    out = [_path(upper, paint), _path(lower, paint)]
+    upper, lower = "M125,30 L275,30 L283,150 L117,150 Z", "M117,244 L283,244 L275,358 L125,358 Z"
+    out = [*_lit_part(upper, paint), *_lit_part(lower, paint)]
     if strap == "leather":
         out += [
-            _line("M178,38 L184,146 M222,38 L216,146 M178,262 L184,362 M222,262 L216,362", 1.2, ' stroke-dasharray="4 3"'),
-            _path("M176,318 L224,318 L224,338 L176,338 Z", "none", LW_DETAIL),
-            _path("M196,312 L204,312 L204,344 L196,344 Z", metal, LW_DETAIL),
-            *[_circle(200, y, 2.6, INK, 1) for y in (290, 300, 354)],
+            _line("M136,38 L142,112 M264,38 L258,112 M136,292 L142,350 M264,292 L258,350", 1.6, ' stroke-dasharray="6 4" stroke-opacity=".7"'),
+            *_lit_part("M120,316 L280,316 L279,338 L121,338 Z", _shade(paint, 0.15), LW_DETAIL),
+            *_lit_part("M194,304 L206,304 L206,350 L194,350 Z", metal, LW_DETAIL),
+            *[_circle(200, y, 3.6, INK, 1) for y in (290, 352)],
         ]
     elif strap == "mesh":
-        rows = " ".join(f"M{166 + (y - 30) * 0.06:.1f},{y} L{234 - (y - 30) * 0.06:.1f},{y}" for y in range(36, 150, 6))
-        rows += " " + " ".join(f"M{162 + (y - 250) * 0.06:.1f},{y} L{238 - (y - 250) * 0.06:.1f},{y}" for y in range(256, 370, 6))
-        out += [_line(rows, 0.8, ' stroke-opacity=".45"'), _path("M174,330 L226,330 L225,348 L175,348 Z", metal, LW_DETAIL)]
+        rows = " ".join(f"M{125 - (y - 30) * 0.066:.1f},{y} L{275 + (y - 30) * 0.066:.1f},{y}" for y in range(38, 98, 7))
+        rows += " " + " ".join(f"M{117 + (y - 244) * 0.07:.1f},{y} L{283 - (y - 244) * 0.07:.1f},{y}" for y in range(300, 356, 7))
+        out += [_line(rows, 1.0, ' stroke-opacity=".45"'), *_lit_part("M120,322 L280,322 L279,346 L121,346 Z", metal, LW_DETAIL)]
     elif strap == "silicone":
         out += _silicone_strap(paint, metal)
     else:
         stripe = _shade(fill.accent or fill.base, 0.1)
         out += [
-            _line("M188,34 L190,150 M212,34 L210,150 M188,250 L190,366 M212,250 L210,366", 5, "", stripe),
-            _path("M172,322 L228,322 L228,340 L172,340 Z", metal, LW_DETAIL),
-            _line("M172,331 L228,331", 1.2),
+            _line("M166,32 L164,104 M234,32 L236,104 M164,300 L166,356 M236,300 L234,356", 9, ' stroke-opacity=".8"', stripe),
+            *_lit_part("M120,322 L280,322 L279,346 L121,346 Z", metal, LW_DETAIL),
+            _line("M120,334 L280,334", 1.4),
         ]
+    lugs = "M112,94 L140,80 L144,114 L116,120 Z M288,94 L260,80 L256,114 L284,120 Z M112,298 L140,312 L144,278 L116,272 Z M288,298 L260,312 L256,278 L284,272 Z"
+    out += [*_lit_part(lugs, _shade(metal, 0.12), LW_DETAIL), *_lit_part("M322,180 L342,182 L342,210 L322,212 Z", metal, LW_DETAIL),
+            _line("M328,184 L328,208 M334,184 L334,208", 1.2, ' stroke-opacity=".6"')]  # fmt: skip
+    if dial == "chrono":
+        out += [*_lit_part("M306,122 L322,106 L332,118 L316,134 Z", metal, LW_DETAIL), *_lit_part("M306,270 L322,286 L332,274 L316,258 Z", metal, LW_DETAIL)]
+    k = DIAL_SCALE
     out += [
-        _path("M262,188 L280,188 L280,212 L262,212 Z", metal, LW_DETAIL),
+        *_lit_part(_poly(_arc(200, 196, 126, 126, 0, 360, 48)), metal),
+        f'<g transform="matrix({k} 0 0 {k} {200 - 200 * k:.1f} {196 - 200 * k:.1f})">',
         *_dial(dial, metal),
         _line("M200,200 L200,164 M200,200 L226,212", 3.4, "", "#ffffff" if dial == "dive" else INK),
         _line("M200,200 L174,226", 1.2, "", "#c8312e"),
         _circle(200, 200, 4, INK, 1),
-        _highlight("M148,166 Q160,142 186,134", 5, 0.5),
+        "</g>",
+        _lit("M104,196 A96,96 0 0 1 200,100 Q146,122 124,196 Z", 0.3),
+        _highlight("M118,160 Q134,118 176,102", 6, 0.6),
     ]
     return out
 
 
 def digital_watch(paint: str, fill: Fill, label: str | None, buttons: str = "2") -> list[str]:
-    """A digital sports watch: a square case holding an LCD that reads the time, ``buttons`` (2 or 4) on its sides, a silicone strap with adjustment holes in the record's fill."""
+    """A digital sports watch close up: a rounded square case holding an LCD that reads the time,
+    ``buttons`` (2 or 4) on its sides, a silicone strap with adjustment holes in the record's fill."""
     n = int(_choice("buttons", buttons, ("2", "4")))
     case = _shade(fill.base, 0.35)
-    out = [
-        _path("M168,30 L232,30 L236,150 L164,150 Z", paint),
-        _path("M164,250 L236,250 L232,370 L168,370 Z", paint),
-        *[_circle(200, y, 3, INK, 1) for y in (276, 290, 304, 318, 332)],
-        _path("M176,330 L224,330 L224,346 L176,346 Z", _shade(paint, 0.2), LW_DETAIL),
-        f'<rect x="140" y="130" width="120" height="140" rx="20" fill="{case}" stroke="{INK}" stroke-width="{LW}"/>',
-        f'<rect x="154" y="148" width="92" height="76" rx="8" fill="{SCREEN}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+    out = [*_lit_part("M136,30 L264,30 L268,110 L132,110 Z", paint), *_lit_part("M132,290 L268,290 L264,358 L136,358 Z", paint),
+           *[_circle(200, y, 4.5, INK, 1) for y in (334, 348)]]  # fmt: skip
+    sides = [(74, y) for y in ((120, 272) if n == 4 else (196,))] + [(312, y) for y in ((120, 272) if n == 4 else (120,))]
+    out += [p for x, y in sides for p in _lit_part(f"M{x},{y - 18} L{x + 14},{y - 18} L{x + 14},{y + 18} L{x},{y + 18} Z", _shade(case, 0.1), LW_DETAIL)]
+    shell = "M122,72 L278,72 Q314,72 314,108 L314,284 Q314,320 278,320 L122,320 Q86,320 86,284 L86,108 Q86,72 122,72 Z"
+    out += [
+        *_lit_part(shell, case),
+        _path("M132,92 L268,92 Q294,92 294,118 L294,274 Q294,300 268,300 L132,300 Q106,300 106,274 L106,118 Q106,92 132,92 Z", _shade(case, 0.25), LW_DETAIL),
+        _path("M126,118 L274,118 L274,254 L126,254 Z", SCREEN, LW_DETAIL),
+        '<g transform="matrix(1.9 0 0 1.9 -180 -196.4)">',
         _line("M164,178 L174,178 L174,200 L164,200 L164,214 L174,214 M182,178 L192,178 L192,214 L182,214 Z M206,178 L216,178 L216,214 L206,214 Z M224,178 L234,178 L234,214 L224,214 Z", 3, "", "#33403a"),
         _circle(200, 190, 2.4, "#33403a", 0.5),
-        _word("MON 14", 200, 238, 80, 14),
+        "</g>",
+        _word("MON 14", 200, 234, 110, 20, "#33403a"),
+        _lit("M126,118 L190,118 L140,254 L126,254 Z", 0.22),
     ]
-    for y in (160, 240)[:1] if n == 2 else (160, 240):
-        out += [f'<rect x="132" y="{y - 12}" width="10" height="24" rx="3" fill="{case}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>']
-    for y in (160, 240) if n == 4 else (200,):
-        out += [f'<rect x="258" y="{y - 12}" width="10" height="24" rx="3" fill="{case}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>']
-    out.append(_highlight("M152,142 Q170,136 200,136", 4, 0.45))
     return out
 
 
+def _loop(cx: float, cy: float, rx: float, ry: float, depth: float, wall: float, paint: str) -> list[str]:
+    """A closed band seen from above and in front (a bangle, a fitness band's strap): its top rim
+    the ellipse (cx, cy, rx, ry), ``depth`` deep and ``wall`` thick. The far wall's inside shows
+    through the opening in shade, and where the opening is clear the paper shows."""
+    rix, riy = rx - wall, ry - wall * ry / rx
+    h = depth / 2
+    a = math.degrees(math.asin(min(h / riy, 1.0)))
+    back = _poly([(cx - rx, cy + h), *_arc(cx, cy, rx, ry, 180, 360), (cx + rx, cy + h), *_arc(cx, cy + depth, rix, riy, 360 - a, 180 + a)])
+    front = _poly([(cx - rx, cy + h), *_arc(cx, cy, rix, riy, 180 - a, a), (cx + rx, cy + h), *_arc(cx, cy + depth, rx, ry, 0, 180)])
+    inside = _poly([*_arc(cx, cy, rix, riy, 180 - a, 360 + a), *_arc(cx, cy + depth, rix, riy, 360 - a, 180 + a)])
+    outline = _poly([*_arc(cx, cy, rx, ry, 180, 360), *_arc(cx, cy + depth, rx, ry, 0, 180)])
+    return [
+        _path(back, paint, 0), *light.shading(back), _path(inside, _shade(paint, 0.3), 0), _dim(inside, 0.12),
+        _path(front, paint, 0), *light.shading(front),
+        _line(outline, LW), _line(inside, LW_DETAIL), _line(_open(_arc(cx, cy, rix, riy, a, 180 - a)), LW_DETAIL),
+        _highlight(_open(_arc(cx, cy, rx - wall / 2, ry - wall / 2, 190, 250, 10)), 4, 0.7),
+        _highlight(_open(_arc(cx, cy + depth * 0.5, rx - 6, ry, 115, 160, 10)), 6, 0.55),
+    ]  # fmt: skip
+
+
 def fitness_band(paint: str, fill: Fill, label: str | None, screen: str = "heart") -> list[str]:
-    """A smart-style fitness band: a slim pill-shaped touch screen showing a ``heart`` rate, ``steps`` or the ``clock``, set in a ribbed silicone band in the record's fill."""
+    """A fitness band closed as worn, seen from above and in front: a ribbed silicone band in the
+    record's fill, and on its front a slim pill-shaped touch screen showing a ``heart`` rate,
+    ``steps`` or the ``clock``."""
     _choice("screen", screen, ("heart", "steps", "clock"))
-    out = [
-        _path("M184,24 L216,24 L218,128 L182,128 Z", paint),
-        _path("M182,272 L218,272 L216,376 L184,376 Z", paint),
-        _line(" ".join(f"M{184 + (y - 24) * 0.02:.1f},{y} L{216 - (y - 24) * 0.02:.1f},{y}" for y in range(34, 126, 9)), 1.2, ' stroke-opacity=".4"'),
-        _line(" ".join(f"M{182 + (y - 272) * 0.02:.1f},{y} L{218 - (y - 272) * 0.02:.1f},{y}" for y in range(282, 374, 9)), 1.2, ' stroke-opacity=".4"'),
-        _path("M172,330 L228,330 L228,346 L172,346 Z", _shade(paint, 0.2), LW_DETAIL),
-        f'<rect x="164" y="118" width="72" height="164" rx="26" fill="#2f2f35" stroke="{INK}" stroke-width="{LW}"/>',
-        f'<rect x="174" y="132" width="52" height="136" rx="18" fill="#10151c" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
+    out = _loop(200, 120, 166, 90, 96, 14, paint)
+    out.append(_line(" ".join(f"M{200 + 166 * math.cos(math.radians(a)):.1f},{120 + 90 * math.sin(math.radians(a)) + 10:.1f} L{200 + 166 * math.cos(math.radians(a)):.1f},{120 + 90 * math.sin(math.radians(a)) + 86:.1f}" for a in range(10, 171, 8) if abs(a - 90) > 30), 1.2, ' stroke-opacity=".35"'))
+    out += [
+        *_lit_part("M200,150 Q260,150 260,206 L260,302 Q260,358 200,358 Q140,358 140,302 L140,206 Q140,150 200,150 Z", "#2f2f35"),
+        _path("M200,166 Q246,166 246,210 L246,298 Q246,342 200,342 Q154,342 154,298 L154,210 Q154,166 200,166 Z", "#10151c", LW_DETAIL),
+        '<g transform="matrix(1.25 0 0 1.25 -50 -2)">',
     ]
     if screen == "heart":
         out += [
@@ -263,7 +335,7 @@ def fitness_band(paint: str, fill: Fill, label: str | None, screen: str = "heart
         ]
     else:
         out += [_word("10:42", 200, 196, 44, 22, "#ffffff"), _word("MON", 200, 228, 30, 11, "#9fb3c8"), _line("M182,246 L218,246", 2, "", "#9fb3c8")]
-    out.append(_highlight("M176,142 Q178,136 190,134", 3, 0.4))
+    out += ["</g>", _lit("M154,210 Q154,166 200,166 Q170,180 166,250 L154,250 Z", 0.25), _highlight("M150,200 Q154,164 192,158", 4, 0.55)]
     return out
 
 
@@ -271,73 +343,69 @@ def stud_earrings(paint: str, fill: Fill, label: str | None, stud: str = "ball",
     """A pair of studs seen from the front, each with its post and butterfly back below: a polished metal ``ball``, a ``gem`` of the ``stone`` in a metal bezel, a ``pearl`` in a metal cup, or a ``knot`` of metal (gen#1113)."""
     _choice("stud", stud, ("ball", "gem", "pearl", "knot"))
     out: list[str] = []
-    for cx in (130, 270):
-        out += [
-            _line(f"M{cx},150 L{cx},252", 5),
-            f'<rect x="{cx - 22}" y="232" width="44" height="18" rx="7" fill="{paint}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
-        ]
-        if stud == "ball":
-            out += [_circle(cx, 150, 40, paint), _highlight(f"M{cx - 24},138 Q{cx - 18},118 {cx - 2},112", 6, 0.75)]
-        elif stud == "pearl":
-            out += [_circle(cx, 156, 14, paint, 1.6), _circle(cx, 148, 40, PEARL), _highlight(f"M{cx - 24},136 Q{cx - 18},116 {cx - 2},110", 6, 0.8)]
+    for cx in (116.0, 284.0):
+        back = f"M{cx - 66},286 Q{cx - 66},256 {cx - 30},262 L{cx + 30},262 Q{cx + 66},256 {cx + 66},286 Q{cx + 66},316 {cx + 30},310 L{cx - 30},310 Q{cx - 66},316 {cx - 66},286 Z"
+        out += [*_lit_part(f"M{cx - 7},214 L{cx + 7},214 L{cx + 7},266 L{cx - 7},266 Z", _shade(paint, 0.1), LW_DETAIL), *_lit_part(back, paint),
+                _path(f"M{cx - 14},286 a14,10 0 1 0 28,0 a14,10 0 1 0 -28,0 Z", _shade(paint, 0.3), LW_DETAIL)]  # fmt: skip
+        if stud == "pearl":
+            out += [*_disc(cx, 196, 34, paint, 6), *_disc(cx, 136, 84, PEARL, 8)]
         elif stud == "gem":
-            out += [_circle(cx, 150, 44, paint), *_gem(cx, 150, 30, stone or "cubic zirconia")]
+            out += [*_disc(cx, 140, 84, paint), *_gem(cx, 140, 60, stone or "cubic zirconia")]
         else:
-            out += [_circle(cx, 150, 40, paint)]
-            out += [_line(f"M{cx - 30},{150 + 8 * k} Q{cx},{126 + 8 * k} {cx + 30},{150 + 8 * k}", 2.4, ' stroke-opacity=".6"') for k in (-2, 0, 2)]
-    if label:
-        out.append(_word(label, 200, 330, 200, 22))
-    return out
+            out += _disc(cx, 140, 84, paint)
+            if stud == "knot":
+                out += [_line(f"M{cx - 66},{140 + 18 * k} Q{cx},{96 + 18 * k} {cx + 66},{140 + 18 * k}", 3, ' stroke-opacity=".55"') for k in (-2, -1, 0, 1, 2)]
+    return _word_below(out, label)
 
 
 def bangle(paint: str, fill: Fill, label: str | None, style: str = "plain") -> list[str]:
-    """A rigid bangle in the record's metal, tilted so its round shows as an ellipse: ``plain`` polish, ``hammered`` dimples, a ``twisted`` rope, or a ``stacked`` set of three (each a ``class="band"``) (gen#1113)."""
+    """A rigid bangle in the record's metal seen from above and in front, its inside showing
+    through the opening: ``plain`` polish, ``hammered`` dimples, a ``twisted`` rope, or a
+    ``stacked`` set of three (each a ``class="band"``) (gen#1113)."""
     _choice("bangle style", style, ("plain", "hammered", "twisted", "stacked"))
-    out: list[str] = []
     if style == "stacked":
-        for y in (168, 200, 232):
-            out.append(f'<g class="band">{_annulus(200, y, 130, 116, paint, 0.42)}{_highlight(f"M96,{y + 8} Q120,{y + 38} 180,{y + 52}", 3, 0.5)}</g>')
-        return out + ([_word(label, 200, 340, 200, 22)] if label else [])
-    out += [_annulus(200, 200, 140, 116, paint, 0.5), _highlight("M84,214 Q108,262 182,276", 5, 0.55)]
+        out = [f'<g class="band">{"".join(_loop(200, cy, 166, 92, 44, 12, paint))}</g>' for cy in (130.0, 176.0, 222.0)]
+        return _word_below(out, label)
+    cx, cy, rx, ry, depth = 200.0, 128.0, 166.0, 94.0, 104.0
+    out = _loop(cx, cy, rx, ry, depth, 16, paint)
     if style == "hammered":
-        for k in range(12):
-            a = math.radians(k * 30 + 15)
-            out.append(f'<ellipse cx="{200 + 128 * math.cos(a):.1f}" cy="{200 + 64 * math.sin(a):.1f}" rx="6" ry="4" fill="{_shade(paint, 0.15)}" stroke="none"/>')
+        for k in range(16):
+            a = math.radians(14 + k * 9.6)
+            for f in (0.28, 0.7):
+                out.append(f'<ellipse cx="{cx + (rx - 4) * math.cos(a):.1f}" cy="{cy + depth * f + ry * math.sin(a):.1f}" rx="{9 * abs(math.sin(a)) + 3:.1f}" ry="7" fill="{_shade(paint, 0.15)}" stroke="none"/>')
     elif style == "twisted":
-        for k in range(24):
-            a = math.radians(k * 15)
-            x0, y0 = 200 + 118 * math.cos(a), 200 + 59 * math.sin(a)
-            x1, y1 = 200 + 138 * math.cos(a + 0.12), 200 + 69 * math.sin(a + 0.12)
-            out.append(_line(f"M{x0:.1f},{y0:.1f} L{x1:.1f},{y1:.1f}", 1.4, ' stroke-opacity=".55"'))
-    if label:
-        out.append(_word(label, 200, 340, 200, 22))
-    return out
+        marks = []
+        for k in range(30):
+            a = math.radians(6 + k * 5.6)
+            x = cx + rx * math.cos(a)
+            marks.append(f"M{x:.1f},{cy + ry * math.sin(a) + 4:.1f} L{x - 14 * math.sin(a):.1f},{cy + depth + ry * math.sin(a) - 4:.1f}")
+        out.append(_line(" ".join(marks), 2, ' stroke-opacity=".5"'))
+    return _word_below(out, label)
 
 
 def cufflinks(paint: str, fill: Fill, label: str | None, face: str = "round", stone: str = "") -> list[str]:
     """A pair of cufflinks, each a ``face`` (a ``round`` or ``square`` plate, a ``knot`` of metal, or a ``stone`` inlay of the ``stone`` named) on a post with a swivel bar (gen#1113)."""
     _choice("cufflink face", face, ("round", "square", "knot", "stone"))
     out: list[str] = []
-    for cx in (124, 276):
-        out += [
-            _line(f"M{cx},180 L{cx},256", 7),
-            _line(f"M{cx},180 L{cx},256", 3.5, stroke=paint),
-            f'<rect x="{cx - 34}" y="250" width="68" height="16" rx="8" fill="{paint}" stroke="{INK}" stroke-width="{LW}"/>',
-        ]
+    for cx in (116.0, 284.0):
+        bar = f"M{cx - 78},272 L{cx + 78},272 Q{cx + 82},294 {cx + 78},316 L{cx - 78},316 Q{cx - 82},294 {cx - 78},272 Z"
+        out += [*_lit_part(f"M{cx - 12},212 L{cx + 12},212 L{cx + 12},280 L{cx - 12},280 Z", _shade(paint, 0.12), LW_DETAIL), *_lit_part(bar, paint),
+                _circle(cx, 294, 7, _shade(paint, 0.3), 1.2)]  # fmt: skip
         if face == "square":
-            out += [f'<rect x="{cx - 50}" y="96" width="100" height="100" rx="10" fill="{paint}" stroke="{INK}" stroke-width="{LW}"/>',
-                    f'<rect x="{cx - 38}" y="108" width="76" height="76" rx="6" fill="none" stroke="{INK}" stroke-width="1.2" stroke-opacity=".5"/>']
-        elif face == "knot":
-            out += [_circle(cx, 146, 48, paint)]
-            out += [_line(f"M{cx - 40},{146 + 10 * k} Q{cx},{116 + 10 * k} {cx + 40},{146 + 10 * k}", 2.6, ' stroke-opacity=".6"') for k in (-2, 0, 2)]
-        elif face == "stone":
-            out += [_circle(cx, 146, 52, paint), _circle(cx, 146, 38, STONES.get(stone.lower(), "#2c2c32") if stone else "#2c2c32", 1.6)]
+            sq = f"M{cx - 66},52 L{cx + 66},52 Q{cx + 82},52 {cx + 82},68 L{cx + 82},200 Q{cx + 82},216 {cx + 66},216 L{cx - 66},216 Q{cx - 82},216 {cx - 82},200 L{cx - 82},68 Q{cx - 82},52 {cx - 66},52 Z"
+            out += [_path(sq.replace(",216", ",226").replace(",200", ",210"), _shade(paint, 0.3)), *_lit_part(sq, paint),
+                    _path(f"M{cx - 62},72 L{cx + 62},72 L{cx + 62},196 L{cx - 62},196 Z", "none", 1.4, ' stroke-opacity=".5"'),
+                    _highlight(f"M{cx - 66},180 L{cx - 66},70 L{cx - 20},70", 5, 0.6)]  # fmt: skip
         else:
-            out += [_circle(cx, 146, 52, paint), _circle(cx, 146, 40, "none", 1.2)]
-        out.append(_highlight(f"M{cx - 32},126 Q{cx - 24},104 {cx - 4},98", 5, 0.6))
-    if label:
-        out.append(_word(label, 200, 330, 200, 22))
-    return out
+            out += _disc(cx, 134, 84, paint)
+            if face == "knot":
+                out += [_line(f"M{cx - 66},{134 + 18 * k} Q{cx},{90 + 18 * k} {cx + 66},{134 + 18 * k}", 3, ' stroke-opacity=".55"') for k in (-2, -1, 0, 1, 2)]
+            elif face == "stone":
+                out += [*_lit_part(_poly(_arc(cx, 134, 62, 62, 0, 360, 40)), STONES.get(stone.lower(), "#2c2c32") if stone else "#2c2c32", LW_DETAIL),
+                        _highlight(_open(_arc(cx, 134, 46, 46, 200, 250, 8)), 5, 0.6)]  # fmt: skip
+            else:
+                out.append(_circle(cx, 134, 66, "none", 1.4))
+    return _word_below(out, label)
 
 
 def _star(cx: float, cy: float, r: float) -> str:
