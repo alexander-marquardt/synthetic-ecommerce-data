@@ -3,7 +3,7 @@
 :mod:`textured_looks` says which categories are drawn with them; every other ``shoe`` keeps
 :mod:`kit_footwear`'s drawing. One shoe seen from its outer side is a low, wide strip, so a pair is
 drawn, one shoe above the other, which fills at least half of the product area at every size sold
-(``tests/test_textured_looks_1559_shoes_gifts.py``).
+(``tests/test_textured_looks_1559.py``).
 
 Each shoe is drawn on a strip of its own, :data:`WIDE` across with its toe to the right, and set on
 the sheet by :func:`_pair`. Its sole carries ``class="sole"``, which :mod:`details` colors for a

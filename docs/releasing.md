@@ -126,6 +126,26 @@ The same test file runs the stress build at 2,600 and 5,200 lines under the same
 ceiling. It also checks that every file the stress build writes is what the whole-list path
 writes, at the golden seed and at 5,200 lines.
 
+## The industrial half of a load release
+
+The catalogue load serves the industrial rows its own repository pins, cut at an older commit of this
+one, with the newest drawings (gen#1575). One command builds that half:
+
+```sh
+uv run python -m synthetic_ecommerce_data.load_release --work out/load --archive out/industrial.tar.gz
+```
+
+It reads the commit, lines and seed of the pinned rows from
+`src/synthetic_ecommerce_data/core/data/load_industrial_rows.json`, rebuilds the rows with
+`ecom-generate build` in a worktree at that commit (which the clone must hold: not a shallow one),
+and draws them with the code checked out. The drawn image ids must be the ones that build recorded; the
+bytes may differ, which `ecom-generate images` refuses. `<archive>.content-sha256` holds the content
+digest and the file count.
+
+When the loading repository moves its pin, change the three values in the same way: they repeat the
+`generator` and `generator_config` keys of its catalogue `PROVENANCE.json`, which this public
+repository cannot read. The load is to refuse a release whose values differ from its pin.
+
 ## The dry run
 
 A manual run of the workflow (Actions, Release, Run workflow, with a `tag` such as `v0.0.0-dryrun`)

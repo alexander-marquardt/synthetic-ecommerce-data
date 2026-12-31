@@ -2,7 +2,7 @@
 
 :mod:`textured_looks` says which categories are drawn with them; the shapes' other types keep the
 plain drawings of :mod:`kit_home` and :mod:`kit_round4`. Each fills at least half of the product
-area at every size sold (``tests/test_textured_looks_1559_shoes_gifts.py``).
+area at every size sold (``tests/test_textured_looks_1559.py``).
 """
 
 # ruff: noqa: E501 -- SVG path literals read better whole than wrapped.
