@@ -341,6 +341,7 @@ def test_a_jar_with_no_scent_is_drawn_without_one():
     coffee = _records("Coffee")[0] | {"attributes": [{"key": "scent", "value": "Rose"}]}
     assert textured_looks.params(coffee) == {"look": "instant coffee"}
     assert jar_goods_looks.params(coffee) == {}
+    assert textured_looks.params(_records("Jam")[0]) == {}  # a jar with no look of its own
 
 
 def test_a_grain_draws_each_mark_and_none_past_the_tiles_reach():
@@ -373,3 +374,82 @@ def test_a_ribbed_lids_ribs_stand_inside_its_edges():
     ribs = [float(x) for x in re.findall(r"M([\d.]+),[\d.]+ L\1,", lid) if x != "100"]
     assert 15 <= len(ribs) <= 21
     assert 101 < min(ribs) < 115 and 285 < max(ribs) < 299
+
+
+def test_hazelnuts_are_printed_on_a_hazelnut_coffee_and_beans_on_any_other_ground_one():
+    shells, bean = 'fill="#e2c08a"', 'd="M-17,0 Q-6,-6 0,0 T17,0"'
+    seen = collections.defaultdict(set)
+    for rec in _records("Coffee"):
+        svg = _svg(rec, rec["skus"][0])
+        seen[textured_looks.look(rec)].add((svg.count(shells), svg.count(bean)))
+    assert seen["hazelnut coffee"] == {(2, 0)}
+    assert seen["ground coffee"] == {(0, 3)}
+
+
+def test_peppercorns_fill_their_jar_to_its_wall_and_none_lies_outside_it():
+    rec = _record("Seasoning", "Peppercorns")
+    svg = _svg(rec, rec["skus"][0])
+    heap = svg[svg.index('<g stroke="#120e0c"') :]
+    heap = heap[: heap.index("</g>")]
+    corns = [
+        (float(x), float(y), float(r))
+        for x, y, r in re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"', heap)
+    ]
+    assert corns, "the jar holds no peppercorn"
+    # the glass holds them 106 to each side of 200, down to a foot at 347 with rounded corners
+    rows = collections.defaultdict(list)
+    for x, y, r in corns:
+        assert abs(x - 200) + r <= 106.1, (x, y)
+        rows[y].append(abs(x - 200) + r)
+    assert len(rows) == 17 and min(len(row) for row in rows.values()) >= 12
+    low = {y: max(row) for y, row in rows.items() if y > 330}
+    high = {y: max(row) for y, row in rows.items() if y <= 330}
+    assert len(low) == 2 and max(low.values()) <= 94.1, low
+    assert len(high) == 15 and max(high.values()) > 98, high
+
+
+@pytest.mark.parametrize(("accent", "lid"), [("#ffffff", "#f7f4ec"), ("#c8452f", "#c8452f")])
+def test_a_baby_food_lid_is_cream_where_the_record_is_white_else_the_records_accent(accent, lid):
+    params = {"look": "baby food, porridge"}
+    svg = kit.render("jar", kit.Fill("solid", "#e8d2a0", accent), "Porridge", params=params)
+    # the side of the lid, down from its flat top at 58
+    assert re.findall(r'd="M76,58 L76,104 [^"]*" fill="(#\w+)"', svg) == [lid]
+
+
+def _salts(form: str, top: str) -> str:
+    params = {"look": "bath salts", "form": form, "top": top, "top_color": "#123456"}
+    fill = kit.Fill("solid", "#2a7f80", "#ffffff")
+    return kit.render("jar", fill, "Bath Salts", params=params | {"trim": "#654321"})
+
+
+@pytest.mark.parametrize(
+    ("form", "mouth", "body"), [("squat", 104, 152), ("wide", 134, 134), ("tall", 118, 118)]
+)
+def test_a_squat_salt_jar_has_a_neck_and_a_wide_or_tall_one_straight_walls(form, mouth, body):
+    glass = re.search(rf'd="([^"]+)" fill="{kit_dry_jar_parts.CLEAR}"', _salts(form, "low"))
+    assert glass, form
+    points = [(float(x), float(y)) for x, y in re.findall(r"([\d.]+),([\d.]+)", glass[1])]
+    assert max(x for x, y in points if y == 118) - 200 == mouth
+    assert max(x for x, _ in points) - 200 == body
+
+
+@pytest.mark.parametrize("top", kit_packs.LIDS)
+def test_the_light_falls_on_each_solid_part_of_a_salt_jars_lid_and_not_on_its_ribs(top):
+    place = re.compile(r' (?:x|y|width|height|rx|cx|cy|r|d)="[^"]*"')
+    drawn = re.findall(r"<(?:rect|path|circle) [^>]*>", _salts("wide", top))
+    parts = kit_packs.LIDS[top](120, 92, "#123456", "#654321")
+    assert parts, top
+    for part in parts:
+        same = [e for e in drawn if place.findall(e) == place.findall(part)]
+        fills = [re.findall(r'fill="([^"]*)"', e)[0] for e in same]
+        own = re.findall(r'fill="([^"]*)"', part)[0]
+        assert fills == ([own] if own == "none" else [own, "url(#jar-round)"]), part
+
+
+def test_lavender_is_printed_on_a_salt_jar_only_where_it_has_no_word():
+    stem = 'stroke="#6f8a52"'
+    seen = {
+        (bool(rec["drawing"].get("label")), _svg(rec, rec["skus"][0]).count(stem))
+        for rec in _records("Bath Salts")
+    }
+    assert seen == {(True, 0), (False, 3)}
