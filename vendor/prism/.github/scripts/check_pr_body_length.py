@@ -4,7 +4,7 @@ Prose is written as output tokens, the dearest kind, and every later agent and
 reviewer re-reads it. A PR body states the claim, the proof (commands and
 results) and links, and points at evidence rather than retelling it
 (``.github/pull_request_template.md``); a comment gives the verdict or the state
-and the link (CONTRIBUTING_REVIEW.md); this check holds the length.
+and the link (contributing/review.md); this check holds the length.
 
 The decision
 ------------
