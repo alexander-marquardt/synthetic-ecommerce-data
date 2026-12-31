@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import jar_goods_looks
+from synthetic_ecommerce_data.domains.retail import jar_goods_looks, pouch_looks
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -39,9 +39,11 @@ PACK_BOTTOMS = {"glass": 0.92} | jar_goods_looks.PACK_BOTTOMS
 
 
 def look(rec: dict) -> str | None:
-    """The textured look ``rec`` is drawn with, if its category has one. Some jars' looks are
-    their own product's (:mod:`jar_goods_looks`)."""
+    """The textured look ``rec`` is drawn with, if its category has one. A pouch's and some jars'
+    looks are their own product's (:mod:`pouch_looks`, :mod:`jar_goods_looks`)."""
     shape = rec.get("drawing", {}).get("shape", "")
+    if shape == "pouch":
+        return pouch_looks.look(rec)
     own = jar_goods_looks.look(rec) if shape == "jar" else None
     return own or LOOKS.get((rec.get("product_type", ""), shape))
 
@@ -67,4 +69,4 @@ def drawing(params: dict | None) -> Any:
     )
 
     drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
-    return (drawings | jar_goods_looks.drawings())[own]
+    return (drawings | jar_goods_looks.drawings() | pouch_looks.drawings())[own]
