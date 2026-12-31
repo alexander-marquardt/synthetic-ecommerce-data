@@ -330,7 +330,9 @@ kites, marble runs, water guns, trading card products, ride-on toys, glue guns, 
 kitchen scales, dolls, wooden toys and remote-control vehicles
 ([toys-fill-1209](retail-prototype/toys-fill-1209.md)), board games, jigsaws, card games, role play
 toys and gift cards, which are also lit and shaded
-([games-1548](retail-prototype/games-1548.md)), and
+([games-1548](retail-prototype/games-1548.md)), exercise bikes, weight plates, weight benches,
+basketballs, volleyballs, shin guards, hockey sticks, pickleball paddles and table tennis bats
+([fitness-fill-1202](retail-prototype/fitness-fill-1202.md)), and
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
 devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges,
 phones, computers, screens, cables, chargers and their accessories
