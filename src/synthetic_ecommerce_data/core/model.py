@@ -56,7 +56,8 @@ class Attribute:
     values: tuple[str, ...] | None = None
     #: The unit a BARE published number is in, when the generator knows it and
     #: the name does not say it: a metric tap's ``Thread Pitch`` is millimetres
-    #: (``MMT``), an inch tap's ``Threads per Inch`` is ``TPI``. See
+    #: (``MMT``), an inch tap's ``Threads per Inch`` is ``TPI``. It also reads a marker
+    #: only some attributes mean as a unit: a tape's ``5 m`` with ``MTR``. See
     #: :func:`.entry.split`.
     bare_unit: str | None = None
     #: The machine key, set only where this name means a different concept
