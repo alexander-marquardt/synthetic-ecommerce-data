@@ -21,6 +21,7 @@ import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
+    house_styles,
     image_release,
     kit,
     pack_copies,
@@ -319,3 +320,15 @@ def test_a_filled_gift_bag_shows_its_three_products_and_its_label():
         assert [a["value"] for a in rec["attributes"] if a["key"] == "contents"] == ["3 items"]
         assert svg.count('class="gift-item"') == 3, rec["title"]
         assert f">{rec['drawing']['label']}</text>" in svg, rec["title"]
+
+
+@pytest.mark.parametrize("name", ["Co-ord Set", "Outfit Set"])
+def test_each_garment_of_a_set_is_outlined_in_its_brands_ink(name):
+    """A house style redraws the kit's ink outlines in its brand's hand (#849), so the cloth's own
+    outline is in ink, not only its trim: five pieces at least, the waistband among them."""
+    for rec in _templates((name, "outfit_set")):
+        ink = house_styles.HOUSE_STYLES[rec["brand"]].ink
+        svg = image_release.render(rec, rec["skus"][0]).decode()
+        color = export.drawing_spec(rec, rec["skus"][0])["swatch"]["hex"]
+        pieces = re.findall(rf'<path [^>]*fill="{color}"[^>]*stroke="{ink}"', svg)
+        assert len(pieces) >= 5, (rec["title"], rec["brand"], len(pieces))
