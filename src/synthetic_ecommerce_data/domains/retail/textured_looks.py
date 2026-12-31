@@ -34,6 +34,14 @@ LOOKS = {
     ("Pillow", "bed_pillow"): "plump",
     ("Sheet Set", "sheet_set"): "folded_sheets",
     ("Throws", "draped_throw"): "draped",
+    ("Curtains", "curtains"): "pleated",
+    ("Shower Curtain", "shower_curtain"): "hung",
+    ("Blind", "blind"): "fitted",
+    ("Duvet", "duvet"): "lofted",
+    ("Duvet Cover", "duvet"): "buttoned",
+    ("Pillow", "pillow"): "paired",
+    ("Pillowcase", "pillow"): "cased",
+    ("Beach Towel", "beach_towel"): "rolled",
 }
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
@@ -50,6 +58,14 @@ BOTTOMS = {
     "plump": 0.86,
     "folded_sheets": 0.86,
     "draped": 0.86,
+    "pleated": 0.86,
+    "hung": 0.86,
+    "fitted": 0.86,
+    "lofted": 0.86,
+    "buttoned": 0.86,
+    "cased": 0.86,
+    "paired": 0.86,
+    "rolled": 0.86,
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
 PACK_BOTTOMS = {"glass": 0.92}
@@ -76,6 +92,7 @@ def drawing(params: dict | None) -> Any:
         kit_textured,
         kit_textured_bedding,
         kit_textured_gifts,
+        kit_textured_linens,
         kit_textured_shoes,
     )
 
@@ -83,6 +100,7 @@ def drawing(params: dict | None) -> Any:
         kit_textured.DRAWINGS
         | kit_textured_bedding.DRAWINGS
         | kit_textured_gifts.DRAWINGS
+        | kit_textured_linens.DRAWINGS
         | kit_textured_shoes.DRAWINGS
     )
     return drawings[own]
