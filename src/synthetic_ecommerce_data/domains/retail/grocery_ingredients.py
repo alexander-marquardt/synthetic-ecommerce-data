@@ -22,6 +22,9 @@ from __future__ import annotations
 import re
 import zlib
 
+from synthetic_ecommerce_data.domains.retail.grocery_bakery_chilled_families import (
+    BAKERY_CHILLED_INGREDIENTS,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import (
     COLD_DRINK_INGREDIENTS,
 )
@@ -31,7 +34,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH
 NO_LIST = frozenset({"ORA", "LEM", "APP", "VEG", "LIM", "STR", "WRD", "WWH", "WRS", "WSP", "WCH", "CDR",
                      "SWH", "SGN", "SVD", "SRM", "STQ", "FPT", "FSY", "FVM", "PRY", "MED",
                      "GRF", "MAN", "CLM", "SAT", "RSP", "BLU", "BLK", "GRP",
-                     "TOM", "ONI", "POT", "CAR", "BAN", "CHY"})
+                     "TOM", "ONI", "POT", "CAR", "BAN", "CHY", "EGG"})
 
 _MARK = re.compile(r"\{(\d+)-(\d+)\}")
 _VAT = "vitamin d3, vitamin a, calcium, riboflavin"
@@ -422,7 +425,7 @@ HEAD: dict[tuple[str, str], str] = {
 }  # fmt: skip
 
 
-HEAD |= LUNCH_INGREDIENTS | COLD_DRINK_INGREDIENTS
+HEAD |= LUNCH_INGREDIENTS | COLD_DRINK_INGREDIENTS | BAKERY_CHILLED_INGREDIENTS
 
 
 def _split(text: str) -> list[str]:

@@ -26,7 +26,8 @@ KINDS = (
     "Pickle", "Pizza", "Porridge", "Potatoes", "Ready Meal", "Rice & Grains", "Sandwich",
     "Sauce",
     "Seasoning", "Snack Bar", "Soup", "Spread", "Sugar", "Sweets", "Tinned Food", "Vinegar",
-    "World Food", "Yogurt",
+    "World Food", "Yogurt", "Eggs", "Cream", "Pastries", "Bagels", "Flatbreads", "Prepared Salad",
+    "Burgers",
 )  # fmt: skip
 #: The lead words of the scale build.
 LEADS = (
@@ -72,6 +73,33 @@ _VEGETABLE = (
 #: Kind -> the style words a model of it may carry after its lead word ("Finest Greek Style"):
 #: words a shelf label uses, one row per kind, so "Greek Style" never reaches the crisps.
 STYLES = {
+    "Eggs": (
+        "Farm Fresh", "Hand Collected", "Breakfast", "Farmhouse", "Family", "Hillside", "Daily",
+    ),
+    "Cream": (
+        "Farmhouse", "Silky", "Velvety", "Farm Fresh", "Traditional", "Pouring Style",
+        "Dairy Fresh",
+    ),
+    "Pastries": (
+        "Bakery Style", "Hand Finished", "Hand Folded", "Flaky", "Golden Baked", "Cafe Style",
+        "Oven Baked",
+    ),
+    "Bagels": (
+        "New York Style", "Chewy", "Kettle Boiled", "Bakery Style", "Hand Rolled", "Oven Baked",
+        "Breakfast",
+    ),
+    "Flatbreads": (
+        "Stonebaked", "Hand Stretched", "Soft Baked", "Family", "Home Style", "Pillowy",
+        "Lightly Baked",
+    ),
+    "Prepared Salad": (
+        "Hand Tossed", "Freshly Made", "Chunky", "Home Style", "Sharing", "Chef Prepared",
+        "Small Batch",
+    ),
+    "Burgers": (
+        "Chargrill Style", "Hand Pressed", "Extra Thick", "Steakhouse Style", "Butcher Style",
+        "Sharing", "Home Style",
+    ),
     "Baby Food": (
         "First Tastes", "Smooth Blend", "Gentle Blend", "Slow Cooked", "Little Bites",
         "Tiny Tastes", "Steam Cooked", "Soft Mash",

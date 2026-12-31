@@ -7,6 +7,9 @@ from __future__ import annotations
 from dataclasses import replace
 
 from synthetic_ecommerce_data.domains.retail import dark_blues
+from synthetic_ecommerce_data.domains.retail.grocery_bakery_chilled_families import (
+    BAKERY_CHILLED_FAMILIES,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import (
     COLD_DRINK_BRANDS,
     COLD_DRINK_FAMILIES,
@@ -833,4 +836,5 @@ FAMILIES: tuple[Family, ...] = (
     # The kinds Open Food Facts has and the store lacked (#1517), last on the depth stream.
     *LUNCH_FAMILIES,
     *COLD_DRINK_FAMILIES,
+    *BAKERY_CHILLED_FAMILIES,
 )  # fmt: skip
