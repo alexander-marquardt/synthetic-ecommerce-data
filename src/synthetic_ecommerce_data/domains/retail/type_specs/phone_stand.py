@@ -23,7 +23,7 @@ ROWS = (
     _stand("PHSFLD", "Folding Phone Stand", er.NIMBREL, "Folding", 11.0,
            "A plate on a hinged leg that holds a phone upright or on its side, and folds flat into a pocket.", (dc.SILVER, dc.BLACK, dc.RED, dc.BLUE), "Aluminum"),
     _stand("PHSARM", "Adjustable Arm Phone Stand", er.MARRICK, "Adjustable", 21.0,
-           "A weighted base with a bending arm and a sprung cradle, for video calls and recipes.", (dc.BLACK, dc.WHITE, dc.GREEN), "Steel and ABS"),
+           "A heavy base with a bending arm and a sprung cradle, for video calls and recipes.", (dc.BLACK, dc.WHITE, dc.GREEN), "Steel and ABS"),
     _stand("PHSWGT", "Weighted Desk Phone Stand", er.HALVERN, "Weighted", 16.0,
            "A heavy wedge with a slot for the phone and a gap behind for its charging cable.", (dc.YELLOW, dc.WHITE, dc.GREY), "Zinc Alloy"),
 )  # fmt: skip

@@ -75,7 +75,7 @@ def _rugged_tablet(paint: str, base: str) -> list[str]:
     dark = _shade(base, 0.3)
     return [
         *_face(_rr(48, 14, 304, 372, 44), paint, LW),
-        *[_ell(x, y, 40, 40, dark, LW) for x in (70, 330) for y in (38, 362)],
+        *[_ell(x, y, 38, 38, dark, LW) for x in (70, 330) for y in (44, 356)],
         _path(_rr(84, 60, 232, 280, 18), _tint(base, 0.15), LW_DETAIL),
         _path(_rr(120, 150, 160, 120, 12), dark, LW_DETAIL),
         _line("M120,250 h160", 3.0, stroke=_shade(base, 0.5)),
