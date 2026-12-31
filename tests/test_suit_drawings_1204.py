@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import itertools
 import re
+from typing import Any
 
 import pytest
 
@@ -24,7 +25,7 @@ from synthetic_ecommerce_data.domains.retail import (
 from synthetic_ecommerce_data.domains.retail import kit_suit_parts as parts
 
 GREY, BLACK, WHITE, RED = "#9a9a9a", "#2a2a2e", "#ffffff", "#c8322b"
-SHAPES = kit_suits.SHAPES | kit_suit_sets.SHAPES | kit_formal_accessories.SHAPES
+SHAPES: dict[str, Any] = kit_suits.SHAPES | kit_suit_sets.SHAPES | kit_formal_accessories.SHAPES
 #: Every shape with each value of its params.
 CASES = [
     *[("suit_jacket", {"fit": f, "lapel": lp, "buttons": b}) for f, lp, b in itertools.product(
@@ -42,7 +43,7 @@ CASES = [
 ]  # fmt: skip
 
 
-def _draw(shape: str, color: str = GREY, detail: tuple | None = None, **params: str) -> str:
+def _draw(shape: str, color: str = GREY, detail: Any = None, **params: Any) -> str:
     fill = kit.Fill("solid", color, detail=detail)
     return "".join(SHAPES[shape](color, fill, None, **params))
 
@@ -222,8 +223,11 @@ def test_the_fold_keeps_the_length_of_the_leg():
     assert kept and turned
     assert max(kit_suits._past(p) for p in kept) < 1e-6
     assert min(kit_suits._past(p) for p in turned) > -1e-6
-    at = kit_suits._fold_at(lambda v: 12.0)
-    assert kit_suits._past((12.0, at)) == pytest.approx(0, abs=1e-3)
+    cut = kit_suits.leg(20, 18)
+    at = {side: kit_suits._fold_at(cut, side) for side in (-1, 1)}
+    for side, v in at.items():
+        assert kit_suits._past((side * cut.crease(v), v)) == pytest.approx(0, abs=1e-3)
+    assert at[-1] < at[1], "the fold leans down to the right"
 
 
 # --- the waistcoat, the dinner suit and the sets --------------------------------------------

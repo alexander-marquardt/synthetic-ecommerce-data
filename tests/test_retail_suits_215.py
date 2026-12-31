@@ -117,7 +117,7 @@ def test_a_param_changes_the_geometry_not_only_the_stamp(shape: str, param: str)
 def test_a_jacket_is_cut_closer_to_the_body_as_the_fit_narrows() -> None:
     def body(fit: str) -> list[tuple[float, float]]:
         svg = _svg("suit_jacket", fit=fit)
-        d = re.search(r'class="panel"><path d="([^"]+)"', svg).group(1)
+        d = re.findall(r'class="panel"><path d="([^"]+)"', svg)[0]
         return [(float(x), float(y)) for x, y in re.findall(r"[MLQ ]([\d.]+),([\d.]+)", d)]
 
     # the left front, whose side seam comes in at the waist and goes out again to the hem

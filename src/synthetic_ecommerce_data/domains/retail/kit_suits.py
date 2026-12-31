@@ -455,12 +455,12 @@ def _side_of_fold(points: list[Point], below: bool) -> list[Point]:
     return out
 
 
-def _fold_at(u: Callable[[float], float]) -> float:
-    """The height at which the line ``u`` of a leg meets the fold."""
+def _fold_at(cut: Leg, side: int) -> float:
+    """The height at which one leg's crease meets the fold."""
     low, high = 28.0, 107.0
     for _ in range(24):
         mid = (low + high) / 2
-        low, high = (mid, high) if _past((u(mid), mid)) < 0 else (low, mid)
+        low, high = (mid, high) if _past((side * cut.crease(mid), mid)) < 0 else (low, mid)
     return low
 
 
@@ -484,7 +484,7 @@ def suit_trousers(
     lay = parts.fit_in(BOX, [*upper.values(), *lower.values(), [(0, -2)]])
     behind, front = [], []
     for side in (-1, 1):
-        meet = _fold_at(lambda v, side=side: side * cut.crease(v))
+        meet = _fold_at(cut, side)
         behind += piece(lay.poly(lower[side]), paint, base, cloth)
         behind += _pressed(lay, base, cut, side, (meet, cut.end), _over, folded)
         front += piece(lay.poly(upper[side]), paint, base, cloth)

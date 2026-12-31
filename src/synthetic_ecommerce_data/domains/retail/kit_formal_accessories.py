@@ -210,7 +210,7 @@ def _braces(paint: str, fill: Fill, cloth: str) -> list[str]:
     ]  # fmt: skip
     line = seam(fill.base)
     out = []
-    back = [(200, 90 + 37 * i) for i in range(7)]
+    back = [(200.0, 90.0 + 37 * i) for i in range(7)]
     for run in (back, front, [(400 - x, y) for x, y in front]):
         d = _ribbon(run, STRAP)
         out += [_dim(_ribbon([(x + 3, y + 5) for x, y in run], STRAP), 0.16)]
@@ -268,7 +268,7 @@ def _cummerbund(paint: str, fill: Fill, cloth: str) -> list[str]:
 
 def _pocket_square(paint: str, fill: Fill, cloth: str) -> list[str]:
     line = seam(fill.base)
-    out = []
+    out: list[str] = []
     #: Each point, back to front: its lean in degrees, its length and half its width.
     for lean, long, half in ((-25, 296, 72), (24, 290, 72), (-9, 318, 74), (10, 288, 70)):
         a = math.radians(lean)
