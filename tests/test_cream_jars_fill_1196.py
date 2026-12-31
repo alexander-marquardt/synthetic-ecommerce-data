@@ -209,6 +209,8 @@ def test_a_travel_set_draws_the_pots_its_record_counts_and_no_cream():
     jars, pots = _travel("Face Cream Travel Jars"), _travel("Face Cream Sample Pots")
     assert jars.count('class="pot"') == 3
     assert jars.count('class="pot-lid"') == 2, "the open jar's lid leans beside it"
+    leaning = f"scale({kit_cream_jars.TURNED:g} 1)"
+    assert (jars.count(leaning), pots.count(leaning)) == (1, 0)
     assert pots.count('class="pot"') == pots.count('class="pot-lid"') == 10
     assert kit_cream_jars.CREAM not in jars + pots
 
