@@ -55,6 +55,7 @@ def test_at_least_ten_orange_dress_products_four_in_each_section(dresses: list[d
     orange = [d for d in dresses if ORANGE in _colors(d)]
     by_section = {s: sum(_section(d) == s for d in orange) for s in SECTIONS}
     assert len(orange) >= 10, len(orange)
+    assert by_section, "SECTIONS names no dress section"
     assert all(n >= 4 for n in by_section.values()), by_section
 
 
