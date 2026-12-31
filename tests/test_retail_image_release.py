@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import os
 import subprocess
 import sys
 import tarfile
@@ -238,3 +239,47 @@ def test_a_release_rendered_by_4_workers_is_the_one_process_release(tmp_path):
         }
     assert len(written["1"]) > RETAIL_SKUS
     assert written["4"] == written["1"]
+
+
+class _Pool:
+    """A stand-in ``ProcessPoolExecutor`` that names its worker count and maps in this process."""
+
+    workers: list[int] = []
+    chunks: list[int] = []
+
+    def __init__(self, max_workers: int) -> None:
+        self.workers.append(max_workers)
+
+    def __enter__(self) -> _Pool:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def map(self, fn, tasks, chunksize: int = 1):
+        self.chunks.append(chunksize)
+        return map(fn, tasks)
+
+
+def test_jobs_above_1_render_in_a_pool_of_that_many_workers(monkeypatch):
+    recs = RECORDS[:6]
+    monkeypatch.setattr(_Pool, "workers", [])
+    monkeypatch.setattr(_Pool, "chunks", [])
+    monkeypatch.setattr(image_release, "ProcessPoolExecutor", _Pool)
+    assert image_release.image_files(recs, jobs=1) == image_release.image_files(recs)
+    assert _Pool.workers == []
+    assert image_release.image_files(recs, jobs=3) == image_release.image_files(recs)
+    assert _Pool.workers == [3]
+    assert _Pool.chunks == [1], "6 records over 3 workers go one record per task"
+
+
+def test_the_command_renders_on_every_cpu_unless_jobs_says_otherwise(monkeypatch, tmp_path):
+    asked: list[int] = []
+    monkeypatch.setattr(
+        image_release, "image_files", lambda recs, jobs=None: asked.append(jobs) or []
+    )
+    image_release.main(["--out", str(tmp_path / "a")])
+    image_release.main(["--out", str(tmp_path / "b"), "--jobs", "2"])
+    assert asked == [os.cpu_count(), 2]
+    with pytest.raises(SystemExit):
+        image_release.main(["--out", str(tmp_path / "c"), "--jobs", "0"])
