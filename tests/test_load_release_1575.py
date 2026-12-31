@@ -52,7 +52,11 @@ def test_rows_an_older_commit_recorded_are_drawn_by_this_one(tmp_path) -> None:
         refused = str(exc)
     assert refused == ""
     with tarfile.open(tmp_path / "industrial.tar.gz") as tar:
-        files = [(m.name, tar.extractfile(m).read()) for m in tar]
+        files = []
+        for member in tar:
+            handle = tar.extractfile(member)
+            assert handle is not None, member.name
+            files.append((member.name, handle.read()))
     assert {name for name, _ in files} == {f"industrial/{row['path']}" for row in manifest}
     assert (digest, count) == (bundle.files_digest(files), len(manifest))
     sidecar = (tmp_path / "industrial.tar.gz.content-sha256").read_text("utf-8")
