@@ -16,7 +16,8 @@ plasters, first-aid kits, thermometers, blood-pressure monitors, eye drops, walk
 tampons. The pads and panty liners, redrawn as glossy film packs (gen#1547), are held here too, and
 to being textured in every style they may state.
 The body, bath, face and fragrance products sold in a ``bottle`` or a ``fragrance`` shape (gen#1196)
-are held here as well: each has a drawing of its own (``care_looks``), and the other types of the
+are held here as well: each has a drawing of its own, whose parts
+``tests/test_retail_pack_looks_748.py`` holds, and the other types of the
 ``bottle`` shape keep the bytes they had until their own slice of that issue redraws them and takes
 its line out of :data:`KEPT_BOTTLES`.
 """
