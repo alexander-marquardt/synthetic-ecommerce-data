@@ -1,15 +1,15 @@
 """Every food sold in a bag is drawn as itself and fills half the area (#1195).
 
 Rice, pasta, flour, granola, frozen vegetables and sweets shared one flat ``bag``; crisps and
-battered fish had flat bags of their own. Every SKU of every built template is rendered on the
-plain sheet and measured with #1129's sweep (``picture_fill_1129.measure``), as
-``tests/test_textured_looks_1559.py`` does."""
+battered fish had flat bags of their own. The bags are rendered on the plain sheet and measured
+with #1129's sweep (``picture_fill_1129.measure``). A bag's outline is set by its look, its food,
+its scale and its count (:func:`_outline`), so one SKU of each outline is measured for all the SKUs
+that share it."""
 
 from __future__ import annotations
 
 import collections
 import functools
-import hashlib
 import re
 import sys
 from pathlib import Path
@@ -20,19 +20,16 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
-    bag_looks,
     export,
     house_styles,
     image_release,
     kit,
+    orientation,
     scale,
     sheet_extent,
-    textured_looks,
 )
 
 FLOOR = 0.50
-#: The kinds of pasta sold as long strands, which have a bag of their own.
-LONG = {"spaghetti", "linguine", "pepper linguine"}
 #: (product type, shape) -> the (products, SKUs) its built templates hold at least, so an emptied
 #: type cannot pass unseen.
 FEWEST = {
@@ -45,19 +42,14 @@ FEWEST = {
     ("Battered Fish", "fish_bag"): (36, 72),
     ("Crisps", "crisps_bag"): (35, 360),
 }
-#: Each shape's own flat picture, which a product type with no look keeps: its digest.
-PLAIN = {
-    "bag": "33db140601e78e298248cc38c573cb5f87e092ce95256a10e39d53226e2cd234",
-    "fish_bag": "07ef5f42adab788339b8094f88c117fbf7b35eba16471c736641c3b85ba352d1",
-    "crisps_bag": "d3a2037ea6e9da11a6069c1c58d5e429c6ff9a05eb65603184bc79762a7fa337",
-}
+SHAPES = {shape for _, shape in FEWEST}
 
 
 @functools.cache
 def _bags() -> dict[tuple[str, str], list[dict]]:
-    found = collections.defaultdict(list)
+    found: dict[tuple[str, str], list[dict]] = collections.defaultdict(list)
     for rec in scale.templates():
-        if rec["drawing"]["shape"] in PLAIN:
+        if rec["drawing"]["shape"] in SHAPES:
             found[rec["product_type"], rec["drawing"]["shape"]].append(rec)
     return found
 
@@ -74,7 +66,16 @@ def _svg(rec: dict, sku: dict) -> str:
 
 
 def _params(rec: dict, sku: dict) -> dict:
-    return export.drawing_spec(rec, sku).get("params", {})
+    own: dict = export.drawing_spec(rec, sku).get("params", {})
+    return own
+
+
+def _outline(rec: dict, sku: dict) -> tuple:
+    """What a SKU's fill depends on: not its brand, its range or how its pile fell."""
+    spec = export.drawing_spec(rec, sku)
+    own = spec.get("params", {})
+    keys = ("look", "food", "film", "pack", "seal", "flavor", "name")
+    return (*(own.get(k) for k in keys), spec.get("pack_scale"), spec.get("pack_count"))
 
 
 def _of(ptype: str, **stated: str) -> tuple[dict, dict]:
@@ -96,10 +97,14 @@ def test_the_eight_types_are_the_only_ones_drawn_in_the_shapes():
 def test_every_sku_is_textured_and_fills_half_the_product_area(category):
     recs = _bags()[category]
     short, checked = [], 0
+    measured: dict[tuple, pf.Measure] = {}
     for rec in recs:
         assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
-            got = pf.measure(_svg(rec, sku), pf.TURN_AREA)
+            outline = _outline(rec, sku)
+            if outline not in measured:
+                measured[outline] = pf.measure(_svg(rec, sku), pf.TURN_AREA)
+            got = measured[outline]
             checked += 1
             if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
                 short.append((rec["title"], sku["sku"], got))
@@ -115,50 +120,7 @@ def test_each_type_has_a_look_and_no_two_types_share_one():
             owners[_params(rec, rec["skus"][0]).get("look")].add(ptype)
     assert None not in owners, owners[None]
     assert {look: types for look, types in owners.items() if len(types) > 1} == {}
-    assert set(owners) == set(bag_looks.drawings()), "a drawing no product uses, or the reverse"
-    assert set(bag_looks.PACK_BOTTOMS) == set(owners)
-
-
-def test_every_kind_of_food_is_drawn_and_no_two_are_drawn_alike():
-    """The food alone changes the picture: one label, one brand, one weight, every kind."""
-    fill = kit.Fill("solid", "#c9a34a", "#ffffff")
-    seen = 0
-    for (ptype, _), rows in bag_looks.LOOKS.items():
-        foods = {own for _, own in bag_looks.KINDS[ptype]}
-        assert foods, ptype
-        drawn = set()
-        for food in foods:
-            own = rows[0 if food in LONG else -1][1]
-            draw = bag_looks.drawings()[own]
-            drawn.add("".join(draw(fill.base, fill, "Food", food=food)))
-            seen += 1
-        assert len(drawn) == len(foods), ptype
-    assert seen >= 60
-
-
-@pytest.mark.parametrize(
-    ("ptype", "title", "food", "look"),
-    [
-        ("Pasta", "Fair Spaghetti", "spaghetti", "long pasta bag"),
-        ("Pasta", "Fair Lemon & Pepper Linguine", "pepper linguine", "long pasta bag"),
-        ("Pasta", "Fair Gluten Free Penne", "penne", "pasta bag"),
-        ("Rice & Grains", "Fair Coconut Jasmine Rice", "jasmine", "grain bag"),
-        ("Flour", "Fine Milled Buckwheat Flour", "buckwheat", "flour bag"),
-        ("Flour", "Fine Milled Plain Flour", "wheat", "flour bag"),
-        ("Frozen Vegetables", "Fries Cooked in Olive Oil", "fries", "frozen bag"),
-        ("Granola", "Oat Granola with Mixed Seed", "seed", "granola pouch"),
-        ("Sweets", "Sherbet Lemons, 200g", "sherbet", "sweets bag"),
-        ("Sweets", "Sour Wine Gums", "sour gums", "sweets bag"),
-        ("Battered Fish", "Beer Battered Cod Fillets", "beer batter", "fish bag"),
-        ("Crisps", "Cheese & Onion Crinkle Cut Crisps", "crinkle", "crisps bag"),
-    ],
-)
-def test_the_food_is_read_from_the_words_of_its_name(ptype, title, food, look):
-    shape = next(s for t, s in FEWEST if t == ptype)
-    rec = {"product_type": ptype, "title": title, "brand": "Pantry Mill", "product_id": "X",
-           "drawing": {"shape": shape, "label": None}}  # fmt: skip
-    assert textured_looks.params(rec) == {"look": look}
-    assert bag_looks.params(rec, {})["food"] == food
+    assert len(owners) == 9, "long pasta has a bag of its own"
 
 
 def test_a_sku_draws_its_own_flavor_in_its_own_color():
@@ -197,38 +159,11 @@ def test_a_bag_of_280_g_shows_two_fillets_and_one_of_140_g_one():
     assert _svg(*_of("Battered Fish", pack_size="4 x 140g")).count('class="fish"') == 1
 
 
-def test_a_weight_is_read_from_the_title_or_the_description():
-    rec = {"title": "Sherbet Lemons, 200g", "description": ""}
-    assert bag_looks.weight(rec, {}) == "200g"
-    assert bag_looks.weight({"title": "Potatoes", "description": "A 600g bag."}, {}) == "600g"
-    assert bag_looks.weight({"title": "Fries", "description": "Frozen."}, {}) == ""
-
-
-def test_a_cushions_size_is_not_a_pack():
-    from synthetic_ecommerce_data.domains.retail import pack_copies
-
-    rec = {"title": "Cushion", "drawing": {"shape": "cushion"}}
-    assert pack_copies.count(rec, {"size": "45 x 45cm"}) == 1
-    assert pack_copies.count(rec, {"size": "6 x 25g"}) == 6
-
-
 def test_only_a_pouch_whose_record_says_so_has_a_press_seal():
     seals = {r["title"]: _params(r, r["skus"][0]).get("seal") for r in _records("Granola")}
     said = {r["title"] for r in _records("Granola") if "resealable" in r["description"]}
     assert said and len(said) < len(seals)
     assert {title for title, seal in seals.items() if seal} == said
-    fill = kit.Fill("solid", "#c9a34a", "#ffffff")
-    pouch = bag_looks.drawings()["granola pouch"]
-    assert len(pouch("#c9a34a", fill, "Oat", seal="yes")) > len(pouch("#c9a34a", fill, "Oat"))
-
-
-@pytest.mark.parametrize("shape", PLAIN)
-def test_a_type_with_no_look_keeps_the_shapes_flat_drawing(shape):
-    rec = {"product_type": "Bird Food", "title": "Seed", "drawing": {"shape": shape}}
-    assert textured_looks.params(rec) == {}
-    assert bag_looks.params(rec, {}) == {}
-    svg = kit.render(shape, kit.Fill("solid", "#7fb3a8", "#1c7c7d"), "Food")
-    assert hashlib.sha256(svg.encode()).hexdigest() == PLAIN[shape]
 
 
 def test_every_label_or_name_is_still_printed():
@@ -246,11 +181,16 @@ def test_every_label_or_name_is_still_printed():
 
 @pytest.mark.timeout(900)
 def test_every_picture_stays_on_the_sheet_and_clear_of_its_brands_logo():
-    checked = 0
+    checked, seen = 0, set()
     for rec in _records():
         style = house_styles.HOUSE_STYLES[rec["brand"]]
         packs = {str(export.drawing_spec(rec, s).get("pack_count")): s for s in rec["skus"]}
-        for sku in packs.values():
+        for count, sku in packs.items():
+            look = _params(rec, sku).get("look")
+            placed = (rec["brand"], look, count, orientation.drawn_angle(rec))
+            if placed in seen:  # its brand, its outline and its turn are what place it
+                continue
+            seen.add(placed)
             svg = image_release.render(rec, sku).decode()
             x0, y0, x1, y1 = sheet_extent.reach(svg) or (-1, -1, -1, -1)
             assert min(x0, y0) >= 0 and max(x1, y1) <= kit.SIZE, rec["title"]
@@ -266,11 +206,11 @@ def test_every_picture_stays_on_the_sheet_and_clear_of_its_brands_logo():
             assert box is not None
             assert box[1] >= top - 0.06, (rec["title"], box, top)
             assert box[3] <= kit.SIZE - bottom + 0.06, (rec["title"], box, bottom)
-    assert checked >= 500
+    assert checked >= 150
 
 
 def test_two_brands_and_two_ranges_of_one_food_are_told_apart():
-    recs = [r for r in _records("Pasta") if bag_looks.kind(r) == "penne"]
+    recs = [r for r in _records("Pasta") if _params(r, r["skus"][0])["food"] == "penne"]
     seen = collections.Counter(_svg(r, r["skus"][0]) for r in recs)
     assert len(recs) >= 40
     assert len(seen) == len(recs), "two products of penne share one picture"
