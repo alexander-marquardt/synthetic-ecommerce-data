@@ -9,6 +9,7 @@ from __future__ import annotations
 import importlib.util
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -26,7 +27,8 @@ RUN = "uv run --locked "
 
 def _workflow() -> dict:
     assert WORKFLOW.is_file(), "there is no rebuild-generated.yaml"
-    return yaml.safe_load(WORKFLOW.read_text("utf-8"))
+    workflow: dict = yaml.safe_load(WORKFLOW.read_text("utf-8"))
+    return workflow
 
 
 def _load(path: Path):
@@ -48,7 +50,9 @@ def _merge_script_commands() -> list[str]:
     for command in ran:
         array = re.fullmatch(r'"\$\{(\w+)\[@\]\}"', command)
         if array:
-            command = re.search(rf"^{array[1]}=\((.*)\)$", config, re.MULTILINE)[1]
+            line = re.search(rf"^{array[1]}=\((.*)\)$", config, re.MULTILINE)
+            assert line, f"config.sh lost its {array[1]} line"
+            command = line[1]
         commands.append(RUN + command)
     return commands
 
@@ -96,9 +100,7 @@ def test_the_job_that_can_write_runs_only_mains_script() -> None:
     assert len(checkouts) == 1
     assert "with" not in checkouts[0], "a ref or path here could bring in the branch's code"
     runs = [s["run"] for s in job["steps"] if "run" in s]
-    assert runs == [
-        'python3 scripts/rebuild_commit.py commit --files rebuilt --branch "$BRANCH" --sha "$SHA"'
-    ]
+    assert runs == ['python3 scripts/rebuild_commit.py commit rebuilt "$BRANCH" "$SHA"']
 
 
 def test_the_rebuild_runs_on_a_synth_ci_runner() -> None:
@@ -184,7 +186,8 @@ def _tip(world: dict) -> str:
 
 def _collect_and_commit(world: dict) -> str:
     world["module"].collect(world["tree"], world["out"])
-    return world["module"].commit(world["main"], world["out"], BRANCH, world["sha"])
+    new: str = world["module"].commit(world["main"], world["out"], BRANCH, world["sha"])
+    return new
 
 
 def test_a_stale_file_becomes_one_commit_on_the_branch(world: dict) -> None:
@@ -261,9 +264,41 @@ def test_a_branch_that_moves_after_the_check_is_left_alone(world: dict, monkeypa
 @pytest.mark.parametrize("branch", ["main", "issue-1576", "wip/rebuild-", "wip/rebuild-1:main"])
 def test_the_script_refuses_any_other_branch_too(world: dict, branch: str) -> None:
     done = subprocess.run(
-        [sys.executable, str(SCRIPT), "commit", "--files", str(world["out"]),
-         "--branch", branch, "--sha", world["sha"]],
+        [sys.executable, str(SCRIPT), "commit", str(world["out"]), branch, world["sha"]],
         capture_output=True, text=True, check=False,
     )  # fmt: skip
     assert done.returncode == 1
     assert "is not wip/rebuild-<job id>" in done.stderr
+
+
+def test_the_workflows_own_lines_put_the_commit_on_the_branch(world: dict) -> None:
+    """The two script steps as the workflow writes them, in the directories it makes."""
+    jobs = _workflow()["jobs"]
+    collect = next(s["run"] for s in jobs["rebuild"]["steps"] if "collect" in s.get("run", ""))
+    commit = next(s["run"] for s in jobs["commit"]["steps"] if "run" in s)
+    main = world["main"]
+    shutil.copytree(PARTS, main / "scripts" / "merge_pr")
+    for name in ("merge_pr.sh", SCRIPT.name):
+        shutil.copy2(REPO / "scripts" / name, main / "scripts" / name)
+    (world["tree"] / "golden-catalog" / "stats.json").write_text("rebuilt\n", "utf-8")
+    env = {**os.environ, "BRANCH": BRANCH, "SHA": world["sha"]}
+    subprocess.run(["bash", "-e", "-c", collect], cwd=main.parent, env=env, check=True)
+    world["out"].rename(main / "rebuilt")
+    subprocess.run(["bash", "-e", "-c", commit], cwd=main, env=env, check=True)
+    assert _git(world["origin"], "show", f"{BRANCH}:golden-catalog/stats.json") == "rebuilt"
+
+
+def test_the_exit_code_says_whether_the_run_goes_on(world: dict) -> None:
+    module = world["module"]
+    collect = ["collect", str(world["tree"]), str(world["out"])]
+    assert module.main(collect) == 0
+    (world["tree"] / "hand.txt").write_text("changed\n", "utf-8")
+    assert module.main(collect) == 1
+    assert module.main(["collect"]) == 1
+
+
+def test_an_unreadable_list_of_generated_files_stops_the_run(tmp_path: Path, monkeypatch) -> None:
+    module = _load(SCRIPT)
+    monkeypatch.setattr(module, "REPO", tmp_path)
+    with pytest.raises(subprocess.CalledProcessError):
+        module.generated()
