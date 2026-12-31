@@ -376,7 +376,7 @@ def foot(paint: str, fill: Fill, label: str | None) -> list[str]:
     return [
         *_lights(),
         _shadow(196, 353, 158),
-        *_shaded("M72,274 Q157,292 242,274 L234,340 Q157,354 80,340 Z", _tint(fill.accent, 0.4) if fill.accent != "#ffffff" else _tint(fill.base, 0.5), "cream-round"),
+        *_shaded("M72,274 Q157,292 242,274 L234,340 Q157,354 80,340 Z", _tint(fill.base, 0.5), "cream-round"),
         _line("M76,302 Q157,318 238,302", 2),
         _line("M136,312 Q157,320 178,312", 3, ' stroke-opacity=".7"'),
         *_shaded(tube, paint, "cream-round"),

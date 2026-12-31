@@ -216,3 +216,46 @@ def test_a_packs_outline_mirrors_its_side_and_bows_at_the_foot():
     assert kit_cream_jars._wall(200, (35.0, 50.0), side) == (
         "M235,50 L240,60 Q240,100 230,100 Q200,106.6 170,100 Q160,100 160,60 L165,50 Z"
     )
+
+
+#: A lid's colors in the two tests below: its own and its trim's.
+OWN, TRIM = "#336699", "#cc9933"
+
+
+def test_each_lid_shows_the_marks_of_its_own_top():
+    def marks(top: str) -> tuple[int, ...]:
+        svg = "".join(kit_cream_jars._leaning_lid(top, 374, 348, 100, OWN, TRIM))
+        return (
+            svg.count(f'fill="{OWN}"'),  # its disk, and a step on it
+            svg.count(f'stroke="{TRIM}"'),  # a ring of the trim
+            svg.count(f'fill="{TRIM}"'),  # a knob
+            svg.count("<circle"),
+            svg.count(" L"),  # a notch each
+        )
+
+    assert {top: marks(top) for top in LIDS} == {
+        "ribbed": (1, 0, 0, 1, 48),
+        "smooth": (1, 1, 0, 2, 0),
+        "dome": (1, 1, 0, 1, 0),
+        "low": (1, 0, 0, 1, 0),
+        "tiered": (2, 0, 0, 0, 0),
+        "knob": (1, 0, 1, 0, 0),
+    }
+
+
+def test_each_tube_cap_has_the_outline_of_its_own_top():
+    def cap(top: str) -> tuple[int, int, float, int, int]:
+        parts = kit_cream_jars._tube_cap(top, 200, 280, 60, OWN, TRIM)
+        outline = parts[0].split(' d="')[1].split('"')[0]
+        foot = max(float(x) for x, y in re.findall(r"([\d.]+),([\d.]+)", outline) if y == "340")
+        svg = "".join(parts)  # a rib each, and a flip cap's seam
+        return outline.count("Q"), outline.count("L"), foot, svg.count(" M"), svg.count("<path")
+
+    assert {top: cap(top) for top in LIDS} == {
+        "ribbed": (0, 3, 257.0, 18, 5),
+        "smooth": (0, 3, 257.0, 0, 4),
+        "dome": (2, 2, 260.0, 0, 4),
+        "low": (0, 3, 257.0, 0, 5),
+        "tiered": (0, 7, 244.4, 0, 4),
+        "knob": (0, 3, 260.0, 0, 4),
+    }
