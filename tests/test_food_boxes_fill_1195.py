@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
-    foodbox_looks,
+    export,
     house_styles,
     image_release,
     kit,
@@ -112,13 +112,18 @@ def _words(svg: str) -> set[str]:
     return set(unescape(" ".join(re.findall(r">([^<>]+)</text>", svg))).lower().split())
 
 
+def _food(rec: dict, sku: dict) -> str:
+    """The food the build tells the drawing of ``sku``."""
+    return export.drawing_spec(rec, sku)["params"]["food"]
+
+
 def _one_of_each() -> list[tuple[dict, dict]]:
     """One SKU of each food at each pack it sells, for each brand."""
     found = {}
     for rec in _records():
         for sku in rec["skus"]:
             pack = sku.get("pack_size") or sku.get("size")
-            food = foodbox_looks.params(rec, sku)["food"]
+            food = _food(rec, sku)
             found[rec["product_type"], food, pack, rec["brand"]] = (rec, sku)
     assert len(found) >= 200, "a picture for each food, pack and brand"
     return list(found.values())
@@ -135,7 +140,7 @@ def test_every_pack_names_its_food_its_range_and_its_size():
         assert set(stated) <= words, (rec["title"], sku.get("flavor"), set(stated) - words)
         size = str(sku.get("pack_size") or sku.get("size") or "").split(" x ")[-1]
         assert not size or size.lower() in words, (rec["title"], size)
-        own[rec["product_id"]].add(foodbox_looks.params(rec, sku)["food"])
+        own[rec["product_id"]].add(_food(rec, sku))
         checked += 1
     assert checked >= 200
     assert max(len(foods) for foods in own.values()) >= 2
@@ -204,13 +209,13 @@ def test_what_stands_loose_is_level_and_a_closed_carton_may_be_turned():
     turned: set[tuple[str, str]] = set()
     level: set[tuple[str, str]] = set()
     for rec, sku in _one_of_each():
-        food = foodbox_looks.params(rec, sku)["food"]
+        food = _food(rec, sku)
         (turned if 'class="turn"' in _svg(rec, sku, styled=True) else level).add(
             (rec["product_type"], food)
         )
     assert {t for t, _ in turned} >= {"Juice", "Cereal", "Pasta", "Chips"}
     assert not {t for t, _ in turned} & {"Biscuits", "Cereal Bar", "Free From Snack"}
-    assert turned.isdisjoint(("Pasta", food) for food in foodbox_looks.LONG)
+    assert turned.isdisjoint(("Pasta", food) for food in ("spaghetti", "linguine"))
     assert ("Snack Bar", "banana") in level
 
 
