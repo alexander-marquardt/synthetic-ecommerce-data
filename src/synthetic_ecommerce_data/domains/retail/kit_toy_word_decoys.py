@@ -4,19 +4,21 @@
 shape               what it draws                               params
 ==================  ==========================================  ======
 kitchen_scales      a bowl on a platform over a dial body       none
-gift_card           a flat card with a strip and a ribbon bow   none
+gift_card           a thick card tied with a ribbon and a bow   none
 glue_gun            a pistol with a nozzle, stick and stand     none
 caulking_gun        a frame with a cartridge, rod and trigger   none
 ==================  ==========================================  ======
 
 A kitchen roll reuses ``wrapping_paper`` (a roll of paper). No drawing prints a number. The
 kitchen scales and the two guns fill the product area, lit and shaded, on a ground shadow
-(gen#1209); the caulking gun, laid diagonally, is held at its own floor.
+(gen#1209), and so does the gift card (gen#1548); the caulking gun, laid diagonally, is held at its
+own floor.
 """
 
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail import ground_shadow
+from synthetic_ecommerce_data.domains.retail import kit_toy_light as light
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -64,15 +66,43 @@ def kitchen_scales(paint: str, fill: Fill, label: str | None) -> list[str]:
     return _label(out, label)
 
 
+def _loop(side: int) -> list[str]:
+    """One loop of the bow, ``side`` -1 for the left and 1 for the right, round (0, 0), with the
+    dark inside of the fold."""
+    x = [side * n for n in (8, 40, 92, 104, 34, 70)]
+    loop = f"M{x[0]},-8 Q{x[1]},-58 {x[2]},-50 Q{x[3]},0 {x[2]},46 Q{x[1]},54 {x[0]},10 Z"
+    fold = f"M{x[4]},0 Q{x[5]},-26 {x[2]},-30 Q{x[5]},4 {x[2]},28 Q{x[5]},24 {x[4]},0 Z"
+    return [loop, fold]
+
+
 def gift_card(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A gift card: a flat plastic card with a stripe and a ribbon bow in the corner."""
+    """A gift card: a thick glossy card tied both ways with a satin ribbon, and its bow."""
+    satin, dark = _shade(fill.base, 0.3), _shade(fill.base, 0.55)
+    bands = ((26, 190, 346, 36, "fade"), (244, 92, 36, 234, "tube"))
     out = [
-        _rect(40, 110, 320, 200, paint, 18),
-        _rect(40, 150, 320, 34, _shade(fill.base, 0.3), 0),
-        _path("M270,250 L310,230 L310,270 Z M270,250 L230,230 L230,270 Z", _tint(fill.base, 0.5)),
-        _ell(270, 250, 12, 12, _tint(fill.base, 0.4)),
+        light.LIGHT,
+        ground_shadow.ellipse(204, 342, 170, 10),
+        light.cast(26, 92, 348, 236, 18, 6),
+        _rect(28, 97, 346, 234, dark, 18, LW_DETAIL),
+        _rect(26, 92, 346, 234, paint, 18),
+        light.wash_rect(26, 92, 346, 234, "sheen", 18),
     ]
-    out.append(_highlight("M60,128 L300,128", 4, 0.4))
+    for x, y, w, h, sheen in bands:
+        band = _rect(x, y, w, h, satin, 0, LW_DETAIL) + light.wash_rect(x, y, w, h, sheen)
+        out += [light.cast(x, y, w, h, 0, 3), f'<g class="ribbon">{band}</g>']
+    tails = "M-6,8 L-46,84 L-24,78 L-14,98 L10,14 Z M6,8 L50,80 L28,78 L20,98 L-8,14 Z"
+    bow = [_path(tails, satin, LW_DETAIL), light.wash(tails, "sheen")]
+    for loop, fold in (_loop(-1), _loop(1)):
+        bow += [_path(loop, satin, LW_DETAIL), light.wash(loop, "ball"), _path(fold, dark, 1)]
+    bow.append(_rect(-17, -18, 34, 36, satin, 9, LW_DETAIL))
+    bow.append(light.wash_rect(-17, -18, 34, 36, "ball", 9))
+    shade = _path(tails, light.DARK, 0) + "".join(
+        _path(_loop(k)[0], light.DARK, 0) for k in (-1, 1)
+    )
+    out += [
+        f'<g transform="translate(268 216)" opacity=".24">{shade}</g>',
+        f'<g class="bow" transform="translate(262 208)">{"".join(bow)}</g>',
+    ]
     return _label(out, label)
 
 
