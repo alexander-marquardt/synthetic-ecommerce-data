@@ -18,7 +18,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import image_release, kit, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    image_release,
+    kit,
+    kit_bedding_storage,
+    kit_textured_bedding,
+    scale,
+)
 from synthetic_ecommerce_data.domains.retail.kit import Fill  # noqa: E402
 
 FLOOR = 0.50
@@ -140,3 +146,53 @@ def test_a_tufted_bath_mat_has_its_tufts():
         "bath_mat", Fill("solid", "#3a6ea5"), params={"look": "pile", "texture": "tufted"}
     )
     assert svg.count('class="tuft"') == 28
+
+
+def test_a_quilt_is_stitched_both_ways_from_edge_to_edge():
+    face = ((0.0, 0.0), (100.0, 0.0), (100.0, 100.0), (0.0, 100.0))
+    seams = re.findall(
+        r"M([-\d.]+),([-\d.]+) L([-\d.]+),([-\d.]+)", kit_textured_bedding._diamonds(face, 4)
+    )
+    ends = [tuple(map(float, s)) for s in seams]
+    assert len(ends) == 10
+    assert all(0 <= v <= 100 for seam in ends for v in seam), ends
+    assert sorted((x1 - x0) / (y1 - y0) for x0, y0, x1, y1 in ends) == [-0.5] * 5 + [0.5] * 5
+
+
+def test_a_solid_towel_has_a_band_in_a_tint_of_its_color():
+    svg = kit.render("bath_towel", Fill("solid", "#3a6ea5"), params={"look": "terry"})
+    assert f'fill="{kit._tint("#3a6ea5", 0.35)}"' in svg
+
+
+@pytest.mark.parametrize(
+    "kind", ("down alternative", "memory foam", "cooling gel", "shredded memory foam", "feather")
+)
+def test_a_pillow_is_shaped_for_its_fill(kind):
+    svg = kit.render("bed_pillow", Fill("solid", "#ffffff"), params={"look": "plump", "kind": kind})
+    block_corner = "Q346,84 346,106"
+    assert (block_corner in svg) == (kind in ("memory foam", "cooling gel"))
+    zip_stroke = f'stroke="{kit_bedding_storage.ZIP}"'
+    assert (zip_stroke in svg) == (kind == "shredded memory foam")
+
+
+@pytest.mark.parametrize(
+    "kind", ("cotton percale", "cotton sateen", "flannel", "linen", "microfiber", "bamboo")
+)
+def test_a_sheet_set_is_folded_and_lit_for_its_material(kind):
+    svg = kit.render(
+        "sheet_set", Fill("solid", "#3a6ea5"), params={"look": "folded_sheets", "kind": kind}
+    )
+    y, _, inset = kit_textured_bedding._LAYERS[0]
+    corner = 30 if kind in ("microfiber", "bamboo", "flannel") else 18
+    assert f'd="M{44 + inset + corner},{y} L' in svg
+    wave = re.search(r'd="M[^"]* T[^"]*"', svg)
+    assert bool(wave) == (kind == "bamboo")
+
+
+@pytest.mark.parametrize("edge", ("fringe", "bound", "pompom"))
+def test_a_throw_is_finished_with_its_edge(edge):
+    svg = kit.render(
+        "draped_throw", Fill("solid", "#3a6ea5"), params={"look": "draped", "edge": edge}
+    )
+    assert svg.count('class="pompom"') == (8 if edge == "pompom" else 0)
+    assert svg.count('class="fringe"') == (8 if edge == "fringe" else 0)
