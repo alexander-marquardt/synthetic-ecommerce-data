@@ -374,3 +374,14 @@ def test_every_product_stands_level():
     assert why["Plug-In Whale Night Light"] == why["Dinosaur Figure"] == "stands"
     assert why["Die-Cast Cars, Pack of 3"] == "pack"
     assert None not in why.values()
+
+
+def test_every_light_runs_from_its_start_to_its_end():
+    """A gradient with no stops paints nothing, so a toy would lose its highlight and its shadow."""
+    lights = re.findall(r'Gradient id="play-(\w+)"[^>]*>(.*?)</', kit_play_parts.LIGHT)
+    assert len(lights) == 8
+    for name, stops in lights:
+        offsets = [float(at) for at in re.findall(r'<stop offset="([\d.]+)"', stops)]
+        assert len(offsets) >= 3, name
+        assert offsets == sorted(offsets), name
+        assert (offsets[0], offsets[-1]) == (0, 1), name
