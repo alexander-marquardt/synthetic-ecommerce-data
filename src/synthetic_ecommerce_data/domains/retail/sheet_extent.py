@@ -313,7 +313,8 @@ def _mul_all(m: np.ndarray, n: Matrix) -> np.ndarray:
     ``(c, d)`` and ``(e, f)`` at each of K angles; the sums are :func:`_mul`'s, in its order, so
     each angle's matrix is the one :func:`_mul` gives to the last bit."""
     p, q, r, s, t, u = n
-    out = m[0] * np.array([p, r, t])[:, None, None] + m[1] * np.array([q, s, u])[:, None, None]
+    first, second = np.array([p, r, t])[:, None, None], np.array([q, s, u])[:, None, None]
+    out: np.ndarray = m[0] * first + m[1] * second
     out[2] += m[2]
     return out
 
@@ -334,11 +335,15 @@ def _walk(
         here = _mul_all(m, part.step) if part.move else m
         if part.points is not None and part.clip is None:
             runs.setdefault(id(here), (here, []))[1].append(part.points)
-        elif part.points is not None or part.oval is not None:
-            box = _placed(here, part.points) if part.points is not None else _oval(here, part.oval)
-            boxes.append(box if part.clip is None else _clipped(box, here, part.clip))
+            continue
+        if part.points is not None:
+            box = _placed(here, part.points)
+        elif part.oval is not None:
+            box = _oval(here, part.oval)
         else:
             _walk(part.parts, here, runs, boxes)
+            continue
+        boxes.append(box if part.clip is None else _clipped(box, here, part.clip))
 
 
 def _placed(m: np.ndarray, points: np.ndarray) -> np.ndarray:

@@ -59,8 +59,18 @@ PATH = "M10,20 C10,-30 90,-30 90,20 A30,15 20 0 1 40,60 Z"
             f'<g transform="translate(30 10) rotate(20)"><path d="{PATH}"/></g>',
         ),
         (f'<defs><path id="p" d="{PATH}"/></defs><use href="#p"/>', f'<path d="{PATH}"/>'),
+        (
+            '<ellipse transform="translate(30 10) rotate(20)" cx="9" cy="7" rx="40" ry="6"/>',
+            '<g transform="translate(30 10) rotate(20)">'
+            '<ellipse cx="9" cy="7" rx="40" ry="6"/></g>',
+        ),
     ],
-    ids=["rect-is-its-corners", "own-transform-is-a-group's", "use-is-what-it-draws"],
+    ids=[
+        "rect-is-its-corners",
+        "own-transform-is-a-group's",
+        "use-is-what-it-draws",
+        "own-transform-of-an-oval",
+    ],
 )
 def test_the_same_drawing_written_two_ways_reaches_the_same_at_every_lean(
     drawn: str, same: str
