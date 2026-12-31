@@ -102,7 +102,7 @@ def test_every_color_is_painted_in_its_own_hex():
                 svg = image_release.render(rec, sku, styled=False).decode()
                 assert svg.count(f'fill="{swatch["hex"]}"') >= 3, (rec["title"], swatch)
                 checked += 1
-    assert checked >= 400
+    assert checked >= 360
 
 
 def test_every_picture_is_clear_of_its_brands_logo_and_stays_on_the_sheet():

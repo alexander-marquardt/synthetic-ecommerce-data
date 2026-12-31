@@ -268,7 +268,7 @@ PLACES: dict[str, tuple[float, float, float]] = {
     "building_set": (172, 150, 36),
     "cushion": (196, 206, 62),
     "hat": (200, 212, 32),
-    "hoodie": (200, 176, 44),
+    "hoodie": (200, 217, 38),
     "joggers": (124, 206, 24),
     "notebook": (304, 190, 40),
     "scarf": (152, 260, 24),
