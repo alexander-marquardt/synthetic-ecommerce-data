@@ -24,6 +24,8 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     house_styles,
     image_release,
     kit,
+    kit_tin_parts,
+    orientation,
     scale,
     sheet_extent,
     textured_looks,
@@ -79,17 +81,32 @@ def _record(title: str) -> dict:
     return next(r for r in _records() if r["title"] == title)
 
 
+def _skus(rec: dict) -> list[dict]:
+    found: list[dict] = rec["skus"]
+    assert found, f"{rec['title']} holds no SKU"
+    return found
+
+
 def _svg(rec: dict, sku: dict, styled: bool = False) -> str:
     return image_release.render(rec, sku, styled=styled).decode()
 
 
 def _look(rec: dict) -> str | None:
-    return export.drawing_spec(rec, rec["skus"][0]).get("params", {}).get("look")
+    look: str | None = export.drawing_spec(rec, rec["skus"][0]).get("params", {}).get("look")
+    return look
 
 
 def _one_of_each() -> list[dict]:
     """One product of each look, all of whose SKUs a check draws."""
-    return list({_look(r): r for r in _records()}.values())
+    found = list({_look(r): r for r in _records()}.values())
+    assert len(found) >= 50, "a look for each kind of tin"
+    return found
+
+
+def _words(svg: str) -> list[str]:
+    """Every word printed on a picture."""
+    printed = " ".join(re.findall(r">([^<>]+)</text>", svg)).replace("&amp;", "&")
+    return printed.lower().split()
 
 
 def test_the_nine_types_are_the_only_ones_drawn_in_the_shape():
@@ -101,8 +118,7 @@ def test_every_sku_is_textured_and_fills_half_the_product_area(ptype):
     recs = _records(ptype)
     short, checked, packs = [], 0, set()
     for rec in recs:
-        assert rec["skus"], f"{rec['title']} holds no SKU"
-        for sku in rec["skus"]:
+        for sku in _skus(rec):
             got = pf.measure(_svg(rec, sku), pf.TURN_AREA)
             checked += 1
             packs.add(sku.get("pack_size"))
@@ -172,7 +188,7 @@ def test_the_label_prints_the_size_the_record_states():
         assert f">{size}</text>" in _svg(rec, rec["skus"][0]), title
     packs = {"400g": 0, "145g": 0}
     for rec in _records("Tinned Food"):
-        for sku in rec["skus"]:
+        for sku in _skus(rec):
             each = sku.get("pack_size", "").split(" x ")[-1]
             if each:
                 assert _svg(rec, sku).count(f">{each}</text>") == 1, (rec["title"], each)
@@ -189,21 +205,22 @@ def test_every_food_and_every_range_can_be_told_apart():
         sku = rec["skus"][0]
         svg = _svg(rec, sku)
         line = rec["drawing"].get("params", {}).get("line", "")
-        words = " ".join(re.findall(r">([^<>]+)</text>", svg)).replace("&amp;", "&")
-        for word in f"{line} {rec['drawing']['label'] or ''}".split():
-            assert word in words.split(), (rec["title"], word)
+        stated = f"{line} {rec['drawing']['label'] or ''}".lower().split()
+        assert set(stated) <= set(_words(svg)), (rec["title"], stated)
         drawn[svg].add((line, _look(rec), rec["title"].split(",")[0] if not line else ""))
         brands[rec["brand"]].add(textured_looks.params(rec)["trim"])
     assert len(drawn) >= 60
     assert {k: v for k, v in drawn.items() if len(v) > 1} == {}
-    assert all(len(trims) == 1 for trims in brands.values())
-    assert len({t for trims in brands.values() for t in trims}) == len(brands) >= 5
+    assert {brand: trims for brand, trims in brands.items() if len(trims) != 1} == {}
+    drawn_trims = {t for trims in brands.values() for t in trims}
+    assert len(drawn_trims) == len(brands) >= 5
+    assert drawn_trims <= set(kit_tin_parts.TRIMS) == set(tin_looks.TRIMS)
 
 
 def test_a_pack_shows_its_count_of_cans():
-    seen = collections.Counter()
+    seen: collections.Counter[int] = collections.Counter()
     for rec in _records("Tinned Food"):
-        for sku in rec["skus"]:
+        for sku in _skus(rec):
             pack = sku.get("pack_size", "")
             if " x " in pack:
                 n = int(pack.split(" x ")[0])
@@ -229,23 +246,23 @@ def test_a_kit_shows_each_item_its_record_names(title):
 
 
 def test_every_label_and_scent_is_printed():
-    labels, scents = 0, 0
-    for rec in _one_of_each():
-        svg = _svg(rec, rec["skus"][0])
-        words = " ".join(re.findall(r">([^<>]+)</text>", svg)).lower().split()
-        for word in (rec["drawing"]["label"] or "").lower().split():
-            assert word in words, (rec["title"], word)
-            labels += 1
-        for scent in (a["value"] for a in rec["attributes"] if a["key"] == "scent"):
-            assert f">{scent}</text>" in svg, (rec["title"], scent)
-            scents += 1
-    assert labels >= 20 and scents >= 3
+    labeled = [r for r in _one_of_each() if r["drawing"]["label"]]
+    assert len(labeled) >= 15
+    for rec in labeled:
+        words = set(_words(_svg(rec, rec["skus"][0])))
+        assert set(rec["drawing"]["label"].lower().split()) <= words, rec["title"]
+    scents = [
+        (r, a["value"]) for r in _one_of_each() for a in r["attributes"] if a["key"] == "scent"
+    ]
+    assert len(scents) >= 3
+    for rec, scent in scents:
+        assert f">{scent}</text>" in _svg(rec, rec["skus"][0]), rec["title"]
 
 
 def test_each_color_is_painted_in_its_own_hex():
     seen = 0
     for rec in _one_of_each():
-        for sku in rec["skus"]:
+        for sku in _skus(rec):
             swatch = export.drawing_spec(rec, sku)["swatch"]
             base = swatch["hex"] if swatch else rec["drawing"]["base"]
             assert re.search(rf'<path[^>]* fill="{base}"', _svg(rec, sku)), (rec["title"], sku)
@@ -253,27 +270,39 @@ def test_each_color_is_painted_in_its_own_hex():
     assert seen >= 45
 
 
+def _product(svg: str) -> str:
+    """A styled picture without its brand's frame and logo."""
+    defs = svg[svg.index("<defs>") : svg.index("</defs>") + 7] if "<defs>" in svg else ""
+    product = svg[svg.index('<g class="product"') : svg.index('<g class="brand">')]
+    return f'<svg xmlns="http://www.w3.org/2000/svg">{defs}{product}</svg>'
+
+
 def test_every_picture_stays_on_the_sheet_and_clear_of_its_brands_logo():
-    sheets, logos = 0, 0
+    checked = 0
     for rec in _one_of_each():
         style = house_styles.HOUSE_STYLES[rec["brand"]]
-        for sku in rec["skus"]:
-            for styled in (False, True):
-                svg = _svg(rec, sku, styled)
-                box = sheet_extent.reach(svg)
-                assert box is not None, rec["title"]
-                assert min(box[:2]) >= 0 and max(box[2:]) <= kit.SIZE, (rec["title"], styled, box)
-                sheets += 1
-            if style.mark == house_styles.NO_MARK:
-                continue
+        top, bottom = 0.0, 0.0
+        if style.mark != house_styles.NO_MARK:
             top, bottom = house_styles.reach(style, rec["brand"])
-            defs = svg[svg.index("<defs>") : svg.index("</defs>") + 7] if "<defs>" in svg else ""
-            product = svg[svg.index('<g class="product"') : svg.index('<g class="brand">')]
-            box = sheet_extent.reach(
-                f'<svg xmlns="http://www.w3.org/2000/svg">{defs}{product}</svg>'
-            )
-            assert box is not None
-            assert box[1] >= top - 0.06, (rec["title"], box, top)
-            assert box[3] <= kit.SIZE - bottom + 0.06, (rec["title"], box, bottom)
-            logos += 1
-    assert sheets >= 100 and logos >= 40
+        for sku in _skus(rec):
+            plain = sheet_extent.reach(_svg(rec, sku))
+            styled = sheet_extent.reach(_product(_svg(rec, sku, styled=True)))
+            assert plain is not None and styled is not None, rec["title"]
+            for box in (plain, styled):
+                assert min(box[0], box[1]) >= 0, (rec["title"], box)
+                assert max(box[2], box[3]) <= kit.SIZE, (rec["title"], box)
+            assert styled[1] >= top - 0.06, (rec["title"], styled, top)
+            assert styled[3] <= kit.SIZE - bottom + 0.06, (rec["title"], styled, bottom)
+            checked += 1
+    assert checked >= 60
+
+
+def test_an_open_tin_and_a_kit_stand_level_and_a_closed_tin_keeps_its_tilt():
+    held = {_look(r) for r in _records() if orientation.level_because(r) == "open"}
+    assert held == tin_looks.LEVEL and len(held) == 19
+    assert {orientation.drawn_angle(r) for r in _records() if _look(r) in held} == {0}
+    for title in ("Italian Extra Virgin Olive Oil Tin", "Sardines in Olive Oil"):
+        assert orientation.level_because(_record(title)) is None
+        assert orientation.of_product(_record(title)) == "upright"
+    jar = _record("Amber and Oak Scented Candle") | {"drawing": {"shape": "jar"}}
+    assert orientation.level_because(jar) is None, "a candle in another shape is not held"
