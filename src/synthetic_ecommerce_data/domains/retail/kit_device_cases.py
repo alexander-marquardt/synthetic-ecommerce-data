@@ -36,7 +36,8 @@ from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail import kit
 from synthetic_ecommerce_data.domains.retail.kit import LW, LW_DETAIL, _line, _path, _shade, _tint
-from synthetic_ecommerce_data.domains.retail.kit_audio import _face, _poly, _rr
+from synthetic_ecommerce_data.domains.retail.kit_appliances import _ellipse_d, _rr
+from synthetic_ecommerce_data.domains.retail.kit_audio import _face, _poly
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
 SCREEN = "#2b2e36"
@@ -353,13 +354,13 @@ def watch_stand(
 
 def _ring(cx: float, cy: float, r: float, paint: str, base: str) -> list[str]:
     """The finger ring, swung out below its hinge."""
-    d = f"M{cx},{cy - r} a{r},{r} 0 1 1 -0.1,0"
+    d = _ellipse_d(cx, cy, r, r, 1)
     return [_line(d, 34.0 + 2 * LW), _line(d, 34.0, stroke=paint), _line(d, 4.0, stroke=_tint(base, 0.5))]
 
 
 def _round_ring(paint: str, base: str) -> list[str]:
     return [
-        *_face("M200,10 a150,150 0 1 1 -0.1,0", paint, LW),
+        *_face(_ellipse_d(200, 160, 150, 150, 1), paint, LW),
         _ell(200, 160, 40, 40, _shade(base, 0.3), LW_DETAIL),
         *_ring(200, 250, 120, paint, base),
     ]
