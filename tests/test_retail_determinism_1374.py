@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import pickle
 import subprocess
 import sys
 from pathlib import Path
@@ -16,12 +17,16 @@ from typing import Any
 
 import pytest
 
+from retail_templates import templates
+
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "check_determinism.py"
 RETAIL_FILES = ("flat.jsonl", "ground_truth.jsonl", "nested.jsonl", "report.json")
 
-#: The retail build with a set's order leaked into each record's attribute list.
+#: The retail build of the records in the file ``path``, with a set's order leaked into each
+#: one's attribute list. Reading three authored records spares both builds the template load.
 LEAKY_BUILD = """
-import sys
+import pickle, sys
+from pathlib import Path
 from synthetic_ecommerce_data.domains.retail import scale
 real = scale.standard_document
 def leaky(rec):
@@ -31,6 +36,9 @@ def leaky(rec):
     doc["attributes"] = [e for key in keys for e in entries if e["key"] == key]
     return doc
 scale.standard_document = leaky
+records = pickle.loads(Path({path!r}).read_bytes())
+scale.templates = lambda: records
+scale.build = lambda *_: scale.Scaled(records, dict())
 sys.exit(scale.main(sys.argv[1:]))
 """
 
@@ -80,9 +88,12 @@ def test_two_small_retail_builds_are_byte_identical() -> None:
 
 
 def test_a_set_order_in_a_records_attributes_is_reported(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
-    assert _run(monkeypatch, LEAKY_BUILD, "--skus", "1") == 1
+    path = tmp_path / "records"
+    path.write_bytes(pickle.dumps(templates()[:3]))
+    code = LEAKY_BUILD.replace("{path!r}", repr(str(path)))
+    assert _run(monkeypatch, code, "--skus", "1") == 1
     out = capsys.readouterr().out
     assert "NOT DETERMINISTIC (--retail --skus 1)" in out
     assert _verdicts(out)["nested.jsonl"] == "DIFFERS"
@@ -114,7 +125,7 @@ def test_the_size_and_the_seed_reach_both_builds(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     log = tmp_path / "seen"
-    row = 'json.dumps([args["--skus"], args["--seed"], seed]) + "\\n"'
+    row = 'json.dumps([args["--skus"], args.get("--seed"), seed]) + "\\n"'
     note = f'open({str(log)!r}, "a").write({row})\n'
     assert _run(monkeypatch, FAKE_BUILD + WRITE_REPORT + note, "--skus", "7", "--seed", "3") == 0
     seen: list[Any] = sorted(json.loads(line) for line in log.read_text("utf-8").splitlines())
@@ -132,9 +143,13 @@ def test_a_failed_retail_build_stops_the_check(monkeypatch: pytest.MonkeyPatch) 
     ids=" ".join,
 )
 def test_an_option_of_the_other_build_is_refused(
-    args: list[str], capsys: pytest.CaptureFixture[str]
+    args: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    module = _module()
+    # An option let through would build a whole catalog: these stop at once instead.
+    monkeypatch.setattr(module, "RETAIL_BUILD", "import sys; sys.exit('built')")
+    monkeypatch.setattr(module, "_sip_generate", lambda *_: sys.exit("built"))
     with pytest.raises(SystemExit) as stopped:
-        _module().main(args)
+        module.main(args)
     assert stopped.value.code == 2
     assert "--retail" in capsys.readouterr().err.splitlines()[-1]

@@ -299,6 +299,11 @@ the archive included. Run it at `--lines 39000` before publishing a 100K build
 and the hash seed on one machine; it cannot see a date-only timestamp,
 filesystem listing order, locale or timezone, or the zlib build.
 
+`scripts/check_determinism.py --retail [--skus N|ceiling]` is the same check for the retail half:
+two builds at once, and the nested, flat, ground-truth and report files compared (the report without
+its build seconds and peak memory). Run `scripts/check_determinism.py --retail --skus ceiling`, its
+default size, before a release (gen#1374).
+
 `--lines` is the ONE size knob. It sets the products of the original twelve
 types, and the four newer types (hex nuts, radial ball bearings, depressed
 center wheels, hex keys) take a fixed SHARE of it (`new_type_share`,
