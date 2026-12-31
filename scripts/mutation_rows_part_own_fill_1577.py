@@ -42,6 +42,15 @@ _ROWS = [
         "a part with its own fill keeps the material's hatch",
         _ROOT,
     ),
+    Row(
+        "part own fill: the spec names the material's color, not the painted one",
+        "__init__.py",
+        "fill = own or part_fill(finish, material)",
+        "fill = part_fill(finish, material)",
+        f"{_T} -k spec_beside_the_image",
+        "the spec beside the image names the fill the picture shows",
+        _ROOT,
+    ),
 ]
 
 

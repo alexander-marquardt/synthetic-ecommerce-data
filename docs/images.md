@@ -412,8 +412,9 @@ package shape.
 `image_id`, `product_id`, `sku`, `title` and `drawing`. A retail `drawing` is the colorway
 drawing the file was rendered from: `shape`, the fill (`base`, `pattern`, `accent`), `params`
 (a dress's `features`, a lamp's `finish`), and any `size_scale`, `pack_scale` or `pack_count`.
-An industrial one is `core.drawing.drawing_spec`: the type's figure (`shape`), the part fill its
-finish or material picks (`fill`) and the published values the figure reads (`params`). When an
+An industrial one is `core.drawing.drawing_spec`: the type's figure (`shape`), the fill its
+part is painted in (`fill`: the record's own `Color` where the figure uses it, else the one its
+finish or material picks) and the published values the figure reads (`params`). When an
 image contradicts its title (gen#922), look the image up instead of re-deriving its drawing
 from the templates. The lookup needs no cluster:
 
