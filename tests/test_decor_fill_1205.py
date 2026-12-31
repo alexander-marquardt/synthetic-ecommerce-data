@@ -1,12 +1,12 @@
-"""Lights, clocks, flowers, trays and door stops are lit, shaded and fill half the area (#1205).
+"""Clocks, artificial flowers, trays and door stops are lit, shaded and fill half the area (#1205).
 
-Slice 1 of gen#1205: the four light fittings of ``kit_lighting`` (floor lamp, desk lamp, ceiling
-light, wall light) and four shapes of ``kit_decor`` (clock, artificial flowers, decorative tray,
-door stop). Every SKU of every built template that draws one of them is rendered on the plain
-sheet and measured with #1129's sweep (``picture_fill_1129.measure``), as
-``tests/test_garden_fill_1201.py`` does for the garden machines: it fills half the product area,
-with a highlight and a shadow, and is not flat (#1516). The built templates draw only some forms
-of each shape, so every other combination of its params is drawn and measured too."""
+Slice 1 of gen#1205: four shapes of ``kit_decor`` (clock, artificial flowers, decorative tray,
+door stop); the light fittings of ``kit_lighting`` are a later slice. Every SKU of every built
+template that draws one of them is rendered on the plain sheet and measured with #1129's sweep
+(``picture_fill_1129.measure``), as ``tests/test_plants_fill_1372.py`` does for the house
+plants: it fills half the product area, with a highlight and a shadow, and is not flat (#1516).
+The built templates draw only some forms of each shape, so every other combination of its params
+is drawn and measured too."""
 
 from __future__ import annotations
 
@@ -24,42 +24,25 @@ from synthetic_ecommerce_data.domains.retail import image_release, scale  # noqa
 
 #: The shape each type of the slice draws, and the type.
 TYPES = {
-    "ceiling_light": "Ceiling Light",
     "clock": "Clock",
-    "desk_lamp": "Desk Lamp",
     "door_stop": "Door Stop",
-    "floor_lamp": "Floor Lamp",
     "stems": "Artificial Flowers",
     "trinket_tray": "Decorative Tray",
-    "wall_light": "Wall Light",
 }
 #: The SKUs a shape's built templates hold at least, so an emptied shape cannot pass unseen.
-FEWEST = {
-    "ceiling_light": 40, "clock": 40, "desk_lamp": 12, "door_stop": 8, "floor_lamp": 40,
-    "stems": 30, "trinket_tray": 25, "wall_light": 18,
-}  # fmt: skip
+FEWEST = {"clock": 40, "door_stop": 8, "stems": 30, "trinket_tray": 25}
 FLOOR = 0.50
 #: A shape's own measured floor, under :data:`FLOOR`, with its reason in the comment above it.
 FLOORS: dict[str, float] = {}
-#: Every value of every param each shape draws (a finish only colors the metal: one is drawn).
+#: Every value of every param each shape draws.
 PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
-    "ceiling_light": {
-        "kind": ("pendant", "flush", "semi-flush", "chandelier", "spotlight bar"),
-        "lights": ("1", "2", "3", "4", "5"),
-    },
     "clock": {"type": ("wall", "mantel", "alarm")},
-    "desk_lamp": {"arm": ("adjustable", "gooseneck", "clamp-on"), "base": ("round", "pad")},
     "door_stop": {"kind": ("wedge", "weighted")},
-    "floor_lamp": {"style": ("arc", "tripod", "uplighter", "task", "mother-and-child")},
     "stems": {
         "flower": ("eucalyptus", "peony", "rose", "pampas"),
         "holder": ("loose", "vase"),
     },
     "trinket_tray": {"outline": ("round", "rectangular")},
-    "wall_light": {
-        "kind": ("sconce", "swing arm", "picture light"),
-        "power": ("hardwired", "plug-in", "rechargeable"),
-    },
 }
 
 
