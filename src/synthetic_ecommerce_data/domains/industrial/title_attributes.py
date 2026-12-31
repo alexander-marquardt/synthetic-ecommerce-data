@@ -219,6 +219,11 @@ TITLE_ATTRIBUTES: dict[str, tuple[tuple[str, str | None], ...]] = {
     ),
     "hose_clamps": (("Size", "Size"),),
     "induction_heaters": (("Maximum Workpiece Weight", "Max Wt"),),
+    "insulated_work_gloves": (
+        ("Size", "Size"),
+        ("Style", None),
+        ("Color", None),
+    ),
     "key_stock": (
         ("Material", None),
         ("Stock Fit", None),
@@ -492,6 +497,11 @@ TITLE_ATTRIBUTES: dict[str, tuple[tuple[str, str | None], ...]] = {
     "wheel_mandrels": (("Shank Diameter", "Shank"),),
     "wrench_organizers": (("Capacity", None),),
     "zerk_grease_fittings": (("Thread Size", "Thread"),),
+    "work_gloves": (
+        ("Size", "Size"),
+        ("Style", None),
+        ("Color", None),
+    ),
 }
 
 #: The types whose title shape was measured on the reference (elastic/prism-retail-and-

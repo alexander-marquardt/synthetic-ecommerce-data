@@ -1197,7 +1197,7 @@ class Generator(TitleMixin, DefectMixin, FinishMixin):
             lines.extend(self._packed(lines))
         # The department goes on top once, after every line that copies another's path is made.
         return [
-            replace(line, category=path, also_filed=multi_path.other_paths(path))
+            replace(line, category=path, also_filed=multi_path.other_paths(path, line.attributes))
             for line in lines
             for path in (taxonomy.rooted(line.category),)
         ]
