@@ -432,3 +432,29 @@ def test_the_thread_and_the_ribbon_stand_out_from_what_they_hold():
     assert natural in plain and natural not in gilded
     assert "#2f6b3c" in _drawn("glass star") and "#a8262b" not in _drawn("glass star")
     assert "#a8262b" in _drawn("glass star", "#d4af37")
+
+
+@pytest.mark.parametrize("variety", kit_christmas_trees.HABITS)
+def test_a_tree_is_lit_from_its_left(variety):
+    base = "#2f6b3c"
+    habit = kit_christmas_trees.HABITS[variety]
+    tips = kit_christmas_trees._mix(base, habit.toward, habit.turn)
+    tones = [kit._tint(tips, 0.16), tips, base, kit._shade(base, 0.2)]
+    svg = kit_christmas_trees._conifer(200, 20, 340, 170, base, variety)
+    boughs = svg[svg.index('fill-opacity=".5"/>') :]
+    at: dict[str, list[float]] = collections.defaultdict(list)
+    for d, tone in re.findall(r'<path d="([^"]+)" fill="(#\w+)"', boughs):
+        xs = [point[0] for point in _points(d)]
+        at[tone].append(sum(xs) / len(xs))
+    assert all(at[tone] for tone in tones)
+    across = [sum(at[tone]) / len(at[tone]) for tone in tones]
+    assert across == sorted(across), "each tone lies further from the light than the lighter one"
+    twigs: dict[str, list[float]] = collections.defaultdict(list)
+    for part in re.findall(r"<path [^>]*>", boughs):
+        if 'stroke-opacity=".6"' in part:
+            color = re.search(r'stroke="(#\w+)"', part)
+            assert color
+            twigs[color[1]].append(_points(part)[-1][0])
+    dark, pale = twigs[kit._shade(base, 0.5)], twigs[tips]
+    assert dark and pale
+    assert sum(dark) / len(dark) < sum(pale) / len(pale), "a dark twig on a lit bough"
