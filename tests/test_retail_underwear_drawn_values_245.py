@@ -4,7 +4,7 @@
 a belt, bands). It cannot see a drawing param that changes the outline or the opacity rather than
 a count, so two hand mutants survived it: a thong drawn as a brief
 (``underwear_rows.CUTS["Thong"] = "brief"``) and every slip hung at the same length
-(``kit_underwear.SLIP_HEM`` all 322). These checks render each distinct value of a drawn
+(``kit_textured_underwear.SLIP_CUTS`` all 322). These checks render each distinct value of a drawn
 attribute and assert the renders are as many as the values.
 
 The metric is :func:`_identical_values`: the values of one attribute whose drawings are the same.

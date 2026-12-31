@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import pouch_looks
+from synthetic_ecommerce_data.domains.retail import pouch_looks, underwear_looks
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -28,6 +28,7 @@ LOOKS = {
     ("Running Shoes", "shoe"): "mesh",
     ("Lipstick", "lipstick"): "satin",
     ("Gift Bag", "gift_bag"): "paper",
+    ("Pants", "knickers"): "everyday pants",
 }
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
@@ -47,9 +48,10 @@ def look(rec: dict) -> str | None:
 
 
 def params(rec: dict) -> dict[str, str]:
-    """The look as a drawing param; nothing for any other category."""
+    """The look as a drawing param, and what a bra or underwear says of itself
+    (:mod:`underwear_looks`); nothing for any other category."""
     own = look(rec)
-    return {"look": own} if own else {}
+    return ({"look": own} if own else {}) | underwear_looks.params(rec)
 
 
 def drawing(params: dict | None) -> Any:
@@ -62,7 +64,9 @@ def drawing(params: dict | None) -> Any:
         kit_textured,
         kit_textured_gifts,
         kit_textured_shoes,
+        kit_textured_underwear,
     )
 
     drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
+    drawings |= kit_textured_underwear.DRAWINGS
     return (drawings | pouch_looks.drawings())[own]

@@ -25,7 +25,7 @@ from synthetic_ecommerce_data.domains.retail.kit import Fill
 NAVY = Fill("solid", "#1f2d4d", "#ffffff", "#ffffff")
 BLACK = Fill("solid", "#1a1a1a", "#ffffff", "#ffffff")
 LAID = re.compile(
-    r'<use class="pack-copy" href="#[^"]+" transform="rotate\(([-\d.]+) ([\d.]+) ([\d.]+)\)"/>'
+    r'<use class="pack-copy" href="#[^"]+" transform="rotate\(([-\d.]+) ([-\d.]+) ([-\d.]+)\)"/>'
 )
 #: Every way the catalogue draws these two shapes, up to the largest pack it sells.
 DRAWN = [
@@ -106,13 +106,13 @@ def test_socks_lie_left_to_right(n: int, expected: list[float]) -> None:
 @pytest.mark.parametrize(
     ("n", "expected"),
     [
-        (2, [-4.5, 4.5]),
-        (3, [-9.0, 9.0, 0.0]),
-        (5, [-18.0, 18.0, -9.0, 9.0, 0.0]),
-        (6, [-22.5, 22.5, -13.5, 13.5, -4.5, 4.5]),
+        (2, [-2.0, 2.0]),
+        (3, [-4.0, 0.0, 4.0]),
+        (5, [-8.0, -4.0, 0.0, 4.0, 8.0]),
+        (6, [-10.0, -6.0, -2.0, 2.0, 6.0, 10.0]),
     ],
 )
-def test_knickers_lay_the_middle_one_last(n: int, expected: list[float]) -> None:
+def test_knickers_lie_one_below_the_last(n: int, expected: list[float]) -> None:
     assert pack_copies.turns(n, pack_copies.FANS["knickers"]) == expected
 
 

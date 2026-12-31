@@ -4,8 +4,8 @@ under Womens Lingerie.
 In British English underwear is called pants, and a demo search for ``pants`` should find
 ordinary underwear, so these styles are everyday pants sold by cut and fabric (gen#780: they
 were period pants with an absorbency attribute, which a demo should not show). Each cut is drawn
-as the knicker cut it states (:mod:`kit_underwear`), so the picture, the title and the attribute
-agree, and the drawings are the ones the styles had. The men's pants are :mod:`.mens_pants`. The
+as the cut it states, in the pants' own look (:mod:`kit_textured_underwear`, gen#1200), so the
+picture, the title and the attribute agree. The men's pants are :mod:`.mens_pants`. The
 styles are templates only (``derivable`` False). The text-match decoys come from the apparel plan
 (gen#311): three of each class, cloned from these rows.
 """

@@ -61,20 +61,8 @@ STRAPS_TOP = band((0.0, 0.0, 1.0, 0.17))
 
 #: shape -> part (as the title words it, lowercased) -> where it sits.
 PARTS: dict[str, dict[str, dict]] = {
-    "bra": {
-        "straps": free(("M118,130 L140,48 M282,130 L260,48", 4.0)),
-        # The underband: the wings' lower edge, left and right of the cups.
-        "band": free(("M50,226 L140,231 M350,226 L260,231", 6.0)),
-        "cups": shapes(
-            "M200,182 C190,142 160,118 114,126 C98,164 104,210 142,230 C172,242 198,228 200,182 Z",
-            "M200,182 C210,142 240,118 286,126 C302,164 296,210 258,230 C228,242 202,228 200,182 Z",
-        ),
-        "bow": shapes(
-            "M200,200 L176,186 L176,214 Z",
-            "M200,200 L224,186 L224,214 Z",
-            "M194,194 L206,194 L206,206 L194,206 Z",
-        ),
-    },
+    # each bra's cut puts them elsewhere, so its drawing marks its own (gen#1200)
+    "bra": {part: marked(f"part-{part}") for part in ("straps", "band", "cups", "bow")},
     "dress": {"straps": free((DRESS_STRAPS, 6.5))},
     "vest": {"straps": STRAPS_TOP},
     "slip": {"straps": STRAPS_TOP},
@@ -296,6 +284,10 @@ def overlay(shape: str, fill: Fill, drawn: list[str], paint: str, uid: str) -> s
             out.append(f'<g transform="translate({tx:g} {ty:g}) scale({sc:g})">{el}</g>')
         if not out:
             raise ValueError(f"{shape!r}: the kit draws no element marked {spec['cls']!r}")
+        # the light and the stitching a look draws over its part lie over the color too (gen#1200)
+        for tx, ty, sc, el in _flat(drawn):
+            if f' class="{spec["cls"]}-over"' in el:
+                out.append(f'<g transform="translate({tx:g} {ty:g}) scale({sc:g})">{el}</g>')
         return "".join(out)
     if spec["kind"] == "sock":
         from synthetic_ecommerce_data.domains.retail import (

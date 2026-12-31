@@ -84,8 +84,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "the bra shows no band",
         _DT,
-        '"band": free(("M50,226 L140,231 M350,226 L260,231", 6.0)),',
-        "",
+        'for part in ("straps", "band", "cups", "bow")',
+        'for part in ("straps", "cups", "bow")',
         f'{_T} -k "{_NEW} and bra-band"',
         "a bra shows its underband",
         _R,
@@ -93,8 +93,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "the bra shows no cups",
         _DT,
-        '"cups": shapes(',
-        '"cupz": shapes(',
+        'for part in ("straps", "band", "cups", "bow")',
+        'for part in ("straps", "band", "bow")',
         f'{_T} -k "{_NEW} and bra-cups"',
         "a bra shows its cups",
         _R,
