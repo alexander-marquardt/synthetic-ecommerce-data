@@ -22,6 +22,7 @@ import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
+    house_styles,
     image_release,
     kit,
     pouch_looks,
@@ -102,6 +103,25 @@ def test_each_product_has_a_look_and_no_two_types_share_one():
             )
     assert None not in owners, owners[None]
     assert {look: types for look, types in owners.items() if len(types) > 1} == {}
+    assert set(owners) == set(pouch_looks.drawings()), "a drawing no product uses, or the reverse"
+    assert len(owners) == sum(len(recs) for recs in _pouches().values()), "one drawing each"
+
+
+@pytest.mark.parametrize(
+    ("ptype", "title", "look"),
+    [
+        ("Wash Bag", "Orrin Skin Sculpt Waffle Wash Bag", "waffle"),
+        ("Make-Up Bag", "Brightwater Botanics Refine Zip Make-Up Bag", "make-up"),
+        ("Travel Cases", "Gift Card Holder Case", "gift card case"),
+        ("Travel Cases", "Travel Card Holder Case", "card case"),
+        ("Waist Bags", "Running Armband Phone Pouch", "armband"),
+        ("Waist Bags", "Running Waist Pack", "running pack"),
+        ("Waist Bags", "A Waist Bag of No Listed Kind", "festival"),
+    ],
+)
+def test_a_look_is_read_from_the_words_of_the_title(ptype, title, look):
+    rec = {"product_type": ptype, "title": title, "drawing": {"shape": "pouch"}}
+    assert textured_looks.params(rec) == {"look": look}
 
 
 def test_a_type_with_no_look_keeps_the_flat_pouch():
@@ -110,6 +130,32 @@ def test_a_type_with_no_look_keeps_the_flat_pouch():
     assert textured_looks.params(rec) == {}
     svg = kit.render("pouch", kit.Fill("solid", "#7fb3a8", "#1c7c7d"), "Wash")
     assert hashlib.sha256(svg.encode()).hexdigest() == PLAIN
+
+
+def test_a_gift_set_in_a_paper_bag_gets_no_pouch_look():
+    rec = {"product_type": "Gift Set", "title": "Gift Set", "drawing": {"shape": "gift_bag"}}
+    assert textured_looks.look(rec) != "glow set"
+
+
+def test_every_picture_is_clear_of_its_brands_logo():
+    checked = 0
+    for recs in _pouches().values():
+        for rec in recs:
+            style = house_styles.HOUSE_STYLES[rec["brand"]]
+            if style.mark == house_styles.NO_MARK:
+                continue
+            top, bottom = house_styles.reach(style, rec["brand"])
+            svg = image_release.render(rec, rec["skus"][0]).decode()
+            defs = svg[svg.index("<defs>") : svg.index("</defs>") + 7] if "<defs>" in svg else ""
+            product = svg[svg.index('<g class="product"') : svg.index('<g class="brand">')]
+            box = sheet_extent.reach(
+                f'<svg xmlns="http://www.w3.org/2000/svg">{defs}{product}</svg>'
+            )
+            assert box is not None
+            assert box[1] >= top - 0.06, (rec["title"], box, top)
+            assert box[3] <= kit.SIZE - bottom + 0.06, (rec["title"], box, bottom)
+            checked += 1
+    assert checked >= 10
 
 
 def test_every_picture_stays_on_the_sheet():
