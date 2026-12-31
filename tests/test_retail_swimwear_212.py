@@ -2,26 +2,36 @@
 baby swimsuits, swim bottoms (period swimwear until gen#780), cover-ups and changing robes.
 
 Each type is a spec of ``type_specs/`` (gen#351), its rows are in :mod:`swimwear_rows` and
-:mod:`kit_swimwear` draws them. These checks hold what the issue asked for: every type has its
-range (three styles, three brands), each style draws as its own shape, each key attribute the
-issue lists is a structured entry in the export, a feature the record states is the feature the
-drawing shows, the six main colors are sold, and the styles reach the scaled build.
+:mod:`kit_swimwear` registers its drawing, one of :mod:`kit_textured_swimwear` (gen#1200). These
+checks hold what the issue asked for: every type has its range (three styles, three brands), each
+style draws as its own shape, each key attribute the issue lists is a structured entry in the
+export, a feature the record states is the feature the drawing shows, the six main colors are
+sold, and the styles reach the scaled build.
 """
 
 from __future__ import annotations
 
 import collections
+import functools
 import re
+import sys
+from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+import picture_fill_1129 as pf
 
 from sized import with_size
 from synthetic_ecommerce_data.core.standard import check_catalog
 from synthetic_ecommerce_data.domains.retail import (
     attribute_cleanup,
     export,
+    house_styles,
+    image_release,
     kit,
     scale,
+    sheet_extent,
     type_registry,
 )
 
@@ -250,3 +260,202 @@ def test_every_swimwear_style_reaches_the_100k_build_and_meets_the_standard() ->
     mine = [d for d in docs if d["product_id"] in ids]
     assert len(mine) == len(ids)
     assert check_catalog(mine, one_class_per_key=True) == []
+
+
+# --- the textured drawings (gen#1200) ---------------------------------------------------------
+
+#: Product type -> the pictures its built templates hold at least, so an emptied category cannot
+#: pass unseen. None of them is sold in a pack.
+FEWEST = {
+    "Swimsuit": 300, "Bikini Top": 200, "Bikini Bottoms": 150, "Swim Bottoms": 140, "Tankini": 140,
+    "Swim Shorts": 150, "Kids Swimsuit": 120, "Cover-Up": 120, "Changing Robe": 120,
+}  # fmt: skip
+RED = "#cc2222"
+WHITE_ON_RED = kit.Fill("solid", RED, "#ffffff", "#ffffff")
+
+
+@functools.cache
+def _pictures(ptype: str) -> list[tuple[dict, dict]]:
+    """One (record, SKU) for each picture of the type."""
+    found: dict[str, tuple[dict, dict]] = {}
+    for rec in scale.templates():
+        if rec["product_type"] == ptype:
+            for sku in rec["skus"]:
+                found.setdefault(export.drawing_id(rec, sku), (rec, sku))
+    return list(found.values())
+
+
+def _plain(rec: dict, sku: dict) -> bytes:
+    return image_release.render(rec, sku, styled=False)
+
+
+def _drawn(shape: str, base: str = RED, **params: str) -> str:
+    return kit.render(shape, kit.Fill("solid", base, "#ffffff", "#ffffff"), params=params)
+
+
+def _light(color: str) -> int:
+    return sum(int(color[i : i + 2], 16) for i in (1, 3, 5))
+
+
+def _parts(cls: str, svg: str) -> list[str]:
+    """What is drawn in each group marked ``cls``."""
+    return re.findall(rf'<g class="{cls}">(.*?)</g>', svg)
+
+
+@pytest.mark.parametrize("ptype", FEWEST)
+def test_every_picture_is_textured_and_fills_half_the_product_area(ptype: str) -> None:
+    pairs = _pictures(ptype)
+    assert len(pairs) >= FEWEST[ptype]
+    short: list[tuple[str, object]] = []
+    for rec, sku in pairs:
+        svg = _plain(rec, sku)
+        got = pf.measure(svg, pf.TURN_AREA)
+        if got.cover < 0.5 or not got.highlight or not got.shadow or got.flat:
+            short.append((sku["sku"], got))
+        if b'class="pack-copy"' in svg:
+            short.append((sku["sku"], "is not sold in a pack"))
+    assert short == [], f"{len(short)} of {len(pairs)} {ptype}: {short[:3]}"
+
+
+@pytest.mark.parametrize("ptype", FEWEST)
+def test_no_garment_reaches_past_the_product_area(ptype: str) -> None:
+    pairs = _pictures(ptype)
+    assert pairs
+    past = []
+    for title, (rec, sku) in {rec["title"]: (rec, sku) for rec, sku in pairs}.items():
+        params = export.colorway_drawing(rec, sku).get("params", {})
+        svg = re.sub(
+            r'<rect width="400".*?/>|<rect x="6".*?/>',
+            "",
+            _drawn(rec["drawing"]["shape"], **params),
+        )
+        x0, y0, x1, y1 = sheet_extent.reach(re.sub(r'<ellipse class="ground".*?/>', "", svg))
+        if x0 < 24 or y0 < 22 or x1 > 376 or y1 > 370:
+            past.append((title, x0, y0, x1, y1))
+    assert past == []
+
+
+def test_no_other_type_is_drawn_by_a_swimwear_shape() -> None:
+    drawn = collections.defaultdict(set)
+    for rec in scale.templates():
+        drawn[rec["drawing"]["shape"]].add(rec["product_type"])
+    assert {k: drawn[k] for k in TYPES} == {k: {v[0]} for k, v in TYPES.items()}
+    modules = {kit.shapes()[k].__module__.rpartition(".")[2] for k in TYPES}
+    assert modules == {"kit_textured_swimwear"}
+
+
+@pytest.mark.parametrize("shape", sorted(TYPES))
+def test_a_garment_is_outlined_in_its_brands_ink(shape: str) -> None:
+    """A house style recolors the kit's ink outlines only, so none is in the cloth's color."""
+    style = next(s for s in house_styles.HOUSE_STYLES.values() if s.ink != kit.INK)
+    svg = kit.render(shape, WHITE_ON_RED, brand="x", style=style)
+    outlined = re.findall(rf'<path [^>]*fill="{RED}"[^>]*>', svg)
+    assert outlined
+    assert [p for p in outlined if f'stroke="{style.ink}"' not in p] == []
+    assert f'stroke="{RED}"' not in svg
+
+
+def test_a_named_part_is_colored_on_the_drawings_own_outline() -> None:
+    seen = set()
+    for ptype in FEWEST:
+        for rec, sku in _pictures(ptype):
+            detail = rec["drawing"].get("detail")
+            if not detail:
+                continue
+            part, svg = detail["part"], _plain(rec, sku).decode()
+            own = re.findall(rf'<path d="([^"]+)"[^>]* class="part-{part}"', svg)
+            colored = re.findall(
+                rf'<path d="([^"]+)" fill="{detail["color"]}"[^>]*data-part="{part}"', svg
+            )
+            assert own and set(own) == set(colored), rec["title"]
+            # its stitching and its light lie over the color, not under it
+            assert svg.rindex(f'class="part-{part}-over"') > svg.rindex(f'data-part="{part}"'), rec[
+                "title"
+            ]
+            seen.add((ptype, part))
+    assert seen == {
+        ("Swimsuit", "straps"), ("Swimsuit", "hem"), ("Bikini Top", "straps"),
+        ("Bikini Bottoms", "waistband"), ("Swim Bottoms", "waistband"),
+        ("Swim Shorts", "waistband"),
+        ("Tankini", "straps"), ("Tankini", "hem"), ("Kids Swimsuit", "hem"), ("Cover-Up", "hem"),
+        ("Changing Robe", "hem"),
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("key", "param", "word", "values"),
+    [("cover_up", "fabric", "fabric", {"cotton", "voile"}),
+     ("bikini_top", "padded", "padded", {"yes", "no"})],
+)  # fmt: skip
+def test_a_fabric_and_a_padded_cup_a_record_states_are_drawn(key, param, word, values) -> None:
+    stated = {r.code: (_attr(r, word)[0].lower(), dict(r.params).get(param)) for r in _rows(key)}
+    assert {code: v for code, v in stated.items() if v[0] != v[1]} == {}
+    assert {drawn for _, drawn in stated.values()} == values
+    assert len({_drawn(key, **{param: v}) for v in values}) == 2
+
+
+@pytest.mark.parametrize("shape", sorted(TYPES))
+def test_only_a_dark_garment_gets_a_light_line_along_its_edges(shape: str) -> None:
+    light = 'stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.5"'
+    assert light in _drawn(shape, "#22222a")
+    assert light not in _drawn(shape, "#f2c230")
+
+
+def test_a_swimsuits_cut_and_its_pads_are_drawn() -> None:
+    straps = {
+        c: _drawn("swimsuit", cut=c).count('class="part-straps"')
+        for c in ("scoop", "plunge", "halter", "one_shoulder")
+    }
+    assert straps == {"scoop": 2, "plunge": 2, "halter": 7, "one_shoulder": 1}
+    for cut in ("scoop", "plunge", "halter", "one_shoulder"):
+        left, right = _parts("cup", _drawn("swimsuit", cut=cut, padded="yes"))
+        assert left != right, cut
+    # one shoulder is cut lower on its bare side, so its pads are not a mirrored pair
+    lone = _parts("cup", _drawn("swimsuit", cut="one_shoulder", padded="yes"))
+    pair = _parts("cup", _drawn("swimsuit", cut="scoop", padded="yes"))
+    assert (
+        kit._mirror(re.search(r' d="([^"]+)"', pair[0])[1])
+        == re.search(r' d="([^"]+)"', pair[1])[1]
+    )
+    assert (
+        kit._mirror(re.search(r' d="([^"]+)"', lone[0])[1])
+        != re.search(r' d="([^"]+)"', lone[1])[1]
+    )
+
+
+def test_each_shape_of_bikini_top_and_each_padding_has_its_own_drawing() -> None:
+    shapes = ("triangle", "bandeau", "balcony", "underwired")
+    drawn = {
+        (t, p): _drawn("bikini_top", top_shape=t, padded=p) for t in shapes for p in ("yes", "no")
+    }
+    # no bandeau is sold padded
+    assert len(set(drawn.values())) == 7
+
+
+def test_a_kids_suit_has_two_short_hemmed_legs_and_a_zip_only_with_sleeves() -> None:
+    for sleeve in ("none", "short", "long"):
+        svg = _drawn("kids_swimsuit", sleeve=sleeve)
+        hems = re.findall(r'<path d="([^"]+)"[^>]* class="part-hem"', svg)
+        assert len(hems) == 1 and hems[0].count("M") == 2, sleeve
+        assert ('stroke-dasharray="2 2"' in svg) is (sleeve != "none"), sleeve
+
+
+@pytest.mark.parametrize(
+    ("base", "shows"), [("#2f2f35", True), ("#c32f3a", True), ("#ffffff", False)]
+)
+def test_a_drawstring_and_a_lining_show_on_the_color_of_the_cloth(base: str, shows: bool) -> None:
+    """A white cord on dark or colored shorts, a grey one on white ones; a pale lining in a colored
+    robe, a darker one in a white robe."""
+    cord = _parts("drawstring", _drawn("swim_shorts", base, waist="drawstring"))[0]
+    assert ('fill="#f3f1ea"' in cord) is shows
+    pile = re.search(
+        r'<path d="[^"]+" fill="(#[0-9a-f]{6})"', _parts("lining", _drawn("changing_robe", base))[0]
+    )
+    assert pile
+    assert (_light(pile[1]) > _light(base)) is shows
+
+
+def test_a_waterproof_robe_closes_with_a_studded_flap_and_the_others_with_a_zip() -> None:
+    flap = _parts("storm-flap", _drawn("changing_robe", waterproof="yes"))[0]
+    assert flap.count("<circle") == 3
+    assert "storm-flap" not in _drawn("changing_robe", waterproof="no")
