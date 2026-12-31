@@ -7,6 +7,7 @@ foot, so its label's sides lean in with it. Flat packs and clothing draw the sam
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import re
 
@@ -161,6 +162,11 @@ def test_a_jars_width_follows_its_neck_its_shoulder_its_sides_and_its_heel() -> 
     assert 80 < ROUND_JAR.width(105) < ROUND_JAR.width(130) == 120
     assert ROUND_JAR.width(240) == pytest.approx(116)  # halfway: the mean of 120 and 100, swelled
     assert ROUND_JAR.width(350) == pytest.approx(80)  # the foot, less the heel
+
+
+def test_a_jar_two_drawings_share_cannot_be_changed_by_one_of_them() -> None:
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        setattr(ROUND_JAR, "half", 10)  # noqa: B010
 
 
 def test_a_jar_is_drawn_as_wide_as_it_says_and_its_contents_stay_inside_the_wall() -> None:
