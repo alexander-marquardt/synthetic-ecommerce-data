@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import pouch_looks
+from synthetic_ecommerce_data.domains.retail import coat_looks, pouch_looks
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -39,16 +39,20 @@ PACK_BOTTOMS = {"glass": 0.92}
 
 def look(rec: dict) -> str | None:
     """The textured look ``rec`` is drawn with, if its category has one. A pouch's is its own
-    product's (:mod:`pouch_looks`)."""
+    product's (:mod:`pouch_looks`), and so is a ``coat``'s (:mod:`coat_looks`)."""
     shape = rec.get("drawing", {}).get("shape", "")
     if shape == "pouch":
         return pouch_looks.look(rec)
+    if shape == "coat":
+        return coat_looks.look(rec)
     return LOOKS.get((rec.get("product_type", ""), shape))
 
 
 def params(rec: dict) -> dict[str, str]:
-    """The look as a drawing param; nothing for any other category."""
+    """The look as a drawing param, a coat's with its cut; nothing for any other category."""
     own = look(rec)
+    if own and rec["drawing"]["shape"] == "coat":
+        return coat_looks.params(rec)
     return {"look": own} if own else {}
 
 
@@ -65,4 +69,4 @@ def drawing(params: dict | None) -> Any:
     )
 
     drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
-    return (drawings | pouch_looks.drawings())[own]
+    return (drawings | pouch_looks.drawings() | coat_looks.drawings())[own]
