@@ -1076,6 +1076,8 @@ NOT_MEASURED = frozenset(
         "shelf_brackets",
         "utility_hooks",
         "wall_anchors",
+        "work_gloves",
+        "insulated_work_gloves",
         "stud_finders",
         "cabinet_knobs",
         "tape_measures",
