@@ -232,7 +232,7 @@ def test_a_suit_jacket_has_the_buttons_its_record_states(count):
 
 def _front(svg: str) -> str:
     """The outline of the front that lies on top, the one with the buttonholes."""
-    return re.findall(rf' d="([^"]*)" fill="{GREY}"', _group(svg, "panel", 1))[0]
+    return str(re.findall(rf' d="([^"]*)" fill="{GREY}"', _group(svg, "panel", 1))[0])
 
 
 def test_a_double_breasted_front_is_square_at_the_foot_and_a_single_one_cut_away():
