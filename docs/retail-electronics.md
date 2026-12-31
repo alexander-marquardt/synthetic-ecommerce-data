@@ -17,6 +17,9 @@ laptop sleeves, mice, keyboards, monitors, memory cards). The rows are in `elect
 (gen#956, see [retail-prototype/electronics-gaming-956.md](retail-prototype/electronics-gaming-956.md)),
 `Gaming > {Video Games, Consoles}`
 (gen#1120, see [retail-prototype/video-games-1120.md](retail-prototype/video-games-1120.md)),
+`Accessories > {Tablet Cases, Earbud Cases, Smartwatch Cases, Phone Stands, Smartwatch Stands,
+Phone Ring Holders}` (gen#1450, see
+[retail-prototype/device-cases-1450.md](retail-prototype/device-cases-1450.md)),
 `Accessories > Power Banks`, `Computers > Webcams`, `Wearables > Smartwatches` (gen#956's gadgets, see
 [retail-prototype/electronics-gadgets-956.md](retail-prototype/electronics-gadgets-956.md)),
 `Printers > {Printers, Ink Cartridges}` (gen#956, see
