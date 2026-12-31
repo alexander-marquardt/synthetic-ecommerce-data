@@ -123,7 +123,9 @@ def test_each_type_offers_the_six_main_colors(ptype) -> None:
 
 @pytest.mark.parametrize("ptype", CASES)
 def test_each_case_names_the_device_it_fits(ptype) -> None:
-    for row in _spec(ptype).rows:
+    rows = _spec(ptype).rows
+    assert rows, f"{ptype} has no styles"
+    for row in rows:
         fits = {at[0]: at[2] for at in row.attrs}.get("compatible_with")
         assert fits, row.code
         assert row.title.endswith(f"for {fits}"), (row.title, fits)
