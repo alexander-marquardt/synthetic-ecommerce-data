@@ -308,7 +308,7 @@ shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 ([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
-socks, sweatshirts and foundations
+socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
 ([textured-looks-1559](retail-prototype/textured-looks-1559.md)), wall art, a painted canvas with a
 shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
