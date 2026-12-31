@@ -150,8 +150,10 @@ def test_a_fur_trim_and_a_packed_hood_are_drawn_as_such():
     packed = _draw("rain mac", hood="packaway")
     assert _marks(packed, "hood-pack") == _marks(packed, "hood") == 1
     assert _marks(packed, "collar-stand") == 0
-    high = _box(_group(packed, "hood")), _box(_group(_draw("rain mac", hood="fixed"), "hood"))
-    assert high[0][3] - high[0][1] < (high[1][3] - high[1][1]) * 0.8, "a roll, not a hood"
+    hood, collar = _box(_group(packed, "hood")), _box(_group(packed, "hood-pack"))
+    assert collar[3] - collar[1] < (hood[3] - hood[1]) * 0.6, "the hood stands over its collar"
+    assert _box(_group(packed, "hem-mid"))[1] - hood[1] > 50, "a hood, not a high collar"
+    assert "hood-pack" not in _draw("rain mac", hood="fixed")
 
 
 def test_a_trench_has_a_belt_only_when_it_is_belted():
@@ -189,6 +191,89 @@ def test_a_longer_coat_hangs_further_below_its_cuffs(look):
         )
         below.append((body[3] - cuff) / k)
     assert below[0] + 30 < below[1] < below[2] - 20, below
+
+
+@pytest.mark.parametrize("look", ["overcoat", "trench", "pea coat", "rain mac", "cotton parka"])
+@pytest.mark.parametrize("length", ["short", "mid", "long"])
+def test_a_coat_keeps_a_coats_proportions(look, length):
+    """A long coat is about twice as long as its shoulders are wide: none is squashed to fill."""
+    body = re.findall(r'<path d="([^"]*)"', _group(_draw(look, length=length), f"hem-{length}"))[0]
+    x0, y0, x1, y1 = _box(f'<path d="{body}"/>')
+    left, right = parts.span(body, y0 + (y1 - y0) * 0.12)
+    low, high = {"short": (1.3, 1.75), "mid": (1.65, 2.1), "long": (1.95, 2.6)}[length]
+    assert low < (y1 - y0) / (right - left) < high
+
+
+@pytest.mark.parametrize(
+    "look", ["pea coat", "rain mac", "padded coat", "quilted jacket", "cotton parka"]
+)
+@pytest.mark.parametrize("length", ["short", "mid", "long"])
+def test_a_coat_starts_near_the_sheets_top_with_a_hood_or_without(look, length):
+    for hood in ("fixed", "none"):
+        svg = _draw(look, length=length, hood=hood)
+        pieces = [_box(f'<path d="{d}"/>') for d in re.findall(r'<path d="(M[^"]*Z)"', svg)]
+        top = min(b[1] for b in pieces if b[3] > 24)
+        assert 18 < top < 38, (hood, top)
+
+
+def test_the_belt_of_a_trench_hides_none_of_its_buttons():
+    svg = _draw("trench", belt="yes")
+    paths = re.findall(r'<path d="([^"]*)"', _group(svg, "belt"))
+    x0, y0, x1, y1 = _box(f'<path d="{paths[0]}"/>')
+    rows = {float(y) for y in re.findall(r'class="button" cx="[^"]*" cy="([^"]*)"', svg)}
+    assert len(rows) == 3
+    assert all(y + 6 < y0 or y - 6 > y1 for y in rows), (rows, y0, y1)
+    plain = _draw("trench", belt="no")
+    assert len(set(re.findall(r'class="button" cx="[^"]*" cy="([^"]*)"', plain))) == 4
+
+
+def test_a_hooded_parka_has_cords_at_its_hood_and_every_parka_at_its_waist():
+    drawn = {h: _draw("cotton parka", hood=h) for h in ("fixed", "faux_fur", "none")}
+    assert {h: _marks(svg, "toggle") for h, svg in drawn.items()} == {
+        "fixed": 4, "faux_fur": 4, "none": 2,
+    }  # fmt: skip
+
+
+def test_a_shell_with_a_shirt_collar_has_its_two_points():
+    cut = coats._cut("short", "none", 24)
+    points = "".join(parts.point_collar(cut, CAMEL, None, 50))
+    assert points in _draw("shell", collar="point")
+    assert points not in _draw("shell", collar="stand")
+
+
+@pytest.mark.parametrize("length", ["short", "long"])
+@pytest.mark.parametrize(("look", "cls"), [("padded coat", "quilt"), ("quilted jacket", "diamond")])
+def test_each_quilted_seam_and_its_light_end_inside_the_piece_they_are_sewn_on(look, cls, length):
+    svg = _draw(look, length=length)
+    lit = re.findall(r'<path d="(M[^"]*Z)" fill="url\(#(?:cloth|arm)-light\)"/>', svg)
+    arms, trunk = lit[:2], re.findall(r'<path d="([^"]*)"', _group(svg, f"hem-{length}"))[0]
+    strokes = [
+        parts.outline(d.strip())
+        for path in re.findall(r'<path d="([^"]*)" fill="none"', _group(svg, cls))
+        for d in re.findall(r"M[^M]*", path)
+    ]
+    assert len(strokes) > 40
+    sewn = {"arm": 0, "trunk": 0}
+    for stroke in strokes:
+        (x0, y0), (x1, y1) = stroke[0], stroke[-1]
+        ends = [parts.span(trunk, y) for y in (y0, y1)]
+        inside = [a - 1 <= x <= b + 1 for x, (a, b) in zip((x0, x1), ends, strict=True)]
+        if all(inside):
+            sewn["trunk"] += 1
+            continue
+        side = arms[0] if x0 + x1 < 400 else arms[1]
+        for x, y, (left, right) in zip((x0, x1), (y0, y1), ends, strict=True):
+            a, b = parts.span(side, y)
+            assert a - 1 <= x <= b + 1, (look, stroke)
+            assert x <= left + 1 or x >= right - 1, "under the body, where no seam shows"
+        sewn["arm"] += 1
+    assert min(sewn.values()) >= 12, sewn
+
+
+def test_the_lights_of_a_quilted_jacket_lie_between_its_side_seams():
+    svg = _draw("quilted jacket")
+    lit = re.findall(r'<path d="([^"]*)" fill="none" stroke="#ffffff"', _group(svg, "diamond"))[0]
+    assert len(re.findall("M", lit)) >= 40
 
 
 def test_a_shell_jacket_has_the_collar_and_the_lining_of_its_cut():

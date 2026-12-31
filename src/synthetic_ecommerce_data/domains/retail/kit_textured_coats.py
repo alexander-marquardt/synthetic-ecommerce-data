@@ -32,16 +32,19 @@ from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim
 
 #: garment length -> its scale and its hem on the sheet: a longer coat is drawn smaller, so its
 #: hem hangs further below its cuffs.
-LENGTHS = {"short": (1.0, 340), "mid": (0.93, 356), "long": (0.83, 366)}
+LENGTHS = {"short": (0.98, 342), "mid": (0.86, 362), "long": (0.75, 368)}
 #: The same of a coat with a hood up behind its neck, which takes :data:`HOOD` units of the height.
-HOODED = {"short": (0.95, 350), "mid": (0.89, 360), "long": (0.82, 366)}
+HOODED = {"short": (0.89, 354), "mid": (0.79, 364), "long": (0.73, 368)}
 HOOD = 74
 GOLD = "#d59a3c"
 
 
-def _cut(length: str, hooded: bool = False, collar: float = 8) -> t.Cut:
-    k, hem = (HOODED if hooded else LENGTHS)[length]
-    return t.Cut(k, 30 + (HOOD if hooded else collar) * k, hem)
+def _cut(length: str, hood: str = "none", collar: float = 8) -> t.Cut:
+    if hood == "none":
+        k, hem = LENGTHS[length]
+        return t.Cut(k, 28 + collar * k, hem)
+    k, hem = HOODED[length]
+    return t.Cut(k, 28 + HOOD * k, hem)
 
 
 def _laid(
@@ -50,6 +53,7 @@ def _laid(
 ) -> list[str]:  # fmt: skip
     """The coat before its front: the shadow under it, its sleeves and cuffs, and its body, whose
     hem is marked by its length, with the turned-up hem on it."""
+    hem += 12 * (length == "long")  # a long coat flares, as its skirt does
     base = [
         *([t.weave(kind)] if kind else []),
         t.cloth_light(shine),
@@ -107,7 +111,7 @@ def overcoat(
     end = cut.length
     rows = _rows(low + 14, min(end - 62, 232), 3)
     return [
-        *_laid(cut, paint, weave, length, 104, 86),
+        *_laid(cut, paint, weave, length, 108, 94, 9),
         _darts(cut, fill, 150),
         *_front(cut, fill, low, u),
         t.group("welt", *t.cloth(cut.d("M46,104 L76,99 L77,109 L47,114 Z"), paint, weave, "cloth-light", "", 2)),
@@ -135,12 +139,12 @@ def peacoat(
 ) -> list[str]:  # fmt: skip
     """A naval peacoat in felted wool: a broad ulster collar, big anchor buttons in one or two
     columns, slanted hand pockets and, when ``hood`` is fixed, a hood behind the collar."""
-    cut = _cut(length, hood == "fixed")
+    cut = _cut(length, hood)
     double = breasted == "double"
     u, low = (34 if double else 15), 92
     rows = _rows(low + 24, min(cut.length - 62, 226), 3)
     return [
-        *_laid(cut, paint, weave, length, 108, 95, 3),
+        *_laid(cut, paint, weave, length, 112, 101, 11),
         _darts(cut, fill, 150),
         *_front(cut, fill, low, u),
         *t.welt_pocket(cut, paint, weave, (-70, 156, -84, 208), 13),
@@ -182,11 +186,11 @@ def trench_coat(
     waist = 152
     rows = [114, 188, min(end - 58, 232)] if belt == "yes" else _rows(low + 20, min(end - 58, 230), 4)
     out = [
-        *_laid(cut, paint, "twill", length, 112, 84),
+        *_laid(cut, paint, "twill", length, 116, 91, 9),
         *_front(cut, fill, low, u),
         *t.welt_pocket(cut, paint, "twill", (-66, 172, -80, 218), 12),
     ]
-    flap = cut.d("M95,34 Q90,62 90,98 Q66,112 36,104 L20,60 L40,22 Z")
+    flap = cut.d("M96,34 Q92,62 96,98 Q66,112 36,104 L20,60 L40,22 Z")
     out += [t.group("storm-flap", _dim(t._shifted(flap, 0, 5), 0.18), *t.cloth(flap, paint, "twill", "cloth-light", "", 2), t.stitches(cut.d("M85,94 Q64,106 40,99"), seam))]
     for d in cut.both("M-98,29 L-52,10 Q-44,14 -48,21 L-94,41 Z"):
         out.append(t.group("epaulette", *t.cloth(d, paint, "twill", "cloth-light", "", 2)))
@@ -213,12 +217,12 @@ def _buckle(cut: t.Cut, u: float, v: float, w: float, h: float) -> str:
 
 def _belt(cut: t.Cut, paint: str, fill: Fill, v: float) -> list[str]:
     """The belt at height ``v``: its loops, its buckle and the end that hangs from it."""
-    band = cut.d(f"M-87,{v - 9} Q0,{v - 1} 87,{v - 9} L87,{v + 11} Q0,{v + 19} -87,{v + 11} Z")
+    band = cut.d(f"M-93,{v - 9} Q0,{v - 1} 93,{v - 9} L93,{v + 11} Q0,{v + 19} -93,{v + 11} Z")
     tail = cut.d(f"M40,{v - 4} Q56,{v + 14} 56,{v + 40} L62,{v + 82} L52,{v + 91} L42,{v + 86} Q44,{v + 44} 34,{v + 14} Z")
     seam = t.seam(fill.base)
     out = [_dim(t._shifted(band, 0, 5), 0.2), *t.cloth(band, paint, "twill", "cloth-light", "", 2.4)]
     out += [
-        t.stitches(cut.d(f"M-85,{v - 5} Q0,{v + 3} 85,{v - 5} M-85,{v + 7} Q0,{v + 15} 85,{v + 7}"), seam),
+        t.stitches(cut.d(f"M-91,{v - 5} Q0,{v + 3} 91,{v - 5} M-91,{v + 7} Q0,{v + 15} 91,{v + 7}"), seam),
         _dim(t._shifted(tail, 3, 3), 0.18),
         *t.cloth(tail, paint, "twill", "cloth-light", "", 2.2),
         t.stitches(cut.d(f"M48,{v + 24} L52,{v + 80}"), seam),
@@ -236,7 +240,7 @@ def car_coat(paint: str, fill: Fill, label: str | None, length: str = "short") -
     plain = paint.startswith("#")
     collar = paint if plain else fill.accent
     return [
-        *_laid(cut, paint, "twill", length, 106, 96, 3),
+        *_laid(cut, paint, "twill", length, 108, 100, 8),
         *_front(cut, fill, 22, 13),
         *t.flap_pocket(cut, paint, "twill", fill, (-84, 172, 50), 66),
         *t.lining(cut, fill, 28, 36),
@@ -252,26 +256,24 @@ def car_coat(paint: str, fill: Fill, label: str | None, length: str = "short") -
 
 def raincoat(paint: str, fill: Fill, label: str | None, length: str = "mid", hood: str = "none") -> list[str]:  # fmt: skip
     """A rubberized mac: a straight A-line under a wet shine, a storm placket shut with press
-    studs over its zip, taped seams, vent eyelets and cuff tabs. ``hood`` is fixed, rolled into
-    the collar (packaway) or none."""
-    cut = _cut(length, hood == "fixed", 38 if hood == "packaway" else 24)
+    studs over its zip, taped seams, vent eyelets and cuff tabs. ``hood`` is fixed, one that folds
+    into its zipped collar (packaway) or none."""
+    cut = _cut(length, hood, 24)
     end, seam = cut.length, t.seam(fill.base)
     taped = " ".join(cut.both(f"M-98,30 Q-66,58 -58,106 L-66,{end + 2}"))
     placket = cut.d(f"M-13,20 L15,20 L15,{end + 3} L-13,{end + 3} Z")
     out = [
-        *_laid(cut, paint, None, length, 122, 98, 4, 0.16),
+        *_laid(cut, paint, None, length, 124, 105, 12, 0.16),
         _line(taped, 1.5, ' stroke-opacity=".7"', seam),
         t.sheen(cut.d(f"M-78,66 Q-70,150 -84,{end - 44}"), 11),
         t.sheen(cut.d(f"M38,74 Q46,150 44,{end - 50}"), 8, 0.15),
         *[t.sheen(d, 8) for d in cut.both("M-120,60 Q-130,140 -144,228")],
         *t.flap_pocket(cut, paint, None, fill, (-84, 178, 48)),
     ]  # fmt: skip
-    if hood == "fixed":
-        out += t.hood(cut, paint, None, fill)
-    elif hood == "packaway":
-        out += t.rolled_hood(cut, paint, None, fill)
-    else:
+    if hood == "none":
         out += [t.group("collar-stand", *t.stand_collar(cut, paint, None, fill, 20))]
+    else:
+        out += t.hood(cut, paint, None, fill, hood)
     out += [
         *t.zipper(cut, 22, 50, fill),
         _dim(t._shifted(placket, 4, 0), 0.2),
@@ -291,7 +293,7 @@ def shell(paint: str, fill: Fill, label: str | None, collar: str = "stand", line
     zipped hand and chest pockets and strapped cuffs. ``collar`` is a peaked hood, a high stand or
     a shirt collar; ``lined`` shows the quilted insulation's seams through the shell."""
     hooded = collar == "hood"
-    cut = _cut("short", hooded, 24)
+    cut = _cut("short", "fixed" if hooded else "none", 24)
     end, seam = cut.length, t.seam(fill.base)
     dark = _tint(fill.base, 0.12) if t.is_dark(fill.base) else _shade(fill.base, 0.24)
     out = [*_laid(cut, paint, None, "short", 98, 92, 7, 0.08, 20)]
@@ -333,12 +335,12 @@ def shell(paint: str, fill: Fill, label: str | None, collar: str = "stand", line
 def parka(paint: str, fill: Fill, label: str | None, length: str = "long", hood: str = "fixed") -> list[str]:  # fmt: skip
     """A padded parka: a deep hood, plain, trimmed with fur or none, a zip under a studded storm
     flap, a drawcord run round the waist and two bellows pockets."""
-    cut = _cut(length, hood != "none", 24)
+    cut = _cut(length, hood, 24)
     end, seam = cut.length, t.seam(fill.base)
     waist = 142
-    pucker = " ".join(f"M{x},{waist - 7} Q{x + 2},{waist - 16} {x - 1},{waist - 24} M{x + 3},{waist + 9} Q{x + 1},{waist + 20} {x + 5},{waist + 28}" for x in range(-82, 84, 11) if abs(x) > 20)
+    pucker = " ".join(f"M{x},{waist - 7} Q{x + 2},{waist - 16} {x - 1},{waist - 24} M{x + 3},{waist + 9} Q{x + 1},{waist + 20} {x + 5},{waist + 28}" for x in (*range(-82, -20, 11), *range(28, 84, 11)))
     out = [
-        *_laid(cut, paint, "twill", length, 110, 98, 10, 0.02),
+        *_laid(cut, paint, "twill", length, 116, 105, 14, 0.02),
         _line(" ".join(cut.both(f"M-97,42 Q-70,70 0,72 M-80,{waist + 30} L-84,{end + 1}")), 1.4, ' stroke-opacity=".7"', seam),
         _dim(cut.d(f"M-98,{waist + 6} Q0,{waist + 14} 98,{waist + 6} Q60,{waist + 30} 0,{waist + 30} Q-60,{waist + 30} -98,{waist + 6} Z"), 0.12),
         _line(cut.d(pucker), 1.3, ' stroke-opacity=".6"', seam),
@@ -347,7 +349,7 @@ def parka(paint: str, fill: Fill, label: str | None, length: str = "long", hood:
     if hood == "none":
         out += t.stand_collar(cut, paint, "twill", fill, 22)
     else:
-        out += t.hood(cut, paint, "twill", fill, hood == "faux_fur")
+        out += t.hood(cut, paint, "twill", fill, hood)
     placket = cut.d(f"M-13,22 L17,22 L17,{end + 3} L-13,{end + 3} Z")
     out += [
         _dim(t._shifted(placket, 4, 0), 0.2),
@@ -355,7 +357,7 @@ def parka(paint: str, fill: Fill, label: str | None, length: str = "long", hood:
         t.stitches(cut.d(f"M-8,28 L-8,{end} M12,28 L12,{end}"), seam),
         *[t.stud(cut, 2, y, 5.4, "#b9975a") for y in _rows(36, end - 34, 5)],
     ]
-    cord = cut.d(f"M-98,{waist - 2} Q0,{waist + 8} 98,{waist - 2}")
+    cord = cut.d(f"M-105,{waist - 2} Q0,{waist + 8} 105,{waist - 2}")
     ends = cut.d(f"M-20,{waist + 5} Q-30,{waist + 22} -24,{waist + 38} M24,{waist + 5} Q34,{waist + 22} 29,{waist + 38}")
     out.append(t.group("drawcord", _line(cord, 11 * cut.k), _line(cord, 8 * cut.k, "", _shade(fill.base, 0.12)), _line(ends, 5), _line(ends, 3, "", "#e9e2cf"), *[_toggle(cut, u, waist + 38) for u in (-24, 29)]))
     if hood != "none":
@@ -373,7 +375,7 @@ def _toggle(cut: t.Cut, u: float, v: float) -> str:
 def padded_coat(paint: str, fill: Fill, label: str | None, length: str = "short", hood: str = "none") -> list[str]:  # fmt: skip
     """A padded coat: a soft nylon shell stitched into deep channels of filling, on the body and
     on the sleeves, with a zip up to its collar or its padded hood."""
-    cut = _cut(length, hood == "fixed", 24)
+    cut = _cut(length, hood, 24)
     end, seam = cut.length, t.seam(fill.base)
     shape, arm = t.body(end, 104, 98), t.sleeve(12)
     out = [*_laid(cut, paint, None, length, 104, 98, 12, 0.1, 18)]
@@ -412,7 +414,7 @@ def _channel(cut: t.Cut, left: float, right: float, v: float, seam: str) -> str:
 def quilted_jacket(paint: str, fill: Fill, label: str | None, length: str = "short", hood: str = "none") -> list[str]:  # fmt: skip
     """A country jacket quilted in diamonds, bound along its edges, with a corduroy collar, two
     patch pockets and a zip."""
-    cut = _cut(length, hood == "fixed", 12)
+    cut = _cut(length, hood, 12)
     end, seam = cut.length, t.seam(fill.base)
     dark = _tint(fill.base, 0.14) if t.is_dark(fill.base) else _shade(fill.base, 0.34)
     out = [*_laid(cut, paint, None, length, 104, 96, 5, 0.04, 14)]
@@ -430,7 +432,7 @@ def _diamonds(cut: t.Cut, end: float, seam: str) -> list[str]:
     """Crossed quilting over the body and the sleeves, each diamond lit at its upper left."""
     lines, lit, step = [], [], 26
     shape, arm = t.body(end, 104, 96), t.sleeve(5)
-    for v in range(30, int(end) - 28, step):
+    for v in range(30, int(end) - 50, step):
         (left, right), (low_left, low_right) = t.span(shape, v), t.span(shape, v + step)
         for col in range(-5, 5):
             u = col * step

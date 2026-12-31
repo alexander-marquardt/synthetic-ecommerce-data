@@ -75,7 +75,7 @@ BOTTOMS: dict[str, float] = {
     "storage_box": 0.86, "hairbrush": 0.86, "kitchen_knife": 0.86, "chopping_board": 0.86,
     "brownie_tin": 0.86, "tumbler": 0.86, "travel_cup": 0.86, "microwave": 0.86,
     "house_plant": 0.86, "cut_flowers": 0.86, "crossbody_bag": 0.86, "shoulder_bag": 0.86,
-    "coat": 0.86, "parka": 0.86, "peacoat": 0.86, "raincoat": 0.86, "trench_coat": 0.86,
+    "coat": 0.88, "parka": 0.88, "peacoat": 0.88, "raincoat": 0.88, "trench_coat": 0.88,
     "messenger_bag": 0.86, "laptop_bag": 0.86, "tablecloth": 0.86, "potted_tree": 0.86,
 }  # fmt: skip
 

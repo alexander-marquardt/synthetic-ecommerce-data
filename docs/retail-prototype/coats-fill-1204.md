@@ -7,17 +7,17 @@ the weave of their cloth, on a ground shadow.
 
 | Type | Drawn as | Fill before | Fill now |
 | --- | --- | --- | --- |
-| Coat | a wool overcoat, a trench, a pea coat, a rain mac, a car coat, a parka, a padded coat or a quilted jacket | 22% to 61% | 51% to 73% |
-| Jacket | a waterproof shell with a hood, a stand collar or a shirt collar | 22% to 61% | 59% to 70% |
-| Denim Jacket | a jacket with a yoke, chest pockets, metal buttons and gold stitching | 22% to 61% | 65% to 71% |
-| Peacoat | felted wool, a broad collar and anchor buttons | 17% to 61% | 54% to 71% |
-| Raincoat | a coated mac with a studded placket, its hood up, rolled into the collar or none | 18% to 63% | 52% to 70% |
-| Trench Coat | twill with epaulettes, a storm flap, cuff straps and a buckled belt | 17% to 61% | 52% to 68% |
-| Parka | a hood, plain or with a fur ruff, a drawcord waist and patch pockets | 19% to 66% | 53% to 67% |
+| Coat | a wool overcoat, a trench, a pea coat, a rain mac, a car coat, a parka, a padded coat or a quilted jacket | 22% to 61% | 51% to 74% |
+| Jacket | a waterproof shell with a hood, a stand collar or a shirt collar | 22% to 61% | 58% to 69% |
+| Denim Jacket | a jacket with a yoke, chest pockets, metal buttons and gold stitching | 22% to 61% | 68% to 71% |
+| Peacoat | felted wool, a broad collar and anchor buttons | 17% to 61% | 54% to 74% |
+| Raincoat | a coated mac with a studded placket, its hood fixed, one that folds into a zipped collar, or none | 18% to 63% | 51% to 64% |
+| Trench Coat | twill with epaulettes, a storm flap, cuff straps and a buckled belt | 17% to 61% | 53% to 73% |
+| Parka | a hood, plain or with a fur ruff, a drawcord waist and patch pockets | 19% to 66% | 51% to 65% |
 
 Every one of the 2,938 SKUs was flat before and none is now. The fill is measured on the plain sheet
 with `picture_fill_1129.measure`, over every SKU of the built templates. None sells a pack of more
-than one. The smallest size is drawn at 86/90 of the largest (`size_ladder.BOTTOMS`).
+than one. The smallest size is drawn at 88/90 of the largest (`size_ladder.BOTTOMS`).
 
 ![Coats and jackets, before (top) and after (bottom)](../images/coats-1204.png)
 
@@ -30,7 +30,8 @@ called hooded has no hood. A kind that a decoy only borrows ("Blue Duffle Coat",
 description says is not a duffle) is not read. The other four shapes have one type each, so
 `kit_textured_coats` draws them for every record, from the params they already had.
 
-A longer coat is drawn at a smaller scale, so its hem hangs further below its cuffs.
+A longer coat is drawn at a smaller scale, so its hem hangs further below its cuffs: a long one is
+about twice as long as its shoulders are wide. None is widened to reach the floor.
 
 ## Parts for the next garments
 

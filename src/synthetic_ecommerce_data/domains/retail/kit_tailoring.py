@@ -210,10 +210,10 @@ def body(end: float, hem: float, waist: float = 92, sag: float = 7) -> str:
     waist and ``hem`` at the hem, whose middle hangs ``sag`` lower."""
     mid = min(end * 0.5, 150)
     return (
-        f"M-38,2 L-100,25 Q-90,62 -92,104 Q-{waist - 2},{mid * 0.9:.1f} -{waist},{mid:.1f} "
+        f"M-38,2 L-100,25 Q-93,62 -98,104 Q-{waist - 2},{mid * 0.9:.1f} -{waist},{mid:.1f} "
         f"Q-{waist + 3},{(mid + end) / 2:.1f} -{hem},{end} Q0,{end + sag} {hem},{end} "
-        f"Q{waist + 3},{(mid + end) / 2:.1f} {waist},{mid:.1f} Q{waist - 2},{mid * 0.9:.1f} 92,104 "
-        "Q90,62 100,25 L38,2 Q0,12 -38,2 Z"
+        f"Q{waist + 3},{(mid + end) / 2:.1f} {waist},{mid:.1f} Q{waist - 2},{mid * 0.9:.1f} 98,104 "
+        "Q93,62 100,25 L38,2 Q0,12 -38,2 Z"
     )
 
 
@@ -266,14 +266,14 @@ def folds(cut: Cut, hem: float) -> list[str]:
     end = cut.length
     up = max(end - 130, 130)
     hollows = (
-        "M-91,108 Q-66,124 -56,152 Q-74,134 -92,130 Z",
+        "M-97,108 Q-66,124 -56,152 Q-74,134 -92,130 Z",
         f"M-{hem - 26},{end} Q-{hem - 42},{end - 50} -62,{up} Q-{hem - 32},{end - 60} -{hem - 40},{end + 2} Z",
         f"M{hem - 60},{end + 2} Q{hem - 62},{end - 60} 40,{up + 16} Q{hem - 44},{end - 60} {hem - 44},{end + 1} Z",
     )
     lit = f"M-{hem - 20},{end - 6} Q-{hem - 30},{end - 60} -68,{up - 6} M{hem - 70},{end - 4} Q{hem - 68},{end - 60} 36,{up + 14} M-88,58 Q-82,92 -84,120"
     return [
         *[_dim(cut.d(h), 0.07) for h in hollows],
-        _dim(cut.d("M91,108 Q66,124 56,152 Q74,134 92,130 Z"), 0.12),
+        _dim(cut.d("M97,108 Q66,124 56,152 Q74,134 92,130 Z"), 0.12),
         _highlight(cut.d(lit), 3 * cut.k, 0.26),
     ]
 
@@ -350,9 +350,12 @@ def stand_collar(
     ]
 
 
-def hood(cut: Cut, paint: str, kind: str | None, fill: Fill, fur: bool = False) -> list[str]:
-    """A hood laid up behind the neck: its crown, the dark lining in its mouth and a bound edge,
-    or a ruff of ``fur`` round it."""
+def hood(
+    cut: Cut, paint: str, kind: str | None, fill: Fill, style: str = "fixed"
+) -> list[str]:  # fmt: skip
+    """A hood laid up behind the neck: its crown, the dark lining in its mouth and a bound edge.
+    ``style`` ``faux_fur`` puts a ruff round it, and ``packaway`` stands it in the zipped collar
+    it folds into."""
     crown = "M-44,16 Q-68,-4 -64,-36 Q-52,-76 0,-78 Q52,-76 64,-36 Q68,-4 44,16 Q0,34 -44,16 Z"
     mouth = "M-28,16 Q-42,-6 -38,-28 Q-28,-54 0,-55 Q28,-54 38,-28 Q42,-6 28,16 Q0,36 -28,16 Z"
     inside = _shade(fill.base, 0.42)
@@ -363,11 +366,13 @@ def hood(cut: Cut, paint: str, kind: str | None, fill: Fill, fur: bool = False) 
         _dim(cut.d("M-28,14 Q-40,-6 -36,-28 Q-26,-52 0,-53 Q-20,-34 -12,22 Q-20,22 -28,14 Z"), 0.24),
         _highlight(cut.d("M-56,-8 Q-58,-52 -20,-68"), 4 * cut.k, 0.34),
     ]  # fmt: skip
-    if fur:
+    if style == "faux_fur":
         out.append(group("fur", *_ruff(cut, fill)))
     else:
         edge = "M-32,16 Q-47,-6 -43,-29 Q-32,-59 0,-60 Q32,-59 43,-29 Q47,-6 32,16"
         out.append(stitches(cut.d(edge), seam(fill.base)))
+    if style == "packaway":
+        out.append(group("hood-pack", *_zipped_collar(cut, paint, kind, fill)))
     return [group("hood", *out)]
 
 
@@ -404,17 +409,17 @@ def _ruff(cut: Cut, fill: Fill) -> list[str]:
     ]
 
 
-def rolled_hood(cut: Cut, paint: str, kind: str | None, fill: Fill) -> list[str]:
-    """A hood rolled up and zipped into the collar (``hood-pack``)."""
-    roll = "M-50,8 Q-60,-22 -36,-32 Q0,-44 36,-32 Q60,-22 50,8 Q0,28 -50,8 Z"
-    dark = seam(fill.base)
-    pack = [
-        _line(cut.d("M-45,-6 Q0,12 45,-6"), 3.6, "", dark),
-        _line(cut.d("M-45,-6 Q0,12 45,-6"), 1.2, ' stroke-dasharray="2 2"', "#ffffff"),
-        _path(cut.d("M36,-4 L42,-6 L46,8 L40,9 Z"), "#c3c8ce", 1.2),
-        _line(cut.d("M-26,-36 Q-32,-18 -27,0 M26,-36 Q32,-18 27,0"), 1.4, "", dark),
+def _zipped_collar(cut: Cut, paint: str, kind: str | None, fill: Fill) -> list[str]:
+    """The collar a hood folds away into, with the zip that shuts it round the neck."""
+    band = cut.d("M-52,-6 Q0,26 52,-6 L55,18 Q0,52 -55,18 Z")
+    run = cut.d("M-48,6 Q0,40 48,6")
+    return [
+        _dim(_shifted(band, 0, 4), 0.2),
+        *cloth(band, paint, kind, "cloth-light", "", 2.2),
+        _line(run, 5, "", _shade(fill.base, 0.5)),
+        _line(run, 2.2, ' stroke-dasharray="1.8 1.6"', "#d5d9dd"),
+        _path(cut.d("M40,6 L46,3 L51,18 L45,20 Z"), "#c3c8ce", 1.2),
     ]
-    return [group("hood", *cloth(cut.d(roll), paint, kind), group("hood-pack", *pack))]
 
 
 # --------------------------------------------------------------------------
