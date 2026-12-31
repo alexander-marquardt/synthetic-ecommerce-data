@@ -887,7 +887,7 @@ _LEAF_LABEL_PY_GLOBS: tuple[str, ...] = (
     # THE canonical home -- this module IS the derivation.
     "!packages/prism-engine/src/prism_engine/category_path.py",
     # The three JOIN-KEY homes (#4651 / #4652 kept these raw on purpose; see above).
-    "!packages/prism-app-server/src/prism_app_server/facets/tier_contribution.py",
+    "!packages/prism-connect/src/prism_connect/facets/tier_contribution.py",
     "!packages/prism-studio/src/prism_studio/search/response_forwarding.py",
     "!packages/prism-engine/src/prism_engine/rewrite/negation_suppression.py",
     "!**/__tests__/**",
@@ -1558,7 +1558,7 @@ CUSTOMER_NAME_SPECS: list[tuple[str, str]] = [
 # is deleted — rule (b) dropped in the same PR); a debug verdict mirror
 # duplicates the engine's fold verdict (#3011). Fixed-once is not prevented. See
 # Docs: single-source-truth § "Recurrence casebook" and the
-# CONTRIBUTING_REVIEW.md checklist item #1 ("does this DERIVE a fact the
+# contributing/review.md checklist item #1 ("does this DERIVE a fact the
 # Engine emit already carries?").
 #
 # This family is a BASELINE + FREEZE and differs from the three families above
@@ -1680,12 +1680,12 @@ FROZEN_DERIVATION_SPECS: list[FrozenDerivationSpec] = [
             # THE HOME. Not tracked debt — this is the one authored copy, and it
             # stays after #6607 retires the rest.
             "packages/prism-engine/src/prism_engine/es_response.py",
-            # Tracked debt, all annotated #6607. ``rewrite/__init__.py`` was here
-            # until #6853: its one hand-authored unwrap fed the percolate's
-            # ``took`` read, that read now takes the body the single home already
-            # validated, and the file matches this pattern nowhere — an allowlist
-            # entry for a clean file is an exemption nobody is using and a
-            # standing invitation to re-author the rule there.
+            # Tracked debt, all annotated #6607. ``rewrite/__init__.py`` left in #6853:
+            # its read now takes the body the single home validated. An entry for a
+            # clean file is an exemption nobody is using and a standing invitation
+            # to re-author the rule there. ``es_catalog_properties.py`` holds one
+            # read moved unchanged out of ``es_helpers.py`` (#20569).
+            "packages/prism-engine/src/prism_engine/es_catalog_properties.py",
             "packages/prism-engine/src/prism_engine/es_helpers.py",
             "packages/prism-engine/src/prism_engine/rewrite/analyzer_drift.py",
             "packages/prism-engine/src/prism_engine/rewrite/index_resolution.py",
@@ -1723,7 +1723,7 @@ FROZEN_DERIVATION_SPECS: list[FrozenDerivationSpec] = [
 # ``specs/7043-facet-row-disclosure-strings.md`` §7.1 states the rule:
 #
 #   "Every user-visible string of the facet row disclosure surface is a field of
-#    the per-value emit, composed in prism_app_server/facets/marginal_composition.py
+#    the per-value emit, composed in prism_connect/facets/marginal_composition.py
 #    and the modules it words a row with, and rendered verbatim. The client owns none of them."
 #
 # §7.1 measures that rule 12/18 TRUE today, and the six client-composed strings
@@ -1945,7 +1945,7 @@ class ClientComposedStringSpec:
 
 
 _CLIENT_STRING_TEACHING = (
-    "compose it in prism_app_server/facets/marginal_composition.py and render the "
+    "compose it in prism_connect/facets/marginal_composition.py and render the "
     "emitted field verbatim (specs/7043-… §7.1); the client owns none of "
     "these strings"
 )
@@ -2299,7 +2299,7 @@ def render_client_composed_string_report(hits: Sequence[Hit]) -> str:
         "",
         "§7.1's rule: every user-visible string of this surface is a field of the",
         "per-value emit, composed in",
-        "packages/prism-app-server/src/prism_app_server/facets/marginal_composition.py",
+        "packages/prism-connect/src/prism_connect/facets/marginal_composition.py",
         "and the modules it words a row with, and rendered verbatim. Four of #7043's seven issues live in the six strings",
         "that still break it (#7119, PR #7049, #7140, #7161 — every one found by",
         "a human reading the panel, none by a gate).",
@@ -4313,7 +4313,7 @@ def render_frozen_derivation_report(hits: Sequence[Hit]) -> str:
         "This is a HARD block — do NOT add a justification block. Instead:",
         "  - READ the fact off the Engine emit (or EXTEND the emit to carry",
         "    it), never re-derive it. See contributing/single-source-of-truth.md",
-        '    § "Recurrence casebook" and the CONTRIBUTING_REVIEW.md checklist',
+        '    § "Recurrence casebook" and the contributing/review.md checklist',
         '    item #1 ("does this DERIVE a fact the Engine emit already carries?").',
         "  - If this is a legitimate move of an EXISTING reader (e.g. the",
         "    retiring cleanup issue is landing), add the path to the pattern's",
