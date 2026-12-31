@@ -130,9 +130,12 @@ def _bar(x0: float, y0: float, x1: float, y1: float, w: float, fill: str, width:
 
 def _oval_light(cx: float, cy: float, rx: float, ry: float, lit: float = 0.3, dim: float = 0.2) -> list[str]:
     """The light on an oval body: a lit patch at its upper left, a dimmed crescent at its lower right."""
+    # The quarter ellipse as a curve: ``motifs.drawn_box`` measures an arc past the sheet.
+    k = 0.5523
+    quarter = f"C{cx + k * rx:.1f},{cy + ry:.1f} {cx + rx:.1f},{cy + k * ry:.1f} {cx + rx:.1f},{cy:.1f}"
     return [
         _lit(_ellipse_d(cx - 0.3 * rx, cy - 0.32 * ry, 0.45 * rx, 0.38 * ry), lit),
-        _dim(f"M{cx:.1f},{cy + ry:.1f} A{rx:.1f},{ry:.1f} 0 0 0 {cx + rx:.1f},{cy:.1f} Q{cx + 0.72 * rx:.1f},{cy + 0.68 * ry:.1f} {cx:.1f},{cy + ry:.1f} Z", dim),
+        _dim(f"M{cx:.1f},{cy + ry:.1f} {quarter} Q{cx + 0.72 * rx:.1f},{cy + 0.68 * ry:.1f} {cx:.1f},{cy + ry:.1f} Z", dim),
     ]
 
 
