@@ -58,10 +58,11 @@ fill is measured on the plain sheet, over every SKU of the built templates.
 
 A Tee is drawn by the same `tshirt` shape as a T-Shirt, and a Festive Bake by the same `cake` as a
 Cake. Those two keep their flat drawing until their own issues redraw them (gen#1189, gen#1195). So do a
-Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bottle`.
+Foot Cream (`socks`) and the other types drawn by `bottle`.
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
 the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of
-`kit_textured`, `kit_textured_shoes` or `kit_textured_gifts`. The shape keeps its
+`kit_textured`, `kit_textured_shoes`, `kit_textured_gifts` or `kit_textured_surfaces` (eight
+types of `kit_surfaces`, among them the Jumper, gen#1193). The shape keeps its
 name, so its named parts, print place and film emblem still apply. A look that draws a named part
 itself marks it `class="part-<part>"`, and `details.overlay` colors that outline: a contrast collar
 follows the rib.

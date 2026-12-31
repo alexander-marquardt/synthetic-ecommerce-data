@@ -26,10 +26,19 @@ LOOKS = {
     ("Running Shoes", "shoe"): "mesh",
     ("Lipstick", "lipstick"): "satin",
     ("Gift Bag", "gift_bag"): "paper",
+    ("Pyjamas", "pyjamas"): "flannel",
+    ("Jumper", "sweatshirt"): "wool",
+    ("Mug", "mug"): "stoneware",
+    ("Baby Beakers", "mug"): "beaker",
+    ("Apron", "apron"): "canvas",
+    ("Valances", "sheet"): "valance",
+    ("Tea Towels", "tea_towel"): "woven",
+    ("Wrapping Paper", "wrapping_paper"): "rolled",
 }
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
     "jersey": 0.86, "fleece": 0.86, "knit": 0.88, "leather": 0.86, "mesh": 0.86, "paper": 0.84,
+    "wool": 0.86, "flannel": 0.86,
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
 PACK_BOTTOMS = {"glass": 0.92}
@@ -56,7 +65,13 @@ def drawing(params: dict | None) -> Any:
         kit_textured,
         kit_textured_gifts,
         kit_textured_shoes,
+        kit_textured_surfaces,
     )
 
-    drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
+    drawings = (
+        kit_textured.DRAWINGS
+        | kit_textured_shoes.DRAWINGS
+        | kit_textured_gifts.DRAWINGS
+        | kit_textured_surfaces.DRAWINGS
+    )
     return drawings[own]
