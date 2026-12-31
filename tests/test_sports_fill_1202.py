@@ -151,3 +151,9 @@ def test_an_iron_and_a_wedge_have_grooves_and_only_a_putter_a_sight_line(club):
 def test_a_tapered_piece_is_its_given_width_at_each_end():
     piece = "".join(kfg._along(0, 0, 100, 0, 10, 4, "#fff"))
     assert "M0.0,5.0 L100.0,2.0 L100.0,-2.0 L0.0,-5.0 Z" in piece, piece
+
+
+@pytest.mark.parametrize(("style", "pins"), [("flat", 28), ("clipless", 0)])
+def test_a_flat_pedal_pair_has_traction_pins_and_a_clipless_pair_none(style, pins):
+    svg = kit.render("bike_pedals", PAINT, params={"style": style})
+    assert svg.count('rx="5.0" ry="5.0"') == pins, style
