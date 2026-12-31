@@ -100,6 +100,9 @@ CORPUS_FIGURES = {
     ),
     # A count of the industrial catalogue; the grocery styles that share a picture are four too.
     "docs/retail-prototype/misspelled-words-944.md": ("titles only 4 SKUs with `pliers`",),
+    # A test's floor on the jewellery range, not a build total: Automotive reached exactly 2,300
+    # SKUs with gen#1450's car accessories.
+    "docs/retail-prototype/jewellery-1113.md": ("holds a floor of 2,300 SKUs on the range",),
 }
 
 
