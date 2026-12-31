@@ -497,7 +497,9 @@ def test_a_padded_top_shows_more_seams_in_each_cup(top_shape: str) -> None:
 
 @pytest.mark.parametrize("top_shape", ["balcony", "underwired"])
 def test_the_light_on_a_cup_lies_on_that_cup(top_shape: str) -> None:
-    for cup in _parts("cup", _drawn("bikini_top", top_shape=top_shape)):
+    cups = _parts("cup", _drawn("bikini_top", top_shape=top_shape))
+    assert len(cups) == 2
+    for cup in cups:
         cloth = _outline_box(re.findall(r'<path d="([^"]+)"', cup)[0])
         sheen = _outline_box(re.findall(r'<path d="([^"]+)"[^>]*stroke-width="6"', cup)[0])
         assert cloth[0] < sheen[0] and sheen[2] < cloth[2]
