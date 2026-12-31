@@ -1086,7 +1086,7 @@ def bike_helmet(paint: str, fill: Fill, label: str | None, style: str = "road") 
     dark = _shade(fill.base, 0.4)
     if kind == "kids":
         shell = "M42,290 C26,140 104,44 204,42 C304,44 378,140 360,290 Q356,306 336,306 L66,306 Q46,306 42,290 Z"
-        vents = ((120, 110), (200, 90), (280, 110))
+        vents: tuple[tuple[int, int], ...] = ((120, 110), (200, 90), (280, 110))
     elif kind == "mountain":
         shell = "M32,288 C24,136 110,40 210,40 C306,42 368,124 372,236 L372,288 Q372,306 350,306 L56,306 Q32,306 32,288 Z"
         vents = ((104, 128), (164, 96), (230, 90), (296, 112))

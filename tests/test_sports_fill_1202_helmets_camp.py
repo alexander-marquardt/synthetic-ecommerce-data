@@ -150,6 +150,7 @@ def test_each_form_draws_its_own_mark(shape, params, mark, count):
 
 def _web_height(position: str) -> float:
     web = re.search(r'<path d="([^"]+)"[^>]*class="web"', _svg("baseball_glove", position=position))
+    assert web is not None
     ys = [float(y) for y in re.findall(r"-?[\d.]+,(-?[\d.]+)", web.group(1))]
     return max(ys) - min(ys)
 
@@ -179,4 +180,5 @@ def test_a_black_classic_ball_draws_pale_pentagons_and_a_white_one_ink_ones():
 
 def test_a_modern_balls_seams_are_a_shade_of_its_own_color():
     seam = re.search(r'stroke="([^"]+)"[^>]*class="seam"', _football("#3366cc", "modern"))
+    assert seam is not None
     assert seam.group(1) == kit_sports._shade("#3366cc", 0.6)
