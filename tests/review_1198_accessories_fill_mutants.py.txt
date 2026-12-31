@@ -1,0 +1,14 @@
+# gen#1198 slice 3: the changed lines of the kit_accessories redraw that tests/test_accessories_fill_1198.py must catch.
+TESTS = ["tests/test_accessories_fill_1198.py"]
+PYTEST_ARGS = ["-q", "-p", "no:cacheprovider", "-n", "2"]
+MUTANTS = [
+    ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "fill-opacity=\".25\"/>']", "fill-opacity=\"1\"/>']", "link-wash-opaque"),
+    ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "out += [_path(edge, paint, 1.4), f'<path d=\"{edge}\" fill=\"#000000\" fill-opacity=\".25\"/>']", "out += [_path(edge, _shade(paint, 0.25), 1.4)]", "link-solid-shade"),
+    ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "r=\"{r * 0.78:.1f}\" fill=\"{paint}\"", "r=\"{r * 0.82:.1f}\" fill=\"{paint}\"", "bead-face-wide"),
+    ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "_ring_pts(200, 148 + 20 * i, 124 + 18 * i, 96 + 24 * i", "_ring_pts(200, 140 + 24 * i, 124 + 18 * i, 96 + 34 * i", "layered-tall"),
+    ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "_ring_pts(200, 148 + 20 * i, 124 + 18 * i,", "_ring_pts(200, 148 + 20 * i, 124 + 24 * i,", "layered-wide"),
+    ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "\"shoulder\": (32, 138, 368, 352,", "\"shoulder\": (32, 138, 368, 252,", "handbag-short"),
+    ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "\"crossbody\": (40, 132, 360, 352,", "\"crossbody\": (4, 132, 360, 352,", "handbag-outside"),
+    ("src/synthetic_ecommerce_data/domains/retail/size_ladder.py", "\"bracelet\": 0.86, \"handbag\": 0.86, \"necklace\": 0.86, \"ring\": 0.86, \"umbrella\": 0.86", "\"bracelet\": 0.86, \"handbag\": 0.86, \"necklace\": 0.86, \"ring\": 0.86, \"umbrella\": 0.8", "umbrella-bottom-low"),
+    ("src/synthetic_ecommerce_data/domains/retail/size_ladder.py", "\"bracelet\": 0.86, \"handbag\": 0.86,", "\"bracelet\": 0.86,", "handbag-bottom-gone"),
+]
