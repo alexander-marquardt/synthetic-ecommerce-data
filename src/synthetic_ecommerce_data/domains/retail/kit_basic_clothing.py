@@ -180,7 +180,7 @@ def _with_sleeve(body: list[Pt], shoulder: int, sleeve: str) -> list[Pt]:
 
 def romper(paint: str, fill: Fill, label: str | None, sleeve: str = "short sleeve") -> list[str]:
     """A romper: a top and shorts in one piece, tied at the waist, with or without sleeves."""
-    body = [(200, 86), (156, 44), (104, 50), (100, 134), (104, 214), (64, 232), (50, 352), (184, 352), (196, 300), (200, 300)]
+    body: list[Pt] = [(200, 86), (156, 44), (104, 50), (100, 134), (104, 214), (64, 232), (50, 352), (184, 352), (196, 300), (200, 300)]
     out = [ground(366, 150), *_shaded(_with_sleeve(body, 2, sleeve), paint)]
     out += _band(paint, 102, 206, 298, 230)
     out += [_path("M200,218 L168,262 L184,266 L200,226 L216,266 L232,262 Z", paint), _dot(200, 218, 7, paint)]
@@ -194,7 +194,7 @@ _NECK_TRIM = "M150,36 Q176,96 200,92 Q224,96 250,36"
 
 def leotard(paint: str, fill: Fill, label: str | None, sleeve: str = "sleeveless") -> list[str]:
     """A high-cut leotard with a scoop neck, sleeveless or with short or long sleeves."""
-    body = [(200, 90), (150, 36), (92, 42), (80, 134), (80, 262), (124, 320), (166, 354), (200, 356)]
+    body: list[Pt] = [(200, 90), (150, 36), (92, 42), (80, 134), (80, 262), (124, 320), (166, 354), (200, 356)]
     out = [ground(366, 140), *_shaded(_with_sleeve(body, 2, sleeve), paint)]
     out += [_line(_NECK_TRIM, 1.4, ' stroke-opacity=".6"'), fold("M126,180 Q160,200 196,196")]
     return out
