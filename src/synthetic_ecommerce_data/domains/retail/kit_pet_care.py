@@ -32,6 +32,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from synthetic_ecommerce_data.domains.retail import ground_shadow
+from synthetic_ecommerce_data.domains.retail import kit_toy_light as light
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -44,7 +46,7 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
     register,
 )
-from synthetic_ecommerce_data.domains.retail.kit_pets import _flavor_band, _paw, _spare
+from synthetic_ecommerce_data.domains.retail.kit_pets import _flavor_band, _paw, _spare, bag
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
 #: A clip's, a buckle's and a pin's metal, and a brush's bristles.
@@ -312,22 +314,21 @@ def small_pet_supply(
     paint: str, fill: Fill, label: str | None, supply_kind: str = "pellets", animal: str = "rabbit",
     formula: str = "",
 ) -> list[str]:  # fmt: skip
-    """A tub (fish food) or a bag (the rest) in the pack's color, a window of its contents, its
-    animal's emblem and its formula's band."""
+    """A tub (fish food) or :mod:`kit_pets`' lit bag (the rest) in the pack's color, a window of
+    its contents, its animal's emblem and its formula's band (gen#1199: lit, on a ground shadow,
+    over half of the product area)."""
     if "fish" in animal:
-        out = [
-            _rect(120, 110, 160, 240, paint, 16),
-            _rect(112, 84, 176, 34, _shade(fill.base, 0.2), 8),
-        ]
+        out = [light.LIGHT, ground_shadow.ellipse(200, 354, 130, 10),
+               _rect(80, 88, 240, 266, paint, 18), light.wash_rect(80, 88, 240, 266, "tube", 18),
+               _rect(70, 50, 260, 44, _shade(fill.base, 0.2), 10), light.wash_rect(70, 50, 260, 44, "sheen", 10)]  # fmt: skip
     else:
-        out = [_path("M112,74 L288,74 Q296,212 300,350 L100,350 Q104,212 112,74 Z", paint),
-               _rect(112, 96, 176, 8, _shade(fill.base, 0.2), 3, LW_DETAIL)]  # fmt: skip
+        out = bag(paint, fill, seal=False)
+        out.append(_rect(84, 92, 232, 10, _shade(fill.base, 0.2), 3, LW_DETAIL))
     out.append(_rect(134, 186, 132, 108, PAPER, 12, LW_DETAIL))
     out += _contents(supply_kind)
     out += _emblem(200, 150, animal, _tint(fill.base, 0.6))
     if formula:
         out += _flavor_band(120, 306, 160, 20, formula)
-    out.append(_highlight("M128,120 L120,330", 6, 0.35))
     return _label(out, label)
 
 
