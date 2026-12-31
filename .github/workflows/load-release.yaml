@@ -41,7 +41,7 @@ jobs:
           - part: retail.tar.gz
             run: |
               uv run --locked python -m synthetic_ecommerce_data.domains.retail.image_release \
-                --skus ceiling --out out/images --archive out/retail.tar.gz
+                --skus ceiling --out out/images --archive out/retail.tar.gz --jobs 1
           - part: industrial.tar.gz
             # the checkout holds one commit; the rows are built in a worktree at the pinned one
             run: |

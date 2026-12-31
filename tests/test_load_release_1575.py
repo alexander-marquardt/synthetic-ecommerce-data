@@ -5,10 +5,12 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import shlex
 import shutil
 import subprocess
 import sys
 import tarfile
+import zlib
 from pathlib import Path
 
 import pytest
@@ -277,6 +279,7 @@ class _GitHub:
         self.releases: dict[str, dict] = {}
         self.calls: list[tuple[str, ...]] = []
         self.damage = ""  # an asset the upload spoils
+        self.lose = ""  # an asset the upload drops
         monkeypatch.setattr(load_publish, "_gh", self)
 
     def hold(self, tag: str, day: int, draft: bool = False) -> None:
@@ -295,6 +298,7 @@ class _GitHub:
             self.hold(tag, 0, draft=True)
             paths = [Path(arg) for arg in args[1:] if Path(arg).is_file()]
             self.releases[tag]["files"] = {path.name: path.read_bytes() for path in paths}
+            self.releases[tag]["files"].pop(self.lose, None)
             if self.damage:
                 self.releases[tag]["files"][self.damage] = b"spoiled"
         elif verb == "download":
@@ -398,3 +402,74 @@ def test_the_workflow_builds_main_with_the_loads_own_commands_and_one_at_a_time(
     assert publishing["permissions"] == {"contents": "write"} and "permissions" not in build
     assert "secrets." not in WORKFLOW.read_text("utf-8")
     assert WORKFLOW.name in local_ci_jobs.NOT_A_CHECK
+
+
+def test_the_packed_bytes_hold_no_time_and_are_compressed_at_level_6(tmp_path, capsys) -> None:
+    data = "".join(f'{{"sku": "{n * 7919 % 100003:x}", "n": {n}}}\n' for n in range(4000)).encode()
+    flat, archive = tmp_path / "flat.jsonl", tmp_path / "flat.jsonl.gz"
+    flat.write_bytes(data)
+    assert load_publish.main(["pack", "--flat", str(flat), "--archive", str(archive)]) == 0
+    packed = archive.read_bytes()
+    assert packed[4:8] == bytes(4), "the gzip header's time"
+    level_6 = zlib.compressobj(6, zlib.DEFLATED, -zlib.MAX_WBITS)
+    assert packed[10:-8] == level_6.compress(data) + level_6.flush()
+    held = f"{hashlib.sha256(data).hexdigest()}  4000"
+    assert capsys.readouterr().out == f"{archive}  {held}\n"
+
+
+def test_gh_returns_what_it_printed_and_a_failure_is_raised(tmp_path, monkeypatch) -> None:
+    gh = tmp_path / "gh"
+    gh.write_text('#!/usr/bin/env bash\necho "$*"\n[ "$3" != fails ]\n', "utf-8")
+    gh.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=":")
+    assert load_publish._gh("view", "a-tag") == "release view a-tag\n"
+    with pytest.raises(subprocess.CalledProcessError):
+        load_publish._gh("view", "fails")
+
+
+def test_publish_returns_an_empty_list_and_writes_the_manifest(tmp_path, monkeypatch) -> None:
+    out, github = _assets(tmp_path / "out"), _GitHub(monkeypatch)
+    assert load_publish.publish(out, SHA) == []
+    pin = load_release.industrial_rows()._asdict()
+    manifest = json.dumps({"commit": SHA, "industrial": pin}, indent=2) + "\n"
+    assert github.releases[f"load-{SHA}"]["files"]["release.json"] == manifest.encode()
+    assert load_publish.publish(out, SHA) == []  # already published
+
+
+def test_a_draft_that_lost_a_file_is_not_published(tmp_path, monkeypatch, capsys) -> None:
+    out, github = _assets(tmp_path / "out"), _GitHub(monkeypatch)
+    github.lose = "industrial.tar.gz"
+    assert _publish(out) == 1
+    assert "does not hold it" in capsys.readouterr().err
+    assert github.releases[f"load-{SHA}"]["isDraft"] is True
+
+
+@pytest.mark.parametrize(
+    ("argv", "missing"),
+    [
+        ([], "command"),
+        (["pack", "--archive", "a"], "--flat"),
+        (["pack", "--flat", "f"], "--archive"),
+        (["publish", "--commit", SHA], "--assets"),
+        (["publish", "--assets", "out"], "--commit"),
+    ],
+)
+def test_the_publishing_command_names_what_is_missing(monkeypatch, capsys, argv, missing) -> None:
+    monkeypatch.setattr(load_publish, "pack", lambda flat, archive: "")
+    monkeypatch.setattr(load_publish, "publish", lambda assets, commit: [])
+    monkeypatch.setattr(load_publish, "prune", lambda: [])
+    refused = ""
+    try:
+        load_publish.main(argv)
+    except SystemExit:
+        refused = capsys.readouterr().err
+    assert f"the following arguments are required: {missing}" in refused
+
+
+def test_the_retail_build_runs_one_render_process() -> None:
+    """One process peaks near the runner's memory, and the default is one per CPU seen (#1592)."""
+    rows = yaml.safe_load(WORKFLOW.read_text("utf-8"))["jobs"]["build"]["strategy"]["matrix"]
+    run = next(row["run"] for row in rows["include"] if row["part"] == "retail.tar.gz")
+    argv = shlex.split(run.replace("\\\n", " "))
+    assert "synthetic_ecommerce_data.domains.retail.image_release" in argv
+    assert "--jobs 1" in " ".join(argv) and argv[argv.index("--jobs") + 1] == "1"

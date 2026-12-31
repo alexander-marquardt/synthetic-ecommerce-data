@@ -59,7 +59,7 @@ def content(asset: Path) -> str:
         return f"{bundle.content_digest(members)}  {len(members)}"
     digest, lines = hashlib.sha256(), 0
     with gzip.open(asset, "rb") as unpacked:
-        while chunk := unpacked.read(1 << 20):
+        while chunk := unpacked.read1():
             digest.update(chunk)
             lines += chunk.count(b"\n")
     return f"{digest.hexdigest()}  {lines}"
@@ -87,7 +87,7 @@ def pack(flat: Path, archive: Path) -> str:
         archive.open("wb") as raw,
         gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0, compresslevel=6) as gz,
     ):
-        shutil.copyfileobj(source, gz, 1 << 20)
+        shutil.copyfileobj(source, gz)
     held = content(archive)
     _sidecar(archive).write_text(held + "\n", "utf-8")
     return held
