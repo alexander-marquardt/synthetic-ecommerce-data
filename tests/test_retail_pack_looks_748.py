@@ -20,9 +20,13 @@ import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
+    food_jar_looks,
     image_release,
     kit,
+    kit_food_jars,
     kit_home,
+    kit_jar_foods,
+    kit_jar_parts,
     kit_packs,
     lipstick_looks,
     pack_looks,
@@ -284,6 +288,7 @@ def test_every_food_jar_is_textured_fills_half_the_area_and_stays_on_the_sheet(k
     short: list[tuple[str, object]] = []
     checked = 0
     for rec in _jars(kind):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             svg = image_release.render(rec, sku, styled=False)
             got = pf.measure(svg, pf.TURN_AREA)
@@ -381,3 +386,67 @@ def test_each_size_of_a_food_jar_has_a_scale_of_its_own(kind: str) -> None:
         assert min(drawn, default=1.0) >= 0.92, rec["title"]
         ladders += len(drawn) > 1
     assert ladders >= 40, kind
+
+
+def test_every_look_of_a_food_jar_has_a_drawing_and_every_drawing_a_look() -> None:
+    named = {look for rows in food_jar_looks.LOOKS.values() for _, look in rows}
+    assert named == set(kit_food_jars.DRAWINGS) == set(food_jar_looks.PACK_BOTTOMS)
+    # another type sold in a jar has no look, and so keeps the plain jar
+    assert food_jar_looks.look({"product_type": "Coffee", "title": "Jam Gift Jar"}) is None
+
+
+#: A jar with a shoulder, sides that narrow and swell, and a round heel.
+ROUND_JAR = kit_jar_parts.Jar(
+    neck=80, top=60, collar=80, shoulder=130, half=120, foot=350, low=100, bulge=12
+)
+
+
+def test_a_jars_pieces_lie_inside_its_glass_and_are_the_same_on_every_call() -> None:
+    laid = kit_jar_parts.spots(ROUND_JAR, 100, 330, 24, seed=3, margin=15)
+    assert len(laid) > 40
+    assert laid == kit_jar_parts.spots(ROUND_JAR, 100, 330, 24, seed=3, margin=15)
+    assert laid != kit_jar_parts.spots(ROUND_JAR, 100, 330, 24, seed=4, margin=15)
+    for x, y, _ in laid:
+        assert 100 <= y <= 330
+        # a piece is placed by its row, then nudged by up to a fifth of the step
+        near = max(ROUND_JAR.width(y + d) for d in (-5, 0, 5))
+        assert abs(x - ROUND_JAR.cx) <= near - 15 + 0.1, (x, y)
+
+
+def test_a_jars_width_follows_its_neck_its_shoulder_its_sides_and_its_heel() -> None:
+    assert ROUND_JAR.width(70) == ROUND_JAR.width(80) == 80
+    assert 80 < ROUND_JAR.width(105) < ROUND_JAR.width(130) == 120
+    assert ROUND_JAR.width(240) == pytest.approx(116)  # halfway: the mean of 120 and 100, swelled
+    assert ROUND_JAR.width(350) == pytest.approx(80)  # the foot, less the heel
+
+
+def test_a_jar_is_drawn_as_wide_as_it_says_and_its_contents_stay_inside_the_wall() -> None:
+    def reach(d: str) -> tuple[float, float, float, float]:
+        path = f'<path d="{d}" fill="#111111"/>'
+        sheet = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">{path}</svg>'
+        box = sheet_extent.reach(sheet)
+        assert box is not None
+        return box
+
+    outer = reach(ROUND_JAR.outline(ROUND_JAR.top))
+    inner = reach(ROUND_JAR.outline(76, wall=6, floor=11))
+    assert outer[0] + outer[2] == pytest.approx(400, abs=0.5)
+    assert outer[2] - outer[0] == pytest.approx(240, abs=8)
+    assert inner[0] >= outer[0] + 5 and inner[2] <= outer[2] - 5
+    assert outer[1] == pytest.approx(60, abs=0.5) and inner[1] == pytest.approx(76, abs=0.5)
+    assert inner[3] <= outer[3] - 10
+
+
+def test_a_ribbed_lid_has_a_grip_and_a_rolled_one_an_edge() -> None:
+    plain = kit_jar_parts.lid(200, 100, 50, 40, "#c0c0c0", rolled=False)
+    assert (
+        len(kit_jar_parts.lid(200, 100, 50, 40, "#c0c0c0", ribs=30, rolled=False)) == len(plain) + 1
+    )
+    assert len(kit_jar_parts.lid(200, 100, 50, 40, "#c0c0c0")) == len(plain) + 2
+
+
+def test_a_food_is_drawn_in_its_color_where_it_is_put() -> None:
+    drawn = kit_jar_foods.put(kit_jar_foods.berry, "#aa2244", 120, 80, 0.5, 30)
+    assert drawn.startswith('<g transform="translate(120.0 80.0) rotate(30) scale(0.5)">')
+    assert 'fill="#aa2244"' in drawn
+    assert drawn != kit_jar_foods.put(kit_jar_foods.lemon, "#aa2244", 120, 80, 0.5, 30)
