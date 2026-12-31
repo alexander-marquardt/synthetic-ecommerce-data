@@ -10,7 +10,9 @@ blade width goes with the length (:data:`INCH_WIDTH`, :data:`METRIC_WIDTH_MM`): 
 pocket tape has a narrow blade, and a long one has a wide blade so that it stands out
 further. No standard fixes either, so no line claims one and the provenance says so
 (:data:`PROVENANCE`). A length is published in feet or metres, the way a listing writes
-it (``25 ft``, ``5 m``), and carries its value in inches like every other length.
+it (``25 ft``, ``5 m``), and carries its value in inches like every other length. Its
+entry is measured either way: ``FOT``, or ``MTR`` named by the type, since ``m`` alone is
+no unit marker (gen#1514).
 
 **Lines.** A line is one brand's tape measures with one case material, one lock and one
 case color, in one unit system. Its SKUs are a run of blade lengths. The (material, lock,
@@ -131,7 +133,7 @@ VOCAB = (
 def _make(gen: Any, type_key: str, category: tuple[str, ...]) -> Any:
     # Imported here: generate.py imports the type tables, which discover this module.
     from synthetic_ecommerce_data.core import brands
-    from synthetic_ecommerce_data.core.model import keyword_attribute, numeric_attribute
+    from synthetic_ecommerce_data.core.model import Attribute, keyword_attribute
     from synthetic_ecommerce_data.domains.industrial.generate import ChildDraft, LineDraft
 
     rng = gen.rng
@@ -157,7 +159,9 @@ def _make(gen: Any, type_key: str, category: tuple[str, ...]) -> Any:
     for size in gen._offered_run(f"lengths:{system}:{lock}", pool, count):
         published, length_in, width_in = blade(system, int(size))
         child = ChildDraft(system=system)
-        child.primary = numeric_attribute("Length", published, length_in)
+        child.primary = Attribute(
+            "Length", published, length_in, bare_unit="MTR" if system == "mm" else None
+        )
         child.attrs = [child.primary, gen._length("Width", width_in, style)]
         draft.children.append(child)
     return draft
