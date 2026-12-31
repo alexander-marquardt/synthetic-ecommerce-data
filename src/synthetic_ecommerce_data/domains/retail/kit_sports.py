@@ -10,30 +10,40 @@ tent            a dome (a half-round shell) or a tunnel     style
                 (a long arch), door flap and poles
 sleeping_bag    a tapered mummy bag with a hood or a        style
                 rectangular bag with a zip
-camp_chair      a folding chair, with or without arms       arms
-yoga_mat        a mat laid flat or rolled up                state
+camp_chair      a folding chair from the front, lit, with   arms
+                or without arms and a cup holder
+yoga_mat        a mat laid flat, its far end curled, or     state
+                rolled up and strapped
 dumbbell        a bar with hexagonal or rounded heads       style
 kettlebell      a round body under a flat-topped handle     (none)
 foam_roller     a cylinder, smooth or with a grid of        texture
                 raised bumps (one ``class="bump"`` each)
 yoga_block      a slab, foam (gloss) or cork (flecks)       material
 yoga_strap      a coil and a tail, D-rings or a clip        buckle
-resistance_band a flat loop or a tube with two handles      form
-lantern         an LED glass body or a concertina           style
+resistance_band a woven loop standing as a ring, or a       form
+                coiled tube with two foam handles
+lantern         a lit LED globe or a pulled-up pleated      style
+                diffuser, under a cap and a wire bail
 roll_mat        a rolled mat or a folded stack              form
 bike_pump       a floor pump with a gauge or a hand pump    style
 baseball_bat    a bat, wood (grain) or alloy (grip tape)    material
 baseball_glove  a glove, infield or deeper outfield web     position
-baseball        a ball, leather or synthetic (banded)       cover
+baseball        a lit ball, red-stitched leather or a       cover
+                molded synthetic seam
 batting_helmet  a helmet with one ear flap or two           flaps
 swim_goggles    two lenses and a strap, clear or mirrored   lens
-swim_cap        a dome, silicone or panelled lycra          material
-kickboard       a float, plain or with hand cut-outs        grips
-swim_armbands   a pair, two or three chambers each          chambers
+swim_cap        a lit dome, glossy silicone or panelled     material
+                matte lycra
+kickboard       a foam float, its side showing, plain or    grips
+                with hand cut-outs
+swim_armbands   a pair from the front, two or three         chambers
+                welded chambers each
 football        a ball, classic or modern panels            panels
-tennis_racket   a frame and handle, open or dense strings   strings
+tennis_racket   a lit racket on the diagonal, open or       strings
+                dense strings
 badminton_set   two or four rackets over a shuttlecock      players
-picnic_blanket  a blanket laid flat, a corner lifted        backing
+picnic_blanket  a checked blanket folded and strapped,      backing
+                plain or a waterproof backing
 bicycle         a road, mountain, kids or electric bike     style
 bike_helmet     a road, mountain or kids shell              style
 kayak           a sit-on-top hull or inflatable tubes,      style, seats
@@ -41,6 +51,10 @@ kayak           a sit-on-top hull or inflatable tubes,      style, seats
 kick_scooter    a folding, stunt or commuter scooter        style
 skateboard      a street deck, a cruiser or a longboard     style
 ==============  ==========================================  =====================
+
+The camping chair, yoga mat, resistance band, lantern, baseball, swim cap, kickboard, armbands,
+tennis racket and picnic blanket are drawn textured (gen#1202): one light from the upper left
+(``LIGHT``), a highlight, and a shadow on the ground; each fills half of the product area.
 
 A drawing never prints a size, a berth, a thickness or a weight: a style's SKUs share one image
 per colorway, except a bicycle's, whose sizes are on the size ladder (:mod:`size_ladder`, gen#718):
@@ -639,7 +653,7 @@ def tennis_racket(paint: str, fill: Fill, label: str | None, strings: str = "ope
     the string bed is ``open`` (fewer, wider-spaced strings) or ``dense``."""
     mains, crosses = (11, 11) if strings.lower() == "dense" else (8, 8)
     dark = _shade(fill.base, 0.35)
-    cx, cy, rx, ry, ix, iy = 200, 124, 108, 130, 92, 114
+    cx, cy, rx, ry, ix, iy = 200, 132, 122, 136, 106, 120
     bed = []
     for k in range(mains):
         f = (k + 0.5) / mains * 2 - 1
@@ -650,14 +664,14 @@ def tennis_racket(paint: str, fill: Fill, label: str | None, strings: str = "ope
         w = ix * (1 - f * f) ** 0.5
         bed.append(_line(f"M{cx - w:.1f},{cy + iy * f:.1f} L{cx + w:.1f},{cy + iy * f:.1f}", 1.6, ' class="string" stroke-opacity=".75"'))
     racket = [
-        *_shaded("M150,236 Q170,262 188,272 L212,272 Q230,262 250,236 L230,240 Q210,252 200,262 Q190,252 170,240 Z", paint, LIGHT),
+        *_shaded("M150,248 Q170,272 186,280 L214,280 Q230,272 250,248 L230,252 Q210,262 200,270 Q190,262 170,252 Z", paint, LIGHT),
         *_shaded(_oval(cx, cy, rx, ry), paint, LIGHT),
         _path(_oval(cx, cy, ix, iy), "#eef1ec", 2.4),
         *bed,
-        _path("M184,272 L216,272 L218,400 Q218,412 206,412 L194,412 Q182,412 182,400 Z", dark),
-        _line(" ".join(f"M183,{y} L217,{y - 10}" for y in range(290, 404, 12)), 1.6, ' stroke-opacity=".5"'),
-        _rect(180, 398, 40, 16, _shade(fill.base, 0.55), 5),
-        _highlight(f"M{cx - 98},{cy + 10} Q{cx - 96},{cy - 96} {cx - 20},{cy - 124}", 6, 0.55),
+        _path("M180,280 L220,280 L222,394 Q222,406 210,406 L190,406 Q178,406 178,394 Z", dark),
+        _line(" ".join(f"M179,{y} L221,{y - 10}" for y in range(292, 398, 12)), 1.6, ' stroke-opacity=".5"'),
+        _rect(176, 392, 48, 16, _shade(fill.base, 0.55), 5),
+        _highlight(f"M{cx - 114},{cy + 10} Q{cx - 112},{cy - 108} {cx - 24},{cy - 125}", 6, 0.55),
     ]
     return _label([_light(LIGHT), _shadow(200, 352, 156), *_tilted(racket, 45, 200, 200)], label)
 
