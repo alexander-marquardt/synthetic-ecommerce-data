@@ -655,6 +655,7 @@ def test_the_scaffold_prints_its_area_against_the_fill_floor(tmp_path: Path) -> 
     assert "tests/test_fill_floor_1373.py" in run.stdout, run.stdout
     pf = _new_type_module()._fill()
     mod_spec = importlib.util.spec_from_file_location("sample_area", tmp_path / "sample_area.py")
+    assert mod_spec is not None and mod_spec.loader is not None
     mod = importlib.util.module_from_spec(mod_spec)
     mod_spec.loader.exec_module(mod)
     ((unit, row),) = pf.common_rows(mod.SPEC.docs()).items()
