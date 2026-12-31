@@ -84,7 +84,8 @@ def _measured(svg: str) -> pf.Measure:
 
 
 def _params(rec: dict) -> dict:
-    return export.drawing_spec(rec, rec["skus"][0]).get("params", {})
+    params: dict = export.drawing_spec(rec, rec["skus"][0]).get("params", {})
+    return params
 
 
 def _look(rec: dict) -> str | None:

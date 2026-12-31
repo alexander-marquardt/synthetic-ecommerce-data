@@ -56,7 +56,8 @@ PINS = Path(__file__).parent / "data" / "tray_food_looks_1195.json"
 
 def _drawn(look: str, label: str | None = None, **params: str) -> list[str]:
     fill = kit.Fill("solid", "#b04a3a")
-    return tray_looks.drawings()[look](fill.base, fill, label, **params)
+    drawn: list[str] = tray_looks.drawings()[look](fill.base, fill, label, **params)
+    return drawn
 
 
 def _digests(look: str) -> list[str]:
