@@ -16,6 +16,8 @@ drawn as a bed pillow is (:func:`kit_textured_bedding.plump`), a little narrower
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -493,7 +495,7 @@ def rolled(paint: str, fill: Fill, label: str | None) -> list[str]:
     ]
 
 
-DRAWINGS = {
+DRAWINGS: dict[str, Callable[..., list[str]]] = {
     "pleated": pleated,
     "hung": hung,
     "fitted": fitted,

@@ -217,6 +217,10 @@ NAME_EXCEPTIONS: dict[str, str] = {
         "a knit glove shell's stitches per inch, the Gauge column of a cut glove guide; the"
         " census's Gauge is a screw's wire gauge, another measurement"
     ),
+    "Lining": (
+        "what a glove is lined with, the retail gloves' own name for it; the census's Insulation"
+        " Material is a wire's or a pipe's"
+    ),
     "Lens Color": (
         "a spectacle lens's tint, the Lens Color option of a safety-eyewear maker's product"
         " feed; the census's Color is one color per part, and a pair has two"

@@ -22,7 +22,12 @@ import picture_fill_1129 as pf  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
     kit,
+    kit_textured,
+    kit_textured_bedding,
+    kit_textured_gifts,
     kit_textured_linens,
+    kit_textured_shoes,
+    pouch_looks,
     scale,
     size_ladder,
 )
@@ -253,3 +258,18 @@ def test_a_pencil_heading_hangs_each_panel_on_seven_hooks():
     fill = Fill("solid", "#3a6ea5")
     svg = "".join(kit_textured_linens.pleated(fill.base, fill, None, "pencil"))
     assert len(re.findall(r"M\d+,50 L\d+,64", svg)) == 14
+
+
+def test_no_two_kits_name_a_look_alike():
+    """``textured_looks.drawing`` finds a drawing by its look's name alone, so a name two kits
+    share draws one product as the other (a mattress protector as a quilted make-up bag)."""
+    modules = (
+        kit_textured,
+        kit_textured_bedding,
+        kit_textured_gifts,
+        kit_textured_linens,
+        kit_textured_shoes,
+    )
+    names = [name for module in modules for name in module.DRAWINGS] + list(pouch_looks.drawings())
+    assert names
+    assert sorted({name for name in names if names.count(name) > 1}) == []
