@@ -111,3 +111,24 @@ def test_a_dense_racket_has_more_strings_than_an_open_one(strings, count):
 def test_only_a_tube_band_has_handles(form, handles):
     svg = kit.render("resistance_band", PAINT, params={"form": form})
     assert svg.count('class="handle"') == handles, form
+
+
+@pytest.mark.parametrize(("cover", "raised", "pebbled"), [("leather", 0, False), ("synthetic", 2, True)])
+def test_a_synthetic_baseball_has_raised_seams_over_a_pebbled_skin(cover, raised, pebbled):
+    svg = kit.render("baseball", PAINT, params={"cover": cover})
+    assert svg.count('stroke-width="9"') == raised, cover
+    assert ("l.1,0" in svg) is pebbled, cover
+
+
+@pytest.mark.parametrize(("backing", "layers"), [("plain", 0), ("waterproof", 10)])
+def test_a_waterproof_blanket_shows_its_glossy_backing_under_each_layer(backing, layers):
+    svg = kit.render("picnic_blanket", PAINT, params={"backing": backing})
+    assert svg.count("#8fb4c4") == layers, backing
+
+
+@pytest.mark.parametrize(("pattern", "checks", "bands"), [("solid", 5, 6), ("gingham", 0, 0)])
+def test_only_a_solid_blanket_draws_its_own_check(pattern, checks, bands):
+    """A solid blanket is checked by the drawing (five layers' columns, their bands and the top's);
+    a patterned one shows its own fill."""
+    svg = kit.render("picnic_blanket", kit.Fill(pattern, "#123456", "#654321"))
+    assert (svg.count('stroke-width="18"'), svg.count('stroke-width="14"')) == (checks, bands)
