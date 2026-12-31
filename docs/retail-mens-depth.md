@@ -36,7 +36,8 @@ a brand such as "Black Curlew" is not read as naming a color.
 
 `Mens/Suits & Tailoring` holds five product types, each drawn as its own shape by
 `src/synthetic_ecommerce_data/domains/retail/kit_suits.py` (`suit_jacket`, `suit_trousers`, `waistcoat`,
-`dinner_suit`, `formal_accessory`), and each carrying its own decoys (the same six classes):
+`dinner_suit`) and `kit_formal_accessories.py` (`formal_accessory`,
+[suits-fill-1204](retail-prototype/suits-fill-1204.md)), and each carrying its own decoys (the same six classes):
 
 | Type (`product_type`) | Leaf | Key attributes (structured) | Shape params | SKUs |
 |---|---|---|---|---|

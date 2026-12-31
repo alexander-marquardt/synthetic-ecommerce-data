@@ -117,13 +117,22 @@ def test_a_param_changes_the_geometry_not_only_the_stamp(shape: str, param: str)
 def test_a_jacket_is_cut_closer_to_the_body_as_the_fit_narrows() -> None:
     def body(fit: str) -> list[tuple[float, float]]:
         svg = _svg("suit_jacket", fit=fit)
-        d = re.search(rf'class="fit-{fit}"><path d="([^"]+)"', svg).group(1)
-        return [(float(x), float(y)) for x, y in re.findall(r"[ML]([\d.]+),([\d.]+)", d)]
+        d = re.search(r'class="panel"><path d="([^"]+)"', svg).group(1)
+        return [(float(x), float(y)) for x, y in re.findall(r"[MLQ ]([\d.]+),([\d.]+)", d)]
 
-    waist = {f: next(x for x, y in body(f) if y == 210.0) for f in ("slim", "tailored", "regular")}
-    hem = {f: next(x for x, y in body(f) if y == 330.0) for f in waist}
-    assert waist["slim"] > waist["tailored"] > waist["regular"]
-    assert hem["slim"] > hem["tailored"] > hem["regular"]
+    # the left front, whose side seam comes in at the waist and goes out again to the hem
+    side = {}
+    for fit in ("slim", "tailored", "regular"):
+        points = body(fit)
+        top, foot = min(y for _, y in points), max(y for _, y in points)
+        at = {
+            name: min(x for x, y in points if lo <= (y - top) / (foot - top) <= hi)
+            for name, lo, hi in (("chest", 0.3, 0.4), ("waist", 0.55, 0.65), ("hem", 0.95, 1.0))
+        }
+        assert at["waist"] > at["hem"] and at["waist"] > at["chest"], (fit, at)
+        side[fit] = at
+    for name in ("chest", "waist", "hem"):
+        assert side["slim"][name] > side["tailored"][name] > side["regular"][name], name
 
 
 def test_a_jacket_draws_as_many_buttons_as_it_states() -> None:

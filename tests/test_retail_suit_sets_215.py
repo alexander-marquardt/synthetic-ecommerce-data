@@ -20,7 +20,6 @@ from synthetic_ecommerce_data.domains.retail import (
     export,
     kit,
     kit_suit_sets,  # noqa: E402,F401 -- registers trouser_suit and boys_suit
-    kit_suits,
     sheet_extent,
     type_registry,
 )
@@ -128,10 +127,12 @@ def test_a_double_breasted_jacket_draws_a_second_column_of_buttons() -> None:
 
 def test_a_collarless_jacket_draws_the_neck_facing_and_no_lapel() -> None:
     svg = _svg("trouser_suit", jacket="collarless")
-    facing = kit_suits._lapel_paths("none")[0]
-    assert f'd="{facing}"' in svg, "the collarless jacket lacks its neck facing"
-    for lapel in ("notch", "peak", "shawl"):
-        assert f'd="{kit_suits._lapel_paths(lapel)[0]}"' not in svg, lapel
+    assert svg.count('class="neck-facing"') == 2, "the collarless jacket lacks its neck facing"
+    assert 'class="lapel-' not in svg
+    for jacket, lapel in (("single", "notch"), ("double", "peak")):
+        lapels = _svg("trouser_suit", jacket=jacket)
+        assert lapels.count(f'class="lapel-{lapel}"') == 2, jacket
+        assert "neck-facing" not in lapels, jacket
 
 
 @pytest.mark.parametrize("shape", PARAMS)
