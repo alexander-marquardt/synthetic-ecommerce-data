@@ -95,18 +95,16 @@ def _svg(rec: dict, sku: dict, styled: bool = False) -> str:
 @pytest.mark.timeout(600)
 def test_every_sku_is_textured_and_fills_half_the_product_area(ptype, shape):
     recs = _records(ptype)
-    short, checked, packs = [], 0, set()
-    for rec in recs:
-        for sku in rec["skus"]:
-            got = pf.measure(_svg(rec, sku), pf.TURN_AREA)
-            checked += 1
-            packs.add(sku.get("pack_size") or sku.get("size"))
-            if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
-                short.append((rec["title"], sku["sku"], got))
+    rows = [(rec, sku) for rec in recs for sku in rec["skus"]]
     least = FEWEST[ptype, shape]
-    assert len(recs) >= least[0] and checked >= least[1], (len(recs), checked)
-    assert packs == PACKS[ptype]
-    assert short == [], f"{len(short)} of {checked} {ptype} SKUs: {short[:3]}"
+    assert len(recs) >= least[0] and len(rows) >= least[1], (len(recs), len(rows))
+    assert {sku.get("pack_size") or sku.get("size") for _, sku in rows} == PACKS[ptype]
+    short = []
+    for rec, sku in rows:
+        got = pf.measure(_svg(rec, sku), pf.TURN_AREA)
+        if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
+            short.append((rec["title"], sku["sku"], got))
+    assert short == [], f"{len(short)} of {len(rows)} {ptype} SKUs: {short[:3]}"
 
 
 def _words(svg: str) -> set[str]:
@@ -203,7 +201,8 @@ def test_every_picture_stays_on_the_sheet_and_clear_of_its_brands_logo():
 
 
 def test_what_stands_loose_is_level_and_a_closed_carton_may_be_turned():
-    turned, level = set(), set()
+    turned: set[tuple[str, str]] = set()
+    level: set[tuple[str, str]] = set()
     for rec, sku in _one_of_each():
         food = foodbox_looks.params(rec, sku)["food"]
         (turned if 'class="turn"' in _svg(rec, sku, styled=True) else level).add(
@@ -226,7 +225,7 @@ def test_an_id_is_used_once_in_a_picture():
 
 def test_the_other_types_of_these_shapes_keep_their_pictures():
     """Their drawings as they were on main before this redraw, by digest."""
-    digests = {}
+    digests: dict[str, str] = {}
     for rec in scale.templates():
         if rec["product_type"] in KEPT and rec["drawing"]["shape"] in ("box", "carton"):
             sku = rec["skus"][0]

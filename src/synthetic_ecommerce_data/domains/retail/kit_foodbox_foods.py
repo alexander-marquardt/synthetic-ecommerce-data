@@ -272,7 +272,7 @@ def _cluster(color: str, *bits: Piece) -> Piece:
 
     def draw() -> list[str]:
         rng = seeded("cluster", color)
-        at = [(x, y, 0.3, rng.uniform(0, 180)) for x, y in ((-24, -12), (0, -22), (22, -10), (-14, 10), (12, 8), (-30, 8), (28, 12), (0, 24))]
+        at = [(float(x), float(y), 0.3, rng.uniform(0, 180)) for x, y in ((-24, -12), (0, -22), (22, -10), (-14, 10), (12, 8), (-30, 8), (28, 12), (0, 24))]
         tag = f"cluster-{color[1:]}"
         return [
             *lit(rough(rng, 47, 40, 9, 0.14), color, width=3),
