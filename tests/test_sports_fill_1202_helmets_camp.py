@@ -14,6 +14,7 @@ and swimming goggles.
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -22,7 +23,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import export, image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import export, image_release, kit, scale  # noqa: E402
 
 #: Each (product type, shape) this test holds, and the fewest SKUs the built templates hold of
 #: it, so an emptied type cannot pass unseen.
@@ -53,8 +54,16 @@ FORMS = {
     "swim_goggles": ("lens", {"clear", "mirrored"}),
 }
 FLOOR = 0.50
-#: The named exceptions, keyed by (shape, form), each held at its measured floor (#1202).
-FLOORS: dict[tuple[str, str], float] = {}
+#: The named exceptions, keyed by (shape, form), each held at its measured floor (#1202). A
+#: badminton set for two is two rackets fanned over a shuttlecock: each racket is a strung oval
+#: head, open between its strings, on a long thin shaft, so the pair covers 33% (the set for four
+#: fills 52%). Swimming goggles are two small lens cups on a nose bridge under a thin strap: 40%.
+#: Drawn wider, each would no longer look like what it is.
+FLOORS = {
+    ("badminton_set", "2"): 0.33,
+    ("swim_goggles", "clear"): 0.395,
+    ("swim_goggles", "mirrored"): 0.395,
+}
 
 
 def _templates(pair: tuple[str, str]) -> list[dict]:
@@ -85,3 +94,65 @@ def test_every_sku_fills_half_textured_with_a_highlight_and_a_shadow(pair):
     assert checked >= TYPES[pair], (pair, checked)
     assert forms == FORMS[shape][1], (pair, forms)
     assert short == [], f"{len(short)} of {checked} {kind} SKUs: {short[:3]}"
+
+
+def test_each_named_floor_is_a_form_sold_and_under_the_floor():
+    assert FLOORS
+    for (shape, form), floor in FLOORS.items():
+        assert form in FORMS[shape][1], (shape, form)
+        assert floor < FLOOR, (shape, form, floor)
+
+
+def _svg(shape: str, **params: str) -> str:
+    return kit.render(shape, kit.Fill("solid", "#123456", "#654321"), params=params)
+
+
+#: Each form's mark, the class it draws and how many: a racket per player, a batting helmet's
+#: ear flaps, a mountain helmet's visor and a kid's helmet's fit dial, a grid roller's bumps, a
+#: classic football's panels or a modern one's swirls, a mummy bag's hood or a rectangular one's
+#: lining, a dome tent's poles or a tunnel tent's hoops, a cork block's flecks.
+MARKS = [
+    ("badminton_set", {"players": "2"}, "racket", 2),
+    ("badminton_set", {"players": "4"}, "racket", 4),
+    ("batting_helmet", {"flaps": "single"}, "flap", 1),
+    ("batting_helmet", {"flaps": "double"}, "flap", 2),
+    ("bike_helmet", {"style": "mountain"}, "visor", 1),
+    ("bike_helmet", {"style": "road"}, "visor", 0),
+    ("bike_helmet", {"style": "kids"}, "dial", 1),
+    ("bike_helmet", {"style": "road"}, "dial", 0),
+    ("foam_roller", {"texture": "grid"}, "bump", 12),
+    ("foam_roller", {"texture": "smooth"}, "bump", 0),
+    ("football", {"panels": "classic"}, "panel", 6),
+    ("football", {"panels": "classic"}, "swirl", 0),
+    ("football", {"panels": "modern"}, "swirl", 3),
+    ("football", {"panels": "modern"}, "panel", 0),
+    ("sleeping_bag", {"style": "mummy"}, "hood", 1),
+    ("sleeping_bag", {"style": "rectangular"}, "hood", 0),
+    ("sleeping_bag", {"style": "rectangular"}, "lining", 1),
+    ("tent", {"style": "dome"}, "pole", 1),
+    ("tent", {"style": "tunnel"}, "pole", 0),
+    ("tent", {"style": "tunnel"}, "hoop", 1),
+    ("yoga_block", {"material": "cork"}, "fleck", 1),
+    ("yoga_block", {"material": "foam"}, "fleck", 0),
+]
+
+
+@pytest.mark.parametrize(("shape", "params", "mark", "count"), MARKS, ids=lambda v: str(v))
+def test_each_form_draws_its_own_mark(shape, params, mark, count):
+    assert len(re.findall(rf'class="{mark}"', _svg(shape, **params))) == count
+
+
+def _web_height(position: str) -> float:
+    web = re.search(r'<path d="([^"]+)"[^>]*class="web"', _svg("baseball_glove", position=position))
+    ys = [float(y) for y in re.findall(r"-?[\d.]+,(-?[\d.]+)", web.group(1))]
+    return max(ys) - min(ys)
+
+
+def test_an_outfield_glove_web_is_taller_than_an_infield_one():
+    assert _web_height("outfield") > _web_height("infield") + 30
+
+
+def test_mirrored_goggle_lenses_are_dark_and_clear_ones_pale():
+    clear, mirrored = _svg("swim_goggles", lens="clear"), _svg("swim_goggles", lens="mirrored")
+    assert "#cfe8f5" in clear and "#4b5d78" not in clear
+    assert "#4b5d78" in mirrored and "#cfe8f5" not in mirrored
