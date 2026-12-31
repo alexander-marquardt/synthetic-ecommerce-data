@@ -36,11 +36,14 @@ DENIM = "#4a6a94"
 THREAD = "#dba24a"
 
 
+def _is_dark(color: str) -> bool:
+    return sum(int(color[i : i + 2], 16) for i in (1, 3, 5)) < 240
+
+
 def _seam(color: str) -> str:
     """The color a seam shows in on cloth of ``color``: darker, or lighter on a dark cloth, where
     a darker one cannot be seen."""
-    dark = sum(int(color[i : i + 2], 16) for i in (1, 3, 5)) < 240
-    return _tint(color, 0.42) if dark else _shade(color, 0.45)
+    return _tint(color, 0.42) if _is_dark(color) else _shade(color, 0.45)
 
 
 # --------------------------------------------------------------------------
@@ -191,8 +194,11 @@ def coil(paint: str, fill: Fill, label: str | None, kind: str = "jeans") -> list
 
 
 def _cloth(d: str, paint: str, gid: str, edge: str, extra: str = "") -> list[str]:
-    """A piece of a garment: ``d`` in ``paint``, outlined so it shows on cloth of its own color."""
-    return [_path(d, paint, 2.6, extra, edge), f'<path d="{d}" fill="url(#{gid})"/>']
+    """A piece of a garment: ``d`` in ``paint``, outlined in the kit's ink, which a house style
+    redraws in its brand's own hand. A dark cloth hides that ink, so it gets a fine line in its
+    light seam color ``edge`` along the outline too, or its pieces would run together."""
+    rim = [_line(d, 1.3, "", edge)] if paint.startswith("#") and _is_dark(paint) else []
+    return [_path(d, paint, 2.8, extra), f'<path d="{d}" fill="url(#{gid})"/>', *rim]
 
 
 _WIDE_LEFT = "M218,58 Q200,110 194,160 Q184,260 178,350 Q218,362 262,354 Q266,250 278,154 L278,58 Z"
