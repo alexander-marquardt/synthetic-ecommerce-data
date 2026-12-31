@@ -436,6 +436,8 @@
     {"kit": "kit_appliances", "type": "Tower Fan", "shape": "tower_fan", "area": 0.4793, "test": "tests/test_fill_appliances_1211.py"},
     {"kit": "kit_cleaning", "type": "Toilet Cleaner", "shape": "angled_bottle", "area": 0.3998, "test": "tests/test_fill_cleaning_1213.py"},
     {"kit": "kit_electronics", "type": "Keyboard", "shape": "keyboard", "area": 0.4056, "test": "tests/test_fill_electronics_1210.py"},
+    {"kit": "kit_fishing_golf", "type": "Fishing Rod", "shape": "fishing_rod", "area": 0.0581, "test": "tests/test_sports_fill_1202.py"},
+    {"kit": "kit_fishing_golf", "type": "Golf Club", "shape": "golf_club", "area": 0.1024, "test": "tests/test_sports_fill_1202.py"},
     {"kit": "kit_goods", "type": "Hallway Stands", "shape": "coat_stand", "area": 0.3114, "test": "tests/test_goods_fill_1212.py"},
     {"kit": "kit_grooming", "type": "Razor", "shape": "razor", "area": 0.1879, "test": "tests/test_personal_care_fill_1207.py"},
     {"kit": "kit_grooming", "type": "Toothbrush", "shape": "toothbrush", "area": 0.1334, "test": "tests/test_personal_care_fill_1207.py"},
