@@ -82,6 +82,7 @@ def _pictures(category: tuple[str, str]) -> list[tuple[str, bytes]]:
 @pytest.mark.parametrize("category", FEWEST, ids=lambda c: c[0])
 def test_every_sku_is_textured_and_fills_half_the_product_area(category):
     pictures = _pictures(category)
+    assert pictures, category
     short = []
     for sku, svg in pictures:
         got = _measured(svg, pf.TURN_AREA)
@@ -101,7 +102,9 @@ def test_no_picture_paints_past_the_product_area(category):
     figure (its ground shadow aside) lies past the product area's edge. The brand's tag sits
     under the product area on purpose, so it is taken out first."""
     past = []
-    for sku, svg in dict(_pictures(category)).items():
+    pictures = dict(_pictures(category))
+    assert pictures, category
+    for sku, svg in pictures.items():
         figure = TAG.sub(b"", svg)
         over = _painted(figure, pf.IMAGE) - _painted(figure, pf.TURN_AREA)
         if over > 2 * pf.STEP**2:
