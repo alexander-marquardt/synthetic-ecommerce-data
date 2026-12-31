@@ -105,3 +105,33 @@ def test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow(sh
         if _short(got):
             short.append((params, got))
     assert short == []
+
+
+def test_a_fitted_drawing_fills_the_frame_and_stands_on_a_ground_shadow_as_wide_as_it_is():
+    from synthetic_ecommerce_data.domains.retail import kit_baby
+
+    got = kit_baby._fitted(['<rect x="0" y="0" width="100" height="100"/>'], stretch=1.0)
+    assert 'class="ground"' in got[0]
+    side = min(kit_baby.FRAME[2] - kit_baby.FRAME[0], kit_baby.FRAME[3] - kit_baby.FRAME[1])
+    k = f"{side / 100:.4f}"
+    assert f"scale({k} {k})" in got[1]
+    assert f'cy="{kit_baby.FRAME[3] + 6:.1f}" rx="{side * 0.42:.1f}"' in got[0]
+
+
+def test_a_hanging_drawing_is_fitted_without_a_ground_shadow():
+    from synthetic_ecommerce_data.domains.retail import kit_baby
+
+    got = kit_baby._fitted(['<rect x="0" y="0" width="100" height="200"/>'], ground=False)
+    assert got[0].startswith("<g transform=")
+    assert 'class="ground"' not in "".join(got)
+    hanging = _drawn("nursery_storage", kind="hanging")
+    basket = _drawn("nursery_storage", kind="basket")
+    assert 'class="ground"' not in hanging
+    assert 'class="ground"' in basket
+
+
+def test_a_drawing_with_nothing_to_measure_is_left_as_it_is():
+    from synthetic_ecommerce_data.domains.retail import kit_baby
+
+    assert kit_baby._fitted([]) == []
+    assert kit_baby._fitted(['<g class="empty"></g>']) == ['<g class="empty"></g>']
