@@ -90,8 +90,9 @@ def test_no_other_type_is_drawn_in_these_shapes():
 
 
 def test_every_pack_shows_its_count():
-    checked = 0
-    for rec in _all():
+    checked, records = 0, _all()
+    assert records, "the eight types hold no product"
+    for rec in records:
         n = pack_copies.count(rec, rec["skus"][0])
         svg = image_release.render(rec, rec["skus"][0]).decode()
         assert svg.count('class="pack-copy"') == (n if n > 1 else 0), rec["title"]
@@ -100,8 +101,9 @@ def test_every_pack_shows_its_count():
 
 
 def test_every_color_is_painted_in_its_own_hex():
-    checked = 0
-    for rec in _all():
+    checked, records = 0, _all()
+    assert records, "the eight types hold no product"
+    for rec in records:
         assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in {s.get("color"): s for s in rec["skus"]}.values():
             swatch = export.drawing_spec(rec, sku)["swatch"]
@@ -113,8 +115,9 @@ def test_every_color_is_painted_in_its_own_hex():
 
 
 def test_every_picture_is_clear_of_its_brands_logo_and_stays_on_the_sheet():
-    checked = 0
-    for rec in _all():
+    checked, records = 0, _all()
+    assert records, "the eight types hold no product"
+    for rec in records:
         style = house_styles.HOUSE_STYLES[rec["brand"]]
         largest = max(
             rec["skus"], key=lambda s: export.drawing_spec(rec, s).get("size_scale") or 1.0

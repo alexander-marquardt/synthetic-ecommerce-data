@@ -169,11 +169,12 @@ def test_a_pair_of_a_pack_keeps_a_trousers_proportions(fit, length):
 
 
 def test_a_single_pair_is_folded_at_the_knee_with_both_hems_out_to_the_side():
+    assert school.FITS, "no cut to draw"
     for fit in school.FITS:
         svg = _draw("school_trousers", fit=fit)
         front = _pieces(_group(svg, f"leg-{fit}"))
         behind = _pieces(_group(svg, "hem-regular"))[:2]
-        assert len(front) == 2
+        assert len(front) == len(behind) == 2
         assert svg.index('class="hem-regular"') < svg.index(f'class="leg-{fit}"'), "behind it"
         right = max(b[2] for b in front)
         assert all(b[2] > right + 40 for b in behind), "each lower leg shows"
@@ -248,6 +249,7 @@ def test_a_printed_cloth_shows_through_its_hem():
 
 
 def test_a_side_seam_runs_from_the_waist_over_the_hip_to_the_hem():
+    assert school.FITS and school.LONG, "no cut to draw"
     for fit, (waist, hip, leg) in school.FITS.items():
         for long in school.LONG.values():
             assert school._outer(fit, long, 0) == pytest.approx(waist)
