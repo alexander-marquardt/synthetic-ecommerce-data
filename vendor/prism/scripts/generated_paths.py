@@ -57,16 +57,22 @@ HAND_WRITTEN_SUFFIXES: frozenset[str] = MEASURED_SUFFIXES | CONFIG_SUFFIXES
 REGION_ONLY = frozenset(
     {
         "docs/si/reference/api-reference.md",
+        "docs/si/reference/api-rewrite-response-example.md",
         "docs/si/reference/api-vocab-refusals.md",
         "docs/si/reference/cli-reference.md",
         "docs/si/reference/errors.md",
+        "docs/si/config-consistency.md",
         "docs/si/reference/environment-variables.md",
         "docs/si/reference/field-map-keys.md",
         "docs/si/reference/search-config-keys.md",
+        "docs/si/reference/settings.md",
         "docs/si/reference/ports.md",
+        "docs/si/reference/route-access.md",
         "docs/si/appendix/direct-index-mode-fields.md",
         "docs/si/configuration.md",
-        "docs/si/config-consistency.md",
+        "docs/si/reference/customization-marker-keys.md",
+        "docs/si/reference/customization-routing-and-studio-keys.md",
+        "docs/si/appendix/config-consistency-boot.md",
         "docs/si/pinned-release-assets.md",
         "docs/retailer/policy-examples.md",
         "docs/retailer/appendix/policy-examples-two-policies.md",
@@ -75,11 +81,19 @@ REGION_ONLY = frozenset(
     }
 )
 # Named in the script header as an input, never written: the pinned generator,
-# and the hand-written registry the process-guard page is rendered from.
-READ_ONLY = frozenset({"search-ui/package.json", "scripts/process_guards.json"})
+# the hand-written registry the process-guard page is rendered from, and the
+# launcher page whose "Removed flags" table the CLI reference reads (#18223).
+READ_ONLY = frozenset(
+    {
+        "search-ui/package.json",
+        "scripts/process_guards.json",
+        "docs/si/appendix/launcher-reference.md",
+    }
+)
 GENERATORS = (
     "scripts/generate_*.py",
     "scripts/render_docs_index.py",
+    "scripts/doc_ids.py",
     "scripts/emit_inventory.py",
     "scripts/agent_hazards.py",
 )
