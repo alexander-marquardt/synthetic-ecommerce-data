@@ -69,8 +69,10 @@ def _templates(shape: str) -> list[dict]:
 
 @pytest.mark.parametrize("shape", TYPES)
 def test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow(shape):
-    short, checked = [], 0
-    for rec in _templates(shape):
+    short, checked, recs = [], 0, _templates(shape)
+    assert recs, f"the built templates draw no {shape}"
+    for rec in recs:
+        # NON-EMPTY-BY: a built template holds at least one SKU, and FEWEST counts them below.
         for sku in rec["skus"]:
             got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
             checked += 1
