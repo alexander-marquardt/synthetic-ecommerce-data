@@ -450,7 +450,9 @@ def test_a_tree_is_lit_from_its_left(variety):
     across = [sum(at[tone]) / len(at[tone]) for tone in tones]
     assert across == sorted(across), "each tone lies further from the light than the lighter one"
     twigs: dict[str, list[float]] = collections.defaultdict(list)
-    for part in re.findall(r"<path [^>]*>", boughs):
+    parts = re.findall(r"<path [^>]*>", boughs)
+    assert parts, "a tree is drawn in paths"
+    for part in parts:
         if 'stroke-opacity=".6"' in part:
             color = re.search(r'stroke="(#\w+)"', part)
             assert color
