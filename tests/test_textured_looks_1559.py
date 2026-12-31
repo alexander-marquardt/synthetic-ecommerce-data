@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -34,6 +35,10 @@ FEWEST = {
     ("Socks", "socks"): 240,
     ("Sweatshirt", "sweatshirt"): 340,
     ("Foundation", "bottle"): 110,
+    ("Brogues", "shoe"): 800,
+    ("Running Shoes", "shoe"): 1500,
+    ("Lipstick", "lipstick"): 60,
+    ("Gift Bag", "gift_bag"): 45,
 }
 #: A category that shares a shape with one above and keeps its flat drawing until its own issue
 #: redraws it: the digest of its pictures, in the build's order.
@@ -44,6 +49,10 @@ KEPT = {
     ("Foot Cream", "socks"): "17f05a117d9ed01782fc70291c952cb96ffaf21d40e843bebacf8d3c397cc30f",
     ("Skin Tint", "bottle"): "b040aba947615c3e2c5b979711ff755f6ccc6dfbf6e9f91429c7c4090d2a64c0",
     ("Body Lotion", "bottle"): "de78abe5b431870590d2024f46fa436c9ac729c4de91ff59368f11ddb2cdcce1",
+    ("Trainers", "shoe"): "06901d3f1c1dd44837c419da12a080fe9ef651101d10aa5fab44c34ffec5ae62",
+    ("Loafers", "shoe"): "66c25bd87ecdba44a643ebc1b02154a3e21647c243e27d53e27680dee71bb881",
+    ("Lip Balm", "lipstick"): "6805b2346f243020250d50af78e62c372d4d60628b7f7ae693c56c876c4bdc0c",
+    ("Gift Set", "gift_bag"): "b4cba6232cf0b3a46c39ea2212056f1cb75573c2c48db6a1f80e21c2d4811073",
 }
 
 
@@ -54,13 +63,19 @@ def _templates(category: tuple[str, str]) -> list[dict]:
     return found
 
 
-@pytest.mark.parametrize("category", FEWEST, ids=lambda c: c[1])
+@functools.cache
+def _measured(svg: bytes) -> pf.Measure:
+    """One measure per picture: many of a shoe's SKUs draw the same one."""
+    return pf.measure(svg, pf.TURN_AREA)
+
+
+@pytest.mark.parametrize("category", FEWEST, ids=lambda c: c[0])
 def test_every_sku_is_textured_and_fills_half_the_product_area(category):
     short, checked = [], 0
     for rec in _templates(category):
         assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
-            got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
+            got = _measured(image_release.render(rec, sku, styled=False))
             checked += 1
             if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
                 short.append((sku["sku"], got))
@@ -148,3 +163,50 @@ def test_a_foundation_shows_its_shade_in_the_bottle_and_on_its_carton():
         assert svg.count(f'fill="{shade}"') >= 2, rec["title"]
         checked += 1
     assert checked >= 7
+
+
+def _svg(rec: dict, sku: dict) -> str:
+    return image_release.render(rec, sku, styled=False).decode()
+
+
+@pytest.mark.parametrize("category", [("Brogues", "shoe"), ("Running Shoes", "shoe")])
+def test_a_named_sole_is_colored_on_both_shoes_of_the_pair(category):
+    recs = [r for r in _templates(category) if r["drawing"].get("detail")]
+    assert len(recs) == 3, category
+    for rec in recs:
+        color = rec["drawing"]["detail"]["color"]
+        soles = re.findall(r'<path[^>]*data-part="sole"[^>]*>', _svg(rec, rec["skus"][0]))
+        assert len(soles) == 2, (rec["title"], len(soles))
+        assert all(f'fill="{color}"' in sole for sole in soles), rec["title"]
+
+
+def test_red_laces_are_drawn_in_the_named_color():
+    laced = {
+        r["title"]: r["drawing"]["params"].get("lace") for r in _templates(("Brogues", "shoe"))
+    }
+    red = [title for title, lace in laced.items() if lace]
+    assert red == ["Dress for Success, Red Laces"]
+    rec = next(r for r in _templates(("Brogues", "shoe")) if r["title"] == red[0])
+    assert f'stroke="{laced[red[0]]}"' in _svg(rec, rec["skus"][0])
+
+
+def test_a_lipsticks_shade_shows_on_its_bullet_and_its_carton():
+    seen = 0
+    for rec in _templates(("Lipstick", "lipstick")):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        for sku in rec["skus"]:
+            shade = export.drawing_spec(rec, sku)["swatch"]["hex"]
+            assert _svg(rec, sku).count(f'fill="{shade}"') >= 2, (rec["title"], shade)
+            seen += 1
+    assert seen >= 60
+
+
+def test_a_gift_bag_has_a_tag_only_where_it_has_a_label():
+    tagged = {True: 0, False: 0}
+    for rec in _templates(("Gift Bag", "gift_bag")):
+        label = rec["drawing"].get("label")
+        svg = _svg(rec, rec["skus"][0])
+        assert ('width="112" height="56"' in svg) is bool(label), rec["title"]
+        assert not label or f">{label}</text>" in svg, rec["title"]
+        tagged[bool(label)] += 1
+    assert tagged[True] >= 2 and tagged[False] >= 20, tagged
