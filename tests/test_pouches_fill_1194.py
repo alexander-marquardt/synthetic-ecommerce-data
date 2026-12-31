@@ -67,8 +67,15 @@ def _pouches() -> dict[str, list[dict]]:
     return found
 
 
+def _records(*ptypes: str) -> list[dict]:
+    """The products of ``ptypes``, or of all nine types when none is named."""
+    found = [r for t in ptypes or _pouches() for r in _pouches()[t]]
+    assert found, f"no built template of {ptypes or 'any type'}"
+    return found
+
+
 def _record(title: str) -> dict:
-    return next(r for recs in _pouches().values() for r in recs if r["title"] == title)
+    return next(r for r in _records() if r["title"] == title)
 
 
 def _svg(rec: dict, sku: dict) -> str:
@@ -81,7 +88,7 @@ def test_the_nine_types_are_the_only_ones_drawn_in_the_shape():
 
 @pytest.mark.parametrize("ptype", FEWEST)
 def test_every_sku_is_textured_and_fills_half_the_product_area(ptype):
-    recs = _pouches()[ptype]
+    recs = _records(ptype)
     short, checked = [], 0
     for rec in recs:
         assert rec["skus"], f"{rec['title']} holds no SKU"
@@ -139,35 +146,31 @@ def test_a_gift_set_in_a_paper_bag_gets_no_pouch_look():
 
 def test_every_picture_is_clear_of_its_brands_logo():
     checked = 0
-    for recs in _pouches().values():
-        for rec in recs:
-            style = house_styles.HOUSE_STYLES[rec["brand"]]
-            if style.mark == house_styles.NO_MARK:
-                continue
-            top, bottom = house_styles.reach(style, rec["brand"])
-            svg = image_release.render(rec, rec["skus"][0]).decode()
-            defs = svg[svg.index("<defs>") : svg.index("</defs>") + 7] if "<defs>" in svg else ""
-            product = svg[svg.index('<g class="product"') : svg.index('<g class="brand">')]
-            box = sheet_extent.reach(
-                f'<svg xmlns="http://www.w3.org/2000/svg">{defs}{product}</svg>'
-            )
-            assert box is not None
-            assert box[1] >= top - 0.06, (rec["title"], box, top)
-            assert box[3] <= kit.SIZE - bottom + 0.06, (rec["title"], box, bottom)
-            checked += 1
+    for rec in _records():
+        style = house_styles.HOUSE_STYLES[rec["brand"]]
+        if style.mark == house_styles.NO_MARK:
+            continue
+        top, bottom = house_styles.reach(style, rec["brand"])
+        svg = image_release.render(rec, rec["skus"][0]).decode()
+        defs = svg[svg.index("<defs>") : svg.index("</defs>") + 7] if "<defs>" in svg else ""
+        product = svg[svg.index('<g class="product"') : svg.index('<g class="brand">')]
+        box = sheet_extent.reach(f'<svg xmlns="http://www.w3.org/2000/svg">{defs}{product}</svg>')
+        assert box is not None
+        assert box[1] >= top - 0.06, (rec["title"], box, top)
+        assert box[3] <= kit.SIZE - bottom + 0.06, (rec["title"], box, bottom)
+        checked += 1
     assert checked >= 10
 
 
 def test_every_picture_stays_on_the_sheet():
     checked = 0
-    for recs in _pouches().values():
-        for rec in recs:
-            for styled in (False, True):
-                svg = image_release.render(rec, rec["skus"][0], styled=styled)
-                assert sheet_extent.reach(svg), rec["title"]
-                x0, y0, x1, y1 = sheet_extent.reach(svg)
-                assert min(x0, y0) >= 0 and max(x1, y1) <= kit.SIZE, (rec["title"], styled)
-                checked += 1
+    for rec in _records():
+        for styled in (False, True):
+            svg = image_release.render(rec, rec["skus"][0], styled=styled)
+            assert sheet_extent.reach(svg), rec["title"]
+            x0, y0, x1, y1 = sheet_extent.reach(svg)
+            assert min(x0, y0) >= 0 and max(x1, y1) <= kit.SIZE, (rec["title"], styled)
+            checked += 1
     assert checked >= 56
 
 
@@ -181,11 +184,10 @@ def test_a_set_shows_as_many_items_as_its_record_says(title):
 
 def test_every_label_is_still_printed():
     labels = {}
-    for recs in _pouches().values():
-        for rec in recs:
-            if rec["drawing"].get("label"):
-                labels[rec["title"]] = rec["drawing"]["label"]
-                assert f">{rec['drawing']['label']}</text>" in _svg(rec, rec["skus"][0])
+    for rec in _records():
+        if rec["drawing"].get("label"):
+            labels[rec["title"]] = rec["drawing"]["label"]
+            assert f">{rec['drawing']['label']}</text>" in _svg(rec, rec["skus"][0])
     assert len(labels) >= 8, labels
 
 
@@ -197,11 +199,11 @@ def test_the_salt_prints_its_name_and_its_weight():
 
 def test_each_color_is_painted_in_its_own_hex():
     seen = 0
-    for ptype in ("Wash Bag", "Make-Up Bag"):
-        for rec in _pouches()[ptype]:
-            for sku in rec["skus"]:
-                swatch = export.drawing_spec(rec, sku)["swatch"]
-                if swatch["pattern"] == "solid":
-                    assert re.search(rf'<path[^>]* fill="{swatch["hex"]}"', _svg(rec, sku)), sku
-                    seen += 1
+    for rec in _records("Wash Bag", "Make-Up Bag"):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        for sku in rec["skus"]:
+            swatch = export.drawing_spec(rec, sku)["swatch"]
+            if swatch["pattern"] == "solid":
+                assert re.search(rf'<path[^>]* fill="{swatch["hex"]}"', _svg(rec, sku)), sku
+                seen += 1
     assert seen >= 16
