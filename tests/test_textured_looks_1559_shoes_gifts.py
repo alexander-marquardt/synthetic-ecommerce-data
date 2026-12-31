@@ -105,6 +105,7 @@ def test_red_laces_are_drawn_in_the_named_color():
 def test_a_lipsticks_shade_shows_on_its_bullet_and_its_carton():
     seen = 0
     for rec in _templates(("Lipstick", "lipstick")):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             shade = export.drawing_spec(rec, sku)["swatch"]["hex"]
             assert _svg(rec, sku).count(f'fill="{shade}"') >= 2, (rec["title"], shade)
