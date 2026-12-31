@@ -20,6 +20,9 @@ part is marked ``part-<part>`` and the light and stitching on it ``part-<part>-o
 
 from __future__ import annotations
 
+import re
+from collections.abc import Callable
+
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     Fill,
@@ -331,10 +334,17 @@ def pants(
 
 def _shifted(d: str, by: float) -> str:
     """``d`` moved ``by`` to the right."""
-    return " ".join(
-        f"{t[: len(t) - len(t.lstrip('MLCQ'))]}{float(t.lstrip('MLCQ').split(',')[0]) + by:g},{t.split(',')[1]}" if "," in t else t
-        for t in d.split()
-    )
+    return _across(d, lambda x: x + by)
+
+
+def _slim(d: str, share: float) -> str:
+    """``d`` at ``share`` of its width, about the sheet's middle line."""
+    return _across(d, lambda x: round(200 + (x - 200) * share, 1))
+
+
+def _across(d: str, move: Callable[[float], float]) -> str:
+    """``d`` with each point's x moved."""
+    return re.sub(r"(-?[\d.]+),", lambda m: f"{move(float(m[1])):g},", d)
 
 
 # --------------------------------------------------------------------------
@@ -481,7 +491,7 @@ def vest(
     crop = style == "crop"
     top, hem = (118, 336) if crop else (92, 348)
     low = 170 if v else 148 if not crop else 160
-    half, foot = (150, 154) if crop else (134, 150 if v else 142)
+    half, foot = (150, 154) if crop else (124, 138 if v else 130)
     front = f"L200,{low}" if v else f"Q200,{low + 30}"
     neck_l = f"M{200 - half * 0.62:g},{top:g} "
     body = (
@@ -532,11 +542,12 @@ def _folds(x0: float, x1: float, y0: float, y1: float) -> list[str]:
 # --------------------------------------------------------------------------
 
 #: length -> (the hem's y, the bodice's half-width, the waist's y and half-width, the hem's
-#: half-width). A mini is short for its width, so it is drawn wider on the sheet.
+#: half-width). Each fills the sheet's height, so a longer one is drawn slimmer. A slip keeps the
+#: proportions of a dress, and so covers less than half the sheet (its named floor, gen#1200).
 SLIP_CUTS = {
-    "mini": (334, 130, 180, 124, 171),
-    "midi": (346, 118, 174, 112, 165),
-    "full": (358, 110, 164, 104, 160),
+    "mini": (344, 96, 172, 90, 136),
+    "midi": (351, 80, 156, 73, 116),
+    "full": (358, 68, 142, 61, 102),
 }
 
 
@@ -599,41 +610,44 @@ def shapewear(
     if kind in ("bodysuit", "bra_friendly"):
         plunge = kind == "bra_friendly"
         neck = "Q132,140 200,206 Q268,140 296,70" if plunge else "Q142,120 200,122 Q258,120 276,70"
+        k = 0.7  # a bodysuit is half as wide as it is long
         a, b = (104, 296) if plunge else (124, 276)
         body = (
             f"M{a},70 {neck} Q312,102 344,116 Q340,180 324,210 Q334,248 350,282 Q276,298 240,348 Q200,354 160,348 "
             f"Q124,298 50,282 Q66,248 76,210 Q60,180 56,116 Q88,102 {a},70 Z"
         )
         back = "M64,116 Q200,56 336,116 L330,158 L70,158 Z" if not plunge else "M64,116 Q200,80 336,116 L322,214 L78,214 Z"
+        body, back = _slim(body, k), _slim(back, k)
         out += [
-            *(strap(x0, 32, x1, 78, 15, fill, paint) for x0, x1 in ((a + 10, a + 5), (b - 10, b - 5))),
-            _path("M350,282 Q294,314 244,348 L156,348 Q106,314 50,282 Z", inside(fill), 2.2),
+            *(strap(200 + (x - 200) * k + d, 32, 200 + (x - 200) * k + d / 2, 78, 12, fill, paint) for x, d in ((a + 8, 3), (b - 8, -3))),
+            _path(_slim("M350,282 Q294,314 244,348 L156,348 Q106,314 50,282 Z", k), inside(fill), 2.2),
             _path(back, inside(fill), 2.0),
             *care_label(200, 90 if not plunge else 104),
             *cloth(body, paint),
-            _highlight("M74,132 Q80,186 92,210 Q82,244 74,266", 7, 0.36),
-            _dim("M344,116 Q340,180 324,210 Q334,248 350,282 L308,292 Q298,248 292,210 Q306,180 308,102 Z", 0.09),
-            stitched("M57,276 Q130,292 166,344 M343,276 Q270,292 234,344", fill, 1.5),
-            *edge(f"M{a},70 {neck} M50,282 Q124,298 160,348 M350,282 Q276,298 240,348", fill),
+            _highlight(_slim("M74,132 Q80,186 92,210 Q82,244 74,266", k), 7, 0.36),
+            _dim(_slim("M344,116 Q340,180 324,210 Q334,248 350,282 L308,292 Q298,248 292,210 Q306,180 308,102 Z", k), 0.09),
+            stitched(_slim("M57,276 Q130,292 166,344 M343,276 Q270,292 234,344", k), fill, 1.5),
+            *edge(_slim(f"M{a},70 {neck} M50,282 Q124,298 160,348 M350,282 Q276,298 240,348", k), fill),
             # the popper gusset
-            _line("M166,328 Q200,336 234,328", 1.8, "", seam(fill)),
-            *(f'<circle cx="{x}" cy="{y}" r="3.2" fill="#d8dade" stroke="{INK}" stroke-width="1.1"/>' for x, y in ((184, 339), (200, 341), (216, 339))),
+            _line(_slim("M166,328 Q200,336 234,328", k), 1.8, "", seam(fill)),
+            *(f'<circle cx="{x}" cy="{y}" r="3.2" fill="#d8dade" stroke="{INK}" stroke-width="1.1"/>' for x, y in ((189, 339), (200, 341), (211, 339))),
         ]  # fmt: skip
-        panel, y0, y1, reach = "M108,100 Q138,210 88,288", 150 if not plunge else 216, 314, 106
+        panel, y0, y1, reach = _slim("M108,100 Q138,210 88,288", k), 150 if not plunge else 216, 314, 106 * k
     elif kind == "shorts":
-        body = "M66,40 Q200,54 334,40 Q352,110 364,190 L368,338 Q290,350 222,342 Q216,262 200,238 Q184,262 178,342 Q110,350 32,338 L36,190 Q48,110 66,40 Z"
+        k = 0.88
+        body = _slim("M66,40 Q200,54 334,40 Q352,110 364,190 L368,338 Q290,350 222,342 Q216,262 200,238 Q184,262 178,342 Q110,350 32,338 L36,190 Q48,110 66,40 Z", k)
         out += [
-            _path("M68,42 Q200,24 332,42 L332,64 L68,64 Z", inside(fill), 2.2),
+            _path(_slim("M68,42 Q200,24 332,42 L332,64 L68,64 Z", k), inside(fill), 2.2),
             *care_label(200, 37),
             *cloth(body, paint),
-            _highlight("M74,96 Q56,150 54,222 L52,296", 7, 0.36),
-            _dim("M222,342 Q216,262 200,238 Q232,250 252,345 Z", 0.12),
-            _dim("M334,60 Q352,120 364,190 L368,338 L336,344 Q338,190 308,60 Z", 0.08),
-            *edge("M178,342 Q184,262 200,238 Q216,262 222,342", fill),
-            stitched("M34,324 Q110,336 178,328 M222,328 Q290,336 366,324", fill),
-            *waistband(66, 334, 40, 36, 7, fill, paint, True, 7),
+            _highlight(_slim("M74,96 Q56,150 54,222 L52,296", k), 7, 0.36),
+            _dim(_slim("M222,342 Q216,262 200,238 Q232,250 252,345 Z", k), 0.12),
+            _dim(_slim("M334,60 Q352,120 364,190 L368,338 L336,344 Q338,190 308,60 Z", k), 0.08),
+            *edge(_slim("M178,342 Q184,262 200,238 Q216,262 222,342", k), fill),
+            stitched(_slim("M34,324 Q110,336 178,328 M222,328 Q290,336 366,324", k), fill),
+            *waistband(82, 318, 40, 36, 7, fill, paint, True, 6),
         ]  # fmt: skip
-        panel, y0, y1, reach = "M112,88 Q92,190 104,344", 80, 238, 128
+        panel, y0, y1, reach = _slim("M112,88 Q92,190 104,344", k), 80, 238, 128 * k
     else:
         strapped = fill.detail is not None and fill.detail[0] == "straps"
         brief, _ = _brief("strapped_brief" if strapped else "shape_brief", fill, paint, "", True)
@@ -658,51 +672,71 @@ def shapewear(
 
 #: The share of the cloth's own color that tights show, by denier: a low one is near sheer.
 DENIER_OPACITY = {"10": 0.42, "15": 0.5, "20": 0.6, "40": 0.78, "60": 0.9, "100": 1.0}
-#: The left leg, laid flat from the waist to a foot turned out to the side.
-_LEG = "M66,82 L200,90 L200,150 Q196,232 184,300 Q187,332 178,350 Q172,356 158,355 L56,355 Q28,354 28,335 Q30,316 58,311 Q94,304 98,282 Q90,204 62,138 Q58,106 66,82 Z"
+#: The left leg of the tights in a pack, long and slim as they lie before they are worn: from the
+#: hip to an ankle a third as wide, and a foot turned out. The pair is over three waists long.
+_LEG = "M155,84 L200,87 L200,142 Q196,200 188,240 Q183,276 181,306 Q182,322 178,333 Q175,340 166,340 L132,340 Q117,340 117,330 Q117,322 131,319 Q152,315 155,300 Q155,268 152,236 Q147,186 149,136 Q149,104 155,84 Z"
+
+
+def _pack_card(fill: Fill) -> list[str]:
+    """The flat pack tights are sold in: a card with a slot to hang it by, in a tone the cloth
+    stands out from."""
+    card = "#efe8dc" if is_dark(fill) else "#66758a"
+    front = "M90,28 L310,28 Q322,28 322,40 L322,346 Q322,358 310,358 L90,358 Q78,358 78,346 L78,40 Q78,28 90,28 Z"
+    return [
+        _path(front, card, 3.0),
+        _over(front, f"url(#{_LIGHT})"),
+        _path("M178,37 L222,37 Q227,37 227,41 Q227,45 222,45 L178,45 Q173,45 173,41 Q173,37 178,37 Z", "#fbfaf6", 1.6),
+    ]
+
+
+def _pack_film() -> list[str]:
+    """The clear film over the pack: its sealed edge and its gloss."""
+    return [
+        _line("M88,52 L312,52 M88,350 L312,350", 1.2, ' stroke-opacity=".45" stroke-dasharray="2 3"'),
+        '<path d="M92,56 L136,56 L92,178 Z" fill="#ffffff" fill-opacity=".34" stroke="none"/>',
+        '<path d="M308,212 L308,300 L272,346 L256,346 Z" fill="#ffffff" fill-opacity=".22" stroke="none"/>',
+        _highlight("M313,62 L313,150", 4, 0.5),
+    ]
 
 
 def tights(
     paint: str, fill: Fill, label: str | None, denier: str = "20", finish: str = "sheer", control: str = "no"
 ) -> list[str]:
-    """Tights laid flat, both legs down to their reinforced toes and heels: a deep waistband, and
-    the light through a low denier. A control top is a denser panel, and a fleece lining shows at
-    the turned waist."""
+    """Tights in the flat, clear-fronted pack they are sold in, which shows them whole: long slim
+    legs from an elastic waistband to reinforced heels and toes, the tissue seen through a low denier.
+    A control top is a denser panel over the hips, and a fleece lining shows at the turned waist.
+    Out of a pack their outline would cover about a quarter of the sheet."""
     knit, web = weave("jersey", fill)
     both = (_LEG, _mirror(_LEG))
-    legs = [_g("leg", cloth(d, paint, web, width=2.6)) for d in both]
-    toe = "M72,307 Q66,332 74,355 L56,355 Q28,354 28,335 Q30,316 58,311 Z"
-    heel = "M185,310 Q186,334 178,350 Q172,356 158,355 L142,355 Q148,326 185,310 Z"
-    folds = "M98,286 Q138,300 184,284 Q142,312 94,298 Z M86,214 Q126,228 162,218 Q124,240 89,224 Z"
+    legs = [_g("leg", cloth(d, paint, web, width=2.2)) for d in both]
+    toe = "M139,317 Q134,328 140,340 L132,340 Q117,340 117,330 Q117,322 131,319 Z"
+    heel = "M181,312 Q182,322 178,333 Q175,340 166,340 L160,340 Q164,320 181,312 Z"
     out = [
-        _light(_LIGHT, 0.4, 0.3), *knit, _shadow(200, 356, 150),
-        # the paper seen through the knit
+        _light(_LIGHT, 0.4, 0.3), *knit, _shadow(200, 358, 120), *_pack_card(fill),
+        # the white tissue inside, so a sheer pair keeps its own color on any card
         *(_path(d, "#f6f3ee", 0) for d in both),
         f'<g opacity="{DENIER_OPACITY.get(str(denier), 0.6):g}">{"".join(legs)}</g>',
-        *(_line(d, 2.4) for d in both),
-        *(_dim(x, 0.13) for d in (toe, heel) for x in (d, _mirror(d))),
-        *(_dim(x, 0.08) for x in (folds, _mirror(folds))),
-        _dim("M200,150 Q204,232 216,300 L234,300 Q238,240 232,190 Q222,164 200,150 Z", 0.1),
-        _highlight("M86,122 Q108,200 116,280", 8, 0.34),
-        _highlight("M302,130 Q288,200 282,280", 6, 0.24),
-        _highlight("M96,326 Q116,320 138,324", 5, 0.26),
-        _line("M200,96 L200,150", 1.8, "", seam(fill)),
-        stitched("M195,96 L195,148 M205,96 L205,148", fill, 1.0),
+        *(_line(d, 2.2) for d in both),
+        *(_dim(x, 0.18) for d in (toe, heel) for x in (d, _mirror(d))),
+        _dim("M200,142 Q196,200 188,240 Q183,276 181,306 L174,306 Q176,250 184,190 Z", 0.12),
+        _dim("M251,136 Q253,186 248,236 Q245,268 245,300 L235,300 Q236,240 238,150 Z", 0.12),
+        _highlight("M161,116 Q159,190 164,290", 5, 0.34),
+        _highlight("M216,150 Q221,220 227,290", 4, 0.26),
+        _line("M200,90 L200,142", 1.5, "", seam(fill)),
+        stitched("M196,92 L196,140 M204,92 L204,140", fill, 0.9),
         *(x for d in both for x in edge(d, fill, 1.1)),
-        *(_line(x, 1.5, "", seam(fill)) for d in ("M72,307 Q66,332 74,355", "M185,310 Q148,326 142,355") for x in (d, _mirror(d))),
     ]  # fmt: skip
     if control == "yes":
-        panel = "M66,80 Q200,98 334,80 Q342,106 339,134 Q270,152 200,150 Q130,152 61,134 Q58,106 66,80 Z"
+        panel = "M154,84 L246,84 Q251,106 251,140 Q226,148 200,146 Q174,148 149,140 Q149,106 154,84 Z"
         ribs, ribbed = weave("rib", fill)
-        out += [*ribs, _g("control-panel", [_dim(panel, 0.2), _over(panel, ribbed), _line("M61,134 Q130,152 200,150 Q270,152 339,134", 1.8, "", seam(fill))])]
+        out += [*ribs, _g("control-panel", [_dim(panel, 0.2), _over(panel, ribbed), _line("M149,140 Q174,148 200,146 Q226,148 251,140", 1.6, "", seam(fill))])]
+    lining = "M158,63 Q200,52 242,63 L241,72 Q200,82 159,72 Z"
     if finish == "fleece":
         pile, fleecy = weave("fleece", fill)
-        lining = "M72,46 Q200,24 328,46 L326,60 Q200,78 74,60 Z"
-        out += [*pile, _path(lining, _tint(fill.base, 0.45), 2.0), _over(lining, fleecy), *(_over(d, fleecy) for d in both)]
+        out += [*pile, _path(lining, _tint(fill.base, 0.45), 1.8), _over(lining, fleecy), *(_over(d, fleecy) for d in both)]
     else:
-        out.append(_path("M73,48 Q200,30 327,48 L327,62 L73,62 Z", inside(fill), 2.0))
-    out += care_label(200, 41)
-    return [*out, *waistband(70, 330, 48, 34, 8, fill, paint, True, 4)]
+        out.append(_path(lining, inside(fill), 1.8))
+    return [*out, *waistband(157, 243, 63, 23, 4, fill, paint, True, 2), *_pack_film()]
 
 
 # --------------------------------------------------------------------------
@@ -710,33 +744,85 @@ def tights(
 # --------------------------------------------------------------------------
 
 #: length -> (the hem's y, the body's half-width, the hem's half-width)
-GOWN_CUTS = {"short": (316, 104, 122), "knee": (338, 98, 116), "full": (358, 90, 106)}
+GOWN_CUTS = {"short": (316, 104, 122), "knee": (342, 92, 110), "full": (358, 82, 98)}
+
+
+def _hood(top: float, v: float, fill: Fill, paint: str, web: str) -> list[str]:
+    """A hood, up, above shoulders at ``top``: its crown in two halves on a center seam, and the
+    hollow of it in the opening, whose bound edge runs on down the front to ``v``."""
+    shell = f"M126,{top + 10} Q104,{top - 52} 142,46 Q168,26 200,26 Q232,26 258,46 Q296,{top - 52} 274,{top + 10} Q240,{top + 36} 200,{top + 40} Q160,{top + 36} 126,{top + 10} Z"
+    rim = f"M200,42 Q142,44 143,{top - 20} Q144,{top + 8} 162,{top + 30} L180,{v + 14:g} L204,{v + 14:g} L238,{top + 30} Q256,{top + 8} 257,{top - 20} Q258,44 200,42 Z"
+    hollow = f"M200,56 Q157,58 157,{top - 20} Q158,{top + 4} 174,{top + 24} L189,{v:g} L195,{v:g} L226,{top + 24} Q242,{top + 4} 243,{top - 20} Q243,58 200,56 Z"
+    deep = f"M200,56 Q157,58 157,{top - 20} Q158,{top + 4} 174,{top + 24} L180,{top + 36} Q170,{top - 8} 176,{top - 26} Q182,78 214,74 Q236,74 242,{top - 34} Q236,58 200,56 Z"
+    return [_g("hood", [
+        *cloth(shell, paint, web),
+        _dim(f"M258,46 Q296,{top - 52} 274,{top + 10} Q258,{top + 24} 240,{top + 30} Q268,{top - 40} 236,34 Z", 0.12),
+        _highlight(f"M130,{top - 8} Q120,{top - 48} 146,58", 6, 0.36),
+        *edge(shell, fill),
+        # the seam over the crown, and on down the back inside
+        _line("M200,27 L200,42", 2.0, "", seam(fill)),
+        *cloth(rim, paint, web, width=2.4),
+        _path(hollow, inside(fill), 2.2),
+        _dim(hollow, 0.12), _dim(deep, 0.2),
+        _line(f"M200,57 Q203,{top - 20} 200,{top + 14}", 2.0, "", seam(fill)),
+        stitched(f"M195,59 Q198,{top - 20} 195,{top + 12} M205,59 Q208,{top - 20} 205,{top + 12}", fill, 1.0),
+        stitched(f"M200,49 Q149,51 150,{top - 20} Q151,{top + 6} 168,{top + 27} L184,{v + 4:g} M200,49 Q250,51 250,{top - 20} Q249,{top + 6} 232,{top + 27} L200,{v + 4:g}", fill, 1.2),
+        *care_label(200, top + 18),
+        *edge(rim, fill, 1.1),
+    ])]  # fmt: skip
+
+
+def _poncho(paint: str, fill: Fill, fabric: str) -> list[str]:
+    """A hooded towel poncho laid flat: one wide square of cloth to pull on, with no sleeves, no
+    front opening and no belt, its sides open for the arms above two short seams."""
+    defs, web = weave(fabric, fill)
+    body = "M134,112 Q92,122 42,132 Q32,134 31,146 L28,338 Q200,356 372,338 L369,146 Q368,134 358,132 Q308,122 266,112 Z"
+    arm = "M42,132 Q32,134 31,146 L29,244 Q42,196 46,133 Z"
+    border = "M29,306 Q200,324 371,306 L372,338 Q200,356 28,338 Z"
+    out = [
+        _light(_LIGHT, 0.32, 0.28), *defs, _shadow(200, 354, 150),
+        *cloth(body, paint, web),
+        *_folds(48, 352, 170, 306),
+        _highlight("M62,150 Q56,210 58,282", 7, 0.34),
+        *edge("M31,146 L28,338 M369,146 L372,338", fill),
+    ]  # fmt: skip
+    for d in (arm, _mirror(arm)):  # the open side an arm goes through
+        out += [_path(d, inside(fill), 2.0), _dim(d, 0.12)]
+    out += [
+        *(stitched(d, fill) for d in ("M53,134 Q49,200 35,252 L34,304", "M347,134 Q351,200 365,252 L366,304")),
+        *cloth(border, paint, web, width=2.0),
+        _dim(border, 0.07),
+        stitched("M31,314 Q200,332 369,314", fill),
+    ]
+    return [*out, *_hood(112, 172, fill, paint, web)]
 
 
 def dressing_gown(
-    paint: str, fill: Fill, label: str | None, length: str = "knee", hood: str = "no", belt: str = "yes", fabric: str = ""
+    paint: str, fill: Fill, label: str | None, length: str = "knee", hood: str = "no", belt: str = "yes", fabric: str = "", style: str = ""
 ) -> list[str]:
     """A dressing gown laid flat, wrapped right over left: wide sleeves with turned cuffs, a shawl
-    collar, two patch pockets, a tie belt, and a hood where the record has one."""
+    collar, two patch pockets and a tie belt. One with a hood has it up, over a plain wrap front, in
+    place of the collar; a poncho (:func:`_poncho`) is pulled on."""
+    if style == "poncho":
+        return _poncho(paint, fill, _word(fabric))
+    hooded = hood == "yes"
     hem, half, foot = GOWN_CUTS.get(_word(length), GOWN_CUTS["knee"])
     defs, web = weave(_word(fabric), fill)
-    top = 74 if hood == "yes" else 44
+    top = 112 if hooded else 44
+    arm = 0.86 if hooded else 1.0  # the share of a sleeve left below a hood
     tie = top + (hem - top) * 0.46
     satin = _word(fabric) == "satin"
-    sleeve = f"M{202 - half * 0.72:g},{top + 2} Q{200 - half - 12},{top + 10} {200 - half - 26},{top + 48} L32,{top + 168} Q52,{top + 188} 92,{top + 190} L{204 - half},{top + 96} Z"
-    cuff = f"M32,{top + 168} Q52,{top + 188} 92,{top + 190} L98,{top + 166} Q62,{top + 162} 43,{top + 146} Z"
+    sleeve = f"M{202 - half * 0.72:g},{top + 2} Q{200 - half - 12},{top + 10} {200 - half - 26},{top + 48 * arm:g} L30,{top + 168 * arm:g} Q50,{top + 188 * arm:g} 92,{top + 190 * arm:g} L{204 - half},{top + 100 * arm:g} Z"
+    cuff = f"M30,{top + 168 * arm:g} Q50,{top + 188 * arm:g} 92,{top + 190 * arm:g} L98,{top + 166 * arm:g} Q62,{top + 162 * arm:g} 42,{top + 146 * arm:g} Z"
     body = f"M{200 - half * 0.74:g},{top} L{200 + half * 0.74:g},{top} Q{200 + half},{top + 14} {200 + half},{top + 70} Q{200 + half - 4},{tie:g} {200 + half + 2},{tie + 30:g} L{200 + foot},{hem - 6} Q200,{hem + 8} {200 - foot},{hem - 6} L{198 - half},{tie + 30:g} Q{204 - half},{tie:g} {200 - half},{top + 70} Q{200 - half},{top + 14} {200 - half * 0.74:g},{top} Z"
     v = tie - 8
     out = [_light(_LIGHT, 0.44 if satin else 0.32, 0.34 if satin else 0.28), *defs, _shadow(200, hem + 4, 130)]
     for d, c in ((sleeve, cuff), (_mirror(sleeve), _mirror(cuff))):
         out.append(_g("sleeve", [*cloth(d, paint, web), *cloth(c, paint, web, width=2.2), _dim(c, 0.06)]))
     out += [
-        _dim(f"M{200 - half - 26},{top + 48} L{200 - half - 34},{top + 150} L{206 - half},{top + 98} Z", 0.08),
-        _highlight(f"M{196 - half - 14},{top + 46} L58,{top + 136} M{200 + half + 16},{top + 52} L330,{top + 130}", 6, 0.34),
+        _dim(f"M{200 - half - 26},{top + 48} L{200 - half - 34},{top + 150 * arm:g} L{206 - half},{top + 98} Z", 0.08),
+        _highlight(f"M{196 - half - 14},{top + 46} L58,{top + 136 * arm:g} M{200 + half + 16},{top + 52} L330,{top + 130 * arm:g}", 6, 0.34),
     ]
-    if hood == "yes":
-        shell = f"M128,{top + 6} Q118,34 200,32 Q282,34 272,{top + 6} Q262,{top + 40} 200,{top + 56} Q138,{top + 40} 128,{top + 6} Z"
-        lining = f"M146,{top + 4} Q142,50 200,48 Q258,50 254,{top + 4} Q240,{top + 34} 200,{top + 42} Q160,{top + 34} 146,{top + 4} Z"
     out += [
         *cloth(body, paint, web),
         *_folds(200 - half, 200 + half, tie + 26, hem),
@@ -746,14 +832,15 @@ def dressing_gown(
         *edge(f"M179,{tie:g} L167,{hem}", fill),
         # the back of the neck, inside the collar
         _path(f"M{200 - half * 0.42:g},{top} L{200 + half * 0.42:g},{top} L186,{v:g} L180,{v:g} Z", inside(fill), 2.0),
-        *([] if hood == "yes" else care_label(200, top + 6)),
+        *([] if hooded else care_label(200, top + 6)),
     ]
-    collar = f"M{200 - half * 0.42:g},{top - 6} Q{200 - half * 0.76:g},{top} {200 - half * 0.72:g},{top + 26} Q{200 - half * 0.5:g},{(top + v) / 2 + 10:g} 180,{v + 10:g} L198,{v - 10:g} Q{200 - half * 0.16:g},{(top + v) / 2:g} {200 - half * 0.42:g},{top - 6} Z"
-    over = f"M{200 + half * 0.42:g},{top - 6} Q{200 + half * 0.76:g},{top} {200 + half * 0.72:g},{top + 26} Q{200 + half * 0.5:g},{(top + v) / 2 + 14:g} 196,{v + 10:g} L172,{v + 10:g} Q{200 + half * 0.1:g},{(top + v) / 2:g} {200 + half * 0.42:g},{top - 6} Z"
-    if hood == "yes":
-        out.append(_g("hood", [*cloth(shell, paint, web), _path(lining, inside(fill), 2.0), _dim(lining, 0.1), *care_label(200, top - 6), *edge(shell, fill)]))
-    for d in (collar, over):
-        out += [*cloth(d, paint, web, width=2.4), _dim(d, 0.06), *edge(d, fill)]
+    if hooded:
+        out += _hood(top, v, fill, paint, web)
+    else:
+        collar = f"M{200 - half * 0.42:g},{top - 6} Q{200 - half * 0.76:g},{top} {200 - half * 0.72:g},{top + 26} Q{200 - half * 0.5:g},{(top + v) / 2 + 10:g} 180,{v + 10:g} L198,{v - 10:g} Q{200 - half * 0.16:g},{(top + v) / 2:g} {200 - half * 0.42:g},{top - 6} Z"
+        over = f"M{200 + half * 0.42:g},{top - 6} Q{200 + half * 0.76:g},{top} {200 + half * 0.72:g},{top + 26} Q{200 + half * 0.5:g},{(top + v) / 2 + 14:g} 196,{v + 10:g} L172,{v + 10:g} Q{200 + half * 0.1:g},{(top + v) / 2:g} {200 + half * 0.42:g},{top - 6} Z"
+        for d in (collar, over):
+            out += [*cloth(d, paint, web, width=2.4), _dim(d, 0.06), *edge(d, fill)]
     y = tie + (hem - tie) * 0.34
     deep = min(54.0, (hem - y) * 0.62)
     for x0 in (200 - half * 0.86, 200 + half * 0.36):

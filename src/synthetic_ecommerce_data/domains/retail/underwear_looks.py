@@ -63,6 +63,9 @@ def params(rec: dict) -> dict[str, str]:
     ptype, shape = rec.get("product_type", ""), rec.get("drawing", {}).get("shape", "")
     if shape == "bra":
         return bra(rec)
+    if shape == "dressing_gown":
+        words = f"{rec.get('title', '')} {rec.get('description', '')}".lower()
+        return {"style": "poncho"} if "poncho" in words else {}
     if ptype not in FABRIC_TYPES or shape not in ("knickers", "vest", "slip"):
         return {}
     fabric = _attribute(rec, "fabric").lower().replace(" ", "_").replace("-", "_")
