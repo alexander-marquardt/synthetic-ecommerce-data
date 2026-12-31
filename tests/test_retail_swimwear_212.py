@@ -187,6 +187,26 @@ def test_the_drawing_shows_the_marks_its_record_states(key: str, row) -> None:
     assert _marks(row) == _expected(row)
 
 
+@pytest.mark.parametrize("base", ["#2f2f35", "#f4f1ea"])
+def test_every_drawing_is_whole_on_a_dark_and_on_a_pale_cloth(base: str) -> None:
+    """No element is missing a color or a point, and none has a weave it does not define."""
+    assert ALL
+    for _, row in ALL:
+        fill = kit.Fill("solid", base, "#d8dce8", "#f2d14b")
+        svg = kit.render(row.shape, fill, params=dict(row.params))
+        assert "None" not in svg and "nan" not in svg, row.code
+        assert set(re.findall(r"url\(#([^)]+)\)", svg)) <= set(re.findall(r' id="([^"]+)"', svg))
+
+
+def test_a_seam_shows_on_a_dark_and_on_a_pale_cloth() -> None:
+    """The thread is lighter than a dark cloth and darker than a pale one."""
+    for base, lighter in (("#2f2f35", True), ("#f4f1ea", False)):
+        svg = kit.render("swimsuit", kit.Fill("solid", base, "#ffffff", "#ffffff"))
+        threads = re.findall(r'<path [^>]*stroke="(#[0-9a-f]{6})"[^>]*stroke-dasharray="4 3"', svg)
+        assert threads
+        assert {_light(t) > _light(base) for t in threads} == {lighter}, base
+
+
 def test_every_param_axis_changes_the_drawing() -> None:
     """Two readings of one axis draw differently, so a style's param is not decoration."""
     pairs = [
