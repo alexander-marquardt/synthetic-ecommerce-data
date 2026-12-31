@@ -62,7 +62,6 @@ def _jars() -> dict[str, list[dict]]:
 def _records(ptype: str) -> list[dict]:
     recs = _jars()[ptype]
     assert recs, f"no built template of {ptype}"
-    assert all(r["skus"] for r in recs), ptype
     return recs
 
 
@@ -83,6 +82,7 @@ def test_the_seven_types_are_the_only_ones_drawn_in_the_shape():
 def test_every_sku_is_textured_and_fills_half_the_product_area(ptype):
     short, checked = [], 0
     for rec in _records(ptype):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             got = pf.measure(_svg(rec, sku).encode(), pf.TURN_AREA)
             checked += 1
@@ -97,6 +97,7 @@ def test_every_picture_stays_on_the_sheet_and_clear_of_its_brands_logo(ptype):
     looks = 0
     for rec in _records(ptype):
         style = house_styles.HOUSE_STYLES[rec["brand"]]
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             assert export.drawing_spec(rec, sku)["params"]["look"], rec["title"]
             assert sheet_extent.overrun(_svg(rec, sku)) == 0, sku["sku"]
@@ -151,6 +152,7 @@ def test_the_color_and_the_label_still_show_and_each_size_has_its_own_scale(ptyp
     for rec in _records(ptype):
         label, line = rec["drawing"].get("label"), rec["drawing"].get("params", {}).get("line")
         scales = {}
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             svg = _svg(rec, sku)
             base = image_release.colorway_drawing(rec, sku)["base"]
