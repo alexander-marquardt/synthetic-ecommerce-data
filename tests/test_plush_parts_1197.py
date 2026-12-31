@@ -215,3 +215,30 @@ def test_every_toy_a_title_can_name_has_a_drawing():
     for (ptype, _), rows in toy_looks.TOYS.items():
         toys = kit_soft_toys.TOYS if ptype == "Soft Toy" else kit_bath_toys.TOYS
         assert rows and rows[-1][0] == "" and {toy for _, toy in rows} <= set(toys), ptype
+
+
+def test_each_cloth_has_marks_of_its_own_kind_and_more_shade_than_light():
+    part = kit_plush_parts.oval(200, 200, 90, 90)
+    #: What one mark of the cloth is written with: a brushed hair, a V, a rib and a cross thread.
+    kinds = {"plush": " q", "fur": " q", "knit": " l", "cord": " L", "cotton": " v"}
+    for cloth, sign in kinds.items():
+        shade, light = kit_plush_parts.sewn(part, "#8fb8de", "#8fb8de", cloth)[1:-1]
+        assert sign in shade.split('"')[1], cloth
+        if sign == " q":
+            assert shade.count("M") > 1.5 * light.count("M"), cloth
+
+
+def test_a_tummy_is_short_in_the_pile_on_a_fur_toy_and_in_the_toys_cloth_on_any_other():
+    part = kit_plush_parts.oval(200, 200, 60, 60)
+
+    def patch(cloth: str) -> list[str]:
+        return kit_soft_toys._Cloth("#8fb8de", "#8fb8de", cloth).patch(part)
+
+    assert patch("fur") == patch("plush")
+    assert patch("knit") != patch("plush")
+
+
+def test_the_star_has_one_seam_to_each_of_its_five_valleys():
+    star = kit_soft_toys.star(kit_soft_toys._Cloth("#8fb8de", "#8fb8de", "cotton"))
+    seams = next(el for el in star if 'stroke-width="2.4"' in el)
+    assert seams.split('"')[1].count("M") == 5

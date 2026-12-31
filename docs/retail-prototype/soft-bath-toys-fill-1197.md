@@ -9,7 +9,7 @@ flat drawing until their own slices.
 | --- | --- | --- | --- | --- |
 | Soft Toy | bird | a round owl, a flat owl with long wings and a loop, a small bird with a crinkly tummy, a duckling, a seagull | 24% | 54% to 71% |
 | Soft Toy | cat | a floppy cat, a lion mascot in a cap, a beast in a velvet cape, a ghost's cat with glowing eyes | 25% | 63% to 71% |
-| Soft Toy | dinosaur | a big-footed one with soft spines, a long-necked one that sits on weighted feet | 19% | 57% to 60% |
+| Soft Toy | dinosaur | a big-footed one with soft spines, a long-necked one that sits on weighted feet | 19% | 57% to 59% |
 | Soft Toy | star | a squashy star with a stitched face | 21% | 57% |
 | Soft Toy | whale | a long whale with a ribbed belly and a stitched smile | 27% | 55% to 56% |
 | Bath Toy | bird | a bath duck; four nesting cups, a bird molded on each | 24% | 58% to 62% |
