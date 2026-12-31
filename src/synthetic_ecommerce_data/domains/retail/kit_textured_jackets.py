@@ -16,6 +16,8 @@ What a record states is marked for a test to read back: each ``pocket``, the col
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from synthetic_ecommerce_data.domains.retail import kit_jacket_parts as j
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW_DETAIL,
@@ -72,9 +74,9 @@ def bomber_jacket(
     if quilt == "diamond":
         out += [j.diamonds(d, j.seam(color, 0.5), 32) for d in (*j.sides(fit.sleeve()), body)]
     elif quilt == "channel":
-        for y in range(int(fit.pit) + 8, int(fit.hem) - 16, 30):
-            w = fit.side(y)
-            out.append(j.puckers((200 - w, y), (200 + w, y), 10, j.seam(color, 0.45)))
+        for row in range(int(fit.pit) + 8, int(fit.hem) - 16, 30):
+            w = fit.side(row)
+            out.append(j.puckers((200 - w, row), (200 + w, row), 10, j.seam(color, 0.45)))
     if build == "baseball":
         out += _stripes(fit, arm)
     if build == "flight":
@@ -635,7 +637,7 @@ def _cape(paint: str, fill: Fill, cloth: str) -> list[str]:
     return out
 
 
-SHAPES = {
+SHAPES: dict[str, Callable[..., list[str]]] = {
     "bomber_jacket": bomber_jacket, "utility_jacket": utility_jacket, "shacket": shacket,
     "windbreaker": windbreaker, "hoodie": hoodie, "bolero": bolero,
 }  # fmt: skip

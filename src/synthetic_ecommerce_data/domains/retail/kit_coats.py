@@ -21,6 +21,8 @@ stamped the way the length is, so a test reads each back.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from synthetic_ecommerce_data.domains.retail import kit_textured_jackets, kit_textured_puffers
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
@@ -272,7 +274,7 @@ def peacoat(
     return out
 
 
-SHAPES = {
+SHAPES: dict[str, Callable[..., list[str]]] = {
     "trench_coat": trench_coat, "raincoat": raincoat, "parka": parka, "peacoat": peacoat,
 }  # fmt: skip
 SHAPES |= kit_textured_puffers.SHAPES | {

@@ -14,6 +14,8 @@ What a record states is marked for a test to read back: the length on the body (
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from synthetic_ecommerce_data.domains.retail import kit_jacket_parts as j
 from synthetic_ecommerce_data.domains.retail.kit import Fill, _highlight, _line, _path
 from synthetic_ecommerce_data.domains.retail.kit_appliances import _shadow
@@ -261,7 +263,7 @@ def _fleece_front(fit: j.Fit, paint: str, fill: Fill) -> list[str]:
     """A fleece gilet's collar with its deep pile standing over the edge (``pile``), and the smooth
     nylon chest pocket and yoke that are sewn on it."""
     color, tone = fill.base, j.other(fill.base, 0.34)
-    n, y = fit.neck + 3, fit.top - 24
+    n, y = int(fit.neck) + 3, fit.top - 24
     tufts = " ".join(f"Q{x + 3},{y - 7 - (i % 3) * 2} {x + 6},{y - 2 + (i % 2)}" for i, x in enumerate(range(200 - n + 6, 200 + n - 8, 6)))  # fmt: skip
     chest = "M226,142 L282,140 L282,186 L226,188 Z"
     return [
@@ -273,4 +275,4 @@ def _fleece_front(fit: j.Fit, paint: str, fill: Fill) -> list[str]:
     ]  # fmt: skip
 
 
-SHAPES = {"puffer": puffer, "gilet": gilet}
+SHAPES: dict[str, Callable[..., list[str]]] = {"puffer": puffer, "gilet": gilet}

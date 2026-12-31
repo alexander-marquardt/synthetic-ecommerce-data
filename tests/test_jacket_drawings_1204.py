@@ -12,6 +12,7 @@ import hashlib
 import inspect
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -30,7 +31,7 @@ from synthetic_ecommerce_data.domains.retail import kit_textured_jackets as jack
 from synthetic_ecommerce_data.domains.retail import kit_textured_puffers as puffers
 
 PINS = Path(__file__).parent / "data" / "jacket_forms_1204.json"
-SHAPES = puffers.SHAPES | jackets.SHAPES
+SHAPES: dict[str, Callable[..., list[str]]] = {**puffers.SHAPES, **jackets.SHAPES}
 BLUE, NAVY, CREAM = "#2f6db5", "#1d2a4a", "#f4f1ea"
 
 #: Every cut a record can ask for, and the cloths and trims that change what is drawn on it.
