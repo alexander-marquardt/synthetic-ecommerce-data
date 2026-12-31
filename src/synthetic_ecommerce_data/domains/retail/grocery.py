@@ -197,7 +197,7 @@ CHOCOLATE_SHAPES = frozenset(
         "peanut_butter_cups",
     }
 )
-#: What a punnet holds, by the VEG variety (``kit_punnet.PRODUCE``).
+#: What a punnet holds, by the VEG or PEP variety (``kit_punnet.PRODUCE`` or ``MIXED``).
 PUNNET = {
     "Cherry Tomatoes": "tomato",
     "Baby Carrots": "carrot",
@@ -206,7 +206,12 @@ PUNNET = {
     "Green Beans": "bean",
     "Sweet Peppers": "pepper",
     "Baby Spinach": "herb",
-}
+    # PEP's peppers, each in its own color (#1512)
+    "Green Peppers": "green_pepper", "Green Bell Peppers": "green_pepper",
+    "Red Peppers": "pepper", "Red Bell Peppers": "pepper",
+    "Yellow Peppers": "yellow_pepper", "Yellow Bell Peppers": "yellow_pepper",
+    "Mixed Peppers": "mixed_pepper",
+}  # fmt: skip
 #: A wine family's bottle style (``kit_drinks.STYLES``), which its ``wine_bottle`` draws (gen#1127).
 WINE_STYLES = {
     "WRD": "red", "WWH": "white", "WRS": "rose", "WSP": "sparkling", "WCH": "champagne",
