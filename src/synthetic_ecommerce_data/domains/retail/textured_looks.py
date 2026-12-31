@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import pouch_looks
+from synthetic_ecommerce_data.domains.retail import foodbox_looks, pouch_looks
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -34,15 +34,18 @@ BOTTOMS = {
     "jersey": 0.86, "fleece": 0.86, "knit": 0.88, "leather": 0.86, "mesh": 0.86, "paper": 0.84,
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
-PACK_BOTTOMS = {"glass": 0.92}
+PACK_BOTTOMS = {"glass": 0.92} | foodbox_looks.PACK_BOTTOMS
 
 
 def look(rec: dict) -> str | None:
     """The textured look ``rec`` is drawn with, if its category has one. A pouch's is its own
-    product's (:mod:`pouch_looks`)."""
+    product's (:mod:`pouch_looks`). A food's carton, roll or wrapper is in
+    :mod:`foodbox_looks`."""
     shape = rec.get("drawing", {}).get("shape", "")
     if shape == "pouch":
         return pouch_looks.look(rec)
+    if own := foodbox_looks.look(rec):
+        return own
     return LOOKS.get((rec.get("product_type", ""), shape))
 
 
@@ -65,4 +68,4 @@ def drawing(params: dict | None) -> Any:
     )
 
     drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
-    return (drawings | pouch_looks.drawings())[own]
+    return (drawings | pouch_looks.drawings() | foodbox_looks.drawings())[own]
