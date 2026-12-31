@@ -26,13 +26,29 @@ LOOKS = {
     ("Running Shoes", "shoe"): "mesh",
     ("Lipstick", "lipstick"): "satin",
     ("Gift Bag", "gift_bag"): "paper",
+    ("Body Cream", "moisturiser_jar"): "body",
+    ("Eye Cream", "moisturiser_jar"): "eye",
+    ("Face Cream", "moisturiser_jar"): "face",
+    ("Foot Cream", "moisturiser_jar"): "foot",
+    ("Hand Cream", "moisturiser_jar"): "hand",
+    ("Moisturiser", "moisturiser_jar"): "tint",
+    ("Travel Set", "moisturiser_jar"): "decant",
 }
+#: The word a travel set of empty pots opens its description with -> the pots it draws (gen#1196).
+POTS = {"Three": "3", "Ten": "10"}
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
     "jersey": 0.86, "fleece": 0.86, "knit": 0.88, "leather": 0.86, "mesh": 0.86, "paper": 0.84,
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
-PACK_BOTTOMS = {"glass": 0.92}
+PACK_BOTTOMS = {
+    "glass": 0.92,
+    "body": 0.92,
+    "eye": 0.92,
+    "face": 0.94,
+    "foot": 0.95,
+    "hand": 0.95,
+}
 
 
 def look(rec: dict) -> str | None:
@@ -41,8 +57,11 @@ def look(rec: dict) -> str | None:
 
 
 def params(rec: dict) -> dict[str, str]:
-    """The look as a drawing param; nothing for any other category."""
+    """The look as a drawing param, with the pots a travel set holds; nothing for any other
+    category."""
     own = look(rec)
+    if own == "decant":
+        return {"look": own, "pots": POTS[rec["description"].split()[0]]}
     return {"look": own} if own else {}
 
 
@@ -53,10 +72,11 @@ def drawing(params: dict | None) -> Any:
         return None
     # deferred: these draw with the kit, which imports this module
     from synthetic_ecommerce_data.domains.retail import (
+        kit_cream_jars,
         kit_textured,
         kit_textured_gifts,
         kit_textured_shoes,
     )
 
-    drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
-    return drawings[own]
+    kits = (kit_textured, kit_textured_shoes, kit_textured_gifts, kit_cream_jars)
+    return next(kit.DRAWINGS[own] for kit in kits if own in kit.DRAWINGS)

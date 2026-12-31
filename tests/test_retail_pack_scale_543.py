@@ -35,9 +35,10 @@ TOLERANCE = 0.03
 
 @cache
 def line_30_50_100() -> dict:
-    """An authored line that sells 30, 50 and 100 ml of one pack."""
+    """An authored line that sells 30, 50 and 100 ml of one pack, as a type with no textured look:
+    a look has its own smallest scale (``textured_looks.PACK_BOTTOMS``)."""
     return next(
-        r
+        r | {"product_type": "Cream"}
         for r in scale.templates()
         if r["drawing"]["shape"] == "moisturiser_jar"
         and all("net_volume_ml" in s for s in r["skus"])
