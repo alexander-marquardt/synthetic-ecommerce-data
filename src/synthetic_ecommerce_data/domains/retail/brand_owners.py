@@ -31,6 +31,7 @@ SOURCES = (
     "accessory_rows",
     "barry_plotter",
     "color_word_brand_rows",
+    "computer_parts_rows",
     "decoy_rows",
     "decoy_word_kinds",
     "fishing_golf_rows",
