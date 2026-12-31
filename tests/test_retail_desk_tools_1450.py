@@ -160,7 +160,7 @@ def _items_on(svg: bytes) -> int:
 
 
 def test_every_picture_shows_the_count_its_sku_sells() -> None:
-    """A pack of 12 markers is drawn as twelve on their card, and a single tool as one."""
+    """A pack of 20 markers is drawn as twenty on their card, and a single tool as one."""
     sold: collections.Counter[int] = collections.Counter()
     wrong = {}
     rows = _all_rows()
@@ -175,7 +175,7 @@ def test_every_picture_shows_the_count_its_sku_sells() -> None:
             shown = _items_on(image_release.render(doc, sku))
             if shown != count:
                 wrong[sku["sku"]] = (shown, count)
-    assert {1, 4, 12} <= set(sold)
+    assert set(sold) == {1, 4, 6, 8, 20}
     assert wrong == {}
 
 
