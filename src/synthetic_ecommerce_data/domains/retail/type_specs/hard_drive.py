@@ -1,4 +1,4 @@
-"""Hard drives (gen#1450): Electronics > Data Storage > External and Internal Hard Drives.
+"""Hard drives (gen#1450): Electronics > Storage Drives > External and Internal Hard Drives.
 
 Five styles, each the whole drawing (:func:`kit_computer_parts.hard_drive`), so ``derivable`` is
 False. A SKU per color and capacity; a bare internal drive comes in its metal finish only.

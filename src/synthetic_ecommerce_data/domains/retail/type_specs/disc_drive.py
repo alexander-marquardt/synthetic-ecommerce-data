@@ -1,4 +1,4 @@
-"""Disc drives (gen#1450): Electronics > Data Storage > Disc Drives.
+"""Disc drives (gen#1450): Electronics > Storage Drives > Disc Drives.
 
 Three styles, each the whole drawing (:func:`kit_computer_parts.disc_drive`), so ``derivable`` is
 False. A SKU per color; a drive that goes inside a computer comes in its one finish only.

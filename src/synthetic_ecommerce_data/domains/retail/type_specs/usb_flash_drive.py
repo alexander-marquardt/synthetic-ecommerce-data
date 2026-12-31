@@ -1,4 +1,4 @@
-"""USB flash drives (gen#1450): Electronics > Data Storage > USB Flash Drives.
+"""USB flash drives (gen#1450): Electronics > Storage Drives > USB Flash Drives.
 
 Four styles, each the whole drawing (:func:`kit_computer_parts.flash_drive`), so ``derivable`` is
 False. A SKU per color and capacity.

@@ -11,11 +11,11 @@ the Electronics department. The group before it is
 | Solid State Drive | `type_specs/solid_state_drive.py` | `Solid State Drives` | `solid_state_drive` | `ssd_style` (3) |
 | USB Flash Drive | `type_specs/usb_flash_drive.py` | `USB Flash Drives` | `flash_drive` | `flash_style` (4) |
 | Disc Drive | `type_specs/disc_drive.py` | `Disc Drives` | `disc_drive` | `disc_drive_style` (3) |
-| Graphics Card | `type_specs/graphics_card.py` | `Graphics Cards`, `External Graphics Cards` | `graphics_card` | `card_style` (5) |
+| Graphics Card | `type_specs/graphics_card.py` | `Graphics Cards`, `Graphics Cards > External Graphics Cards` | `graphics_card` | `card_style` (5) |
 | Single-Board Computer | `type_specs/single_board_computer.py` | `Single-Board Computers` | `single_board` | `board_style` (4) |
 | Mouse Pad | `type_specs/mouse_pad.py` | `Mouse Pads` | `mouse_pad` | `pad_style` (4) |
 
-The four drives sit under `Electronics > Data Storage`, the cards and boards under
+The four drives sit under `Electronics > Storage Drives`, the cards and boards under
 `Electronics > Computers` beside the laptops, and the mouse pad under `Electronics > Accessories`
 beside the mice. The brands are the Electronics department's own invented ones
 (`electronics_rows.py`). The types are not derivable: a style is the whole drawing, so there is one

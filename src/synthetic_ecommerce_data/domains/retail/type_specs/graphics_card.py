@@ -1,4 +1,4 @@
-"""Graphics cards (gen#1450): Electronics > Computers > Graphics Cards and External Graphics Cards.
+"""Graphics cards (gen#1450): Electronics > Computers > Graphics Cards, external ones one level down.
 
 Five styles, each the whole drawing (:func:`kit_computer_parts.graphics_card`), so ``derivable``
 is False. A card comes in the one finish it is made in, so its SKU carries no color.

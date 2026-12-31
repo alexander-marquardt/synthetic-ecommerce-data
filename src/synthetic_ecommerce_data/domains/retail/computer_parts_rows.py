@@ -2,7 +2,7 @@
 
 A hard drive, a solid state drive, a USB flash drive, a disc drive, a graphics card, a
 single-board computer and a mouse pad each have a spec of their own in ``type_specs`` and
-:mod:`kit_computer_parts` draws them. The drives sit under ``Electronics > Data Storage``, the
+:mod:`kit_computer_parts` draws them. The drives sit under ``Electronics > Storage Drives``, the
 cards and boards under ``Electronics > Computers`` beside the laptops, and the mouse pad under
 ``Electronics > Accessories`` beside the mice. There is one row per style, so no two styles share
 a picture, and a decoy that copies a row takes another brand, so its brand mark tells the two
@@ -38,14 +38,14 @@ __all__ = [
 #: may be read before any spec builds (gen#956, gen#1039).
 OWNED = ELECTRONICS_OWNERS
 
-STORAGE = (DEPARTMENT, "Data Storage")
+STORAGE = (DEPARTMENT, "Storage Drives")
 EXTERNAL_HDD = (*STORAGE, "External Hard Drives")
 INTERNAL_HDD = (*STORAGE, "Internal Hard Drives")
 SSD = (*STORAGE, "Solid State Drives")
 FLASH = (*STORAGE, "USB Flash Drives")
 DISC = (*STORAGE, "Disc Drives")
 CARDS = (DEPARTMENT, "Computers", "Graphics Cards")
-EXTERNAL_CARDS = (DEPARTMENT, "Computers", "External Graphics Cards")
+EXTERNAL_CARDS = (*CARDS, "External Graphics Cards")
 BOARDS = (DEPARTMENT, "Computers", "Single-Board Computers")
 PADS = (DEPARTMENT, "Accessories", "Mouse Pads")
 

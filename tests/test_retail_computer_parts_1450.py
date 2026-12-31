@@ -26,7 +26,7 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     type_registry,
 )
 
-STORAGE = ("Electronics", "Data Storage")
+STORAGE = ("Electronics", "Storage Drives")
 COMPUTERS = ("Electronics", "Computers")
 #: Each product type -> its spec's key, its drawing shape, the drawn attribute and how many values
 #: its rows sell.
@@ -54,7 +54,9 @@ EXAMPLES = {
     "disc drive": ((*STORAGE, "Disc Drives"), "Disc Drive", "Disc Drive"),
     "graphics card": ((*COMPUTERS, "Graphics Cards"), "Graphics Card", "Graphics Card"),
     "external graphics card": (
-        (*COMPUTERS, "External Graphics Cards"), "Graphics Card", "External Graphics Card"
+        (*COMPUTERS, "Graphics Cards", "External Graphics Cards"),
+        "Graphics Card",
+        "External Graphics Card",
     ),
     "single-board computer": (
         (*COMPUTERS, "Single-Board Computers"), "Single-Board Computer", "Single-Board Computer"

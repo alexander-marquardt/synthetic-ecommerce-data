@@ -1,4 +1,4 @@
-"""Solid state drives (gen#1450): Electronics > Data Storage > Solid State Drives.
+"""Solid state drives (gen#1450): Electronics > Storage Drives > Solid State Drives.
 
 Three styles, each the whole drawing (:func:`kit_computer_parts.solid_state_drive`), so
 ``derivable`` is False. A SKU per color and capacity; a drive that goes inside a computer comes in
