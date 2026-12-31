@@ -79,3 +79,5 @@ a line in `textured_looks.LOOKS` that names the look for the (product type, shap
 ([textured-looks-1559](retail-prototype/textured-looks-1559.md)). Where one type holds unlike products,
 `household_car_looks` picks the look by the title too
 ([household-car-fill-1196](retail-prototype/household-car-fill-1196.md)).
+A pouch's look is picked by its title too, in `pouch_looks.LOOKS`
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)).

@@ -294,7 +294,9 @@ embroidery kits and fabric are lit and drawn in steel, felt, linen, floss and wo
 ([sewing-texture-1550](retail-prototype/sewing-texture-1550.md)); books and spiral notebooks show their
 page edges, a lit cover and a shaded spine or coil
 ([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
-quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md)); tables, chairs, bookcases,
+quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md));
+fridges, freezers and dishwashers are drawn lit, in brushed steel or enamel
+([large-appliances-1549](retail-prototype/large-appliances-1549.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), chests of drawers and drinks
 cabinets are drawn as lit, grained timber
@@ -313,7 +315,9 @@ hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bag
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
 ([textured-looks-1559](retail-prototype/textured-looks-1559.md)), bottled household cleaners, air
 fresheners, car polish, car shampoo and liquid car wax
-([household-car-fill-1196](retail-prototype/household-car-fill-1196.md)), wall art, a painted canvas with a
+([household-car-fill-1196](retail-prototype/household-car-fill-1196.md)),
+each product sold as a pouch
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), wall art, a painted canvas with a
 shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
 cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers,
