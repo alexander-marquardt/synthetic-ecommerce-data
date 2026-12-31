@@ -8,7 +8,7 @@ drawing changed on purpose: look at its picture, then paste the digest the failu
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Callable
+from typing import Any
 
 import pytest
 
@@ -22,12 +22,12 @@ from synthetic_ecommerce_data.domains.retail import (
 from synthetic_ecommerce_data.domains.retail.kit import Fill
 
 PAINT = "#c8312e"
-DRAWINGS: dict[str, Callable[..., list[str]]] = (
-    kit_treats.DRAWINGS
-    | kit_tool_cases.DRAWINGS
-    | kit_berry_plants.DRAWINGS
-    | kit_mushroom_kits.DRAWINGS
-)
+DRAWINGS: dict[str, Any] = {
+    **kit_treats.DRAWINGS,
+    **kit_tool_cases.DRAWINGS,
+    **kit_berry_plants.DRAWINGS,
+    **kit_mushroom_kits.DRAWINGS,
+}
 #: (look, the count, variety or weight it is drawn with) -> the digest of its elements.
 PICTURES: dict[tuple[str, str], str] = {
     ("berry basket", ""): "9632a27bf4dcc5e3",
