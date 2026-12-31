@@ -1,8 +1,8 @@
 """Chilled ready meals in their tray, each showing its own dish (gen#1195).
 
 A meal that carries a label is in a card sleeve, in the color of its record, that leaves the dish
-in view above it; one with no label shows the whole dish. A dish holds only what its record's
-ingredients name, so no curry lies on rice."""
+in view above it; one with no label shows the whole dish. A dish holds only what its record names,
+so no curry lies on rice."""
 
 # ruff: noqa: E501 -- SVG path literals read better whole than wrapped.
 

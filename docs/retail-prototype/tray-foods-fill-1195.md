@@ -27,7 +27,7 @@ All 1,058 SKUs were flat before and none is now. The fill is measured on the pla
 drawing of any other product of that type. A type that is not listed keeps its picture: a Cake
 ([textured-looks-1559](textured-looks-1559.md)) and a Meat Alternative.
 
-- **A dish holds what its ingredients name.** No curry lies on rice. The Thai Green Curry whose record
+- **A dish holds only what its record names.** No curry lies on rice. The Thai Green Curry whose record
   lists no green beans is drawn without them (`tray_looks.WITHOUT`).
 - **Two steaks lie on one tray.** A `2 x 225g` pack was two trays; its record says "a sealed tray".
   `pack_copies.pile_count` gives the drawing its count.
