@@ -175,6 +175,13 @@ def test_each_paddle_face_shows_its_own_surface(face, weave, twill, grain):
     assert svg.count('class="grain"') == grain, face
 
 
+@pytest.mark.parametrize(("face", "second"), [("graphite", 130), ("carbon fiber", 126)])
+def test_a_graphite_weave_is_wider_spaced_than_a_carbon_twill(face, second):
+    svg = kit.render("pickleball_paddle", PAINT, params={"face": face})
+    # the weave's second line: 14 apart on graphite, 10 on carbon fiber
+    assert f"M116,56 L116,284 M{second},56 L{second},284" in svg, face
+
+
 @pytest.mark.parametrize(("blade", "dark"), [("wood", False), ("carbon", True)])
 def test_a_carbon_bat_shows_dark_weave_layers(blade, dark):
     svg = kit.render("table_tennis_bat", PAINT, params={"blade": blade})
