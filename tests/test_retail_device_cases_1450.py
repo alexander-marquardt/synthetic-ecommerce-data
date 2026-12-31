@@ -53,6 +53,11 @@ EXAMPLES = {
 MAIN = {"Red", "Blue", "Green", "Yellow", "Black", "White"}
 
 
+def _path(ptype: str) -> tuple[str, ...]:
+    """A case leaf nests under the cases' parent; a stand or a ring holder leaf does not."""
+    return (*ACC, *(("Cases",) if ptype in CASES else ()), f"{ptype}s")
+
+
 @pytest.fixture(scope="module")
 def goods() -> list[dict]:
     return [r for r in ceiling_build().records if r["product_type"] in KEYS]
@@ -78,14 +83,14 @@ def test_each_example_type_has_a_leaf_of_its_own(goods, asked) -> None:
     mine = [r for r in ceiling_build().records if r["category_leaf"] == leaf]
     assert mine, leaf
     assert {r["product_type"] for r in mine} == {ptype}
-    assert {tuple(r["category_path"]) for r in mine} == {(*ACC, leaf)}
+    assert {tuple(r["category_path"]) for r in mine} == {_path(ptype)}
     assert [r["title"] for r in mine if ptype not in r["title"]] == []
 
 
 @pytest.mark.parametrize("ptype", TYPES)
 def test_a_type_lives_only_in_its_own_leaf(goods, ptype) -> None:
     held = {tuple(r["category_path"]) for r in goods if r["product_type"] == ptype}
-    assert held == {(*ACC, f"{ptype}s")}
+    assert held == {_path(ptype)}
 
 
 def test_ids_titles_and_skus_are_unique(goods) -> None:

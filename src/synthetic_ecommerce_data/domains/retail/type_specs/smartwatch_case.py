@@ -20,7 +20,7 @@ def _case(code: str, title: str, brand: str, style: str, price: float, descripti
 
 
 ROWS = (
-    _case("SWCBMP", "Bumper Smartwatch Case", er.FLYINGFOO, "Bumper", 9.0,
+    _case("SWCBMP", "Bumper Smartwatch Case", er.DASKEL, "Bumper", 9.0,
           "A thin frame round the edge of the watch that leaves the whole screen open to the touch.", (dc.BLACK, dc.WHITE, dc.PINK, dc.BLUE), "Torvane Square Smartwatch", "TPU"),
     _case("SWCSCR", "Screen Cover Smartwatch Case", er.QUORRIN, "Screen Cover", 13.0,
           "A hard case with a glass front that guards the screen from knocks and still reads every tap.", (dc.BLACK, dc.RED, dc.GREEN), "Wexmoor Smartwatch with Sleep Tracking", "Polycarbonate and Glass"),

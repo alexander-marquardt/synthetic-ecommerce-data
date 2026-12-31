@@ -16,7 +16,7 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "every device case and stand shares the phone cases' leaf",
         "device_cases_rows.py",
-        'return (DEPARTMENT, "Accessories", f"{product_type}s")',
+        'return (DEPARTMENT, "Accessories", *parent, f"{product_type}s")',
         'return (DEPARTMENT, "Accessories", "Phone Cases")',
         f"{_T} -k has_a_leaf_of_its_own",
         "each example type has a category leaf of its own",

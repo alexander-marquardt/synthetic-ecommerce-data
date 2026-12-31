@@ -36,6 +36,7 @@ SOURCES = (
     "fishing_golf_rows",
     "gadgets_rows",
     "cameras_rows",
+    "device_cases_rows",
     "vehicle_parts_rows",
     "grooming_rows",
     "hair_rows",

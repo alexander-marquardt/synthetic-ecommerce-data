@@ -42,8 +42,10 @@ OWNED = ELECTRONICS_OWNERS
 
 
 def leaf(product_type: str) -> tuple[str, ...]:
-    """A type's own leaf, its plural beside the phone cases: ``Accessories > Tablet Cases``."""
-    return (DEPARTMENT, "Accessories", f"{product_type}s")
+    """A type's own leaf, its plural. A case nests beside the phone cases, under their parent
+    (``Accessories > Cases > Tablet Cases``, ``tree_guard``); a stand or a ring holder does not."""
+    parent = ("Cases",) if product_type.endswith(" Case") else ()
+    return (DEPARTMENT, "Accessories", *parent, f"{product_type}s")
 
 
 def styled(code: str, title: str, brand: str, product_type: str, shape: str,

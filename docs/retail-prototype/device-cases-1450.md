@@ -14,8 +14,11 @@ types to the Electronics department's accessories. The groups before it are
 | Smartwatch Stand | `type_specs/smartwatch_stand.py` | `Smartwatch Stands` | `watch_stand` | `watch_stand_style` (3) |
 | Phone Ring Holder | `type_specs/phone_ring_holder.py` | `Phone Ring Holders` | `ring_holder` | `ring_style` (3) |
 
-Each leaf sits under `Electronics > Accessories`, beside the phone cases and the screen
-protectors. A case for a phone was already in the catalog (`Phone Cases`), so this cut adds none.
+A case for a phone was already in the catalog (`Phone Cases`), so this cut adds none. With the
+three new case leaves, four siblings share one head noun, so all four nest under
+`Electronics > Accessories > Cases` (`tree_guard`, gen#283): the phone cases' path gains that
+level, and their leaf keeps its name. The stand and ring holder leaves sit under
+`Electronics > Accessories`, beside the screen protectors.
 The brands are the Electronics department's own invented ones (`electronics_rows.py`). The types
 are not derivable: a style is the whole drawing, so there is one row for each and no two styles
 share a picture. The paths, the colors and the row helpers are in `device_cases_rows.py`.

@@ -20,7 +20,7 @@ def _ring(code: str, title: str, brand: str, style: str, price: float, descripti
 
 
 ROWS = (
-    _ring("PRHRND", "Round Phone Ring Holder", er.FLYINGFOO, "Round", 8.0,
+    _ring("PRHRND", "Round Phone Ring Holder", er.DASKEL, "Round", 8.0,
           "A round pad that sticks to the back of the phone, with a ring that turns all the way round for a finger.", (dc.BLACK, dc.SILVER, dc.RED, dc.PINK), "Zinc Alloy"),
     _ring("PRHSQR", "Square Phone Ring Holder with Kickstand", er.QUORRIN, "Square", 9.0,
           "A square pad whose ring also props the phone up on a table to watch a video.", (dc.BLACK, dc.BLUE, dc.GREEN), "Zinc Alloy"),

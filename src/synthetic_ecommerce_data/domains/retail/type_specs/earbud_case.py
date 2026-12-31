@@ -20,7 +20,7 @@ def _case(code: str, title: str, brand: str, style: str, price: float, descripti
 
 
 ROWS = (
-    _case("EBCSIL", "Silicone Earbud Case with Clip", er.FLYINGFOO, "Silicone", 12.0,
+    _case("EBCSIL", "Silicone Earbud Case with Clip", er.DASKEL, "Silicone", 12.0,
           "A soft skin over the charging case, with a clip for a bag strap and a hole for the light.", (dc.BLACK, dc.PINK, dc.WHITE, dc.BLUE), "Carrot Computer cBuds", "Silicone"),
     _case("EBCHRD", "Hard Shell Earbud Case", er.CINDREL, "Hard Shell", 15.0,
           "Two clear-coated halves that snap round the charging case and open on its hinge.", (dc.BLACK, dc.RED, dc.GREEN), "Wexmoor Pulse Wireless Earbuds", "Polycarbonate"),
