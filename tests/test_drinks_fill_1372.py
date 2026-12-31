@@ -13,11 +13,17 @@ proportions, so its width, not its size, sets what it covers: a wine bottle stan
 times as tall as it is wide and covers under a quarter of the area, as Dish Soap's 1:3 bottle
 holds 0.33 under #1213. Each is held at its measured floor, keyed by the shape, the container
 and its content in ml; a smaller size of a line keeps the step down of #1127's size rule. A
-330ml can and every multipack are held at half the area."""
+330ml can and every multipack are held at half the area.
+
+THE BOTTLES OF #1196. The spirits, the mead, the olive oils, the vinegars and the bottled sauces
+share the ``bottle`` shape and each has a look of its own (``textured_looks``, drawn by
+``kit_spirits_oils``). None needs a floor under half. The other types of the shape keep the bytes
+they had until their own slice of #1196 redraws them and takes its line out of :data:`KEPT`."""
 
 from __future__ import annotations
 
 import functools
+import hashlib
 import sys
 from pathlib import Path
 
@@ -31,7 +37,9 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     kit_beer,
     kit_drinks,
     kit_soft_drinks,
+    pack_scale,
     scale,
+    sheet_extent,
 )
 
 #: The types of the slice, by the shape each draws.
@@ -129,3 +137,102 @@ def test_every_named_floor_is_under_half_and_a_container_the_templates_draw():
     for key, floor in FLOORS.items():
         assert floor < FLOOR, (key, floor)
         assert key in drawn, key
+
+
+#: #1196: a type sold in a bottle -> the SKUs its built templates hold at least.
+BOTTLED = {
+    "Gin": 40, "Rum": 30, "Vodka": 30, "Whisky": 45, "Tequila": 25, "Mead": 25,
+    "Olive Oil": 18, "Vinegar": 35, "Sauce": 300,
+}  # fmt: skip
+#: Another type of the shape, or one of these types in another shape -> the digest of its
+#: pictures, in the build's order. Skin Tint and Body Lotion are held by
+#: ``tests/test_textured_looks_1559.py``.
+KEPT = {
+    ("Air Freshener", "bottle"): "9733bb63d540e39b006ea2f0169244e38c88a5b1edf5a4dd4f10229a2e2448b8",
+    (
+        "Bathroom Cleaner",
+        "bottle",
+    ): "2172b1faf749861f94db1897e5758a8ee21dc92ea42af1a2e2e53772e4e9973d",
+    ("Car Polish", "bottle"): "07f35db2679b90e142059ec0da3d54ad20ca9e17bf39620c5c9cd5c960c14808",
+    ("Car Shampoo", "bottle"): "e0b8fff2588275aeb2ae03f256db1b510d3b1b51ed624fe6286b30987f09e1a3",
+    ("Car Wax", "bottle"): "66726061236b483515cf72f65d7f5d5022762aedc921f5911de9b76d68cc2922",
+    ("Dish Soap", "bottle"): "1894d77d7210df0037b3772375e7ec5645cab819f47b26d04d8bf7e761ff99fb",
+    ("Face Oil", "bottle"): "b8a5d23b6e9116c2a0a7350952c1d4b49f95cb022350938aa81d932a7cf9af0e",
+    ("Floor Cleaner", "bottle"): "2bc3937e7cf0e66ddaa7bb94d25feea07bca6e69c889c1f639f93d529c6c90fc",
+    ("Glass Cleaner", "bottle"): "7486629a98fca340dd9159891e2f7229b7211e2c047dc7e46f8e29a22df3129d",
+    ("Hand Wash", "bottle"): "a4fc3fb8679e344b9037ebc710f88922864dc775c67bcd8567ff8e10ce5555ef",
+    (
+        "Kitchen Cleaner",
+        "bottle",
+    ): "791762a79efb459bdd73b758ac2813d1b1cc5f4dff05205f49be2bc9fb28bbf5",
+    ("Olive Oil", "tin"): "bacd9f92119c2131f18604e730ebb4fbd0bf988a12e013b5f9b7c864b2910455",
+    ("Sauce", "jar"): "6ac76eee755d59220647e6b127eebb48e4f101431d7189c90224986c1cdbeae5",
+    ("Shower Gel", "bottle"): "77c48023a574bf6fe8251c5ea2140e71ef417435db93e20b1cf83c316bcb948c",
+    ("Surface Spray", "bottle"): "f999401d5e7f4cce70a0a4f2db41b3fab7a9ee0d754a3285621fc40d046cf46a",
+}
+
+
+def _bottled(kind: str, shape: str = "bottle") -> list[dict]:
+    found = [r for r in _templates() if (r["product_type"], r["drawing"]["shape"]) == (kind, shape)]
+    assert found, f"no built template is a {kind} drawn as {shape}"
+    return found
+
+
+@pytest.mark.parametrize("kind", BOTTLED)
+def test_every_bottled_sku_is_textured_fills_half_the_area_and_stays_on_the_sheet(kind):
+    short, checked = [], 0
+    for rec in _bottled(kind):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        for sku in rec["skus"]:
+            svg = image_release.render(rec, sku, styled=False)
+            got = pf.measure(svg, pf.TURN_AREA)
+            checked += 1
+            if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
+                short.append((sku["sku"], got))
+            for styled in (False, True):
+                sheet = image_release.render(rec, sku, styled=styled).decode()
+                past = sheet_extent.overrun(sheet)
+                if past:
+                    short.append((sku["sku"], styled, past))
+    assert checked >= BOTTLED[kind], (kind, checked)
+    assert short == [], f"{len(short)} of {checked} {kind} SKUs: {short[:3]}"
+
+
+@pytest.mark.parametrize("category", KEPT, ids=lambda c: f"{c[0]}-{c[1]}")
+def test_another_type_of_the_shape_keeps_its_pictures(category):
+    digest = hashlib.sha256()
+    for rec in _bottled(*category):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        for sku in rec["skus"]:
+            digest.update(image_release.render(rec, sku, styled=False))
+    assert digest.hexdigest() == KEPT[category]
+
+
+def test_no_two_bottled_types_share_a_drawing():
+    shapes = {}
+    for kind in BOTTLED:
+        rec = _bottled(kind)[0]
+        drawing = rec["drawing"] | {"base": "#808080", "accent": "#ffffff", "label": "X"}
+        plain = rec | {"drawing": drawing | {"params": {}}}
+        svg = image_release.render(plain, plain["skus"][-1], styled=False)
+        shapes.setdefault(svg.split(b"</text>", 1)[-1], []).append(kind)
+    assert [kinds for kinds in shapes.values() if len(kinds) > 1] == []
+
+
+@pytest.mark.parametrize("kind", BOTTLED)
+def test_a_bottled_product_shows_its_color_its_label_and_each_size_at_its_own_scale(kind):
+    ladders = 0
+    for rec in _bottled(kind):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        label, base = rec["drawing"].get("label"), rec["drawing"]["base"]
+        scales = {}
+        for sku in rec["skus"]:
+            svg = image_release.render(rec, sku, styled=False).decode()
+            assert f'fill="{base}"' in svg, (rec["title"], base)
+            assert not label or f">{label}</text>" in svg, (rec["title"], label)
+            if "net_volume_ml" in sku:
+                scales[float(sku["net_volume_ml"])] = pack_scale.factor(rec, sku) or 1.0
+        drawn = [scales[v] for v in sorted(scales)]
+        assert drawn == sorted(set(drawn)), (rec["title"], scales)
+        ladders += len(drawn) > 1
+    assert ladders >= 5, kind
