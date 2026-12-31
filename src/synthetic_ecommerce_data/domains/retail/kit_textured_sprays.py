@@ -74,7 +74,7 @@ _SQUARE_HEAD = "M104,82 L112,44 L140,30 L284,30 L300,40 L320,42 L320,80 L298,82 
 _LEVER = "M262,84 L292,82 Q300,104 292,128 Q286,148 272,162 Q264,168 258,161 Q255,156 260,148 Q272,126 262,106 Q256,98 250,94 Z"
 
 
-def _head(color: str, square: bool = False, foam: bool = False) -> list[str]:
+def _head(color: str, square: bool, foam: bool) -> list[str]:
     """A trigger head seen from the side: the shroud, the lever under it, the nozzle's twist cap
     (with a ``foam`` nozzle's mesh box) and the ribbed collar that screws on the neck."""
     tip = _shade(color, 0.28) if _luma(color) > 70 else _tint(color, 0.3)
@@ -150,8 +150,8 @@ def _spray(
     fill: Fill,
     body: str,
     over: list[str],
-    square: bool = False,
-    foam: bool = False,
+    square: bool,
+    foam: bool,
 ) -> list[str]:
     """A trigger bottle: its shadow, the bottle, what is on it (``over``), and its head."""
     return [
@@ -205,7 +205,7 @@ def window(paint: str, fill: Fill, label: str | None) -> list[str]:
         *_panel_word(108, 264, 184, 70, label, 26),
         _highlight("M94,212 L93,334", 5, 0.6),
     ]
-    return _spray(paint, fill, body, over)
+    return _spray(paint, fill, body, over, square=False, foam=False)
 
 
 def shower(paint: str, fill: Fill, label: str | None) -> list[str]:
@@ -225,7 +225,7 @@ def shower(paint: str, fill: Fill, label: str | None) -> list[str]:
         _highlight("M94,226 L93,336", 5, 0.55),
         _highlight("M112,182 Q122,162 150,156", 6, 0.5),
     ]  # fmt: skip
-    return _spray(paint, fill, body, over, foam=True)
+    return _spray(paint, fill, body, over, square=False, foam=True)
 
 
 def oven(paint: str, fill: Fill, label: str | None) -> list[str]:
@@ -266,7 +266,7 @@ def tap(paint: str, fill: Fill, label: str | None) -> list[str]:
         *_panel_word(106, 314, 188, 24, label, 16),
         _highlight("M100,200 Q104,172 146,162", 6, 0.6),
     ]  # fmt: skip
-    return _spray(paint, fill, body, over)
+    return _spray(paint, fill, body, over, square=False, foam=False)
 
 
 def wipe(paint: str, fill: Fill, label: str | None) -> list[str]:
@@ -285,7 +285,7 @@ def wipe(paint: str, fill: Fill, label: str | None) -> list[str]:
         *_panel_word(118, 256, 164, 42, label, 36),
         _highlight("M93,256 Q96,226 106,210", 5, 0.6),
     ]  # fmt: skip
-    return _spray(paint, fill, body, over)
+    return _spray(paint, fill, body, over, square=False, foam=False)
 
 
 def bloom(paint: str, fill: Fill, label: str | None) -> list[str]:
@@ -306,7 +306,7 @@ def bloom(paint: str, fill: Fill, label: str | None) -> list[str]:
         _highlight("M98,206 Q102,170 146,160", 6, 0.6),
         _highlight("M98,322 Q94,292 104,268", 5, 0.5),
     ]  # fmt: skip
-    return _spray(paint, fill, body, over)
+    return _spray(paint, fill, body, over, square=False, foam=False)
 
 
 # --------------------------------------------------------------------------
@@ -348,7 +348,7 @@ def cockpit(paint: str, fill: Fill, label: str | None) -> list[str]:
         *_panel_word(100, 322, 200, 20, label, 16),
         _highlight("M102,184 Q106,164 146,158", 6, 0.55),
     ]  # fmt: skip
-    return _spray(paint, fill, body, over, square=True)
+    return _spray(paint, fill, body, over, square=True, foam=False)
 
 
 def suds(paint: str, fill: Fill, label: str | None) -> list[str]:
@@ -368,7 +368,7 @@ def suds(paint: str, fill: Fill, label: str | None) -> list[str]:
         *_panel_word(134, 318, 170, 20, label, 16),
         _highlight("M84,196 Q88,170 124,164", 6, 0.55),
     ]  # fmt: skip
-    return _spray(paint, fill, body, over, square=True)
+    return _spray(paint, fill, body, over, square=True, foam=False)
 
 
 def gleam(paint: str, fill: Fill, label: str | None) -> list[str]:
@@ -388,7 +388,7 @@ def gleam(paint: str, fill: Fill, label: str | None) -> list[str]:
         _highlight("M94,198 Q98,166 142,158", 8, 0.7),
         _highlight("M93,226 Q96,280 106,330", 4, 0.6),
     ]  # fmt: skip
-    return _spray(paint, fill, body, over)
+    return _spray(paint, fill, body, over, square=False, foam=False)
 
 
 # --------------------------------------------------------------------------

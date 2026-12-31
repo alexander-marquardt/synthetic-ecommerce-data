@@ -23,6 +23,8 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
     house_styles,
     image_release,
+    kit,
+    kit_textured_sprays,
     pack_scale,
     scale,
     sheet_extent,
@@ -149,3 +151,61 @@ def test_each_size_of_a_spray_has_a_scale_of_its_own():
     for title, drawn in lines.items():
         assert drawn == sorted(set(drawn)), (title, drawn)
         assert drawn[0] >= 0.95 and drawn[-1] == 1.0, (title, drawn)
+
+
+def test_each_spray_has_the_head_and_nozzle_it_is_sold_with():
+    heads = {
+        look: (
+            kit_textured_sprays._SQUARE_HEAD in "".join(drawn),
+            "M338,32 L358,32 L358,90 L338,90 Z" in "".join(drawn),  # a foam nozzle's mesh box
+        )
+        for look, draw in kit_textured_sprays.DRAWINGS.items()
+        if (drawn := draw("#3f6fb5", kit.Fill("solid", "#3f6fb5", "#333333"), None))
+    }
+    assert heads == {
+        "window": (False, False),
+        "shower": (False, True),
+        "oven": (True, True),
+        "tap": (False, False),
+        "wipe": (False, False),
+        "bloom": (False, False),
+        "cockpit": (True, False),
+        "suds": (True, False),
+        "gleam": (False, False),
+        "dishes": (False, False),
+    }
+
+
+def test_a_pale_bottle_prints_its_label_in_the_color_of_its_head():
+    ink = {
+        (base, accent): kit_textured_sprays._print(kit.Fill("solid", base, accent))
+        for base, accent in (
+            ("#1c7c7d", "#2a2a2e"),
+            ("#ffffff", "#4f7a3a"),
+            ("#f3e5ab", "#ffffff"),
+        )
+    }
+    assert list(ink.values()) == ["#1c7c7d", "#4f7a3a", kit._shade("#f3e5ab", 0.45)]
+
+
+def test_a_label_is_white_but_on_a_white_bottle_or_where_its_product_prints_a_dark_one():
+    d = "M0,0 L1,1 Z"
+    teal, white = kit.Fill("solid", "#1c7c7d", "#4f7a3a"), kit.Fill("solid", "#ffffff", "#4f7a3a")
+    grounds = [
+        kit_textured_sprays._label(d, teal)[0],
+        kit_textured_sprays._label(d, white)[0],
+        kit_textured_sprays._label(d, teal, "#23272d")[0],
+    ]
+    want = ["#ffffff", kit._tint("#4f7a3a", 0.82), "#23272d"]
+    assert [re.findall(r' fill="([^"]+)"', g) for g in grounds] == [[w] for w in want]
+
+
+def test_the_lever_stands_out_from_a_dark_head_and_from_a_light_one():
+    lever = {
+        color: re.findall(r' fill="([^"]+)"', kit_textured_sprays._head(color, False, False)[0])
+        for color in ("#2a2a2e", "#ffffff")
+    }
+    assert lever == {
+        "#2a2a2e": [kit._tint("#2a2a2e", 0.3)],
+        "#ffffff": [kit._shade("#ffffff", 0.28)],
+    }
