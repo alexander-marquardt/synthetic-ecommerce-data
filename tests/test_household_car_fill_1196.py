@@ -201,6 +201,17 @@ def test_a_trigger_heads_nozzle_stands_off_its_shroud_and_only_a_foam_one_has_a_
         assert kit_plastic_bottle.STEEL in "".join(kit_plastic_bottle.trigger(color, foam=True))
 
 
+def test_a_bathroom_spray_has_a_foam_nozzle_and_a_kitchen_one_has_not():
+    plain, foam = (kit_plastic_bottle.trigger("#ffffff", foam=f) for f in (False, True))
+    mesh = "".join(part for part in foam if part not in plain)
+    assert mesh
+    drawn = {}
+    for kind in ("Bathroom Cleaner", "Kitchen Cleaner"):
+        rec = next(r for r in _bottles() if r["product_type"] == kind and "Gel" not in r["title"])
+        drawn[kind] = mesh in _svg(rec, rec["skus"][-1])
+    assert drawn == {"Bathroom Cleaner": True, "Kitchen Cleaner": False}
+
+
 def test_the_palm_leaf_of_a_wash_and_wax_is_lit_on_its_left_and_shaded_on_its_right():
     rec = next(r for r in _bottles() if r["title"] == "Glossmere Wash and Wax Car Shampoo")
     fronds = re.findall(
