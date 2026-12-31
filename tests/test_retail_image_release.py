@@ -220,3 +220,21 @@ def test_a_style_with_one_print_colorway_and_solid_ones_renders_every_sku():
             assert keys & drawing.keys() == set(), f"{sku['color']} keeps the print's keys"
         assert image_release.render(rec, sku).startswith(b"<svg")
     assert set(patterns.values()) == {"print", "solid"}
+
+
+def test_a_release_rendered_by_4_workers_is_the_one_process_release(tmp_path):
+    """``--jobs`` renders in a pool of workers (gen#1375); the files, the content digest, the
+    archive and the drawings file are the bytes a one-process run writes."""
+    written = {}
+    for jobs in ("1", "4"):
+        out = tmp_path / f"jobs-{jobs}"
+        archive = out / "images.tar.gz"
+        argv = ["--out", str(out / "images"), "--archive", str(archive), "--jobs", jobs]
+        assert image_release.main(argv) == 0
+        written[jobs] = {
+            path.relative_to(out).as_posix(): path.read_bytes()
+            for path in sorted(out.rglob("*"))
+            if path.is_file()
+        }
+    assert len(written["1"]) > RETAIL_SKUS
+    assert written["4"] == written["1"]
