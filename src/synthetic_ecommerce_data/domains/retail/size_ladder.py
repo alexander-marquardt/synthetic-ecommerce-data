@@ -63,7 +63,8 @@ __all__ = [
 #: skirt, men's pants, trousers, a dress and a shirt dress (#1189), and of a costume and a
 #: tablecloth (#1450), and a potted tree's smallest height (#1559), and a suitcase's and a holdall's
 #: smallest capacity (#1198), and a bangle's, a fitness band's and an analog or digital watch's
-#: smallest size (#1198, slice 2).
+#: smallest size (#1198, slice 2), and a handbag's, an umbrella's, a necklace's, a bracelet's and a
+#: ring's smallest size (#1198, slice 3).
 BOTTOMS: dict[str, float] = {
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
     "skirt": 0.86, "tracksuit": 0.86, "trousers": 0.86, "dress": 0.86, "shirt_dress": 0.86,
@@ -79,6 +80,7 @@ BOTTOMS: dict[str, float] = {
     "messenger_bag": 0.86, "laptop_bag": 0.86, "tablecloth": 0.86, "potted_tree": 0.86,
     "holdall": 0.86, "suitcase": 0.86,
     "analog_watch": 0.86, "bangle": 0.86, "digital_watch": 0.86, "fitness_band": 0.86,
+    "bracelet": 0.86, "handbag": 0.86, "necklace": 0.86, "ring": 0.86, "umbrella": 0.86,
 }  # fmt: skip
 
 
