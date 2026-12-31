@@ -1,0 +1,20 @@
+# Mutants for #1202 slice 4 (kit_fitness_team): the branches the WIP branch-cover check flagged
+# (kit_fitness_team.py :208 :235 :256 :259 :298), the plate's grip-hole branch, and the four
+# size_ladder.BOTTOMS entries this slice adds.
+K = "src/synthetic_ecommerce_data/domains/retail/kit_fitness_team.py"
+L = "src/synthetic_ecommerce_data/domains/retail/size_ladder.py"
+T = "tests/test_fitness_fill_1202.py"
+TESTS = [T]
+MUTANTS = [
+    (K, "    if step:\n        pts = ", "    if not step:\n        pts = ", "basketball-pebble-branch"),
+    (K, "' stroke-dasharray=\"5 5\" class=\"stitch\"' if kind == \"beach\" else", "' stroke-dasharray=\"5 5\" class=\"stitch\"' if kind != \"beach\" else", "volleyball-stitch-branch"),
+    (K, "        if kind == \"sleeve\":\n            out += [*_lit(_rr(cx - 76", "        if kind == \"ankle\":\n            out += [*_lit(_rr(cx - 76", "shin-sleeve-branch"),
+    (K, "        if kind == \"ankle\":\n            out += [*_lit(f\"M{cx - 64}", "        if kind == \"sleeve\":\n            out += [*_lit(f\"M{cx - 64}", "shin-ankle-branch"),
+    (K, "step = 14 if kind == \"graphite\" else 10", "step = 10 if kind == \"graphite\" else 14", "paddle-weave-step-swapped"),
+    (K, "    if kind == \"street\":\n        out += [*_lit(\"M248,276", "    if kind != \"street\":\n        out += [*_lit(\"M248,276", "hockey-street-branch"),
+    (K, "    if kind == \"rubber coated\":", "    if kind == \"cast iron\":", "plate-grip-hole-branch"),
+    (L, "\"basketball\": 0.86, ", "", "ladder-basketball-dropped"),
+    (L, "\"volleyball\": 0.86, ", "", "ladder-volleyball-dropped"),
+    (L, "\"weight_plate\": 0.86, ", "", "ladder-weight-plate-dropped"),
+    (L, "\"shin_guard\": 0.86,", "", "ladder-shin-guard-dropped"),
+]
