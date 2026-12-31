@@ -329,7 +329,9 @@ def test_no_garment_reaches_past_the_product_area(ptype: str) -> None:
             "",
             _drawn(rec["drawing"]["shape"], **params),
         )
-        x0, y0, x1, y1 = sheet_extent.reach(re.sub(r'<ellipse class="ground".*?/>', "", svg))
+        box = sheet_extent.reach(re.sub(r'<ellipse class="ground".*?/>', "", svg))
+        assert box, title
+        x0, y0, x1, y1 = box
         if x0 < 24 or y0 < 22 or x1 > 376 or y1 > 370:
             past.append((title, x0, y0, x1, y1))
     assert past == []
@@ -358,7 +360,9 @@ def test_a_garment_is_outlined_in_its_brands_ink(shape: str) -> None:
 def test_a_named_part_is_colored_on_the_drawings_own_outline() -> None:
     seen = set()
     for ptype in FEWEST:
-        for rec, sku in _pictures(ptype):
+        pairs = _pictures(ptype)
+        assert pairs, ptype
+        for rec, sku in pairs:
             detail = rec["drawing"].get("detail")
             if not detail:
                 continue
@@ -411,16 +415,10 @@ def test_a_swimsuits_cut_and_its_pads_are_drawn() -> None:
         left, right = _parts("cup", _drawn("swimsuit", cut=cut, padded="yes"))
         assert left != right, cut
     # one shoulder is cut lower on its bare side, so its pads are not a mirrored pair
-    lone = _parts("cup", _drawn("swimsuit", cut="one_shoulder", padded="yes"))
-    pair = _parts("cup", _drawn("swimsuit", cut="scoop", padded="yes"))
-    assert (
-        kit._mirror(re.search(r' d="([^"]+)"', pair[0])[1])
-        == re.search(r' d="([^"]+)"', pair[1])[1]
-    )
-    assert (
-        kit._mirror(re.search(r' d="([^"]+)"', lone[0])[1])
-        != re.search(r' d="([^"]+)"', lone[1])[1]
-    )
+    for cut, mirrored in (("scoop", True), ("one_shoulder", False)):
+        left, right = _parts("cup", _drawn("swimsuit", cut=cut, padded="yes"))
+        outlines = [re.findall(r' d="([^"]+)"', side)[0] for side in (left, right)]
+        assert (kit._mirror(outlines[0]) == outlines[1]) is mirrored, cut
 
 
 def test_each_shape_of_bikini_top_and_each_padding_has_its_own_drawing() -> None:

@@ -36,7 +36,7 @@ largest (`size_ladder.BOTTOMS`).
 | Bikini Top | 294 | 2.2% to 12.8% | 55.8% to 63.5% |
 | Changing Robe | 170 | 12.3% to 49.2% | 56.5% to 63.7% |
 | Cover-Up | 170 | 10.6% to 41.2% | 57.8% to 64.8% |
-| Kids Swimsuit | 161 | 7.5% to 26.4% | 62.9% to 66.7% |
+| Kids Swimsuit | 161 | 7.5% to 26.4% | 62.0% to 66.7% |
 | Swim Bottoms | 198 | 6.5% to 24.2% | 63.8% to 76.6% |
 | Swim Shorts | 205 | 9.6% to 46.7% | 71.7% to 80.2% |
 | Swimsuit | 1,392 | 6.9% to 22.2% | 56.4% to 62.1% |

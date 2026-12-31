@@ -16,6 +16,8 @@ filled ribbons, not strokes.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     Fill,
@@ -111,7 +113,7 @@ def _stitched(d: str, fill: Fill, width: float = 1.3, part: str = "") -> str:
     return _line(d, width, _STITCH + mark, _seam(fill))
 
 
-def _ribbon(points: list[Point], width: float) -> str:
+def _ribbon(points: Sequence[Point], width: float) -> str:
     """A flat ribbon ``width`` wide along the smooth curve through ``points``."""
     ends = [points[0], *points, points[-1]]
     way: list[Point] = []
@@ -133,7 +135,7 @@ def _ribbon(points: list[Point], width: float) -> str:
     return "M" + " L".join(left + right[::-1]) + " Z"
 
 
-def _tie(points: list[Point], width: float, paint: str, fill: Fill, part: str = "") -> list[str]:
+def _tie(points: Sequence[Point], width: float, paint: str, fill: Fill, part: str = "") -> list[str]:
     """A tie of the garment's own cloth along ``points``, with a stitched middle."""
     mid = _ribbon(points, 0.4)
     return [*_cloth(_ribbon(points, width), paint, part=part, width=1.8), _line(mid, 0.8, f' stroke-opacity=".6"{f" class={chr(34)}part-{part}-over{chr(34)}" if part else ""}', _seam(fill))]
@@ -161,7 +163,7 @@ def _fold(x0: float, y0: float, x1: float, y1: float, bow: float, wide: float, o
     return _dim(f"M{x0:g},{y0:g} Q{mx + bow:g},{my:g} {x1:g},{y1:g} Q{mx + bow + wide:g},{my + wide * 0.4:g} {x0:g},{y0:g} Z", opacity)
 
 
-def _across(points: list[Point]) -> list[Point]:
+def _across(points: Sequence[Point]) -> list[Point]:
     """``points`` on the other side of the garment."""
     return [(400 - x, y) for x, y in points]
 
@@ -255,8 +257,8 @@ def swimsuit(
         if cut == "halter":
             # two ties knotted at the back of the neck
             for pts in ([(147, 84), (150, 66), (172, 50), (197, 46)], [(199, 46), (178, 32), (154, 38), (158, 52), (199, 47)], [(199, 46), (188, 60), (190, 76), (182, 88)]):
-                for one in (pts, _across(pts)):
-                    straps += _tie(one, 24 if pts[0][1] == 84 else 10, paint, fill, "straps")
+                for tie in (pts, _across(pts)):
+                    straps += _tie(tie, 24 if pts[0][1] == 84 else 10, paint, fill, "straps")
             straps.append(_path("M190,39 Q200,35 210,39 L211,53 Q200,57 189,53 Z", paint, 1.8, ' class="part-straps"'))
         else:
             out += _care_label(200, 117)
@@ -322,8 +324,8 @@ def _triangle_top(paint: str, fill: Fill, web: str, padded: bool) -> list[str]:
     for pts in (
         [(52, 262), (38, 226), (50, 188), (36, 152), (48, 120), (74, 116)],
     ):
-        for one in (pts, _across(pts)):
-            out += _tie(one, 10, paint, fill)
+        for tie in (pts, _across(pts)):
+            out += _tie(tie, 10, paint, fill)
     for d, neck in ((cup, [(120, 96), (112, 66), (134, 40), (166, 46), (178, 72), (160, 94), (164, 118)]), (_mirror(cup), _across([(120, 96), (112, 66), (134, 40), (166, 46), (178, 72), (160, 94), (164, 118)]))):
         out.append(_g("strap", _tie(neck, 13, paint, fill, "straps")))
         parts = _cloth(d, paint, web)
@@ -352,8 +354,8 @@ def _bandeau_top(paint: str, fill: Fill, web: str) -> list[str]:
     back = "M40,164 Q200,125 360,164 L352,190 L48,190 Z"
     out = [_path(back, _lining(fill), 2.2), *_care_label(200, 148)]
     for pts in ([(193, 176), (150, 122), (92, 112), (78, 74), (118, 52), (152, 74), (140, 98)],):
-        for one in (pts, _across(pts)):
-            out.append(_g("tie", _tie(one, 13, paint, fill)))
+        for tie in (pts, _across(pts)):
+            out.append(_g("tie", _tie(tie, 13, paint, fill)))
     folds = (
         "M194,192 Q120,173 46,180 Q122,183 194,199 Z", "M192,215 Q118,203 42,219 Q118,213 192,223 Z",
         "M192,250 Q118,252 40,257 Q118,261 192,257 Z", "M192,284 Q118,301 44,301 Q120,310 193,292 Z",
@@ -452,8 +454,8 @@ def _swim_brief(
 ) -> tuple[list[str], tuple[float, float, float, float, float, str]]:
     """A brief laid flat: the lined back seen in its waist and past its legs, the front with its
     bound legs and gusset. ``narrow`` takes its sides in, to leave room for ties."""
-    wy, ww, hy, hw, gy, gw, qx, qy, bx, by, dip = _BRIEFS[cut]
-    ww, hw = ww - narrow, hw - narrow
+    wy, full_ww, hy, full_hw, gy, gw, qx, qy, bx, by, dip = _BRIEFS[cut]
+    ww, hw = full_ww - narrow, full_hw - narrow
     side = f"Q{200 + (ww + hw) / 2 + 3:g},{(wy + hy) / 2:g} {200 + hw:g},{hy}"
     up = f"Q{200 - (ww + hw) / 2 - 3:g},{(wy + hy) / 2:g} {200 - ww:g},{wy}"
     front = f"M{200 - ww:g},{wy} Q200,{wy + 2 * dip} {200 + ww:g},{wy} {side} Q{200 + qx},{qy} {200 + gw},{gy} Q200,{gy + 6} {200 - gw},{gy} Q{200 - qx},{qy} {200 - hw:g},{hy} {up} Z"
@@ -655,11 +657,11 @@ def swim_shorts(paint: str, fill: Fill, label: str | None, length: str = "mid", 
         cord = "#f3f1ea" if _dark_cloth(fill) or fill.base.lower() not in _WHITES else "#6f7a86"
         parts = [_ring(182, y + 24, 5), _ring(218, y + 24, 5)]
         for pts in ([(182, y + 24), (192, y + 34), (200, y + 32)], [(200, y + 32), (170, y + 22), (150, y + 48), (172, y + 58), (200, y + 34)], [(200, y + 34), (190, y + 66), (178, y + 92), (184, y + 118)]):
-            for one in (pts, _across(pts)):
-                parts.append(_path(_ribbon(one, 6.5), cord, 1.3))
+            for tie in (pts, _across(pts)):
+                parts.append(_path(_ribbon(tie, 6.5), cord, 1.3))
         parts += [_path(f"M193,{y + 27} Q200,{y + 23} 207,{y + 27} L207,{y + 40} Q200,{y + 44} 193,{y + 40} Z", cord, 1.4)]
-        for one in ([(184, y + 112), (186, y + 128)], [(216, y + 112), (214, y + 128)]):
-            parts.append(_path(_ribbon(one, 8), _METAL, 1.3))
+        for tie in ([(184, y + 112), (186, y + 128)], [(216, y + 112), (214, y + 128)]):
+            parts.append(_path(_ribbon(tie, 8), _METAL, 1.3))
         out.append(_g("drawstring", parts))
     else:
         rows = " ".join(f"M{206 - ww},{y + deep * f:.0f} Q200,{y + deep * f + 14:.0f} {194 + ww},{y + deep * f:.0f}" for f in (0.3, 0.6))
@@ -702,19 +704,19 @@ def kids_swimsuit(paint: str, fill: Fill, label: str | None, sleeve: str = "none
         lx = 200 - w
     else:
         w = 136
-        body = "M158,34 Q160,98 200,100 Q240,98 242,34 L286,34 Q290,112 336,136 L334,296 L338,346 Q274,358 212,350 Q210,318 200,302 Q190,318 188,350 Q126,358 62,346 L66,296 L64,136 Q110,112 114,34 Z"
+        body = "M158,34 Q160,98 200,100 Q240,98 242,34 L286,34 Q290,112 336,136 L332,290 L328,346 Q270,358 212,350 Q210,318 200,302 Q190,318 188,350 Q130,358 72,346 L68,290 L64,136 Q110,112 114,34 Z"
         out += [
             _path("M156,36 Q164,74 200,76 Q236,74 244,36 L250,104 L150,104 Z", _lining(fill), 2.2), *_care_label(200, 81),
             *_cloth(body, paint, web),
             _line("M151,34 Q152,107 200,109 Q248,107 249,34 M121,34 Q118,116 71,140 M279,34 Q282,116 329,140", 5, "", trim),
             *_edge("M158,34 Q160,98 200,100 Q240,98 242,34 M114,34 Q110,112 64,136 M286,34 Q290,112 336,136", fill),
         ]  # fmt: skip
-        lx = 68
+        lx = 78
     rx = 400 - lx
     foot, fold = 346, 300
     if not (long_ or short):
         # a side panel in a second tone, from the arm to the hem
-        panel = "M65,142 Q100,220 94,351 Q78,350 63,346 L66,296 Z"
+        panel = "M65,142 Q100,220 98,351 Q84,350 73,346 L68,290 Z"
         for d in (panel, _mirror(panel)):
             out += [*_cloth(d, trim, web, width=1.8)]
     out += [
@@ -795,8 +797,8 @@ def cover_up(paint: str, fill: Fill, label: str | None, length: str = "midi", fa
         tx, ty = pts[-1]
         out += [_path(_ribbon(pts, 4), trim, 1.2), _path(f"M{tx - 5},{ty - 2} L{tx + 5},{ty - 2} L{tx + 8},{ty + 24} L{tx - 8},{ty + 24} Z", trim, 1.4), _line(f"M{tx - 2},{ty + 4} L{tx - 3},{ty + 23} M{tx + 2},{ty + 4} L{tx + 3},{ty + 23}", 0.9, "", _seam(fill))]
     fx = _half_at(((200 - cw, arm), (196 - cw, (arm + hem) / 2), (200 - hw, hem)), hem - 20)
-    foot = f"M{200 - fx:.1f},{hem - 20} Q200,{hem - 3} {200 + fx:.1f},{hem - 20} L{200 + hw},{hem} Q200,{hem + 16} {200 - hw},{hem} Z"
-    return [*out, *_cloth(foot, paint, web, "hem", 2), _stitched(f"M{206 - hw},{hem - 14} Q200,{hem + 3} {194 + hw},{hem - 14} M{206 - hw},{hem - 5} Q200,{hem + 11} {194 + hw},{hem - 5}", fill, part="hem")]
+    band = f"M{200 - fx:.1f},{hem - 20} Q200,{hem - 3} {200 + fx:.1f},{hem - 20} L{200 + hw},{hem} Q200,{hem + 16} {200 - hw},{hem} Z"
+    return [*out, *_cloth(band, paint, web, "hem", 2), _stitched(f"M{206 - hw},{hem - 14} Q200,{hem + 3} {194 + hw},{hem - 14} M{206 - hw},{hem - 5} Q200,{hem + 11} {194 + hw},{hem - 5}", fill, part="hem")]
 
 
 # --------------------------------------------------------------------------
