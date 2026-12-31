@@ -3,6 +3,12 @@
 Each type of :mod:`sports_rows` has its own flat drawing in the kit's house style: outlines in
 the kit's ink, the record's fill (color and pattern) on the product's main surface.
 
+The sleeping bag, badminton set, yoga block, foam roller, batting helmet, football, tent, bike
+helmet, baseball glove and swimming goggles are drawn textured (gen#1202, slice 6): lit from the
+upper left, with a highlight and a ground shadow. Eight fill half of the product area; a
+badminton set for two and the goggles hold a named floor
+(docs/retail-prototype/helmets-camp-fill-1202.md).
+
 ==============  ==========================================  =====================
 shape           draws                                       params
 ==============  ==========================================  =====================
