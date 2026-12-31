@@ -26,6 +26,7 @@ def test_every_kind_of_food_is_drawn_and_no_two_are_drawn_alike():
     """The food alone changes the picture: one label, one brand, one weight, every kind."""
     fill = kit.Fill("solid", "#c9a34a", "#ffffff")
     seen = 0
+    assert bag_looks.LOOKS, "no type has a look"
     for (ptype, _), rows in bag_looks.LOOKS.items():
         foods = {own for _, own in bag_looks.KINDS[ptype]}
         assert foods, ptype
@@ -173,3 +174,16 @@ def test_a_film_a_press_seal_and_a_weight_are_read_from_the_record():
     assert bag_looks.weight(_rec(), {"net_weight_g": 1000}) == "1kg"
     assert bag_looks.weight(_rec(), {"net_weight_g": 999}) == "999g"
     assert bag_looks.weight(_rec(), {"size": "6 x 25g"}) == "25g"
+
+
+def test_a_label_that_says_the_whole_food_is_not_given_it_twice():
+    whole = _rec(drawing={"shape": "bag", "label": "Toffee Sweets"})
+    assert "flavor" not in bag_looks.params(whole, {"flavor": "Toffee"})
+    assert bag_looks.params(whole, {"flavor": "Fizzy Cola"})["flavor"] == "Fizzy Cola"
+
+
+def test_a_film_bag_of_sweets_prints_its_name_or_else_its_label():
+    assert ">Label<" in _drawn("sweets bag", "cola", film="yes")
+    named = _drawn("sweets bag", "cola", film="yes", name="A Name")
+    assert ">A Name<" in named
+    assert ">Label<" not in named

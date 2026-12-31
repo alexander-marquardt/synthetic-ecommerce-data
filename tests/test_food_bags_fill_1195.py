@@ -98,6 +98,7 @@ def test_every_sku_is_textured_and_fills_half_the_product_area(category):
     recs = _bags()[category]
     short, checked = [], 0
     measured: dict[tuple, pf.Measure] = {}
+    assert recs, category
     for rec in recs:
         assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
@@ -185,6 +186,7 @@ def test_every_picture_stays_on_the_sheet_and_clear_of_its_brands_logo():
     for rec in _records():
         style = house_styles.HOUSE_STYLES[rec["brand"]]
         packs = {str(export.drawing_spec(rec, s).get("pack_count")): s for s in rec["skus"]}
+        assert packs, rec["title"]
         for count, sku in packs.items():
             look = _params(rec, sku).get("look")
             placed = (rec["brand"], look, count, orientation.drawn_angle(rec))

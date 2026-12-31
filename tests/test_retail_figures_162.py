@@ -91,8 +91,11 @@ CORPUS_FIGURES = {
     "docs/retail-prototype/electronics-fill-1210.md": (
         "| Soundbar | 50 | 15.7% / 23.6% / 23.6% | 34.8% / 56.2% / 72.8% |",
     ),
-    # A count of the industrial catalogue; the grocery styles that share a picture are four too.
+    # A count of the industrial catalogue; the grocery styles that shared a picture were four too,
+    # until gen#1195 drew each bag's own food.
     "docs/retail-prototype/misspelled-words-944.md": ("titles only 4 SKUs with `pliers`",),
+    # The SKUs whose primary path is Eyewear; no grocery styles share a picture since gen#1195.
+    "docs/retail-prototype/eyewear-1520.md": ("Eyewear at 0 SKUs",),
     # A test's floor on the jewellery range, not a build total: Automotive reached exactly 2,300
     # SKUs with gen#1450's car accessories.
     "docs/retail-prototype/jewellery-1113.md": ("holds a floor of 2,300 SKUs on the range",),
