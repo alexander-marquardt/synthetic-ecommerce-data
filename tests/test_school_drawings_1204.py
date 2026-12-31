@@ -97,6 +97,18 @@ def test_a_garment_lies_lit_in_its_own_weave_on_a_shadow(shape):
     assert 12 < x0 < x1 < 388 and 12 < y0 < y1 < 384
 
 
+def test_a_flat_piece_is_lit_from_its_corner_and_a_round_one_along_its_middle():
+    svg = _draw("school_shirt")
+    first = {
+        gid: re.search(rf'id="school-{gid}".*?<stop offset="0" stop-color="([^"]*)"', svg)
+        for gid in ("light", "round")
+    }
+    assert {gid: m and m.group(1) for gid, m in first.items()} == {
+        "light": "#ffffff",
+        "round": "#000000",
+    }
+
+
 def test_each_garment_is_cut_from_its_own_cloth():
     weaves = {
         shape: sorted(set(re.findall(r'<pattern id="school-([a-z]+)"', _draw(shape))))

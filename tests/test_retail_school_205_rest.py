@@ -25,7 +25,6 @@ from synthetic_ecommerce_data.domains.retail import (
     image_release,
     kit,
     kit_school,
-    kit_textured_school,
     main_colors,
     scale,
     size_ladder,
@@ -208,7 +207,7 @@ def test_a_long_sleeve_hangs_lower_than_a_short_one() -> None:
 
 
 def test_a_knee_sock_stands_taller_than_an_ankle_sock() -> None:
-    assert kit_textured_school.SOCK_LEG["ankle"] * 3 < kit_textured_school.SOCK_LEG["knee"]
+    assert kit_school.SOCK_LEG["ankle"] * 3 < kit_school.SOCK_LEG["knee"]
 
 
 def test_a_sock_style_draws_the_height_it_states_and_only_tights_a_waistband() -> None:
@@ -232,7 +231,7 @@ def test_a_blazer_shows_two_buttons_and_a_badge_outline_only_when_badge_ready() 
         assert _count(svg, "button") == 2 and _count(svg, "chest-pocket") == 1, row.code
         ready = _attr(row, "badge_ready") == "Yes"
         assert _count(svg, "badge") == (1 if ready else 0), row.code
-    widths = {f: kit_textured_school.BLAZER_HEM[f] for f in ("slim", "regular", "plus")}
+    widths = {f: kit_school.BLAZER_HEM[f] for f in ("slim", "regular", "plus")}
     assert widths["slim"] < widths["regular"] < widths["plus"]
 
 
@@ -252,7 +251,7 @@ def test_pe_shorts_draw_an_elastic_waist_and_the_leg_they_state() -> None:
         leg = _attr(row, "leg_length").lower()
         assert dict(row.params)["leg"] == leg, row.code
         assert _count(svg, "elastic") == 1 and f'<g class="leg-{leg}"' in svg, row.code
-    assert kit_textured_school.PE_LONG["short"] < kit_textured_school.PE_LONG["mid"]
+    assert kit_school.PE_LONG["short"] < kit_school.PE_LONG["mid"]
 
 
 @pytest.mark.parametrize("key", ["school_polo", "school_socks", "pe_shorts"])

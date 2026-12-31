@@ -44,8 +44,13 @@ draws bare.
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail.kit import register
-from synthetic_ecommerce_data.domains.retail.kit_textured_school import SHAPES
+from synthetic_ecommerce_data.domains.retail.kit_textured_school import (
+    BLAZER_HEM,
+    PE_LONG,
+    SHAPES,
+    SOCK_LEG,
+)
 
-__all__ = ["SHAPES"]
+__all__ = ["BLAZER_HEM", "PE_LONG", "SHAPES", "SOCK_LEG"]
 
 register(SHAPES)
