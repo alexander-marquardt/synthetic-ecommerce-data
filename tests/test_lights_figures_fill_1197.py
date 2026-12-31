@@ -217,6 +217,55 @@ def test_only_a_usb_or_a_plug_in_lamp_has_a_lead():
         assert led == {"Plug-In", "USB-Powered"}, look
 
 
+def test_a_lamp_shows_the_port_the_battery_door_the_usb_plug_or_the_pins_of_its_own_power():
+    port, brass, usb = 'fill="#4a5058"', f'fill="{kit_night_lights.BRASS}"', 'fill="#c9ced4"'
+    marks = {"port": port, "door": 'fill="#dcd9d0"', "usb": usb, "pins": brass}
+    for look in ("bird night light", "cat night light", "star lantern"):
+        shown = {
+            power: {name for name, mark in marks.items() if mark in _fill(look, power=power)[0]}
+            for power in POWERS
+        }
+        assert shown == {
+            "Battery-Powered": {"door"},
+            "Plug-In": {"pins"},
+            "Rechargeable": {"port"},
+            "USB-Powered": {"usb"},
+        }, look
+    # The star's housing has a light sensor in the port's color, so only the others tell there.
+    star = {power: _fill("star plug light", power=power)[0] for power in POWERS}
+    assert [power for power in POWERS if brass in star[power]] == ["Plug-In"]
+    assert [power for power in POWERS if usb in star[power]] == ["USB-Powered"]
+
+
+def test_the_facets_of_a_star_lantern_are_shaded_in_turn_from_the_right_of_its_top():
+    svg = _fill("star lantern")[0]
+    shades = re.findall(r'<path d="M200,206 L[^"]*Z" fill="#000000" fill-opacity="([^"]+)"', svg)
+    assert shades == ["0.17", "0.03"] * 5
+
+
+def test_a_skin_is_laid_in_the_marks_of_its_material():
+    lines = {m: len(kit_play_parts.skin("x", m, "#6f8f4a")) for m in ("Wooden", "Bamboo", "Felt")}
+    assert lines == {"Wooden": 25, "Bamboo": 38, "Felt": 529}
+    dots = {
+        m: len(kit_play_parts.skin("x", m, "#6f8f4a"))
+        for m in ("Rubber", "Recycled Plastic", "Resin", "Die-Cast", "Paper")
+    }
+    assert dots == {"Rubber": 1, "Recycled Plastic": 196, "Resin": 1, "Die-Cast": 1, "Paper": 0}
+    resin, cast = (kit_play_parts.skin("x", m, "#6f8f4a")[0] for m in ("Resin", "Die-Cast"))
+    assert "L56,400" in resin and "L176,400" in cast
+    assert 'fill-opacity="0.2"' in resin and 'fill-opacity="0.26"' in cast
+
+
+def test_a_toy_vehicle_runs_on_the_wheels_of_its_material():
+    hubs = {m: kit_play_vehicles._hub(m) for m in MATERIALS["taxi"]}
+    assert hubs == {
+        "Bamboo": "wood",
+        "Die-Cast": "alloy",
+        "Recycled Plastic": "disk",
+        "Wooden": "wood",
+    }
+
+
 @pytest.mark.parametrize(("ptype", "shape"), FEWEST)
 def test_every_picture_stays_on_the_sheet_and_clear_of_its_logo(ptype, shape):
     checked = 0
