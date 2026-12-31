@@ -28,6 +28,7 @@ Step = tuple[tuple[float, float], ...]
 
 STEEL = "#c9d0d6"
 WATER = "#6db7e0"
+SUDS = _tint(WATER, 0.7)
 RUBBER = "#26292e"
 LEAF = "#5f8f4a"
 
@@ -178,13 +179,12 @@ def drop(x: float, y: float, r: float, color: str = WATER) -> str:
     )  # fmt: skip
 
 
-def bubbles(spots: tuple[tuple[float, float, float], ...], color: str = "") -> list[str]:
+def bubbles(spots: tuple[tuple[float, float, float], ...], color: str = SUDS) -> list[str]:
     """Soap bubbles, each ``(x, y, radius)`` with its own glint."""
-    paint = color or _tint(WATER, 0.7)
     return [
         part
         for x, y, r in spots
-        for part in (disk(x, y, r, paint), _highlight(f"M{x - r * 0.55:g},{y - r * 0.1:g} Q{x - r * 0.5:g},{y - r * 0.6:g} {x:g},{y - r * 0.6:g}", max(1.0, r * 0.2), 0.9))
+        for part in (disk(x, y, r, color), _highlight(f"M{x - r * 0.55:g},{y - r * 0.1:g} Q{x - r * 0.5:g},{y - r * 0.6:g} {x:g},{y - r * 0.6:g}", max(1.0, r * 0.2), 0.9))
     ]  # fmt: skip
 
 

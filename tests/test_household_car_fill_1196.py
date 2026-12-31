@@ -201,6 +201,17 @@ def test_a_trigger_heads_nozzle_stands_off_its_shroud_and_only_a_foam_one_has_a_
         assert kit_plastic_bottle.STEEL in "".join(kit_plastic_bottle.trigger(color, foam=True))
 
 
+def test_the_palm_leaf_of_a_wash_and_wax_is_lit_on_its_left_and_shaded_on_its_right():
+    rec = next(r for r in _bottles() if r["title"] == "Glossmere Wash and Wax Car Shampoo")
+    fronds = re.findall(
+        r'<path d="M222,336 Q[^ ]+ ([\d.]+),[^"]+" fill="([^"]+)"', _svg(rec, rec["skus"][-1])
+    )
+    assert len(fronds) == 8
+    left = {paint for tip, paint in fronds if float(tip) < 222}
+    assert left == {kit_plastic_bottle.LEAF}
+    assert left.isdisjoint(paint for tip, paint in fronds if float(tip) > 222)
+
+
 def test_each_size_of_a_line_has_a_scale_of_its_own():
     lines = {}
     for rec in _bottles():
