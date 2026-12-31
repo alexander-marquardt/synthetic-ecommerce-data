@@ -101,6 +101,7 @@ def test_each_style_and_each_color_is_drawn_differently():
 def test_the_picture_is_painted_in_the_gloves_color():
     # Read from the SVG: a figure can carry a fill the painter drops.
     module = _module()
+    assert module.LINES, "the type has product lines to draw"
     for line in module.LINES:
         record = {**_record(line, line.color), "Material": line.material}
         svg, _ = draw_product(module.KEY, "Tervasko", [record])[0]
