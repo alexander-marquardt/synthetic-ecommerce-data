@@ -56,19 +56,9 @@ def puffer_jacket(paint: str, fill: Fill, label: str | None) -> list[str]:
     collar = "M164,62 L166,30 Q200,22 234,30 L236,62 Q200,76 164,62 Z"
     baffles = " ".join(
         f"M{x0:g},{y:g} Q200,{y + 12:g} {x1:g},{y:g}"
-        for y, x0, x1 in (
-            (112, 126, 274),
-            (150, 124, 276),
-            (188, 122, 278),
-            (226, 120, 280),
-            (264, 118, 282),
-            (302, 114, 286),
-        )
+        for y, x0, x1 in ((112, 126, 274), (150, 124, 276), (188, 122, 278), (226, 120, 280), (264, 118, 282), (302, 114, 286))
     )
-    sleeve_baffles = " ".join(
-        f"M{x0:g},{y:g} L{x1:g},{y + 6:g}"
-        for y, x0, x1 in ((130, 112, 88), (180, 108, 82), (230, 104, 76), (278, 100, 70))
-    )
+    sleeve_baffles = " ".join(f"M{x0:g},{y:g} L{x1:g},{y + 6:g}" for y, x0, x1 in ((130, 112, 88), (180, 108, 82), (230, 104, 76), (278, 100, 70)))
     return [
         *_both(sleeve, paint),
         _line(sleeve_baffles, 1.6),
