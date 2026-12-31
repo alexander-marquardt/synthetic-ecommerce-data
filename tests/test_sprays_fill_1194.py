@@ -1,9 +1,10 @@
 """The trigger sprays and dish soap are drawn textured and fill half the product area (#1194).
 
-Every SKU of every built template of each category is rendered on the plain sheet and measured
-with #1129's sweep (``picture_fill_1129.measure``), as ``tests/test_textured_looks_1559.py`` does.
-Nine product types share the ``trigger_spray`` shape and are different products, so each has a
-bottle of its own. Grab Adhesive shares dish soap's ``squeeze_bottle`` and keeps its picture."""
+Every SKU of every built template of each category is rendered on the plain sheet and measured with
+#1129's sweep (``picture_fill_1129.measure``), as ``tests/test_textured_looks_1559.py`` does. Nine
+product types share the ``trigger_spray`` shape and are different products, so each has a bottle of
+its own (``kit_textured_sprays``). Grab Adhesive shares dish soap's ``squeeze_bottle`` and keeps
+its picture."""
 
 from __future__ import annotations
 
