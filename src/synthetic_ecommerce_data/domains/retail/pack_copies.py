@@ -100,7 +100,8 @@ class Fan(NamedTuple):
 #: The families that fan rather than stand in rows (gen#734).
 FANS = {
     "knickers": Fan(step=9.0, sweep=60.0, across=0.5, below=1.6, crown=True),
-    "socks": Fan(step=16.0, sweep=110.0, across=0.5, below=0.15),
+    # seven pairs step 10.7 degrees: a wider sweep is fitted to the sheet too small (gen#1559)
+    "socks": Fan(step=16.0, sweep=64.0, across=0.5, below=0.15),
     "school_socks": Fan(step=16.0, sweep=110.0, across=0.5, below=0.15),
 }
 
