@@ -44,7 +44,7 @@ FLOOR = 0.50
 #: A shape's own measured floor, under :data:`FLOOR`, with its reason in the comment above it.
 FLOORS: dict[str, float] = {
     # A floor lamp is a pole on a base under one shade: the task lamp (a cone on an angled arm)
-    # paints 39.4%, the arc and the uplighter about 41.5%, with the shade drawn as large as its
+    # paints 39.5%, the arc and the uplighter about 41.5%, with the shade drawn as large as its
     # pole allows and its pool of light.
     "floor_lamp": 0.39,
     # A desk lamp is a base, a thin neck and a head: the gooseneck's slim head paints 34.7%, the

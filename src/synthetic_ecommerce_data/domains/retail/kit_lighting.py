@@ -39,6 +39,7 @@ module's palettes (:data:`SHADE_COLORS`) serve. Every params value is a string, 
 
 from __future__ import annotations
 
+import itertools
 import math
 import re
 
@@ -130,15 +131,8 @@ def _drum(cx: float, top: float, w_top: float, w_bot: float, h: float, paint: st
     x0, x1 = cx - w_top / 2, cx + w_top / 2
     b0, b1 = cx - w_bot / 2, cx + w_bot / 2
     return [
-        _path(
-            f"M{x0:.1f},{top:.1f} L{x1:.1f},{top:.1f} L{b1:.1f},{top + h:.1f} L{b0:.1f},{top + h:.1f} Z",
-            paint,
-        ),
-        _line(
-            f"M{x0 + 2:.1f},{top + 6:.1f} L{x1 - 2:.1f},{top + 6:.1f} M{b0 + 2:.1f},{top + h - 6:.1f} L{b1 - 2:.1f},{top + h - 6:.1f}",
-            1.2,
-            ' stroke-opacity=".6"',
-        ),
+        _path(f"M{x0:.1f},{top:.1f} L{x1:.1f},{top:.1f} L{b1:.1f},{top + h:.1f} L{b0:.1f},{top + h:.1f} Z", paint),
+        _line(f"M{x0 + 2:.1f},{top + 6:.1f} L{x1 - 2:.1f},{top + 6:.1f} M{b0 + 2:.1f},{top + h - 6:.1f} L{b1 - 2:.1f},{top + h - 6:.1f}", 1.2, ' stroke-opacity=".6"'),
     ]
 
 
@@ -146,19 +140,10 @@ def _dome(cx: float, top: float, w: float, h: float, paint: str) -> list[str]:
     """A dome shade, open at the bottom, a bulb glowing under its rim."""
     x0, x1, y1 = cx - w / 2, cx + w / 2, top + h
     return [
-        _glow(
-            f"M{x0 + 8:.1f},{y1:.1f} L{x1 - 8:.1f},{y1:.1f} L{cx + w * 0.8:.1f},{y1 + h * 1.4:.1f} L{cx - w * 0.8:.1f},{y1 + h * 1.4:.1f} Z"
-        ),
+        _glow(f"M{x0 + 8:.1f},{y1:.1f} L{x1 - 8:.1f},{y1:.1f} L{cx + w * 0.8:.1f},{y1 + h * 1.4:.1f} L{cx - w * 0.8:.1f},{y1 + h * 1.4:.1f} Z"),
         _circle(cx, y1 - 2, w * 0.1, BULB),
-        _path(
-            f"M{x0:.1f},{y1:.1f} C{x0 + 2:.1f},{top + h * 0.2:.1f} {cx - w * 0.2:.1f},{top:.1f} {cx:.1f},{top:.1f} C{cx + w * 0.2:.1f},{top:.1f} {x1 - 2:.1f},{top + h * 0.2:.1f} {x1:.1f},{y1:.1f} Z",
-            paint,
-        ),
-        _highlight(
-            f"M{cx - w * 0.3:.1f},{top + h * 0.75:.1f} Q{cx - w * 0.28:.1f},{top + h * 0.3:.1f} {cx - w * 0.08:.1f},{top + h * 0.15:.1f}",
-            3,
-            0.5,
-        ),
+        _path(f"M{x0:.1f},{y1:.1f} C{x0 + 2:.1f},{top + h * 0.2:.1f} {cx - w * 0.2:.1f},{top:.1f} {cx:.1f},{top:.1f} C{cx + w * 0.2:.1f},{top:.1f} {x1 - 2:.1f},{top + h * 0.2:.1f} {x1:.1f},{y1:.1f} Z", paint),
+        _highlight(f"M{cx - w * 0.3:.1f},{top + h * 0.75:.1f} Q{cx - w * 0.28:.1f},{top + h * 0.3:.1f} {cx - w * 0.08:.1f},{top + h * 0.15:.1f}", 3, 0.5),
     ]
 
 
@@ -182,16 +167,34 @@ def _cone(x: float, y: float, angle: float, length: float, mouth: float, paint: 
         _glow(glow),
         _path(d, paint),
         light.wash(d, "sheen"),
-        *light.ball(x, y, min(neck * 0.9, 16), knuckle),
+        *_knob(x, y, min(neck * 0.9, 16), knuckle),
     ]
+
+
+def _knob(cx: float, cy: float, r: float, paint: str) -> list[str]:
+    """A round joint or knuckle, lit on its upper left: a ``<circle>``, as the joints have been
+    drawn since gen#238, whose tests find a lamp's head by its joints."""
+    return [_circle(cx, cy, r, paint), light.wash_ell(cx, cy, r, r, "ball")]
+
+
+def _band(x0: float, y0: float, x1: float, y1: float, w: float) -> str:
+    """The outline of a straight band ``w`` wide from (x0, y0) to (x1, y1)."""
+    n = math.hypot(x1 - x0, y1 - y0)
+    px, py = -(y1 - y0) / n * w / 2, (x1 - x0) / n * w / 2
+    return f"M{x0 + px:.1f},{y0 + py:.1f} L{x1 + px:.1f},{y1 + py:.1f} L{x1 - px:.1f},{y1 - py:.1f} L{x0 - px:.1f},{y0 - py:.1f} Z"
 
 
 def _tube(x0: float, y0: float, x1: float, y1: float, w: float, metal: str) -> list[str]:
     """A straight pole, leg or arm ``w`` thick from (x0, y0) to (x1, y1), lit across."""
-    n = math.hypot(x1 - x0, y1 - y0)
-    px, py = -(y1 - y0) / n * w / 2, (x1 - x0) / n * w / 2
-    d = f"M{x0 + px:.1f},{y0 + py:.1f} L{x1 + px:.1f},{y1 + py:.1f} L{x1 - px:.1f},{y1 - py:.1f} L{x0 - px:.1f},{y0 - py:.1f} Z"
+    d = _band(x0, y0, x1, y1, w)
     return [_path(d, metal, LW_DETAIL), light.wash(d, "tube")]
+
+
+def _lit_rod(pts: list[tuple[float, float]], w: float, metal: str) -> list[str]:
+    """A pole that bends into an arm, through ``pts``: one stroked ``_rod`` (the path the gen#238
+    tests read as the pole), lit across each straight run as a ``_tube`` is."""
+    out = _rod("M" + " L".join(f"{x:g},{y:g}" for x, y in pts), metal, w)
+    return out + [light.wash(_band(*a, *b, w), "tube") for a, b in itertools.pairwise(pts)]
 
 
 def _foot(cx: float, rx: float, metal: str) -> list[str]:
@@ -264,12 +267,8 @@ def floor_lamp(
         out += [*_foot(200, 84, metal), *_tube(200, 352, 200, 150, 16, metal)]
         return out + _bowl(200, 84, 290, 96, paint)
     if style == "task":
-        out += [
-            *_foot(130, 78, metal),
-            *_tube(130, 352, 130, 112, 16, metal),
-            *_tube(130, 112, 218, 66, 14, metal),
-        ]
-        out += [*light.ball(130, 112, 11, metal)]
+        out += [*_foot(130, 78, metal), *_lit_rod([(130, 352), (130, 112), (218, 66)], 16, metal)]
+        out += _knob(130, 112, 11, metal)
         return out + _cone(218, 66, 52, 120, 150, paint)
     if style == "mother-and-child":
         out += [
@@ -360,10 +359,7 @@ def desk_lamp(
 
 def _rose(cx: float, w: float, metal: str) -> str:
     """The ceiling rose (canopy) the light hangs from, against the ceiling line."""
-    return _path(
-        f"M{cx - w / 2:.1f},34 L{cx + w / 2:.1f},34 L{cx + w / 2 - 6:.1f},48 L{cx - w / 2 + 6:.1f},48 Z",
-        metal,
-    )
+    return _path(f"M{cx - w / 2:.1f},34 L{cx + w / 2:.1f},34 L{cx + w / 2 - 6:.1f},48 L{cx - w / 2 + 6:.1f},48 Z", metal)
 
 
 def _ceiling() -> str:
@@ -486,32 +482,16 @@ def _plate(x: float, y: float, w: float, h: float, metal: str) -> str:
 
 def _plug(out: list[str], x: float, y: float) -> None:
     """A fabric cable looping down from (x, y) to a three-pin plug: a plug-in light."""
-    out += _rod(
-        f"M{x:.1f},{y:.1f} C{x - 10:.1f},{y + 120:.1f} {x + 140:.1f},{y + 90:.1f} {x + 150:.1f},{y + 150:.1f}",
-        "#efe6cf",
-        3,
-    )
-    out.append(
-        f'<rect x="{x + 138:.1f}" y="{y + 150:.1f}" width="24" height="28" rx="4" fill="#ffffff" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
-    )
-    out.append(
-        _line(
-            f"M{x + 144:.1f},{y + 178:.1f} l0,8 M{x + 156:.1f},{y + 178:.1f} l0,8 M{x + 150:.1f},{y + 150:.1f} l0,-6",
-            2.4,
-        )
-    )
+    out += _rod(f"M{x:.1f},{y:.1f} C{x - 10:.1f},{y + 120:.1f} {x + 140:.1f},{y + 90:.1f} {x + 150:.1f},{y + 150:.1f}", "#efe6cf", 3)
+    out.append(f'<rect x="{x + 138:.1f}" y="{y + 150:.1f}" width="24" height="28" rx="4" fill="#ffffff" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
+    out.append(_line(f"M{x + 144:.1f},{y + 178:.1f} l0,8 M{x + 156:.1f},{y + 178:.1f} l0,8 M{x + 150:.1f},{y + 150:.1f} l0,-6", 2.4))
 
 
 def _battery(out: list[str], x: float, y: float) -> None:
     """A cordless light's charge marks: a battery with three bars and its USB-C port."""
-    out.append(
-        f'<rect x="{x:g}" y="{y:g}" width="34" height="16" rx="3" fill="#ffffff" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
-    )
+    out.append(f'<rect x="{x:g}" y="{y:g}" width="34" height="16" rx="3" fill="#ffffff" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
     out.append(f'<rect x="{x + 34:g}" y="{y + 5:g}" width="4" height="6" fill="{INK}"/>')
-    out += [
-        f'<rect x="{x + 4 + 10 * i:g}" y="{y + 4:g}" width="7" height="8" fill="#5fae5a"/>'
-        for i in range(3)
-    ]
+    out += [f'<rect x="{x + 4 + 10 * i:g}" y="{y + 4:g}" width="7" height="8" fill="#5fae5a"/>' for i in range(3)]
 
 
 def wall_light(
@@ -541,7 +521,7 @@ def wall_light(
         out += [*_tube(80, 176, 130, 176, 10, metal), *_tube(130, 176, 236, 120, 10, metal)]
         out += [*light.ball(130, 176, 9, metal)]
         out += _cone(236, 120, 44, 136, 190, paint)
-        cable_at = (60, 240)
+        cable_at = (60, 210)
     elif kind == "picture light":
         out.append(
             f'<rect x="92" y="150" width="236" height="190" fill="#8a6a4a" stroke="{INK}" stroke-width="{LW}"/>'
@@ -587,9 +567,7 @@ SHADE_FORMS = {
 }  # fmt: skip
 
 
-def lampshade(
-    paint: str, fill: Fill, label: str | None, form: str = "drum", diameter_cm: str = "30"
-) -> list[str]:
+def lampshade(paint: str, fill: Fill, label: str | None, form: str = "drum", diameter_cm: str = "30") -> list[str]:
     """A shade alone, its bottom ``diameter_cm`` drawn to scale beside a fixed fitting ring and
     dimensioned underneath: a 40 cm drum is visibly larger than a 25 cm one."""
     form = form.lower()
@@ -604,20 +582,9 @@ def lampshade(
         b0, b1 = cx - d / 2, cx + d / 2
         n = max(5, round(d / 34))
         step = (b1 - b0) / n
-        hem = " ".join(
-            f"Q{b1 - step * (i + 0.5):.1f},{bottom + 16:.1f} {b1 - step * (i + 1):.1f},{bottom:.1f}"
-            for i in range(n)
-        )
-        out.append(
-            _path(f"M{x0:.1f},{top:.1f} L{x1:.1f},{top:.1f} L{b1:.1f},{bottom:.1f} {hem} Z", paint)
-        )
-        out.append(
-            _line(
-                f"M{x0 + 2:.1f},{top + 6:.1f} L{x1 - 2:.1f},{top + 6:.1f}",
-                1.2,
-                ' stroke-opacity=".6"',
-            )
-        )
+        hem = " ".join(f"Q{b1 - step * (i + 0.5):.1f},{bottom + 16:.1f} {b1 - step * (i + 1):.1f},{bottom:.1f}" for i in range(n))
+        out.append(_path(f"M{x0:.1f},{top:.1f} L{x1:.1f},{top:.1f} L{b1:.1f},{bottom:.1f} {hem} Z", paint))
+        out.append(_line(f"M{x0 + 2:.1f},{top + 6:.1f} L{x1 - 2:.1f},{top + 6:.1f}", 1.2, ' stroke-opacity=".6"'))
     else:
         out += _drum(cx, top, w_top, d, h, paint)
     if form == "pleated":
@@ -625,35 +592,13 @@ def lampshade(
         for i in range(1, n):
             t = i / n
             xt, xb = cx - w_top / 2 + w_top * t, cx - d / 2 + d * t
-            out.append(
-                _line(
-                    f"M{xt:.1f},{top + 2:.1f} L{xb:.1f},{bottom - 2:.1f}",
-                    1.1,
-                    ' stroke-opacity=".45"',
-                )
-            )
+            out.append(_line(f"M{xt:.1f},{top + 2:.1f} L{xb:.1f},{bottom - 2:.1f}", 1.1, ' stroke-opacity=".45"'))
     ring = FITTING_CM * PX_PER_CM / 2
-    out.append(
-        f'<ellipse cx="{cx:g}" cy="{top:.1f}" rx="{w_top / 2:.1f}" ry="{max(4.0, w_top * 0.08):.1f}" fill="{_shade(paint, 0.35) if paint.startswith("#") else INK}" fill-opacity=".55" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
-    )
-    out.append(
-        _line(
-            f"M{cx - w_top / 2 + 4:.1f},{top:.1f} L{cx - ring:.1f},{top:.1f} M{cx + ring:.1f},{top:.1f} L{cx + w_top / 2 - 4:.1f},{top:.1f}",
-            1.6,
-            "",
-            "#9aa0a6",
-        )
-    )
-    out.append(
-        f'<ellipse cx="{cx:g}" cy="{top:.1f}" rx="{ring:.1f}" ry="{ring * 0.4:.1f}" fill="#d5dbe0" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
-    )
+    out.append(f'<ellipse cx="{cx:g}" cy="{top:.1f}" rx="{w_top / 2:.1f}" ry="{max(4.0, w_top * 0.08):.1f}" fill="{_shade(paint, 0.35) if paint.startswith("#") else INK}" fill-opacity=".55" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
+    out.append(_line(f"M{cx - w_top / 2 + 4:.1f},{top:.1f} L{cx - ring:.1f},{top:.1f} M{cx + ring:.1f},{top:.1f} L{cx + w_top / 2 - 4:.1f},{top:.1f}", 1.6, "", "#9aa0a6"))
+    out.append(f'<ellipse cx="{cx:g}" cy="{top:.1f}" rx="{ring:.1f}" ry="{ring * 0.4:.1f}" fill="#d5dbe0" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
     dim = bottom + 34
-    out.append(
-        _line(
-            f"M{cx - d / 2:.1f},{dim:.1f} L{cx + d / 2:.1f},{dim:.1f} M{cx - d / 2:.1f},{dim - 8:.1f} L{cx - d / 2:.1f},{dim + 8:.1f} M{cx + d / 2:.1f},{dim - 8:.1f} L{cx + d / 2:.1f},{dim + 8:.1f}",
-            1.4,
-        )
-    )
+    out.append(_line(f"M{cx - d / 2:.1f},{dim:.1f} L{cx + d / 2:.1f},{dim:.1f} M{cx - d / 2:.1f},{dim - 8:.1f} L{cx - d / 2:.1f},{dim + 8:.1f} M{cx + d / 2:.1f},{dim - 8:.1f} L{cx + d / 2:.1f},{dim + 8:.1f}", 1.4))
     out.append(f'<rect x="{cx - 34:g}" y="{dim - 11:.1f}" width="68" height="22" fill="#ffffff"/>')
     out.append(_word(f"{diameter_cm} cm", cx, dim, 64, 16))
     return out
@@ -679,9 +624,7 @@ def kelvin_light(kelvin: str) -> str:
     try:
         return KELVIN_LIGHT[int(kelvin)]
     except (KeyError, ValueError):
-        raise ValueError(
-            f"unknown color temperature {kelvin!r}; one of {sorted(KELVIN_LIGHT)}"
-        ) from None
+        raise ValueError(f"unknown color temperature {kelvin!r}; one of {sorted(KELVIN_LIGHT)}") from None
 
 
 def _cap(fitting: str, paint: str) -> list[str]:
@@ -693,80 +636,39 @@ def _cap(fitting: str, paint: str) -> list[str]:
     metal = "#c3c7cc"
     if kind == "pins":
         out = [_path("M168,262 L232,262 L232,296 L168,296 Z", metal)]
-        out += [
-            _path(f"M{x - 5},296 L{x + 5},296 L{x + 5},326 L{x - 5},326 Z", "#9aa0a6")
-            for x in (182, 218)
-        ]
+        out += [_path(f"M{x - 5},296 L{x + 5},296 L{x + 5},326 L{x - 5},326 Z", "#9aa0a6") for x in (182, 218)]
         out.append(f'<circle cx="200" cy="262" r="2.5" fill="{INK}"/>')
         return out
     top, h = 262, 64
-    out = [
-        _path(
-            f"M{200 - w / 2:g},{top} L{200 + w / 2:g},{top} L{200 + w / 2:g},{top + h} L{200 - w / 2:g},{top + h} Z",
-            metal,
-        )
-    ]
+    out = [_path(f"M{200 - w / 2:g},{top} L{200 + w / 2:g},{top} L{200 + w / 2:g},{top + h} L{200 - w / 2:g},{top + h} Z", metal)]
     if kind == "screw":
-        out += [
-            _line(f"M{200 - w / 2:g},{top + y} L{200 + w / 2:g},{top + y + 5}", 1.8)
-            for y in (12, 24, 36, 48)
-        ]
-        out.append(
-            _path(
-                f"M{200 - 9},{top + h} L{200 + 9},{top + h} L{200 + 6},{top + h + 9} L{200 - 6},{top + h + 9} Z",
-                "#9aa0a6",
-            )
-        )
+        out += [_line(f"M{200 - w / 2:g},{top + y} L{200 + w / 2:g},{top + y + 5}", 1.8) for y in (12, 24, 36, 48)]
+        out.append(_path(f"M{200 - 9},{top + h} L{200 + 9},{top + h} L{200 + 6},{top + h + 9} L{200 - 6},{top + h + 9} Z", "#9aa0a6"))
     else:
-        out += [
-            _path(
-                f"M{x0},{top + 38} L{x1},{top + 38} L{x1},{top + 48} L{x0},{top + 48} Z", "#9aa0a6"
-            )
-            for x0, x1 in ((200 - w / 2 - 8, 200 - w / 2), (200 + w / 2, 200 + w / 2 + 8))
-        ]
+        out += [_path(f"M{x0},{top + 38} L{x1},{top + 38} L{x1},{top + 48} L{x0},{top + 48} Z", "#9aa0a6") for x0, x1 in ((200 - w / 2 - 8, 200 - w / 2), (200 + w / 2, 200 + w / 2 + 8))]
         out.append(_line(f"M{200 - w / 2:g},{top + 12} L{200 + w / 2:g},{top + 12}", 1.8))
-        out.append(
-            _path(
-                f"M{200 - 9},{top + h} L{200 + 9},{top + h} L{200 + 6},{top + h + 9} L{200 - 6},{top + h + 9} Z",
-                "#9aa0a6",
-            )
-        )
+        out.append(_path(f"M{200 - 9},{top + h} L{200 + 9},{top + h} L{200 + 6},{top + h + 9} L{200 - 6},{top + h + 9} Z", "#9aa0a6"))
     return out
 
 
-def light_bulb(
-    paint: str,
-    fill: Fill,
-    label: str | None,
-    form: str = "gls",
-    fitting: str = "E27",
-    kelvin: str = "3000",
-) -> list[str]:
+def light_bulb(paint: str, fill: Fill, label: str | None, form: str = "gls", fitting: str = "E27", kelvin: str = "3000") -> list[str]:
     """An LED bulb: the glass in the fill, lit in the color of its ``kelvin`` K, on the cap of its
     ``fitting``. ``form`` is the glass (``gls`` pear, ``candle`` flame tip, ``spot`` reflector)."""
     form = form.lower()
     light = kelvin_light(kelvin)
     out: list[str] = []
     if form == "spot":
-        out.append(
-            f'<ellipse cx="200" cy="150" rx="118" ry="104" fill="{light}" fill-opacity=".45"/>'
-        )
+        out.append(f'<ellipse cx="200" cy="150" rx="118" ry="104" fill="{light}" fill-opacity=".45"/>')
         out.append(_path("M118,150 L282,150 L236,262 L164,262 Z", paint))
-        out.append(
-            f'<ellipse cx="200" cy="150" rx="82" ry="20" fill="{light}" stroke="{INK}" stroke-width="{LW}"/>'
-        )
+        out.append(f'<ellipse cx="200" cy="150" rx="82" ry="20" fill="{light}" stroke="{INK}" stroke-width="{LW}"/>')
         out.append('<ellipse cx="200" cy="150" rx="34" ry="8" fill="#ffffff" fill-opacity=".7"/>')
         out += _cap(fitting, paint)
     else:
         try:
             glass = _ENVELOPES[form]
         except KeyError:
-            raise ValueError(
-                f"unknown bulb form {form!r}; one of {sorted([*_ENVELOPES, 'spot'])}"
-            ) from None
-        out.append(
-            f'<ellipse cx="200" cy="150" rx="118" ry="112" fill="{light}" fill-opacity=".45"/>'
-        )
+            raise ValueError(f"unknown bulb form {form!r}; one of {sorted([*_ENVELOPES, 'spot'])}") from None
+        out.append(f'<ellipse cx="200" cy="150" rx="118" ry="112" fill="{light}" fill-opacity=".45"/>')
         out.append(_path(glass, paint))
         out.append(_path(glass, light, 1.0, ' fill-opacity=".7"'))
         out.append(_line("M170,92 Q150,128 160,168", 5, ' stroke-opacity=".6"', "#ffffff"))
@@ -786,9 +688,7 @@ register(
 # --------------------------------------------------------------------------
 
 
-def styled_table_lamp(
-    paint: str, fill: Fill, style: str, shade_color_name: str, power: str
-) -> list[str]:
+def styled_table_lamp(paint: str, fill: Fill, style: str, shade_color_name: str, power: str) -> list[str]:
     """A table lamp by ``style``: the base takes the fill (the record's color is the base's),
     the shade ``shade_color_name``; ``power`` draws a cable and plug or a cordless battery."""
     style, power = style.lower(), power.lower()
@@ -797,44 +697,25 @@ def styled_table_lamp(
     out: list[str] = []
     if power == "plug-in":
         out += _rod("M236,346 Q300,356 318,334 Q332,310 352,324", "#efe6cf", 2.4)
-        out.append(
-            f'<rect x="346" y="318" width="16" height="22" rx="3" fill="#ffffff" stroke="{INK}" stroke-width="1.4" transform="rotate(30 354 329)"/>'
-        )
+        out.append(f'<rect x="346" y="318" width="16" height="22" rx="3" fill="#ffffff" stroke="{INK}" stroke-width="1.4" transform="rotate(30 354 329)"/>')
     if style == "mushroom":
         out.append(_path("M176,336 L224,336 L214,200 L186,200 Z", paint))
-        out.append(
-            f'<ellipse cx="200" cy="340" rx="58" ry="12" fill="{dark}" stroke="{INK}" stroke-width="{LW}"/>'
-        )
+        out.append(f'<ellipse cx="200" cy="340" rx="58" ry="12" fill="{dark}" stroke="{INK}" stroke-width="{LW}"/>')
         out.append(_glow("M120,198 L280,198 L310,250 L90,250 Z"))
         out += _dome(200, 96, 200, 108, shade)[1:]
     elif style == "ceramic":
         base = "M200,206 C150,206 140,262 156,296 C166,318 176,326 172,338 L228,338 C224,326 234,318 244,296 C260,262 250,206 200,206 Z"
-        out += [
-            _line("M200,186 L200,208", 6),
-            _path(base, paint),
-            _highlight("M168,236 Q156,262 166,290", 6, 0.4),
-        ]
-        out.append(
-            f'<rect x="158" y="336" width="84" height="14" rx="4" fill="{dark}" stroke="{INK}" stroke-width="{LW}"/>'
-        )
+        out += [_line("M200,186 L200,208", 6), _path(base, paint), _highlight("M168,236 Q156,262 166,290", 6, 0.4)]
+        out.append(f'<rect x="158" y="336" width="84" height="14" rx="4" fill="{dark}" stroke="{INK}" stroke-width="{LW}"/>')
         out += _drum(200, 62, 108, 188, 124, shade)
     elif style == "bedside":
         out.append(_path("M184,338 L216,338 L212,196 L188,196 Z", paint))
-        out.append(
-            f'<rect x="150" y="334" width="100" height="16" rx="5" fill="{dark}" stroke="{INK}" stroke-width="{LW}"/>'
-        )
+        out.append(f'<rect x="150" y="334" width="100" height="16" rx="5" fill="{dark}" stroke="{INK}" stroke-width="{LW}"/>')
         out += _drum(200, 96, 140, 140, 100, shade)
     elif style == "touch":
-        out.append(
-            _path("M168,340 C150,300 186,250 192,196 L208,196 C214,250 250,300 232,340 Z", paint)
-        )
-        out.append(
-            f'<ellipse cx="200" cy="342" rx="60" ry="10" fill="{dark}" stroke="{INK}" stroke-width="{LW}"/>'
-        )
-        out += [
-            f'<circle cx="200" cy="{y}" r="{r}" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width="1.6"/>'
-            for y, r in ((296, 8), (296, 14))
-        ]
+        out.append(_path("M168,340 C150,300 186,250 192,196 L208,196 C214,250 250,300 232,340 Z", paint))
+        out.append(f'<ellipse cx="200" cy="342" rx="60" ry="10" fill="{dark}" stroke="{INK}" stroke-width="{LW}"/>')
+        out += [f'<circle cx="200" cy="{y}" r="{r}" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width="1.6"/>' for y, r in ((296, 8), (296, 14))]
         out += _drum(200, 80, 120, 176, 116, shade)
     else:
         raise ValueError(f"unknown table lamp style {style!r}")
