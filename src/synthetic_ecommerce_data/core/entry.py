@@ -73,6 +73,11 @@ UNIT_FOR_SUFFIX: dict[str, str] = {
     "lb": "LBR",
 }
 
+#: A unit marker read only where the generator names its unit as ``bare_unit``. A tape
+#: measure's ``5 m`` is metres (gen#1514), but a retail plant publishes ``1.2 m`` as a size
+#: word beside ``60 cm``, so ``m`` is not in :data:`UNIT_FOR_SUFFIX`.
+SUFFIX_FOR_NAMED_UNIT: dict[str, str] = {"MTR": "m"}
+
 #: Attributes published as a bare number, and the unit that number is in. A count
 #: is measured in ``C62`` (one), so it ranges like any other measurement.
 UNIT_FOR_BARE_NAME: dict[str, str] = {
@@ -138,6 +143,10 @@ _NUMBER = (
 _SUFFIXES = "|".join(re.escape(s) for s in sorted(UNIT_FOR_SUFFIX, key=len, reverse=True))
 _WITH_UNIT = re.compile(rf"^\s*(?P<number>{_NUMBER})\s*(?P<suffix>{_SUFFIXES})\s*$")
 _BARE = re.compile(rf"^\s*(?P<number>{_NUMBER})\s*$")
+_NAMED = {
+    unit: re.compile(rf"^\s*(?P<number>{_NUMBER})\s*{re.escape(suffix)}\s*$")
+    for unit, suffix in SUFFIX_FOR_NAMED_UNIT.items()
+}
 
 
 def sanitize(name: str) -> str:
@@ -214,7 +223,9 @@ def split(name: str, published: str, bare_unit: str | None = None) -> dict[str, 
     when its attribute is known to be published bare in a unit -- by name, or
     by ``bare_unit`` from the generator, which knows a metric tap's ``Thread Pitch`` is
     in millimetres (``MMT``) and an inch tap's ``Threads per Inch`` is a thread
-    count (``TPI``), whose canonical is the pitch length. Anything else stays text.
+    count (``TPI``), whose canonical is the pitch length. ``bare_unit`` also reads its
+    own marker from :data:`SUFFIX_FOR_NAMED_UNIT`: a tape's ``5 m`` with ``MTR``.
+    Anything else stays text.
 
     The mark decides the unit and nothing repairs it: an angle spelled with a
     length mark (``Point Angle = 2"``) would split as a length, and the one-kind
@@ -227,6 +238,8 @@ def split(name: str, published: str, bare_unit: str | None = None) -> dict[str, 
         unit = UNIT_FOR_SUFFIX[match["suffix"]]
     else:
         match = _BARE.fullmatch(published)
+        if match is None and bare_unit in _NAMED:
+            match = _NAMED[bare_unit].fullmatch(published)
         if match is not None:
             unit = bare_unit or UNIT_FOR_BARE_NAME.get(name)
     if match is None or unit is None:
