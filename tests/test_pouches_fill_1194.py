@@ -167,8 +167,9 @@ def test_every_picture_stays_on_the_sheet():
     for rec in _records():
         for styled in (False, True):
             svg = image_release.render(rec, rec["skus"][0], styled=styled)
-            assert sheet_extent.reach(svg), rec["title"]
-            x0, y0, x1, y1 = sheet_extent.reach(svg)
+            box = sheet_extent.reach(svg)
+            assert box is not None, rec["title"]
+            x0, y0, x1, y1 = box
             assert min(x0, y0) >= 0 and max(x1, y1) <= kit.SIZE, (rec["title"], styled)
             checked += 1
     assert checked >= 56
