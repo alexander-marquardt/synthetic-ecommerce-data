@@ -14,10 +14,10 @@ eraser            by ``style`` a sleeved block, a beveled art gum   style (:data
 pencil_sharpener  by ``style`` a handheld block, a two-hole one     style (:data:`SHARPENERS`)
                   with its shavings box, an electric one or a
                   crank one clamped to its base
-marker            a marker at a slant, or upright on its card, by   tip (:data:`MARKER_TIPS`)
-                  ``tip`` its nib
-highlighter_pen   a highlighter at a slant, or upright on its       tip (:data:`HIGHLIGHTER_TIPS`)
-                  card, by ``tip`` its nib, caps and button
+marker            a marker at a slant, or upright on its card, by   nib (:data:`MARKER_TIPS`)
+                  ``nib`` its nib
+highlighter_pen   a highlighter at a slant, or upright on its       nib (:data:`HIGHLIGHTER_TIPS`)
+                  card, by ``nib`` its nib, caps and button
 cutting_mat       a mat from above, by ``style`` its outline, its   style (:data:`MATS`)
                   grid and its reverse
 magnetic_board    a board on the wall, by ``surface`` what it is    surface (:data:`BOARDS`)
@@ -404,12 +404,12 @@ MARKER_TIPS: dict[str, Callable[[str, float, float], list[str]]] = {
 }  # fmt: skip
 
 
-def marker(paint: str, fill: kit.Fill, label: str | None, tip: str = "bullet", upright: str = "0") -> list[str]:
-    """A marker: a pale barrel with a band in its ink's color, its cap and, by ``tip``, its nib."""
+def marker(paint: str, fill: kit.Fill, label: str | None, nib: str = "bullet", upright: str = "0") -> list[str]:
+    """A marker: a pale barrel with a band in its ink's color, its cap and, by ``nib``, its nib."""
     x0, x1 = 170, 230
     out = [
         *_face(_rr(x0, 80, 60, 222, 14), _tint(fill.base, 0.82), LW),
-        *MARKER_TIPS[tip](paint, x0, x1),
+        *MARKER_TIPS[nib](paint, x0, x1),
         _rect(x0, 210, 60, 40, paint, 2, LW_DETAIL),
         *_face(_rr(x0 - 4, 28, 68, 110, 18), paint, LW),
         _rect(x1 - 2, 40, 12, 80, _shade(fill.base, 0.2), 4, LW_DETAIL),
@@ -459,13 +459,13 @@ HIGHLIGHTER_TIPS: dict[str, Draw] = {
 }  # fmt: skip
 
 
-def highlighter_pen(paint: str, fill: kit.Fill, label: str | None, tip: str = "chisel", upright: str = "0") -> list[str]:
-    """A highlighter: a wide barrel in its ink's color with a window of ink, and by ``tip`` its
+def highlighter_pen(paint: str, fill: kit.Fill, label: str | None, nib: str = "chisel", upright: str = "0") -> list[str]:
+    """A highlighter: a wide barrel in its ink's color with a window of ink, and by ``nib`` its
     nib, its caps or its button."""
     out = [
         *_face(_rr(166, 64, 68, 240, 12), paint, LW),
         _rect(184, 170, 32, 100, _tint(fill.base, 0.5), 10, LW_DETAIL),
-        *HIGHLIGHTER_TIPS[tip](paint, fill.base),
+        *HIGHLIGHTER_TIPS[nib](paint, fill.base),
         _highlight("M178,150 L178,290", 6, 0.55),
     ]
     return _label(_laid(out, upright), label)

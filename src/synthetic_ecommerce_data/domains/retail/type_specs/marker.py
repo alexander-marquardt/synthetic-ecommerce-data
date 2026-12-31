@@ -20,7 +20,7 @@ from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Row, Ty
 
 
 def _marker(code: str, title: str, brand: str, tip: str, ink: str, four: float, eight: float, twenty: float, description: str) -> Row:
-    return dt.goods(code, title, brand, dt.MARKERS, "Marker", "marker", dt.drawn("tip", tip), description,
+    return dt.goods(code, title, brand, dt.MARKERS, "Marker", "marker", dt.drawn("nib", tip), description,
                     a("ink", "Ink", ink), sizes=packs((4, four), (8, eight), (20, twenty)))
 
 

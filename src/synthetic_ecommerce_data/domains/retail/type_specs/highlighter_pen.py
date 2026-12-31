@@ -23,7 +23,7 @@ from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Row, Ty
 
 
 def _highlighter(code: str, title: str, brand: str, tip: str, four: float, six: float, description: str) -> Row:
-    return dt.goods(code, title, brand, dt.HIGHLIGHTERS, "Highlighter Pen", "highlighter_pen", dt.drawn("tip", tip),
+    return dt.goods(code, title, brand, dt.HIGHLIGHTERS, "Highlighter Pen", "highlighter_pen", dt.drawn("nib", tip),
                     description, sizes=packs((4, four), (6, six)), colors=dt.INKS)
 
 

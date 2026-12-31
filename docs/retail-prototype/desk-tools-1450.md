@@ -11,8 +11,8 @@ own. The department's earlier types are on [office-school-969.md](office-school-
 | Hole Punch | `type_specs/hole_punch.py` | `Desk Accessories > Hole Punches` | `hole_punch` | `style` (4) |
 | Eraser | `type_specs/eraser.py` | `Pens & Pencils > Erasers` | `eraser` | `style` (4) |
 | Pencil Sharpener | `type_specs/pencil_sharpener.py` | `Pens & Pencils > Pencil Sharpeners` | `pencil_sharpener` | `style` (4) |
-| Marker | `type_specs/marker.py` | `Pens & Pencils > Markers` | `marker` | `tip` (4) |
-| Highlighter Pen | `type_specs/highlighter_pen.py` | `Pens & Pencils > Highlighters` | `highlighter_pen` | `tip` (4) |
+| Marker | `type_specs/marker.py` | `Pens & Pencils > Markers` | `marker` | `nib` (4) |
+| Highlighter Pen | `type_specs/highlighter_pen.py` | `Pens & Pencils > Highlighters` | `highlighter_pen` | `nib` (4) |
 | Cutting Mat | `type_specs/cutting_mat.py` | `Art Supplies > Cutting Mats` | `cutting_mat` | `style` (4) |
 | Magnetic Board | `type_specs/magnetic_board.py` | `Boards & Easels > Magnetic Boards` | `magnetic_board` | `surface` (4) |
 
