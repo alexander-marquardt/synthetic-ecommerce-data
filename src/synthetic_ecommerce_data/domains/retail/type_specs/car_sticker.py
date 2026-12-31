@@ -11,18 +11,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from synthetic_ecommerce_data.domains.retail import car_accessories_rows as ca
-from synthetic_ecommerce_data.domains.retail.automotive_rows import (
-    BLACK,
-    BLUE,
-    DRAYFIELD,
-    GREEN,
-    KESTROVA,
-    OSTREL,
-    RED,
-    WHITE,
-    YELLOW,
-    _decoy,
-)
+from synthetic_ecommerce_data.domains.retail.automotive_rows import _decoy
 from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Row, TypeSpec, a
 from synthetic_ecommerce_data.domains.retail.vehicle_parts_rows import OWNED
 
@@ -34,12 +23,12 @@ def _sticker(code: str, title: str, brand: str, design: str, price: float, descr
 
 
 ROWS = (
-    _sticker("AUSMTN", "Mountain Range Car Sticker", OSTREL, "Mountains", 6.0,
-             "A 10 in die-cut decal of peaks over a line, for a back window or a bumper. Applies with its transfer tape.", (WHITE, BLACK, RED, BLUE)),
-    _sticker("AUSPAW", "Paw Prints Car Sticker", DRAYFIELD, "Paw Prints", 5.0,
-             "Three paw prints walking up a window, cut from outdoor vinyl that lasts through car washes.", (WHITE, BLACK, YELLOW, GREEN)),
-    _sticker("AUSWAV", "Ocean Wave Car Sticker", KESTROVA, "Wave", 6.0,
-             "A curling wave over a line of water, for a window, a bumper or a board.", (BLUE, WHITE, BLACK, GREEN)),
+    _sticker("AUSMTN", "Mountain Range Car Sticker", ca.OSTREL, "Mountains", 6.0,
+             "A 10 in die-cut decal of peaks over a line, for a back window or a bumper. Applies with its transfer tape.", (ca.WHITE, ca.BLACK, ca.RED, ca.BLUE)),
+    _sticker("AUSPAW", "Paw Prints Car Sticker", ca.DRAYFIELD, "Paw Prints", 5.0,
+             "Three paw prints walking up a window, cut from outdoor vinyl that lasts through car washes.", (ca.WHITE, ca.BLACK, ca.YELLOW, ca.GREEN)),
+    _sticker("AUSWAV", "Ocean Wave Car Sticker", ca.KESTROVA, "Wave", 6.0,
+             "A curling wave over a line of water, for a window, a bumper or a board.", (ca.BLUE, ca.WHITE, ca.BLACK, ca.GREEN)),
 )  # fmt: skip
 
 SPEC = TypeSpec(
@@ -50,8 +39,8 @@ SPEC = TypeSpec(
     owners=OWNED,
     decoys=(
         Decoy(4, "reflective car sticker", "vocabulary", replace(_decoy("AUSDRF", "Reflective-Look Mountain Range Car Sticker",
-              "A matte vinyl decal: it looks bright by day and does not reflect headlights.", ROWS[0], KESTROVA), colors=(WHITE,))),
+              "A matte vinyl decal: it looks bright by day and does not reflect headlights.", ROWS[0], ca.KESTROVA), colors=(ca.WHITE,))),
         Decoy(6, "red car sticker", "generic", replace(_decoy("AUSDRX", "Red Fox Paw Prints Car Sticker",
-              "From the Red Fox range: three paw prints in black vinyl.", ROWS[1], OSTREL), colors=(BLACK,))),
+              "From the Red Fox range: three paw prints in black vinyl.", ROWS[1], ca.OSTREL), colors=(ca.BLACK,))),
     ),
 )  # fmt: skip

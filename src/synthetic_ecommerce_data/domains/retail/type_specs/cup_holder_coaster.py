@@ -11,19 +11,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from synthetic_ecommerce_data.domains.retail import car_accessories_rows as ca
-from synthetic_ecommerce_data.domains.retail.automotive_fluids_rows import HOLTVANE
-from synthetic_ecommerce_data.domains.retail.automotive_rows import (
-    BLACK,
-    BLUE,
-    DRAYFIELD,
-    GREEN,
-    KESTROVA,
-    OSTREL,
-    RED,
-    WHITE,
-    YELLOW,
-    _decoy,
-)
+from synthetic_ecommerce_data.domains.retail.automotive_rows import _decoy
 from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Row, TypeSpec, a
 from synthetic_ecommerce_data.domains.retail.vehicle_parts_rows import OWNED
 
@@ -37,12 +25,12 @@ def _coaster(code: str, title: str, brand: str, style: str, price: float, descri
 
 
 ROWS = (
-    _coaster("AUCPLN", "Plain Silicone Cup Holder Coaster", OSTREL, "Plain", 9.0,
-             "A soft disc that sits in the bottom of a cup holder and catches drips, crumbs and coins.", (BLACK, ca.GREY, RED, BLUE)),
-    _coaster("AUCTAB", "Finger-Tab Cup Holder Coaster", DRAYFIELD, "Finger-Tab", 11.0,
-             "A tab on the edge lifts the coaster out of a deep cup holder to rinse it.", (BLACK, WHITE, GREEN, YELLOW)),
-    _coaster("AUCPAT", "Patterned Cup Holder Coaster", HOLTVANE, "Patterned", 10.0,
-             "A raised diamond grid stops a wet can from sticking to the coaster.", (RED, BLUE, BLACK, WHITE)),
+    _coaster("AUCPLN", "Plain Silicone Cup Holder Coaster", ca.OSTREL, "Plain", 9.0,
+             "A soft disc that sits in the bottom of a cup holder and catches drips, crumbs and coins.", (ca.BLACK, ca.GREY, ca.RED, ca.BLUE)),
+    _coaster("AUCTAB", "Finger-Tab Cup Holder Coaster", ca.DRAYFIELD, "Finger-Tab", 11.0,
+             "A tab on the edge lifts the coaster out of a deep cup holder to rinse it.", (ca.BLACK, ca.WHITE, ca.GREEN, ca.YELLOW)),
+    _coaster("AUCPAT", "Patterned Cup Holder Coaster", ca.HOLTVANE, "Patterned", 10.0,
+             "A raised diamond grid stops a wet can from sticking to the coaster.", (ca.RED, ca.BLUE, ca.BLACK, ca.WHITE)),
 )  # fmt: skip
 
 SPEC = TypeSpec(
@@ -53,8 +41,8 @@ SPEC = TypeSpec(
     owners=OWNED,
     decoys=(
         Decoy(4, "rubber cup holder coaster", "vocabulary", replace(_decoy("AUCDRM", "Rubber Mat Match Plain Cup Holder Coaster",
-              "A silicone coaster in the black of most rubber floor mats.", ROWS[0], KESTROVA), colors=(BLACK,))),
+              "A silicone coaster in the black of most rubber floor mats.", ROWS[0], ca.KESTROVA), colors=(ca.BLACK,))),
         Decoy(6, "yellow cup holder coaster", "generic", replace(_decoy("AUCDYP", "Yellow Pine Patterned Cup Holder Coaster",
-              "From the Yellow Pine range: a patterned coaster in blue.", ROWS[2], OSTREL), colors=(BLUE,))),
+              "From the Yellow Pine range: a patterned coaster in blue.", ROWS[2], ca.OSTREL), colors=(ca.BLUE,))),
     ),
 )  # fmt: skip

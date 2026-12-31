@@ -17,10 +17,26 @@ from __future__ import annotations
 from synthetic_ecommerce_data.domains.retail import (
     kit_car_accessories,  # noqa: F401 -- registers the seven shapes
 )
-from synthetic_ecommerce_data.domains.retail.automotive_rows import DEPARTMENT
+from synthetic_ecommerce_data.domains.retail.automotive_fluids_rows import HOLTVANE
+from synthetic_ecommerce_data.domains.retail.automotive_rows import (
+    BLACK,
+    BLUE,
+    DEPARTMENT,
+    DRAYFIELD,
+    GREEN,
+    KESTROVA,
+    OSTREL,
+    RED,
+    WHITE,
+    YELLOW,
+)
 from synthetic_ecommerce_data.domains.retail.type_registry import Row, a
 from synthetic_ecommerce_data.domains.retail.variants import cw
 from synthetic_ecommerce_data.domains.retail.vehicle_parts_rows import part
+
+#: The department's colors and brands the types sold by color share: their specs read them here.
+__all__ = ["BLACK", "BLUE", "DRAYFIELD", "GREEN", "HOLTVANE", "KESTROVA", "OSTREL", "RED", "WHITE",
+           "YELLOW"]  # fmt: skip
 
 SEAT_ORGANIZERS = (DEPARTMENT, "Interior", "Car Seat Organizers")
 COASTERS = (DEPARTMENT, "Interior", "Cup Holder Coasters")
