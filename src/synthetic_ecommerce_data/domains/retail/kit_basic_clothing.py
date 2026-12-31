@@ -194,7 +194,7 @@ _NECK_TRIM = "M150,36 Q176,96 200,92 Q224,96 250,36"
 
 def leotard(paint: str, fill: Fill, label: str | None, sleeve: str = "sleeveless") -> list[str]:
     """A high-cut leotard with a scoop neck, sleeveless or with short or long sleeves."""
-    body = [(200, 90), (150, 36), (98, 42), (88, 134), (88, 262), (130, 318), (168, 352), (200, 354)]
+    body = [(200, 90), (150, 36), (92, 42), (80, 134), (80, 262), (124, 320), (166, 354), (200, 356)]
     out = [ground(366, 140), *_shaded(_with_sleeve(body, 2, sleeve), paint)]
     out += [_line(_NECK_TRIM, 1.4, ' stroke-opacity=".6"'), fold("M126,180 Q160,200 196,196")]
     return out
