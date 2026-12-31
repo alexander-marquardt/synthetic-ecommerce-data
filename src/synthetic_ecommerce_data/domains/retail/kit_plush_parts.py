@@ -151,16 +151,17 @@ def _spans(outline: Outline, x: float) -> list[tuple[float, float]]:
 def _grid(outline: Outline, dx: float, dy: float, margin: float) -> list[tuple[int, int, Point]]:
     """Cell (i, j) and its point, for each cell of a ``dx`` by ``dy`` grid that lies inside
     ``outline``, ``margin`` clear of its edge above, below and to each side."""
-    xs = [x for x, _ in outline]
+    xs, ys = [x for x, _ in outline], [y for _, y in outline]
     found = []
     for i in range(math.ceil(min(xs) / dx), math.floor(max(xs) / dx) + 1):
         x = i * dx
+        column = _spans(outline, x)
         beside = [_spans(outline, x - margin), _spans(outline, x + margin)]
-        for top, foot in _spans(outline, x):
-            for j in range(math.ceil((top + margin) / dy), math.floor((foot - margin) / dy) + 1):
-                y = j * dy
-                if all(any(a < y < b for a, b in spans) for spans in beside):
-                    found.append((i, j, (x, y)))
+        for j in range(math.ceil(min(ys) / dy), math.floor(max(ys) / dy) + 1):
+            y = j * dy
+            here = any(a + margin <= y <= b - margin for a, b in column)
+            if here and all(any(a < y < b for a, b in spans) for spans in beside):
+                found.append((i, j, (x, y)))
     return found
 
 
