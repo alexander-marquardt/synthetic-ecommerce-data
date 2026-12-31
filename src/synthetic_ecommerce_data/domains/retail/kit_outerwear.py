@@ -3,8 +3,7 @@
 ``coat`` draws a double-breasted trench, so a bomber and a puffer drawn with it are a different
 garment from their title. Each shape here is its own cut:
 
-* ``bomber_jacket``: a short body that ends in a ribbed hem band, ribbed cuffs and a ribbed stand
-  collar, a center zip and two slanted pockets.
+* ``bomber_jacket``: drawn textured in :mod:`kit_textured_jackets` (gen#1204), registered here.
 * ``puffer_jacket``: quilted horizontal baffles through the body and the sleeves, a high funnel
   collar, a center zip and elasticated cuffs.
 
@@ -24,9 +23,9 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _line,
     _mirror,
     _path,
-    _shade,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_textured_jackets import bomber_jacket
 
 
 def _dark(d: str, opacity: float) -> str:
@@ -47,30 +46,6 @@ def _frange(a: float, b: float, step: float) -> list[float]:
     while x < b:
         out.append(x)
         x += step
-    return out
-
-
-def bomber_jacket(paint: str, fill: Fill, label: str | None) -> list[str]:
-    sleeve = "M132,76 L96,98 L72,290 L112,298 L128,172 Z"
-    cuff = "M72,290 L112,298 L110,324 L68,316 Z"
-    body = "M170,50 L230,50 L270,76 L284,286 L116,286 L130,76 Z"
-    hem = "M116,284 L284,284 L282,318 L118,318 Z"
-    collar = "M168,52 Q200,66 232,52 L232,34 Q200,26 168,34 Z"
-    pocket = "M138,206 L170,226 L168,252 L138,236 Z"
-    out = [
-        *_both(sleeve, paint),
-        *_both(cuff, paint, LW_DETAIL),
-        _path(body, paint),
-        _path(hem, paint, LW_DETAIL),
-        _dark(hem, 0.14),
-        _ribs(120, 280, 288, 316),
-        _path(collar, paint, LW_DETAIL),
-        _dark(collar, 0.14),
-        _line("M200,56 L200,284", 2.2),
-        *_both(pocket, _shade(fill.base, 0.12), LW_DETAIL),
-        f'<rect x="194" y="62" width="12" height="16" rx="2" fill="#d6b56a" stroke="{INK}" stroke-width="1.2"/>',
-    ]
-    out += [_ribs(70, 110, 298, 322, 6), _ribs(290, 330, 298, 322, 6)]
     return out
 
 
@@ -96,8 +71,6 @@ def puffer_jacket(paint: str, fill: Fill, label: str | None) -> list[str]:
         _line("M200,70 L200,330", 2.2),
         f'<rect x="194" y="76" width="12" height="16" rx="2" fill="#d6b56a" stroke="{INK}" stroke-width="1.2"/>',
     ]
-
-
 
 
 register({"bomber_jacket": bomber_jacket, "puffer_jacket": puffer_jacket})

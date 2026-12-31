@@ -1,5 +1,8 @@
 """Outerwear for the retail drawing kit (gen#211): eleven shapes, each its own.
 
+Seven of them, all but the first three and the peacoat, are drawn textured in
+:mod:`kit_textured_puffers` and :mod:`kit_textured_jackets` (gen#1204) and registered here.
+
 ``trench_coat(length, belt, breasted)``, ``raincoat(length, hood)``, ``parka(length, hood)``,
 ``puffer(length, hood, quilt)``, ``gilet(fill)``, ``peacoat(length, breasted)``,
 ``utility_jacket(pockets, collar)``, ``shacket(teddy)``, ``bolero(style, sleeve)``, ``windbreaker(zip, hood)``
@@ -19,13 +22,15 @@ stamped the way the length is, so a test reads each back.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
+from synthetic_ecommerce_data.domains.retail import kit_textured_jackets, kit_textured_puffers
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
     Fill,
     _both,
     _line,
-    _mirror,
     _path,
     _shade,
     _tint,
@@ -183,53 +188,6 @@ def parka(paint: str, fill: Fill, label: str | None, length: str = "long", hood:
 
 
 # --------------------------------------------------------------------------
-# Puffer: a boxy body in stitched channels or diamonds, puffed sleeves, a hood or not
-# --------------------------------------------------------------------------
-
-
-def puffer(paint: str, fill: Fill, label: str | None, length: str = "regular", hood: str = "no", quilt: str = "channel") -> list[str]:
-    """A padded jacket: ``quilt`` channel draws horizontal baffles, diamond a crossed stitch;
-    the torso widens (a boxy cut) and the sleeves are puffed."""
-    hem = HEMS[length]
-    out: list[str] = []
-    if hood == "yes":
-        out += _hood(paint, fill)
-    out += [*_sleeves(paint, puff=8), *_cuffs(paint, fill, puff=8), _torso(paint, hem, length, flare=10, neck=28)]
-    xl, xr = _edge(hem)
-    if quilt == "channel":
-        for y in range(96, int(hem) - 8, 24):
-            out.append(_line(f"M{_edge(y)[0] - 8:.0f},{y} L{_edge(y)[1] + 8:.0f},{y}", 1.6).replace("<path", '<path class="channel"'))
-    else:
-        for k, y in enumerate(range(96, int(hem) - 8, 30)):
-            for x in range(int(xl) - 6 + (k % 2) * 25, int(xr) + 6, 50):
-                out.append(_line(f"M{x},{y} L{x + 25},{y + 30} M{x + 25},{y} L{x},{y + 30}", 1.4).replace("<path", '<path class="diamond"'))
-    out += [_line(f"M200,60 L200,{hem}", 2.2), _line("M164,48 Q200,70 236,48", 2.0)]
-    return out
-
-
-# --------------------------------------------------------------------------
-# Gilet: sleeveless; padded (channels), quilted (diamonds) or fleece (a pile edge)
-# --------------------------------------------------------------------------
-
-
-def gilet(paint: str, fill: Fill, label: str | None, padding: str = "padded") -> list[str]:
-    d = "M166,48 L234,48 L260,70 L268,120 L272,288 L128,288 L132,120 L140,70 Z"
-    out = [_g("hem-short", [_path(d, paint)]), _line("M140,70 Q150,104 132,134", 3.0), _line("M260,70 Q250,104 268,134", 3.0)]
-    out += [_line("M200,52 L200,288", 2.2), _line("M168,48 Q200,64 232,48", 2.0)]
-    if padding == "padded":
-        out += [_line(f"M132,{y} L268,{y}", 1.6).replace("<path", '<path class="channel"') for y in range(112, 280, 28)]
-    elif padding == "quilted":
-        for k, y in enumerate(range(96, 276, 30)):
-            for x in range(106 + (k % 2) * 25, 290, 50):
-                out.append(_line(f"M{x},{y} L{x + 25},{y + 30} M{x + 25},{y} L{x},{y + 30}", 1.4).replace("<path", '<path class="diamond"'))
-    else:
-        edge = " ".join(f"Q{x + 4},{44 - (k % 2) * 6} {x + 8},50" for k, x in enumerate(range(164, 236, 8)))
-        out.append(_g("pile", [_path(f"M164,50 {edge} L236,56 L164,56 Z", _tint(fill.base, 0.6), LW_DETAIL)]))
-        out.append(_pocket(1, 138, 190, 40, 36))
-    return out
-
-
-# --------------------------------------------------------------------------
 # Peacoat: short wool coat, broad lapels, a double or single row of big buttons, slash pockets
 # --------------------------------------------------------------------------
 
@@ -244,110 +202,11 @@ def peacoat(paint: str, fill: Fill, label: str | None, length: str = "short", br
     return out
 
 
-# --------------------------------------------------------------------------
-# Utility jacket: boxy cotton jacket, patch pockets (2 or 4), a point or stand collar
-# --------------------------------------------------------------------------
-
-
-def utility_jacket(paint: str, fill: Fill, label: str | None, pockets: str = "4", collar: str = "point") -> list[str]:
-    hem = HEMS["regular"]
-    out = [*_sleeves(paint, puff=4), *_cuffs(paint, fill, puff=4), _torso(paint, hem, "regular", flare=6, neck=34), _collar(paint, fill, collar)]
-    out += [_line(f"M200,{86 if collar == 'point' else 64} L200,{hem}", 1.8)]
-    out += _buttons(fill, [208], _rows(hem, 4, 120), 3.6)
-    out += [_pocket(s, 138, 110, 40, 40, flap=True) for s in (1, -1)]
-    if pockets == "4":
-        out += [_pocket(s, 134, 214, 44, 46, flap=True) for s in (1, -1)]
-    return out
-
-
-# --------------------------------------------------------------------------
-# Shacket: an oversized shirt jacket; a teddy one has a pile edge
-# --------------------------------------------------------------------------
-
-
-def shacket(paint: str, fill: Fill, label: str | None, teddy: str = "no") -> list[str]:
-    hem = HEMS["regular"]
-    out = [*_sleeves(paint, end=336, puff=10), *_cuffs(paint, fill, end=336, puff=10), _torso(paint, hem, "regular", flare=14, neck=34), _collar(paint, fill, "point")]
-    out += [_line(f"M200,86 L200,{hem}", 1.6), _line("M132,92 Q200,112 268,92", 1.2, ' stroke-opacity=".5"')]
-    out += _buttons(fill, [208], _rows(hem, 5, 118), 3.8)
-    out += [_pocket(s, 136, 140, 42, 40, flap=True) for s in (1, -1)]
-    if teddy == "yes":
-        hemx = " ".join(f"Q{x + 6},{hem + 12} {x + 12},{hem}" for x in range(100, 296, 12))
-        out.append(_g("pile", [_path(f"M100,{hem} {hemx} L300,{hem - 6} L100,{hem - 6} Z", _tint(fill.base, 0.6), LW_DETAIL)]))
-    return out
-
-
-# --------------------------------------------------------------------------
-# Bolero, shrug and cape: short toppers that leave the front open
-# --------------------------------------------------------------------------
-
-
-def bolero(paint: str, fill: Fill, label: str | None, style: str = "bolero", sleeve: str = "long") -> list[str]:
-    out: list[str] = []
-    if style == "cape":
-        d = "M168,52 L232,52 L300,96 L330,236 Q200,262 70,236 L100,96 Z"
-        out += [_g("cape", [_path(d, paint)]), _line("M200,56 L200,244", 1.6), _g("clasp", [_dot(188, 58, 4, "#d6b56a", "clasp"), _dot(212, 58, 4, "#d6b56a", "clasp"), _line("M188,58 L212,58", 1.6)])]
-        return out
-    if sleeve != "none":
-        end = {"long": 316, "three_quarter": 250, "short": 172}[sleeve]
-        d = f"M130,72 L92,96 L{92 - 28 * (end - 96) / 232:.0f},{end} L{92 - 28 * (end - 96) / 232 + 34:.0f},{end + 5} L124,150 Z"
-        out += [_g(f"sleeve sleeve-{sleeve}", [_path(d, paint)]), _g(f"sleeve sleeve-{sleeve}", [_path(_mirror(d), paint)])]
-    if style == "shrug":
-        body = "M170,52 L230,52 L270,76 Q300,120 270,168 L200,148 L130,168 Q100,120 130,76 Z"
-    else:
-        body = "M170,52 L230,52 L272,72 L276,196 Q238,218 214,170 L186,170 Q162,218 124,196 L128,72 Z"
-    out += [_g(f"hem-{style}", [_path(body, paint)]), _line("M170,52 Q200,92 230,52", 2.0)]
-    return out
-
-
-
-# --------------------------------------------------------------------------
-# Windbreaker and anorak: a light shell, full zip or half zip, with or without a hood
-# --------------------------------------------------------------------------
-
-
-def windbreaker(paint: str, fill: Fill, label: str | None, zip: str = "full", hood: str = "no") -> list[str]:  # noqa: A002
-    """A light shell with a stand collar and an elastic hem band. ``zip`` full runs one ``zip`` line
-    from collar to hem; half stops at the chest and adds the pouch pocket of an anorak."""
-    hem = HEMS["regular"]
-    out: list[str] = []
-    if hood == "yes":
-        out += _hood(paint, fill)
-    out += [*_sleeves(paint, end=332, puff=4), *_cuffs(paint, fill, end=332, puff=4), _torso(paint, hem, "regular", flare=6, neck=30), _collar(paint, fill, "stand")]
-    xl, xr = _edge(hem - 14)
-    out.append(_line(f"M{xl:.0f},{hem - 14} L{xr:.0f},{hem - 14}", 2.0))
-    if zip == "full":
-        out.append(_g("zip zip-full", [_line(f"M200,62 L200,{hem}", 2.4), _dot(204, 70, 3, _shade(fill.base, 0.4), "zip-pull")]))
-    else:
-        out.append(_g("zip zip-half", [_line("M200,62 L200,150", 2.4), _dot(204, 70, 3, _shade(fill.base, 0.4), "zip-pull")]))
-        out.append(_g("pocket", [_path("M154,186 L246,186 L252,240 L148,240 Z", _shade(fill.base, 0.08), LW_DETAIL)]))
-    return out
-
-
-# --------------------------------------------------------------------------
-# Hoodie: pullover (a pouch pocket) or zip-through (a full zip and two welt pockets)
-# --------------------------------------------------------------------------
-
-
-def hoodie(paint: str, fill: Fill, label: str | None, zip: str = "pullover") -> list[str]:  # noqa: A002
-    """A hooded sweat top with ribbed cuffs and hem; the hood is always drawn, with drawcords."""
-    hem = HEMS["regular"]
-    out = _hood(paint, fill)
-    out += [*_sleeves(paint, end=334, puff=3), *_cuffs(paint, fill, end=334, puff=3), _torso(paint, hem, "regular", flare=4, neck=30)]
-    xl, xr = _edge(hem - 18)
-    out.append(_path(f"M{xl:.0f},{hem - 18} L{xr:.0f},{hem - 18} L{xr:.0f},{hem} L{xl:.0f},{hem} Z", _shade(fill.base, 0.14), LW_DETAIL))
-    out += [_line("M186,66 L184,118", 1.8), _line("M214,66 L216,118", 1.8)]
-    if zip == "through":
-        out.append(_g("zip zip-through", [_line(f"M200,60 L200,{hem - 18}", 2.4), _dot(204, 72, 3, _shade(fill.base, 0.4), "zip-pull")]))
-        out += [_pocket(s, 140, 214, 38, 6, slant=False) for s in (1, -1)]
-    else:
-        out.append(_g("pocket", [_path("M152,200 L248,200 L256,262 L144,262 Z", _shade(fill.base, 0.08), LW_DETAIL)]))
-    return out
-
-
-SHAPES = {
-    "trench_coat": trench_coat, "raincoat": raincoat, "parka": parka, "puffer": puffer,
-    "gilet": gilet, "peacoat": peacoat, "utility_jacket": utility_jacket, "shacket": shacket,
-    "bolero": bolero, "windbreaker": windbreaker, "hoodie": hoodie,
+SHAPES: dict[str, Callable[..., list[str]]] = {
+    "trench_coat": trench_coat, "raincoat": raincoat, "parka": parka, "peacoat": peacoat,
 }  # fmt: skip
+SHAPES |= kit_textured_puffers.SHAPES | {
+    shape: kit_textured_jackets.SHAPES[shape]
+    for shape in ("utility_jacket", "shacket", "bolero", "windbreaker", "hoodie")
+}
 register(SHAPES)
