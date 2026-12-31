@@ -98,3 +98,24 @@ nothing painted past the product area. Fill on the plain sheet, every SKU of the
 | Throws | 19% to 50% | 61% to 66% |
 
 ![Eyeliner, Mattress Protector, Mattress Topper and Bath Mat, then Towel, Pillow, Sheet Set and Throws, each before (above) and after (below)](../images/textured-bedding-1191.png)
+
+## Curtains, blinds, duvets, pillowcases and beach towels (gen#1191, slice 2)
+
+`kit_textured_linens` draws seven looks, and a Pillow of the `pillow` shape, sold in pairs, takes
+the bed pillow's look at 0.86 so the pair stands inside the product area. A Pillowcase is drawn at
+the same scale for the same reason. `tests/test_textured_linens_1191.py` holds every SKU to a 50%
+fill, a highlight and a shadow, with nothing painted past the product area, and checks that each
+look keeps its counted parts (rings, pleats, tabs, clips, weights, slats, louvres, buttons).
+
+| Type | Before | After |
+|---|---|---|
+| Curtains | 21% to 61% | 72% to 83% |
+| Shower Curtain | 24% to 67% | 70% to 76% |
+| Blind | 33% to 91% | 81% to 88% |
+| Duvet | 22% to 60% | 74% to 81% |
+| Duvet Cover | 22% to 60% | 80% to 88% |
+| Pillow (`pillow`) | 22% to 59% | 54% to 60% |
+| Pillowcase | 22% to 59% | 57% to 62% |
+| Beach Towel | 46% | 65% |
+
+![Curtains, Shower Curtain, Blind and Duvet, then Duvet Cover, Pillow, Pillowcase and Beach Towel, each before (above) and after (below)](../images/textured-linens-1191.png)
