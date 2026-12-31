@@ -15,10 +15,10 @@ bottle_insul     a wide bottle and its lid                   bottle_lid (straw l
                                                              screw cap)
 bike_light       a light, its lens to the left, on its       light_position (front, rear,
                  strap mount                                 twin-pack)
-bike_lock        a U lock, a sleeved chain or a cable        lock_type (shackle, chain, folding,
-                 coiled round, or a folded lock             cable)
-sled             a sled from above                           sled_type (toboggan, saucer,
-                                                             steerable)
+bike_lock        a U lock, steel links from a sleeve to a    lock_type (shackle, chain, folding,
+                 padlock, a coiled cable or a folded lock    cable)
+sled             a sled from above, a long one laid across   sled_type (toboggan, saucer,
+                 the diagonal                                steerable)
 snowboard        a board across the diagonal, its bindings   board_profile (camber, rocker, flat)
                  on it and its profile beside it
 ski_goggles      goggles face on, their strap looped         lens_shape (spherical, cylindrical,
@@ -40,7 +40,10 @@ Every param is a string with a default, so each shape also draws bare.
 
 from __future__ import annotations
 
+import math
+
 from synthetic_ecommerce_data.domains.retail.kit import (
+    INK,
     LW_DETAIL,
     Fill,
     _highlight,
@@ -62,6 +65,8 @@ STEEL = "#b8bec6"
 LENS = "#dfe7ee"
 #: The red lens of a rear light.
 RED_LENS = "#d84a3a"
+#: The pull rope of a sled.
+ROPE = "#e9dfc6"
 #: The gradient every outdoor drawing is lit by.
 LIGHT = "outdoor-light"
 
@@ -246,24 +251,66 @@ def bike_light(
     return _label(out, label)
 
 
+#: The ring a coiled lock runs round: its center, and the middle of its band.
+RING = (200.0, 194.0, 118.0)
+
+
+def _on_ring(angle: float, r: float = RING[2]) -> tuple[float, float]:
+    """The point of the ring at ``angle`` degrees, clockwise from the right."""
+    turn = math.radians(angle)
+    return RING[0] + r * math.cos(turn), RING[1] + r * math.sin(turn)
+
+
+def _sleeve(start: float, end: float, half: float) -> str:
+    """The band of the ring from ``start`` to ``end`` degrees clockwise, over half of the ring
+    long, ``half`` wide each side of its middle, as path data."""
+    outer, inner = RING[2] + half, RING[2] - half
+    (x0, y0), (x1, y1) = _on_ring(start, outer), _on_ring(end, outer)
+    (x2, y2), (x3, y3) = _on_ring(end, inner), _on_ring(start, inner)
+    return (
+        f"M{x0:.1f},{y0:.1f} A{outer:g},{outer:g} 0 1,1 {x1:.1f},{y1:.1f} "
+        f"L{x2:.1f},{y2:.1f} A{inner:g},{inner:g} 0 1,0 {x3:.1f},{y3:.1f} Z"
+    )
+
+
+def _link(angle: float, flat: bool) -> list[str]:
+    """One steel link of a chain on the ring at ``angle``: an open loop seen ``flat``, or the bar
+    of a link seen on its edge."""
+    x, y = (round(at) for at in _on_ring(angle))
+    if flat:
+        loop = f"{_oval(x, y, 24, 33)} {_oval(x, y, 9, 18, 1)}"
+        return _tilted(_shaded(loop, STEEL, LIGHT), angle, x, y)
+    return _tilted(_shaded(_box(x - 8, y - 27, x + 8, y + 27, 8), _shade(STEEL, 0.2), LIGHT), angle, x, y)
+
+
 def bike_lock(paint: str, fill: Fill, label: str | None, lock_type: str = "shackle") -> list[str]:
-    """A lock: a ``shackle`` lock is a coated steel U in a crossbar, a ``chain`` a sleeved chain
-    coiled round to its padlock, a ``folding`` lock its jointed plates folded flat by its lock
-    body, and a ``cable`` lock a coil with its lock head."""
+    """A lock: a ``shackle`` lock is a coated steel U in a crossbar, a ``chain`` steel links that
+    run out of both ends of a sleeve to their padlock, a ``folding`` lock its jointed plates folded
+    flat by its lock body, and a ``cable`` lock a coil with its lock head."""
     kind = lock_type.lower()
     dark = _shade(fill.base, 0.3)
     out = [_light(LIGHT), _shadow(200, 360, 160)]
-    if kind in ("chain", "cable"):
-        ring = f"{_disk(196, 194, 166)} {_disk(196, 194, 86, 1)}"
-        out += _shaded(ring, paint, LIGHT)
-        if kind == "chain":
-            out += [_line(f"{_disk(196, 194, 126)}", LW_DETAIL, ' stroke-dasharray="10 8"', dark)]
-            out += [_ell(300 + 16 * i, 300 - 26 * i, 12, 18, STEEL, LW_DETAIL) for i in range(2)]
-            out += [*_shaded(_box(282, 262, 368, 356, 14), STEEL, LIGHT), _path("M296,264 Q325,214 354,264", "none", 9, stroke=POLE)]
-        else:
-            out += [_line(_disk(196, 194, r), LW_DETAIL, ' stroke-opacity=".5"', dark) for r in (106, 126, 146)]
-            out += [*_shaded(_box(270, 250, 368, 350, 16), STRAP, LIGHT), _rect(290, 270, 58, 18, STEEL, 6)]
-        out += [_ell(325, 312, 8, 8, STRAP, LW_DETAIL), _highlight("M80,120 Q120,60 190,46", 8, 0.45)]
+    if kind == "chain":
+        out += _shaded(_sleeve(116, 338, 51), paint, LIGHT)
+        out += [_line(_sleeve(120, 334, 39), LW_DETAIL, ' stroke-dasharray="10 8"', dark)]
+        for flat in (False, True):
+            for i, angle in enumerate((-14, 1, 16, 74, 89, 104)):
+                if (i % 2 == 0) == flat:
+                    out += _link(angle, flat)
+        out += [
+            _path("M264,262 Q306,186 348,262", "none", 20, stroke=INK),
+            _path("M264,262 Q306,186 348,262", "none", 14, stroke=STEEL),
+            *_shaded(_box(242, 254, 370, 358, 18), STRAP, LIGHT),
+            _ell(306, 298, 11, 11, STEEL, LW_DETAIL),
+            _path("M302,304 L310,304 L313,326 L299,326 Z", STEEL, LW_DETAIL),
+            _highlight("M74,130 Q110,68 180,50", 8, 0.45),
+        ]
+        return _label(out, label)
+    if kind == "cable":
+        out += _shaded(f"{_disk(196, 194, 166)} {_disk(196, 194, 86, 1)}", paint, LIGHT)
+        out += [_line(_disk(196, 194, r), LW_DETAIL, ' stroke-opacity=".5"', dark) for r in (106, 126, 146)]
+        out += [*_shaded(_box(270, 250, 368, 350, 16), STRAP, LIGHT), _rect(290, 270, 58, 18, STEEL, 6)]
+        out += [_ell(325, 312, 8, 8, STEEL, LW_DETAIL), _highlight("M80,120 Q120,60 190,46", 8, 0.45)]
         return _label(out, label)
     if kind == "folding":
         for i in range(6):
@@ -283,10 +330,50 @@ def bike_lock(paint: str, fill: Fill, label: str | None, lock_type: str = "shack
     return _label(out, label)
 
 
+#: How far a long sled is turned: its nose to the upper left, its tail to the lower right.
+SLED_TURN = -45
+
+
+def _toboggan(paint: str, dark: str) -> list[str]:
+    """A toboggan's parts from above, nose up: lengthwise slats under three crossbars, the nose
+    rolled back over the deck, and a rope from the nose back to the last crossbar's ends."""
+    rope = "M118,70 C98,150 106,236 130,298 M282,70 C302,150 294,236 270,298"
+    return [
+        *_shaded("M102,60 L298,60 L298,316 Q298,362 252,362 L148,362 Q102,362 102,316 Z", paint, LIGHT),
+        _line(" ".join(f"M{x},90 L{x},360" for x in (141, 180, 220, 259)), LW_DETAIL, stroke=dark),
+        *[part for y in (140, 214, 288) for part in _shaded(_box(102, y, 298, y + 18, 5), dark, LIGHT)],
+        _line(rope, 9),
+        _line(rope, 5, stroke=ROPE),
+        *[_ell(x, 298, 8, 8, STEEL, LW_DETAIL) for x in (130, 270)],
+        *_shaded("M94,62 Q94,28 128,28 L272,28 Q306,28 306,62 Q306,96 272,96 L128,96 Q94,96 94,62 Z", paint, LIGHT),
+        _line("M112,86 Q200,92 288,86", LW_DETAIL, stroke=dark),
+        *[_line(f"M{x + 13},62 a13,13 0 1,0 -13,13 a8,8 0 1,0 -5,-14", 3, stroke=dark) for x in (124, 276)],
+        _highlight("M130,40 L266,40", 7, 0.5),
+        _highlight("M116,166 L116,204", 6, 0.4),
+    ]
+
+
+def _steerable(paint: str, dark: str) -> list[str]:
+    """A steerable sled's parts from above, nose up: a slatted deck on two steel runners whose
+    tips curl in past the nose, and a steering bar across its front."""
+    left = "M89,330 L89,92 Q89,32 150,27 Q162,27 162,38 Q162,49 150,49 Q111,54 111,92 L111,330 Q111,341 100,341 Q89,341 89,330 Z"
+    right = "M311,330 L311,92 Q311,32 250,27 Q238,27 238,38 Q238,49 250,49 Q289,54 289,92 L289,330 Q289,341 300,341 Q311,341 311,330 Z"
+    return [
+        *_shaded(left, STEEL, LIGHT),
+        *_shaded(right, STEEL, LIGHT),
+        *_shaded("M112,104 Q116,40 200,30 Q284,40 288,104 L288,326 Q288,362 252,362 L148,362 Q112,362 112,326 Z", paint, LIGHT),
+        _line("M156,122 L156,360 M200,122 L200,360 M244,122 L244,360", LW_DETAIL, stroke=dark),
+        *[part for y in (190, 290) for part in _shaded(_box(90, y, 310, y + 20, 5), dark, LIGHT)],
+        *_shaded(_box(56, 96, 344, 122, 13), STRAP, LIGHT),
+        _ell(200, 109, 9, 9, STEEL, LW_DETAIL),
+        _highlight("M128,136 L128,180", 6, 0.4),
+    ]
+
+
 def sled(paint: str, fill: Fill, label: str | None, sled_type: str = "toboggan") -> list[str]:
-    """A sled from above: a ``toboggan`` is a long deck curled at the nose with a pull rope and
-    moulded grips, a ``saucer`` a round dish with two handles, and a ``steerable`` sled a deck on
-    two runners with a steering bar."""
+    """A sled from above: a ``toboggan`` is a long slatted deck across the diagonal, its nose
+    curled back over it and a rope run from the nose to the deck, a ``saucer`` a round dish with
+    two handles, and a ``steerable`` sled a deck on two runners with a steering bar."""
     kind = sled_type.lower()
     dark = _shade(fill.base, 0.3)
     out = [_light(LIGHT), _shadow(200, 362, 160)]
@@ -299,23 +386,8 @@ def sled(paint: str, fill: Fill, label: str | None, sled_type: str = "toboggan")
             _highlight("M90,120 Q130,60 210,46", 8, 0.45),
         ]
         return _label(out, label)
-    if kind == "steerable":
-        out += [*_shaded(_box(76, 56, 98, 358, 8), POLE, LIGHT), *_shaded(_box(302, 56, 324, 358, 8), POLE, LIGHT)]
-    out += [
-        *_shaded("M96,110 Q96,32 200,30 Q304,32 304,110 L304,334 Q304,358 280,358 L120,358 Q96,358 96,334 Z", paint, LIGHT),
-        *_shaded("M104,112 Q106,42 200,40 Q294,42 296,112 Q200,136 104,112 Z", dark, LIGHT),
-    ]
-    if kind == "steerable":
-        out += [_line("M66,124 L334,124", 12, stroke=STRAP), _rect(150, 220, 100, 70, _tint(fill.base, 0.2), 16)]
-    else:
-        out += [
-            _path("M150,42 Q200,0 250,42", "none", 6, stroke=STRAP),
-            *[_line(f"M{150 + 50 * i},160 L{150 + 50 * i},330", LW_DETAIL, stroke=dark) for i in range(3)],
-            _rect(110, 180, 20, 60, dark, 8),
-            _rect(270, 180, 20, 60, dark, 8),
-        ]
-    out.append(_highlight("M114,140 L114,330", 8, 0.4))
-    return _label(out, label)
+    parts = _steerable(paint, dark) if kind == "steerable" else _toboggan(paint, dark)
+    return _label([*out, *_tilted(parts, SLED_TURN, 200, 195)], label)
 
 
 def snowboard(

@@ -169,6 +169,8 @@ Goga Cola and Schlepsi Cola, two made-up cola brands in the soft drinks (#1462):
 
 Soups, dips and sandwiches, the three largest gaps against Open Food Facts (#1517):
 [retail-prototype/lunch-gaps-1517.md](retail-prototype/lunch-gaps-1517.md).
+Fresh peppers by color, in a Peppers category under Fresh Vegetables (#1512):
+[retail-prototype/peppers-by-color-1512.md](retail-prototype/peppers-by-color-1512.md).
 
 Bottled water, iced tea, energy drinks, kombucha and flavored milk, the next group (#1517):
 [retail-prototype/drinks-gaps-1517.md](retail-prototype/drinks-gaps-1517.md).
@@ -309,7 +311,8 @@ shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
-([textured-looks-1559](retail-prototype/textured-looks-1559.md)), wall art, a painted canvas with a
+([textured-looks-1559](retail-prototype/textured-looks-1559.md)), each product sold as a pouch
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), wall art, a painted canvas with a
 shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), hiking backpacks,
 coolers, insulated bottles, bike lights and locks, sleds, snowboards and ski goggles
 ([outdoor-fill-1202](retail-prototype/outdoor-fill-1202.md)), saucepans, frying pans, casseroles,
@@ -763,7 +766,8 @@ drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet fi
 protective glasses among it, is filed under `Eyewear` too:
 [eyewear-1520.md](retail-prototype/eyewear-1520.md). A leather gardening glove is filed at
 `Garden > Garden tools > Gardening gloves` and at `Workshop & safety > Safety > Hand protection > Work gloves`
-([gloves-sections-1521](retail-prototype/gloves-sections-1521.md)). The retail loader in
+([gloves-sections-1521](retail-prototype/gloves-sections-1521.md)); two kinds of industrial glove are
+filed in a retail section too ([work-gloves-1521](industrial-types/work-gloves-1521.md)). The retail loader in
 `elastic/prism-retail-and-industrial` builds `category_path_joined` as the same union
 (elastic/prism-retail-and-industrial-old#772).
 

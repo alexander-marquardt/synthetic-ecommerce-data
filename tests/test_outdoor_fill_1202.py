@@ -94,6 +94,10 @@ def test_every_named_exception_is_a_shape_the_test_holds_and_under_the_floor():
 # exactly the forms named beside it.
 
 PAINT = kit.Fill("solid", "#123456", "#654321")
+#: An open steel link of the chain lock, between the sleeve's lower end and the padlock.
+CHAIN_LINK = "M178,312 A24,33"
+#: The toboggan's deck, 196 wide and 302 long below its nose.
+TOBOGGAN_DECK = "M102,60 L298,60 L298,316 Q298,362 252,362 L148,362 Q102,362 102,316 Z"
 MARKS = [
     ("hiking_backpack", "M48,276 L104,266", {"internal frame"}),
     ("hiking_backpack", "M82,40 L88,40", {"external frame"}),
@@ -106,12 +110,17 @@ MARKS = [
     ("bike_light", 'fill="#d84a3a"', {"rear", "twin-pack"}),
     ("bike_light", 'fill="#dfe7ee"', {"front", "twin-pack"}),
     ("bike_lock", "M44,262 L44,186", {"shackle"}),
-    ("bike_lock", "M296,264 Q325,214 354,264", {"chain"}),
+    ("bike_lock", "M264,262 Q306,186 348,262", {"chain"}),
+    ("bike_lock", CHAIN_LINK, {"chain"}),
+    ("bike_lock", "M260,254 L352,254", {"chain"}),  # the padlock, right of that link
     ("bike_lock", "M56,96 L300,96", {"folding"}),
     ("bike_lock", 'x="290.0" y="270.0"', {"cable"}),
-    ("sled", "M150,42 Q200,0 250,42", {"toboggan"}),
+    ("sled", "M118,70 C98,150 106,236 130,298", {"toboggan"}),  # the rope, nose to deck
+    ("sled", "M94,62 Q94,28 128,28", {"toboggan"}),  # the curled nose
+    ("sled", TOBOGGAN_DECK, {"toboggan"}),
     ("sled", "M33.0,195.0 a167.0", {"saucer"}),
-    ("sled", "M66,124 L334,124", {"steerable"}),
+    ("sled", "M69,96 L331,96", {"steerable"}),  # the steering bar
+    ("sled", "M89,330 L89,92 Q89,32 150,27", {"steerable"}),  # a runner and its curled tip
     ("snowboard", "M292,90 Q274,96", {"camber"}),
     ("snowboard", "M276,90 Q300,200", {"rocker"}),
     ("snowboard", "M286,90 Q280,94", {"flat"}),

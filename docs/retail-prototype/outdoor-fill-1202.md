@@ -16,12 +16,12 @@ shadow on the ground, and its own materials. Slice 2 is the outdoor and winter-s
   carry loop).
 - **Bike Light**: on its strap mount. A `front` light is a long finned housing with a round white
   lens, a `rear` one a tall housing with a ribbed red lens, and a `twin-pack` both.
-- **Bike Lock**: a `shackle` lock's coated steel U in its crossbar, a `chain` lock's sleeved chain
-  coiled round to its padlock, a `folding` lock's jointed plates folded flat by its lock body, or
-  a `cable` lock's coil with its lock head.
-- **Sled**: from above. A `toboggan` is a long deck curled at the nose with a pull rope and
-  moulded grips, a `saucer` a round dish with two handles, and a `steerable` sled a deck on two
-  runners with a steering bar.
+- **Bike Lock**: a `shackle` lock's coated steel U in its crossbar, a `chain` lock's steel links
+  running out of both ends of a sleeve to their padlock, a `folding` lock's jointed plates folded
+  flat by its lock body, or a `cable` lock's coil with its lock head.
+- **Sled**: from above. A `toboggan` is a long slatted deck laid across the diagonal, its nose curled
+  back over it and a rope run from the nose to the deck, a `saucer` a round dish with two handles,
+  and a `steerable` sled a slatted deck on two steel runners with curled tips and a steering bar.
 - **Snowboard**: across the diagonal with two bindings, its edge drawn beside it from the side:
   `camber` arches up between the contact points, `rocker` bows down, and `flat` lies straight.
 - **Ski Goggles**: face on, their strap looped behind. A `spherical` lens bulges top and bottom, a
@@ -33,7 +33,7 @@ shadow on the ground, and its own materials. Slice 2 is the outdoor and winter-s
 | Cooler | 14% to 48% | 55% to 65% | 44 of 44 |
 | Insulated Water Bottle | 10% to 30% | 52% to 58% | 44 of 44 |
 | Bike Light | 8% to 17% | 58% to 65% | 40 of 40 |
-| Bike Lock | 2% to 18% | 54% to 60% | 40 of 40 |
+| Bike Lock | 2% to 18% | 53% to 60% | 40 of 40 |
 | Sled | 16% to 54% | 52% to 76% | 32 of 32 |
 | Snowboard | 9% to 26% | 31% to 34% | 52 of 52 |
 | Ski Goggles | 12% to 31% | 60% to 66% | 48 of 48 |
@@ -41,7 +41,7 @@ shadow on the ground, and its own materials. Slice 2 is the outdoor and winter-s
 None of the 344 pictures is flat now. The fill is measured on the plain sheet, over every SKU of
 the built templates (`picture_fill_1129.measure`).
 
-![The eight types, before (top) and after (bottom)](../images/outdoor-fill-1202.png)
+![The eight types, the bike lock as a shackle and as a chain, before (top) and after (bottom)](../images/outdoor-fill-1202.png)
 
 ## The snowboard
 

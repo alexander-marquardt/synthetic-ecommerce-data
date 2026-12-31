@@ -1,6 +1,6 @@
 # The stock of product pictures (gen#1516)
 
-Made by `scripts/picture_stock_1516.py` from the drawings of main at `b26a1849`. It is a
+Made by `scripts/picture_stock_1516.py` from the drawings of main at `e22f6418`. It is a
 record of that commit: make it again, never edit it by hand. How to read `technical`,
 `realistic`, flat and textured: [picture-styles.md](picture-styles.md).
 
@@ -11,29 +11,29 @@ flat `realistic` rows only; `to file` means no open issue covers the row.
 
 | count | categories |
 |---|---|
-| all (904 product types) | 1,010 |
-| flat | 579 |
-| textured | 431 |
+| all (912 product types) | 1,018 |
+| flat | 546 |
+| textured | 472 |
 | `technical` | 182 |
-| `realistic` | 828 |
-| flat and `realistic` | 506 |
-| of those, shown by the demo's seed queries | 40 |
+| `realistic` | 836 |
+| flat and `realistic` | 473 |
+| of those, shown by the demo's seed queries | 28 |
 | of those, with no open redraw issue | 0 |
 
 ## The ten to redraw first
 
 The flat `realistic` rows with the most top-12 slots, then the most products.
 
-1. T-Shirt (`kit`: tshirt): 24 slots, 36 products, #1189
-2. Cake (`kit`: cake): 13 slots, 99 products, #1195
-3. Plant (`kit_more`: potted_tree): 12 slots, 100 products, #1192
-4. Socks (`kit_more`: socks): 12 slots, 81 products, #1192
-5. Sweatshirt (`kit_surfaces`: sweatshirt): 12 slots, 75 products, #1193
-6. Foundation (`kit_packs`: bottle): 12 slots, 52 products, #1196
-7. Brogues (`kit_footwear`: shoe): 12 slots, 39 products, #1190
-8. Running Shoes (`kit_footwear`: shoe): 12 slots, 28 products, #1190
-9. Lipstick (`kit_home`: lipstick): 12 slots, 28 products, #1191
-10. Gift Bag (`kit_round4`: gift_bag): 12 slots, 25 products, #1194
+1. Tea Towels (`kit_surfaces`: tea_towel): 12 slots, 25 products, #1193
+2. Duvet Cover (`kit_home`: duvet): 12 slots, 20 products, #1191
+3. Mug (`kit_surfaces`: mug): 11 slots, 87 products, #1193
+4. Wrapping Paper (`kit_surfaces`: wrapping_paper): 11 slots, 40 products, #1193
+5. Knee High Boots (`kit_footwear`: shoe): 9 slots, 27 products, #1190
+6. Chelsea Boots (`kit_footwear`: shoe): 9 slots, 24 products, #1190
+7. Bed (`kit_more`: bed_frame): 7 slots, 16 products, #1192
+8. Pet Bed (`kit_pet_gear`: pet_bed): 3 slots, 127 products, #1199
+9. Walking Boots (`kit_footwear`: shoe): 3 slots, 28 products, #1190
+10. Soft Toy (`kit_motifs`: dinosaur): 3 slots, 28 products, #1197
 
 ## Flat and realistic: due a redraw
 
@@ -42,18 +42,13 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Rug | `kit_softfurn`: rug | 1,428 | 1,810 | realistic (rule: 0% of products bought on specification) | flat | 38% | 0 | #1191 |
 | Desk | `kit_home_furniture`: desk | 898 | 959 | realistic (rule: 0% of products bought on specification) | flat | 14% | 0 | #1418 |
 | Sofa | `kit_home`: sofa | 757 | 795 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | #1191 |
-| Chest of Drawers | `kit_furniture`: chest_of_drawers | 648 | 658 | realistic (rule: 0% of products bought on specification) | flat | 56% | 0 | #1546 |
-| Wall Art | `kit_decor_pieces`: wall_art | 647 | 658 | realistic (rule: 0% of products bought on specification) | flat | 67% | 0 | #1546 |
 | Bra | `kit`: bra | 549 | 75,491 | realistic (rule: 0% of products bought on specification) | flat | 7% | 0 | #1200 |
-| Book | `kit_books`: book_cover | 488 | 1,462 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | #1548 |
 | Learning Toy | `kit_toys_learning`: learning_toy | 479 | 1,911 | realistic (rule: 0% of products bought on specification) | flat | 50% | 0 | #1548 |
 | Top | `kit_garments`: top | 416 | 4,661 | realistic (rule: 0% of products bought on specification) | flat | 17% | 0 | #1189 |
 | Arts and Crafts Kit | `kit_toys_learning`: craft_tub | 383 | 1,532 | realistic (rule: 0% of products bought on specification) | flat | 74% | 0 | #1548 |
 | Granola | `kit_grocery`: bag | 379 | 1,132 | realistic (rule: 0% of products bought on specification) | flat | 47% | 0 | #1195 |
 | Lampshade | `kit_lighting`: lampshade | 358 | 3,332 | realistic (rule: 0% of products bought on specification) | flat | 20% | 0 | #1205 |
-| Board Game | `kit_toys`: board_game | 350 | 1,040 | realistic (rule: 0% of products bought on specification) | flat | 85% | 0 | #1548 |
 | Tile | `kit_bath_kitchen`: tile | 310 | 703 | realistic (rule: 0% of products bought on specification) | flat | 65% | 0 | #1546 |
-| Card Game | `kit_toys_play`: card_game | 298 | 888 | realistic (rule: 0% of products bought on specification) | flat | 51% | 0 | #1548 |
 | Fridge & Freezer | `kit_large_appliances`: fridge | 250 | 590 | realistic (rule: 0% of products bought on specification) | flat | 57% | 0 | #1549 |
 | Jumper | `kit_garments`: top | 210 | 2,962 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1189 |
 | Shirt | `kit`: blouse | 208 | 1,985 | realistic (rule: 0% of products bought on specification) | flat | 20% | 0 | #1189 |
@@ -65,7 +60,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Cushion | `kit_surfaces`: cushion | 180 | 615 | realistic (rule: 0% of products bought on specification) | flat | 48% | **1** | #1418 |
 | Cat Food | `kit_pets`: dry_pet_food | 171 | 574 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1199 |
 | Stroller | `kit_baby_gear`: stroller | 170 | 543 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1203 |
-| Drinks Cabinet | `kit_storage_furniture`: bar_cabinet | 170 | 193 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1546 |
 | Food Storage Container | `kit_bedding_storage`: food_storage | 169 | 2,490 | realistic (rule: 0% of products bought on specification) | flat | 41% | 0 | #1191 |
 | Coat | `kit`: coat | 166 | 2,118 | realistic (rule: 0% of products bought on specification) | flat | 22% | 0 | #1204 |
 | Crib | `kit_baby_gear`: crib | 166 | 513 | realistic (rule: 0% of products bought on specification) | flat | 24% | 0 | #1203 |
@@ -79,7 +73,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Shower Gel | `kit_packs`: bottle | 149 | 292 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
 | Cabinet Hardware | `kit_bath_kitchen`: cabinet_pull | 148 | 234 | realistic (rule: 0% of products bought on specification) | flat | 62% | 0 | #1546 |
 | Baby Wipes | `kit_baby_gear`: wipes_pack | 146 | 664 | realistic (rule: 0% of products bought on specification) | flat | 42% | 0 | #1203 |
-| Toilet Paper | `kit_paper`: toilet_roll | 141 | 846 | realistic (rule: 0% of products bought on specification) | flat | 68% | 0 | #1547 |
 | Car Seat | `kit_baby_gear`: car_seat | 141 | 412 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1203 |
 | High Chair | `kit_baby_gear`: high_chair | 140 | 409 | realistic (rule: 0% of products bought on specification) | flat | 16% | 0 | #1203 |
 | Ready Meal | `kit`: tray | 137 | 271 | realistic (rule: 0% of products bought on specification) | flat | 43% | 0 | #1195 |
@@ -91,7 +84,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Pet Bed | `kit_pet_gear`: pet_bed | 127 | 1,327 | realistic (rule: 0% of products bought on specification) | flat | 17% | **3** | #1199 |
 | Cardigan | `kit_garments`: top | 123 | 1,450 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1189 |
 | Dog Treats | `kit_pet_gear`: dog_treats | 120 | 352 | realistic (rule: 0% of products bought on specification) | flat | 46% | 0 | #1199 |
-| Sanitary Pads | `kit_health_feminine`: sanitary_pad_pack | 119 | 299 | realistic (rule: 0% of products bought on specification) | flat | 64% | 0 | #1547 |
 | Jam | `kit_packs`: jar | 119 | 209 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
 | Coffee | `kit_packs`: jar | 118 | 231 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
 | Scented Candle | `kit_packs`: jar | 117 | 234 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
@@ -101,8 +93,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Suit Jacket | `kit_suits`: suit_jacket | 102 | 2,522 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1204 |
 | Floor Lamp | `kit_lighting`: floor_lamp | 102 | 933 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1205 |
 | Hand Tool | `kit_garden_care`: hand_tool | 101 | 421 | realistic (rule: 0% of products bought on specification) | flat | 14% | 0 | #1201 |
-| Plant | `kit_more`: potted_tree | 100 | 196 | realistic (rule: 0% of products bought on specification) | flat | 38% | **12** | #1192 |
-| Cake | `kit`: cake | 99 | 166 | realistic (rule: 0% of products bought on specification) | flat | 39% | **13** | #1195 |
 | Dishwasher | `kit_large_appliances`: dishwasher | 96 | 224 | realistic (rule: 0% of products bought on specification) | flat | 54% | 0 | #1549 |
 | Cooler | `kit_outdoor_winter`: cooler | 95 | 862 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1202 |
 | Cereal | `kit`: box | 91 | 271 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
@@ -114,14 +104,12 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Sweets | `kit_grocery`: bag | 85 | 413 | realistic (rule: 0% of products bought on specification) | flat | 47% | 0 | #1195 |
 | Garden Table | `kit_garden_yard`: garden_table | 83 | 986 | realistic (rule: 0% of products bought on specification) | flat | 3% | 0 | #1201 |
 | Hiking Backpack | `kit_outdoor_winter`: hiking_backpack | 81 | 670 | realistic (rule: 0% of products bought on specification) | flat | 12% | 0 | #1202 |
-| Socks | `kit_more`: socks | 81 | 297 | realistic (rule: 0% of products bought on specification) | flat | 16% | **12** | #1192 |
 | Ski Goggles | `kit_outdoor_winter`: ski_goggles | 80 | 750 | realistic (rule: 0% of products bought on specification) | flat | 12% | 0 | #1202 |
 | Diapers | `kit_baby_gear`: diaper_pack | 80 | 564 | realistic (rule: 0% of products bought on specification) | flat | 54% | 0 | #1203 |
 | Bird Feeder | `kit_garden_care`: bird_feeder | 79 | 769 | realistic (rule: 0% of products bought on specification) | flat | 16% | 0 | #1201 |
 | Dog Food | `kit_pets`: wet_pet_food | 77 | 257 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1199 |
 | Snowboard | `kit_outdoor_winter`: snowboard | 76 | 811 | realistic (rule: 0% of products bought on specification) | flat | 9% | 0 | #1202 |
 | Watering Can | `kit_garden_care`: watering_can | 75 | 905 | realistic (rule: 0% of products bought on specification) | flat | 11% | 0 | #1201 |
-| Sweatshirt | `kit_surfaces`: sweatshirt | 75 | 400 | realistic (rule: 0% of products bought on specification) | flat | 21% | **12** | #1193 |
 | Rice & Grains | `kit_grocery`: bag | 75 | 225 | realistic (rule: 0% of products bought on specification) | flat | 18% | 0 | #1195 |
 | Floor Cleaner | `kit_packs`: bottle | 73 | 145 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
 | Hob | `kit_cooking`: hob | 73 | 89 | realistic (rule: 0% of products bought on specification) | flat | 69% | 0 | #1549 |
@@ -130,7 +118,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Bike Lock | `kit_outdoor_winter`: bike_lock | 70 | 589 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1202 |
 | Pickleball Paddle | `kit_fitness_team`: pickleball_paddle | 69 | 541 | realistic (rule: 0% of products bought on specification) | flat | 30% | 0 | #1202 |
 | Frozen Vegetables | `kit_grocery`: bag | 69 | 136 | realistic (rule: 0% of products bought on specification) | flat | 47% | 0 | #1195 |
-| Jigsaw Puzzle | `kit_toys`: jigsaw | 69 | 69 | realistic (rule: 0% of products bought on specification) | flat | 70% | 0 | #1548 |
 | Table Lamp | `kit_home`: table_lamp | 68 | 671 | realistic (rule: 0% of products bought on specification) | flat | 28% | **1** | #1191 |
 | Fish | `kit`: tray | 68 | 135 | realistic (rule: 0% of products bought on specification) | flat | 43% | 0 | #1195 |
 | Photo Frame | `kit_home`: photo_frame | 66 | 182 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1191 |
@@ -144,7 +131,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Plant | `kit_garden`: potted_herb | 59 | 128 | realistic (rule: 0% of products bought on specification) | flat | 8% | 0 | #1201 |
 | Pendant | `kit_jewellery`: pendant | 56 | 492 | realistic (rule: 0% of products bought on specification) | flat | 7% | 0 | #1418 |
 | Espadrilles | `kit_footwear`: shoe | 55 | 1,979 | realistic (rule: 0% of products bought on specification) | flat | 5% | 0 | #1190 |
-| Panty Liners | `kit_health_feminine`: liner_pack | 55 | 128 | realistic (rule: 0% of products bought on specification) | flat | 56% | 0 | #1547 |
 | Fishing Reel | `kit_fishing_golf`: fishing_reel | 54 | 540 | realistic (rule: 0% of products bought on specification) | flat | 8% | 0 | #1202 |
 | Exercise Bike | `kit_fitness_team`: exercise_bike | 54 | 486 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1202 |
 | Bike Light | `kit_outdoor_winter`: bike_light | 54 | 424 | realistic (rule: 0% of products bought on specification) | flat | 11% | 0 | #1202 |
@@ -158,10 +144,8 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Table Tennis Bat | `kit_fitness_team`: table_tennis_bat | 53 | 395 | realistic (rule: 0% of products bought on specification) | flat | 33% | 0 | #1202 |
 | Clogs | `kit_footwear`: shoe | 52 | 1,848 | realistic (rule: 0% of products bought on specification) | flat | 5% | 0 | #1190 |
 | Suit Trousers | `kit_suits`: suit_trousers | 52 | 1,800 | realistic (rule: 0% of products bought on specification) | flat | 11% | 0 | #1204 |
-| Foundation | `kit_packs`: bottle | 52 | 711 | realistic (rule: 0% of products bought on specification) | flat | 36% | **12** | #1196 |
 | Toy Vehicle | `kit_motifs`: car | 52 | 369 | realistic (rule: 0% of products bought on specification) | flat | 24% | 0 | #1197 |
 | Hockey Stick | `kit_fitness_team`: hockey_stick | 52 | 314 | realistic (rule: 0% of products bought on specification) | flat | 5% | 0 | #1202 |
-| Cotton Pads | `kit_beauty_cotton`: cotton_pad_pack | 52 | 121 | realistic (rule: 0% of products bought on specification) | flat | 62% | 0 | #1547 |
 | Leash & Collar | `kit_pet_care`: pet_leash | 51 | 736 | realistic (rule: 0% of products bought on specification) | flat | 2% | 0 | #1199 |
 | Fishing Rod | `kit_fishing_golf`: fishing_rod | 51 | 483 | realistic (rule: 0% of products bought on specification) | flat | 1% | 0 | #1202 |
 | Insulated Water Bottle | `kit_outdoor_winter`: bottle_insul | 51 | 440 | realistic (rule: 0% of products bought on specification) | flat | 11% | 0 | #1202 |
@@ -184,28 +168,26 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Honey | `kit_packs`: jar | 46 | 91 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
 | Baby Food | `kit_packs`: jar | 45 | 90 | realistic (rule: 0% of products bought on specification) | flat | 15% | 0 | #1196 |
 | Free From Snack | `kit`: box | 45 | 90 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
-| Plimsolls | `kit_footwear`: shoe | 44 | 1,875 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1190 |
 | Yogurt | `kit_dairy`: yogurt | 44 | 268 | realistic (rule: 0% of products bought on specification) | flat | 59% | 0 | #1195 |
 | Wall Light | `kit_lighting`: wall_light | 44 | 252 | realistic (rule: 0% of products bought on specification) | flat | 30% | 0 | #1205 |
 | Charm | `kit_jewellery`: charm | 44 | 128 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1418 |
+| Plimsolls | `kit_footwear`: shoe | 43 | 1,826 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1190 |
 | Analog Watch | `kit_jewellery`: analog_watch | 42 | 336 | realistic (rule: 0% of products bought on specification) | flat | 9% | 0 | #1198 |
 | Sandals | `kit_footwear`: shoe | 41 | 1,979 | realistic (rule: 0% of products bought on specification) | flat | 4% | 0 | #1190 |
 | Bicycle | `kit_sports`: bicycle | 41 | 492 | realistic (rule: 0% of products bought on specification) | flat | 1% | 0 | #1202 |
 | Towel | `kit_home`: bath_towel | 41 | 290 | realistic (rule: 0% of products bought on specification) | flat | 14% | 0 | #1191 |
 | Golf Club | `kit_fishing_golf`: golf_club | 40 | 280 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1202 |
 | Wrapping Paper | `kit_surfaces`: wrapping_paper | 40 | 101 | realistic (rule: 0% of products bought on specification) | flat | 53% | **11** | #1193 |
-| Brogues | `kit_footwear`: shoe | 39 | 2,877 | realistic (rule: 0% of products bought on specification) | flat | 6% | **12** | #1190 |
 | Pasta | `kit`: box | 39 | 56 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
 | Loafers | `kit_footwear`: shoe | 38 | 2,145 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1190 |
 | Wellies | `kit_footwear`: shoe | 38 | 1,414 | realistic (rule: 0% of products bought on specification) | flat | 14% | 0 | #1190 |
 | Jewellery Set | `kit_jewellery`: jewellery_set | 38 | 110 | realistic (rule: 0% of products bought on specification) | flat | 7% | 0 | #1418 |
 | Formal Accessories | `kit_suits`: formal_accessory | 38 | 63 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1204 |
-| Platform Trainers | `kit_footwear`: shoe | 37 | 1,255 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1190 |
 | Slippers | `kit_footwear`: shoe | 37 | 1,184 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1190 |
 | Olive Oil | `kit_packs`: bottle | 37 | 114 | realistic (rule: 0% of products bought on specification) | flat | 17% | 0 | #1196 |
 | Soft Toy | `kit_motifs`: bird | 37 | 83 | realistic (rule: 0% of products bought on specification) | flat | 24% | 0 | #1197 |
+| Platform Trainers | `kit_footwear`: shoe | 36 | 1,200 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1190 |
 | Watch Strap | `kit_jewellery`: watch_strap | 36 | 468 | realistic (rule: 0% of products bought on specification) | flat | 16% | 0 | #1418 |
-| T-Shirt | `kit`: tshirt | 36 | 153 | realistic (rule: 0% of products bought on specification) | flat | 47% | **24** | #1189 |
 | Battered Fish | `kit_grocery`: fish_bag | 36 | 72 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1195 |
 | Butter & Spreads | `kit_grocery`: butter_block | 36 | 72 | realistic (rule: 0% of products bought on specification) | flat | 23% | 0 | #1195 |
 | Hand Cream | `kit_packs`: moisturiser_jar | 36 | 72 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
@@ -226,12 +208,9 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Luggage Set | `kit_luggage`: luggage_set | 30 | 165 | realistic (rule: 0% of products bought on specification) | flat | 39% | 0 | #1198 |
 | Duvet Set | `kit_home`: duvet | 30 | 61 | realistic (rule: 0% of products bought on specification) | flat | 60% | 0 | #1191 |
 | Bulbs | `kit_motifs`: tulip | 30 | 38 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1197 |
-| Spiral Notebook | `kit_office`: spiral_notebook | 29 | 366 | realistic (rule: 0% of products bought on specification) | flat | 61% | 0 | #1548 |
 | Jumper | `kit_surfaces`: sweatshirt | 29 | 292 | realistic (rule: 0% of products bought on specification) | flat | 21% | 0 | #1193 |
 | Cabin Case | `kit_luggage`: cabin_case | 29 | 159 | realistic (rule: 0% of products bought on specification) | flat | 23% | 0 | #1198 |
 | Walking Boots | `kit_footwear`: shoe | 28 | 2,281 | realistic (rule: 0% of products bought on specification) | flat | 11% | **3** | #1190 |
-| Running Shoes | `kit_footwear`: shoe | 28 | 1,935 | realistic (rule: 0% of products bought on specification) | flat | 9% | **12** | #1190 |
-| Lipstick | `kit_home`: lipstick | 28 | 211 | realistic (rule: 0% of products bought on specification) | flat | 24% | **12** | #1191 |
 | Puffer Jacket | `kit_coats`: puffer | 28 | 163 | realistic (rule: 0% of products bought on specification) | flat | 19% | 0 | #1204 |
 | Soft Toy | `kit_motifs`: dinosaur | 28 | 66 | realistic (rule: 0% of products bought on specification) | flat | 19% | **3** | #1197 |
 | Plant | `kit_motifs`: strawberry | 28 | 35 | realistic (rule: 0% of products bought on specification) | flat | 53% | 0 | #1197 |
@@ -252,12 +231,12 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Kitten Heels | `kit_footwear`: shoe | 25 | 558 | realistic (rule: 0% of products bought on specification) | flat | 3% | 0 | #1190 |
 | Pants | `kit_underwear`: knickers | 25 | 376 | realistic (rule: 0% of products bought on specification) | flat | 7% | 0 | #1200 |
 | Digital Watch | `kit_jewellery`: digital_watch | 25 | 170 | realistic (rule: 0% of products bought on specification) | flat | 9% | 0 | #1198 |
-| Gift Bag | `kit_round4`: gift_bag | 25 | 65 | realistic (rule: 0% of products bought on specification) | flat | 42% | **12** | #1194 |
 | Tote Bag | `kit_accessories`: tote_bag | 25 | 34 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1198 |
 | Tea Towels | `kit_surfaces`: tea_towel | 25 | 33 | realistic (rule: 0% of products bought on specification) | flat | 54% | **12** | #1193 |
 | Chelsea Boots | `kit_footwear`: shoe | 24 | 1,306 | realistic (rule: 0% of products bought on specification) | flat | 12% | **9** | #1190 |
 | Knickers | `kit_underwear`: knickers | 24 | 830 | realistic (rule: 0% of products bought on specification) | flat | 17% | 0 | #1200 |
 | Block Heels | `kit_footwear`: shoe | 24 | 607 | realistic (rule: 0% of products bought on specification) | flat | 5% | 0 | #1190 |
+| Gloves | `gloves`: gloves | 24 | 420 | realistic (rule: 0% of products bought on specification) | flat | 9% | 0 | #1198 |
 | Golf Glove | `kit_fishing_golf`: golf_glove | 24 | 320 | realistic (rule: 0% of products bought on specification) | flat | 12% | 0 | #1202 |
 | Golf Ball | `kit_fishing_golf`: golf_ball | 24 | 255 | realistic (rule: 0% of products bought on specification) | flat | 56% | 0 | #1202 |
 | Notebook | `kit_gifts`: notebook | 24 | 79 | realistic (rule: 0% of products bought on specification) | flat | 78% | 0 | #1194 |
@@ -267,7 +246,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Bikini Top | `kit_swimwear`: bikini_top | 23 | 294 | realistic (rule: 0% of products bought on specification) | flat | 2% | 0 | #1200 |
 | Trouser Suit | `kit_suit_sets`: trouser_suit | 23 | 234 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1204 |
 | Seat Cover | `kit_automotive_interior`: seat_cover | 23 | 225 | realistic (rule: 0% of products bought on specification) | flat | 37% | 0 | #1206 |
-| Cotton Wool | `kit_beauty_cotton`: cotton_wool_bag | 23 | 55 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | #1547 |
 | Boot Socks | `kit_footwear`: boot_sock | 23 | 53 | realistic (rule: 0% of products bought on specification) | flat | 32% | 0 | #1190 |
 | Body Cream | `kit_packs`: moisturiser_jar | 23 | 46 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
 | Eye Cream | `kit_packs`: moisturiser_jar | 23 | 46 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
@@ -281,7 +259,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Bath Toy | `kit_motifs`: bird | 22 | 69 | realistic (rule: 0% of products bought on specification) | flat | 24% | **1** | #1197 |
 | Christmas Decoration | `kit_motifs`: snowflake | 22 | 60 | realistic (rule: 0% of products bought on specification) | flat | 0% | 0 | #1197 |
 | Stud Earrings | `kit_jewellery`: stud_earrings | 22 | 54 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1198 |
-| Incontinence Pads | `kit_health_care`: pad_pack | 22 | 49 | realistic (rule: 0% of products bought on specification) | flat | 64% | 0 | #1547 |
 | Swim Shorts | `kit_swimwear`: swim_shorts | 21 | 205 | realistic (rule: 0% of products bought on specification) | flat | 13% | 0 | #1200 |
 | Boys Suit | `kit_suit_sets`: boys_suit | 21 | 198 | realistic (rule: 0% of products bought on specification) | flat | 9% | 0 | #1204 |
 | Parka | `kit_coats`: parka | 21 | 185 | realistic (rule: 0% of products bought on specification) | flat | 25% | 0 | #1204 |
@@ -300,7 +277,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Shapewear | `kit_underwear`: shapewear | 20 | 160 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1200 |
 | School Socks | `kit_school`: school_socks | 20 | 140 | realistic (rule: 0% of products bought on specification) | flat | 12% | 0 | #1204 |
 | Anklet | `kit_jewellery`: anklet | 20 | 112 | realistic (rule: 0% of products bought on specification) | flat | 0% | 0 | #1418 |
-| Sewing Pins | `kit_sewing_notions`: sewing_pins | 20 | 104 | realistic (rule: 0% of products bought on specification) | flat | 77% | 0 | #1550 |
 | Denim Jacket | `kit`: coat | 20 | 76 | realistic (rule: 0% of products bought on specification) | flat | 61% | 0 | #1204 |
 | Vinegar | `kit_packs`: bottle | 20 | 38 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
 | Baby Bodysuit | `kit_baby`: baby_bodysuit | 19 | 455 | realistic (rule: 0% of products bought on specification) | flat | 16% | 0 | #1203 |
@@ -323,7 +299,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Neck Pillow | `kit_luggage`: neck_pillow | 19 | 99 | realistic (rule: 0% of products bought on specification) | flat | 26% | 0 | #1198 |
 | School Shoes | `kit_footwear`: shoe | 18 | 2,736 | realistic (rule: 0% of products bought on specification) | flat | 6% | 0 | #1190 |
 | Safety Boots | `kit_footwear`: shoe | 18 | 584 | realistic (override: work boots are worn, so chosen by looking (#1516)) | flat | 12% | 0 | #1190 |
-| Fabric | `kit_sewing`: fabric | 18 | 210 | realistic (rule: 0% of products bought on specification) | flat | 55% | 0 | #1550 |
 | Bracelet | `kit_accessories`: bracelet | 18 | 102 | realistic (rule: 0% of products bought on specification) | flat | 4% | 0 | #1198 |
 | Car Interior Cleaner | `kit_round4`: trigger_spray | 18 | 54 | realistic (rule: 0% of products bought on specification) | flat | 12% | 0 | #1194 |
 | Car Shampoo | `kit_packs`: bottle | 18 | 54 | realistic (rule: 0% of products bought on specification) | flat | 10% | 0 | #1196 |
@@ -369,14 +344,11 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Bath Toy | `kit_motifs`: dinosaur | 12 | 37 | realistic (rule: 0% of products bought on specification) | flat | 19% | **1** | #1197 |
 | Bath Toy | `kit_motifs`: whale | 12 | 32 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1197 |
 | Beach Towel | `kit_home`: beach_towel | 12 | 25 | realistic (rule: 0% of products bought on specification) | flat | 46% | 0 | #1191 |
-| Gloves | `gloves`: gloves | 11 | 164 | realistic (rule: 0% of products bought on specification) | flat | 9% | 0 | #1198 |
 | Microfiber Towel | `kit_automotive`: microfiber_towel | 11 | 122 | realistic (rule: 0% of products bought on specification) | flat | 37% | 0 | #1206 |
 | Jacket | `kit_outerwear`: bomber_jacket | 11 | 95 | realistic (rule: 0% of products bought on specification) | flat | 19% | 0 | #1204 |
 | Soft Toy | `kit_motifs`: whale | 11 | 22 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1197 |
 | Coffee | `kit`: box | 11 | 12 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
 | Laundry Detergent | `kit`: tub | 11 | 12 | realistic (rule: 0% of products bought on specification) | flat | 39% | 0 | #1195 |
-| Sewing Needles | `kit_sewing_notions`: sewing_needles | 10 | 48 | realistic (rule: 0% of products bought on specification) | flat | 78% | 0 | #1550 |
-| Embroidery Kit | `kit_sewing_notions`: embroidery_kit | 10 | 45 | realistic (rule: 0% of products bought on specification) | flat | 71% | 0 | #1550 |
 | Toy Figure | `kit_motifs`: whale | 10 | 20 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1197 |
 | Laundry Detergent | `kit`: box | 10 | 13 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
 | Travel Cases | `kit_round4`: pouch | 10 | 10 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1194 |
@@ -388,7 +360,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Air Freshener | `kit_round4`: trigger_spray | 9 | 11 | realistic (rule: 0% of products bought on specification) | flat | 26% | 0 | #1194 |
 | Glass Cleaner | `kit_packs`: bottle | 9 | 11 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
 | Dinner Set | `kit_home`: dinner_set | 8 | 35 | realistic (rule: 0% of products bought on specification) | flat | 62% | 0 | #1191 |
-| False Nails | `kit_beauty`: false_nails | 8 | 32 | realistic (rule: 0% of products bought on specification) | flat | 64% | 0 | #1547 |
 | Wash Mitt | `kit_automotive`: wash_mitt | 8 | 28 | realistic (rule: 0% of products bought on specification) | flat | 38% | 0 | #1206 |
 | Bath Toy | `kit_motifs`: cat | 8 | 25 | realistic (rule: 0% of products bought on specification) | flat | 42% | 0 | #1197 |
 | Costume Mask | `kit_costumes`: costume_mask | 8 | 22 | realistic (rule: 0% of products bought on specification) | flat | 61% | 0 | #1550 |
@@ -421,8 +392,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Make-Up Bag | `kit_round4`: pouch | 6 | 21 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1194 |
 | Night Light | `kit_motifs`: cat | 6 | 16 | realistic (rule: 0% of products bought on specification) | flat | 25% | 0 | #1197 |
 | Toy Figure | `kit_motifs`: bird | 6 | 16 | realistic (rule: 0% of products bought on specification) | flat | 24% | 0 | #1197 |
-| Role Play Toy | `kit_toys`: role_play | 6 | 15 | realistic (rule: 0% of products bought on specification) | flat | 69% | 0 | #1548 |
-| Eye Patches | `kit_beauty`: eye_patches | 6 | 12 | realistic (rule: 0% of products bought on specification) | flat | 86% | 0 | #1547 |
 | Coffee | `kit`: tin | 6 | 7 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1195 |
 | Biscuit | `kit`: box | 6 | 6 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
 | Dish Soap | `kit_packs`: bottle | 6 | 6 | realistic (rule: 0% of products bought on specification) | flat | 27% | 0 | #1196 |
@@ -443,7 +412,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Cupcake Cases | `kit_motifs`: cupcake | 4 | 28 | realistic (rule: 0% of products bought on specification) | flat | 26% | 0 | #1197 |
 | Cup Holder | `kit`: tray | 4 | 24 | realistic (rule: 0% of products bought on specification) | flat | 43% | 0 | #1195 |
 | Gift Hamper | `kit_gifts`: gift_hamper | 4 | 24 | realistic (rule: 0% of products bought on specification) | flat | 29% | 0 | #1194 |
-| Mug | `kit_gifts`: gift_mug | 4 | 24 | realistic (rule: 0% of products bought on specification) | flat | 33% | **1** | #1194 |
 | Wallpaper | `kit_decor`: wallpaper | 4 | 24 | realistic (rule: 0% of products bought on specification) | flat | 19% | 0 | #1205 |
 | Wash Bag | `kit_round4`: pouch | 4 | 22 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1194 |
 | Ornament | `kit_decor`: ornament | 4 | 13 | realistic (rule: 0% of products bought on specification) | flat | 44% | 0 | #1197 |
@@ -475,7 +443,6 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Belt | `kit_round4`: belt | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 8% | 0 | #1194 |
 | Bit Set | `kit_motifs`: screwdriver | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 49% | 0 | #1197 |
 | Chocolate Box | `kit`: box | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 52% | 0 | #1195 |
-| Gift Card | `kit_toy_word_decoys`: gift_card | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 56% | **1** | #1548 |
 | Gift Set | `kit_round4`: gift_bag | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 42% | 0 | #1194 |
 | Gift Set | `kit_round4`: pouch | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 40% | 0 | #1194 |
 | Sauce | `kit_packs`: jar | 3 | 3 | realistic (rule: 0% of products bought on specification) | flat | 36% | 0 | #1196 |
@@ -555,16 +522,21 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Jeans | `kit_garments`: trousers | 682 | 62,157 | realistic (rule: 0% of products bought on specification) | textured | 57% | **28** | - |
 | Vanity Unit | `kit_bath_kitchen`: vanity | 664 | 670 | realistic (rule: 0% of products bought on specification) | textured | 68% | 0 | - |
 | Coffee Pods | `kit`: box | 650 | 2,202 | realistic (rule: 0% of products bought on specification) | textured | 70% | 0 | - |
+| Chest of Drawers | `kit_furniture`: chest_of_drawers | 648 | 658 | realistic (rule: 0% of products bought on specification) | textured | 69% | 0 | - |
+| Wall Art | `kit_decor_pieces`: wall_art | 647 | 658 | realistic (rule: 0% of products bought on specification) | textured | 73% | 0 | - |
 | Office Chair | `kit_home_furniture`: office_chair | 630 | 641 | realistic (rule: 0% of products bought on specification) | textured | 54% | 0 | - |
 | Soundbar | `kit_audio`: soundbar | 522 | 2,900 | realistic (rule: 0% of products bought on specification) | textured | 56% | 0 | - |
+| Book | `kit_books`: book_cover | 488 | 1,462 | realistic (rule: 0% of products bought on specification) | textured | 59% | 0 | - |
 | Minerals | `kit_health`: supplement_bottle | 464 | 1,389 | realistic (rule: 0% of products bought on specification) | textured | 60% | 0 | - |
 | TV Unit | `kit_home_furniture`: tv_stand | 434 | 464 | realistic (rule: 0% of products bought on specification) | textured | 58% | 0 | - |
 | Herbal Supplements | `kit_health`: supplement_bottle | 431 | 1,237 | realistic (rule: 0% of products bought on specification) | textured | 60% | 0 | - |
 | Remote-Control Vehicle | `kit_toys_learning`: rc_vehicle | 412 | 1,649 | realistic (rule: 0% of products bought on specification) | textured | 57% | 0 | - |
 | Dress | `kit`: dress | 390 | 4,381 | realistic (rule: 0% of products bought on specification) | textured | 56% | **11** | - |
 | Headphones | `kit_audio`: headphones | 388 | 2,134 | realistic (rule: 0% of products bought on specification) | textured | 58% | 0 | - |
+| Board Game | `kit_toys_games`: board_game | 350 | 1,040 | realistic (rule: 0% of products bought on specification) | textured | 88% | 0 | - |
 | Decorative Accessory | `kit_decor_pieces`: decor_object | 342 | 344 | realistic (rule: 0% of products bought on specification) | textured | 55% | 0 | - |
 | Action Figure | `kit_toys_figures`: action_figure | 341 | 1,395 | realistic (rule: 0% of products bought on specification) | textured | 75% | 0 | - |
+| Card Game | `kit_toys_play`: card_game | 298 | 888 | realistic (rule: 0% of products bought on specification) | textured | 69% | 0 | - |
 | Portable Speaker | `kit_audio`: portable_speaker | 296 | 3,254 | realistic (rule: 0% of products bought on specification) | textured | 58% | 0 | - |
 | Doll | `kit_toys_figures`: doll_box | 289 | 1,223 | realistic (rule: 0% of products bought on specification) | textured | 71% | 0 | - |
 | Building Set | `kit_toys_figures`: brick_box | 289 | 1,156 | realistic (rule: 0% of products bought on specification) | textured | 67% | 0 | - |
@@ -591,6 +563,7 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Bench | `kit_home_variants`: bench | 184 | 185 | realistic (rule: 0% of products bought on specification) | textured | 53% | 0 | - |
 | Phone Case | `kit_electronics`: phone_case | 183 | 690 | realistic (rule: 0% of products bought on specification) | textured | 56% | 0 | - |
 | Conditioner | `kit_hair`: wash_bottle | 171 | 513 | realistic (rule: 0% of products bought on specification) | textured | 51% | 0 | - |
+| Drinks Cabinet | `kit_storage_furniture`: bar_cabinet | 170 | 193 | realistic (rule: 0% of products bought on specification) | textured | 68% | 0 | - |
 | Screen Protector | `kit_electronics`: screen_protector | 170 | 176 | realistic (rule: 0% of products bought on specification) | textured | 62% | 0 | - |
 | Air Fryer | `kit_kitchen_appliances`: air_fryer | 169 | 1,628 | realistic (rule: 0% of products bought on specification) | textured | 58% | 0 | - |
 | Shampoo | `kit_hair`: wash_bottle | 166 | 498 | realistic (rule: 0% of products bought on specification) | textured | 51% | 0 | - |
@@ -600,6 +573,7 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Beer | `kit_beer`: beer | 151 | 420 | realistic (rule: 0% of products bought on specification) | textured | 50% | **12** | - |
 | Sponges & Cloths | `kit_cleaning_care`: sponge_cloth | 149 | 1,989 | realistic (rule: 0% of products bought on specification) | textured | 64% | 0 | - |
 | Hairbrush | `kit_hair`: hairbrush | 143 | 2,259 | realistic (rule: 0% of products bought on specification) | textured | 26% | 0 | - |
+| Toilet Paper | `kit_paper`: toilet_roll | 141 | 846 | realistic (rule: 0% of products bought on specification) | textured | 71% | 0 | - |
 | Dishwasher Tablets | `kit_cleaning_care`: tablet_box | 141 | 423 | realistic (rule: 0% of products bought on specification) | textured | 57% | 0 | - |
 | Food Wrap | `kit_bags_wrap`: wrap_box | 141 | 423 | realistic (rule: 0% of products bought on specification) | textured | 66% | 0 | - |
 | Nuts & Popcorn | `kit_snacks`: snack_bag | 135 | 269 | realistic (rule: 0% of products bought on specification) | textured | 64% | 0 | - |
@@ -608,6 +582,7 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Plate | `kit_tableware`: plate | 127 | 993 | realistic (rule: 0% of products bought on specification) | textured | 63% | 0 | - |
 | Juice | `kit`: carton | 126 | 247 | realistic (rule: 0% of products bought on specification) | textured | 47% | 0 | - |
 | Plant Milk | `kit_dairy`: milk_carton | 121 | 251 | realistic (rule: 0% of products bought on specification) | textured | 61% | 0 | - |
+| Sanitary Pads | `kit_health_feminine`: sanitary_pad_pack | 119 | 299 | realistic (rule: 0% of products bought on specification) | textured | 67% | 0 | - |
 | Mens Trousers | `kit_garments`: trousers | 116 | 1,263 | realistic (rule: 0% of products bought on specification) | textured | 58% | 0 | - |
 | Trousers | `kit_garments`: trousers | 110 | 2,570 | realistic (rule: 0% of products bought on specification) | textured | 60% | **17** | - |
 | Chocolate Bar | `kit_chocolate`: chocolate_bar | 110 | 893 | realistic (rule: 0% of products bought on specification) | textured | 66% | 0 | - |
@@ -617,10 +592,12 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Laundry Pods | `kit_cleaning_care`: pod_tub | 104 | 312 | realistic (rule: 0% of products bought on specification) | textured | 68% | 0 | - |
 | Power Bank | `kit_gadgets`: power_bank | 103 | 563 | realistic (rule: 0% of products bought on specification) | textured | 57% | 0 | - |
 | Game Controller | `kit_gaming`: game_controller | 102 | 554 | realistic (rule: 0% of products bought on specification) | textured | 57% | 0 | - |
+| Cake | `kit`: cake | 99 | 166 | realistic (rule: 0% of products bought on specification) | textured | 63% | **13** | - |
 | Razor | `kit_grooming`: razor | 98 | 1,431 | realistic (rule: 0% of products bought on specification) | textured | 19% | 0 | - |
 | Toothbrush | `kit_grooming`: toothbrush | 98 | 1,362 | realistic (rule: 0% of products bought on specification) | textured | 13% | 0 | - |
 | Hair Dryer | `kit_hair`: hair_dryer | 97 | 1,332 | realistic (rule: 0% of products bought on specification) | textured | 57% | 0 | - |
 | Laundry Appliance | `kit_large_appliances`: tumble_dryer | 96 | 224 | realistic (rule: 0% of products bought on specification) | textured | 58% | 0 | - |
+| Plant | `kit_more`: potted_tree | 93 | 192 | realistic (rule: 0% of products bought on specification) | textured | 65% | **12** | - |
 | hammer_ball_pein | `industrial/hammer_figures`: hammer | 92 | 162 | realistic (override: the maintainer named hammers as realistic (2026-11-21, #1129)) | textured | 45% | 0 | - |
 | Paper Towels | `kit_paper`: paper_towel_roll | 91 | 455 | realistic (rule: 0% of products bought on specification) | textured | 81% | 0 | - |
 | Chocolate Box | `kit_chocolate`: chocolate_box | 91 | 271 | realistic (rule: 0% of products bought on specification) | textured | 56% | 0 | - |
@@ -636,13 +613,16 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Facial Tissues | `kit_paper`: tissue_box | 81 | 1,528 | realistic (rule: 0% of products bought on specification) | textured | 65% | 0 | - |
 | Webcam | `kit_gadgets`: webcam | 81 | 449 | realistic (rule: 0% of products bought on specification) | textured | 61% | 0 | - |
 | Ink Cartridge | `kit_printers`: ink_cartridge | 81 | 447 | realistic (rule: 0% of products bought on specification) | textured | 74% | 0 | - |
+| Socks | `kit_more`: socks | 81 | 297 | realistic (rule: 0% of products bought on specification) | textured | 60% | **12** | - |
 | Laundry Appliance | `kit_large_appliances`: washing_machine | 79 | 183 | realistic (rule: 0% of products bought on specification) | textured | 58% | 0 | - |
 | Printer | `kit_printers`: printer | 77 | 443 | realistic (rule: 0% of products bought on specification) | textured | 73% | 0 | - |
 | Wardrobe | `kit_furniture`: wardrobe | 76 | 89 | realistic (rule: 0% of products bought on specification) | textured | 60% | 0 | - |
+| Sweatshirt | `kit_surfaces`: sweatshirt | 75 | 400 | realistic (rule: 0% of products bought on specification) | textured | 71% | **12** | - |
 | Hair Straightener | `kit_hair`: hair_straightener | 74 | 700 | realistic (rule: 0% of products bought on specification) | textured | 25% | 0 | - |
 | Shave Gel | `kit_bath_shave`: shave_gel_can | 74 | 222 | realistic (rule: 0% of products bought on specification) | textured | 33% | 0 | - |
 | Small Pet Supply | `kit_pet_care`: small_pet_supply | 74 | 187 | realistic (rule: 0% of products bought on specification) | textured | 37% | 0 | - |
 | Card Holder | `card_holder`: card_holder | 71 | 261 | realistic (rule: 0% of products bought on specification) | textured | 66% | 0 | - |
+| Jigsaw Puzzle | `kit_toys_games`: jigsaw | 69 | 69 | realistic (rule: 0% of products bought on specification) | textured | 76% | 0 | - |
 | Bread | `kit_bread`: loaf | 68 | 135 | realistic (rule: 0% of products bought on specification) | textured | 68% | 0 | - |
 | Pyjamas | `kit_surfaces`: pyjamas | 67 | 396 | realistic (rule: 0% of products bought on specification) | textured | 15% | **12** | - |
 | Dish Soap | `kit_cleaning`: squeeze_bottle | 63 | 111 | realistic (rule: 0% of products bought on specification) | textured | 34% | 0 | - |
@@ -653,6 +633,9 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Laundry Detergent | `kit_cleaning`: jug | 60 | 108 | realistic (rule: 0% of products bought on specification) | textured | 72% | 0 | - |
 | Smartphone | `kit_electronics`: smartphone | 56 | 686 | realistic (rule: 0% of products bought on specification) | textured | 60% | 0 | - |
 | Soft Drink | `kit_soft_drinks`: soft_drink | 55 | 417 | realistic (rule: 0% of products bought on specification) | textured | 57% | 0 | - |
+| Panty Liners | `kit_health_feminine`: liner_pack | 55 | 128 | realistic (rule: 0% of products bought on specification) | textured | 62% | 0 | - |
+| Foundation | `kit_packs`: bottle | 52 | 711 | realistic (rule: 0% of products bought on specification) | textured | 75% | **12** | - |
+| Cotton Pads | `kit_beauty_cotton`: cotton_pad_pack | 52 | 121 | realistic (rule: 0% of products bought on specification) | textured | 77% | 0 | - |
 | Kitchen Utensil | `kit_utensils`: kitchen_utensil | 51 | 108 | realistic (rule: 0% of products bought on specification) | textured | 18% | 0 | - |
 | Pencil | `kit_office`: pencil | 50 | 795 | realistic (rule: 0% of products bought on specification) | textured | 77% | 0 | - |
 | Colored Pencils | `kit_office`: colored_pencils | 50 | 789 | realistic (rule: 0% of products bought on specification) | textured | 62% | 0 | - |
@@ -667,10 +650,15 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Clutch Bag | `kit_bags`: clutch_bag | 48 | 173 | realistic (rule: 0% of products bought on specification) | textured | 62% | 0 | - |
 | Cutlery | `kit_tableware`: cutlery_piece | 48 | 151 | realistic (rule: 0% of products bought on specification) | textured | 65% | 0 | - |
 | Laundry Appliance | `kit_large_appliances`: washer_dryer | 48 | 112 | realistic (rule: 0% of products bought on specification) | textured | 58% | 0 | - |
+| Soup | `kit_lunch`: soup_pot | 45 | 90 | realistic (rule: 0% of products bought on specification) | textured | 60% | 0 | - |
 | Shoulder Bag | `kit_bags`: shoulder_bag | 44 | 310 | realistic (rule: 0% of products bought on specification) | textured | 56% | 0 | - |
+| Dip | `kit_lunch`: dip_tub | 44 | 88 | realistic (rule: 0% of products bought on specification) | textured | 60% | 0 | - |
 | Plant Food | `kit_flowers`: plant_food | 42 | 102 | realistic (rule: 0% of products bought on specification) | textured | 54% | 0 | - |
+| Sandwich | `kit_lunch`: sandwich_pack | 42 | 84 | realistic (rule: 0% of products bought on specification) | textured | 83% | 0 | - |
+| Bottled Water | `kit_cold_drinks`: still_water | 41 | 123 | realistic (rule: 0% of products bought on specification) | textured | 51% | 0 | - |
 | Storage Basket | `kit_household`: storage_box | 40 | 195 | realistic (rule: 0% of products bought on specification) | textured | 57% | 0 | - |
 | Charger | `kit_electronics`: charger | 40 | 98 | realistic (rule: 2% of products bought on specification) | textured | 56% | 0 | - |
+| Brogues | `kit_footwear`: shoe | 39 | 2,877 | realistic (rule: 0% of products bought on specification) | textured | 52% | **12** | - |
 | Colander | `kit_tableware`: colander | 39 | 102 | realistic (rule: 0% of products bought on specification) | textured | 61% | 0 | - |
 | cut_resistant_gloves | `industrial/cut_resistant_gloves`: cut_resistant_gloves | 39 | 68 | realistic (override: gloves are worn, so chosen by looking (#1217)) | textured | 65% | 0 | - |
 | Joggers | `kit_lowerbody`: joggers | 38 | 735 | realistic (rule: 0% of products bought on specification) | textured | 52% | 0 | - |
@@ -679,6 +667,7 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Calculator | `kit_office`: calculator | 38 | 462 | realistic (rule: 0% of products bought on specification) | textured | 59% | 0 | - |
 | safety_glasses | `industrial/safety_glasses`: safety_glasses | 38 | 52 | realistic (override: glasses are worn, so chosen by looking (#1217)) | textured | 32% | 0 | - |
 | Chopping Board | `kit_tableware`: chopping_board | 37 | 192 | realistic (rule: 0% of products bought on specification) | textured | 70% | 0 | - |
+| T-Shirt | `kit`: tshirt | 36 | 153 | realistic (rule: 0% of products bought on specification) | textured | 68% | **24** | - |
 | Chocolate Bar | `kit_chocolate`: chocolate_orange | 36 | 72 | realistic (rule: 0% of products bought on specification) | textured | 59% | 0 | - |
 | Jelly Shoes | `kit_footwear`: shoe | 34 | 1,164 | realistic (rule: 0% of products bought on specification) | textured | 4% | 0 | - |
 | Shorts | `kit_lowerbody`: shorts | 33 | 282 | realistic (rule: 0% of products bought on specification) | textured | 65% | 0 | - |
@@ -690,8 +679,11 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | hammer_claw | `industrial/hammer_figures`: hammer | 30 | 42 | realistic (override: the maintainer named hammers as realistic (2026-11-21, #1129)) | textured | 50% | **6** | - |
 | Party Plate | `kit_tableware`: plate | 29 | 438 | realistic (rule: 0% of products bought on specification) | textured | 75% | 0 | - |
 | Pen | `kit_office`: pen | 29 | 399 | realistic (rule: 0% of products bought on specification) | textured | 65% | 0 | - |
+| Spiral Notebook | `kit_office`: spiral_notebook | 29 | 366 | realistic (rule: 0% of products bought on specification) | textured | 63% | 0 | - |
 | Mattress Protector | `kit_home`: mattress_protector | 29 | 117 | realistic (rule: 0% of products bought on specification) | textured | 12% | 0 | - |
 | hammer_rubber_mallet | `industrial/hammer_figures`: hammer | 29 | 41 | realistic (override: the maintainer named hammers as realistic (2026-11-21, #1129)) | textured | 56% | 0 | - |
+| Running Shoes | `kit_footwear`: shoe | 28 | 1,935 | realistic (rule: 0% of products bought on specification) | textured | 56% | **12** | - |
+| Lipstick | `kit_home`: lipstick | 28 | 211 | realistic (rule: 0% of products bought on specification) | textured | 65% | **12** | - |
 | Pizza | `kit_grocery`: pizza | 28 | 180 | realistic (rule: 0% of products bought on specification) | textured | 51% | 0 | - |
 | Sewing Thread | `kit_sewing`: sewing_thread | 28 | 141 | realistic (rule: 0% of products bought on specification) | textured | 66% | 0 | - |
 | hammer_framing | `industrial/hammer_figures`: hammer | 28 | 50 | realistic (override: the maintainer named hammers as realistic (2026-11-21, #1129)) | textured | 54% | **2** | - |
@@ -700,24 +692,34 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Yarn | `kit_sewing`: yarn | 25 | 339 | realistic (rule: 0% of products bought on specification) | textured | 65% | 0 | - |
 | Mens Pants | `mens_pants`: mens_pants | 25 | 300 | realistic (rule: 0% of products bought on specification) | textured | 63% | 0 | - |
 | Dressing Gown | `kit_underwear`: dressing_gown | 25 | 208 | realistic (rule: 0% of products bought on specification) | textured | 13% | 0 | - |
+| Gift Bag | `kit_round4`: gift_bag | 25 | 65 | realistic (rule: 0% of products bought on specification) | textured | 59% | **12** | - |
 | Chocolate Bar | `kit_chocolate`: chocolate_bag | 25 | 50 | realistic (rule: 0% of products bought on specification) | textured | 61% | 0 | - |
 | First Aid Kits | `kit_health`: first_aid_kit | 25 | 50 | realistic (rule: 0% of products bought on specification) | textured | 71% | 0 | - |
 | hammer_club | `industrial/hammer_figures`: hammer | 25 | 38 | realistic (override: the maintainer named hammers as realistic (2026-11-21, #1129)) | textured | 55% | **1** | - |
 | Tea Dress | `kit`: dress | 24 | 190 | realistic (rule: 0% of products bought on specification) | textured | 56% | **15** | - |
+| Energy Drink | `kit_cold_drinks`: slim_can | 24 | 72 | realistic (rule: 0% of products bought on specification) | textured | 53% | 0 | - |
+| Flavored Milk | `kit_cold_drinks`: flavored_milk | 24 | 72 | realistic (rule: 0% of products bought on specification) | textured | 53% | 0 | - |
+| Iced Tea | `kit_cold_drinks`: iced_tea | 24 | 72 | realistic (rule: 0% of products bought on specification) | textured | 53% | 0 | - |
+| Kombucha | `kit_cold_drinks`: kombucha | 24 | 72 | realistic (rule: 0% of products bought on specification) | textured | 50% | 0 | - |
 | Tracksuit | `kit_lowerbody`: tracksuit | 23 | 795 | realistic (rule: 0% of products bought on specification) | textured | 62% | 0 | - |
 | Backpack | `kit_accessories`: backpack | 23 | 68 | realistic (rule: 0% of products bought on specification) | textured | 51% | 0 | - |
+| Cotton Wool | `kit_beauty_cotton`: cotton_wool_bag | 23 | 55 | realistic (rule: 0% of products bought on specification) | textured | 54% | 0 | - |
 | Thermometers | `kit_health`: thermometer | 23 | 23 | realistic (rule: 0% of products bought on specification) | textured | 60% | 0 | - |
 | Tights | `kit_underwear`: tights | 22 | 276 | realistic (rule: 0% of products bought on specification) | textured | 10% | 0 | - |
 | Dress | `kit_garments`: shirt_dress | 22 | 175 | realistic (rule: 0% of products bought on specification) | textured | 63% | **1** | - |
+| Mug | `kit_gifts`: gift_mug | 22 | 132 | realistic (rule: 0% of products bought on specification) | textured | 34% | **1** | - |
 | Sofa | `kit_seating`: sofa_seats | 22 | 56 | realistic (rule: 0% of products bought on specification) | textured | 53% | 0 | - |
+| Incontinence Pads | `kit_health_care`: pad_pack | 22 | 49 | realistic (rule: 0% of products bought on specification) | textured | 67% | 0 | - |
 | Party Cup | `kit_cups`: party_cup | 22 | 33 | realistic (rule: 0% of products bought on specification) | textured | 68% | 0 | - |
 | Walking Sticks | `kit_health_care`: walking_stick | 22 | 22 | realistic (rule: 0% of products bought on specification) | textured | 16% | 0 | - |
 | Cycling Shorts | `kit_lowerbody`: cycling_shorts | 21 | 185 | realistic (rule: 0% of products bought on specification) | textured | 61% | 0 | - |
 | Laptop | `kit_electronics`: laptop | 20 | 118 | realistic (rule: 0% of products bought on specification) | textured | 76% | 0 | - |
+| Sewing Pins | `kit_sewing_notions`: sewing_pins | 20 | 104 | realistic (rule: 0% of products bought on specification) | textured | 77% | 0 | - |
 | Outfit Set | `kit_round4`: outfit_set | 20 | 50 | realistic (rule: 0% of products bought on specification) | textured | 35% | 0 | - |
 | Fabric Softener | `kit_cleaning`: jug | 20 | 35 | realistic (rule: 0% of products bought on specification) | textured | 59% | 0 | - |
 | Travel Cup | `kit_cups`: travel_cup | 19 | 126 | realistic (rule: 0% of products bought on specification) | textured | 56% | 0 | - |
 | Hot Chocolate | `kit_chocolate`: hot_chocolate | 19 | 37 | realistic (rule: 0% of products bought on specification) | textured | 61% | 0 | - |
+| Fabric | `kit_sewing`: fabric | 18 | 210 | realistic (rule: 0% of products bought on specification) | textured | 58% | 0 | - |
 | Champagne | `kit_drinks`: wine_bottle | 18 | 36 | realistic (rule: 0% of products bought on specification) | textured | 17% | 0 | - |
 | Pyjama Shorts | `kit_lowerbody`: shorts | 18 | 36 | realistic (rule: 0% of products bought on specification) | textured | 66% | 0 | - |
 | Cable | `kit_electronics`: cable | 16 | 141 | realistic (rule: 0% of products bought on specification) | textured | 51% | 0 | - |
@@ -740,7 +742,9 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Hanger | `kit_round4`: hanger | 11 | 31 | realistic (rule: 0% of products bought on specification) | textured | 42% | 0 | - |
 | Corner Sofa | `kit_seating`: corner_sofa | 11 | 25 | realistic (rule: 0% of products bought on specification) | textured | 66% | 0 | - |
 | Crochet Hook | `kit_sewing_tools`: crochet_hook | 10 | 72 | realistic (rule: 0% of products bought on specification) | textured | 11% | 0 | - |
+| Sewing Needles | `kit_sewing_notions`: sewing_needles | 10 | 48 | realistic (rule: 0% of products bought on specification) | textured | 78% | 0 | - |
 | Monitor | `kit_electronics`: monitor | 10 | 46 | realistic (rule: 0% of products bought on specification) | textured | 64% | 0 | - |
+| Embroidery Kit | `kit_sewing_notions`: embroidery_kit | 10 | 45 | realistic (rule: 0% of products bought on specification) | textured | 71% | 0 | - |
 | Sewing Machine | `kit_sewing_tools`: sewing_machine | 10 | 44 | realistic (rule: 0% of products bought on specification) | textured | 58% | 0 | - |
 | Sunglasses | `sunglasses`: sunglasses | 10 | 35 | realistic (rule: 0% of products bought on specification) | textured | 19% | 0 | - |
 | Earbuds | `kit_electronics`: earbuds | 10 | 29 | realistic (rule: 0% of products bought on specification) | textured | 64% | 0 | - |
@@ -757,6 +761,7 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Play Kitchen | `kit_toys_play`: play_kitchen | 8 | 36 | realistic (rule: 0% of products bought on specification) | textured | 55% | 0 | - |
 | Water Gun | `kit_toys_play`: water_gun | 8 | 36 | realistic (rule: 0% of products bought on specification) | textured | 58% | 0 | - |
 | Dolls' House | `kit_toys_play`: dolls_house | 8 | 32 | realistic (rule: 0% of products bought on specification) | textured | 50% | 0 | - |
+| False Nails | `kit_beauty`: false_nails | 8 | 32 | realistic (rule: 0% of products bought on specification) | textured | 77% | 0 | - |
 | Brownie Tin | `kit_baking`: brownie_tin | 8 | 26 | realistic (rule: 0% of products bought on specification) | textured | 64% | 0 | - |
 | Computer Mouse | `kit_electronics`: mouse | 8 | 26 | realistic (rule: 0% of products bought on specification) | textured | 56% | 0 | - |
 | Camera Lens | `kit_cameras`: camera_lens | 8 | 17 | realistic (rule: 0% of products bought on specification) | textured | 65% | 0 | - |
@@ -791,8 +796,10 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Food Tray | `kit_kitchen_serving`: food_tray | 6 | 17 | realistic (rule: 0% of products bought on specification) | textured | 84% | 0 | - |
 | Footstool | `kit_seating`: footstool | 6 | 17 | realistic (rule: 0% of products bought on specification) | textured | 70% | 0 | - |
 | Pitcher | `kit_kitchen_serving`: pitcher | 6 | 15 | realistic (rule: 0% of products bought on specification) | textured | 66% | 0 | - |
+| Role Play Toy | `kit_toys_role_play`: role_play | 6 | 15 | realistic (rule: 0% of products bought on specification) | textured | 74% | 0 | - |
 | Dish Rack | `kit_kitchen_serving`: dish_rack | 6 | 14 | realistic (rule: 0% of products bought on specification) | textured | 76% | 0 | - |
 | Setting Spray | `kit_beauty`: setting_spray | 6 | 13 | realistic (rule: 0% of products bought on specification) | textured | 53% | 0 | - |
+| Eye Patches | `kit_beauty`: eye_patches | 6 | 12 | realistic (rule: 0% of products bought on specification) | textured | 80% | 0 | - |
 | Talc | `kit_beauty`: talc | 6 | 12 | realistic (rule: 0% of products bought on specification) | textured | 67% | 0 | - |
 | Hammer Drill | `kit_drills`: hammer_drill | 6 | 11 | realistic (rule: 0% of products bought on specification) | textured | 61% | 0 | - |
 | Combi Drill | `kit_drills`: combi_drill | 6 | 10 | realistic (rule: 0% of products bought on specification) | textured | 57% | 0 | - |
@@ -842,6 +849,7 @@ The flat `realistic` rows with the most top-12 slots, then the most products.
 | Sippy Cup | `kit_cups`: sippy_cup | 3 | 11 | realistic (rule: 0% of products bought on specification) | textured | 65% | 0 | - |
 | Paper Cup | `kit_cups`: paper_cup | 3 | 9 | realistic (rule: 0% of products bought on specification) | textured | 63% | 0 | - |
 | Toilet Cleaner | `kit_cleaning`: rim_block | 3 | 4 | realistic (rule: 0% of products bought on specification) | textured | 64% | 0 | - |
+| Gift Card | `kit_toy_word_decoys`: gift_card | 3 | 3 | realistic (rule: 0% of products bought on specification) | textured | 73% | **1** | - |
 | Oranges | `kit_produce`: produce_pile | 3 | 3 | realistic (rule: 0% of products bought on specification) | textured | 71% | 0 | - |
 | Bike Pump | `kit_sports`: bike_pump | 2 | 8 | realistic (rule: 0% of products bought on specification) | textured | 13% | 0 | - |
 | Plant Pot | `kit_plain_goods`: plant_pot | 2 | 5 | realistic (rule: 0% of products bought on specification) | textured | 60% | 0 | - |
