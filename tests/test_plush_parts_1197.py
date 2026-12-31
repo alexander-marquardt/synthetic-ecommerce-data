@@ -211,7 +211,7 @@ def test_a_look_is_the_toys_type_and_names_its_drawing():
 
 
 def test_every_toy_a_title_can_name_has_a_drawing():
+    assert len(toy_looks.TOYS) == 9
     for (ptype, _), rows in toy_looks.TOYS.items():
         toys = kit_soft_toys.TOYS if ptype == "Soft Toy" else kit_bath_toys.TOYS
         assert rows and rows[-1][0] == "" and {toy for _, toy in rows} <= set(toys), ptype
-    assert len(toy_looks.TOYS) == 9
