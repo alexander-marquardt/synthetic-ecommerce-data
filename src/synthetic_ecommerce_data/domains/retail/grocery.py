@@ -75,6 +75,7 @@ from synthetic_ecommerce_data.domains.retail.export import (
     drawing_id,
     standard_document,
 )
+from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import COLD_DRINK_STORAGE
 from synthetic_ecommerce_data.domains.retail.grocery_ingredients import (
     NUT_ALLERGENS,
     NUT_BASES,
@@ -103,6 +104,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_rows import (
     Family,
     chocolate_of,
 )
+from synthetic_ecommerce_data.domains.retail.kit_cold_drinks import SKU_PARAMS as COLD_DRINK_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_dairy import SKU_PARAMS as DAIRY_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_lunch import SKU_PARAMS as LUNCH_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_produce import sku_pile
@@ -380,7 +382,7 @@ def _description(fam: Family, flavors: list[F], packs: list[dict], skus: list[di
     if len(names) == 1 and (fam.code, names[0]) in CUT_NOTES:
         out.append(CUT_NOTES[fam.code, names[0]])
     out.append(_available(packs))
-    out.append(STORAGE_TEXT[fam.storage])
+    out.append(COLD_DRINK_STORAGE.get(fam.product_type) or STORAGE_TEXT[fam.storage])
     # The text is the style's and the allergens are each SKU's: a line names only what every SKU
     # holds, so a Nut Free flavor never reads "Contains: Peanuts" for another flavor's (#913).
     contains = _common(s.get("contains", []) for s in skus)
@@ -445,7 +447,7 @@ def _drawing(
             (p for w, p in (("Buttons", "buttons"), ("Peanuts", "peanuts")) if w in flavor.name),
             "bites",
         )
-    if shape in LUNCH_PARAMS:  # a SKU draws its own flavor and size (gen#1517)
+    if shape in LUNCH_PARAMS | COLD_DRINK_PARAMS:  # a SKU draws its own flavor and size (gen#1517)
         marks |= {"flavor": flavor.name, "pack_size": pack["pack_size"]}
     if shape == "snack_bag":  # a bag shows the nuts or popcorn it holds and its size (gen#1515)
         marks |= {"snack": flavor.name, "pack_size": pack["pack_size"]}

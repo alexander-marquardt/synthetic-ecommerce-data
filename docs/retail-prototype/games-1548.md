@@ -21,7 +21,7 @@ The light is in `kit_toy_light.py`. Its gradients are white and black at part st
 product's own color, so a red box is painted in the same red as before. The jigsaw and the board
 games moved from `kit_toys.py` to `kit_toys_games.py`, and the play sets to `kit_toys_role_play.py`.
 
-`tests/test_games_texture_1548.py` holds the five shapes to a highlight, a shadow and half of the
+`tests/test_toys_fill_1209.py` holds the five shapes to a highlight, a shadow and half of the
 product area at every kind and pack they are sold in, read with the sweep that called them flat
 (`scripts/picture_fill_1129.py`).
 

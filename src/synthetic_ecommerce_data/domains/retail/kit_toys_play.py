@@ -28,9 +28,8 @@ water_gun       a pistol, a blaster with a pump grip or a   kind (pistol, blaste
 ==============  ==========================================  ==========================
 
 No drawing prints a number: a style's sizes share one image. The kite, marble run, water gun and
-trading card products fill half of the product area or more, lit and shaded (gen#1209,
-``tests/test_toys_fill_1209.py``), and so does the card game (gen#1548,
-``tests/test_games_texture_1548.py``).
+trading card products fill half of the product area or more, lit and shaded (gen#1209), and so does
+the card game (gen#1548): ``tests/test_toys_fill_1209.py`` holds them all.
 """
 
 from __future__ import annotations
