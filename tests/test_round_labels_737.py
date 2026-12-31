@@ -12,7 +12,15 @@ import re
 
 import pytest
 
-from synthetic_ecommerce_data.domains.retail import kit
+from synthetic_ecommerce_data.domains.retail import (
+    food_jar_looks,
+    kit,
+    kit_food_jars,
+    kit_jar_foods,
+    kit_jar_parts,
+    sheet_extent,
+    textured_looks,
+)
 
 FILL = kit.Fill(base="#c0392b")
 ROUND = ("tin", "bottle", "jar", "tub")
@@ -116,3 +124,120 @@ def test_flat_packs_and_clothing_draw_the_same_bytes(shape):
     plain = "".join(kit._drawn(draw, FILL.base, FILL, "Soup", None))
     marked = "".join(kit._drawn(draw, FILL.base, FILL, "Soup", MARKS))
     assert hashlib.sha256((plain + marked).encode()).hexdigest() == UNCHANGED[shape]
+
+
+# The food jars of #1196 stand on the same idea: a label round a round jar, and pieces of its food
+# inside the glass. The drawings of the products themselves are measured by
+# ``tests/test_retail_pack_looks_748.py``.
+
+
+def test_every_look_of_a_food_jar_has_a_drawing_and_every_drawing_a_look() -> None:
+    named = {look for rows in food_jar_looks.LOOKS.values() for _, look in rows}
+    assert named == set(kit_food_jars.DRAWINGS) == set(food_jar_looks.PACK_BOTTOMS)
+    # another type sold in a jar has no look, and so keeps the plain jar
+    assert food_jar_looks.look({"product_type": "Coffee", "title": "Jam Gift Jar"}) is None
+
+
+#: A jar with a shoulder, sides that narrow and swell, and a round heel.
+ROUND_JAR = kit_jar_parts.Jar(
+    neck=80, top=60, collar=80, shoulder=130, half=120, foot=350, low=100, bulge=12
+)
+
+
+def test_a_jars_pieces_lie_inside_its_glass_and_are_the_same_on_every_call() -> None:
+    laid = kit_jar_parts.spots(ROUND_JAR, 100, 330, 24, seed=3, margin=15)
+    assert len(laid) > 40
+    assert laid == kit_jar_parts.spots(ROUND_JAR, 100, 330, 24, seed=3, margin=15)
+    assert laid != kit_jar_parts.spots(ROUND_JAR, 100, 330, 24, seed=4, margin=15)
+    for x, y, _ in laid:
+        assert 100 <= y <= 330
+        # a piece is placed by its row, then nudged by up to a fifth of the step
+        near = max(ROUND_JAR.width(y + d) for d in (-5, 0, 5))
+        assert abs(x - ROUND_JAR.cx) <= near - 15 + 0.1, (x, y)
+
+
+def test_a_jars_width_follows_its_neck_its_shoulder_its_sides_and_its_heel() -> None:
+    assert ROUND_JAR.width(70) == ROUND_JAR.width(80) == 80
+    assert 80 < ROUND_JAR.width(105) < ROUND_JAR.width(130) == 120
+    assert ROUND_JAR.width(240) == pytest.approx(116)  # halfway: the mean of 120 and 100, swelled
+    assert ROUND_JAR.width(350) == pytest.approx(80)  # the foot, less the heel
+
+
+def test_a_jar_is_drawn_as_wide_as_it_says_and_its_contents_stay_inside_the_wall() -> None:
+    def reach(d: str) -> tuple[float, float, float, float]:
+        path = f'<path d="{d}" fill="#111111"/>'
+        sheet = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">{path}</svg>'
+        box = sheet_extent.reach(sheet)
+        assert box is not None
+        return box
+
+    outer = reach(ROUND_JAR.outline(ROUND_JAR.top))
+    inner = reach(ROUND_JAR.outline(76, wall=6, floor=11))
+    assert outer[0] + outer[2] == pytest.approx(400, abs=0.5)
+    assert outer[2] - outer[0] == pytest.approx(240, abs=8)
+    assert inner[0] >= outer[0] + 5 and inner[2] <= outer[2] - 5
+    assert outer[1] == pytest.approx(60, abs=0.5) and inner[1] == pytest.approx(76, abs=0.5)
+    assert inner[3] <= outer[3] - 10
+
+
+def test_a_ribbed_lid_has_a_grip_and_a_rolled_one_an_edge() -> None:
+    plain = kit_jar_parts.lid(200, 100, 50, 40, "#c0c0c0", rolled=False)
+    assert (
+        len(kit_jar_parts.lid(200, 100, 50, 40, "#c0c0c0", ribs=30, rolled=False)) == len(plain) + 1
+    )
+    assert len(kit_jar_parts.lid(200, 100, 50, 40, "#c0c0c0")) == len(plain) + 2
+
+
+def test_a_food_is_drawn_in_its_color_where_it_is_put() -> None:
+    drawn = kit_jar_foods.put(kit_jar_foods.berry, "#aa2244", 120, 80, 0.5, 30)
+    assert drawn.startswith('<g transform="translate(120.0 80.0) rotate(30) scale(0.5)">')
+    assert 'fill="#aa2244"' in drawn
+    assert drawn != kit_jar_foods.put(kit_jar_foods.lemon, "#aa2244", 120, 80, 0.5, 30)
+
+
+def _jar(look: str, paint: str = "#b8322f", accent: str = "#ffffff") -> str:
+    fill = kit.Fill(base=paint, accent=accent)
+    return kit.render("jar", fill, "Word", params={"look": look})
+
+
+def test_only_a_food_sold_in_the_jar_shape_is_drawn_with_a_look_of_its_own() -> None:
+    honey = {"product_type": "Honey", "title": "Clear Blossom Honey", "drawing": {"shape": "jar"}}
+    assert textured_looks.look(honey) == "clear honey"
+    assert textured_looks.look(honey | {"drawing": {"shape": "bottle"}}) is None
+    assert textured_looks.look(honey | {"product_type": "Coffee"}) is None
+    foundation = {"product_type": "Foundation", "title": "", "drawing": {"shape": "bottle"}}
+    assert textured_looks.look(foundation) == "glass"
+
+
+def test_a_pale_lid_is_printed_in_gingham_and_a_dark_one_is_plain() -> None:
+    check = "stroke-linecap:butt"
+    assert check in _jar("strawberry jam", accent="#ffffff")
+    assert check not in _jar("strawberry jam", accent="#333333")
+
+
+def test_cherries_lie_darker_than_their_jam_and_strawberries_paler() -> None:
+    assert f'fill="{kit._shade("#b8322f", 0.14)}"' in _jar("cherry jam")
+    assert f'fill="{kit._mix("#b8322f", "#ffffff", 0.1)}"' in _jar("strawberry jam")
+
+
+def test_pickled_onions_stand_on_their_roots_and_strawberries_lie_every_way() -> None:
+    def turns(look: str) -> list[int]:
+        return [int(t) for t in re.findall(r"translate\([\d. ]+\) rotate\((-?\d+)\)", _jar(look))]
+
+    onions, strawberries = turns("pickled onions"), turns("strawberry jam")
+    assert max(onions[:20]) <= 9 and min(onions[:20]) >= -9
+    assert max(strawberries) > 180
+
+
+#: The digest of every food jar's drawing, in the order of the looks' names: a slice that changes
+#: a part these jars share changes their pictures, and is to say so by a new digest here.
+DRAWN = "32ddaa1ae6b470e731fdc75180d5a2d52e3a330e21382edd7d2d37db4183df0f"
+
+
+def test_the_food_jars_change_only_on_purpose() -> None:
+    digest = hashlib.sha256()
+    for look in sorted(kit_food_jars.DRAWINGS):
+        for label in ("Word", None):
+            fill = kit.Fill(base="#b8322f", accent="#efe8d8")
+            digest.update(kit.render("jar", fill, label, params={"look": look}).encode())
+    assert digest.hexdigest() == DRAWN

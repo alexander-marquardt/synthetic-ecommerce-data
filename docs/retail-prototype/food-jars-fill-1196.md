@@ -31,7 +31,8 @@ word shows its food on the label.
 - `kit_jar_parts` holds what another glass jar can use: the outline (`Jar`), the glass and its
   contents, the light on it, a label round it, a lid, and `spots`, which places pieces inside the wall.
 
-`tests/test_retail_pack_looks_748.py` holds every SKU to a highlight, a shadow and 50%, and the pictures
+`tests/test_round_labels_737.py` holds the parts of a jar, and the drawings to a digest, so a change to a
+shared part shows. `tests/test_retail_pack_looks_748.py` holds every SKU to a highlight, a shadow and 50%, and the pictures
 of Coffee, Seasoning, Baby Food, Bath Salts, Scented Candle, Air Freshener and Storage Jar to the
 bytes they had before. A slice that redraws one takes its line out of `KEPT` there.
 
