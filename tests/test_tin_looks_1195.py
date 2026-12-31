@@ -210,12 +210,11 @@ def test_the_range_of_a_food_is_printed_under_its_name():
 
 
 def test_a_food_is_pictured_and_a_can_of_no_listed_food_has_no_picture():
-    foods = [name for name in kit_tin_foods.CANS if name != "can"]
-    assert len(foods) == 14
-    assert all("<path" in _svg(name) for name in foods)
+    foods = {name: food.picture for name, food in kit_tin_foods.CANS.items() if name != "can"}
+    drawn = {"".join(picture()) for picture in foods.values() if picture is not None}
+    assert len(foods) == 14 and len(drawn) == 14, "a picture of its own for each food"
     window = kit_tin_parts.oval(200, 144, 86, 49)
     assert window in _svg("can, carrots") and window not in _svg("can")
-    assert len({"".join(kit_tin_foods.CANS[name].picture()) for name in foods}) == len(foods)
     assert len("".join(kit_tin_food_pictures.sardines())) > 1000
 
 
@@ -254,3 +253,30 @@ def test_the_outlines_of_a_tin():
     assert len(kit_tin_parts.steel_lid(5, 5, 50, 9)) - len(bare) == 6, "its ring pull"
     assert kit_tin_parts.item("a", "b") == '<g class="item">ab</g>'
     assert kit_tin_parts.item("a", at="scale(2)") == '<g class="item" transform="scale(2)">a</g>'
+
+
+def _size_of(word: str, svg: str) -> float:
+    """How large ``word`` is set."""
+    found = re.search(rf'font-size="([\d.]+)"[^>]*>{word}</text>', svg)
+    assert found, word
+    return float(found[1])
+
+
+def test_a_foods_name_is_set_to_fit_its_can():
+    assert _size_of("Chickpeas", _svg("can, chickpeas")) == 30.0
+    assert _size_of("Stewed", _svg("can, stewed apples")) == 24.6, "a name on two rows is smaller"
+    assert _size_of("Tuna", _svg("fish can, tuna in water")) == 32.0
+    assert _size_of("Tuna", _svg("fish can, tuna in oil")) == 25.0, "a lower can"
+
+
+def test_a_tall_cans_beads_show_through_its_paper():
+    faint = 'stroke-opacity="0.126"'
+    assert faint in _svg("can, chickpeas") and faint not in _svg("fish can, tuna in water")
+
+
+def test_a_travel_candle_pictures_its_scent_and_a_dark_polish_has_a_gold_ring():
+    shell = kit_tin_goods._shell(0, 0)
+    assert shell in _svg("travel candle, sea salt") and shell not in _svg("travel candle, herbs")
+    gold = f'stroke="{kit_tin_parts.BRASS}"'
+    assert gold in _svg("polish tin, shoe", base="#2a2a2e")
+    assert gold not in _svg("polish tin, shoe", base="#efe8d8")
