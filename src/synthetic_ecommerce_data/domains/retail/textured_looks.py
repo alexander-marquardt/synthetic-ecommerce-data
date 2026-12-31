@@ -2,7 +2,7 @@
 
 A shape can be shared by several product types, and one of them can get a new drawing before the
 others are redrawn: a T-Shirt is drawn in its own look while a Tee keeps ``kit``'s flat
-``tshirt``, and a Cake while a Festive Bake keeps ``cake``. The shape's name stays the same, so
+``tshirt``, and Brogues while the other shoes keep ``shoe``. The shape's name stays the same, so
 what is keyed by it (a named part, a print's place, a film's emblem) still applies.
 
 :data:`LOOKS` names the look of each (product type, shape). :func:`params` puts it in the

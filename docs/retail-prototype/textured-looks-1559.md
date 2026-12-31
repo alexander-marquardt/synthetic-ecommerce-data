@@ -29,16 +29,16 @@ is Socks, Sweatshirt and Foundation; slice 3 is Brogues, Running Shoes, Lipstick
 | Cake, single | 39% | 63% |
 | Cake, pack of 6 | 59% | 68% |
 | Plant | 14% to 38% | 61% to 67% |
-
 | Brogues | 6% to 16% | 52% to 57% |
 | Running Shoes | 9% to 24% | 56% to 61% |
 | Lipstick | 24% to 26% | 65% to 67% |
 | Gift Bag | 15% to 42% | 53% to 59% |
 
-Every T-Shirt and Cake picture was flat before, and 45 of the 47 Plant pictures. None is now. The
+Every T-Shirt, Cake, Brogues, Lipstick and Gift Bag picture was flat before, 45 of the 47 Plant
+pictures, and 1,221 of the 1,605 Running Shoes pictures. None is now. The
 fill is measured on the plain sheet, over every SKU of the built templates.
 
-![Pictures of the three categories, before (top) and after (bottom)](../images/textured-looks-1559.png)
+![T-Shirt, Cake and Plant, before (top) and after (bottom)](../images/textured-looks-1559.png)
 
 ![Brogues, Running Shoes, Lipstick and Gift Bag, before (top) and after (bottom)](../images/textured-looks-1559-slice-3.png)
 
@@ -47,7 +47,8 @@ fill is measured on the plain sheet, over every SKU of the built templates.
 A Tee is drawn by the same `tshirt` shape as a T-Shirt, and a Festive Bake by the same `cake` as a
 Cake. Those two keep their flat drawing until their own issues redraw them (gen#1189, gen#1195).
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
-the drawing's params, and `kit.render` then draws `kit_textured.DRAWINGS[look]`. The shape keeps its
+the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of
+`kit_textured`, `kit_textured_shoes` or `kit_textured_gifts`. The shape keeps its
 name, so its named parts, print place and film emblem still apply. A look that draws a named part
 itself marks it `class="part-<part>"`, and `details.overlay` colors that outline: a contrast collar
 follows the rib.
