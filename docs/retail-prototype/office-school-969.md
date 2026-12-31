@@ -22,6 +22,9 @@ sewing needles, sewing pins and embroidery kits, gen#1118) sit beside Art Suppli
 `Office & School > Sewing & Knitting` and have a page of their own:
 [sewing-knitting-1118.md](sewing-knitting-1118.md).
 
+Scissors, hole punches, erasers, pencil sharpeners, markers, highlighters, cutting mats and
+magnetic boards (gen#1450) have a page of their own: [desk-tools-1450.md](desk-tools-1450.md).
+
 Slice 3 (the last three rows) adds the bag, art and desk types. School Backpack is its own
 product type, apart from Clothing's `Backpack` accessories. A set of colored pencils holds many
 colors, so its SKU's color is the tin's; the drawing shows the set's own count (its `count`
