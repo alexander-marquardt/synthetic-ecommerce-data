@@ -15,6 +15,8 @@ What a record states is marked as before, for a test to read back: the length on
 
 from __future__ import annotations
 
+from typing import Any
+
 from synthetic_ecommerce_data.domains.retail import kit_tailoring as t
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
@@ -441,8 +443,8 @@ def _diamonds(cut: t.Cut, end: float, seam: str) -> list[str]:
         (left, right), (low_left, low_right) = _arm(arm, shape, v), _arm(arm, shape, v + step)
         for s in (-1, 1):
             half, low_half = (left + right) / 2, (low_left + low_right) / 2
-            for a, b in ((left, low_half), (half, low_right), (half, low_left), (right, low_half)):
-                lines.append(f"M{s * -a:.1f},{v} L{s * -b:.1f},{v + step}")
+            for x, y in ((left, low_half), (half, low_right), (half, low_left), (right, low_half)):
+                lines.append(f"M{s * x:.1f},{v} L{s * y:.1f},{v + step}")
     drawn = cut.d(" ".join(lines))
     return [
         f'<path d="{drawn}" transform="translate(0 1.6)" fill="none" stroke="#000000" stroke-opacity=".16" stroke-width="3"/>',
@@ -529,7 +531,7 @@ SHAPES = {
     "trench_coat": trench_coat, "raincoat": raincoat, "parka": parka, "peacoat": peacoat,
 }  # fmt: skip
 #: look -> its drawing (:mod:`coat_looks`).
-DRAWINGS = {
+DRAWINGS: dict[str, Any] = {
     "overcoat": overcoat, "trench": trench_coat, "pea coat": peacoat, "rain mac": raincoat,
     "car coat": car_coat, "padded coat": padded_coat, "quilted jacket": quilted_jacket,
     "cotton parka": parka, "shell": shell, "trucker": trucker,

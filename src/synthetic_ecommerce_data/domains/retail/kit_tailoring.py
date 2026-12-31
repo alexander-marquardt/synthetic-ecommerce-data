@@ -148,15 +148,13 @@ def cloth(
 
 def outline(path: str, steps: int = 12) -> list[tuple[float, float]]:
     """The points along ``path``, whose commands are ``M``, ``L``, ``Q`` and ``Z``, in its units."""
-    pairs = [
-        (tok[0] if tok[0].isalpha() else "", *map(float, tok.lstrip("MLQ").split(",")))
-        for tok in path.split()
-        if "," in tok
-    ]
     points: list[tuple[float, float]] = []
     bend: tuple[float, float] | None = None
-    for letter, u, v in pairs:
-        if letter == "Q":
+    for tok in path.split():
+        if "," not in tok:
+            continue
+        u, v = (float(n) for n in tok.lstrip("MLQ").split(","))
+        if tok[0] == "Q":
             bend = (u, v)
         elif bend:
             x0, y0 = points[-1]
