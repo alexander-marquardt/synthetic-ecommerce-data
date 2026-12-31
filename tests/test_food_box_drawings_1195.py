@@ -184,6 +184,7 @@ def test_a_sku_is_told_what_its_record_states_and_nothing_else():
         "one": "yes",
     }  # fmt: skip
     assert "one" not in foodbox_looks.params(rec, pack | {"units_per_pack": 1})
+    assert foodbox_looks.params(rec, pack | {"units_per_pack": 2})["one"] == "yes"
     spec = export.drawing_spec(rec, pack)
     assert spec["params"]["look"] == "biscuit roll" and spec["params"]["food"] == "lemon puff"
     assert spec["pack_count"] == 3

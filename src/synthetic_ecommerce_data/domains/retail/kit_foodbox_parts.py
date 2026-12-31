@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 import random
 import zlib
+from itertools import pairwise
 
 from synthetic_ecommerce_data.domains.retail import kit
 from synthetic_ecommerce_data.domains.retail.ground_shadow import ellipse
@@ -81,12 +82,12 @@ def slab(x: float, y: float, w: float, h: float, r: float = 0) -> str:
 
 def smooth(points: list[tuple[float, float]]) -> str:
     """The closed curve through the middles of the sides of ``points``: a soft irregular outline."""
-    ends = zip(points, points[1:] + points[:1], strict=True)
-    mids = [((a + c) / 2, (b + d) / 2) for (a, b), (c, d) in ends]
     turns = " ".join(
-        f"Q{x:.1f},{y:.1f} {u:.1f},{v:.1f}" for (x, y), (u, v) in zip(points, mids, strict=True)
+        f"Q{a:.1f},{b:.1f} {(a + c) / 2:.1f},{(b + d) / 2:.1f}"
+        for (a, b), (c, d) in pairwise([*points, points[0]])
     )
-    return f"M{mids[-1][0]:.1f},{mids[-1][1]:.1f} {turns} Z"
+    (a, b), (c, d) = points[-1], points[0]
+    return f"M{(a + c) / 2:.1f},{(b + d) / 2:.1f} {turns} Z"
 
 
 def rough(rng: random.Random, rx: float, ry: float, n: int = 11, by: float = 0.08) -> str:

@@ -50,7 +50,7 @@ def fusilli(color: str) -> list[str]:
     twist = f"M{feet[0]:.1f},{h * 0.6:.1f} L{tops[0]:.1f},{-h * 0.6:.1f} {over} L{feet[-1] + 4:.1f},{h * 0.6:.1f} {under} Z"
     groove = " ".join(
         f"M{f:.1f},{h * 0.65:.1f} C{f + pitch * 0.6:.1f},{h * 0.5:.1f} {t - pitch * 0.6:.1f},{-h * 0.5:.1f} {t:.1f},{-h * 0.65:.1f}"
-        for f, t in zip(feet[1:], tops[1:], strict=True)
+        for f, t in ((foot, foot + pitch / 2) for foot in feet[1:])
     )
     return lit(twist, color, _line(groove, 5, "", _shade(color, 0.38)), _line(groove, 2.4, ' stroke-opacity=".7" transform="translate(5 0)"', "#ffffff"))
 
