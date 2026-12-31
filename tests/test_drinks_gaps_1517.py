@@ -15,14 +15,14 @@ import pytest
 from retail_ceiling import ceiling_build
 from synthetic_ecommerce_data.domains.retail import grocery, kit
 
-#: A kind -> its leaf, its shape and the count its design gives it (5 per 1,000 OFF products, 24
-#: at least).
+#: A kind -> its path under Drinks, its shape and the count its design gives it (5 per 1,000 OFF
+#: products, 24 at least).
 KINDS = {
-    "Bottled Water": ("Water", "still_water", 41),
-    "Iced Tea": ("Iced Tea", "iced_tea", 24),
-    "Energy Drink": ("Energy Drinks", "slim_can", 24),
-    "Kombucha": ("Kombucha", "kombucha", 24),
-    "Flavored Milk": ("Flavored Milk", "flavored_milk", 24),
+    "Bottled Water": (("Water",), "still_water", 41),
+    "Iced Tea": (("Tea", "Iced Tea"), "iced_tea", 24),
+    "Energy Drink": (("Energy Drinks",), "slim_can", 24),
+    "Kombucha": (("Kombucha",), "kombucha", 24),
+    "Flavored Milk": (("Flavored Milk",), "flavored_milk", 24),
 }
 
 
@@ -33,10 +33,10 @@ def ceiling() -> list[dict]:
 
 @pytest.mark.parametrize("kind", KINDS)
 def test_each_drink_fills_its_leaf_at_the_designed_count(ceiling, kind):
-    leaf, shape, count = KINDS[kind]
+    path, shape, count = KINDS[kind]
     mine = [r for r in ceiling if r["product_type"] == kind]
     assert len(mine) == count
-    assert {tuple(r["category_path"]) for r in mine} == {("Food & Drink", "Drinks", leaf)}
+    assert {tuple(r["category_path"]) for r in mine} == {("Food & Drink", "Drinks", *path)}
     assert {r["drawing"]["shape"] for r in mine} == {shape}
     assert len({r["title"] for r in mine}) == count
 

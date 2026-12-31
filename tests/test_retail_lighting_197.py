@@ -32,6 +32,7 @@ from synthetic_ecommerce_data.domains.retail import (
     scale,
     size_ladder,
     snack_packs,
+    textured_looks,
 )
 
 DOCS = lighting_rows.docs()
@@ -138,7 +139,8 @@ def test_a_sku_that_carries_no_drawing_param_keeps_its_image_id() -> None:
     (a heater's ``fin_count``) is held to it on its param-less SKUs. A pack draws its items and has
     an image id of its own, as does a set with its count printed (gen#728) and a pack of fruit that
     draws its own pile, not its line's first pack's (gen#1111), and a chocolate pack that carries
-    its brand (gen#1125), and so does a snack bag, with its contents (gen#1515)."""
+    its brand (gen#1125), and so does a snack bag, with its contents (gen#1515).
+    So does a category with a textured look of its own (gen#1559)."""
     checked = 0
     for t in scale.templates():
         declared = t["drawing"].get("params") or {}
@@ -152,6 +154,8 @@ def test_a_sku_that_carries_no_drawing_param_keeps_its_image_id() -> None:
             if lipstick_looks.params(t) or pack_looks.params(t) or chocolate_brands.params(t):
                 continue
             if snack_packs.params(t):
+                continue
+            if textured_looks.params(t):
                 continue
             checked += 1
             assert "params" not in export.drawing_spec(t, s), s["sku"]

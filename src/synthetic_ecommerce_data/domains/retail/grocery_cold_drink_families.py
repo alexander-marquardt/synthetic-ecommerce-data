@@ -27,7 +27,7 @@ COLD_DRINK_FAMILIES: tuple[Family, ...] = (
            COLD_DRINK_BRANDS, 0.0, depth=True, styles=41,
            decoys=(("sparkling water", "Sparkling Brook", "Still Spring Water"),
                    ("lemon water", "Lemon Hollow", "Raspberry Sparkling Water"))),
-    Family("ICT", (_FD, "Drinks", "Iced Tea"), "{line} {flavor}", "Iced Tea", "iced_tea", "Iced Tea", "ambient", "BC", 1.4,
+    Family("ICT", (_FD, "Drinks", "Tea", "Iced Tea"), "{line} {flavor}", "Iced Tea", "iced_tea", "Iced Tea", "ambient", "BC", 1.4,
            ("500ml", "1L", "1.5L"),
            (F("Lemon Iced Tea", "#d9b82e"), F("Peach Iced Tea", "#e08a4a"),
             F("Raspberry Iced Tea", "#c03a5a"), F("Mango Iced Tea", "#e8a02e"),

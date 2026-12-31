@@ -7,7 +7,7 @@ decoys are planted and what the check against OFF reads.
 | Kind | Products | Leaf | Sizes | Drawn by |
 |---|---|---|---|---|
 | Bottled Water | 41 | `Drinks > Water` | 500ml, 1L, 1.5L | `kit_cold_drinks.still_water` |
-| Iced Tea | 24 | `Drinks > Iced Tea` | 500ml, 1L, 1.5L | `kit_cold_drinks.iced_tea` |
+| Iced Tea | 24 | `Drinks > Tea > Iced Tea` | 500ml, 1L, 1.5L | `kit_cold_drinks.iced_tea` |
 | Energy Drink | 24 | `Drinks > Energy Drinks` | 250ml, 355ml, 500ml | `kit_cold_drinks.slim_can` |
 | Kombucha | 24 | `Drinks > Kombucha` | 330ml, 500ml, 750ml | `kit_cold_drinks.kombucha` |
 | Flavored Milk | 24 | `Drinks > Flavored Milk` | 330ml, 500ml, 1L | `kit_cold_drinks.flavored_milk` |

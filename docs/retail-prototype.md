@@ -287,7 +287,9 @@ lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolat
 ball of segments in its opened foil;
 [chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); nuts, popcorn and coconut chips
 draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
-[nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); books and spiral notebooks show their
+[nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); sewing pins, sewing needles,
+embroidery kits and fabric are lit and drawn in steel, felt, linen, floss and woven cloth
+([sewing-texture-1550](retail-prototype/sewing-texture-1550.md)); books and spiral notebooks show their
 page edges, a lit cover and a shaded spine or coil
 ([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
 quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md)); tables, chairs, bookcases,
@@ -303,8 +305,9 @@ machines, knitting needles and crochet hooks
 shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 ([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
-([goods-fill-1212](retail-prototype/goods-fill-1212.md)), wall art, a painted canvas with a shadow on
-the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
+([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes and potted trees
+([textured-looks-1559](retail-prototype/textured-looks-1559.md)), wall art, a painted canvas with a
+shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
 cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers,
 tea cups, espresso cup sets, travel cups, sippy cups, measuring jugs and party cups
