@@ -74,13 +74,13 @@ def _svg(rec: dict, sku: dict, styled: bool = False) -> str:
 
 @pytest.mark.parametrize("category", FEWEST, ids=lambda c: c[0].replace(" ", "_"))
 def test_every_sku_is_textured_and_fills_half_the_product_area(category):
+    checked = len(_skus(category))
+    assert checked >= FEWEST[category], (category, checked)
     short = []
     for rec, sku in _skus(category):
         got = pf.measure(_svg(rec, sku), pf.TURN_AREA)
         if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
             short.append((sku["sku"], got))
-    checked = len(_skus(category))
-    assert checked >= FEWEST[category], (category, checked)
     assert short == [], f"{len(short)} of {checked} {category} SKUs: {short[:3]}"
 
 
@@ -95,6 +95,7 @@ def test_a_type_that_shares_the_shape_keeps_its_pictures(category):
 
 
 def test_each_spray_has_a_bottle_and_a_label_of_its_own():
+    assert len(SPRAYS) == 9
     bottles, labels = {}, {}
     for category in SPRAYS:
         drawn = _svg(*_skus(category)[0])
@@ -103,7 +104,7 @@ def test_each_spray_has_a_bottle_and_a_label_of_its_own():
         bottles[category] = found[1]
         # everything drawn on the bottle, its colors left out
         labels[category] = tuple(re.findall(r' d="([^"]+)"', drawn[found.end() :]))
-    assert len(set(bottles.values())) == len(set(labels.values())) == len(SPRAYS) == 9
+    assert len(set(bottles.values())) == len(set(labels.values())) == len(SPRAYS)
 
 
 @pytest.mark.parametrize("category", FEWEST, ids=lambda c: c[0].replace(" ", "_"))
@@ -133,18 +134,17 @@ def test_every_picture_stays_on_its_sheet_and_clear_of_its_logo(category):
 
 
 def test_each_size_of_a_spray_has_a_scale_of_its_own():
-    lines = 0
-    for category in SPRAYS:
-        for rec in {id(r): r for r, _ in _skus(category)}.values():
+    lines = {}
+    for rec in _templates():
+        if rec["drawing"]["shape"] == "trigger_spray":
             sized = {
                 float(s["net_volume_ml"]): pack_scale.factor(rec, s) or 1.0
                 for s in rec["skus"]
                 if "net_volume_ml" in s
             }
-            if len(sized) < 2:
-                continue
-            drawn = [sized[v] for v in sorted(sized)]
-            assert drawn == sorted(set(drawn)), (rec["title"], sized)
-            assert drawn[0] >= 0.95 and drawn[-1] == 1.0, (rec["title"], sized)
-            lines += 1
-    assert lines >= 60
+            if len(sized) > 1:
+                lines[rec["title"]] = [sized[v] for v in sorted(sized)]
+    assert len(lines) >= 60
+    for title, drawn in lines.items():
+        assert drawn == sorted(set(drawn)), (title, drawn)
+        assert drawn[0] >= 0.95 and drawn[-1] == 1.0, (title, drawn)

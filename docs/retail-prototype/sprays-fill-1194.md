@@ -12,9 +12,9 @@ the record are still printed.
 | Bathroom Cleaner | a bottle cut away for the hand, a foaming nozzle, a shower over tiles | 26% | 58% |
 | Car Interior Cleaner | a round detailing bottle with a stepped shoulder, a steering wheel on a dark label | 12% to 26% | 55% to 60% |
 | Car Shampoo | a flask with a molded grip, a car under beads of water | 10% to 26% | 57% to 63% |
-| Car Wax | a bottle broad at the shoulder, a polished car on a metallic label | 10% to 26% | 53% to 59% |
+| Car Wax | a bottle broad at the shoulder, a polished car on a metallic label | 10% to 26% | 54% to 59% |
 | Glass Cleaner | a clear flat flask that shows its liquid and dip tube, a window | 16% to 26% | 55% to 58% |
-| Limescale Remover | a bottle pinched at its middle, a dripping tap | 12% to 26% | 54% to 59% |
+| Limescale Remover | a bottle pinched at its middle, a dripping tap | 12% to 26% | 54% to 58% |
 | Oven Cleaner | a square bottle with ribbed sides, a foaming nozzle, an oven alight | 14% to 26% | 56% to 60% |
 | Surface Cleaner | a clear, round-shouldered bottle, a wiped worktop | 26% | 57% |
 | Dish Soap | a clear squeeze bottle pinched for the hand, a flip cap, a plate in suds | 34% | 55% |
@@ -24,7 +24,7 @@ the record are still printed.
 The drawings are in `kit_textured_sprays.py`; `textured_looks.LOOKS` names each one's look, as in
 [textured-looks-1559](textured-looks-1559.md). They share one trigger head, collar and light. The
 bottles are drawn broader than most real ones: a trigger bottle as slim as the usual 750 ml one
-covers about a third of the area at its full height.
+covers, by estimate, about a third of the area at its full height.
 
 A line's sizes are drawn between 0.95 and 1.0 of the largest (`textured_looks.PACK_BOTTOMS`), each
 at a scale of its own, so none falls under half. Dish soap's sizes share one scale, as before
