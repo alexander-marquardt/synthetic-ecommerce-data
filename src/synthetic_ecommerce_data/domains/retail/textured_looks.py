@@ -28,13 +28,36 @@ LOOKS = {
     ("Running Shoes", "shoe"): "mesh",
     ("Lipstick", "lipstick"): "satin",
     ("Gift Bag", "gift_bag"): "paper",
+    ("Air Freshener", "trigger_spray"): "bloom",
+    ("Bathroom Cleaner", "trigger_spray"): "shower",
+    ("Car Interior Cleaner", "trigger_spray"): "cockpit",
+    ("Car Shampoo", "trigger_spray"): "suds",
+    ("Car Wax", "trigger_spray"): "gleam",
+    ("Glass Cleaner", "trigger_spray"): "window",
+    ("Limescale Remover", "trigger_spray"): "tap",
+    ("Oven Cleaner", "trigger_spray"): "oven",
+    ("Surface Cleaner", "trigger_spray"): "wipe",
+    ("Dish Soap", "squeeze_bottle"): "dishes",
 }
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
-    "jersey": 0.86, "fleece": 0.86, "knit": 0.88, "leather": 0.86, "mesh": 0.86, "paper": 0.84,
+    "jersey": 0.86,
+    "fleece": 0.86,
+    "knit": 0.88,
+    "leather": 0.86,
+    "mesh": 0.86,
+    "paper": 0.84,
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
-PACK_BOTTOMS = {"glass": 0.92}
+PACK_BOTTOMS = {
+    "glass": 0.92,
+    "window": 0.95,
+    "oven": 0.95,
+    "tap": 0.95,
+    "cockpit": 0.95,
+    "suds": 0.95,
+    "gleam": 0.95,
+}
 
 
 def look(rec: dict) -> str | None:
@@ -62,7 +85,8 @@ def drawing(params: dict | None) -> Any:
         kit_textured,
         kit_textured_gifts,
         kit_textured_shoes,
+        kit_textured_sprays,
     )
 
     drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
-    return (drawings | pouch_looks.drawings())[own]
+    return (drawings | kit_textured_sprays.DRAWINGS | pouch_looks.drawings())[own]
