@@ -12,7 +12,9 @@ over the record's fill, so a check stays a check under the light.
 from __future__ import annotations
 
 import math
+from bisect import bisect_left
 from collections.abc import Sequence
+from itertools import pairwise
 from typing import NamedTuple
 
 from synthetic_ecommerce_data.domains.retail.kit import (
@@ -427,7 +429,7 @@ def outline(d: str, steps: int = 8) -> list[Point]:
 def _crossings(ring: Sequence[Point], lean: int, k: float) -> list[Point]:
     """Where the line ``y = lean * x + k`` crosses the edge of ``ring``, from left to right."""
     hits = []
-    for a, b in zip(ring, [*ring[1:], ring[0]], strict=True):
+    for a, b in pairwise([*ring, ring[0]]):
         da, db = a[1] - lean * a[0] - k, b[1] - lean * b[0] - k
         if (da < 0) != (db < 0):
             t = da / (da - db)
@@ -437,7 +439,7 @@ def _crossings(ring: Sequence[Point], lean: int, k: float) -> list[Point]:
 
 def holds(ring: Sequence[Point], x: float, y: float) -> bool:
     """Whether the point lies in the shape."""
-    return sum(hit[0] < x for hit in _crossings(ring, 1, y - x)) % 2 == 1
+    return bisect_left([hit[0] for hit in _crossings(ring, 1, y - x)], x) % 2 == 1
 
 
 def diamonds(shape: str, color: str, size: float = 34) -> str:
@@ -451,7 +453,7 @@ def diamonds(shape: str, color: str, size: float = 34) -> str:
         first, last = math.ceil(min(ks) / size), math.floor(max(ks) / size)
         for i in range(first, last + 1):
             hits = _crossings(ring, lean, i * size)
-            for (x0, y0), (x1, y1) in zip(hits[::2], hits[1::2], strict=True):
+            for (x0, y0), (x1, y1) in list(pairwise(hits))[::2]:
                 seams.append(f"M{x0:.1f},{y0:.1f} L{x1:.1f},{y1:.1f}")
     # the seams y = x + i * size and y = -x + n * size cross at x = (n - i) * half
     for i in range(math.floor(min(ys) / half), math.ceil(max(ys) / half) + 1):
@@ -545,9 +547,8 @@ def cords(fit: Fit, long: float, tip: str = METAL, tone: str = "#efe9da") -> lis
     """The two drawcords from the eyelets of a hood, with their tips."""
     y = fit.top + 26
     out: list[str] = []
-    for d, x in zip(
-        sides(f"M178,{y} Q170,{y + long * 0.5:.1f} 176,{y + long:.1f}"), (176, 224), strict=True
-    ):
+    left, right = sides(f"M178,{y} Q170,{y + long * 0.5:.1f} 176,{y + long:.1f}")
+    for d, x in ((left, 176), (right, 224)):
         out += [_dim(moved(f"{d} Z", 3, 2), 0.1), _line(d, 5.6), _line(d, 3.4, "", tone)]
         out.append(
             _path(

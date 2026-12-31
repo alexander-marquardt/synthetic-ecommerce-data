@@ -15,6 +15,7 @@ What a record states is marked for a test to read back: the length on the body (
 from __future__ import annotations
 
 from collections.abc import Callable
+from itertools import pairwise
 
 from synthetic_ecommerce_data.domains.retail import kit_jacket_parts as j
 from synthetic_ecommerce_data.domains.retail.kit import Fill, _highlight, _line, _path
@@ -60,7 +61,7 @@ def _padded_body(fit: j.Fit, paint: str, cloth: str, color: str, step: float) ->
         f"Q200,{fit.top + 12} {200 - n},{fit.top} Z"
     )
     shapes, seams = [yoke], []
-    for y0, y1 in zip(rows, rows[1:], strict=False):
+    for y0, y1 in pairwise(rows):
         w0, w1 = _across(fit, y0), _across(fit, y1)
         shapes.append(j.pad((200 - w0, y0), (200 + w0, y0), (200 + w1, y1), (200 - w1, y1), 3.6, sag * 2))  # fmt: skip
         seams.append(j.puckers((200 - w0, y0), (200 + w0, y0), sag * 2, j.seam(color, 0.5)))
@@ -76,7 +77,7 @@ def _padded_arms(fit: j.Fit, paint: str, cloth: str, color: str, step: float) ->
     low = fit.inner(1)
     pull = ((high[0] + low[0]) / 2 + 5, (high[1] + low[1]) / 2)
     ends = [(fit.outer(t), j.bend(high, pull, low, t)) for t in stops]
-    shapes = [j.pad(a, b, d, c, 3.6, 7) for (a, b), (c, d) in zip(ends, ends[1:], strict=False)]
+    shapes = [j.pad(a, b, d, c, 3.6, 7) for (a, b), (c, d) in pairwise(ends)]
     (x0, y0), (x1, y1) = ends[-1]
     cuff = f"M{x0 + 6:.1f},{y0 - 2:.1f} L{x1 - 5:.1f},{y1 - 2:.1f} L{x1 - 7:.1f},{y1 + 12:.1f} L{x0 + 6:.1f},{y0 + 11:.1f} Z"
     for i in (0, 1):
@@ -234,7 +235,7 @@ def gilet(paint: str, fill: Fill, label: str | None, padding: str = "padded", cl
         n, s = fit.neck, fit.shoulder
         yoke = f"M{200 - n},{fit.top} L{200 - s},{fit.point} Q{200 - s},{fit.point + 14} {200 - a:.1f},{rows[0]:.1f} Q200,{rows[0] + 12:.1f} {200 + a:.1f},{rows[0]:.1f} Q{200 + s},{fit.point + 14} {200 + s},{fit.point} L{200 + n},{fit.top} Q200,{fit.top + 12} {200 - n},{fit.top} Z"
         shapes, seams = [yoke], []
-        for y0, y1 in zip(rows, rows[1:], strict=False):
+        for y0, y1 in pairwise(rows):
             w0, w1 = _hole(fit, y0), _hole(fit, y1)
             shapes.append(j.pad((200 - w0, y0), (200 + w0, y0), (200 + w1, y1), (200 - w1, y1), 3.6 if y0 > fit.pit + 20 else 0.5, 12))  # fmt: skip
             seams.append(j.puckers((200 - w0, y0), (200 + w0, y0), 12, seam))

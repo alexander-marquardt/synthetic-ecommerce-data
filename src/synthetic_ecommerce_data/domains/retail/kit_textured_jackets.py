@@ -17,6 +17,7 @@ What a record states is marked for a test to read back: each ``pocket``, the col
 from __future__ import annotations
 
 from collections.abc import Callable
+from itertools import pairwise
 
 from synthetic_ecommerce_data.domains.retail import kit_jacket_parts as j
 from synthetic_ecommerce_data.domains.retail.kit import (
@@ -270,7 +271,7 @@ def _tufts(run: list[j.Point], paint: str, color: str) -> list[str]:
     """Tufts of pile along ``run``, each a soft curl hanging from the edge."""
     curls = " ".join(
         f"Q{(a[0] + b[0]) / 2:.1f},{(a[1] + b[1]) / 2 + 9 + 2 * (i % 2):.1f} {b[0]:.1f},{b[1]:.1f}"
-        for i, (a, b) in enumerate(zip(run, run[1:], strict=False))
+        for i, (a, b) in enumerate(pairwise(run))
     )
     back = " ".join(f"L{x:.1f},{y - 6:.1f}" for x, y in reversed(run))
     edge = f"M{run[0][0]:.1f},{run[0][1]:.1f} {curls}"

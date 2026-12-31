@@ -1,4 +1,5 @@
 """Outerwear for the retail drawing kit (gen#211): eleven shapes, each its own.
+
 Seven of them, all but the first three and the peacoat, are drawn textured in
 :mod:`kit_textured_puffers` and :mod:`kit_textured_jackets` (gen#1204) and registered here.
 
