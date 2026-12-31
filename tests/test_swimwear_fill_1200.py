@@ -29,6 +29,7 @@ PROPORTIONS = {
     "tankini": ("length", {"crop": (0.85, 1.05), "hip": (1.2, 1.4), "long": (1.35, 1.6)}),
     "cover_up": ("length", {"mini": (0.7, 1.0), "midi": (0.9, 1.1), "maxi": (1.3, 1.6)}),
     "changing_robe": ("length", {"hip": (0.9, 1.1), "knee": (1.05, 1.3), "full": (1.35, 1.6)}),
+    "kids_swimsuit": ("sleeve", {"none": (1.3, 1.6), "short": (0.9, 1.05), "long": (0.9, 1.05)}),
     "bikini_bottoms": ("rise", {"high": (0.75, 0.95), "mid": (0.65, 0.8), "low": (0.55, 0.72)}),
 }  # fmt: skip
 RED = "#cc2222"
@@ -61,6 +62,10 @@ def _box(svg: str) -> tuple[float, float, float, float]:
     return box
 
 
+def _outline_box(d: str) -> tuple[float, float, float, float]:
+    return _box(f'<svg xmlns="http://www.w3.org/2000/svg"><path d="{d}"/></svg>')
+
+
 @pytest.mark.parametrize("shape", PROPORTIONS)
 def test_a_garment_keeps_its_true_proportions(shape: str) -> None:
     """Neither stretched nor squashed to fill the square, and a longer one is longer to look at."""
@@ -79,7 +84,7 @@ def test_a_robes_hood_stands_up_over_its_shoulders_round_a_deep_opening(length: 
 
     def box(cls: str) -> tuple[float, float, float, float]:
         first = re.findall(r'<path d="([^"]+)"', _parts(cls, svg)[0])[0]
-        return _box(f'<svg xmlns="http://www.w3.org/2000/svg"><path d="{first}"/></svg>')
+        return _outline_box(first)
 
     x0, y0, x1, y1 = box("hood")
     sleeve = box("sleeve")

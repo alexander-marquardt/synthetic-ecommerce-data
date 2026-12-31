@@ -34,7 +34,7 @@ from synthetic_ecommerce_data.domains.retail import (
     scale,
     type_registry,
 )
-from test_swimwear_fill_1200 import RED, _box, _drawn, _floor, _parts
+from test_swimwear_fill_1200 import RED, _box, _drawn, _floor, _outline_box, _parts
 
 #: Each spec key, its product type, and every key attribute the issue lists for it, by the export
 #: key. Size, color and audience are pinned as well as the listed ones.
@@ -466,8 +466,7 @@ def test_the_two_halves_of_a_swimsuit_and_of_a_triangle_top_mirror_each_other() 
     """Each half's outline and seams are the other's turned over; only the light is not."""
     for svg in (_drawn("swimsuit", padded="yes"), _drawn("bikini_top", top_shape="triangle")):
         halves = [
-            [_box(f'<svg xmlns="http://www.w3.org/2000/svg"><path d="{d}"/></svg>')
-             for d in re.findall(r' d="([^"]+)"', cup)]
+            [_outline_box(d) for d in re.findall(r' d="([^"]+)"', cup)]
             for cup in _parts("cup", svg)
         ]  # fmt: skip
         left, right = halves
@@ -482,6 +481,101 @@ def test_each_shape_of_bikini_top_and_each_padding_has_its_own_drawing() -> None
     }
     # no bandeau is sold padded
     assert len(set(drawn.values())) == 7
+
+
+@pytest.mark.parametrize("top_shape", ["triangle", "balcony", "underwired"])
+def test_a_padded_top_shows_more_seams_in_each_cup(top_shape: str) -> None:
+    seams = {
+        padded: [
+            cup.count("<path")
+            for cup in _parts("cup", _drawn("bikini_top", top_shape=top_shape, padded=padded))
+        ]
+        for padded in ("yes", "no")
+    }
+    assert seams["yes"] == [n + 1 for n in seams["no"]] and len(seams["no"]) == 2
+
+
+@pytest.mark.parametrize("top_shape", ["balcony", "underwired"])
+def test_the_light_on_a_cup_lies_on_that_cup(top_shape: str) -> None:
+    for cup in _parts("cup", _drawn("bikini_top", top_shape=top_shape)):
+        cloth = _outline_box(re.findall(r'<path d="([^"]+)"', cup)[0])
+        sheen = _outline_box(re.findall(r'<path d="([^"]+)"[^>]*stroke-width="6"', cup)[0])
+        assert cloth[0] < sheen[0] and sheen[2] < cloth[2]
+
+
+@pytest.mark.parametrize(
+    ("shape", "params"),
+    [("tankini", {}), ("bikini_top", {"top_shape": "balcony"}),
+     ("bikini_top", {"top_shape": "underwired"})],
+)  # fmt: skip
+def test_a_slider_sits_on_its_own_strap(shape: str, params: dict[str, str]) -> None:
+    straps = _parts("strap", _drawn(shape, **params))
+    assert len(straps) == 2
+    for strap in straps:
+        x0, _, x1, _ = _outline_box(re.findall(r'<path d="([^"]+)"', strap)[0])
+        x, width = map(float, re.findall(r'<rect x="([^"]+)" y="[^"]+" width="([^"]+)"', strap)[0])
+        assert x0 < x + width / 2 < x1
+
+
+def test_a_high_waisted_pair_has_the_deeper_waistband() -> None:
+    deep = {}
+    for cut in ("bikini", "high_waisted"):
+        band = _parts("waistband", _drawn("swim_bottoms", cut=cut))[0]
+        _, y0, _, y1 = _outline_box(re.findall(r'<path d="([^"]+)"', band)[0])
+        deep[cut] = y1 - y0
+    assert deep["high_waisted"] > 1.3 * deep["bikini"]
+
+
+def test_an_elastic_waist_is_ribbed_all_round_and_a_drawstring_one_not_under_its_bow() -> None:
+    ribbed = {}
+    for waist in ("elasticated", "drawstring"):
+        band = _parts("waistband", _drawn("swim_shorts", waist=waist))[0]
+        ribs = re.findall(r'<path d="([^"]+)"[^>]*stroke-opacity="\.5"', band)[-1]
+        xs = [int(x) for x in re.findall(r"M(\d+),", ribs)]
+        ribbed[waist] = (min(abs(x - 200) for x in xs), max(xs) - min(xs))
+    assert ribbed["elasticated"][0] <= 4 < 34 < ribbed["drawstring"][0]
+    assert ribbed["elasticated"][1] == ribbed["drawstring"][1] > 200
+
+
+def test_only_a_sleeveless_kids_suit_has_side_panels_in_a_second_tone() -> None:
+    """The panel is as tall as the side; a sleeved suit's second tone is its collar alone."""
+    second = kit._tint(RED, 0.4)
+    tall = {}
+    for sleeve in ("none", "short", "long"):
+        toned = re.findall(
+            rf'<path d="([^"]+)" fill="{second}"', _drawn("kids_swimsuit", sleeve=sleeve)
+        )
+        boxes = [_outline_box(d) for d in toned]
+        assert boxes, sleeve
+        tall[sleeve] = sum(y1 - y0 > 150 for _, y0, _, y1 in boxes)
+    assert tall == {"none": 2, "short": 0, "long": 0}
+
+
+def test_the_front_seam_of_a_zipped_kids_suit_stops_below_its_zip() -> None:
+    top = {}
+    for sleeve in ("none", "short", "long"):
+        seam = re.findall(r'd="M200,302 L200,(\d+)"', _drawn("kids_swimsuit", sleeve=sleeve))
+        top[sleeve] = [int(y) for y in seam]
+    assert top == {"none": [120], "short": [250], "long": [250]}
+
+
+def test_each_leg_band_of_a_nappy_friendly_suit_has_its_own_ribs() -> None:
+    bands = _parts("leg-band", _drawn("kids_swimsuit", nappy="yes"))
+    assert len(bands) == 2
+    for band in bands:
+        drawn = re.findall(r'<path d="([^"]+)"', band)
+        cloth, ribs = _outline_box(drawn[0]), _outline_box(drawn[-1])
+        assert cloth[0] < ribs[0] and ribs[2] < cloth[2]
+
+
+@pytest.mark.parametrize(
+    ("shape", "params", "weaves"),
+    [("cover_up", {"fabric": "voile"}, {"voile"}), ("cover_up", {"fabric": "cotton"}, {"cotton"}),
+     ("changing_robe", {"waterproof": "yes", "lining": "fleece"}, {"shell", "fleece"}),
+     ("changing_robe", {"waterproof": "no", "lining": "towelling"}, {"cotton", "towelling"})],
+)  # fmt: skip
+def test_a_garment_is_woven_as_its_record_states(shape: str, params: dict, weaves: set) -> None:
+    assert set(re.findall(r' id="swim-([a-z_]+)-[0-9a-f]+"', _drawn(shape, **params))) == weaves
 
 
 def test_a_kids_suit_has_two_short_hemmed_legs_and_a_zip_only_with_sleeves() -> None:

@@ -524,7 +524,7 @@ def bikini_bottoms(paint: str, fill: Fill, label: str | None, rise: str = "mid",
     for d in (bind, _mirror(bind)):
         out.append(_g("leg-opening", [_stitched(d, fill, 1.5)]))
     if tied:
-        x, y = 200 - (ww + hw) / 2 + 2, (wy + hy) / 2 + (10 if cut == "high" else 0)
+        x, y = 200 - (ww + hw) / 2 + 2, (wy + hy) / 2
         for flip in (list, _across):
             parts: list[str] = []
             for pts in (
@@ -667,7 +667,9 @@ def swim_shorts(paint: str, fill: Fill, label: str | None, length: str = "mid", 
     out.append(_line(f"M200,{y + deep + 12} L200,{crotch}", 1.8, "", _seam(fill)))
     pocket = f"M{216 - ww},{y + deep + 6} Q{206 - ww},{y + deep + 44} {200 - (ww + hw) / 2 - 1:g},{y + deep + 66}"
     for d in (pocket, _mirror(pocket)):
-        out += [_line(d, 2.2, "", _seam(fill)), _stitched(d.replace(f"M{216 - ww}", f"M{222 - ww}", 1) if d == pocket else d.replace(f"M{184 + ww}", f"M{178 + ww}", 1), fill, 1.0)]
+        out.append(_line(d, 2.2, "", _seam(fill)))
+    topstitch = pocket.replace(f"M{216 - ww}", f"M{222 - ww}", 1)
+    out += [_stitched(topstitch, fill, 1.0), _stitched(_mirror(topstitch), fill, 1.0)]
     inner = f"M187,{hem} Q189,{crotch + 34} 200,{crotch} Q211,{crotch + 34} 213,{hem}"
     out += _edge(inner, fill)
     foot = f"M{202 - hw},{hem - 23} Q{200 - hw * 0.55:g},{hem - 8} 187,{hem - 17} M{202 - hw},{hem - 18} Q{200 - hw * 0.55:g},{hem - 3} 187,{hem - 12}"
@@ -675,7 +677,7 @@ def swim_shorts(paint: str, fill: Fill, label: str | None, length: str = "mid", 
     ribs = " ".join(f"M{cx},{y + 5 + 7 * (1 - ((cx - 200) / ww) ** 2):.0f} L{cx},{y + deep - 3 + 7 * (1 - ((cx - 200) / ww) ** 2):.0f}" for cx in range(int(208 - ww), int(196 + ww), 7) if waist != "drawstring" or abs(cx - 200) > 34)
     out.append(_g("waistband", [*_top_band(y, ww, deep, 7, 0.327 * hw - 0.328 * ww - 1.8, paint, fill, web), _line(ribs, 1.1, ' stroke-opacity=".5" class="part-waistband-over"', _seam(fill))]))
     if waist == "drawstring":
-        cord = "#f3f1ea" if _dark_cloth(fill) or fill.base.lower() not in _WHITES else "#6f7a86"
+        cord = "#f3f1ea" if fill.base.lower() not in _WHITES else "#6f7a86"
         parts = [_ring(182, y + 24, 5), _ring(218, y + 24, 5)]
         for pts in ([(182, y + 24), (192, y + 34), (200, y + 32)], [(200, y + 32), (170, y + 22), (150, y + 48), (172, y + 58), (200, y + 34)], [(200, y + 34), (190, y + 66), (178, y + 92), (184, y + 118)]):
             for tie in (pts, _across(pts)):
@@ -757,7 +759,7 @@ def kids_swimsuit(paint: str, fill: Fill, label: str | None, sleeve: str = "none
             ribs = " ".join(f"M{x},{foot - 29} L{x},{foot - 16}" for x in range(lx + 6, 188, 8))
             out.append(_g("leg-band", [*_cloth(d, trim, width=1.8), _line(ribs if d == band else _mirror(ribs), 1.1, ' stroke-opacity=".6"', _seam(fill))]))
     if upf == "yes":
-        x, y = (150, 128) if not (long_ or short) else (152, 112)
+        x, y = 150, 124
         rays = " ".join(f"M{x + 15 * c:.1f},{y + 15 * s:.1f} L{x + 21 * c:.1f},{y + 21 * s:.1f}" for c, s in ((1, 0), (0.707, 0.707), (0, 1), (-0.707, 0.707), (-1, 0), (-0.707, -0.707), (0, -1), (0.707, -0.707)))
         out.append(_g("upf-badge", [
             f'<circle cx="{x}" cy="{y}" r="26" fill="#ffffff" stroke="{INK}" stroke-width="1.8"/>',
@@ -801,7 +803,7 @@ def cover_up(paint: str, fill: Fill, label: str | None, length: str = "midi", fa
     out += [_path(back, _lining(fill), 2.2), *_care_label(200, y + 8), *_cloth(body, paint, web)]
     # the cloth falls in soft folds from the bust, closer and finer in voile
     for i, f in enumerate((-0.78, -0.52, -0.26, 0.02, 0.3, 0.56, 0.8) if voile else (-0.62, -0.2, 0.26, 0.66)):
-        top, foot = neck + (18 if abs(f) < 0.4 else 34), hem + 6 - 10 * f * f
+        top, foot = neck + 28, hem + 6 - 10 * f * f
         x0, x1, wide = 200 + f * cw, 200 + f * hw, 13 if voile else 19
         out.append(_dim(f"M{x0:.0f},{top} Q{(x0 + x1) / 2 + 2:.0f},{(top + foot) / 2:.0f} {x1:.0f},{foot:.0f} L{x1 + wide:.0f},{foot:.0f} Q{(x0 + x1) / 2 + 9:.0f},{(top + foot) / 2:.0f} {x0:.0f},{top} Z", 0.12 if voile else 0.1))
         out.append(_highlight(f"M{x0 - 4:.0f},{top + 14 + 6 * (i % 2)} Q{(x0 + x1) / 2 - 5:.0f},{(top + foot) / 2:.0f} {x1 - 7:.0f},{foot - 26:.0f}", 3 if voile else 4, 0.3))
