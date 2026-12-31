@@ -4,18 +4,20 @@ The Fishing and Golf families of Sports & Outdoors: each product is drawn as wha
 reel never reads as a rod and a golf ball never as a baseball. Outlines are the kit's ink, and
 the record's fill (color and pattern) paints the main surface: a rod's blank, a reel's body, a
 tackle box's shell, a club's head, a ball's cover and a glove's back.
+Each is lit by one gradient (:data:`LIGHT`) and stands on a ground shadow, so it reads as
+a solid object over half of its product area (gen#1202).
 
 ===============  =============================================  ==================================
 shape            draws                                          params
 ===============  =============================================  ==================================
-fishing_rod      a rod on the slant: cork handle, reel seat,    rod_type (spinning, casting, fly)
-                 the blank and its line guides
+fishing_rod      a rod across the diagonal: cork grips, reel    rod_type (spinning, casting, fly)
+                 seat, the blank and its line guides
 fishing_reel     a reel from the side on its foot               reel_type (spinning, baitcasting,
                                                                 spincast)
 tackle_box       a box with its carry handle                    tackle_type (cantilever, drawer,
                                                                 hip roof)
-golf_club        a club upright: grip, shaft and head           club_type (driver, fairway wood,
-                                                                7 iron, sand wedge, putter)
+golf_club        a club across the diagonal: grip, shaft and    club_type (driver, fairway wood,
+                 its head at address                            7 iron, sand wedge, putter)
 golf_ball        a dimpled ball cut open to show its layers     construction (2-piece, 3-piece,
                                                                 4-piece)
 golf_glove       a glove from the back, with its wrist tab      material (cabretta leather,
