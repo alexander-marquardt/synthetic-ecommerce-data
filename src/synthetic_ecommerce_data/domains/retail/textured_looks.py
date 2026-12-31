@@ -26,10 +26,30 @@ LOOKS = {
     ("Running Shoes", "shoe"): "mesh",
     ("Lipstick", "lipstick"): "satin",
     ("Gift Bag", "gift_bag"): "paper",
+    ("Eyeliner", "eyeliner"): "kohl",
+    ("Mattress Protector", "mattress_protector"): "quilted",
+    ("Mattress Topper", "mattress_topper"): "foam",
+    ("Bath Mat", "bath_mat"): "pile",
+    ("Towel", "bath_towel"): "terry",
+    ("Pillow", "bed_pillow"): "plump",
+    ("Sheet Set", "sheet_set"): "folded_sheets",
+    ("Throws", "draped_throw"): "draped",
 }
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
-    "jersey": 0.86, "fleece": 0.86, "knit": 0.88, "leather": 0.86, "mesh": 0.86, "paper": 0.84,
+    "jersey": 0.86,
+    "fleece": 0.86,
+    "knit": 0.88,
+    "leather": 0.86,
+    "mesh": 0.86,
+    "paper": 0.84,
+    "quilted": 0.86,
+    "foam": 0.86,
+    "pile": 0.86,
+    "terry": 0.86,
+    "plump": 0.86,
+    "folded_sheets": 0.86,
+    "draped": 0.86,
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
 PACK_BOTTOMS = {"glass": 0.92}
@@ -54,9 +74,15 @@ def drawing(params: dict | None) -> Any:
     # deferred: these draw with the kit, which imports this module
     from synthetic_ecommerce_data.domains.retail import (
         kit_textured,
+        kit_textured_bedding,
         kit_textured_gifts,
         kit_textured_shoes,
     )
 
-    drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
+    drawings = (
+        kit_textured.DRAWINGS
+        | kit_textured_bedding.DRAWINGS
+        | kit_textured_gifts.DRAWINGS
+        | kit_textured_shoes.DRAWINGS
+    )
     return drawings[own]
