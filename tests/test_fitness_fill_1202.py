@@ -14,7 +14,10 @@ tennis bat.
 
 from __future__ import annotations
 
+import math
+import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -116,6 +119,115 @@ def _count(shape: str, needle: str, **params: str) -> int:
     return kit.render(shape, PAINT, params=params).count(needle)
 
 
+def _paths(svg: str) -> list[ET.Element]:
+    return [el for el in ET.fromstring(svg).iter() if el.tag.endswith("}path")]
+
+
+def _on(poly: list[tuple[float, float]], x: float, y: float) -> bool:
+    """Whether (x, y) is inside ``poly``."""
+    inside = False
+    for (ax, ay), (bx, by) in zip(poly, [*poly[1:], poly[0]], strict=True):
+        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+            inside = not inside
+    return inside
+
+
+def _strokes(d: str) -> list[list[tuple[float, float]]]:
+    """The strokes of ``d``, one per move, each as points at most a twentieth of a segment apart.
+    It reads the commands this kit draws with: M, L, l, Q, Z and the half ellipses of ``_disk``."""
+    out: list[list[tuple[float, float]]] = []
+    for cmd, body in re.findall(r"([A-Za-z])([^A-Za-z]*)", d):
+        n = [float(v) for v in re.findall(r"-?\d*\.?\d+", body)]
+        if cmd == "M":
+            out.append([(n[0], n[1])])
+            continue
+        x, y = out[-1][-1]
+        steps = [i / 20 for i in range(1, 21)]
+        if cmd == "Q":
+            bx, by, ex, ey = n
+            new = [
+                (
+                    (1 - t) ** 2 * x + 2 * t * (1 - t) * bx + t * t * ex,
+                    (1 - t) ** 2 * y + 2 * t * (1 - t) * by + t * t * ey,
+                )
+                for t in steps
+            ]
+        elif cmd == "a":
+            rx, ry, _, _, sweep, dx, dy = n
+            assert (abs(dx), dy) == (2 * rx, 0), body  # half an ellipse, end to end
+            side = math.copysign(1, dx)
+            turn = side if sweep else -side
+            new = [
+                (
+                    x + dx / 2 - side * rx * math.cos(math.pi * t),
+                    y - turn * ry * math.sin(math.pi * t),
+                )
+                for t in steps
+            ]
+        else:
+            ex, ey = {"L": n, "l": [x + n[0], y + n[1]] if n else n, "Z": out[-1][0]}[cmd]
+            new = [(x + (ex - x) * t, y + (ey - y) * t) for t in steps]
+        out[-1] += new
+    return out
+
+
+def _lit_parts(svg: str) -> list[list[tuple[float, float]]]:
+    """The outline of every part the light is laid over: never the shadow or the background."""
+    lit = [p.get("d") for p in _paths(svg) if p.get("fill") == "url(#fitness-light)"]
+    return [poly for d in lit for poly in _strokes(d)]
+
+
+@pytest.mark.parametrize(
+    ("shape", "form"), [(s, f) for s, (_, forms) in FORMS.items() for f in sorted(forms)]
+)
+def test_every_highlight_lies_on_the_product(shape, form):
+    """Each white gloss stroke is on a lit part, and on a bike or a bench on one part alone: one
+    stroke shared by every form floats beside the forms it was not drawn for."""
+    svg = kit.render(shape, PAINT, params={FORMS[shape][0]: form})
+    parts = _lit_parts(svg)
+    gloss = [
+        p.get("d")
+        for p in _paths(svg)
+        if p.get("stroke") == "#ffffff"
+        and float(p.get("stroke-opacity", 1)) >= 0.35
+        and not p.get("stroke-dasharray")
+        and p.get("class") is None
+    ]
+    assert gloss, (shape, form)
+    for d in gloss:
+        points = [q for line in _strokes(d) for q in line]
+        off = [q for q in points if not any(_on(part, *q) for part in parts)]
+        assert off == [], (shape, form, d, off[:3])
+        if shape in ("exercise_bike", "weight_bench") and d.count("M") == 1:
+            assert any(all(_on(part, *q) for q in points) for part in parts), (shape, form, d)
+
+
+@pytest.mark.parametrize(
+    ("shape", "form", "key", "value"),
+    [
+        ("pickleball_paddle", "graphite", "class", "weave"),
+        ("pickleball_paddle", "carbon fiber", "class", "weave"),
+        ("pickleball_paddle", "wood", "class", "grain"),
+        ("table_tennis_bat", "wood", "stroke", "#000000"),
+        ("table_tennis_bat", "carbon", "stroke", "#000000"),
+    ],
+)
+def test_the_lines_of_a_face_stay_on_the_face(shape, form, key, value):
+    """The weave, the grain and the rubber's lines end inside the face's outline."""
+    svg = kit.render(shape, PAINT, params={FORMS[shape][0]: form})
+    [lines] = [p.get("d") for p in _paths(svg) if p.get(key) == value]
+    face = max(_lit_parts(svg), key=lambda part: max(x for x, _ in part) - min(x for x, _ in part))
+    # half the paddle's 9-wide edge guard covers the face's rim, so its lines end before it
+    rim = 4.5 if shape == "pickleball_paddle" else 0.0
+    around = [(0, 0), (rim, 0), (-rim, 0), (0, rim), (0, -rim)]
+    off = [
+        (x, y)
+        for x, y in [q for line in _strokes(lines) for q in line]
+        if not all(_on(face, x + dx, y + dy) for dx, dy in around)
+    ]
+    assert off == [], (shape, form, len(off), off[:3])
+
+
 @pytest.mark.parametrize(
     ("material", "holes"), [("cast iron", 0), ("rubber coated", 3), ("urethane", 0)]
 )
@@ -178,8 +290,9 @@ def test_each_paddle_face_shows_its_own_surface(face, weave, twill, grain):
 @pytest.mark.parametrize(("face", "second"), [("graphite", 130), ("carbon fiber", 126)])
 def test_a_graphite_weave_is_wider_spaced_than_a_carbon_twill(face, second):
     svg = kit.render("pickleball_paddle", PAINT, params={"face": face})
+    [weave] = [p.get("d") for p in _paths(svg) if p.get("class") == "weave"]
     # the weave's second line: 14 apart on graphite, 10 on carbon fiber
-    assert f"M116,56 L116,284 M{second},56 L{second},284" in svg, face
+    assert re.findall(r"M(\d+),", weave)[:2] == ["116", str(second)], face
 
 
 @pytest.mark.parametrize(("blade", "dark"), [("wood", False), ("carbon", True)])
