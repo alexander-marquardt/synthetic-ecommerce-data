@@ -7,10 +7,17 @@ drawn alone: by ``bag_looks``, ``kit_foodbag_dry``, ``kit_foodbag_film``, ``kit_
 from __future__ import annotations
 
 import hashlib
+import re
 
 import pytest
 
-from synthetic_ecommerce_data.domains.retail import bag_looks, kit, pack_copies, textured_looks
+from synthetic_ecommerce_data.domains.retail import (
+    bag_looks,
+    kit,
+    kit_foodbag_parts,
+    pack_copies,
+    textured_looks,
+)
 
 #: The kinds of pasta sold as long strands, which have a bag of their own.
 LONG = {"spaghetti", "linguine", "pepper linguine"}
@@ -187,3 +194,31 @@ def test_a_film_bag_of_sweets_prints_its_name_or_else_its_label():
     named = _drawn("sweets bag", "cola", film="yes", name="A Name")
     assert ">A Name<" in named
     assert ">Label<" not in named
+
+
+#: A food's name -> the rows its label prints it in: a short one whole, a long one in even rows.
+ROWS = {
+    "Penne": ["Penne"],
+    "Long Grain Rice": ["Long Grain Rice"],
+    "Mixed Vegetables": ["Mixed Vegetables"],
+    "Gluten Free Penne": ["Gluten Free", "Penne"],
+    "Beer Battered Cod Fillets": ["Beer Battered", "Cod Fillets"],
+    "Roller Milled Wholemeal Wheat Flour": ["Roller Milled", "Wholemeal Wheat Flour"],
+}
+
+
+@pytest.mark.parametrize("name", ROWS)
+def test_a_name_breaks_into_even_rows_that_stay_inside_the_label(name):
+    x, y, w, h = 98.0, 150.0, 204.0, 130.0
+    label = kit_foodbag_parts.sticker(x, y, w, h, name, "", "#7a1f4a", "Pantry Mill", "1kg")
+    text = r'<text x="([\d.]+)" y="([\d.]+)".*?font-size="([\d.]+)".*?>([^<]+)</text>'
+    rows = [(float(a), float(b), float(c), t) for a, b, c, t in re.findall(text, "".join(label))]
+    printed = [row for row in rows if row[3] != "1kg"]
+    assert [row[3] for row in printed] == ROWS[name]
+    above = y + 20  # the foot of the brand's mark on the label's rim
+    for cx, base, size, words in printed:
+        half = 0.62 * size * len(words) / 2  # kit._word's own measure of bold type
+        assert x <= cx - half and cx + half <= x + w, f"{words!r} runs past the label's side"
+        assert base - 0.72 * size >= above, f"{words!r} runs into what is above it"
+        above = base
+    assert above <= y + h - 24, "the name runs into the weight band"
