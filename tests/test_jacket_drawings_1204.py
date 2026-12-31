@@ -161,6 +161,7 @@ def test_a_longline_puffer_is_a_coats_length_and_a_cropped_one_ends_at_the_waist
 
 
 def test_a_longline_puffers_cuffs_end_well_above_its_hem_and_a_cropped_ones_below_it():
+    assert puffers.FITS, "the cuts of a puffer"
     for (length, hooded), fit in puffers.FITS.items():
         cuffs = (fit.end - fit.top) / (fit.hem - fit.top)
         wanted = {"longline": (0.55, 0.72), "regular": (0.85, 1.0), "cropped": (1.05, 1.35)}
@@ -357,6 +358,7 @@ def test_a_record_is_cut_as_its_title_and_type_say(rec, own):
 
 def test_every_value_of_the_tables_is_one_its_drawing_takes():
     checked = 0
+    assert jacket_looks.CUTS, "the words of a title that are read"
     for shape, cuts in jacket_looks.CUTS.items():
         assert cuts, shape
         plain, own = _draw(shape), inspect.signature(SHAPES[shape]).parameters
