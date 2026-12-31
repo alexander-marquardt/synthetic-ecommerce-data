@@ -59,8 +59,8 @@ frame allows would no longer read as the product.
   sconce and the picture light fill half.
 
 The Desk Lamp and the Floor Lamp keep their rows in `tests/data/picture_fill_exceptions_1373.json`,
-now as `named_floor`; the Ceiling Light and the Wall Light leave it, their common rows filling 56.5%
-and 60.0%.
+now naming the test that holds their floor; the Ceiling Light and the Wall Light leave it, their
+common rows filling 56.5% and 60.0%, as do the four decor types.
 
 Before on top, after below: the decor (`docs/images/decor-fill-1205.png`) and every form of the
 four lights (`docs/images/lighting-fill-1205.png`; the ceiling row shows the first 15 of its 25
