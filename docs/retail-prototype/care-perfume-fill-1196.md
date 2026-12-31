@@ -36,8 +36,8 @@ the 642 pictures is flat now. No type needs a floor under half.
 A slim face or scent bottle covers well under half of the area, so it stands beside the carton it is
 sold in, as a Foundation does. The records do not mention a carton.
 
-Sun Cream was on the issue's list as a `bottle`. It has had a shape of its own, `sun_cream`, since
-gen#214, which fills 55% to 63% and is not flat, so it is not redrawn here.
+Sun Cream was on the issue's list as a `bottle`. It now has a shape of its own, `sun_cream`, which
+fills 55% to 63% and is not flat, so it is not redrawn here.
 
 `tests/test_personal_care_fill_1207.py` holds every SKU to a highlight, a shadow, 50% and the sheet's
 edge, and the pictures of Foundation and the household and car types in a `bottle` to the bytes they
