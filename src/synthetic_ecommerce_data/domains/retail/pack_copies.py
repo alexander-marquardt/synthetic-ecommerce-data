@@ -97,6 +97,12 @@ class Fan(NamedTuple):
     crown: bool = False
 
 
+#: The long flat packs, laid one above another in a column so that each shows whole (gen#1195), the
+#: rise of one over the next as a share of its height, and how far each steps aside as a share of
+#: its width.
+STACKED = frozenset({"bar", "sleeve"})
+STACK_RISE, STACK_STEP = 1.02, 0.012
+
 #: The families that fan rather than stand in rows (gen#734).
 FANS = {
     "knickers": Fan(step=9.0, sweep=60.0, across=0.5, below=1.6, crown=True),
@@ -364,6 +370,11 @@ def places(n: int, width: float, height: float) -> list[Place]:
     return _file(n, width, height) if n <= FILE_MOST else _rows(n, width, height)
 
 
+def _stack(n: int, width: float, height: float) -> list[Place]:
+    """``n`` copies in a column, front first, each at full size over the last."""
+    return [((-1) ** i * STACK_STEP * width, -i * STACK_RISE * height, 1.0) for i in range(n)]
+
+
 def fitted(placed: list[Place], width: float, height: float) -> list[Place]:
     """``placed`` in the sheet's coordinates: scaled down as a whole if it overflows
     :data:`AREA`, and centered on it."""
@@ -586,7 +597,8 @@ def layout(body: str, parts: list[str], n: int, paint: str, uid: str, shape: str
         front = _loose(width, height)
         before = outer_box(n, paint)
     else:
-        front = fitted(places(n, width, height), width, height)
+        lay = _stack if shape in STACKED else places
+        front = fitted(lay(n, width, height), width, height)
         before = ""
     uses = "".join(_use(item, box, place) for place in reversed(front))
     return (

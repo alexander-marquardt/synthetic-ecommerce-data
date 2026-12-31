@@ -49,7 +49,7 @@ import re
 from typing import Any
 
 from synthetic_ecommerce_data.core.drawing import product_look
-from synthetic_ecommerce_data.domains.retail import orientations, pack_copies
+from synthetic_ecommerce_data.domains.retail import foodbox_looks, orientations, pack_copies
 
 _SETS: tuple[str, ...] = ("ANY", "SLIGHT", "UPRIGHT", "LEVEL")
 
@@ -158,7 +158,8 @@ def level_because(rec: dict[str, Any]) -> str | None:
     """Why product ``rec`` is drawn level whatever its shape, or ``None``: ``"pack"`` when any of
     its SKUs is a pack of several items (#884), ``"category"`` when its category is under
     :data:`NEVER_TILT`, ``"size"`` when it states a height or length over :data:`MAX_TILT_CM`
-    (#1101)."""
+    (#1101), ``"loose"`` when some of its food lies before its pack (:func:`foodbox_looks.level`,
+    #1195)."""
     if any(pack_copies.count(rec, sku) > 1 for sku in rec.get("skus", ())):
         return "pack"
     path = tuple(rec.get("category_path", ()))
@@ -167,6 +168,8 @@ def level_because(rec: dict[str, Any]) -> str | None:
     cm = stated_cm(rec)
     if cm is not None and cm > MAX_TILT_CM:
         return "size"
+    if foodbox_looks.level(rec):
+        return "loose"
     return None
 
 
