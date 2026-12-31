@@ -56,8 +56,9 @@ fill is measured on the plain sheet, over every SKU of the built templates.
 
 ## A look: one category of a shared shape
 
-A Tee is drawn by the same `tshirt` shape as a T-Shirt, and a Festive Bake by the same `cake` as a
-Cake. Those two keep their flat drawing until their own issues redraw them (gen#1189, gen#1195). So do a
+A Tee is drawn by the same `tshirt` shape as a T-Shirt. It keeps its flat drawing until its own
+issue redraws it (gen#1189); a Festive Bake, which shares `cake`, has its own looks
+([tray-foods-fill-1195](tray-foods-fill-1195.md)). A flat drawing is also kept by a
 Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bottle`.
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
 the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of
@@ -74,7 +75,7 @@ Sweatshirt is drawn at 86/90 too, and the smallest Socks at 88/90. A Foundation 
 are drawn between 0.92 and 1.0 (`textured_looks.PACK_BOTTOMS`), each at a scale of its own.
 
 `tests/test_textured_looks_1559.py` holds every SKU of the three slices to a highlight, a shadow
-and 50%, and the pictures of Tee, Festive Bake, Jumper, Foot Cream, Skin Tint, Body Lotion,
+and 50%, and the pictures of Tee, Jumper, Foot Cream, Skin Tint, Body Lotion,
 Trainers, Loafers, Lip Balm and Gift Set to the bytes they had before.
 
 Trainers and the other `shoe` types, Lip Balm (`lipstick`) and Gift Set (`gift_bag`) keep their
