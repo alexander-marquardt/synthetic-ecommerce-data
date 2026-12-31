@@ -113,10 +113,12 @@ def _bird_relief(cx: float, cy: float, s: float, color: str) -> list[str]:
 def cups(mold: _Mold) -> list[str]:
     """Four nesting cups stacked into a tower, the largest at the foot, a bird molded on each."""
     out: list[str] = []
-    #: (top of the wall, foot, half width at the top, half width at the foot), largest first
-    rows = ((266, 350, 128, 146), (186, 270, 104, 121), (112, 190, 82, 97), (44, 116, 61, 75))
-    shades = (mold.base, _tint(mold.base, 0.32), _shade(mold.base, 0.2), _tint(mold.base, 0.55))
-    for (top, foot, narrow, wide), color in zip(rows, shades, strict=True):
+    #: (top of the wall, foot, half width at the top, half width at the foot, color), largest first
+    rows = (
+        (266, 350, 128, 146, mold.base), (186, 270, 104, 121, _tint(mold.base, 0.32)),
+        (112, 190, 82, 97, _shade(mold.base, 0.2)), (44, 116, 61, 75, _tint(mold.base, 0.55)),
+    )  # fmt: skip
+    for top, foot, narrow, wide, color in rows:
         bow, rim = narrow * 0.13, wide + 8
         wall: Outline = [
             (200 - narrow, top + 8), (200 - narrow + 8, top), (200 + narrow - 8, top), (200 + narrow, top + 8),
@@ -184,8 +186,9 @@ def squirting_whale(mold: _Mold) -> list[str]:
 def whale_and_cups(mold: _Mold) -> list[str]:
     """A floating whale over its three stacking cups: one pours, one sieves and one sprinkles."""
     out = [f'<g transform="translate(24 -46) scale(.88)">{"".join([*_whale_body(mold), *_groove("M40,282 Q120,310 208,302 Q290,292 336,268", mold.base), *_whale_face(mold)])}</g>']
-    colors = (_tint(mold.base, 0.35), _tint(mold.base, 0.82), _tint(mold.base, 0.58))
-    for (cx, half), color, use in zip(((88, 56), (200, 56), (312, 56)), colors, ("pour", "sieve", "sprinkle"), strict=True):
+    half = 56
+    for cx, use, pale in ((88, "pour", 0.35), (200, "sieve", 0.82), (312, "sprinkle", 0.58)):
+        color = _tint(mold.base, pale)
         top, foot = 244, 354
         wall: Outline = [(cx - half, top), (cx + half, top), (cx + half - 10, foot - 6), *[(cx + (half - 10) * k / 5, foot - 6 + 8 * (1 - (k / 5) ** 2)) for k in range(4, -5, -1)], (cx - half + 10, foot - 6)]
         cup = [
@@ -195,12 +198,12 @@ def whale_and_cups(mold: _Mold) -> list[str]:
             f'<ellipse cx="{cx}" cy="{top + 1}" rx="{half - 5}" ry="8" fill="{_shade(color, 0.4)}" stroke="{INK}" stroke-width="1.6"/>',
             mold.shine(cx - half + 15, top + 52, 5, 22, -5),
         ]
-        holes = {
+        holes: dict[str, list[tuple[float, float, float]]] = {
             "pour": [],
             "sieve": [(cx + dx, y, 6) for y in (280, 302, 324) for dx in (-20, 0, 20)],
             "sprinkle": [(cx + dx, 328 - abs(dx) * 0.1, 3) for dx in (-28, -14, 0, 14, 28)],
-        }[use]
-        cup += [f'<circle cx="{x:g}" cy="{y:g}" r="{r}" fill="{_shade(color, 0.6)}" stroke="{INK}" stroke-width="1.2"/>' for x, y, r in holes]
+        }
+        cup += [f'<circle cx="{x:g}" cy="{y:g}" r="{r}" fill="{_shade(color, 0.6)}" stroke="{INK}" stroke-width="1.2"/>' for x, y, r in holes[use]]
         if use != "sieve":
             cup += [_line(f"M{cx - 26},{296 - 4 * k} q13,-10 26,0 t26,0", 3, _shade(color, 0.3)) for k in ((0, -5) if use == "pour" else (0,))]
         out.append(f'<g class="cup">{"".join(cup)}</g>')

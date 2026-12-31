@@ -54,24 +54,17 @@ def _spline(points: list[Point], closed: bool, steps: int = 7) -> Outline:
     n = len(points)
     out: Outline = []
     for i in range(n if closed else n - 1):
-        four = [
+        (ax, ay), (bx, by), (cx, cy), (dx, dy) = (
             points[(i + k) % n] if closed else points[min(max(i + k, 0), n - 1)]
             for k in (-1, 0, 1, 2)
-        ]
+        )
         for s in range(steps):
             t = s / steps
-            w = (
-                -0.5 * t + t * t - 0.5 * t**3,
-                1 - 2.5 * t * t + 1.5 * t**3,
-                0.5 * t + 2 * t * t - 1.5 * t**3,
-                -0.5 * t * t + 0.5 * t**3,
-            )
-            out.append(
-                (
-                    sum(a * p[0] for a, p in zip(w, four, strict=True)),
-                    sum(a * p[1] for a, p in zip(w, four, strict=True)),
-                )
-            )
+            a = -0.5 * t + t * t - 0.5 * t**3
+            b = 1 - 2.5 * t * t + 1.5 * t**3
+            c = 0.5 * t + 2 * t * t - 1.5 * t**3
+            d = -0.5 * t * t + 0.5 * t**3
+            out.append((a * ax + b * bx + c * cx + d * dx, a * ay + b * by + c * cy + d * dy))
     return out if closed else [*out, points[-1]]
 
 
@@ -140,14 +133,19 @@ def _noise(i: int, j: int) -> float:
     return ((i * 73856093) ^ (j * 19349663)) % 1009 / 1009
 
 
+def _sides(outline: Outline) -> list[tuple[Point, Point]]:
+    """Each side of the closed ``outline``, from one point to the next."""
+    return [(outline[k - 1], at) for k, at in enumerate(outline)]
+
+
 def _spans(outline: Outline, x: float) -> list[tuple[float, float]]:
     """The stretches of the vertical line at ``x`` that lie inside ``outline``."""
     cuts = sorted(
         y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-        for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1], strict=True)
+        for (x0, y0), (x1, y1) in _sides(outline)
         if (x0 > x) != (x1 > x)
     )
-    return list(zip(cuts[::2], cuts[1::2], strict=True))
+    return [(cuts[k - 1], cuts[k]) for k in range(1, len(cuts), 2)]
 
 
 def _grid(outline: Outline, dx: float, dy: float, margin: float) -> list[tuple[int, int, Point]]:
@@ -171,11 +169,11 @@ def _tufts(outline: Outline, step: float, reach: float) -> Outline:
     out: Outline = []
     area = sum(
         x0 * y1 - x1 * y0
-        for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1], strict=True)
+        for (x0, y0), (x1, y1) in _sides(outline)
     )
     side = 1 if area > 0 else -1
     walked, count = 0.0, 0
-    for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1], strict=True):
+    for (x0, y0), (x1, y1) in _sides(outline):
         long = math.hypot(x1 - x0, y1 - y0)
         if not long:
             continue
@@ -214,7 +212,8 @@ def _strokes(d: list[str], color: str, width: float, opacity: float) -> str:
 
 def _pile(outline: Outline, base: str, step: float, long: float) -> list[str]:
     """Short hairs brushed downward over ``outline``: one set in shade, one catching the light."""
-    dark, light = [], []
+    dark: list[str] = []
+    light: list[str] = []
     for i, j, (x, y) in _grid(outline, step, step, long):
         a, b = _noise(i, j), _noise(j + 31, i)
         x, y = x + (a - 0.5) * step, y + (b - 0.5) * step * 0.6
@@ -237,7 +236,8 @@ def _stitches(outline: Outline, base: str) -> list[str]:
 
 def _ribs(outline: Outline, base: str) -> list[str]:
     """The upright ribs of corduroy: a groove in shade beside each lit rib."""
-    dark, light = [], []
+    dark: list[str] = []
+    light: list[str] = []
     xs = [x for x, _ in outline]
     for i in range(math.ceil(min(xs) / 7.5), math.floor(max(xs) / 7.5) + 1):
         for top, foot in _spans(outline, i * 7.5):
@@ -254,7 +254,8 @@ def _ribs(outline: Outline, base: str) -> list[str]:
 
 def _weave(outline: Outline, base: str) -> list[str]:
     """The fine cross weave of cotton cloth."""
-    warp, weft = [], []
+    warp: list[str] = []
+    weft: list[str] = []
     for i, j, (x, y) in _grid(outline, 8, 8, 4):
         (warp if (i + j) % 2 else weft).append(
             f"M{x:.0f},{y - 2:.0f} v4" if (i + j) % 2 else f"M{x - 2:.0f},{y:.0f} h4"

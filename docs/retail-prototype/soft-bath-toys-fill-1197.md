@@ -34,6 +34,7 @@ The drawings are in `kit_soft_toys` and `kit_bath_toys`. The outlines and materi
 `kit_plush_parts`.
 
 `tests/test_soft_bath_toys_fill_1197.py` holds every SKU to a highlight, a shadow, 50%, the sheet's edge
-and its brand's logo, and every toy to 50% in each material the scaled build may derive it in.
+and its brand's logo. `tests/test_plush_parts_1197.py` holds every toy to 50% in each material the
+scaled build may derive it in.
 
 ![Fourteen toys, before (top) and after (bottom)](../images/soft-bath-toys-fill-1197.png)
