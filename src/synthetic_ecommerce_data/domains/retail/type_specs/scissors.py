@@ -15,22 +15,23 @@ from synthetic_ecommerce_data.domains.retail.office_rows import (
     LANTERNBY,
     THISTLE,
 )
+from synthetic_ecommerce_data.domains.retail.tableware_rows import _cm
 from synthetic_ecommerce_data.domains.retail.type_registry import Decoy, Row, TypeSpec, a
 
 
-def _pair(code: str, title: str, brand: str, style: str, inches: str, price: float, description: str) -> Row:
+def _pair(code: str, title: str, brand: str, style: str, cm: float, price: float, description: str) -> Row:
     return dt.goods(code, title, brand, dt.SCISSORS, "Scissors", "scissors", dt.drawn("style", style), description,
-                    a("material", "Material", "Stainless Steel"), a("blade_length", "Blade length", inches), sizes=dt.single(price))
+                    a("material", "Material", "Stainless Steel"), _cm("blade_length", "Blade length", cm), sizes=dt.single(price))
 
 
 ROWS = (
-    _pair("SCIOFF", "Office Scissors", THISTLE, "Office", "8 in", 6.0,
+    _pair("SCIOFF", "Office Scissors", THISTLE, "Office", 20, 6.0,
           "Straight stainless steel blades with sharp points and soft grip handles, for paper, card and tape."),
-    _pair("SCIKID", "Kids' Safety Scissors", CALDERBY, "Kids", "5 in", 3.0,
+    _pair("SCIKID", "Kids' Safety Scissors", CALDERBY, "Kids", 13, 3.0,
           "Short blades with round blunt tips and big handles for small hands, for school and crafts."),
-    _pair("SCIFAB", "Fabric Scissors", LANTERNBY, "Fabric", "9.5 in", 18.0,
+    _pair("SCIFAB", "Fabric Scissors", LANTERNBY, "Fabric", 24, 18.0,
           "Long bent shears that rest the fabric flat on the table as they cut, with a three-finger handle."),
-    _pair("SCIPNK", "Pinking Scissors", THISTLE, "Pinking", "9 in", 16.0,
+    _pair("SCIPNK", "Pinking Scissors", THISTLE, "Pinking", 23, 16.0,
           "Shears with a zigzag edge that cuts cloth so it does not fray, and paper with a decorative edge."),
 )
 

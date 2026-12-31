@@ -29,7 +29,7 @@ ROWS = (
     _punch("HPNTWO", "Two-Hole Punch", THISTLE, "Two-Hole", "20 sheets", 12.0,
            "A desk punch with two heads and a paper guide, for lever arch files and folders."),
     _punch("HPNTHR", "Three-Hole Punch", LANTERNBY, "Three-Hole", "20 sheets", 16.0,
-           "A desk punch with three heads that matches a US ring binder, with a sliding paper guide."),
+           "A desk punch with three heads that matches a three-ring binder, with a sliding paper guide."),
     _punch("HPNHVY", "Heavy-Duty Hole Punch", THISTLE, "Heavy-Duty", "150 sheets", 48.0,
            "A long lever that punches a thick stack in one press, for print rooms and busy offices."),
 )

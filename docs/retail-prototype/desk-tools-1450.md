@@ -33,7 +33,8 @@ Seven types offer the six main colors (gen#275). A highlighter's color is its fl
 
 ## Attributes no picture shows
 
-Scissors carry `material` and `blade_length`, a hole punch `material` and `sheet_capacity`, an
+Scissors carry `material` and `blade_length` (in cm, the unit a kitchen knife's blade length
+has, so the key holds one unit class), a hole punch `material` and `sheet_capacity`, an
 eraser `material`, a sharpener `power`, a marker `ink`, and a cutting mat `material` and
 `dimensions`. A magnetic board carries `dimensions`.
 
