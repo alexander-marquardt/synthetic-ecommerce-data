@@ -1,0 +1,91 @@
+"""Sports and outdoor products fill half of their picture, drawn textured (#1202).
+
+Every SKU of every built template that draws one of these (type, shape) pairs is rendered as the
+plain sheet and measured with #1129's sweep (``picture_fill_1129.measure``): the share of the
+product area (``house_styles.TURN_AREA``) it paints, its highlight and its shadow, and whether
+it is flat (one solid color over most of it, with gradients painting under a tenth). So every
+pack and size each type sells is measured, and every form each is sold in is drawn.
+
+Slice 1 is ``kit_cycling`` (chain lube, a bike bottle, a saddle and pedals) and
+``kit_fishing_golf`` (a fishing rod and reel, a tackle box, a golf club, ball and glove).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+import picture_fill_1129 as pf  # noqa: E402
+
+from synthetic_ecommerce_data.domains.retail import export, image_release, scale  # noqa: E402
+
+#: Each (product type, shape) this test holds, and the fewest SKUs the built templates hold of
+#: it, so an emptied type cannot pass unseen.
+TYPES = {
+    ("Chain Lube", "chain_lube"): 6,
+    ("Bike Bottle", "bike_bottle"): 9,
+    ("Bike Saddle", "bike_saddle"): 8,
+    ("Bike Pedals", "bike_pedals"): 8,
+    ("Fishing Rod", "fishing_rod"): 36,
+    ("Fishing Reel", "fishing_reel"): 36,
+    ("Tackle Box", "tackle_box"): 32,
+    ("Golf Club", "golf_club"): 40,
+    ("Golf Ball", "golf_ball"): 48,
+    ("Golf Glove", "golf_glove"): 64,
+}
+#: The drawing param that names each shape's form, and the forms it is sold in: every one is
+#: drawn and measured. "none": a SKU that names no form draws the shape's default.
+FORMS = {
+    "chain_lube": ("style", {"drip", "spray"}),
+    "bike_bottle": ("style", {"squeeze", "insulated", "none"}),
+    "bike_saddle": ("style", {"road", "comfort"}),
+    "bike_pedals": ("style", {"flat", "clipless"}),
+    "fishing_rod": ("rod_type", {"spinning", "casting", "fly"}),
+    "fishing_reel": ("reel_type", {"spinning", "baitcasting", "spincast"}),
+    "tackle_box": ("tackle_type", {"cantilever", "drawer", "hip roof"}),
+    "golf_club": ("club_type", {"driver", "fairway wood", "7 iron", "sand wedge", "putter"}),
+    "golf_ball": ("construction", {"2-piece", "3-piece", "4-piece"}),
+    "golf_glove": ("material", {"cabretta leather", "synthetic", "hybrid"}),
+}
+FLOOR = 0.50
+#: The named exceptions, keyed by (shape, form), each held at its measured floor (#1202).
+FLOORS: dict[tuple[str, str], float] = {}
+
+
+def _templates(pair: tuple[str, str]) -> list[dict]:
+    found = [r for r in scale.templates() if (r["product_type"], r["drawing"]["shape"]) == pair]
+    assert found, f"no built template is {pair}"
+    return found
+
+
+def _form(rec: dict, sku: dict) -> str:
+    params = export.drawing_spec(rec, sku)["drawing"].get("params") or {}
+    return str(params.get(FORMS[rec["drawing"]["shape"]][0], "none")).lower()
+
+
+@pytest.mark.parametrize("pair", TYPES, ids=lambda p: f"{p[0]}-{p[1]}")
+def test_every_sku_fills_its_floor_textured_with_a_highlight_and_a_shadow(pair):
+    kind, shape = pair
+    short, checked, forms = [], 0, set()
+    for rec in _templates(pair):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        for sku in rec["skus"]:
+            form = _form(rec, sku)
+            got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
+            checked += 1
+            forms.add(form)
+            floor = FLOORS.get((shape, form), FLOOR)
+            if got.cover < floor or not got.highlight or not got.shadow or got.flat:
+                short.append((sku["sku"], form, got))
+    assert checked >= TYPES[pair], (pair, checked)
+    assert forms == FORMS[shape][1], (pair, forms)
+    assert short == [], f"{len(short)} of {checked} {kind} SKUs: {short[:3]}"
+
+
+def test_every_named_exception_is_a_form_the_test_holds_and_under_the_floor():
+    for (shape, form), floor in FLOORS.items():
+        assert form in FORMS[shape][1], (shape, form)
+        assert floor < FLOOR, (shape, form, floor)
