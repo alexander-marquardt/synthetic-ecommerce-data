@@ -7,6 +7,7 @@ milk or of dark chocolate. See :mod:`boxed_looks`.
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 
 from synthetic_ecommerce_data.domains.retail import kit_boxed_parts as parts
 from synthetic_ecommerce_data.domains.retail import kit_pouch_parts as pouch
@@ -221,7 +222,7 @@ def _track(y: float, x0: float, x1: float, paint: str) -> list[str]:
     return [*ties, *pouch.cloth(pouch.box(x0, y - 1, x1, y + 6, 2), _tint(paint, 0.08), 1.6)]
 
 
-def _train_box(chocolate: str, second: str, tracked: bool):  # noqa: ANN202
+def _train_box(chocolate: str, second: str, tracked: bool) -> Callable[..., list[str]]:
     """The drawing of a train of ``chocolate`` in its open gift box: the engine and its ``second``
     vehicle in front, two more behind, on a chocolate track when ``tracked``."""
 

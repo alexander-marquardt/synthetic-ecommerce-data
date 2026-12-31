@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 from synthetic_ecommerce_data.domains.retail import kit_boxed_parts as parts
 from synthetic_ecommerce_data.domains.retail import kit_pouch_parts as pouch
@@ -38,7 +38,7 @@ BATTER = "#dc9a3a"
 # --------------------------------------------------------------------------
 
 
-def _docks(points: list[tuple[float, float]], paint: str) -> str:
+def _docks(points: Sequence[tuple[float, float]], paint: str) -> str:
     """The holes a baker pricks."""
     return _line(" ".join(f"M{x:g},{y:g} l0,0.1" for x, y in points), 4, "", _shade(paint, 0.36))
 
