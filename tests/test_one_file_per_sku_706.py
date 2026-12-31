@@ -82,7 +82,9 @@ def test_a_clean_set_has_no_problem() -> None:
 
 def test_the_command_refuses_a_set_with_a_sku_missing_its_file(tmp_path, monkeypatch, capsys):
     real = image_release.image_files
-    monkeypatch.setattr(image_release, "image_files", lambda recs=None: real(recs)[1:])
+    monkeypatch.setattr(
+        image_release, "image_files", lambda recs=None, jobs=1: real(recs, jobs)[1:]
+    )
     code = image_release.main(["--out", str(tmp_path / "out")])
     assert code == 1
     assert "REFUSED" in capsys.readouterr().err

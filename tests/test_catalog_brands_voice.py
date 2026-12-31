@@ -298,6 +298,11 @@ DISTINCT_SPEC_FLOOR = {
     # before a dropped gauge, so makers overlap by construction. Measured at 100K, 252 of 759
     # (0.332), rounded down to 0.05.
     "cut_resistant_gloves": 0.30,
+    # #1521: a work glove is one of 8 kinds in up to 6 colors and 6 hand sizes, 252 specs, and an
+    # insulated one of 6 kinds, 162 specs, and every maker sells the same ones. Measured at 100K,
+    # 244 distinct specs of 773 SKUs (0.316) and 149 of 343 (0.434), rounded down to 0.05 and 0.10.
+    "work_gloves": 0.30,
+    "insulated_work_gloves": 0.40,
     # #834: a pair of safety glasses is a frame style, lens coating and frame color in one of
     # six lens colors, 58 specs in the maker's feed, so makers overlap by construction.
     # Measured at 100K, 58 distinct specs of 414 SKUs (0.140), rounded down to 0.05.
