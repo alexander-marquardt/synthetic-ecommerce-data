@@ -168,6 +168,8 @@ ONE_ITEM = {
 }
 
 _PACK_SIZE = re.compile(r"(\d+)\s*(?:x|pack|bags)\b", re.IGNORECASE)
+#: A size that is a pack of weights (``6 x 25g``); a cushion's ``45 x 45cm`` is none (gen#1195).
+_WEIGHTS = re.compile(r"(\d+)\s*x\s*\d+(?:\.\d+)?\s*k?g$", re.IGNORECASE)
 _TITLE = (
     re.compile(r"\b(?:pack|set) of (\d+)\b", re.IGNORECASE),
     re.compile(r"\b(\d+)[ -]?(?:pack|pk)\b", re.IGNORECASE),
@@ -250,7 +252,9 @@ def count(rec: dict[str, Any], sku: dict[str, Any]) -> int:
     """How many items the SKU's pack holds."""
     if "units_per_pack" in sku:
         return int(sku["units_per_pack"])
-    sized = _PACK_SIZE.match(str(sku.get("pack_size", "")))
+    sized = _PACK_SIZE.match(str(sku.get("pack_size", ""))) or _WEIGHTS.match(
+        str(sku.get("size", ""))
+    )
     if sized:
         return int(sized[1])
     attribute = _attribute(rec)
