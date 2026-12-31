@@ -10,7 +10,7 @@ from __future__ import annotations
 from mutation_row import Row
 
 PREFIX = "part own fill"
-_T = "tests/test_part_own_fill_1577.py"
+_T = "tests/test_drawing_primitives_74.py"
 _ROOT = "src/synthetic_ecommerce_data/core/drawing"
 _LINE = 'color, hatched = getattr(shape, "fill", None) or fill, True'
 
