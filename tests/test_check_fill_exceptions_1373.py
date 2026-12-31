@@ -17,6 +17,7 @@ import yaml
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import check_fill_exceptions_1373 as check  # noqa: E402
+import local_ci_jobs  # noqa: E402
 
 WORKFLOW = ROOT / ".github" / "workflows" / "fill-exceptions.yaml"
 HAT = {"kit": "kit", "type": "Hat", "shape": "hat", "area": 0.2, "issue": 1198}
@@ -83,6 +84,16 @@ def test_an_answer_that_could_not_be_read_is_not_a_closed_issue(
     assert "could not read" in capsys.readouterr().out
 
 
+def test_a_repository_github_does_not_find_is_not_a_closed_issue(tmp_path, monkeypatch, capsys):
+    def run(cmd, **_):
+        body = {"data": {"repository": None}, "errors": [{"type": "NOT_FOUND"}]}
+        return subprocess.CompletedProcess(cmd, 1, json.dumps(body), "gh: no repository")
+
+    monkeypatch.setattr(check.subprocess, "run", run)
+    assert check.main(["--file", str(_file(tmp_path, HAT))]) == 2
+    assert "no repository" in capsys.readouterr().out
+
+
 def test_an_answer_that_is_not_json_is_not_a_closed_issue(tmp_path, monkeypatch, capsys):
     def run(cmd, **_):
         return subprocess.CompletedProcess(cmd, 1, "", "gh: HTTP 502")
@@ -101,3 +112,8 @@ def test_a_scheduled_workflow_runs_the_check():
     steps = [s for job in flow["jobs"].values() for s in job["steps"]]
     ran = [s for s in steps if "scripts/check_fill_exceptions_1373.py" in s.get("run", "")]
     assert len(ran) == 1 and "GH_TOKEN" in ran[0]["env"]
+
+
+def test_a_local_run_of_the_pull_request_checks_leaves_the_scheduled_one_out():
+    jobs = local_ci_jobs.load_jobs(WORKFLOW.parent)
+    assert "lint" in jobs and "fill-exceptions" not in jobs
