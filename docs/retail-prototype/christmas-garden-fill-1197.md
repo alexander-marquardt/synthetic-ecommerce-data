@@ -25,6 +25,11 @@ A picture shows its SKU's own facts (`christmas_garden_looks.params`): a decorat
 bulbs. A net draws each of its bulbs; a sack prints its 50. So `pack_copies` lays none of them out
 again. The bulbs of a pack whose title gives no number are counted from its description.
 
+A derived style is folded into another only when both draw one picture (gen#1023). A finish, a
+variety and a flower form now show, so 18 styles that were folded are products of their own again:
+8 of bulbs, 6 decorations and 4 trees. The titles and SKUs of the 19 products they had been
+folded into change with them. No other type's record changes.
+
 The shortest tree is drawn at 0.86, where the tallest is at 0.90. A plant in its pot, the bulb tin
 and the snowflakes on their card stand level (`christmas_garden_looks.LEVEL`), and a snowflake now
 hangs from its loop, so its shape is `upright`, not `any`.

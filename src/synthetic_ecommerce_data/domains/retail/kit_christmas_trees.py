@@ -86,7 +86,7 @@ def _conifer(cx: float, top: float, foot: float, half: float, base: str, variety
     tips = _mix(base, habit.toward, habit.turn)
 
     def reach(t: float) -> float:
-        return half * (0.05 + 0.95 * t**0.7)
+        return half * (0.05 + 0.95 * math.pow(t, 0.7))
 
     left = [(cx - reach(i / 24) * (0.9 if i % 2 else 0.78), top + 12 + (tall - 26) * i / 24) for i in range(25)]
     dark = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in [*left, *[(2 * cx - x, y) for x, y in reversed(left)]]) + " Z"

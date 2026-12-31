@@ -87,9 +87,16 @@ CORPUS_FIGURES = {
     "docs/retail-prototype/toys-fill-1209.md": (
         "| Marble Run | marble_run | 3 tiers | 8 | 15.5% |",
     ),
-    # The same painted share (gen#1210): the soundbar's 15.7% rounds to the derivable rate.
+    # The same painted share (gen#1210): the soundbar's 15.7% rounds to the derivable rate, and
+    # the chargers' to the non-grocery picture-sharing rate (gen#1197).
     "docs/retail-prototype/electronics-fill-1210.md": (
+        "| Charger | 98 | 15.7% / 16.3% / 30.8% |",
+        "| Car Charger | 52 | 15.7% / 17.7% / 19.7% |",
         "| Soundbar | 50 | 15.7% / 23.6% / 23.6% | 34.8% / 56.2% / 72.8% |",
+    ),
+    # The same painted share (gen#1372): the champagne bottles' smallest.
+    "docs/retail-prototype/home-furniture-fill-1372.md": (
+        "| Champagne | 36 | 15.7%, 17.2% | 15.7%, 17.2% |",
     ),
     # A count of the industrial catalogue; the grocery styles that share a picture are four too.
     "docs/retail-prototype/misspelled-words-944.md": ("titles only 4 SKUs with `pliers`",),

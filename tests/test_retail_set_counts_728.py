@@ -49,8 +49,13 @@ def test_every_counted_title_draws_its_count(rows):
 
 def test_a_count_above_24_is_printed_or_boxed(rows):
     """Guard (gen#728): past 24 items a shopper cannot count them (a 1000 piece puzzle's grid).
-    Metric: rows above :data:`pack_copies.MOST_DRAWN` drawn neither printed nor as the outer box."""
+    Metric: rows above :data:`pack_copies.MOST_DRAWN` drawn neither printed nor as the outer box.
+    A net or a sack of bulbs prints its count on its own card
+    (``test_a_pack_of_bulbs_prints_its_count_once_and_is_laid_out_once``, gen#1197)."""
     big = [r for r in rows if r.title_n > pack_copies.MOST_DRAWN]
+    carded = [r for r in big if r.product_type == "Bulbs"]
+    assert carded and {r.how for r in carded} == {"own drawing"}
+    big = [r for r in big if r.product_type != "Bulbs"]
     assert big
     assert [(r.title, r.how) for r in big if r.how not in ("printed", "outer box")] == []
 

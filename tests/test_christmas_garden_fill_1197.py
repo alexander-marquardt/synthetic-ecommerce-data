@@ -332,6 +332,7 @@ def test_the_bulbs_of_a_net_lie_apart_inside_it(held):
         assert abs(turn) <= 28
         assert all(math.hypot(x - a, y - b) > r for a, b, _, _ in laid[:i])
     down = [y for _, y, _, _ in laid]
+    assert len(down) > 1, "there are rows to compare"
     assert all(b > a - 6 for a, b in zip(down, down[1:], strict=False)), "the lowest row is last"
 
 

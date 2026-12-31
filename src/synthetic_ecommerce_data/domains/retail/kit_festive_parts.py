@@ -84,7 +84,7 @@ def dot(x: float, y: float, r: float, fill: str, width: float = 0, extra: str = 
 def rounded(points: list[Point], r: float, valley: float | None = None) -> str:
     """The closed polygon through ``points`` with each corner rounded over ``r`` of its sides, or
     every second one over ``valley``."""
-    d = []
+    d: list[str] = []
     for i, (x, y) in enumerate(points):
         over = r if valley is None or i % 2 == 0 else valley
         ends = []
