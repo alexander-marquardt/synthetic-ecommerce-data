@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import functools
 import itertools
+import re
 import sys
 from pathlib import Path
 
@@ -19,7 +20,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import image_release, scale, size_ladder  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    image_release,
+    scale,
+    sheet_extent,
+    size_ladder,
+)
 
 #: The shape each type of the slice draws, and the type.
 TYPES = {
@@ -135,3 +141,16 @@ def test_a_drawing_with_nothing_to_measure_is_left_as_it_is():
 
     assert kit_baby._fitted([]) == []
     assert kit_baby._fitted(['<g class="empty"></g>']) == ['<g class="empty"></g>']
+
+
+@pytest.mark.parametrize("shape", ["sleepsuit", "baby_bodysuit"])
+def test_a_long_sleeve_reaches_further_than_a_short_one(shape):
+    def sleeve_length(sleeve: str) -> float:
+        svg = _drawn(shape, sleeve=sleeve)
+        group = re.search(r'<g class="sleeve">.*?</g>', svg)
+        assert group, (shape, sleeve)
+        box = sheet_extent.reach(f'<svg xmlns="http://www.w3.org/2000/svg">{group[0]}</svg>')
+        assert box is not None
+        return max(box[2] - box[0], box[3] - box[1])
+
+    assert sleeve_length("long") > 1.5 * sleeve_length("short")

@@ -1,0 +1,30 @@
+"""Mutants over the changed lines of gen#1203 slice 1 (kit_baby fill); run with vendor/prism/scripts/mutant_run.py."""
+K = "src/synthetic_ecommerce_data/domains/retail/kit_baby.py"
+SL = "src/synthetic_ecommerce_data/domains/retail/size_ladder.py"
+TESTS = ["tests/test_baby_fill_1203.py"]
+SHADOW = "shadow = [_shadow(FRAME[3] + 6, (x1 - x0) * kx * 0.42)] if ground else []"
+MUTANTS = [
+    (K, "if box is None:", "if box is not None:", "fitted-box-test-inverted"),
+    (K, "    if box is None:\n        return parts\n", "    if box is None:\n        return []\n", "fitted-empty-drops-parts"),
+    (K, SHADOW, "shadow = [_shadow(FRAME[3] + 6, (x1 - x0) * kx * 0.42)] if True else []", "hanging-gets-shadow"),
+    (K, SHADOW, "shadow = [_shadow(FRAME[3] + 6, (x1 - x0) * kx * 0.42)] if False else []", "no-ground-shadow"),
+    (K, SHADOW, "shadow = [_shadow(FRAME[3] + 6, (x1 - x0) * kx * 0.30)] if ground else []", "shadow-narrower"),
+    (K, '"M246,88 L332,204 L300,234 L258,156 Z"', '"M246,88 L300,124 L278,156 L260,134 Z"', "long-sleeve-drawn-short"),
+    (K, "STRETCH = 1.3", "STRETCH = 1.0", "no-stretch"),
+    (K, "kx, ky = min(wide, tall * stretch) * share, min(tall, wide * stretch) * share", "kx, ky = min(wide, tall) * share, min(tall, wide) * share", "stretch-ignored"),
+    (K, "    return [_light(_mirror(d), 0.18), _dark(d, 0.12)]", "    return [_dark(d, 0.12)]", "lit-no-light"),
+    (K, "    return [_light(_mirror(d), 0.18), _dark(d, 0.12)]", "    return [_light(_mirror(d), 0.18)]", "lit-no-shade"),
+    (SL, '"all_in_one": 0.86, ', "", "bottoms-all-in-one"),
+    (SL, '"baby_bodysuit": 0.86, ', "", "bottoms-bodysuit"),
+    (SL, '"puddlesuit": 0.86, ', "", "bottoms-puddlesuit"),
+    (SL, '"sleepsuit": 0.86,', "", "bottoms-sleepsuit"),
+    (SL, '    "snowsuit": 0.86,\n', "", "bottoms-snowsuit"),
+    (K, '"pram": (128, 146)', '"pram": (86, 112)', "pram-blanket-old-size"),
+    (K, '"cot": (156, 160)', '"cot": (124, 148)', "cot-blanket-old-size"),
+    (K, "    out += [_path(body, paint), *_lit(strip)]", "    out += [_path(body, paint)]", "blanket-unlit"),
+    (K, "    return _fitted(out, 1.2)", "    return out", "caddy-unfitted"),
+    (K, "        return _fitted(out, ground=False)", "        return out", "hanging-unfitted"),
+    (K, "    return _fitted(out, 1.0, share=0.92)", "    return out", "basket-unfitted"),
+    (K, "range(6)], 3.8, fill)))\n    return _fitted(out)", "range(6)], 3.8, fill)))\n    return out", "sleepsuit-unfitted"),
+    (K, '[_line(pile, 1.6, "", texture)]))\n    return _fitted(out)', '[_line(pile, 1.6, "", texture)]))\n    return out', "all-in-one-unfitted"),
+]
