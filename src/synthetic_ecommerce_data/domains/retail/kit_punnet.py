@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import functools
 import math
+from collections.abc import Callable
 
 from synthetic_ecommerce_data.domains.retail import (
     kit_produce,
@@ -115,7 +116,7 @@ def _pepper(body: str = "#c8312e") -> list[str]:
 
 #: What a punnet holds, by the ``produce`` param (a punnet of strawberries when it is absent):
 #: (one item drawn about its own center, the color its body is painted and glossed in).
-PRODUCE = {
+PRODUCE: dict[str, tuple[Callable[[], list[str]], str]] = {
     "strawberry": (_strawberry, "#d23a3a"),
     "tomato": (_tomato, "#c8312e"),
     "mushroom": (_mushroom, "#cdb797"),
