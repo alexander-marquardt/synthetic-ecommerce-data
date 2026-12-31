@@ -66,6 +66,9 @@ BOTTOMS: dict[str, float] = {
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
     "skirt": 0.86, "tracksuit": 0.86, "trousers": 0.86, "dress": 0.86, "shirt_dress": 0.86,
     "costume": 0.86,
+    # The smallest size of each kit_outdoor_winter shape, drawn textured by #1202 (slice 2).
+    "bike_light": 0.86, "bike_lock": 0.86, "bottle_insul": 0.86, "cooler": 0.86,
+    "hiking_backpack": 0.86, "ski_goggles": 0.86, "sled": 0.86, "snowboard": 0.86,
     "knitting_needles": 0.86, "crochet_hook": 0.86,
     "air_fryer": 0.86, "bicycle": 0.74, "bookcase": 0.84, "cable": 0.86, "ceiling_fan": 0.86,
     "desk_fan": 0.86, "dining_table": 0.84, "kettle": 0.86, "laptop_sleeve": 0.86, "mirror": 0.84,

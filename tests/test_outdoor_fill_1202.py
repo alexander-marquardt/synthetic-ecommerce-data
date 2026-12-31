@@ -20,7 +20,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import export, image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import export, image_release, kit, scale  # noqa: E402
 
 #: Each (product type, shape) this test holds, and the fewest SKUs the built templates hold of
 #: it, so an emptied type cannot pass unseen.
@@ -47,6 +47,10 @@ FORMS = {
     "ski_goggles": ("lens_shape", {"spherical", "cylindrical", "toric"}),
 }
 FLOOR = 0.50
+#: The named exceptions, each held at its measured floor (#1202). A snowboard is about six times
+#: as long as it is wide: laid across the diagonal, drawn twice its true width so its bindings
+#: show, it covers 31% to 34% at every profile.
+FLOORS = {"snowboard": 0.30}
 
 
 def _templates(pair: tuple[str, str]) -> list[dict]:
@@ -62,7 +66,7 @@ def _form(rec: dict, sku: dict) -> str:
 
 @pytest.mark.parametrize("pair", TYPES, ids=lambda p: f"{p[0]}-{p[1]}")
 def test_every_sku_fills_half_textured_with_a_highlight_and_a_shadow(pair):
-    kind, _ = pair
+    kind, shape = pair
     short, checked, forms = [], 0, set()
     for rec in _templates(pair):
         assert rec["skus"], f"{rec['title']} holds no SKU"
@@ -71,8 +75,56 @@ def test_every_sku_fills_half_textured_with_a_highlight_and_a_shadow(pair):
             got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
             checked += 1
             forms.add(form)
-            if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
+            floor = FLOORS.get(shape, FLOOR)
+            if got.cover < floor or not got.highlight or not got.shadow or got.flat:
                 short.append((sku["sku"], form, got))
     assert checked >= TYPES[pair], (pair, checked)
-    assert forms == FORMS[pair[1]][1], (pair, forms)
+    assert forms == FORMS[shape][1], (pair, forms)
     assert short == [], f"{len(short)} of {checked} {kind} SKUs: {short[:3]}"
+
+
+def test_every_named_exception_is_a_shape_the_test_holds_and_under_the_floor():
+    assert FLOORS
+    for shape, floor in FLOORS.items():
+        assert shape in FORMS, shape
+        assert floor < FLOOR, (shape, floor)
+
+
+# The forms' own parts, pinned so a swapped branch is caught (#1202): each mark is drawn by
+# exactly the forms named beside it.
+
+PAINT = kit.Fill("solid", "#123456", "#654321")
+MARKS = [
+    ("hiking_backpack", "M48,276 L104,266", {"internal frame"}),
+    ("hiking_backpack", "M82,40 L88,40", {"external frame"}),
+    ("hiking_backpack", "M130,30 L270,30", {"frameless"}),
+    ("cooler", "M92,140 Q200,20 308,140", {"soft"}),
+    ("cooler", 'cx="96.0" cy="334.0" rx="30.0"', {"wheeled"}),
+    ("bottle_insul", "M188,40 L196,30", {"straw lid"}),
+    ("bottle_insul", "M172,52 L228,52", {"chug lid"}),
+    ("bottle_insul", "M168,42 Q200,0 232,42", {"screw cap"}),
+    ("bike_light", 'fill="#d84a3a"', {"rear", "twin-pack"}),
+    ("bike_light", 'fill="#dfe7ee"', {"front", "twin-pack"}),
+    ("bike_lock", "M44,262 L44,186", {"shackle"}),
+    ("bike_lock", "M296,264 Q325,214 354,264", {"chain"}),
+    ("bike_lock", "M56,96 L300,96", {"folding"}),
+    ("bike_lock", 'x="290.0" y="270.0"', {"cable"}),
+    ("sled", "M150,42 Q200,0 250,42", {"toboggan"}),
+    ("sled", "M33.0,195.0 a167.0", {"saucer"}),
+    ("sled", "M66,124 L334,124", {"steerable"}),
+    ("snowboard", "M292,90 Q274,96", {"camber"}),
+    ("snowboard", "M276,90 Q300,200", {"rocker"}),
+    ("snowboard", "M286,90 Q280,94", {"flat"}),
+    ("ski_goggles", "M82,142 Q200,76", {"spherical"}),
+    ("ski_goggles", "M82,128 L318,128", {"cylindrical"}),
+    ("ski_goggles", "M82,132 Q200,100", {"toric"}),
+]
+
+
+@pytest.mark.parametrize(
+    ("shape", "mark", "drawn_by"), MARKS, ids=lambda v: v if isinstance(v, str) else ""
+)
+def test_each_form_draws_its_own_parts(shape, mark, drawn_by):
+    param, forms = FORMS[shape]
+    got = {form for form in forms if mark in kit.render(shape, PAINT, params={param: form})}
+    assert got == drawn_by, (shape, mark, got)
