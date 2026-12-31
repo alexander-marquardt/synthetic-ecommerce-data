@@ -30,7 +30,11 @@ Each type offers the six main colors (gen#275) across its rows, and some rows al
 navy. Each row states the drawn attribute and its fabric or material, which no picture shows.
 
 The six clothing types carry the apparel decoys of their `ApparelPlan` (gen#311), each with three
-real compounds (`tests/decoy_real_compounds/basic_clothing.py`). Snow trousers are winter sports
+real compounds (`tests/decoy_real_compounds/basic_clothing.py`). A class 1 decoy names a part in a
+color ("Baby Trousers with Red Waistband") and its picture colors that part, so each of the six
+shapes registers the part it draws, beside the shapes in `kit_basic_clothing.py`: the waistband
+of kids' underwear, baby trousers and girls' skirts, the romper's tie belt, the leotard's neck
+trim and the overalls' bib pocket. Snow trousers are winter sports
 gear, so they carry two authored decoys instead, as Sports & Outdoors types do: a class 4 that
 names a jacket, and a class 6 whose range name holds a color word they are not sold in.
 
