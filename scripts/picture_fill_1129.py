@@ -73,6 +73,8 @@ from synthetic_ecommerce_data.domains.retail.sheet_extent import (
 #: The whole served image, and the grid step #1111's measurements use.
 IMAGE: Box = (0.0, 0.0, 400.0, 400.0)
 STEP = 4.0
+#: The share of the product area every retail type's common pack paints (gen#1373).
+FLOOR = 0.50
 #: The attributes that place a shape: what :func:`_inside` keeps its scans by.
 GEOMETRY = ("d", "points", "x", "y", "width", "height", "cx", "cy", "r", "rx", "ry")
 #: A drawing whose area share is under this is empty (gen#1129, step 2).
@@ -790,6 +792,30 @@ def sweep(recs: list[dict]) -> tuple[list[dict], dict, dict[str, bytes], set[str
                 }
             )
     return renders, served, svgs, kits
+
+
+def common_rows(recs: list[dict]) -> dict[tuple[str, str], dict]:
+    """``(type, shape)`` to its kit, most common pack's SKU and plain-sheet area, as :func:`sweep`
+    reads them (its ``common`` row). ``tests/test_fill_floor_1373.py`` holds each to ``FLOOR``
+    and ``new_type.py`` prints it (gen#1373)."""
+    shapes = kit.shapes()
+    groups: dict[tuple[str, str], list[tuple[dict, dict, tuple]]] = collections.defaultdict(list)
+    for rec in recs:
+        unit = (rec["product_type"], rec["drawing"]["shape"])
+        for sku in rec["skus"]:
+            groups[unit].append((rec, sku, pack_key(export.drawing_spec(rec, sku))))
+    out = {}
+    for unit, members in sorted(groups.items()):
+        keys = [k for _, _, k in members]
+        _, common = chosen_packs(keys)[0]
+        rec, sku, _ = members[keys.index(common)]
+        plain = measure(ir.render(rec, sku, styled=False), TURN_AREA)
+        out[unit] = {
+            "kit": _kit_of(shapes[unit[1]])[0],
+            "sku": sku["sku"],
+            "area": round(plain.cover, 4),
+        }
+    return out
 
 
 # --- the industrial rows (slice 2) ----------------------------------------------------------
