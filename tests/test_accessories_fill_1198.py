@@ -17,7 +17,9 @@ from __future__ import annotations
 import functools
 import itertools
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -164,8 +166,10 @@ def test_every_form_stays_inside_the_product_area(shape):
     fill = kit.Fill("solid", "#88aacc", "#335577")
     outside = []
     for params in _forms(shape):
-        body = "".join(kit.shapes()[shape](fill.base, fill, None, **params))
+        draw = cast(Callable[..., list[str]], kit.shapes()[shape])
+        body = "".join(draw(fill.base, fill, None, **params))
         box = sheet_extent.reach(f'<svg xmlns="http://www.w3.org/2000/svg">{body}</svg>')
+        assert box is not None, params
         if box[0] < left or box[1] < top or box[2] > right or box[3] > bottom:
             outside.append((params, box))
     assert outside == []

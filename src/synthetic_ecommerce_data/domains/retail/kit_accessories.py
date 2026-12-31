@@ -37,6 +37,7 @@ card slots, ribs, layers, charms, stacked bands) is drawn as that many marked gr
 from __future__ import annotations
 
 import math
+from types import ModuleType
 
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
@@ -520,7 +521,7 @@ def _chain(d: str, paint: str, width: float = 5.5) -> list[str]:
             _line(d, 1.6, ' stroke-dasharray="1.5 4.5" stroke-opacity=".45"')]  # fmt: skip
 
 
-def _jewel():  # noqa: ANN202 -- the module, imported late: kit_jewellery imports this module
+def _jewel() -> ModuleType:  # imported late: kit_jewellery imports this module
     from synthetic_ecommerce_data.domains.retail import kit_jewellery
 
     return kit_jewellery
