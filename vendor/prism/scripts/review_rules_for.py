@@ -189,7 +189,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import fnmatch
 import functools
 import json
 import os
@@ -204,6 +203,7 @@ from typing import Any, NamedTuple
 import model_route
 import never_read_chunk
 import review_model
+from review_route_paths import any_of, matches, route_patterns
 from working_tree_subject import working_tree_files
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -221,7 +221,6 @@ TOPICS = "contributing"
 #: Incident history moved out of the rules: no list holds it (#9990).
 HISTORY = "contributing/history"
 WORKFLOWS = ".github/workflows"
-PROCESS_SURFACE = "process-surface"
 WHOLE_FILE = "(whole file)"
 PREAMBLE = "(before the first chunk)"
 _NO_ROUTE = "no route with a tier matches it"
@@ -479,13 +478,17 @@ def resolve(root: Path, name: str) -> list[Section]:
     in_hub = [s for s in sections_of(root, HUB) if s.heading == name]
     if in_hub and not all(is_pointer(root, s) for s in in_hub):
         return in_hub
-    in_topics = [
-        section
-        for relative in rulebook_files(root)[1:]
-        for section in sections_of(root, relative)
-        if section.heading == name
-    ]
-    return in_topics or in_hub
+    by_heading = _remembered(("headings", root), lambda: _topic_headings(root))
+    return list(by_heading.get(name, in_hub))
+
+
+def _topic_headings(root: Path) -> dict[str, list[Section]]:
+    """Every topic file's sections by heading, so a name is one lookup (#20541)."""
+    out: dict[str, list[Section]] = {}
+    for relative in rulebook_files(root)[1:]:
+        for section in sections_of(root, relative):
+            out.setdefault(section.heading, []).append(section)
+    return out
 
 
 def _yields_to_topic(root: Path, section: Section) -> bool:
@@ -507,31 +510,6 @@ def is_pointer(root: Path, section: Section) -> bool:
     return len(body) == 1 and bool(_POINTER.match(body[0]))
 
 
-def matches(pattern: str, path: str) -> bool:
-    if pattern.endswith("/**"):
-        return path.startswith(pattern[:-2])
-    return fnmatch.fnmatchcase(path, pattern)
-
-
-@functools.cache
-def process_surface(root: Path) -> tuple[str, ...]:
-    """The process surface, from the one function the process-guard gate reads.
-
-    Imported here because only a ``paths_from`` route needs it.
-    """
-    import process_guards
-
-    registry = process_guards.load_registry(root / process_guards.REGISTRY_PATH)
-    return tuple(process_guards.surface_globs(registry, root))
-
-
-def route_patterns(route: dict[str, Any], root: Path) -> list[str]:
-    patterns: list[str] = list(route.get("paths", []))
-    if route.get("paths_from") == PROCESS_SURFACE:
-        patterns += process_surface(root)
-    return patterns
-
-
 def routes_for(
     rules: dict[str, Any], path: str, root: Path = ROOT
 ) -> list[dict[str, Any]]:
@@ -539,7 +517,7 @@ def routes_for(
     hit = [
         route
         for route in rules["routes"]
-        if any(matches(pattern, path) for pattern in route_patterns(route, root))
+        if any_of(tuple(route_patterns(route, root))).match(path)
     ]
     return [route for route in hit if route.get("claims")] or hit
 
@@ -962,6 +940,7 @@ def when_to_open(rules: dict[str, Any], row: dict[str, Any]) -> str:
     return "the diff touches " + "; or ".join(said)
 
 
+@_reads_once
 def must_read(
     root: Path, names: list[str], extra: list[Section] | None = None
 ) -> list[Section]:

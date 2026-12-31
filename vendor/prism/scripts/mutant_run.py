@@ -154,7 +154,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import FrameType
@@ -394,24 +394,40 @@ def _git(root: Path, *args: str) -> str:
     return _git_raw(root, *args).strip()
 
 
-def resolve_target(root: Path, mutant: Mutant) -> Path:
-    target = (root / mutant.path).resolve()
+def _resolve(root: Path, path: str) -> Path:
+    target = (root / path).resolve()
     if not target.is_relative_to(root):
-        raise FormatError(f"{mutant.path} is outside {root}")
+        raise FormatError(f"{path} is outside {root}")
     return target
 
 
-def refusal(root: Path, mutant: Mutant) -> str | None:
-    """Why ``mutant`` cannot be applied, or None when its ``old`` occurs exactly once."""
+def resolve_target(root: Path, mutant: Mutant) -> Path:
+    return _resolve(root, mutant.path)
+
+
+def target_bytes(root: Path, path: str) -> bytes:
+    """The bytes of the target *path* names under *root*, a resolved directory."""
+    target = _resolve(root, path)
+    if not target.is_file():
+        raise FormatError(f"{path} is not a file")
+    return target.read_bytes()
+
+
+def refusal(
+    root: Path, mutant: Mutant, read: Callable[[Path, str], bytes] = target_bytes
+) -> str | None:
+    """Why ``mutant`` cannot be applied, or None when its ``old`` occurs exactly once.
+
+    *read* is :func:`target_bytes`, or a caller's cache of it when it judges many
+    rows of one unchanging tree (#21654).
+    """
     try:
-        target = resolve_target(root, mutant)
+        data = read(root, mutant.path)
     except FormatError as error:
         return str(error)
-    if not target.is_file():
-        return f"{mutant.path} is not a file"
     if mutant.old == mutant.new:
         return "new is the same as old, so the mutant changes nothing"
-    count = occurrences(target.read_bytes(), mutant.old.encode("utf-8"))
+    count = occurrences(data, mutant.old.encode("utf-8"))
     if count != 1:
         return f"old occurs {count} times in {mutant.path}, not exactly once"
     return None

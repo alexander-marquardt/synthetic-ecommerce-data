@@ -287,7 +287,9 @@ lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolat
 ball of segments in its opened foil;
 [chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); nuts, popcorn and coconut chips
 draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
-[nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); books and spiral notebooks show their
+[nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); sewing pins, sewing needles,
+embroidery kits and fabric are lit and drawn in steel, felt, linen, floss and woven cloth
+([sewing-texture-1550](retail-prototype/sewing-texture-1550.md)); books and spiral notebooks show their
 page edges, a lit cover and a shaded spine or coil
 ([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
 quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md)); tables, chairs, bookcases,
