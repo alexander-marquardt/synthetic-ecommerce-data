@@ -98,10 +98,10 @@ reading, made by `uv run python -m synthetic_ecommerce_data.domains.retail.pack_
 | Boot Socks | 3 | 3 | copies | Grey Boot Socks 3 Pack |
 | Boys Suit | 2 | 2 | own drawing | Boys 2 Piece Slim Fit Polyester Suit |
 | Boys Suit | 3 | 3 | own drawing | Boys 3 Piece Regular Fit Wool Suit |
-| Bulbs | 10 | 10 | copies | Purple Parrot Tulip Bulbs, Pack of 10 |
-| Bulbs | 20 | 20 | copies | Yellow Triumph Tulip Bulbs, Pack of 20 |
-| Bulbs | 25 | 25 | outer box | Apricot Lily-Flowered Tulip Bulbs, Pack of 25 |
-| Bulbs | 50 | 50 | outer box | Red Single Late Tulip Bulbs, Pack of 50 |
+| Bulbs | 10 | 10 | own drawing | Purple Parrot Tulip Bulbs, Pack of 10 |
+| Bulbs | 20 | 20 | own drawing | Yellow Triumph Tulip Bulbs, Pack of 20 |
+| Bulbs | 25 | 25 | own drawing | Apricot Lily-Flowered Tulip Bulbs, Pack of 25 |
+| Bulbs | 50 | 50 | own drawing | Red Single Late Tulip Bulbs, Pack of 50 |
 | Chopping Board | 3 | 3 | copies | Plastic Chopping Board Set, 3 Piece |
 | Clothes Hangers | 4 | 4 | printed | White Skirt Hangers, 4 Pack |
 | Clothes Hangers | 6 | 6 | printed | Black Coat Hangers, 6 Pack |

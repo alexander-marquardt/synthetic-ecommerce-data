@@ -40,6 +40,7 @@ from synthetic_ecommerce_data.core.variant_axes import profile, variant_axes
 from synthetic_ecommerce_data.domains.retail import (
     attribute_cleanup,
     chocolate_brands,
+    christmas_garden_looks,
     colorwords,
     facet_leaves,
     lipstick_looks,
@@ -251,14 +252,16 @@ def drawing_spec(rec: dict, sku: dict) -> dict:
     count printed on a piece set (``pack_copies``, gen#728), its line's look where a kind has
     one (``lipstick_looks``, gen#738, ``pack_looks``, gen#748), a chocolate pack's brand
     (``chocolate_brands``, gen#1125), and, for a SKU on its type's size ladder, its
-    ``size_scale`` (gen#339, gen#719), so each size has its own image. A SKU that carries none
-    of these adds nothing, so its image id is what it was."""
+    ``size_scale`` (gen#339, gen#719), so each size has its own image. A decoration's finish, a
+    tree's variety and a tulip's form are the SKU's too (``christmas_garden_looks``, gen#1197).
+    A SKU that carries none of these adds nothing, so its image id is what it was."""
     swatch = next((c for c in rec.get("color_options", ()) if c["color"] == sku.get("color")), None)
     spec = {"drawing": rec["drawing"], "swatch": swatch}
     own = {k: str(sku[k]) for k in rec["drawing"].get("params") or {} if k in sku}
     own |= pack_copies.pile_count(rec, sku)
     own |= lipstick_looks.params(rec) | pack_looks.params(rec) | chocolate_brands.params(rec)
     own |= snack_packs.params(rec) | textured_looks.params(rec)
+    own |= christmas_garden_looks.params(rec, sku)
     if own:
         spec["params"] = own
     shrink = pack_scale.factor(rec, sku)  # the pack's size within its line (gen#543)

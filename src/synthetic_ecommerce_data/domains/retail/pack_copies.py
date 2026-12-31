@@ -20,7 +20,7 @@ family uses: a new family needs no drawing of its own to show its pack.
 - A DRAWING THAT ALREADY DRAWS ITS COUNT is left as it is (:func:`self_drawn`): a pile of fruit
   (told the SKU's count by :func:`pile_count`), a nest of tables, a stack of hangers (gen#1212),
   a chocolate multipack's stack of bars (gen#1125), a shape with its own ``count``, ``pieces`` or
-  ``units`` of that number.
+  ``units`` of that number, a net or a sack of bulbs with its count printed on it (gen#1197).
   ``tub`` drew its own pots and moved onto this layout, as did socks and the school shirt.
 - A PIECE SET (gen#728, the 11-04 scan) whose piece is one item (:data:`PIECE_COPIES`: a
   screwdriver set, a set of chopping boards, a dinosaur figure set) lays out its title's "N Piece"
@@ -47,7 +47,12 @@ import re
 from html import escape
 from typing import Any, NamedTuple
 
-from synthetic_ecommerce_data.domains.retail import ground_shadow, kit_produce, sheet_extent
+from synthetic_ecommerce_data.domains.retail import (
+    christmas_garden_looks,
+    ground_shadow,
+    kit_produce,
+    sheet_extent,
+)
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -231,6 +236,8 @@ def shown(rec: dict[str, Any]) -> int | None:
     fixed count (:data:`KIND_COUNT`), a drill bit case's bits and the case, a shape's ``count``,
     ``pieces`` or ``units``, or the sum of its ``counts`` (a craft kit's paints and brushes)."""
     drawing = rec["drawing"]
+    if christmas_garden_looks.look(rec) in christmas_garden_looks.COUNTED:
+        return christmas_garden_looks.bulbs(rec)
     params = drawing.get("params") or {}
     shape = drawing["shape"]
     kind = params.get("kind") or params.get("style")  # a bangle's stack is its style (gen#1113)
@@ -264,6 +271,8 @@ def self_drawn(rec: dict[str, Any], n: int) -> bool:
     """Whether the product's own drawing already shows ``n`` items."""
     drawing = rec["drawing"]
     params = drawing.get("params") or {}
+    if christmas_garden_looks.look(rec) in christmas_garden_looks.COUNTED:
+        return True
     return drawing["shape"] in SELF_DRAWN_SHAPES or any(
         str(params.get(key)) == str(n) for key in OWN_COUNT
     )
@@ -283,6 +292,8 @@ def printed(rec: dict[str, Any], sku: dict[str, Any]) -> int | None:
     n = stated(rec)
     if n is None or n == 1 or copies(rec, sku) > 1:
         return None
+    if christmas_garden_looks.look(rec) in christmas_garden_looks.COUNTED:
+        return None  # its own card prints it
     return n if shown(rec) != n or n > MOST_DRAWN else None
 
 

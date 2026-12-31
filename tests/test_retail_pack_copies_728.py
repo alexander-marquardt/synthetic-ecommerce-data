@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from synthetic_ecommerce_data.domains.retail import (
+    christmas_garden_looks,
     export,
     image_release,
     kit,
@@ -167,6 +168,9 @@ def test_every_pack_of_2_to_24_draws_its_count() -> None:
             if pack_copies.self_drawn(rec, n):
                 assert copied == 0, (shape, n)
                 params = rec["drawing"].get("params") or {}
+                if christmas_garden_looks.look(rec) in christmas_garden_looks.COUNTED:
+                    assert svg.count('class="bulb"') == n, (rec["title"], n)  # a net of bulbs
+                    continue
                 assert shape in pack_copies.SELF_DRAWN_SHAPES or str(n) in map(str, params.values())
             else:
                 assert copied == n, (rec["title"], sku.get("pack_size"), n)
