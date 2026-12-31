@@ -36,6 +36,11 @@ RETAIL_EYEWEAR = {
 }  # fmt: skip
 PROTECTIVE = ("Workshop & safety", "Safety", "Eye protection", "Protective glasses")
 PROTECTIVE_EYEWEAR = ("Eyewear", "Protective glasses")
+#: The industrial gloves filed twice (gen#1521), pinned by ``test_industrial_glove_paths_1521.py``.
+GLOVES = {
+    ("Workshop & safety", "Safety", "Hand protection", "Cut-resistant gloves"),
+    ("Workshop & safety", "Safety", "Hand protection", "Insulated work gloves"),
+}
 #: The other retail paths filed twice (gen#602, gen#606, gen#808, gen#1521), by primary path.
 EARLIER_PAIRS = {
     ("Gifts", "Mugs"),
@@ -118,12 +123,16 @@ def test_the_joined_path_holds_both_trees_once(protective_flat: list[dict]) -> N
 
 
 @pytest.mark.parametrize("name", ["flat.jsonl", "nested.jsonl"])
-def test_in_the_golden_catalog_only_protective_glasses_are_filed_twice(name: str) -> None:
+def test_in_the_golden_catalog_only_glasses_and_gloves_are_filed_twice(name: str) -> None:
     with (GOLDEN / name).open(encoding="utf-8") as handle:
         rows = [json.loads(line) for line in handle]
     twice = [r for r in rows if "category_paths" in r]
     assert twice
-    assert {tuple(r["category_path"]) for r in twice} == {PROTECTIVE}
-    assert all(_paths(r) == [PROTECTIVE, PROTECTIVE_EYEWEAR] for r in twice)
+    assert {tuple(r["category_path"]) for r in twice} == {PROTECTIVE, *GLOVES}
+    assert all(
+        _paths(r) == [PROTECTIVE, PROTECTIVE_EYEWEAR]
+        for r in twice
+        if tuple(r["category_path"]) == PROTECTIVE
+    )
     once = [r for r in rows if r["category_path"] == list(PROTECTIVE) and "category_paths" not in r]
     assert once == []
