@@ -316,8 +316,8 @@ def windbreaker(
         *j.piece(chest, panel, cloth, "flat", "", 2.2),
         _line(stripe, 7.4), _line(stripe, 5, "", "#f7f6f2" if not _pale(color) else "#4a5563"),
         *j.hem(band, paint, "", lines),
-        j.gloss(f"M{200 - fit.chest * 0.78:.1f},{p + 24} L{200 - fit.chest * 0.8:.1f},{h - 40}", "nylon"),
-        j.gloss(f"M{200 + fit.chest * 0.56:.1f},{p + 24} L{200 + fit.chest * 0.52:.1f},{h - 50}", "nylon", 7),
+        j.gloss(f"M{200 - fit.chest * 0.78:.1f},{p + 24} L{200 - fit.chest * 0.8:.1f},{h - 40}", cloth),
+        j.gloss(f"M{200 + fit.chest * 0.56:.1f},{p + 24} L{200 + fit.chest * 0.52:.1f},{h - 50}", cloth, 7),
     ]  # fmt: skip
     if zip == "half":
         out += _pouch(fit, paint, cloth, color, panel)
