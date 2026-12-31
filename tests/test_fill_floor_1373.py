@@ -29,15 +29,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data import picture_styles  # noqa: E402
-from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
-    export,
-    image_release,
-    kit,
-    scale,
-)
+from synthetic_ecommerce_data.domains.retail import scale  # noqa: E402
 
 EXCEPTIONS = ROOT / "tests" / "data" / "picture_fill_exceptions_1373.json"
-FLOOR = 0.50
+FLOOR = pf.FLOOR
 #: A listed row may measure this much under its listed area before the test calls it a drop,
 #: so a shared helper's rounding does not red a type nobody redrew.
 SLACK = 0.01
@@ -45,41 +40,6 @@ SLACK = 0.01
 PARTS = ("redraw", "named_floor", "technical")
 
 Unit = tuple[str, str]
-
-
-def _cover(rec: dict, sku: dict) -> float:
-    """The share of the product area that a SKU's plain sheet paints."""
-    return pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA).cover
-
-
-def common_rows(recs: list[dict], listed: frozenset[Unit] = frozenset()) -> dict[Unit, dict]:
-    """``(type, shape)`` to its kit, most common pack's SKU and plain-sheet area, as the sweep
-    reads them (``picture_fill_1129.sweep``'s ``common`` row).
-
-    One product stands for its row, and which one follows the draw order. So a ``listed`` row
-    whose product reaches the floor takes the smallest fill among all its products at that pack."""
-    shapes = kit.shapes()
-    groups: dict[Unit, list[tuple[dict, dict, tuple]]] = collections.defaultdict(list)
-    for rec in recs:
-        unit = (rec["product_type"], rec["drawing"]["shape"])
-        for sku in rec["skus"]:
-            groups[unit].append((rec, sku, pf.pack_key(export.drawing_spec(rec, sku))))
-    out = {}
-    for unit, members in sorted(groups.items()):
-        keys = [k for _, _, k in members]
-        _, common = pf.chosen_packs(keys)[0]
-        rec, sku, _ = members[keys.index(common)]
-        area = _cover(rec, sku)
-        if unit in listed and area >= FLOOR:
-            area, sku = min(
-                ((_cover(r, s), s) for r, s, k in members if k == common), key=lambda m: m[0]
-            )
-        out[unit] = {
-            "kit": pf._kit_of(shapes[unit[1]])[0],
-            "sku": sku["sku"],
-            "area": round(area, 4),
-        }
-    return out
 
 
 def load(path: Path = EXCEPTIONS) -> dict[str, dict[Unit, dict]]:
@@ -116,7 +76,7 @@ def problems(measured: dict[Unit, dict], listed: dict[str, dict[Unit, dict]]) ->
 @functools.cache
 def _measured() -> dict[Unit, dict]:
     listed = frozenset(unit for part in load().values() for unit in part)
-    return common_rows(scale.templates(), listed)
+    return pf.common_rows(scale.templates(), listed)
 
 
 def test_every_type_fills_half_its_area_or_is_a_listed_exception():
@@ -155,13 +115,13 @@ def test_a_listed_row_leaves_only_when_every_product_reaches_half(monkeypatch):
     sku = rec["skus"][0]
     two = {**rec, "skus": [{**sku, "sku": "OVER"}, {**sku, "sku": "UNDER"}]}
     fills = {"OVER": 0.6, "UNDER": 0.3}
-    monkeypatch.setattr(image_release, "render", lambda r, s, styled: s["sku"])
+    monkeypatch.setattr(pf.ir, "render", lambda r, s, styled: s["sku"])
     monkeypatch.setattr(pf, "measure", lambda drawn, area: SimpleNamespace(cover=fills[drawn]))
-    got = common_rows([two], frozenset({unit}))[unit]
+    got = pf.common_rows([two], frozenset({unit}))[unit]
     assert (got["sku"], got["area"]) == ("UNDER", 0.3)
-    assert common_rows([two])[unit]["area"] == 0.6, "an unlisted row is read from one product"
+    assert pf.common_rows([two])[unit]["area"] == 0.6, "an unlisted row is read from one product"
     fills["UNDER"] = 0.55
-    assert common_rows([two], frozenset({unit}))[unit]["area"] == 0.55
+    assert pf.common_rows([two], frozenset({unit}))[unit]["area"] == 0.55
 
 
 def test_every_redraw_entry_names_an_issue_and_its_measured_area():
