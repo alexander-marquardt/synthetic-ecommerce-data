@@ -33,7 +33,9 @@ def _file(tmp_path: Path, *redraw: dict) -> Path:
     return path
 
 
-def _gh(tmp_path, monkeypatch, states: dict[int, str | None], errors=(), code: int = 0) -> Path:
+def _gh(
+    tmp_path: Path, monkeypatch, states: dict[int, str | None], errors=(), code: int = 0
+) -> Path:
     """Put a ``gh`` on ``PATH`` that answers as GitHub does, so the script's own call runs.
 
     The returned file gets one line, the arguments as JSON, each time ``gh`` runs.
