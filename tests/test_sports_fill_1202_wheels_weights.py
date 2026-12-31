@@ -125,7 +125,9 @@ def _svg(shape: str, **params: str) -> str:
 
 def _span(svg: str) -> float:
     """The width of the first path drawn inside the turned group: the deck, before it turns."""
-    d = re.search(r'd="([^"]+)"', svg[svg.index("rotate(") :]).group(1)
+    path = re.search(r'd="([^"]+)"', svg[svg.index("rotate(") :])
+    assert path, "no path is drawn inside the turned group"
+    d = path.group(1)
     xs = [float(x) for x in re.findall(r"(-?[\d.]+),-?[\d.]+", d)]
     return max(xs) - min(xs)
 
