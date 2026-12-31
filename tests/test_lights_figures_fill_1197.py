@@ -186,7 +186,6 @@ def test_every_picture_stays_on_the_sheet_and_clear_of_its_logo(ptype, shape):
     for rec in _records(ptype, shape):
         style = house_styles.HOUSE_STYLES[rec["brand"]]
         top, bottom = house_styles.reach(style, rec["brand"])
-        assert orientation.drawn_angle(rec) == 0, rec["title"]
         assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             assert sheet_extent.overrun(_svg(rec, sku)) == 0, rec["title"]
@@ -278,3 +277,16 @@ def test_an_outline_passes_through_its_points_and_a_doubled_one_is_a_corner():
 def test_a_part_reaches_as_far_as_its_sizes_say(d, box):
     svg = f'<svg xmlns="http://www.w3.org/2000/svg"><path d="{d}"/></svg>'
     assert sheet_extent.reach(svg) == pytest.approx(box, abs=0.06)
+
+
+def test_what_stands_on_a_base_is_level_and_a_figure_to_hold_keeps_its_angle():
+    level = {
+        rec["title"]: orientation.level_because(rec)
+        for ptype, shape in FEWEST
+        for rec in _records(ptype, shape)
+    }
+    assert level["Plug-In Whale Night Light"] == "stands"
+    assert level["Rubber Bird Figure"] == "stands"
+    assert level["Felt Stegosaurus Figure"] == "stands"
+    assert level["Dinosaur Figure"] is None and level["Wooden Whale Figure"] is None
+    assert set(light_figure_looks.drawings()) > light_figure_looks.LEVEL

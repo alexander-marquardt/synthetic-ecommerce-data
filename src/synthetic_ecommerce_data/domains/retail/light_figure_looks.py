@@ -43,6 +43,22 @@ LOOKS: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ),
 }
 
+#: The looks drawn standing on a base, or hanging from a plug, which no angle turns
+#: (:mod:`orientation`). A figure with no base is a small thing to hold, and keeps its own angle.
+LEVEL = frozenset(
+    {
+        "bird night light",
+        "cat night light",
+        "dinosaur night light",
+        "felt stegosaurus",
+        "robin figure",
+        "star lamp",
+        "star lantern",
+        "star plug light",
+        "whale night light",
+    }
+)
+
 
 def look(rec: dict) -> str | None:
     """The look ``rec`` is drawn with, if it is a product of one of the types above."""

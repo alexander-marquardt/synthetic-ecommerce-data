@@ -128,7 +128,7 @@ def star(cx: float, cy: float, outer: float, inner: float, soft: float) -> str:
         r = inner if k % 2 else outer
         a = math.pi * k / 5 - math.pi / 2
         corners.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-    out = []
+    out: list[str] = []
     for k, (x, y) in enumerate(corners):
         (px, py), (nx, ny) = corners[k - 1], corners[(k + 1) % 10]
         out.append(

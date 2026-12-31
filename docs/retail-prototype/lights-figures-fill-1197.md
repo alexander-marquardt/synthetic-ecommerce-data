@@ -29,8 +29,10 @@ built templates, on the plain sheet. No product needs a floor under half.
   its breast, over its record's brown.
 - **Packs.** Cars are low and wide, so a pack at the usual steps filled 44% to 56%. `pack_copies.RISING`
   spreads a pack of them up the sheet until it is the shape of the product area.
-- **Level.** These products stand on a base, on their feet or on wheels, so `orientation.level_because`
-  draws them level. The night lights and figures were turned by up to 36 degrees.
+- **Level.** A night light, the robin and the stegosaurus stand on a base or hang from a plug, so
+  `orientation.level_because` draws them level (`light_figure_looks.LEVEL`). Toy vehicles were level
+  already. The other figures are small things to hold and keep their own angle, which also tells two
+  products of one drawing apart.
 - **The badge.** The Barry Plotter badge on a star is larger (`film_emblems.PLACES`), as the star is.
 
 `tests/test_lights_figures_fill_1197.py` holds every SKU to a highlight, a shadow and 50%, and the

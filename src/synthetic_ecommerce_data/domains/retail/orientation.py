@@ -158,8 +158,8 @@ def level_because(rec: dict[str, Any]) -> str | None:
     """Why product ``rec`` is drawn level whatever its shape, or ``None``: ``"pack"`` when any of
     its SKUs is a pack of several items (#884), ``"category"`` when its category is under
     :data:`NEVER_TILT`, ``"size"`` when it states a height or length over :data:`MAX_TILT_CM`
-    (#1101), ``"stands"`` when it is a night light, a toy figure or a toy vehicle, drawn on its
-    base, its feet or its wheels (#1197)."""
+    (#1101), ``"stands"`` when it is drawn on a base or a plug
+    (:data:`light_figure_looks.LEVEL`, #1197)."""
     if any(pack_copies.count(rec, sku) > 1 for sku in rec.get("skus", ())):
         return "pack"
     path = tuple(rec.get("category_path", ()))
@@ -168,7 +168,7 @@ def level_because(rec: dict[str, Any]) -> str | None:
     cm = stated_cm(rec)
     if cm is not None and cm > MAX_TILT_CM:
         return "size"
-    if light_figure_looks.look(rec) is not None:
+    if light_figure_looks.look(rec) in light_figure_looks.LEVEL:
         return "stands"
     return None
 
