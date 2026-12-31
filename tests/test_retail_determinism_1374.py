@@ -67,7 +67,8 @@ def _module() -> ModuleType:
 def _run(monkeypatch: pytest.MonkeyPatch, code: str, *args: str) -> int:
     module = _module()
     monkeypatch.setattr(module, "RETAIL_BUILD", code)
-    return module.main(["--retail", *args])
+    exit_code: int = module.main(["--retail", *args])
+    return exit_code
 
 
 def _verdicts(out: str) -> dict[str, str]:
