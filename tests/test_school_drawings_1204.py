@@ -109,6 +109,38 @@ def test_a_flat_piece_is_lit_from_its_corner_and_a_round_one_along_its_middle():
     }
 
 
+def test_a_folded_pair_has_level_creases_only_where_its_fold_is_level():
+    """The front creases end on the fold: at two heights on a slanted one, at one on a level one."""
+
+    def ends(**params: str) -> set[float]:
+        creases = re.findall(r'<g class="crease">.*?</g>', _draw("school_trousers", **params), re.S)
+        assert len(creases) == 2
+        lines = [re.search(r'd="M[^"]*? L[\d.]+,([\d.]+)" fill="none"', c) for c in creases]
+        assert all(lines), creases
+        return {float(m.group(1)) for m in lines if m}
+
+    assert len(ends()) == 2
+    assert len(ends(hems="below")) == 1
+    assert len(ends(lone="1")) == 1
+
+
+def test_the_front_of_a_folded_pair_throws_a_shade_on_the_legs_behind_it():
+    shade = 'stroke-opacity=".13"'
+    assert _draw("school_trousers").count(shade) == 2
+    assert _draw("school_trousers", lone="1").count(shade) == 0
+
+
+@pytest.mark.parametrize("shape", ["school_shirt", "school_polo"])
+def test_a_named_collar_is_one_flat_part_with_no_cloth_over_it(shape):
+    assert _draw(shape).count("<path") > _draw(shape, detail="collar").count("<path")
+
+
+def test_a_shirt_sleeve_is_drawn_on_each_side():
+    svg = _draw("school_shirt", sleeve="long")
+    xs = [float(x) for x in re.findall(r'<g class="cuff-button"><circle cx="([\d.]+)"', svg)]
+    assert len(xs) == 2 and min(xs) < 200 < max(xs)
+
+
 def test_each_garment_is_cut_from_its_own_cloth():
     weaves = {
         shape: sorted(set(re.findall(r'<pattern id="school-([a-z]+)"', _draw(shape))))

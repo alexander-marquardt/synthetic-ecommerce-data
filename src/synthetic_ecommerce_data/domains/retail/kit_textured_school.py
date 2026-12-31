@@ -68,6 +68,9 @@ class Lay(NamedTuple):
         return self.d(path), self.d(path, True)
 
 
+#: A mirrored piece on the garment's right side, then on its left (``Lay.d``'s ``flip``).
+SIDES = (True, False)
+
 # --------------------------------------------------------------------------
 # Cloth
 # --------------------------------------------------------------------------
@@ -219,7 +222,8 @@ def _cut(points: list[Point], at: float, lean: float, below: bool) -> list[Point
         return (p[1] - at - p[0] * slope) * (1 if below else -1)
 
     out: list[Point] = []
-    for a, b in zip(points, [*points[1:], points[0]], strict=True):
+    for i, a in enumerate(points):
+        b = points[(i + 1) % len(points)]
         if past(a) >= 0:
             out.append(a)
         if past(a) * past(b) < 0:
@@ -235,8 +239,12 @@ def _over(p: Point, at: float, lean: float) -> Point:
     return x * math.cos(a) + y * math.sin(a), at + x * math.sin(a) - y * math.cos(a)
 
 
-def _along(points: list[Point], close: bool = True) -> str:
-    return "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in points) + (" Z" if close else "")
+def _along(points: list[Point]) -> str:
+    return "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in points)
+
+
+def _closed(points: list[Point]) -> str:
+    return _along(points) + " Z"
 
 
 def _framed(pieces: list[list[Point]]) -> Lay:
@@ -276,7 +284,7 @@ def _waistband(lay: Lay, paint: str, fill: Fill, half: float) -> str:
     )  # fmt: skip
 
 
-def _front(lay: Lay, fill: Fill, fit: str, long: float, foot: float) -> str:
+def _front(lay: Lay, fill: Fill, fit: str, long: float, foot: float, lean: float) -> str:
     """What is sewn on the front above ``foot``: a fly, slant pockets, and a crease down each leg."""
     waist, _, leg = FITS[fit]
     seam = _seam(fill.base)
@@ -296,7 +304,7 @@ def _front(lay: Lay, fill: Fill, fit: str, long: float, foot: float) -> str:
                 _stitch(lay.d(f"M{side * (waist - 21)},{BAND + 4} L{side * (edge - 5)},71"), fill.base, 1.0),
             )
         )  # fmt: skip
-        ends = foot + side * middle * (math.tan(math.radians(LEAN)) if foot == FOLD else 0)
+        ends = foot + side * middle * math.tan(math.radians(lean))
         line = f"M{side * waist * 0.52:.1f},{BAND + 12} L{side * middle:.1f},{ends - 3:.1f}"
         shade = f"{line} L{side * middle + 8:.1f},{ends - 1:.1f} L{side * waist * 0.52 + 2:.1f},{BAND + 14} Z"
         out.append(
@@ -311,39 +319,46 @@ def _front(lay: Lay, fill: Fill, fit: str, long: float, foot: float) -> str:
     return "".join(out) + "".join(_dim(lay.d(w), 0.13) for w in wrinkles)
 
 
-def _legs_end(
-    lay: Lay, fill: Fill, fit: str, long: float, move: Callable[[Point], Point], line: bool
-) -> str:
-    """Each leg's turned-up hem, ``move`` putting its points where the leg lies, and its crease
-    where ``line`` asks for one."""
-    hems, creases = [], []
+def _hems(lay: Lay, fill: Fill, fit: str, long: float, move: Callable[[Point], Point]) -> str:
+    """Each leg's turned-up hem, ``move`` putting its points where the leg lies."""
+    hem = lay.d(
+        " ".join(_closed([move(p) for p in _leg(fit, long, long - 15, long, s)]) for s in (-1, 1))
+    )
+    wide = _outer(fit, long, long) - 6
+    lit = " ".join(
+        _along([move((s * (INSEAM + 5), long - 7)), move((s * wide, long - 7))]) for s in (-1, 1)
+    )
+    return "".join(
+        (
+            _path(
+                hem, fill.base if fill.pattern == "solid" else "none", 1.4, ' class="part-cuffs"'
+            ),
+            _dim(hem, 0.07),
+            _highlight(lay.d(lit), 2.6, 0.22),
+        )
+    )
+
+
+def _creases(lay: Lay, fill: Fill, fit: str, long: float, move: Callable[[Point], Point]) -> str:
+    """The pressed crease of each lower leg that lies behind the fold."""
+    lines = []
     for side in (-1, 1):
-        hems.append(_along([move(p) for p in _leg(fit, long, long - 15, long, side)]))
         middle = side * (INSEAM + FITS[fit][2] / 2)
         start = FOLD + middle * math.tan(math.radians(LEAN))
-        creases.append(_along([move((middle, start)), move((middle, long - 1))], close=False))
-    hem = lay.d(" ".join(hems))
-    out = [
-        _path(hem, fill.base if fill.pattern == "solid" else "none", 1.4, ' class="part-cuffs"'),
-        _dim(hem, 0.07),
-        _highlight(lay.d(" ".join(_along([move((s * (INSEAM + 5), long - 7)), move((s * (_outer(fit, long, long) - 6), long - 7))], close=False) for s in (-1, 1))), 2.6, 0.22),
-    ]  # fmt: skip
-    if line:
-        out.insert(
-            0, _line(lay.d(" ".join(creases)), 1.6, ' stroke-opacity=".7"', _seam(fill.base))
-        )
-    return "".join(out)
+        lines.append(_along([move((middle, start)), move((middle, long - 1))]))
+    return _line(lay.d(" ".join(lines)), 1.6, ' stroke-opacity=".7"', _seam(fill.base))
 
 
 def school_trousers(
     paint: str, fill: Fill, label: str | None, fit: str = "regular", length: str = "regular", hems: str = "side", lone: str = ""
 ) -> list[str]:  # fmt: skip
     """Pressed school trousers. A single pair is folded over at the knee, its lower legs behind it
-    with both ``hems`` out to the side; one whose title names its cuffs (:func:`textured_looks.params`)
-    has them come out straight ``below`` the fold instead. ``lone`` is a pair of a pack: it lies flat, full length, beside the others."""
+    with both ``hems`` out to the side; one whose title names its cuffs
+    (:func:`textured_looks.params`) has them come out straight ``below`` the fold instead. ``lone``
+    is a pair of a pack: it lies flat, full length, beside the others."""
     long = LONG[length]
     flat, tucked = bool(lone), hems == "below" and not lone
-    lean = 0 if tucked else LEAN
+    lean = 0 if flat or tucked else LEAN
     foot = long if flat else 172 if tucked else FOLD
     whole = [_leg(fit, long, BAND, long, side) for side in (-1, 1)]
 
@@ -353,37 +368,39 @@ def school_trousers(
         return (p[0], p[1] - TUCK) if tucked else _over(p, FOLD, LEAN)
 
     front = whole if flat else [_cut(leg, foot, lean, below=False) for leg in whole]
-    under = (
+    under = (  # tucked legs run 8 up under the fold, so no gap shows
         []
         if flat
-        else [_cut(leg, foot + TUCK if tucked else FOLD, lean, below=True) for leg in whole]
+        else [_cut(leg, foot + TUCK - 8 if tucked else FOLD, lean, below=True) for leg in whole]
     )
     behind = [[move(p) for p in leg] for leg in under]
-    if tucked:  # the legs run up under the fold, so no gap shows
-        behind = [[(x, y - 8 if y < foot + 1 else y) for x, y in leg] for leg in behind]
     waist = FITS[fit][0]
     lay = _framed([*front, *behind, [(-waist, -2), (waist, -2)]])
     if flat:  # two pairs fill the sheet side by side, so both lengths are drawn at one scale
         lay = Lay(0.92, 26)
-    lower = _g(f"hem-{length}", *[_cloth(lay.d(_along(p)), paint, "twill", "round") for p in behind],
-              *([_legs_end(lay, fill, fit, long, move, True)] if not flat else []))  # fmt: skip
-    if not flat:  # the shade the front throws on the legs behind it
-        lower += "".join(
+    legs = _g(f"leg-{fit}", *[_cloth(lay.d(_closed(p)), paint, "twill", "round") for p in front])
+    hem = _hems(lay, fill, fit, long, move)
+    if flat:
+        lower, legs = "", legs + _g(f"hem-{length}", hem)
+    else:
+        lower = _g(
+            f"hem-{length}",
+            *[_cloth(lay.d(_closed(p)), paint, "twill", "round") for p in behind],
+            _creases(lay, fill, fit, long, move),
+            hem,
+        ) + "".join(  # the shade the front throws on the legs behind it
             _line(
-                lay.d(_along(p)), 7, ' stroke-opacity=".13" transform="translate(2 3)"', "#000000"
+                lay.d(_closed(p)), 7, ' stroke-opacity=".13" transform="translate(2 3)"', "#000000"
             )
             for p in front
         )
-    legs = _g(f"leg-{fit}", *[_cloth(lay.d(_along(p)), paint, "twill", "round") for p in front])
-    if flat:
-        lower, legs = "", legs + _g(f"hem-{length}", _legs_end(lay, fill, fit, long, move, False))
     foot_y = lay.xy(0, max(y for p in [*front, *behind] for _, y in p))[1]
     drawn = [
         _ground(foot_y, rx=40 if flat else 120),
         _defs("twill"),
         lower,
         legs,
-        _front(lay, fill, fit, long, foot),
+        _front(lay, fill, fit, long, foot, lean),
         _waistband(lay, paint, fill, waist),
     ]
     return pack_copies.abreast(1.05, drawn) if flat else drawn
@@ -395,18 +412,19 @@ def school_trousers(
 
 #: leg -> how long the shorts are, waist to hem, for hips 152 wide.
 PE_LONG = {"short": 124, "mid": 148}
+#: leg -> how large the shorts are drawn.
+PE_SCALE = {"short": 2.06, "mid": 2.0}
 
 
 def pe_shorts(paint: str, fill: Fill, label: str | None, leg: str = "short") -> list[str]:
     """PE shorts laid flat: a gathered elastic waist with its drawcord, wide legs, a contrast
     piping down each side and a stitched hem."""
     long = PE_LONG[leg]
-    lay = Lay(
-        2.06 if leg == "short" else 2.0, 200 - (2.06 if leg == "short" else 2.0) * long / 2 - 2
-    )
+    k = PE_SCALE[leg]
+    lay = Lay(k, 198 - k * long / 2)
     hem = 80 + (long - 124) * 0.08
     half = f"M0,19 L58,17 Q72,52 {hem:.1f},{long - 5} Q44,{long + 3} 6,{long} Q5,92 0,78 Z"
-    legs = [_cloth(lay.d(half, flip), paint, "jersey") for flip in (True, False)]
+    legs = [_cloth(lay.d(half, flip), paint, "jersey") for flip in SIDES]
     seam = _seam(fill.base)
     trim = (
         "#f4f1ea"
@@ -515,7 +533,7 @@ def school_skirt(
     if style == "pleated":
         out.append(_pleats(lay, fill, (waist, band_foot), (hem, long - 6, sag), 13))
     elif style == "a_line":
-        for flip in (True, False):
+        for flip in SIDES:
             out.append(
                 _line(
                     lay.d(f"M{waist * 0.5},{band_foot + 2} L{waist * 0.56},{band_foot + 34}", flip),
@@ -740,7 +758,7 @@ def _sleeves(lay: Lay, paint: str, fill: Fill, weave: str, sleeve: str, ribbed: 
     """Both sleeves beside the body, with the folds at the arm and the cuff each ends in."""
     shape, cuff = _SLEEVES[sleeve]
     out = []
-    for flip in (False, True):
+    for flip in SIDES:
         out.append(_cloth(lay.d(shape, flip), paint, weave, "round"))
         folds = ["M-80,92 Q-98,92 -112,84 Q-98,99 -80,100 Z"]
         if sleeve == "long":
@@ -759,9 +777,7 @@ def _sleeves(lay: Lay, paint: str, fill: Fill, weave: str, sleeve: str, ribbed: 
         if not ribbed and sleeve == "long":
             out.append(_stitch(lay.d("M-133,208 Q-118,217 -99,216", flip), fill.base, 1.0))
             out.append(
-                _button(
-                    *lay.xy(-108 if not flip else 108, 224), 3 * lay.k, "#fbfaf5", "cuff-button"
-                )
+                _button(*lay.xy(108 if flip else -108, 224), 3 * lay.k, "#fbfaf5", "cuff-button")
             )
     return "".join(out)
 
@@ -817,10 +833,7 @@ def school_shirt(paint: str, fill: Fill, label: str | None, sleeve: str = "long"
     out.append(
         _g(
             "collar",
-            *[
-                _dim(lay.d("M-3,28 L-32,51 L-58,25 L-40,14 Z", flip), 0.14)
-                for flip in (False, True)
-            ],
+            *[_dim(lay.d("M-3,28 L-32,51 L-58,25 L-40,14 Z", flip), 0.14) for flip in SIDES],
             _path(leaves, paint, SEWN, ' class="part-collar"'),
             *[_cloth(d, paint, "poplin", width=2.4) for d in lay.both(leaf)]
             if not _named(fill, "collar")
@@ -858,7 +871,7 @@ def school_polo(paint: str, fill: Fill, label: str | None, sleeve: str = "short"
         _hem_band(lay, paint, fill, hem) if _named(fill, "hem") else "",
         _stitch(lay.d(f"M-81,{foot - 13} Q0,{foot - 5} 81,{foot - 13}"), fill.base),
         _stitch(lay.d(f"M-81,{foot - 10} Q0,{foot - 2} 81,{foot - 10}"), fill.base),
-        _g("vent", *[_line(d, 2.4) + _stitch(d2, fill.base, 1.0) for d, d2 in zip(lay.both(f"M-82,{foot} L-79,{foot - 26}"), lay.both(f"M-76,{foot} L-73,{foot - 30} L-81,{foot - 30}"), strict=True)]),
+        _g("vent", *[_line(lay.d(f"M-82,{foot} L-79,{foot - 26}", flip), 2.4) + _stitch(lay.d(f"M-76,{foot} L-73,{foot - 30} L-81,{foot - 30}", flip), fill.base, 1.0) for flip in SIDES]),
         _g("placket", _dim(lay.d("M-6,26 L13,26 L13,90 L-6,90 Z"), 0.12), _cloth(lay.d(placket), paint, "pique", width=1.8),
            _stitch(lay.d("M-6,30 L-6,83 L6,83 L6,30 M-6,76 L6,83 M6,76 L-6,83"), fill.base, 1.0)),
         *[_button(*lay.xy(0, v), 3.9 * lay.k, "#fbfaf5") for v in (44, 64)],
@@ -951,14 +964,13 @@ def school_blazer(
                 _line(lay.d(_SHIELD), 2, ' stroke-dasharray="4 2"', GOLD),
             )
         )
-    lapels = [lay.d(lapel, flip) for flip in (True, False)]
     out.append(
         _g(
             "lapel",
             *[
                 _dim(lay.d(f"M-30,8 L8,{low + 3} Q-30,112 -49,72 L-59,50 Z", flip), 0.18)
-                + _cloth(d, paint, "flannel", width=2.4)
-                for d, flip in zip(lapels, (True, False), strict=True)
+                + _cloth(lay.d(lapel, flip), paint, "flannel", width=2.4)
+                for flip in SIDES
             ],
             _path(
                 lay.d("M-31,-6 Q0,-14 31,-6 Q24,8 0,12 Q-24,8 -31,-6 Z"),
@@ -981,14 +993,21 @@ def school_blazer(
 
 #: height -> the leg's length above the heel, in units a sock's leg is 60 across.
 SOCK_LEG = {"ankle": 62, "knee": 262}
+#: height -> how far its calf swells, and how deep its ribbed cuff is.
+SOCK_CUT = {"ankle": (0, 22), "knee": (5, 26)}
+#: height -> where the two socks of a pair lie, and where the one sock of a pack's pair does.
+SOCK_PAIR = {
+    "ankle": (Lay(1.7, 110, 60), Lay(1.7, 76, 110)),
+    "knee": (Lay(1.0, 34, 118), Lay(1.0, 34, 180)),
+}
+SOCK_ALONE = {"ankle": Lay(2.0, 110, 60), "knee": Lay(1.0, 34, 118)}
 
 
 def _sock(paint: str, fill: Fill, height: str, lay: Lay) -> str:
     """One knitted sock lying on its side: a ribbed cuff, stitches down the leg and along the
     foot, and a turned heel and toe."""
     up = SOCK_LEG[height]
-    calf = 5 if height == "knee" else 0
-    cuff = 26 if height == "knee" else 22
+    calf, cuff = SOCK_CUT[height]
     sole = up + 64
     shape = f"M0,2 L60,2 Q{61 + calf},{up * 0.3:.0f} 58,{up - 6} Q60,{up + 12} 78,{up + 18} L126,{up + 26} Q152,{up + 32} 148,{up + 52} Q142,{sole + 6} 114,{sole + 2} L34,{sole - 6} Q-2,{up + 50} 0,{up + 8} Q{-calf},{up * 0.4:.0f} 0,2 Z"
     heel = f"M0,{up + 4} Q0,{up + 50} 34,{sole - 6} L48,{sole - 5} Q42,{up + 22} 0,{up + 4} Z"
@@ -996,6 +1015,7 @@ def _sock(paint: str, fill: Fill, height: str, lay: Lay) -> str:
     band = f"M-1,0 L61,0 L61,{cuff} L-1,{cuff} Z"
     ribs = " ".join(f"M{x},3 L{x},{cuff - 2}" for x in range(5, 60, 6))
     seam = _seam(fill.base)
+    patch = _tint(fill.base, 0.14) if _is_dark(fill.base) else _shade(fill.base, 0.16)
     wrinkles = [
         f"M58,{up - 8} Q36,{up - 2} 20,{up - 8} Q38,{up + 6} 60,{up + 2} Z",
         f"M6,{up - 22} Q28,{up - 16} 46,{up - 22} Q26,{up - 9} 5,{up - 14} Z",
@@ -1007,13 +1027,13 @@ def _sock(paint: str, fill: Fill, height: str, lay: Lay) -> str:
         *[_dim(lay.d(w), 0.13) for w in wrinkles],
         _path(
             lay.d(heel),
-            _shade(fill.base, 0.16) if not _is_dark(fill.base) else _tint(fill.base, 0.14),
+            patch,
             1.6,
             ' class="part-heel"',
         ),
         _path(
             lay.d(toe),
-            _shade(fill.base, 0.16) if not _is_dark(fill.base) else _tint(fill.base, 0.14),
+            patch,
             1.6,
             ' class="part-toe"',
         ),
@@ -1032,7 +1052,7 @@ def _tights(paint: str, fill: Fill, lay: Lay) -> str:
     seam = _seam(fill.base)
     patch = _tint(fill.base, 0.14) if _is_dark(fill.base) else _shade(fill.base, 0.16)
     out = []
-    for flip in (True, False):
+    for flip in SIDES:
         out += [
             _cloth(lay.d(leg, flip), paint, "knit", "round"),
             _path(lay.d(toe, flip), patch, 1.4),
@@ -1070,14 +1090,12 @@ def school_socks(
             _g(named, _tights(paint, fill, lay)),
         ]
         return pack_copies.abreast(1.04, tights) if lone else tights
-    if height == "knee":
-        first, other = Lay(1.0, 34, 118), Lay(1.0, 34, 180)
+    if lone:
+        first = SOCK_ALONE[height]
+        socks = [_sock(paint, fill, height, first)]
     else:
-        k = 2.0 if lone else 1.7
-        first, other = Lay(k, 110, 60), Lay(k, 76, 110)
-    socks = [_sock(paint, fill, height, first)]
-    if not lone:
-        socks.insert(0, _sock(paint, fill, height, other))
+        first, other = SOCK_PAIR[height]
+        socks = [_sock(paint, fill, height, lay) for lay in (other, first)]
     middle, foot = first.xy(74, SOCK_LEG[height] + 64)
     drawn = [
         _ground(foot, middle, 50),
