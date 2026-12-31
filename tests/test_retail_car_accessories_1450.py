@@ -41,8 +41,8 @@ EXAMPLES = {
 TYPES = tuple(EXAMPLES)
 MAIN = {"Red", "Blue", "Green", "Yellow", "Black", "White"}
 #: The types sold by color whose colors are set by what they match, not chosen: a tail light lens is
-#: red, amber, clear or smoke (``main_colors.EXCEPTIONS``).
-LENS_COLORED = {"Tail Light Repair Tape": {"Red", "Amber", "Clear", "Smoke"}}
+#: red, amber, clear or smoked grey (``main_colors.EXCEPTIONS``).
+LENS_COLORED = {"Tail Light Repair Tape": {"Red", "Amber", "Clear", "Grey"}}
 COLORLESS = {"Dent Repair Kit", "Windshield Water Repellent"}
 
 
