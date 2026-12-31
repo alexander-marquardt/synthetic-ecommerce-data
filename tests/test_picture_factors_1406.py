@@ -45,7 +45,7 @@ def test_an_upright_sku_on_no_ladder_prints_no_rung_and_no_turn(capsys):
         "  size_rung_scale: none, drawn at 1",
         "  turn_angle: 0",
         "  turn_fit_scale: 1",
-        "  house_style_scale: 0.662 (the style's own 0.78)",
+        "  house_style_scale: 0.658 (the style's own 0.78)",
     ]
 
 

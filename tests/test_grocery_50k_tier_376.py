@@ -53,7 +53,10 @@ def _new_brands() -> set[str]:
 
 
 def test_the_tier_reaches_its_target_within_one_percent() -> None:
-    skus = sum(r["sku_count"] for r in recs())
+    """A family that states its own count is outside the shared total (``grocery.budgets``, #1517),
+    so its SKUs are not the shared families' to make up."""
+    stated = {f.code for f in grocery.FAMILIES if f.styles}
+    skus = sum(r["sku_count"] for r in recs() if _family(r) not in stated)
     assert abs(skus - TIER) <= TIER * 0.01, skus
 
 
