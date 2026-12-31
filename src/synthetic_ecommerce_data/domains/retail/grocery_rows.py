@@ -44,6 +44,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_model import (
     F,  # noqa: F401 -- read through this module
     Family,  # noqa: F401 -- read through this module
 )
+from synthetic_ecommerce_data.domains.retail.grocery_pie_families import PIE_INTRO
 
 OWNERS = {
     "Pantry Mill": "own", "Hearth & Table": "own", "Barrowby Kitchen": "own",
@@ -176,6 +177,7 @@ INTRO = {
     "Butter & Spreads": "{name}, for toast, baking and cooking.",
     "Cheese": "{name}, a cheese to slice, grate or serve on a board.",
     **LUNCH_INTRO,
+    **PIE_INTRO,
     "Ready Meal": "{name}, a ready meal to heat through and serve.",
     "Pizza": "{name} pizza, ready to bake for lunch or supper.",
     "Ice Cream": "{name}, a frozen dessert to scoop from the tub.",

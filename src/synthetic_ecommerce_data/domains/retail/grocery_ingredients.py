@@ -23,6 +23,7 @@ import re
 import zlib
 
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_INGREDIENTS
+from synthetic_ecommerce_data.domains.retail.grocery_pie_families import PIE_INGREDIENTS
 
 #: Families whose products are sold loose or whole, or are wine and cider (no label list), and carry no ingredients list.
 NO_LIST = frozenset({"ORA", "LEM", "APP", "VEG", "LIM", "STR", "WRD", "WWH", "WRS", "WSP", "WCH", "CDR",
@@ -420,6 +421,7 @@ HEAD: dict[tuple[str, str], str] = {
 
 
 HEAD |= LUNCH_INGREDIENTS
+HEAD |= PIE_INGREDIENTS
 
 
 def _split(text: str) -> list[str]:
@@ -548,6 +550,7 @@ apricots: apricot puree; apricot
 bananas: banana puree; dried banana
 blackcurrants: blackcurrant juice; blackcurrant
 blueberries: blueberry piece
+blackberries: blackberry
 cranberries: cranberry; dried cranberry
 cherries: cherry juice; glace cherry; black cherry; cherry; morello cherry; cherry juice from concentrate; natural cherry flavoring
 dates: date

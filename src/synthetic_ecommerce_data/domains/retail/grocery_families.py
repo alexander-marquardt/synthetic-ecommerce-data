@@ -9,6 +9,7 @@ from dataclasses import replace
 from synthetic_ecommerce_data.domains.retail import dark_blues
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
+from synthetic_ecommerce_data.domains.retail.grocery_pie_families import PIE_FAMILIES
 
 _CHOC = ("Crunchworth", "Pantry Mill", "Hearth & Table", "Barrowby Kitchen")
 _SNACK = ("Crunchworth", "Pantry Mill", "Wheatsheaf Lane", "Crofter's Bakehouse")
@@ -827,4 +828,6 @@ FAMILIES: tuple[Family, ...] = (
            _COLA_PACKS, _COLAS, (SCHLEPSI_COLA,), 0.003, depth=True, models=(SCHLEPSI_COLA,)),
     # The kinds Open Food Facts has and the store lacked (#1517), last on the depth stream.
     *LUNCH_FAMILIES,
+    # Pies beside Cakes (#1460), apple pies among them, so `apple pie` has two categories.
+    *PIE_FAMILIES,
 )  # fmt: skip

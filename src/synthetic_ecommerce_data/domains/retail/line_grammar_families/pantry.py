@@ -16,7 +16,7 @@ from __future__ import annotations
 
 KINDS = (
     "Baby Food", "Battered Fish", "Biscuit", "Biscuits", "Bread", "Brownie Mix", "Butter & Spreads",
-    "Cake",
+    "Cake", "Pie",
     "Cereal", "Cereal Bar", "Cheese", "Chips", "Chocolate Bar", "Chocolate Box",
     "Christmas Pudding", "Chutney", "Cookies", "Crisps", "Dip", "Doughnut", "Easy Peelers",
     "Festive Bake", "Fish", "Free From Snack", "Flour", "Fresh Fruit", "Fresh Vegetables",
@@ -95,6 +95,7 @@ STYLES = {
         "Extra Creamy", "Easy Spreading", "Home Style",
     ),
     "Cake": _BAKED,
+    "Pie": _BAKED,
     "Cereal": (
         "Extra Crunchy", "Oven Baked", "Lightly Toasted", "Slow Toasted", "Breakfast Style",
         "Hand Baked",

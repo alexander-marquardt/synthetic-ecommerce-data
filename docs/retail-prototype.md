@@ -170,6 +170,9 @@ Goga Cola and Schlepsi Cola, two made-up cola brands in the soft drinks (#1462):
 Soups, dips and sandwiches, the three largest gaps against Open Food Facts (#1517):
 [retail-prototype/lunch-gaps-1517.md](retail-prototype/lunch-gaps-1517.md).
 
+Pies beside Cakes, apple pies among them, so `apple pie` names two categories (#1460):
+[retail-prototype/pies-1460.md](retail-prototype/pies-1460.md).
+
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short
 of its budget. The tier adds range names (`grocery_rows.TIER_LINES`) and new invented brands per

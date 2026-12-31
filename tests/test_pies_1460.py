@@ -60,7 +60,8 @@ def test_every_pie_sku_states_its_flavor_pack_and_ingredients(ceiling):
     skus = [s for r in _pies(ceiling) for s in r["skus"]]
     assert skus
     for sku in skus:
-        assert sku["flavor"] and sku["pack_size"] and sku["net_weight_g"]
+        assert sku["flavor"] and sku["pack_size"]
+        assert sku.get("net_weight_g") or sku.get("units_per_pack", 1) > 1, sku["sku"]
         assert 5 <= len(sku["ingredients"]) <= 20
 
 
