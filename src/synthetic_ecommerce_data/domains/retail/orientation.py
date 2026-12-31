@@ -49,7 +49,7 @@ import re
 from typing import Any
 
 from synthetic_ecommerce_data.core.drawing import product_look
-from synthetic_ecommerce_data.domains.retail import orientations, pack_copies
+from synthetic_ecommerce_data.domains.retail import boxed_looks, orientations, pack_copies
 
 _SETS: tuple[str, ...] = ("ANY", "SLIGHT", "UPRIGHT", "LEVEL")
 
@@ -158,9 +158,12 @@ def level_because(rec: dict[str, Any]) -> str | None:
     """Why product ``rec`` is drawn level whatever its shape, or ``None``: ``"pack"`` when any of
     its SKUs is a pack of several items (#884), ``"category"`` when its category is under
     :data:`NEVER_TILT`, ``"size"`` when it states a height or length over :data:`MAX_TILT_CM`
-    (#1101)."""
+    (#1101), ``"stands"`` when it has a look of :mod:`boxed_looks`, which is drawn standing on its
+    base (#1195)."""
     if any(pack_copies.count(rec, sku) > 1 for sku in rec.get("skus", ())):
         return "pack"
+    if boxed_looks.look(rec) is not None:
+        return "stands"
     path = tuple(rec.get("category_path", ()))
     if any(path[: len(prefix)] == prefix for prefix in NEVER_TILT):
         return "category"

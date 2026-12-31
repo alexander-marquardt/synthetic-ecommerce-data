@@ -39,6 +39,7 @@ from synthetic_ecommerce_data.core.merchandising import blend, log_signal, merch
 from synthetic_ecommerce_data.core.variant_axes import profile, variant_axes
 from synthetic_ecommerce_data.domains.retail import (
     attribute_cleanup,
+    boxed_looks,
     chocolate_brands,
     colorwords,
     facet_leaves,
@@ -259,6 +260,7 @@ def drawing_spec(rec: dict, sku: dict) -> dict:
     own |= pack_copies.pile_count(rec, sku)
     own |= lipstick_looks.params(rec) | pack_looks.params(rec) | chocolate_brands.params(rec)
     own |= snack_packs.params(rec) | textured_looks.params(rec)
+    own |= boxed_looks.params(rec, sku)
     if own:
         spec["params"] = own
     shrink = pack_scale.factor(rec, sku)  # the pack's size within its line (gen#543)
