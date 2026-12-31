@@ -65,7 +65,7 @@ NAMED = frozenset(
     }
 )  # fmt: skip
 _PACK = re.compile(r"\bpack of (\d+)\b", re.IGNORECASE)
-_WEIGHT = re.compile(r"\b(\d+) ?(kg|g)\b|\b(one) (kilogram)\b", re.IGNORECASE)
+_WEIGHT = re.compile(r"\b(\d+) ?(kg|g)\b")
 #: What a socket set's description counts -> the param its drawing reads.
 PIECES = {
     "metric": r"(\d+) metric sockets?",
@@ -102,10 +102,8 @@ def weight(rec: dict[str, Any], sku: dict[str, Any]) -> str:
         grams = rec.get("unit_size")
     if grams:
         return f"{grams / 1000:g} kg" if grams >= 1000 else f"{grams:g} g"
-    stated = _WEIGHT.search(_text(rec))
-    if stated is None:
-        return ""
-    return "1 kg" if stated[3] else f"{stated[1]} {stated[2]}"
+    stated = _WEIGHT.search(_text(rec).replace("one kilogram", "1 kg"))
+    return f"{stated[1]} {stated[2]}" if stated else ""
 
 
 def _named(rec: dict[str, Any]) -> str:
