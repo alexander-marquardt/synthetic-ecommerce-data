@@ -826,6 +826,7 @@
 "hose_clamps": {"style": "technical", "how": "rule: 100% of products bought on specification", "domain": "industrial"},
 "household_tool_sets": {"style": "technical", "how": "rule: 100% of products bought on specification", "domain": "industrial"},
 "induction_heaters": {"style": "technical", "how": "rule: 100% of products bought on specification", "domain": "industrial"},
+"insulated_work_gloves": {"style": "realistic", "how": "override: gloves are worn, so chosen by looking (#1521)", "domain": "industrial"},
 "key_stock": {"style": "technical", "how": "rule: 100% of products bought on specification", "domain": "industrial"},
 "keyed_padlocks": {"style": "technical", "how": "rule: 100% of products bought on specification", "domain": "industrial"},
 "kit_assortment": {"style": "technical", "how": "rule: 100% of products bought on specification", "domain": "industrial"},
@@ -915,6 +916,7 @@
 "wedge_anchors": {"style": "technical", "how": "rule: 100% of products bought on specification", "domain": "industrial"},
 "wheel_depressed_center": {"style": "technical", "how": "rule: 100% of products bought on specification", "domain": "industrial"},
 "wheel_mandrels": {"style": "technical", "how": "rule: 100% of products bought on specification", "domain": "industrial"},
+"work_gloves": {"style": "realistic", "how": "override: gloves are worn, so chosen by looking (#1521)", "domain": "industrial"},
 "wrench_organizers": {"style": "technical", "how": "rule: 100% of products bought on specification", "domain": "industrial"},
 "zerk_grease_fittings": {"style": "technical", "how": "rule: 100% of products bought on specification", "domain": "industrial"}
 }

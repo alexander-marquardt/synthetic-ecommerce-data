@@ -763,7 +763,8 @@ drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet fi
 protective glasses among it, is filed under `Eyewear` too:
 [eyewear-1520.md](retail-prototype/eyewear-1520.md). A leather gardening glove is filed at
 `Garden > Garden tools > Gardening gloves` and at `Workshop & safety > Safety > Hand protection > Work gloves`
-([gloves-sections-1521](retail-prototype/gloves-sections-1521.md)). The retail loader in
+([gloves-sections-1521](retail-prototype/gloves-sections-1521.md)); two kinds of industrial glove are
+filed in a retail section too ([work-gloves-1521](industrial-types/work-gloves-1521.md)). The retail loader in
 `elastic/prism-retail-and-industrial` builds `category_path_joined` as the same union
 (elastic/prism-retail-and-industrial-old#772).
 
