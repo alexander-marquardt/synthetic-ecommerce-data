@@ -52,7 +52,20 @@ FORMS = {
 }
 FLOOR = 0.50
 #: The named exceptions, keyed by (shape, form), each held at its measured floor (#1202).
-FLOORS: dict[tuple[str, str], float] = {}
+#: A road saddle is about twice as long as it is wide: drawn from above as tall as the product
+#: area, it covers 43%. A rod and a club are long and thin: laid across the diagonal, a rod's
+#: grips at five times their true thickness, they cover 6% to 7% and 10% to 15%.
+FLOORS = {
+    ("bike_saddle", "road"): 0.42,
+    ("fishing_rod", "spinning"): 0.065,
+    ("fishing_rod", "casting"): 0.065,
+    ("fishing_rod", "fly"): 0.055,
+    ("golf_club", "driver"): 0.15,
+    ("golf_club", "fairway wood"): 0.115,
+    ("golf_club", "7 iron"): 0.10,
+    ("golf_club", "sand wedge"): 0.115,
+    ("golf_club", "putter"): 0.10,
+}
 
 
 def _templates(pair: tuple[str, str]) -> list[dict]:
@@ -86,6 +99,7 @@ def test_every_sku_fills_its_floor_textured_with_a_highlight_and_a_shadow(pair):
 
 
 def test_every_named_exception_is_a_form_the_test_holds_and_under_the_floor():
+    assert FLOORS
     for (shape, form), floor in FLOORS.items():
         assert form in FORMS[shape][1], (shape, form)
         assert floor < FLOOR, (shape, form, floor)
