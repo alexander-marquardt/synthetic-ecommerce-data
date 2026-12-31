@@ -9,7 +9,8 @@ product area.
 
 Some forms keep a named floor under half, each a thin product drawn as large as the frame holds:
 a furled umbrella is a slim rod laid diagonally, and a chain, a beaded or a charm bracelet and a
-chain necklace are open loops of links or beads, so the paper shows through the middle."""
+pendant, a chain or a layered necklace are open loops of links or beads, so the paper shows
+through the middle."""
 
 from __future__ import annotations
 
@@ -55,7 +56,15 @@ FEWEST = {
 }
 FLOOR = 0.50
 #: (shape, form value) -> its named floor: its measured least share less a margin under 0.01.
-FLOORS: dict[tuple[str, str], float] = {}
+FLOORS = {
+    ("umbrella", "closed"): 0.18,
+    ("necklace", "pendant"): 0.14,
+    ("necklace", "chain"): 0.12,
+    ("necklace", "layered"): 0.15,
+    ("bracelet", "chain"): 0.10,
+    ("bracelet", "beaded"): 0.30,
+    ("bracelet", "charm"): 0.13,
+}
 #: Each form a shape draws: its params and the values each takes.
 FORMS: dict[str, dict[str, tuple[str, ...]]] = {
     "handbag": {

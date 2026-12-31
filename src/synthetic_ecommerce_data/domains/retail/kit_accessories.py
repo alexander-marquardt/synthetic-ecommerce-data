@@ -558,7 +558,10 @@ def _links(pts: list[tuple[float, float]], size: float, paint: str) -> list[str]
         cx, cy, deg = (x0 + x1) / 2, (y0 + y1) / 2, math.degrees(math.atan2(y1 - y0, x1 - x0))
         half = math.hypot(x1 - x0, y1 - y0) * 0.66
         if i % 2:
-            out.append(_path(_oval(cx, cy, half, size * 0.2, deg), _shade(paint, 0.25), 1.4))
+            # A dark wash over the metal, not a solid shade: a grey metal (silver, steel) has
+            # no hue for a solid shade to be read as its shadow (picture_fill_1129.tone).
+            edge = _oval(cx, cy, half, size * 0.2, deg)
+            out += [_path(edge, paint, 1.4), f'<path d="{edge}" fill="#000000" fill-opacity=".25"/>']
         else:
             face = _tint(paint, 0.3) if i % 4 else paint
             out += [_path(_oval(cx, cy, half, size / 2, deg), face, 1.6),
@@ -572,7 +575,7 @@ def _links(pts: list[tuple[float, float]], size: float, paint: str) -> list[str]
 def _bead(x: float, y: float, r: float, paint: str) -> list[str]:
     """A round bead lit from the upper left: a shaded rim, its face and a glint."""
     return [_circle(x, y, r, _shade(paint, 0.3), 1.6),
-            f'<circle cx="{x - r * 0.1:.1f}" cy="{y - r * 0.1:.1f}" r="{r * 0.82:.1f}" fill="{paint}"/>',
+            f'<circle cx="{x - r * 0.1:.1f}" cy="{y - r * 0.1:.1f}" r="{r * 0.78:.1f}" fill="{paint}"/>',
             f'<path d="M{x + r * 0.7:.1f},{y - r * 0.4:.1f} A{r * 0.8:.1f},{r * 0.8:.1f} 0 0 1 {x - r * 0.4:.1f},{y + r * 0.7:.1f} Z" fill="#000000" fill-opacity=".18"/>',
             f'<circle cx="{x - r * 0.38:.1f}" cy="{y - r * 0.38:.1f}" r="{r * 0.22:.1f}" fill="#ffffff" fill-opacity=".7"/>']  # fmt: skip
 
@@ -600,13 +603,13 @@ def necklace(
                 _group(
                     "chain",
                     _links(
-                        _ring_pts(200, 140 + 24 * i, 120 + 24 * i, 96 + 34 * i, 34 + 6 * i),
+                        _ring_pts(200, 148 + 20 * i, 124 + 18 * i, 96 + 24 * i, 34 + 6 * i),
                         22,
                         paint,
                     ),
                 )
             )
-        out += _bead(200, 140 + 24 * (n - 1) + 96 + 34 * (n - 1) + 6, 18, paint)
+        out += _bead(200, 148 + 20 * (n - 1) + 96 + 24 * (n - 1) + 6, 18, paint)
         out += [_rect(186, 30, 28, 22, HARDWARE, 6, 1.6)]
     else:
         heavy = k == "chain"
