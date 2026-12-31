@@ -59,7 +59,7 @@ LEVEL = frozenset({"bulb pot", "bulb tin", "daisy pot", "snowflake trio"})
 COUNTED = frozenset({"bulb net", "bulb sack", "bulb tin"})
 #: The scale the shortest tree is drawn at (:data:`textured_looks.BOTTOMS`), where the tallest is
 #: drawn at ``size_ladder.TOP``, 0.90.
-BOTTOMS = {"cut tree": 0.88, "pot-grown tree": 0.88, "tree in a stand": 0.88}
+BOTTOMS = {"cut tree": 0.86, "pot-grown tree": 0.86, "tree in a stand": 0.86}
 #: The fact of a record each look shows, as (its key, the drawing's param).
 FACTS = {
     own: fact
