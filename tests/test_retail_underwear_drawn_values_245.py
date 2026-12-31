@@ -252,6 +252,7 @@ def _forms() -> dict[str, tuple[str, dict[str, str], str]]:
     for fabric in ("satin", "fleece", "waffle", "towelling"):
         add("dressing_gown", {"fabric": fabric})
     add("dressing_gown", {}, "hem")
+    add("dressing_gown", {"style": "poncho", "fabric": "towelling"})
     for shape, params in (
         ("dressing_gown", {"hood": "yes", "belt": "no"}),
         ("shapewear", {"type": "high_waisted_brief"}),
@@ -318,3 +319,57 @@ def test_a_pack_of_two_turns_each_way_by_half_a_step() -> None:
     fan = pack_copies.FANS["knickers"]
     assert pack_copies.turns(2, fan) == [-fan.step / 2, fan.step / 2]
     assert pack_copies.turns(7, fan)[-1] == fan.sweep / 2
+
+
+def _outline(shape: str, params: dict[str, str]) -> tuple[float, float, float, float]:
+    """(x0, y0, x1, y1) of the points of the paths a garment's cloth is painted on."""
+    fill = FILLS["red"]
+    drawn = "".join(kit._drawn(kit.shapes()[shape], fill.base, fill, None, params))
+    cloth = re.findall(rf'<path d="([^"]+)" fill="{fill.base}"', drawn)
+    assert cloth
+    points = [
+        (float(x), float(y)) for d in cloth for x, y in re.findall(r"(-?[\d.]+),(-?[\d.]+)", d)
+    ]
+    xs, ys = zip(*points, strict=True)
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+@pytest.mark.parametrize(
+    ("shape", "params", "least"),
+    [
+        ("tights", {}, 1.6),  # feet turned out; the legs themselves are over three waists long
+        ("slip", {"length": "mini"}, 1.1),
+        ("slip", {"length": "midi"}, 1.3),
+        ("slip", {"length": "full"}, 1.5),
+        ("shapewear", {"type": "bodysuit"}, 1.4),
+        ("shapewear", {"type": "bra_friendly"}, 1.4),
+    ],
+    ids=lambda v: str(v),
+)
+def test_a_long_garment_is_never_squashed_to_fill_the_sheet(
+    shape: str, params: dict[str, str], least: float
+) -> None:
+    x0, y0, x1, y1 = _outline(shape, params)
+    assert (y1 - y0) / (x1 - x0) >= least
+
+
+def _markup(params: dict[str, str]) -> str:
+    fill = FILLS["pale"]
+    return "".join(kit._drawn(kit.shapes()["dressing_gown"], fill.base, fill, None, params))
+
+
+def test_a_hood_is_up_and_a_poncho_has_one_but_no_sleeves_and_no_belt() -> None:
+    hooded, plain = _markup({"hood": "yes"}), _markup({"hood": "no"})
+    poncho = _markup({"hood": "yes", "belt": "no", "style": "poncho"})
+    assert [m.count('<g class="hood">') for m in (hooded, plain, poncho)] == [1, 0, 1]
+    assert [m.count('<g class="sleeve">') for m in (hooded, plain, poncho)] == [2, 2, 0]
+    assert 'class="belt"' in hooded and 'class="belt"' not in poncho
+    # the hood stands above the shoulders, where the body of the gown begins
+    body = re.search(r"</g><path[^>]*>.*?<path d=\"M[\d.]+,(\d+) L", hooded)
+    assert body and int(body[1]) >= 100
+
+
+def test_only_a_gown_that_says_it_is_a_poncho_is_drawn_as_one() -> None:
+    gown = {"product_type": "Dressing Gown", "drawing": {"shape": "dressing_gown"}}
+    assert underwear_looks.params(gown | {"title": "Kids Towel Poncho"}) == {"style": "poncho"}
+    assert underwear_looks.params(gown | {"title": "Kids Towel Robe"}) == {}
