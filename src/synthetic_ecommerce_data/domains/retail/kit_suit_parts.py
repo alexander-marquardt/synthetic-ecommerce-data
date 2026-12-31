@@ -48,9 +48,6 @@ class Lay(NamedTuple):
                 out.append(tok)
         return " ".join(out)
 
-    def both(self, path: str) -> tuple[str, str]:
-        return self.d(path), self.d(path, flip=True)
-
     def poly(self, points: Iterable[Point], close: bool = True) -> str:
         """The outline through ``points``."""
         on = [self.at(*p) for p in points]

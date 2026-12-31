@@ -67,8 +67,12 @@ JACKETS = {
     "tailored": Cut(26.2, 23.4, 26.6),
     "regular": Cut(27.6, 25.6, 28.2),
 }
+#: The cut of a woman's jacket: a nipped waist over a wider hem.
+WOMENS = Cut(24.0, 20.4, 25.2, 69.0, 20.6)
 #: fit -> how wide one trouser leg is at the knee and at the hem, in cm.
 LEGS = {"slim": (19.5, 16.5), "tailored": (21.8, 19.5), "regular": (24.0, 22.5)}
+#: The same, of a woman's trouser suit.
+WOMENS_LEGS = {"slim": (18.0, 15.0), "straight": (22.0, 21.0), "wide": (26.5, 30.0)}
 
 
 def lining_color(base: str) -> str:
@@ -586,18 +590,31 @@ def dinner_suit(
     """A dinner jacket laid over the left of its trousers: satin lapels, jetted pockets, one
     covered button and a braid down each leg."""
     fit = fit if fit in JACKETS else "regular"
-    lay, legs = suit_lays(JACKETS[fit], leg(*LEGS[fit]))
+    lay, legs = suit_lays(leg(*LEGS[fit]))
     worn = trousers(legs, paint, fill, cloth, leg(*LEGS[fit]), stripe=True)
     top = jacket(lay, paint, fill, cloth, JACKETS[fit], lapel if lapel == "peak" else "shawl", "1", satin=True)  # fmt: skip
     return [
         parts.defs(cloth, "satin"),
-        ellipse(270, 360, 70, 7),
+        suit_ground(),
         group("side-stripe", *worn),
         group(f"fit-{fit}", *top),
     ]
 
 
-def suit_lays(cut: Cut, legs: Leg, under: float = 13.0) -> tuple[Lay, Lay]:
+def suit_ground() -> str:
+    """The shadow under a suit, which ``ground_shadow`` fits to what stands on it."""
+    return ellipse(270, 360, 70, 7)
+
+
+def set_lays() -> tuple[Lay, Lay, Lay]:
+    """Where a three piece suit's jacket, trousers and waistcoat lie: smaller than a two piece
+    one, to leave room for the waistcoat below the jacket."""
+    k = (BOX[3] - BOX[1]) / 126
+    top = Lay(BOX[0] + 37.2 * k, BOX[1] + 4 * k, k)
+    return top, Lay(BOX[2] - 26.8 * k, BOX[1] + 10 * k, k), Lay(top.x + 14 * k, BOX[3] - 65 * k, k)
+
+
+def suit_lays(legs: Leg, under: float = 13.0) -> tuple[Lay, Lay]:
     """Where a jacket and its trousers lie at one scale: the jacket at the upper left, its sleeve
     ``under`` cm over the trousers at the right."""
     wide = max(u for _, u in legs.outer)

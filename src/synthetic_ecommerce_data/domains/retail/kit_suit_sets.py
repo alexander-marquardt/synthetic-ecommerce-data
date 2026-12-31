@@ -20,17 +20,18 @@ painted in the record's fill and prints no size.
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail import kit_suit_parts as parts
-from synthetic_ecommerce_data.domains.retail.ground_shadow import ellipse
 from synthetic_ecommerce_data.domains.retail.kit import Fill, register
 from synthetic_ecommerce_data.domains.retail.kit_suit_parts import Lay, group
 from synthetic_ecommerce_data.domains.retail.kit_suits import (
-    BOX,
     JACKETS,
     LEGS,
     VESTS,
-    Cut,
+    WOMENS,
+    WOMENS_LEGS,
     jacket,
     leg,
+    set_lays,
+    suit_ground,
     suit_lays,
     trousers,
     vest,
@@ -42,10 +43,6 @@ STYLES = {
     "double": ("peak", "double"),
     "collarless": ("none", "collarless"),
 }
-#: The cut of a woman's jacket: a nipped waist over a wider hem.
-WOMENS = Cut(24.0, 20.4, 25.2, 69.0, 20.6)
-#: fit -> how wide one leg of a trouser suit is at the knee and at the hem, in cm.
-WOMENS_LEGS = {"slim": (18.0, 15.0), "straight": (22.0, 21.0), "wide": (26.5, 30.0)}
 
 
 def trouser_suit(
@@ -59,10 +56,10 @@ def trouser_suit(
     style = jacket if jacket in STYLES else "single"
     fit = fit if fit in WOMENS_LEGS else "straight"
     legs = leg(*WOMENS_LEGS[fit])
-    top, bottom = suit_lays(WOMENS, legs)
+    top, bottom = suit_lays(legs)
     return [
         parts.defs(cloth, "satin"),
-        ellipse(270, 360, 70, 7),
+        suit_ground(),
         group("piece", group(f"legfit-{fit}", *trousers(bottom, paint, fill, cloth, legs))),
         group("piece", group(f"jacket-{style}", *_jacket(top, paint, fill, cloth, style))),
     ]
@@ -82,21 +79,16 @@ def boys_suit(
 ) -> list[str]:
     fit = fit if fit in ("slim", "regular") else "regular"
     legs = leg(*LEGS[fit])
-    top, bottom = suit_lays(JACKETS[fit], legs)
     three = pieces == "3"
-    if three:  # smaller, to leave room for the waistcoat under the jacket
-        k = (BOX[3] - BOX[1]) / 126
-        top = Lay(BOX[0] + 37.2 * k, BOX[1] + 4 * k, k)
-        bottom = Lay(BOX[2] - 26.8 * k, BOX[1] + 10 * k, k)
+    top, bottom, below = set_lays() if three else (*suit_lays(legs), None)
     out = [
         group("piece", group(f"fit-{fit}", *trousers(bottom, paint, fill, cloth, legs))),
         group("piece", *jacket(top, paint, fill, cloth, JACKETS[fit])),
     ]
-    if three:
-        lay = Lay(top.x + 14 * top.k, BOX[3] - 65 * top.k, top.k)
-        out.append(group("piece", *vest(lay, paint, fill, cloth, VESTS[fit], 5)))
+    if below:
+        out.append(group("piece", *vest(below, paint, fill, cloth, VESTS[fit], 5)))
     own = group(f"pieces-{len(out)}", *out)
-    return [parts.defs(cloth, "satin"), ellipse(250, 360, 90, 7), own]
+    return [parts.defs(cloth, "satin"), suit_ground(), own]
 
 
 SHAPES = {"trouser_suit": trouser_suit, "boys_suit": boys_suit}

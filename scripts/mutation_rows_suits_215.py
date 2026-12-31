@@ -112,7 +112,7 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     ),
     (
         'a wide trouser leg is drawn as a straight one',
-        'kit_suit_sets.py',
+        'kit_suits.py',
         '"wide": (26.5, 30.0)',
         '"wide": (22.0, 21.0)',
         'tests/test_retail_suit_sets_215.py -k geometry_not_only_the_stamp',

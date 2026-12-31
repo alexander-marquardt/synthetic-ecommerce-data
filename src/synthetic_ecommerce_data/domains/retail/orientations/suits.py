@@ -2,7 +2,6 @@
 
 SLIGHT: tuple[str, ...] = (
     "dinner_suit",
-    "formal_accessory",
     "suit_jacket",
     "suit_trousers",
     "waistcoat",

@@ -36,7 +36,7 @@ CASES = [
     *[("dinner_suit", {"fit": f, "lapel": lp}) for f, lp in itertools.product(
         kit_suits.FITS, ("peak", "shawl"))],
     *[("trouser_suit", {"jacket": j, "fit": f}) for j, f in itertools.product(
-        kit_suit_sets.STYLES, kit_suit_sets.WOMENS_LEGS)],
+        kit_suit_sets.STYLES, kit_suits.WOMENS_LEGS)],
     *[("boys_suit", {"pieces": n, "fit": f}) for n, f in itertools.product(
         "23", ("slim", "regular"))],
     *[("formal_accessory", {"item": i}) for i in kit_formal_accessories.DRAWN],
@@ -125,6 +125,7 @@ def test_every_cloth_a_record_can_name_is_woven_and_every_weave_can_be_named():
 
 @pytest.mark.parametrize("cloth", parts.CLOTHS)
 def test_each_cloth_is_laid_over_every_shape_and_defined_once(cloth):
+    assert len(SHAPES) == 7
     for shape in SHAPES:
         svg = _draw(shape, cloth=cloth)
         assert svg.count(f'<pattern id="suit-{cloth}"') == 1, shape
@@ -143,6 +144,31 @@ def test_a_dark_cloth_is_edged_with_light_and_a_pale_one_is_not():
     assert parts.horn(WHITE) < WHITE and parts.horn(BLACK) > BLACK
 
 
+def test_a_lay_puts_centimeters_on_the_sheet():
+    lay = parts.Lay(100, 10, 2)
+    assert lay.d("M1,2 Q-3,4 5,6 Z") == "M102.0,14.0 Q94.0,18.0 110.0,22.0 Z"
+    assert lay.d("M1,2", flip=True) == "M98.0,14.0"
+    assert lay.poly([(0, 0), (1, 1)]) == "M100.0,10.0 L102.0,12.0 Z"
+    assert lay.poly([(0, 0), (1, 1)], close=False) == "M100.0,10.0 L102.0,12.0"
+    assert ' d="M102.6,13.8"' in parts.shade_under(lay, "M1,1")
+
+
+@pytest.mark.parametrize(("shape", "params"), CASES, ids=str)
+def test_every_path_starts_where_it_is_put(shape, params):
+    drawn = re.findall(r' d="([^"]*)"', _draw(shape, **params))
+    assert len(drawn) > 10
+    assert all(d.startswith("M") and "None" not in d for d in drawn)
+
+
+@pytest.mark.parametrize(
+    ("shape", "params", "arms"),
+    [("suit_jacket", {}, 2), ("waistcoat", {}, 0), ("suit_trousers", {}, 0),
+     ("formal_accessory", {"item": "bow_tie"}, 1), ("formal_accessory", {"item": "tie"}, 0)],
+)  # fmt: skip
+def test_only_a_sleeve_and_a_knot_are_lit_as_round(shape, params, arms):
+    assert _draw(shape, cloth="twill", **params).count('fill="url(#arm-twill)"') == arms
+
+
 # --- the jacket -----------------------------------------------------------------------------
 
 
@@ -157,6 +183,7 @@ def test_a_jacket_keeps_a_jackets_proportions(fit):
 
 def test_each_lapel_is_its_own_cut():
     tips = {}
+    assert len(kit_suits.LAPELS) == 3
     for lapel in kit_suits.LAPELS:
         right = _group(_draw("suit_jacket", lapel=lapel), f"lapel-{lapel}", 1)
         tips[lapel] = _box(right, GREY)
@@ -184,7 +211,7 @@ def test_a_jacket_has_two_hip_pockets_and_a_chest_welt():
 # --- the trousers ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("fit", kit_suit_sets.WOMENS_LEGS)
+@pytest.mark.parametrize("fit", kit_suits.WOMENS_LEGS)
 def test_trousers_at_full_length_are_long_and_narrow(fit):
     svg = _group(_draw("trouser_suit", fit=fit), f"legfit-{fit}")
     wide, high = _size(_box(svg, GREY))
@@ -225,6 +252,7 @@ def test_the_fold_keeps_the_length_of_the_leg():
     assert min(kit_suits._past(p) for p in turned) > -1e-6
     cut = kit_suits.leg(20, 18)
     at = {side: kit_suits._fold_at(cut, side) for side in (-1, 1)}
+    assert set(at) == {-1, 1}
     for side, v in at.items():
         assert kit_suits._past((side * cut.crease(v), v)) == pytest.approx(0, abs=1e-3)
     assert at[-1] < at[1], "the fold leans down to the right"
@@ -323,6 +351,29 @@ def test_braces_have_three_clips_two_slides_and_a_leather_back():
     assert _marks(svg, "slide") == 2
     assert _group(svg, "clips").count(' stroke-dasharray="3 2"') == 3
     assert svg.count(f'fill="{kit_formal_accessories.LEATHER}"') == 1
+
+
+def test_a_brace_bends_up_at_the_top_and_down_at_the_foot():
+    box = _box(_draw("formal_accessory", item="braces"), GREY)
+    assert box[1] < 35 and box[3] > 355
+
+
+@pytest.mark.parametrize("item", ["tie", "cummerbund"])
+def test_the_inside_of_a_dark_accessory_is_lighter_and_of_a_pale_one_darker(item):
+    share = 0.3 if item == "tie" else 0.16
+    dark, pale = (_draw("formal_accessory", c, item=item) for c in (BLACK, WHITE))
+    assert f'"{kit._tint(BLACK, share)}"' in dark
+    assert f'"{kit._shade(WHITE, 0.3)}"' in pale
+
+
+def test_the_wings_behind_a_bow_are_in_its_shade():
+    svg = _draw("formal_accessory", item="bow_tie")
+    cloth = set(re.findall(rf'<path d="([^"]*)" fill="{GREY}"', svg))
+    shaded = [d for d in re.findall(r'<path d="([^"]*)" fill="#000000"', svg) if d in cloth]
+    assert len(shaded) == 2
+    for d in shaded:  # behind, a wing is short of the front one's edge
+        xs = [x for x, _ in details._coords(d)]
+        assert min(xs) > 30 and max(xs) < 370
 
 
 def test_each_accessory_is_drawn_as_itself():

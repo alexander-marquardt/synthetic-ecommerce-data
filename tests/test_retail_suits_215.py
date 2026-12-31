@@ -1,6 +1,6 @@
 """Retail suits and tailoring (gen#215): the Mens tailoring types, each drawn as its own shape.
 
-``mens_depth_rows`` holds the rows and ``kit_suits`` draws them. These checks hold what the issue
+``mens_depth_rows`` holds the rows; the tailoring kits draw them. These checks hold what the issue
 asks for: every type has at least three invented brands and three styles, each key attribute is a
 structured entry (not only a word in the title), each style draws as its own shape with the params
 its record states, the six main colors are offered, and a jacket, trousers and waistcoat of one
