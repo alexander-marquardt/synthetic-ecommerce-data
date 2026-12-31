@@ -26,6 +26,13 @@ nappy_caddy         an open carry tote with dividers and a handle        compart
 nursery_storage     a fabric basket, a cube bin or a hanging organizer   kind
 ==================  ===================================================  ===========================
 
+Every drawing but the changing mat's fills half the product area, lit and shaded (gen#1203):
+``_fitted`` measures it, hood, mitts and sleeves included, and scales it to :data:`FRAME`, on a
+ground shadow as wide as it is (the hanging organizer has none), and ``_lit`` lights a mirrored
+part's left half and shades its right. The cube bin and the blankets are drawn to the frame's size directly.
+``tests/test_baby_fill_1203.py`` holds every SKU and every param combination to the floor;
+``docs/retail-prototype/baby-fill-1203.md`` has the before and after.
+
 A drawing never prints a size or a pack count: a style's sizes and packs share one image per
 colorway. Every param is a string with a default, so each shape also draws bare. What a row
 states and the drawing can count is drawn as that many marked groups, which
