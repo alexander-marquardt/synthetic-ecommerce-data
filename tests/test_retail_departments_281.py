@@ -30,8 +30,9 @@ from synthetic_ecommerce_data.domains.retail import (
 #: takes: core's closed list (``core/departments.py``, slice 3 of the 2026-10-28 ruling on #125).
 DEPARTMENTS = frozenset(departments.RETAIL)
 #: The departments that hold only further paths (``category_paths``): each product there keeps
-#: its own department as its primary path (Eyewear, gen#1520, until its own glasses land).
-FILED_ONLY = frozenset({"Eyewear"})
+#: its own department as its primary path. None since the prescription and reading glasses made
+#: Eyewear a primary place (gen#1520, slice 3).
+FILED_ONLY: frozenset[str] = frozenset()
 #: The departments a primary ``category_path`` starts at.
 PRIMARY = DEPARTMENTS - FILED_ONLY
 #: Every department a retail product is filed under: the store's own, and the industrial one that
