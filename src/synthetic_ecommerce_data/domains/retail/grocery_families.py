@@ -99,6 +99,11 @@ def _o(name: str, hex_: str, origin: str) -> F:
     return F(name, hex_, "", None, (("origin", "Origin", origin),))
 
 
+def _pepper(name: str, hex_: str, origin: str, color: str = "") -> F:
+    """One pepper variety: its origin and, unless it is a mixed pack, the one color it is (#1512)."""
+    return F(name, hex_, "", None, (("origin", "Origin", origin), *([("color", "Color", color)] if color else [])))
+
+
 _HOME_SCENTS = (
     F("Lemon", "#f2d14b"), F("Orange", "#f2a14b"), F("Pine", "#3f7a4a"), F("Lavender", "#9a7ab6"),
     F("Fresh Linen", "#cfe3ee"), F("Mint", "#3a8f6a"), F("Lime", "#9acd32"), F("Vanilla", "#f3e5ab"),
@@ -353,7 +358,7 @@ FAMILIES: tuple[Family, ...] = (
            ("250g", "500g"),
            (F("Sweet Peppers", "#c8312e"), F("Baby Spinach", "#3f7a3a"), F("Mint", "#3a8f6a"),
             F("Button Mushrooms", "#e8e4d8"), F("Green Beans", "#5a9a3a")),
-           _FRESH, 0.02, axis="variety"),
+           _FRESH, 0.02, axis="variety", children=(("Sweet Peppers", "Peppers"),)),  # #1512
     # Meat & Fish
     Family("MEA", _p("Meat & Fish", "Packaged Meat"), "{line} {flavor}", "Meat", "tray", "Meat", _C, "BC", 3.0,
            ("300g", "500g"),
@@ -834,6 +839,16 @@ FAMILIES: tuple[Family, ...] = (
     # The kinds Open Food Facts has and the store lacked (#1517), last on the depth stream.
     *LUNCH_FAMILIES,
     *COLD_DRINK_FAMILIES,
+    # Fresh peppers by color (#1512): a shopper's "green pepper" is the color filter, so each
+    # single-color pepper carries the catalog's own color value; a mixed pack carries none. They
+    # share the Peppers node VEG's Sweet Peppers file in. A stated count: nothing else moves.
+    Family("PEP", _p("Fruit & Vegetables", "Fresh Vegetables", "Peppers"), "{line} {flavor}", "Fresh Vegetables", "punnet",
+           "Veg", _C, "A", 1.2, ("3 pack", "500g"),
+           (_pepper("Green Peppers", "#5a9e2e", "Spain", "Green"), _pepper("Green Bell Peppers", "#4f932a", "Netherlands", "Green"),
+            _pepper("Red Peppers", "#c8312e", "Spain", "Red"), _pepper("Red Bell Peppers", "#b8282a", "Netherlands", "Red"),
+            _pepper("Yellow Peppers", "#f2d51c", "Spain", "Yellow"), _pepper("Yellow Bell Peppers", "#e8b422", "Netherlands", "Yellow"),
+            _pepper("Mixed Peppers", "#d9822b", "Spain")),
+           _FRESH, 0.0, item_g=160, axis="variety", depth=True, styles=42),
     # Pies beside Cakes (#1460), apple pies among them, so `apple pie` has two categories.
     *PIE_FAMILIES,
 )  # fmt: skip
