@@ -267,10 +267,10 @@ TEXTURE = {
         "kit_toys_learning:learning_toy Learning Toy",
         "kit_toys_learning:craft_tub Arts and Crafts Kit",
         "kit_toys_craft:craft_kit Arts and Crafts Kit",
-        "kit_toys:board_game Board Game",
+        "kit_toys_games:board_game Board Game",
         "kit_toys_play:card_game Card Game",
-        "kit_toys:jigsaw Jigsaw Puzzle",
-        "kit_toys:role_play Role Play Toy",
+        "kit_toys_games:jigsaw Jigsaw Puzzle",
+        "kit_toys_role_play:role_play Role Play Toy",
         "kit_toy_word_decoys:gift_card Gift Card",
     ],
     1549: [
