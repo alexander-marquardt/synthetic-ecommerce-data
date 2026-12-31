@@ -50,12 +50,12 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
         _ROOT,
     ),
     (
-        "a pack of markers is drawn as one marker",
-        "pack_copies.py",
-        'CARDED = frozenset({"cutlery_piece", "highlighter_pen", "marker", "pen", "pencil"})',
-        'CARDED = frozenset({"cutlery_piece", "highlighter_pen", "pen", "pencil"})',
+        "highlighters are sold in a pack of 5, which the group does not offer",
+        "type_specs/highlighter_pen.py",
+        "sizes=packs((4, four), (6, six))",
+        "sizes=packs((4, four), (5, six))",
         f"{_T} -k shows_the_count",
-        "every picture shows the count its SKU sells",
+        "every picture shows the count its SKU sells, in packs of 1, 4, 6, 8 and 20",
         _ROOT,
     ),
 ]
