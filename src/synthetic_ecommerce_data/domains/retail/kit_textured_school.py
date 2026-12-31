@@ -14,6 +14,7 @@ nothing is worn under it and nobody wears it.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import NamedTuple
 
 from synthetic_ecommerce_data.domains.retail import ground_shadow, pack_copies
@@ -310,7 +311,9 @@ def _front(lay: Lay, fill: Fill, fit: str, long: float, foot: float) -> str:
     return "".join(out) + "".join(_dim(lay.d(w), 0.13) for w in wrinkles)
 
 
-def _legs_end(lay: Lay, fill: Fill, fit: str, long: float, move: object, line: bool) -> str:
+def _legs_end(
+    lay: Lay, fill: Fill, fit: str, long: float, move: Callable[[Point], Point], line: bool
+) -> str:
     """Each leg's turned-up hem, ``move`` putting its points where the leg lies, and its crease
     where ``line`` asks for one."""
     hems, creases = [], []
@@ -1075,8 +1078,9 @@ def school_socks(
     socks = [_sock(paint, fill, height, first)]
     if not lone:
         socks.insert(0, _sock(paint, fill, height, other))
+    middle, foot = first.xy(74, SOCK_LEG[height] + 64)
     drawn = [
-        _ground(*reversed(first.xy(74, SOCK_LEG[height] + 64)), rx=50),
+        _ground(foot, middle, 50),
         _defs("knit"),
         _g(named, *socks),
     ]

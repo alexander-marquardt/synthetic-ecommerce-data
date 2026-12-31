@@ -63,7 +63,8 @@ def _measured(svg: bytes) -> pf.Measure:
 @pytest.mark.parametrize("category", FEWEST, ids=lambda c: c[0])
 def test_every_sku_is_textured_and_fills_half_the_product_area(category):
     recs = _records(*category)
-    short, checked = [], collections.Counter()
+    short: list[tuple] = []
+    checked: collections.Counter[int] = collections.Counter()
     for rec in recs:
         assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:

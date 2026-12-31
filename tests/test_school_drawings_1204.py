@@ -27,7 +27,7 @@ Box = tuple[float, float, float, float]
 
 def _draw(shape: str, color: str = GREY, detail: str | None = None, **params: str) -> str:
     fill = kit.Fill("solid", color, detail=(detail, RED) if detail else None)
-    return "".join(school.SHAPES[shape](color, fill, None, **params))
+    return "".join(kit._drawn(school.SHAPES[shape], color, fill, None, params))
 
 
 def _marks(svg: str, cls: str) -> int:
