@@ -26,14 +26,14 @@ PIE_FAMILIES: tuple[Family, ...] = (
             F("Dutch Apple Pie", "#c98a3a", "GM"), F("Apple & Cinnamon Lattice Pie", "#b8572e", "GE"),
             F("Cherry Pie", "#a8203a", "G"), F("Mince Pie", "#6a3a2a", "GM"),
             F("Lemon Meringue Pie", "#f2d14b", "GME"), F("Pecan Pie", "#8a5a30", "GMET")),
-           _BAKE, 0.0, item_g=60, may=((2, ""), (1, "T")), depth=True, styles=28),
+           _BAKE, 0.0, item_g=60, may=((2, ""), (1, "T")), depth=True, styles=28, in_turn=True),
     Family("SVP", _PIES, "{line} {flavor}", "Pie", "pie", "Pie", "chilled", "CD", 2.4,
            ("200g", "550g"),
            (F("Steak Pie", "#7a3a2a", "Gx"), F("Steak & Ale Pie", "#5a2a1a", "Gx"),
             F("Chicken & Mushroom Pie", "#d9c08a", "GMx"), F("Chicken & Leek Pie", "#c8d08a", "GMx"),
             F("Minced Beef & Onion Pie", "#8a4a2a", "Gx"), F("Cheese & Onion Pie", "#f2c14b", "GME"),
             F("Pork Pie", "#c8905a", "Gpx")),
-           _MEAL, 0.0, may=((3, ""), (1, "E")), depth=True, styles=24),
+           _MEAL, 0.0, may=((3, ""), (1, "E")), depth=True, styles=24, in_turn=True),
 )  # fmt: skip
 
 #: Each flavor's own recipe, in the form of ``grocery_ingredients.HEAD``.

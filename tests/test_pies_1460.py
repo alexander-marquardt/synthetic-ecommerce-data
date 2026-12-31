@@ -56,6 +56,14 @@ def test_pie_alone_names_sweet_and_savoury_pies(ceiling):
     assert storage == {"ambient", "chilled"}
 
 
+def test_every_pie_flavor_is_on_the_shelf(ceiling):
+    """The flavors are dealt in turn, so no flavor depends on the families built before the pies."""
+    held = {sku["flavor"] for r in _pies(ceiling) for sku in r["skus"]}
+    stated = {f.name for fam in grocery.FAMILIES if fam.code in COUNTS for f in fam.flavors}
+    assert stated
+    assert held == stated
+
+
 def test_every_pie_sku_states_its_flavor_pack_and_ingredients(ceiling):
     skus = [s for r in _pies(ceiling) for s in r["skus"]]
     assert skus
