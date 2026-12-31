@@ -267,6 +267,7 @@ def test_a_weave_lies_between_the_color_and_the_light():
     assert f'fill="{CAMEL}"' in color and 'class="part-hem"' in color
     assert 'fill="url(#weave-twill)"' in weave
     assert 'fill="url(#arm-light)"' in light
+    assert set(parts.WEAVES) == {"felt", "herringbone", "boucle", "twill", "denim"}
     for kind, (edge, strokes) in parts.WEAVES.items():
         pattern = parts.weave(kind)
         assert f'id="weave-{kind}"' in pattern and f'width="{edge}"' in pattern

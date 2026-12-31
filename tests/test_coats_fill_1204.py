@@ -51,7 +51,9 @@ def _records(ptype: str, shape: str) -> list[dict]:
 
 
 def _all() -> list[dict]:
-    return [r for category in FEWEST for r in _records(*category)]
+    found = [r for category in FEWEST for r in _records(*category)]
+    assert found, "no built template is a coat"
+    return found
 
 
 @functools.cache
