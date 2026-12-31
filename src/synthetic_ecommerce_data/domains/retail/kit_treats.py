@@ -55,9 +55,9 @@ def _swirl(icing: str) -> list[str]:
         "M-18,-101 Q-6,-118 -2,-140 M6,-100 Q18,-118 12,-140",
     )
     out = []
-    for tier, ridge in zip(tiers, ridges, strict=True):
+    for i, tier in enumerate(tiers):
         out += parts.rounded(tier, icing, 2.0)
-        out.append(_line(ridge, 2.4, ' stroke-opacity=".55"', _shade(icing, 0.36)))
+        out.append(_line(ridges[i], 2.4, ' stroke-opacity=".55"', _shade(icing, 0.36)))
     return [
         *out,
         _highlight("M-52,-66 Q-46,-76 -34,-78", 4, 0.7),
@@ -192,15 +192,14 @@ def _doughnut(dough: str, sugar: str) -> list[str]:
         "M-24,0 C-24,12 -13,22 0,22 C13,22 24,12 24,0 C24,-12 13,-22 0,-22 C-13,-22 -24,-12 -24,0 Z"
     )
     band = f"{parts.ellipse(0, 0, 80, 76)} M-72,0 C-72,38 -40,68 0,68 C40,68 72,38 72,0 C72,-38 40,-68 0,-68 C-40,-68 -72,-38 -72,0 Z"
-    grains, size = [], []
+    grains = []
     for i in range(150):
         r = 28 + 54 * math.sqrt((i + 0.5) / 150)
         a = i * 2.39996
         grains.append(f"M{r * math.cos(a):.1f},{r * 0.95 * math.sin(a):.1f} l.1,0")
-        size.append(i % 3)
     sugared = [
         _line(
-            " ".join(g for g, s in zip(grains, size, strict=True) if s == k),
+            " ".join(grains[k::3]),
             2.4 + 1.1 * k,
             ' stroke-opacity=".92"',
             sugar,

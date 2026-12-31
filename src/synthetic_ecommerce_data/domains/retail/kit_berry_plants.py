@@ -243,7 +243,6 @@ def berry_tower(paint: str, fill: Fill, label: str | None, variety: str = "") ->
         (0.0, parts.Stamp(_tuft(paint, 0, ((-16, 40), (18, 46))))),
     ]
     out += [tuft.defs for _, tuft in spots]
-    bodies, tufts = [], []
     for tier, (foot, rim, base, tall) in enumerate(tiers):
         top = foot - tall
         wall = f"M{200 - rim},{top} L{200 + rim},{top} Q{200 + rim - 4},{foot - 22} {200 + base},{foot} L{200 - base},{foot} Q{200 - rim + 4},{foot - 22} {200 - rim},{top} Z"
@@ -251,7 +250,7 @@ def berry_tower(paint: str, fill: Fill, label: str | None, variety: str = "") ->
             f"M{200 + rim * t:.0f},{top + 16} Q{200 + rim * t * 0.96:.0f},{foot - 24} {200 + base * t:.0f},{foot - 3}"
             for t in (-0.36, 0.36)
         )
-        bodies.append(
+        out.append(
             "".join(
                 [
                     _path(parts.ellipse(200, top - 6, rim - 12, 24), _shade(parts.LEAF, 0.55), 1.6),
@@ -261,7 +260,7 @@ def berry_tower(paint: str, fill: Fill, label: str | None, variety: str = "") ->
                         0.24,
                     ),
                     _line(lobes, 7, ' stroke-opacity=".22"', "#000000"),
-                    _highlight(lobes.replace("M", "M", 1), 1.6, 0.35),
+                    _highlight(lobes, 1.6, 0.35),
                     *parts.shaded(
                         pouch.box(200 - rim - 5, top - 4, 200 + rim + 5, top + 13, 6),
                         _tint(POT, 0.12),
@@ -271,11 +270,9 @@ def berry_tower(paint: str, fill: Fill, label: str | None, variety: str = "") ->
             )
         )
         scale = 1.02 - 0.06 * tier
-        tufts.append(
+        out.append(
             "".join(tuft.at(200 + rim * t, top + 2, scale, cls="plant") for t, tuft in spots)
         )
-    for body, plants in zip(bodies, tufts, strict=True):
-        out += [body, plants]
     return [*parts.fit(out, 0.86), *_named(variety, 326)]
 
 

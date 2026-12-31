@@ -45,4 +45,5 @@ The drawings are in `kit_treats`, `kit_tool_cases`, `kit_berry_plants` and `kit_
 
 `tests/test_treats_tools_plants_fill_1197.py` holds every SKU to 50%, a highlight and a shadow, and
 checks the looks, the counts, the varieties, the labels, the colors, the sheet's edge, the brand's
-logo and the bytes of the five motifs.
+logo and the bytes of the five motifs. `tests/test_treats_tools_plants_kits_1197.py` holds the bytes of
+each drawing at fixed colors.

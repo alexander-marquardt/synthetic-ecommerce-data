@@ -291,7 +291,7 @@ def mushroom_log(paint: str, fill: Fill, label: str | None, variety: str = "") -
         _path(body, bark, 3.0),
         _line(grain, 5, ' stroke-opacity=".4"', _shade(bark, 0.6)),
         _line(
-            grain.replace("M", "M", 1),
+            grain,
             1.8,
             ' stroke-dasharray="18 9" stroke-opacity=".8"',
             _tint(bark, 0.45),
