@@ -448,7 +448,7 @@ def pasta_box(
             _line(window, 2.4),
             _highlight(f"M{x + 156},{y + 28} L{x + 260},{y + 28}", 5, 0.4),
             *seal(brand, x + 38, y + 26, 36),
-            *say(_pasta_words(name, label, 28, ink, soft), x + 18, y + 42, 122, 62),
+            *say(_pasta_words(name, label, 28, ink, soft), x + 17, y + 42, 112, 62),
             *weight(size, x + 104, y + 24, 56, CREAM),
             *edges(x, y, w, h),
             *stage(322, 168)[1:],

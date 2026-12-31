@@ -59,7 +59,7 @@ DRAWN = {
     "Cereal": "baf31de6f9cbf33a",
     "Porridge": "e44cdee1b0ada541",
     "Free From Snack": "f8f2eb4e23d8dc47",
-    "Pasta": "e4bc43bea4885f42",
+    "Pasta": "b29b948ca720eae0",
     "Chips": "17289fee0d0aaeea",
     "Snack Bar": "6608c9ac5f19a3f6",
 }
