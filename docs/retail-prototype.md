@@ -311,7 +311,8 @@ shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
-([textured-looks-1559](retail-prototype/textured-looks-1559.md)), wall art, a painted canvas with a
+([textured-looks-1559](retail-prototype/textured-looks-1559.md)), each product sold as a pouch
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), wall art, a painted canvas with a
 shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
 cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers,
@@ -763,7 +764,8 @@ drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet fi
 protective glasses among it, is filed under `Eyewear` too:
 [eyewear-1520.md](retail-prototype/eyewear-1520.md). A leather gardening glove is filed at
 `Garden > Garden tools > Gardening gloves` and at `Workshop & safety > Safety > Hand protection > Work gloves`
-([gloves-sections-1521](retail-prototype/gloves-sections-1521.md)). The retail loader in
+([gloves-sections-1521](retail-prototype/gloves-sections-1521.md)); two kinds of industrial glove are
+filed in a retail section too ([work-gloves-1521](industrial-types/work-gloves-1521.md)). The retail loader in
 `elastic/prism-retail-and-industrial` builds `category_path_joined` as the same union
 (elastic/prism-retail-and-industrial-old#772).
 
