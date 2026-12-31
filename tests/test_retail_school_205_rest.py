@@ -25,6 +25,7 @@ from synthetic_ecommerce_data.domains.retail import (
     image_release,
     kit,
     kit_school,
+    kit_textured_school,
     main_colors,
     scale,
     size_ladder,
@@ -207,11 +208,7 @@ def test_a_long_sleeve_hangs_lower_than_a_short_one() -> None:
 
 
 def test_a_knee_sock_stands_taller_than_an_ankle_sock() -> None:
-    def tallest(height: str) -> float:
-        svg = _svg(shape="school_socks", height=height)
-        return float(re.search(r'class="rib"><path d="M\d+,(-?\d+)', svg).group(1))
-
-    assert tallest("knee") < tallest("ankle")
+    assert kit_textured_school.SOCK_LEG["ankle"] * 3 < kit_textured_school.SOCK_LEG["knee"]
 
 
 def test_a_sock_style_draws_the_height_it_states_and_only_tights_a_waistband() -> None:
@@ -235,7 +232,7 @@ def test_a_blazer_shows_two_buttons_and_a_badge_outline_only_when_badge_ready() 
         assert _count(svg, "button") == 2 and _count(svg, "chest-pocket") == 1, row.code
         ready = _attr(row, "badge_ready") == "Yes"
         assert _count(svg, "badge") == (1 if ready else 0), row.code
-    widths = {f: kit_school.BLAZER_HEM[f] for f in ("slim", "regular", "plus")}
+    widths = {f: kit_textured_school.BLAZER_HEM[f] for f in ("slim", "regular", "plus")}
     assert widths["slim"] < widths["regular"] < widths["plus"]
 
 
@@ -255,7 +252,7 @@ def test_pe_shorts_draw_an_elastic_waist_and_the_leg_they_state() -> None:
         leg = _attr(row, "leg_length").lower()
         assert dict(row.params)["leg"] == leg, row.code
         assert _count(svg, "elastic") == 1 and f'<g class="leg-{leg}"' in svg, row.code
-    assert kit_school.PE_HEM["short"] < kit_school.PE_HEM["mid"]
+    assert kit_textured_school.PE_LONG["short"] < kit_textured_school.PE_LONG["mid"]
 
 
 @pytest.mark.parametrize("key", ["school_polo", "school_socks", "pe_shorts"])
@@ -269,16 +266,19 @@ def test_a_pack_draws_as_many_items_as_it_states(key: str) -> None:
         assert drawn.count('class="pack-copy"') == (packs if packs > 1 else 0), row.code
 
 
-def test_a_pack_of_socks_fans_one_sock_a_pair_and_tights_fold_to_one_leg() -> None:
-    rec = _templates()["BRD-SCSAN5"]
-    drawn = image_release.render(rec, rec["skus"][0]).decode()
-    assert 'class="pack-edge"' in drawn, "socks fan rather than stand in rows"
-    item = re.search(r'<g id="pack-item-[^"]*">(.*?)</defs>', drawn, re.S).group(1)
-    assert _count(item, "sock") == 1
-    pair = _svg(shape="school_socks", height="tights")
-    folded = _svg(shape="school_socks", height="tights", lone="1")
-    assert "L254,84 Q260,190" in pair and "L254,84 Q260,190" not in folded, "one leg, folded"
-    assert len(re.findall(r"M\d+,64 L", folded)) < len(re.findall(r"M\d+,64 L", pair))
+def test_a_pack_of_ankle_socks_fans_and_long_ones_lie_side_by_side() -> None:
+    def drawn(pid: str) -> str:
+        return image_release.render(_templates()[pid], _templates()[pid]["skus"][0]).decode()
+
+    fanned = drawn("BRD-SCSAN5")
+    assert 'class="pack-edge"' in fanned, "socks fan rather than stand in rows"
+    item = re.search(r'<g id="pack-item-[^"]*">(.*?)</defs><use', fanned, re.S)
+    assert item and _count(item.group(1), "sock") == 1
+    for pid, n in (("BRD-SCSKN3", 3), ("BRD-SCSKN5", 5), ("BRD-SCSTT3", 3)):
+        svg = drawn(pid)
+        assert "pack-edge" not in svg, pid
+        laid = re.findall(r'class="pack-copy" [^>]*translate\(([\d.-]+) ([\d.-]+)\) scale', svg)
+        assert len({x for x, _ in laid}) == n and len({y for _, y in laid}) == 1, pid
 
 
 # --------------------------------------------------------------------------

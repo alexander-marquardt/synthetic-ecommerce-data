@@ -126,8 +126,10 @@ def test_every_picture_is_clear_of_its_brands_logo_and_stays_on_the_sheet():
             continue
         svg = image_release.render(rec, largest).decode()
         top, bottom = house_styles.reach(style, rec["brand"])
-        defs = svg[svg.index("<defs>") : svg.index("</defs>") + 7] if "<defs>" in svg else ""
-        product = svg[svg.index('<g class="product"') : svg.index('<g class="brand">')]
+        head, rest = svg.split('<g class="product"')
+        defs = head[head.index("<defs>") :] if "<defs>" in head else ""
+        defs = defs[: defs.rfind("</defs>") + 7] if defs else ""
+        product = '<g class="product"' + rest[: rest.index('<g class="brand">')]
         box = sheet_extent.reach(f'<svg xmlns="http://www.w3.org/2000/svg">{defs}{product}</svg>')
         assert box is not None
         assert box[1] >= top - 0.06, (rec["title"], box, top)

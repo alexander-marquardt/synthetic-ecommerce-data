@@ -35,6 +35,8 @@ family uses: a new family needs no drawing of its own to show its pack.
 - SOCKS AND KNICKERS FAN (:data:`FANS`, gen#734): rows of them read as a heap, so they lie flat in
   one sweep, as a shop's listing shows them, each turned about a point below the pack and each with
   a light edge (:func:`_edge`), so that even black ones on black can be counted.
+- LONG GARMENTS LIE SIDE BY SIDE (:func:`abreast`, gen#1204): two pairs of trousers, or three pairs
+  of knee socks, lie next to each other at full length. The drawing of one item asks for it.
 
 A pack takes no pack factor (``pack_scale.factor``): its copies show its size. The count goes
 through ``export.drawing_spec``, so each count is its own drawing.
@@ -102,7 +104,7 @@ FANS = {
     "knickers": Fan(step=9.0, sweep=60.0, across=0.5, below=1.6, crown=True),
     # seven pairs step 10.7 degrees: a wider sweep is fitted to the sheet too small (gen#1559)
     "socks": Fan(step=16.0, sweep=64.0, across=0.5, below=0.15),
-    "school_socks": Fan(step=16.0, sweep=110.0, across=0.5, below=0.15),
+    "school_socks": Fan(step=16.0, sweep=64.0, across=0.5, below=0.15),
 }
 
 #: The thin families sold on a hang card, their items upright side by side (gen#1210); the most in
@@ -163,6 +165,7 @@ ONE_ITEM = {
     "pen": {"upright": "1"},
     "pencil": {"upright": "1"},
     "school_socks": {"lone": "1"},
+    "school_trousers": {"lone": "1"},
     "socks": {"lone": "1"},
     "travel_organizer": {"cubes": "1"},
 }
@@ -568,6 +571,15 @@ def _carded(body: str, box: sheet_extent.Box, n: int, paint: str, uid: str) -> s
     )
 
 
+_ABREAST = re.compile(r'<g class="abreast" data-pitch="([\d.]+)">')
+
+
+def abreast(pitch: float, drawn: list[str]) -> list[str]:
+    """``drawn``, one item of a pack, marked to lie beside the next one ``pitch`` of its own width
+    away. Under 1 the items overlap, and each lies on the one to its right."""
+    return [f'<g class="abreast" data-pitch="{pitch:g}">', *drawn, "</g>"]
+
+
 def layout(body: str, parts: list[str], n: int, paint: str, uid: str, shape: str) -> str:
     """``body`` (the product's drawing on the sheet) drawn as a pack of ``n``: copies of it, a fan
     of them for a family of :data:`FANS`, a card of them for one of :data:`CARDED`, or the
@@ -576,7 +588,7 @@ def layout(body: str, parts: list[str], n: int, paint: str, uid: str, shape: str
     box = sheet_extent.reach(_SHEET.format("".join(parts)))
     if box is None:
         return body
-    if shape in FANS and n <= MOST_DRAWN:
+    if shape in FANS and n <= MOST_DRAWN and not _ABREAST.search(body):
         return _fanned(body, box, n, paint, uid, FANS[shape])
     if shape in CARDED and n <= MOST_DRAWN:
         return _carded(body, box, n, paint, uid)
@@ -586,7 +598,13 @@ def layout(body: str, parts: list[str], n: int, paint: str, uid: str, shape: str
         front = _loose(width, height)
         before = outer_box(n, paint)
     else:
-        front = fitted(places(n, width, height), width, height)
+        beside = _ABREAST.search(body)
+        laid = (
+            [(i * float(beside[1]) * width, 0.0, 1.0) for i in range(n)]
+            if beside
+            else places(n, width, height)
+        )
+        front = fitted(laid, width, height)
         before = ""
     uses = "".join(_use(item, box, place) for place in reversed(front))
     return (

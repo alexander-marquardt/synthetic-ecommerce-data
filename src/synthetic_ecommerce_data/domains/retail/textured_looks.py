@@ -47,7 +47,10 @@ def look(rec: dict) -> str | None:
 
 
 def params(rec: dict) -> dict[str, str]:
-    """The look as a drawing param; nothing for any other category."""
+    """The look as a drawing param; nothing for any other category, but for school trousers whose
+    title names their cuffs: folded over, their hems lie below the fold (gen#1204)."""
+    if rec["drawing"]["shape"] == "school_trousers" and "Cuffs" in rec["title"].split():
+        return {"hems": "below"}
     own = look(rec)
     return {"look": own} if own else {}
 
