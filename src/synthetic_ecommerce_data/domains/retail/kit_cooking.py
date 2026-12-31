@@ -2,7 +2,9 @@
 cooker hoods.
 
 Each shape is drawn in the kit's ink with the record's fill on the body, so a black range and a
-red one are one drawing in two fills; a hob's glass is black whatever the finish.
+red one are one drawing in two fills; an induction or ceramic hob is black glass whatever the
+finish. The range, the oven and the hob are drawn lit and shaded (#1549): their fronts, handles and
+glass take the light of :mod:`appliance_finish`, their wood and knobs that of :mod:`wood_finish`.
 
 =============  ============================================================  ==================
 shape          draws                                                         params
@@ -28,7 +30,10 @@ Every params value is a string and every param has a default, so each shape draw
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import appliance_finish as finish
+from synthetic_ecommerce_data.domains.retail import wood_finish
 from synthetic_ecommerce_data.domains.retail.kit import (
+    INK,
     LW,
     LW_DETAIL,
     Fill,
@@ -41,9 +46,9 @@ from synthetic_ecommerce_data.domains.retail.kit import (
 )
 from synthetic_ecommerce_data.domains.retail.kit_appliances import (
     BLACK,
-    GLASS,
     STEEL,
     STEEL_DARK,
+    WATER,
     WOOD,
     _circle,
     _int,
@@ -55,73 +60,172 @@ from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
 _FLOOR = 352
 _RING = "#c8463a"  # a ceramic zone's heating ring
 _ZONE = "#8f989f"  # an induction zone's printed outline
+IRON = "#1d1d21"  # the cast iron of a pan support
+#: The light only a cooking appliance has: a lamp in an oven, the glow of a radiant zone, the
+#: light on a burner's cap.
+_GLOW = (
+    "<defs>"
+    '<linearGradient id="cook-lamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb45c" stop-opacity=".42"/><stop offset="1" stop-color="#ffb45c" stop-opacity=".04"/></linearGradient>'
+    '<radialGradient id="cook-heat"><stop offset="0" stop-color="#ff5a3c" stop-opacity=".5"/><stop offset="1" stop-color="#c8463a" stop-opacity=".12"/></radialGradient>'
+    '<radialGradient id="cook-cap" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".06"/><stop offset="1" stop-color="#000000" stop-opacity=".3"/></radialGradient>'
+    "</defs>"
+)
 
 
-def _ring(cx: float, cy: float, r: float, stroke: str, width: float) -> str:
-    """A zone printed on black glass: a ring in its own color, the glass showing through."""
-    return f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="none" stroke="{stroke}" stroke-width="{width:g}"/>'
+def _zone(cx: float, cy: float, rx: float, ry: float, heat: bool) -> list[str]:
+    """A cooking zone printed on black glass, the glass showing through: a ceramic one glows red
+    over its radiant rings, an induction one is a fine outline with a cross at its middle."""
+    def ring(k: float, width: float, extra: str = "") -> str:
+        ink = _RING if heat else _ZONE
+        return f'<ellipse{extra} cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx * k:.1f}" ry="{ry * k:.1f}" fill="none" stroke="{ink}" stroke-width="{width:g}"/>'
+
+    if heat:
+        glow = f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="url(#cook-heat)"/>'
+        return [glow, ring(1, 2.6, ' class="zone"'), ring(0.78, 1.4), ring(0.56, 1.4), ring(0.34, 1.4)]
+    a, b = rx * 0.22, ry * 0.22
+    return [
+        ring(1, 1.8, ' class="zone"'),
+        ring(0.82, 0.8),
+        _line(f"M{cx - a:.1f},{cy:.1f} L{cx + a:.1f},{cy:.1f} M{cx:.1f},{cy - b:.1f} L{cx:.1f},{cy + b:.1f}", 1.4, "", _ZONE),
+    ]
 
 
-def _burner(cx: float, cy: float, r: float) -> list[str]:
-    """A gas burner: a cap in a crown, under a cross of pan supports."""
-    out = [_circle(cx, cy, r, STEEL_DARK, LW_DETAIL), _circle(cx, cy, r * 0.5, BLACK, LW_DETAIL)]
-    out += [_line(f"M{cx - r * 1.3},{cy} L{cx + r * 1.3},{cy}", 3), _line(f"M{cx},{cy - r * 1.3} L{cx},{cy + r * 1.3}", 3)]
-    return out
+def _burner(cx: float, cy: float, rx: float, ry: float) -> list[str]:
+    """A gas burner: a dark spill ring, a steel crown and a cast-iron cap that catches the light."""
+    def disk(k: float, up: float, fill: str, width: float = 0, extra: str = "") -> str:
+        return f'<ellipse{extra} cx="{cx:.1f}" cy="{cy - up:.1f}" rx="{rx * k:.1f}" ry="{ry * k:.1f}" fill="{fill}" stroke="{INK}" stroke-width="{width:g}"/>'
+
+    rise = ry * 0.12
+    return [
+        f'<ellipse cx="{cx + 1.5:.1f}" cy="{cy + 2.5:.1f}" rx="{rx * 1.08:.1f}" ry="{ry * 1.08:.1f}" fill="#000000" fill-opacity=".3"/>',
+        disk(1, 0, "url(#wood-ball)", LW_DETAIL, ' class="burner"'),
+        disk(0.72, rise, BLACK, 1),
+        disk(0.72, rise, "url(#cook-cap)"),
+    ]
 
 
-def _glass_door(x: float, y: float, w: float, h: float, paint: str) -> list[str]:
-    """An oven door: the finish around a glass window, a bar handle above it."""
-    out = [_rect(x, y, w, h, paint, 4, LW_DETAIL), _rect(x + 10, y + 22, w - 20, h - 32, BLACK, 3, LW_DETAIL)]
-    out += [_rect(x + 14, y + 26, w - 28, h - 40, _shade(GLASS, 0.55), 2, 1), _rect(x + 10, y + 7, w - 20, 7, STEEL, 3, LW_DETAIL)]
-    out.append(_highlight(f"M{x + 18},{y + h - 20} L{x + w * 0.45},{y + 32}", 3, 0.35))
+def _iron(d: str, width: float) -> list[str]:
+    """Cast-iron pan supports along ``d``: their shadow, the bar and the light on its top."""
+    cast = _line(d, width, ' stroke-opacity=".28"', "#000000")
+    return [
+        f'<g transform="translate(2,3)">{cast}</g>',
+        _line(d, width, "", IRON),
+        _highlight(d, width * 0.28, 0.32),
+    ]
+
+
+def _window(x: float, y: float, w: float, h: float) -> list[str]:
+    """An oven door's window: dark glass set into the door, the racks behind it, the room's light
+    lying across it."""
+    out = [_rect(x, y, w, h, BLACK, 5, LW_DETAIL, ' class="window"')]
+    ix, iy, iw, ih = x + 6, y + 6, w - 12, h - 12
+    out += [finish.shade(ix, iy, iw, ih, 0.5, 3), f'<rect x="{ix:.1f}" y="{iy:.1f}" width="{iw:.1f}" height="{ih:.1f}" rx="3" fill="url(#cook-lamp)"/>']
+    for at in (0.42, 0.72):
+        rack = iy + ih * at
+        teeth = " ".join(f"M{ix + 4 + i * 7:.1f},{rack:.1f} l0,3.5" for i in range(int((iw - 8) // 7) + 1))
+        out.append(_line(f"M{ix + 2:.1f},{rack:.1f} L{ix + iw - 2:.1f},{rack:.1f} {teeth}", 1.3, ' stroke-opacity=".55"', STEEL))
+    band = min(w * 0.3, 44)
+    out.append(_lit(f"M{x + w * 0.2:.1f},{y + 2:.1f} l{band:.1f},0 L{x + 2 + band * 0.7:.1f},{y + h - 2:.1f} L{x + 2:.1f},{y + h - 2:.1f} L{x + 2:.1f},{y + h * 0.75:.1f} Z", 0.16))
+    out.append(_lit(f"M{x + w * 0.2 + band * 1.25:.1f},{y + 2:.1f} l{band * 0.25:.1f},0 L{x + band:.1f},{y + h - 2:.1f} L{x + band * 0.75:.1f},{y + h - 2:.1f} Z", 0.13))
+    edge = f"M{x + 5:.1f},{y + h + 1.6:.1f} L{x + w - 4:.1f},{y + h + 1.6:.1f}"
+    return [*out, finish.light(x, y, w, h, "la-glass", 5), _highlight(edge, 1.6, 0.6)]
+
+
+def _oven_door(x: float, y: float, w: float, h: float, paint: str, fill: Fill) -> list[str]:
+    """An oven door standing proud of its body: the finish, a bar handle and a window under it."""
+    out = [finish.shade(x + 2, y + 3, w, h, 0.25, 5), *finish.front(x, y, w, h, paint, fill)]
+    out += _window(x + 13, y + 31, w - 26, h - 45)
+    return [*out, *finish.level_handle(x + 9, y + 11, w - 18, 9)]
+
+
+def _knob(cx: float, cy: float, r: float) -> str:
+    """A steel control knob with its pointer, on the front or the hob it turns on."""
+    return f'<g class="knob">{"".join(wood_finish.knob(cx, cy, r))}{_line(f"M{cx:.1f},{cy - r + 1.5:.1f} L{cx:.1f},{cy - 1:.1f}", 1.8)}</g>'
+
+
+def _range_top(x: float, top: float, w: float, kind: str, burners: int, paint: str, fill: Fill) -> list[str]:
+    """The hob of a range, seen a little from above, between its upstand and the front edge."""
+    back, y = 16.0, top - 46
+    plate = f"M{x + back:.1f},{y:.1f} L{x + w - back:.1f},{y:.1f} L{x + w:.1f},{top:.1f} L{x:.1f},{top:.1f} Z"
+    out = finish.surface(x + back, y - 16, w - 2 * back, 18, paint, fill, 3, LW_DETAIL)
+    if kind == "induction":
+        out += [_path(plate, BLACK), f'<path d="{plate}" fill="url(#la-glass)"/>']
+        for i in range(4):
+            out += _zone(x + w * (0.17 + i * 0.22), top - (17 if i % 3 == 0 else 26), 25, 10.5, False)
+        return [*out, _lit(f"M{x + w * 0.62:.1f},{y + 2:.1f} l30,0 l-22,42 l-34,0 Z", 0.16), _highlight(f"M{x + 6:.1f},{top - 2:.1f} L{x + w - 6:.1f},{top - 2:.1f}", 2, 0.6)]
+    out += [_path(plate, _tint(fill.base, 0.12)), f'<path d="{plate}" fill="url(#la-sheen)"/>', f'<path d="{plate}" fill="url(#la-fall)"/>']
+    step = (w - 2 * back) / burners
+    for i in range(burners):
+        cx = x + back + step * (i + 0.5)
+        out += _burner(cx, top - 18, 17, 7.5)
+        # a pan support stands over each burner on its four feet
+        a = step / 2 - 4
+        out += _iron(f"M{cx - a:.1f},{top - 10:.1f} L{cx - a + 4:.1f},{top - 33:.1f} L{cx + a - 4:.1f},{top - 33:.1f} L{cx + a:.1f},{top - 10:.1f} Z M{cx - a + 2:.1f},{top - 21:.1f} L{cx - 9:.1f},{top - 21:.1f} M{cx + 9:.1f},{top - 21:.1f} L{cx + a - 2:.1f},{top - 21:.1f}", 4)
     return out
 
 
 def range_cooker(paint: str, fill: Fill, label: str | None, kind: str = "dual_fuel", width: str = "90", ovens: str = "2") -> list[str]:
     """A range cooker; see the module table."""
     cm = _int(width, 90)
-    w = {100: 280, 110: 310}.get(cm, 250)
-    x, top, h = 200 - w / 2, 120, _FLOOR - 120
+    w = {100: 298.0, 110: 326.0}.get(cm, 270.0)
+    x, top, foot = 200 - w / 2, 112.0, _FLOOR - 13.0
     n = max(1, min(3, _int(ovens, 2)))
-    out = [_shadow(200, _FLOOR + 4, w * 0.6)]
-    # the hob, seen a little from above, then the body front on
-    if kind == "induction":
-        out.append(_rect(x - 4, top - 34, w + 8, 34, BLACK, 4))
-        out += [_ring(x + w * (0.2 + i * 0.2), top - 17, 11, _ZONE, 1.5) for i in range(4)]
-    else:
-        out.append(_rect(x - 4, top - 34, w + 8, 34, _shade(fill.base, 0.15), 4))
-        for i in range(5 if cm >= 100 else 4):
-            out += _burner(x + w * (0.14 + i * (0.72 / (4 if cm >= 100 else 3))), top - 17, 9)
-    out += [_rect(x, top, w, h, paint, 6), _highlight(f"M{x + 8},{top + 14} L{x + 8},{_FLOOR - 14}", 4, 0.4)]
+    out = [finish.LIGHT, wood_finish.DEFS, _GLOW, _shadow(200, _FLOOR + 3, w * 0.58)]
+    out += [_rect(at, foot - 4, 20, 17, BLACK, 3, 1) for at in (x + 10, x + w - 30)]
+    out += finish.plinth(x + 34, foot - 4, w - 68, 12, fill)
+    out += _range_top(x, top, w, kind, 5 if cm >= 100 else 4, paint, fill)
+    out.append(_rect(x, top, w, foot - top, _shade(fill.base, 0.5), 5, LW, ' class="body"'))
     # the control strip: knobs for gas, a touch strip for induction
+    out += finish.surface(x, top, w, 34, paint, fill, 4)
     if kind == "induction":
-        out.append(_rect(x + w * 0.2, top + 10, w * 0.6, 16, BLACK, 4, LW_DETAIL))
+        out += finish.glass(x + w * 0.2, top + 8, w * 0.6, 18, 4)
+        out += [_circle(x + w * (0.25 + i * 0.05), top + 17, 2.6, WATER, 0) for i in range(4)]
+        out.append(_line(f"M{x + w * 0.6:.1f},{top + 17:.1f} L{x + w * 0.74:.1f},{top + 17:.1f}", 2.4, "", WATER))
     else:
-        for i in range(6):
-            out.append(_circle(x + w * (0.12 + i * 0.152), top + 18, 8, STEEL, LW_DETAIL))
+        out += [_knob(x + w * (0.12 + i * 0.152), top + 17, 9.5) for i in range(6)]
     # the oven doors side by side, the widest first, and the storage drawer at the foot
-    dy, dh = top + 36, h - 100
-    widths = (1.0,) if n == 1 else (0.58, 0.42) if n == 2 else (0.42, 0.29, 0.29)
-    cx = x + 10
+    dy, drawer = top + 38, 40.0
+    dh = foot - drawer - 5 - dy
+    widths = (1.0,) if n == 1 else (0.58, 0.42) if n == 2 else (0.4, 0.3, 0.3)
+    cx = x + 3
     for part in widths:
-        dw = (w - 10 * (len(widths) + 1)) * part
-        out += _glass_door(cx, dy, dw, dh, _tint(fill.base, 0.08))
-        cx += dw + 10
-    out += [_rect(x + 10, _FLOOR - 54, w - 20, 44, _tint(fill.base, 0.08), 4, LW_DETAIL), _rect(200 - 30, _FLOOR - 40, 60, 6, STEEL, 3, LW_DETAIL)]
-    return out
+        dw = (w - 6 - 4 * (n - 1)) * part
+        out += _oven_door(cx, dy, dw, dh, paint, fill)
+        cx += dw + 4
+    out += finish.front(x + 3, foot - drawer - 1, w - 6, drawer, paint, fill)
+    return [*out, *finish.level_handle(200 - w * 0.2, foot - drawer + 10, w * 0.4, 9)]
 
 
 def built_in_oven(paint: str, fill: Fill, label: str | None, kind: str = "single") -> list[str]:
     """A built-in oven in its wood housing: one door, or two stacked for a double."""
-    out = [_rect(90, 50, 220, 302, WOOD, 3), _rect(102, 70 if kind == "double" else 120, 196, 262 if kind == "double" else 170, paint, 4)]
-    if kind == "double":
-        out += [_rect(110, 78, 180, 18, BLACK, 3, LW_DETAIL), _circle(270, 87, 5, STEEL, 1)]
-        out += _glass_door(110, 102, 180, 92, _tint(fill.base, 0.06)) + _glass_door(110, 202, 180, 122, _tint(fill.base, 0.06))
-    else:
-        out += [_rect(110, 128, 180, 18, BLACK, 3, LW_DETAIL), _circle(130, 137, 5, STEEL, 1), _circle(270, 137, 5, STEEL, 1)]
-        out += _glass_door(110, 152, 180, 130, _tint(fill.base, 0.06))
-    out.append(_line("M90,352 L310,352", LW))
-    return out
+    double = kind == "double"
+    x, y, w = 78.0, 34.0, 244.0
+    out = [finish.LIGHT, wood_finish.DEFS, _GLOW, _shadow(200, _FLOOR + 2, 146)]
+    out += [_rect(x + 8, _FLOOR - 14, w - 16, 14, _shade(WOOD, 0.6), 1, LW_DETAIL), _rect(x, y, w, _FLOOR - 12 - y, WOOD, 4)]
+    out += [wood_finish.upright_grain(at, y, 14, _FLOOR - 12 - y, WOOD, i) for i, at in enumerate((x, x + w - 14))]
+    # the housing: a drawer under the oven, and over a single one the foot of the cupboard above
+    top, foot = (y + 12, 312.0) if double else (y + 50, 284.0)
+    if not double:
+        out += wood_finish.panel(x + 5, y + 5, w - 10, 38, WOOD, "cabinet", 3)
+        out += wood_finish.handle(200, y + 33, 64)
+    out += wood_finish.panel(x + 5, foot + 8, w - 10, _FLOOR - 26 - foot, WOOD, "cabinet", 4)
+    if not double:
+        out += wood_finish.handle(200, foot + 24, 64)
+    out.append(wood_finish.sheen(x, y, w, _FLOOR - 12 - y, 4))
+    # the oven: its frame stands proud of the housing, the controls over the doors
+    ox, ow = x + 14, w - 28
+    out += [finish.shade(ox + 3, top + 4, ow, foot - top, 0.32, 5), _rect(ox, top, ow, foot - top, _shade(fill.base, 0.5), 5, LW, ' class="body"')]
+    strip = 28.0 if double else 36.0
+    out += finish.surface(ox, top, ow, strip, paint, fill, 4)
+    mid = top + strip / 2
+    out += finish.glass(200 - 40, mid - 9, 80, 18, 4)
+    out.append(_line(f"M184,{mid:.1f} L216,{mid:.1f}", 2.6, ' stroke-dasharray="6 4"', WATER))
+    out += [_knob(at, mid, 9.0 if double else 11.0) for at in (ox + 30, ox + ow - 30)]
+    first = top + strip + 3
+    if not double:
+        return [*out, *_oven_door(ox + 3, first, ow - 6, foot - 3 - first, paint, fill)]
+    cut = first + (foot - 3 - first) * 0.43
+    return [*out, *_oven_door(ox + 3, first, ow - 6, cut - 2 - first, paint, fill), *_oven_door(ox + 3, cut + 2, ow - 6, foot - 5 - cut, paint, fill)]
 
 
 def _zones(n: int) -> list[tuple[float, float, float]]:
@@ -136,30 +240,64 @@ def _zones(n: int) -> list[tuple[float, float, float]]:
     return [(0.16, 0.28, 0.14), (0.16, 0.72, 0.16), (0.5, 0.5, 0.22), (0.84, 0.28, 0.16), (0.84, 0.72, 0.14)]
 
 
+def _worktop() -> list[str]:
+    """The wood worktop a hob lies in, seen from above: grained boards with a lit front edge."""
+    out = ['<rect x="28" y="84" width="352" height="256" rx="6" fill="#000000" fill-opacity=".2"/>', _rect(24, 78, 352, 256, WOOD, 5)]
+    out += [wood_finish.grain(24, 78 + i * 64, 352, 64, WOOD, i) for i in range(4)]
+    out += [_line(f"M26,{at} L374,{at}", 1.2, ' stroke-opacity=".3"') for at in (142, 206, 270)]
+    return [*out, wood_finish.sheen(24, 78, 352, 256, 5), _highlight("M30,81.5 L370,81.5", 2.2, 0.5), finish.shade(24, 324, 352, 10, 0.18, 4)]
+
+
+def _grates(x: float, y: float, w: float, h: float, spots: list[tuple[float, float, float]]) -> list[str]:
+    """The pan supports of a gas hob: one iron frame over each column of burners, with four
+    fingers that reach in over each burner."""
+    out: list[str] = []
+    columns = sorted({cx for cx, _, _ in spots})
+    half = w / len(columns) / 2 - 4
+    for i, middle in enumerate(columns):
+        fx = x + w * (i + 0.5) / len(columns)
+        d = f"M{fx - half:.1f},{y:.1f} L{fx + half:.1f},{y:.1f} L{fx + half:.1f},{y + h:.1f} L{fx - half:.1f},{y + h:.1f} Z"
+        for cx, cy, r in spots:
+            if cx != middle:
+                continue
+            gap, reach = r * 0.55, min(r * 1.9, cy - y, y + h - cy)
+            d += f" M{fx - half:.1f},{cy:.1f} L{cx - gap:.1f},{cy:.1f} M{cx + gap:.1f},{cy:.1f} L{fx + half:.1f},{cy:.1f}"
+            d += f" M{cx:.1f},{cy - reach:.1f} L{cx:.1f},{cy - gap:.1f} M{cx:.1f},{cy + gap:.1f} L{cx:.1f},{cy + reach:.1f}"
+        out += _iron(d, 5.5)
+    return out
+
+
 def hob(paint: str, fill: Fill, label: str | None, kind: str = "induction", width: str = "60", zones: str = "4") -> list[str]:
     """A hob from above on a worktop: induction, ceramic or gas; see the module table."""
     cm = _int(width, 60)
-    w = 200 + (max(60, min(90, cm)) - 60) * 3
-    x, y, h = 200 - w / 2, 120, 170
-    out = [_rect(30, 90, 340, 230, WOOD, 4)]
+    w = 236 + (max(60, min(90, cm)) - 60) * 2.6
+    x, y, h = 200 - w / 2, 102.0, 206.0
     gas = kind == "gas"
-    out.append(_rect(x, y, w, h, paint if gas else BLACK, 6))
-    s = min(w, h)
-    for zx, zy, zr in _zones(max(2, min(5, _int(zones, 4)))):
-        cx, cy, r = x + w * zx, y + h * zy, s * zr * (0.9 if gas else 1.0)
-        if gas:
-            out += _burner(cx, cy, r * 0.6)
-        elif kind == "ceramic":
-            out += [_ring(cx, cy, r, _RING, 2.5), _ring(cx, cy, r * 0.62, _RING, 1.5)]
-        else:
-            out.append(_ring(cx, cy, r, _ZONE, 1.5))
+    places = _zones(max(2, min(5, _int(zones, 4))))
+    out = [finish.LIGHT, wood_finish.DEFS, _GLOW, *_worktop(), finish.shade(x + 3, y + 6, w + 3, h + 2, 0.34, 9)]
     if gas:
-        out += [_line(f"M{x + 6},{y + h / 2} L{x + w - 6},{y + h / 2}", 4), _line(f"M{x + w / 2},{y + 6} L{x + w / 2},{y + h - 6}", 4)]
-        out += [_circle(x + w * (0.2 + i * 0.2), y + h + 14, 7, STEEL, LW_DETAIL) for i in range(4)]
-    else:
-        out.append(f'<rect x="{x + w * 0.3:.1f}" y="{y + h - 22:.1f}" width="{w * 0.4:.1f}" height="12" rx="3" fill="none" stroke="{_ZONE}" stroke-width="1"/>')
-    out.append(_highlight(f"M{x + 12},{y + 16} L{x + w * 0.35},{y + 16}", 3, 0.3))
-    return out
+        out += finish.surface(x, y, w, h, paint, fill, 8, LW, ' class="body"')
+        out.append(_highlight(f"M{x + 7:.1f},{y + 4:.1f} L{x + w - 7:.1f},{y + 4:.1f}", 2.2, 0.75))
+        # the burners lie over a strip of knobs, one for each
+        bx, by, bw, bh = x + 10, y + 11, w - 20, h - 50
+        spots = [(bx + bw * zx, by + bh * zy, bh * zr * 0.72) for zx, zy, zr in places]
+        for cx, cy, r in spots:
+            out += _burner(cx, cy, r, r)
+        out += _grates(bx, by, bw, bh, spots)
+        gap = min(34.0, w / (len(places) + 1))
+        return [*out, *(_knob(200 + (i - (len(places) - 1) / 2) * gap, y + h - 19, 10) for i in range(len(places)))]
+    out += [_rect(x, y, w, h, BLACK, 8, LW, ' class="body"'), finish.light(x, y, w, h, "la-glass", 8)]
+    plate = h - 26
+    for zx, zy, zr in places:
+        r = plate * zr * 1.08
+        out += _zone(x + w * zx, y + 4 + plate * zy, r, r, kind == "ceramic")
+    # the touch strip at the front edge, then the room's light across the glass and its bevel
+    mid = y + h - 15
+    out += [_circle(200 + (i - 2.5) * 13, mid, 3.4, _ZONE, 0) for i in range(6) if i not in (2, 3)]
+    out.append(_line(f"M194,{mid - 4} l0,8 M200,{mid - 4} l0,8 M206,{mid - 4} l0,8", 2, "", _RING))
+    out.append(_lit(f"M{x + w * 0.56:.1f},{y + 3:.1f} L{x + w * 0.8:.1f},{y + 3:.1f} L{x + w * 0.44:.1f},{y + h - 3:.1f} L{x + w * 0.2:.1f},{y + h - 3:.1f} Z", 0.1))
+    out.append(_lit(f"M{x + w * 0.84:.1f},{y + 3:.1f} L{x + w * 0.88:.1f},{y + 3:.1f} L{x + w * 0.52:.1f},{y + h - 3:.1f} L{x + w * 0.48:.1f},{y + h - 3:.1f} Z", 0.1))
+    return [*out, _highlight(f"M{x + 8:.1f},{y + 3.5:.1f} L{x + w - 8:.1f},{y + 3.5:.1f}", 2.2, 0.6), _highlight(f"M{x + 3.5:.1f},{y + 8:.1f} L{x + 3.5:.1f},{y + h - 8:.1f}", 1.8, 0.35)]
 
 
 def cooker_hood(paint: str, fill: Fill, label: str | None, kind: str = "chimney", width: str = "60") -> list[str]:

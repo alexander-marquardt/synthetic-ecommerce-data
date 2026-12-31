@@ -296,7 +296,9 @@ page edges, a lit cover and a shaded spine or coil
 ([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
 quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md));
 fridges, freezers and dishwashers are drawn lit, in brushed steel or enamel
-([large-appliances-1549](retail-prototype/large-appliances-1549.md)); tables, chairs, bookcases,
+([large-appliances-1549](retail-prototype/large-appliances-1549.md)), as are hobs, built-in ovens
+and range cookers ([cooking-appliances-1549](retail-prototype/cooking-appliances-1549.md)); tables,
+chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), chests of drawers and drinks
 cabinets are drawn as lit, grained timber
