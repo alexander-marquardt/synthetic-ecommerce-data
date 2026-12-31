@@ -12,6 +12,7 @@ Slice 1 is ``kit_cycling`` (chain lube, a bike bottle, a saddle and pedals) and
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -20,7 +21,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import export, image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import export, image_release, kit, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import kit_fishing_golf as kfg  # noqa: E402
 
 #: Each (product type, shape) this test holds, and the fewest SKUs the built templates hold of
 #: it, so an emptied type cannot pass unseen.
@@ -103,3 +105,49 @@ def test_every_named_exception_is_a_form_the_test_holds_and_under_the_floor():
     for (shape, form), floor in FLOORS.items():
         assert form in FORMS[shape][1], (shape, form)
         assert floor < FLOOR, (shape, form, floor)
+
+
+# The forms' own parts, pinned so a swapped branch is caught (#1202).
+
+PAINT = kit.Fill("solid", "#123456", "#654321")
+
+
+def _rings(svg: str) -> list[tuple[float, float, float]]:
+    """The line guides' rings: (cx, cy, rx) of each open ellipse at the guide stroke."""
+    ring = r'<ellipse cx="([-\d.]+)" cy="([-\d.]+)" rx="([-\d.]+)" ry="[-\d.]+" fill="none"'
+    found = re.findall(ring + r'[^>]*stroke-width="2.4"', svg)
+    return [(float(x), float(y), float(r)) for x, y, r in found]
+
+
+def _side(x: float, y: float) -> float:
+    """Below zero when (x, y) is above the rod's line, over zero when below it."""
+    x0, y0, x1, y1 = kfg.ROD
+    return (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)
+
+
+def test_a_casting_rod_has_small_guides_on_top_and_a_spinning_rod_large_ones_beneath():
+    casting = _rings(kit.render("fishing_rod", PAINT, params={"rod_type": "casting"}))
+    spinning = _rings(kit.render("fishing_rod", PAINT, params={"rod_type": "spinning"}))
+    assert len(casting) == len(spinning) == 5, (casting, spinning)
+    assert all(_side(x, y) < 0 for x, y, _ in casting), casting
+    assert all(_side(x, y) > 0 for x, y, _ in spinning), spinning
+    assert max(r for *_, r in casting) < 8 < max(r for *_, r in spinning), (casting, spinning)
+
+
+def test_only_a_casting_rod_has_a_trigger_under_its_grip():
+    tx, ty = kfg._at(*kfg.ROD, 0.3)
+    trigger = f"M{tx:.1f},{ty:.1f} Q"
+    assert trigger in kit.render("fishing_rod", PAINT, params={"rod_type": "casting"})
+    assert trigger not in kit.render("fishing_rod", PAINT, params={"rod_type": "spinning"})
+
+
+@pytest.mark.parametrize("club", ["driver", "fairway wood", "7 iron", "sand wedge", "putter"])
+def test_an_iron_and_a_wedge_have_grooves_and_only_a_putter_a_sight_line(club):
+    svg = kit.render("golf_club", PAINT, params={"club_type": club})
+    assert ("M70,300 L158,300" in svg) == (club in ("7 iron", "sand wedge")), club
+    assert ("M110,290 L110,342" in svg) == (club == "putter"), club
+
+
+def test_a_tapered_piece_is_its_given_width_at_each_end():
+    piece = "".join(kfg._along(0, 0, 100, 0, 10, 4, "#fff"))
+    assert "M0.0,5.0 L100.0,2.0 L100.0,-2.0 L0.0,-5.0 Z" in piece, piece
