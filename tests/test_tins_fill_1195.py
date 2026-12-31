@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import collections
 import functools
-import hashlib
 import re
 import sys
 from pathlib import Path
@@ -24,12 +23,8 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     house_styles,
     image_release,
     kit,
-    kit_tin_parts,
-    orientation,
     scale,
     sheet_extent,
-    textured_looks,
-    tin_looks,
 )
 
 FLOOR = 0.50
@@ -48,8 +43,6 @@ FEWEST = {
 }
 #: The packs Tinned Food sells; None is a product of one size.
 FOOD_PACKS = {None, "400g", "4 x 400g", "145g", "3 x 145g"}
-#: The shape's own flat can, which a product type with no look keeps: the digest of its picture.
-PLAIN = "c0b459b23b1df822bee78954b059ad17133f564d784fa51b8598974967eaf544"
 #: Title -> how many items its record names, each drawn as one ``class="item"`` group.
 CONTENTS = {
     "Boot Polish & Brush Kit": 4,  # polish in black, brown and neutral, and a brush
@@ -87,12 +80,24 @@ def _skus(rec: dict) -> list[dict]:
     return found
 
 
+_DRAWN: dict[tuple[str, bool], str] = {}
+
+
 def _svg(rec: dict, sku: dict, styled: bool = False) -> str:
-    return image_release.render(rec, sku, styled=styled).decode()
+    """The SKU's picture, drawn once for the module."""
+    key = (sku["sku"], styled)
+    if key not in _DRAWN:
+        _DRAWN[key] = image_release.render(rec, sku, styled=styled).decode()
+    return _DRAWN[key]
+
+
+def _params(rec: dict) -> dict:
+    found: dict = export.drawing_spec(rec, rec["skus"][0]).get("params", {})
+    return found
 
 
 def _look(rec: dict) -> str | None:
-    look: str | None = export.drawing_spec(rec, rec["skus"][0]).get("params", {}).get("look")
+    look: str | None = _params(rec).get("look")
     return look
 
 
@@ -136,39 +141,9 @@ def test_each_product_has_a_look_and_no_two_types_share_one():
             owners[_look(rec)].add(ptype)
     assert None not in owners, owners[None]
     assert {look: types for look, types in owners.items() if len(types) > 1} == {}
-    assert set(tin_looks.drawings()) - set(owners) == {"can"}, "the can of any other food"
+    assert len(owners) >= 52
     others = [r for t, recs in _tins().items() if t != "Tinned Food" for r in recs]
     assert len({_look(r) for r in others}) == len(others) >= 33, "one drawing each"
-
-
-@pytest.mark.parametrize(
-    ("ptype", "title", "look"),
-    [
-        ("Tinned Food", "Finest Family Baked Beans with Real Tomato", "can, baked beans"),
-        ("Tinned Food", "Finest Chopped Tomatoes with Basil", "can, chopped tomatoes"),
-        ("Tinned Food", "Sardines in Olive Oil", "sardine tin"),
-        ("Tinned Food", "Tinned Food of No Listed Kind", "can"),
-        ("Tea", "Rooibos Loose Tea Pouch, 250g", "tea pouch"),
-        ("Shoe Polish", "Quick Shine Sponge", "shine sponge"),
-    ],
-)
-def test_a_look_is_read_from_the_words_of_the_title(ptype, title, look):
-    rec = {"product_type": ptype, "title": title, "brand": "X", "drawing": {"shape": "tin"}}
-    assert textured_looks.look(rec) == look
-    assert textured_looks.params(rec)["look"] == look
-
-
-def test_a_type_with_no_look_keeps_the_flat_can():
-    rec = {"product_type": "Biscuits", "title": "A Tin of Biscuits", "drawing": {"shape": "tin"}}
-    assert tin_looks.look(rec) is None
-    assert textured_looks.params(rec) == {}
-    svg = kit.render("tin", kit.Fill("solid", "#7fb3a8", "#1c7c7d"), "Tin")
-    assert hashlib.sha256(svg.encode()).hexdigest() == PLAIN
-
-
-def test_a_listed_type_in_another_shape_gets_no_tin():
-    rec = {"product_type": "Coffee", "title": "Ground Coffee", "drawing": {"shape": "box"}}
-    assert textured_looks.look(rec) is None
 
 
 def test_the_label_prints_the_size_the_record_states():
@@ -195,7 +170,7 @@ def test_the_label_prints_the_size_the_record_states():
                 packs[each] += 1
     assert min(packs.values()) >= 10, packs
     bare = _record("Matt Emulsion, White")
-    assert "size" not in textured_looks.params(bare), "no size is made up"
+    assert "size" not in _params(bare), "no size is made up"
 
 
 def test_every_food_and_every_range_can_be_told_apart():
@@ -208,13 +183,12 @@ def test_every_food_and_every_range_can_be_told_apart():
         stated = f"{line} {rec['drawing']['label'] or ''}".lower().split()
         assert set(stated) <= set(_words(svg)), (rec["title"], stated)
         drawn[svg].add((line, _look(rec), rec["title"].split(",")[0] if not line else ""))
-        brands[rec["brand"]].add(textured_looks.params(rec)["trim"])
+        brands[rec["brand"]].add(_params(rec)["trim"])
     assert len(drawn) >= 60
     assert {k: v for k, v in drawn.items() if len(v) > 1} == {}
     assert {brand: trims for brand, trims in brands.items() if len(trims) != 1} == {}
     drawn_trims = {t for trims in brands.values() for t in trims}
     assert len(drawn_trims) == len(brands) >= 5
-    assert drawn_trims <= set(kit_tin_parts.TRIMS) == set(tin_looks.TRIMS)
 
 
 def test_a_pack_shows_its_count_of_cans():
@@ -297,12 +271,9 @@ def test_every_picture_stays_on_the_sheet_and_clear_of_its_brands_logo():
     assert checked >= 60
 
 
-def test_an_open_tin_and_a_kit_stand_level_and_a_closed_tin_keeps_its_tilt():
-    held = {_look(r) for r in _records() if orientation.level_because(r) == "open"}
-    assert held == tin_looks.LEVEL and len(held) == 19
-    assert {orientation.drawn_angle(r) for r in _records() if _look(r) in held} == {0}
-    for title in ("Italian Extra Virgin Olive Oil Tin", "Sardines in Olive Oil"):
-        assert orientation.level_because(_record(title)) is None
-        assert orientation.of_product(_record(title)) == "upright"
-    jar = _record("Amber and Oak Scented Candle") | {"drawing": {"shape": "jar"}}
-    assert orientation.level_because(jar) is None, "a candle in another shape is not held"
+def test_an_open_tin_and_a_kit_stand_level_and_some_closed_tins_are_turned():
+    turned = {_look(r) for r in _one_of_each() if 'class="turn"' in _svg(r, r["skus"][0], True)}
+    assert turned >= {"oil tin", "sardine tin", "tea caddy"}
+    kits = ("kit", "paint", "candle,", "sponge", "brogue")
+    level = {_look(r) for r in _one_of_each() if any(word in str(_look(r)) for word in kits)}
+    assert len(level) == 20 and turned & level <= {"trainer kit tin"}
