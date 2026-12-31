@@ -294,7 +294,9 @@ page edges, a lit cover and a shaded spine or coil
 ([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
 quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
-([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do bar stools, office
+([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), chests of drawers and drinks
+cabinets are drawn as lit, grained timber
+([wood-furniture-1546](retail-prototype/wood-furniture-1546.md)), as do bar stools, office
 chairs, TV units, shoe storage, wall shelves, storage cabinets, faucets, storage canisters,
 bathroom storage, vanity units, artificial flowers, water features, decorative accessories, garden
 statues, benches and vanity lights, wine, beer and soft drinks lit and shaded, and cooker hoods,
