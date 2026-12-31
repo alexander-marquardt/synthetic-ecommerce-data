@@ -47,6 +47,12 @@ per colorway, except a bicycle's, whose sizes are on the size ladder (:mod:`size
 each size is the whole drawing scaled, with nothing redrawn. Every param is a string with a default, so each shape also draws bare. The foam
 roller's bumps are drawn as that many marked groups, which ``tests/test_retail_sports_265.py``
 counts against the record.
+
+The bicycle, skateboard, baseball bat, kick scooter, dumbbell, kayak, yoga strap, kettlebell,
+bike pump and roll mat are drawn textured too (gen#1202, slice 5): lit from the upper left, with a
+highlight and a ground shadow. The dumbbell, kettlebell, yoga strap and roll mat fill half of the
+product area; the six thin ones hold a named floor
+(docs/retail-prototype/wheels-weights-fill-1202.md).
 """
 
 # ruff: noqa: E501 -- SVG path literals read better whole than wrapped (prototype only).
