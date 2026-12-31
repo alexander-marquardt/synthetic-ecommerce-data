@@ -1,7 +1,7 @@
 # Helmet, ball, camping and studio sports pictures, drawn textured (gen#1202, slice 6)
 
 gen#1202 redraws the Sports & Outdoors types that filled under half of their product area. Slice
-6 is the last ten shapes of `kit_sports`. Each gets the textured style: one light from the upper
+6 is the last ten shapes of `kit_sports`, drawn in its sibling `kit_sports_lit.py`. Each gets the textured style: one light from the upper
 left (`kit_textured._light`, the gradient `sports-light`), a highlight, a shadow on the ground,
 and its own materials.
 
