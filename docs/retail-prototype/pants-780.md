@@ -19,7 +19,8 @@ clothing keep those words where they describe the product (absorbent towels, lea
 the knicker drawings until gen#1200 gave them their own ([underwear-1200](underwear-1200.md)). The men's pants have their own shape,
 `mens_pants`, drawn in their spec file: a brief, a low-rise brief or a hipster, each with a
 contoured pouch and no fly, so they read differently from the boxers' Y-front. The swim bottoms
-keep their outline and waistband (`kit_swimwear.swim_bottoms`, renamed from `period_swimwear`).
+keep their waistband (`swim_bottoms`, renamed from `period_swimwear`), redrawn in
+[swimwear-1200](swimwear-1200.md).
 The one or two gusset layers that drew the absorbency are gone: those layers were the period mark.
 As for every SKU, each one has its own image file.
 
