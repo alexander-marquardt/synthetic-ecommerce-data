@@ -23,21 +23,21 @@ _TRACES = ((3, ""), (2, "S"), (1, "T"))
 SNACK_GAP_FAMILIES: tuple[Family, ...] = (
     Family("CRK", (*_SNACKS, "Crackers"), "{line} {flavor}", "Crackers", "cracker_box", "Crackers", "ambient", "BC", 1.5,
            ("150g", "200g", "300g"),
-           (F("Sea Salt Crackers", "#2f6f9f", "G"), F("Cheddar Crackers", "#e08a1e", "GM"),
+           (F("Lightly Salted Crackers", "#2f6f9f", "G"), F("Cheddar Crackers", "#e08a1e", "GM"),
             F("Rosemary Crackers", "#4f7f4a", "G"), F("Black Pepper Crackers", "#4a4a52", "G"),
             F("Seeded Rye Crackers", "#8a5a34", "G"), F("Poppy Seed Crackers", "#5a5a8f", "G"),
             F("Wholemeal Crackers", "#a8742e", "G"), F("Gluten Free Rice Crackers", "#c0476a")),
            SNACK_GAP_BRANDS, 0.0, may=_TRACES, depth=True, styles=24,
-           decoys=(("cheddar crackers", "Cheddar Barn", "Sea Salt Crackers"),
+           decoys=(("cheddar crackers", "Cheddar Barn", "Lightly Salted Crackers"),
                    ("rosemary crackers", "Rosemary Walk", "Wholemeal Crackers"))),
     Family("TOR", (*_SNACKS, "Tortilla Chips"), "{line} {flavor}", "Tortilla Chips", "tortilla_bag", "Tortilla Chips", "ambient", "CD", 1.2,
            ("100g", "200g", "400g"),
-           (F("Sea Salt Tortilla Chips", "#2f7fa8"), F("Nacho Cheese Tortilla Chips", "#e0701e", "M"),
+           (F("Lightly Salted Tortilla Chips", "#2f7fa8"), F("Nacho Cheese Tortilla Chips", "#e0701e", "M"),
             F("Blue Corn Tortilla Chips", "#3f4f8f"), F("Jalapeno Tortilla Chips", "#4f8f3a"),
             F("Smoky Barbecue Tortilla Chips", "#8f3326"), F("Tomato Salsa Tortilla Chips", "#c8352e"),
             F("Sour Cream & Chive Tortilla Chips", "#5fa08a", "M"), F("Multigrain Tortilla Chips", "#a07a3a", "G")),
            SNACK_GAP_BRANDS, 0.0, may=_TRACES, depth=True, styles=24,
-           decoys=(("jalapeno tortilla chips", "Jalapeno Ridge", "Sea Salt Tortilla Chips"),
+           decoys=(("jalapeno tortilla chips", "Jalapeno Ridge", "Lightly Salted Tortilla Chips"),
                    ("nacho tortilla chips", "Nacho Wharf", "Blue Corn Tortilla Chips"))),
     Family("DRF", (*_SNACKS, "Dried Fruit"), "{line} {flavor}", "Dried Fruit", "fruit_pouch", "Dried Fruit", "ambient", "AB", 1.9,
            ("100g", "250g", "500g"),
@@ -93,7 +93,7 @@ _SHAKE = "natural flavoring, thickener (xanthan gum), salt, sweetener (sucralose
 
 #: Each flavor's own recipe, in the form of ``grocery_ingredients.HEAD``.
 SNACK_GAP_INGREDIENTS: dict[tuple[str, str], str] = {
-    ("CRK", "Sea Salt Crackers"): "wheat flour, sunflower oil, yeast, barley malt extract, sea salt ({2-3}%)",
+    ("CRK", "Lightly Salted Crackers"): "wheat flour, sunflower oil, yeast, barley malt extract, sea salt ({2-3}%)",
     ("CRK", "Cheddar Crackers"): f"wheat flour, cheddar cheese ({{12-16}}%), {_CRACKER}",
     ("CRK", "Rosemary Crackers"): f"wheat flour, {_CRACKER}, rosemary ({{1-2}}%)",
     ("CRK", "Black Pepper Crackers"): f"wheat flour, {_CRACKER}, black pepper ({{1-2}}%)",
@@ -101,7 +101,7 @@ SNACK_GAP_INGREDIENTS: dict[tuple[str, str], str] = {
     ("CRK", "Poppy Seed Crackers"): f"wheat flour, poppy seeds ({{4-6}}%), {_CRACKER}",
     ("CRK", "Wholemeal Crackers"): f"wholemeal wheat flour ({{74-82}}%), {_CRACKER}",
     ("CRK", "Gluten Free Rice Crackers"): "rice flour ({78-86}%), sunflower oil, tapioca starch, linseed, salt",
-    ("TOR", "Sea Salt Tortilla Chips"): f"{_CORN}, lime juice",
+    ("TOR", "Lightly Salted Tortilla Chips"): f"{_CORN}, lime juice",
     ("TOR", "Nacho Cheese Tortilla Chips"): f"{_CORN_SPICE}, cheese powder ({{3-5}}%), onion powder, paprika, garlic",
     ("TOR", "Blue Corn Tortilla Chips"): "blue maize ({70-76}%), sunflower oil, water, sea salt, lime juice",
     ("TOR", "Jalapeno Tortilla Chips"): f"{_CORN_SPICE}, jalapeno pepper ({{2-4}}%), onion powder, garlic, citric acid",
@@ -209,7 +209,7 @@ SNACK_GAP_STYLES: dict[str, tuple[str, ...]] = {
         "Butcher Style",
     ),
     "Protein Bars": (
-        "Chewy", "Extra Chewy", "Soft Baked", "On the Go", "Lunchbox", "Layered", "Snacking",
+        "Chewy", "Extra Chewy", "Soft Baked", "Midday", "Lunchbox", "Layered", "Snacking",
     ),
     "Protein Powder": (
         "Smooth Blend", "Rich Blend", "Extra Creamy", "Small Batch", "Quick Mix", "Velvety",

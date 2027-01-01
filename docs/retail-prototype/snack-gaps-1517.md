@@ -29,9 +29,9 @@ Crackers"), not its last two words, so the word that makes the product different
 
 | Query | Range | What the product is |
 |---|---|---|
-| `cheddar crackers` | Cheddar Barn | Sea Salt Crackers |
+| `cheddar crackers` | Cheddar Barn | Lightly Salted Crackers |
 | `rosemary crackers` | Rosemary Walk | Wholemeal Crackers |
-| `jalapeno tortilla chips` | Jalapeno Ridge | Sea Salt Tortilla Chips |
+| `jalapeno tortilla chips` | Jalapeno Ridge | Lightly Salted Tortilla Chips |
 | `nacho tortilla chips` | Nacho Wharf | Blue Corn Tortilla Chips |
 | `pineapple chunks` | Pineapple Quay | Dried Apricots |
 | `strawberry snack` | Strawberry Steps | Dried Banana Chips |
@@ -55,7 +55,10 @@ size fills 55% or more of the product area.
 
 `scripts/off_check.py` on the dump downloaded on 2027-01-01 (4,988,346 products) found nothing in the
 288 products of the two build sizes. The kinds were built around its earlier findings: they do not sell
-under Crofter's Bakehouse, and each has a storage sentence of its own.
+under Crofter's Bakehouse, and each has a storage sentence of its own. Two words that meet in a title
+can name a brand too (`Honest` + `Sea Salt`, `On the Go` + `Vegan`), so the plain flavor is Lightly
+Salted and no bar is On the Go. A family added to the grocery build can deal these titles other words:
+run the check again after one.
 
 `tests/test_snack_gaps_1517.py` holds the leaves, the counts, the facts, the marks, the labels, the
 drawings, the budgets, the decoys and the two findings.

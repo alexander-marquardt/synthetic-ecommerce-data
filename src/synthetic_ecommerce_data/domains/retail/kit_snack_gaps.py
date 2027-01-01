@@ -47,7 +47,7 @@ from synthetic_ecommerce_data.domains.retail.kit_lunch import BASE, _dark, _elli
 #: protein_bar: (coat, inside, bits); protein_tub: powder.
 LOOKS: dict[str, dict[str, tuple]] = {
     "cracker_box": {
-        "Sea Salt Crackers": ("round", "#e8bd72", ("#ffffff", "#fff8e6")),
+        "Lightly Salted Crackers": ("round", "#e8bd72", ("#ffffff", "#fff8e6")),
         "Cheddar Crackers": ("square", "#eb962c", ("#f8c45c", "#c86a14")),
         "Rosemary Crackers": ("square", "#e6c17e", ("#3f6e3a", "#5f8f4a")),
         "Black Pepper Crackers": ("round", "#e3bb78", ("#2e2a28", "#5a4a3c")),
@@ -57,7 +57,7 @@ LOOKS: dict[str, dict[str, tuple]] = {
         "Gluten Free Rice Crackers": ("round", "#f6ead0", ("#7a5430", "#e4d0a4")),
     },
     "tortilla_bag": {
-        "Sea Salt Tortilla Chips": ("#f2cc6e", ("#ffffff", "#fff8e0")),
+        "Lightly Salted Tortilla Chips": ("#f2cc6e", ("#ffffff", "#fff8e0")),
         "Nacho Cheese Tortilla Chips": ("#f0a83a", ("#d8541c", "#f8d070")),
         "Blue Corn Tortilla Chips": ("#56587c", ("#ffffff", "#8a8cae")),
         "Jalapeno Tortilla Chips": ("#ecc868", ("#3f8a34", "#86b84a")),
@@ -314,7 +314,7 @@ def _cracker(x: float, y: float, r: float, form: str, crust: str, bits: tuple[st
     return _placed(x, y, turn, parts)
 
 
-def cracker_box(paint: str, fill: Fill, label: str | None, flavor: str = "Sea Salt Crackers",
+def cracker_box(paint: str, fill: Fill, label: str | None, flavor: str = "Lightly Salted Crackers",
                 pack_size: str = "150g") -> list[str]:  # fmt: skip
     """A carton, its end in shadow, with a stack and a leaning pair of its crackers in front."""
     form, crust, bits = LOOKS["cracker_box"][flavor]
@@ -409,7 +409,7 @@ def _crimp(x0: float, x1: float, y0: float, y1: float, color: str) -> list[str]:
     return [_path(f"M{x0:g},{y0:g} {teeth} L{x1:g},{y0:g} Z", _shade(color, 0.16), LW_DETAIL), _stroke(ribs, INK, 1, 0.35)]  # fmt: skip
 
 
-def tortilla_bag(paint: str, fill: Fill, label: str | None, flavor: str = "Sea Salt Tortilla Chips",
+def tortilla_bag(paint: str, fill: Fill, label: str | None, flavor: str = "Lightly Salted Tortilla Chips",
                  pack_size: str = "100g") -> list[str]:  # fmt: skip
     """A filled foil bag with a window onto its chips, and a few of them at its foot."""
     color, dust = LOOKS["tortilla_bag"][flavor]
