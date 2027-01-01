@@ -107,7 +107,7 @@ def test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow(sh
 
 @pytest.mark.parametrize("shape", TYPES)
 def test_the_forms_measured_vary_every_param_the_shape_takes(shape):
-    takes = set(inspect.signature(kit_garden.SHAPES[shape]).parameters)
+    takes = set(inspect.signature(getattr(kit_garden, shape)).parameters)
     assert set(PARAMS[shape]) == takes - {"paint", "fill", "label", "part", "part_color"}
 
 
