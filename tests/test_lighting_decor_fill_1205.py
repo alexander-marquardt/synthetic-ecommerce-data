@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import functools
 import itertools
+import re
 import sys
 from pathlib import Path
 
@@ -22,7 +23,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    image_release,
+    kit,
+    kit_decor,
+    scale,
+)
 
 #: The shape each type of the slice draws, and the type.
 TYPES = {
@@ -129,3 +135,42 @@ def test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow(sh
 def test_a_named_floor_is_under_the_floor_and_names_a_shape_of_the_slice():
     assert set(FLOORS) <= set(TYPES)
     assert all(0 < floor < FLOOR for floor in FLOORS.values())
+
+
+#: The fill floor does not see a wrong flower or holder, so the tests below read the bunch's parts.
+_PAINT = "#c8312e"
+_FILL = kit.Fill("solid", _PAINT, "#ffffff", "#f2d14b")
+
+
+def _stems(flower: str, holder: str = "loose") -> list[str]:
+    return kit_decor.stems(_PAINT, _FILL, None, flower=flower, holder=holder)
+
+
+def test_only_a_vase_is_drawn_in_glass():
+    glass = 'fill="#dfe8ea"'
+    assert any(glass in part for part in _stems("rose", "vase"))
+    assert not any(glass in part for part in _stems("rose", "loose"))
+
+
+@pytest.mark.parametrize(("flower", "radius"), [("peony", 46), ("rose", 40)])
+def test_a_peony_bloom_is_drawn_larger_than_a_rose(flower, radius):
+    x, y = kit_decor.BLOOMS[0]
+    dark = kit_decor._shade(_PAINT, 0.3)
+    bloom = kit_decor._bloom(flower, x, y, radius, _PAINT, dark)
+    drawn = _stems(flower)
+    at = drawn.index(bloom[0]) if bloom[0] in drawn else None
+    assert at is not None, f"no {flower} bloom of radius {radius} at {x}, {y}"
+    assert drawn[at : at + len(bloom)] == bloom
+
+
+@pytest.mark.parametrize(("flower", "plumes"), [("pampas", 10), ("eucalyptus", 0)])
+def test_only_pampas_is_drawn_with_plume_lines(flower, plumes):
+    assert sum('stroke-opacity=".45"' in part for part in _stems(flower)) == plumes
+
+
+def test_eucalyptus_leaves_grow_inside_the_head_and_not_at_its_corners():
+    leaf = re.compile(r'<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="19(?:\.0)?"')
+    leaves = {(float(m[1]), float(m[2])) for m in map(leaf.match, _stems("eucalyptus")) if m}
+    # The middle and the left end of the two top rows: the head is round, so its corners are bare.
+    assert {(224.0, 60.0), (210.0, 94.0)} <= leaves
+    assert not {(86.0, 60.0), (72.0, 94.0)} & leaves
