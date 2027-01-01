@@ -70,13 +70,20 @@ def test_an_entry_whose_issue_does_not_exist_fails(tmp_path, monkeypatch, capsys
 
 def test_the_real_file_passes_while_every_issue_it_names_is_open(tmp_path, monkeypatch, capsys):
     named = {e["issue"] for e in json.loads(check.EXCEPTIONS.read_text())["redraw"]}
-    assert named
     log = _gh(tmp_path, monkeypatch, dict.fromkeys(named, "OPEN"))
     assert check.main([]) == 0
     assert f"{len(named)} issues" in capsys.readouterr().out
-    calls = log.read_text().splitlines()
-    assert len(calls) == 1
+    calls = log.read_text().splitlines() if log.exists() else []
+    assert len(calls) == (1 if named else 0)
     assert [n for n in named if f"issue(number: {n})" not in " ".join(json.loads(calls[0]))] == []
+
+
+def test_a_file_with_no_redraw_left_passes_and_asks_github_nothing(tmp_path, monkeypatch, capsys):
+    """The list only shrinks, and GitHub refuses a query that asks for no issue."""
+    log = _gh(tmp_path, monkeypatch, {}, code=1)
+    assert check.main(["--file", str(_file(tmp_path))]) == 0
+    assert "all 0 issues" in capsys.readouterr().out
+    assert not log.exists()
 
 
 def test_an_answer_that_could_not_be_read_is_not_a_closed_issue(tmp_path, monkeypatch, capsys):
