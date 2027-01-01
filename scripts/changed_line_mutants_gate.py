@@ -58,6 +58,7 @@ DRAWINGS = (
     "domains/retail/appliance_finish.py",
     "domains/retail/bag_light.py",
     "domains/retail/barry_plotter_emblems.py",
+    "domains/retail/costume_light.py",
     "domains/retail/film_emblems.py",
     "domains/retail/house_marks.py",
     "domains/retail/paper_light.py",

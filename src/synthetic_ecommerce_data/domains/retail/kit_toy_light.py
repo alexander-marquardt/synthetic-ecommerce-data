@@ -1,11 +1,11 @@
 """The light on the games and the play sets: a sheen, a round part, a cast shadow and the lit top
 and dark side of a box (gen#1548, slice 2).
 
-:mod:`kit_toys_games`, :mod:`kit_toys_role_play`, :mod:`kit_toys_play` and
-:mod:`kit_toy_word_decoys` lay these over a product's own colors, so each part keeps the color it
-is sold in and only the light changes it. :data:`LIGHT` goes once in a drawing; its ids are fixed,
-because every copy of it is the same. The light comes from the upper left, as in
-:mod:`ground_shadow`.
+:mod:`kit_toys_games`, :mod:`kit_toys_role_play`, :mod:`kit_toys_play`,
+:mod:`kit_toy_word_decoys`, :mod:`kit_decor` and :mod:`kit_lighting` (gen#1205) lay these over a
+product's own colors, so each part keeps the color it is sold in and only the light changes it.
+:data:`LIGHT` goes once in a drawing; its ids are fixed, because every copy of it is the same.
+The light comes from the upper left, as in :mod:`ground_shadow`.
 """
 
 from __future__ import annotations
