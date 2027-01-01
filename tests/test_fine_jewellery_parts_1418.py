@@ -334,3 +334,32 @@ def test_a_gold_tone_part_is_gold_on_a_silver_piece(shape, params, gold):
     assert 'fill="#d4af37"' not in _svg(shape, silver, **params)
     toned = _svg(shape, silver, **params, **gold)
     assert 'fill="#d4af37"' in toned and f'"{silver}"' in toned
+
+
+def test_a_chain_keeps_to_its_line_round_a_corner():
+    line = [(0.0, 0.0), (30.0, 0.0), (40.0, 0.0), (40.0, 100.0), (40.0, 120.0)]
+    drawn = jewellery_light.links(line, GOLD, 10)
+    rings = re.findall(r"M([\d.-]+),([\d.-]+) A[^Z]*? 0 1 ([\d.-]+),([\d.-]+) A", drawn[2])
+    middles = [((float(a) + float(c)) / 2, (float(b) + float(d)) / 2) for a, b, c, d in rings]
+    assert len(middles) >= 6
+    for x, y in middles:
+        assert abs(y) < 0.2 or abs(x - 40) < 0.2, (x, y)
+    assert middles[0][1] == pytest.approx(0, abs=0.2) and middles[-1][1] > 90
+
+
+def test_a_clover_has_four_leaves_and_a_paw_one_pad_and_four_toes():
+    clover, paw = _svg("charm", motif="clover"), _svg("charm", motif="paw")
+    assert clover.count('<g class="leaf"') == 4
+    assert _of(paw, "paw") == 1 and len(re.findall(r'fill="#d4af37"[^>]*rotate', paw)) == 4
+
+
+def test_a_plain_set_is_of_discs_and_a_heart_set_of_hearts():
+    plain, hearts = (_svg("jewellery_set", motif=m) for m in ("plain", "heart"))
+    assert [_of(plain, c) for c in ("disc", "heart", "plain")] == [3, 0, 0]
+    assert [_of(hearts, c) for c in ("disc", "heart")] == [0, 3]
+
+
+def test_every_part_has_its_outline():
+    drawn = [_svg("watch_strap", material=m) for m in kit_watch_straps.MATERIALS]
+    drawn += [_svg("charm"), _svg("pendant"), _svg("anklet"), _svg("jewellery_set")]
+    assert [svg for svg in drawn if "None" in svg] == []
