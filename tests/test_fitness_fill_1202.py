@@ -173,7 +173,7 @@ def _strokes(d: str) -> list[list[tuple[float, float]]]:
 
 def _lit_parts(svg: str) -> list[list[tuple[float, float]]]:
     """The outline of every part the light is laid over: never the shadow or the background."""
-    lit = [p.get("d") for p in _paths(svg) if p.get("fill") == "url(#fitness-light)"]
+    lit = [p.attrib["d"] for p in _paths(svg) if p.get("fill") == "url(#fitness-light)"]
     return [poly for d in lit for poly in _strokes(d)]
 
 
@@ -186,7 +186,7 @@ def test_every_highlight_lies_on_the_product(shape, form):
     svg = kit.render(shape, PAINT, params={FORMS[shape][0]: form})
     parts = _lit_parts(svg)
     gloss = [
-        p.get("d")
+        p.attrib["d"]
         for p in _paths(svg)
         if p.get("stroke") == "#ffffff"
         and float(p.get("stroke-opacity", 1)) >= 0.35
@@ -215,7 +215,7 @@ def test_every_highlight_lies_on_the_product(shape, form):
 def test_the_lines_of_a_face_stay_on_the_face(shape, form, key, value):
     """The weave, the grain and the rubber's lines end inside the face's outline."""
     svg = kit.render(shape, PAINT, params={FORMS[shape][0]: form})
-    [lines] = [p.get("d") for p in _paths(svg) if p.get(key) == value]
+    [lines] = [p.attrib["d"] for p in _paths(svg) if p.get(key) == value]
     face = max(_lit_parts(svg), key=lambda part: max(x for x, _ in part) - min(x for x, _ in part))
     # half the paddle's 9-wide edge guard covers the face's rim, so its lines end before it
     rim = 4.5 if shape == "pickleball_paddle" else 0.0
@@ -290,7 +290,7 @@ def test_each_paddle_face_shows_its_own_surface(face, weave, twill, grain):
 @pytest.mark.parametrize(("face", "second"), [("graphite", 130), ("carbon fiber", 126)])
 def test_a_graphite_weave_is_wider_spaced_than_a_carbon_twill(face, second):
     svg = kit.render("pickleball_paddle", PAINT, params={"face": face})
-    [weave] = [p.get("d") for p in _paths(svg) if p.get("class") == "weave"]
+    [weave] = [p.attrib["d"] for p in _paths(svg) if p.get("class") == "weave"]
     # the weave's second line: 14 apart on graphite, 10 on carbon fiber
     assert re.findall(r"M(\d+),", weave)[:2] == ["116", str(second)], face
 
