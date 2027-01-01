@@ -107,6 +107,10 @@ from synthetic_ecommerce_data.domains.retail.grocery_rows import (
     Family,
     chocolate_of,
 )
+from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import (
+    SNACK_GAP_LABELS,
+    SNACK_GAP_STORAGE,
+)
 from synthetic_ecommerce_data.domains.retail.kit_bakery_chilled import (
     SKU_PARAMS as BAKERY_CHILLED_PARAMS,
 )
@@ -114,6 +118,7 @@ from synthetic_ecommerce_data.domains.retail.kit_cold_drinks import SKU_PARAMS a
 from synthetic_ecommerce_data.domains.retail.kit_dairy import SKU_PARAMS as DAIRY_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_lunch import SKU_PARAMS as LUNCH_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_produce import sku_pile
+from synthetic_ecommerce_data.domains.retail.kit_snack_gaps import SKU_PARAMS as SNACK_GAP_PARAMS
 from synthetic_ecommerce_data.domains.retail.range_ownership import Deal
 from synthetic_ecommerce_data.domains.retail.variants import attr, drawing, product
 
@@ -177,6 +182,7 @@ UNIONED = frozenset({"contains", "may_contain"})
 WARNINGS = frozenset({"contains", "may_contain", "dietary"})
 #: A flavor whose pack label differs from its family's: the honey jar reads Honey, not Clear Honey.
 LABELS = {("HON", "Clear Honey"): "Honey", ("HON", "Set Honey"): "Honey"}
+LABELS |= SNACK_GAP_LABELS
 #: A flavor whose pack is not its family's: butter is a foil-wrapped block, a spread a tub.
 SHAPES = {
     ("BUT", "Salted Butter"): "butter_block",
@@ -373,8 +379,8 @@ def _available(packs: list[dict]) -> str:
 
 #: The kinds that filled the gaps against Open Food Facts (gen#1517): their own storage
 #: sentences, and the shapes that draw each SKU's flavor and size.
-OWN_STORAGE = COLD_DRINK_STORAGE | BAKERY_CHILLED_STORAGE
-GAP_PARAMS = LUNCH_PARAMS | COLD_DRINK_PARAMS | BAKERY_CHILLED_PARAMS
+OWN_STORAGE = COLD_DRINK_STORAGE | BAKERY_CHILLED_STORAGE | SNACK_GAP_STORAGE
+GAP_PARAMS = LUNCH_PARAMS | COLD_DRINK_PARAMS | BAKERY_CHILLED_PARAMS | SNACK_GAP_PARAMS
 
 
 def _description(fam: Family, flavors: list[F], packs: list[dict], skus: list[dict]) -> str:
