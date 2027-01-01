@@ -95,7 +95,9 @@ def test_the_rule_sees_the_drawings_that_show_their_count():
 def test_every_pack_of_marked_pieces_shows_the_count_its_record_states():
     """Each drawn piece is a ``class="item"`` group, and each copy of a drawing repeats them."""
     seen = set()
-    for (shape, n, flavor), (rec, sku) in packs().items():
+    sold = packs()
+    assert sold, "the store sells packs"
+    for (shape, n, flavor), (rec, sku) in sold.items():
         svg = image_release.render(rec, sku).decode()
         pieces = svg.count('class="item"')
         if not pieces:
