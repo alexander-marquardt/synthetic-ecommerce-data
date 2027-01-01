@@ -240,7 +240,7 @@ def retail_marks(record: dict, thin: frozenset[tuple[str, ...]] = frozenset()) -
 
 def _names_two_sizes(title: str, values: set[str]) -> bool:
     lengths = [v for v in values if _LENGTH.search(v)]
-    parts = title.split(": ", 1)[-1].split(", ")
+    parts = (title.partition(": ")[2] or title).split(", ")
     return sum(any(part.startswith(f"{v} ") for v in lengths) for part in parts) > 1
 
 

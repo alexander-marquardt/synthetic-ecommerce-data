@@ -12,7 +12,7 @@ quote a public source, and only what that source says. Where none was found it i
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from typing import NamedTuple
 
 #: What ``shops`` says when no public example was found.
 NONE = "No public example was found."
@@ -58,8 +58,7 @@ SECTIONS = (
 )
 
 
-@dataclass(frozen=True)
-class Trap:
+class Trap(NamedTuple):
     """One kind of trap: a row of the summary table and a section of the page."""
 
     section: int

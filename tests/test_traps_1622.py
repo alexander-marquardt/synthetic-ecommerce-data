@@ -145,6 +145,7 @@ def test_a_retail_product_is_marked_on_every_sku(record, register):
 def test_a_plain_retail_product_carries_nothing():
     assert trap_registers.retail_marks(_doc()) == {}
     assert trap_registers.retail_marks(_doc(title="Garden Party Mug")) == {}
+    assert trap_registers.retail_marks(_doc(title="Nobody", product_type="Video Game")) == {}
 
 
 def test_a_near_white_shade_marks_its_own_sku():
@@ -187,6 +188,7 @@ HALF, INCH = ("Milling Dia.", '1/2"', 0.5), ("Overall Length", '1"', 1.0)
         (_sku("a", "T", noise="Higher strength than Class 8.8."), "noise:standards"),
         (_sku("a", "T", noise="For use with socket cap screws."), "noise:application"),
         (_sku("a", "T", ("Thread Size", "M12x1.5", None)), "near_miss_thread"),
+        (_sku("a", "T", ("Thread Size", "1/4-28", None)), "near_miss_thread"),
         (_sku("a", "T", ("Length", "3/8 in", 0.375)), "feed_style"),
         (_sku("a", "T", ("Length", "3/8 in.", 0.375)), "feed_style"),
         (_sku("a", 'N Mill: 1/2" Dia, 1" OAL', HALF, INCH), "title:two-sizes"),
@@ -301,7 +303,7 @@ def test_the_command_writes_the_page_and_measures_only_when_asked(tmp_path, monk
     assert text.startswith(f"before\n{traps.BEGIN}\nCounted on ") and "STALE" not in text
     assert text.endswith(f"\n{traps.END}\nafter\n") and not asked
     assert traps.main(["--measure"], measuring) == 0
-    assert asked == [1] and json.loads(counts.read_text()) == new
+    assert asked == [1] and counts.read_text() == json.dumps(new, indent=2) + "\n"
     assert "at commit `abc`" in page.read_text()
 
 
@@ -309,12 +311,27 @@ def test_a_measurement_states_its_day_and_its_commit_of_main(monkeypatch):
     asked = []
 
     def run(command, **options) -> SimpleNamespace:
-        asked.append((command, options["cwd"], options["check"], options["text"]))
+        asked.append((command, options))
         return SimpleNamespace(stdout="0123456789abcdef\n")
 
     monkeypatch.setattr(traps.subprocess, "run", run)
     measured = traps.measure(_build)
-    assert asked == [(["git", "merge-base", "HEAD", "origin/main"], traps.ROOT, True, True)]
+    options = {"cwd": traps.ROOT, "capture_output": True, "text": True, "check": True}
+    assert asked == [(["git", "merge-base", "HEAD", "origin/main"], options)]
     assert re.fullmatch(r"\d{4}-\d\d-\d\d", measured.pop("measured"))
     assert measured.pop("commit") == "012345678"
     assert measured == traps.count(*_build())
+
+
+def test_the_counts_are_made_on_the_release_sizes(monkeypatch):
+    mugs, catalog = _build()
+    lines = []
+
+    def generate(config) -> Catalog:
+        lines.append(config.lines)
+        return catalog
+
+    monkeypatch.setattr(traps, "ceiling", lambda: SimpleNamespace(records=tuple(mugs)))
+    monkeypatch.setattr(traps, "generate", generate)
+    assert traps.release_builds() == (mugs, catalog)
+    assert lines == [traps.LARGE_BUILD_LINES]

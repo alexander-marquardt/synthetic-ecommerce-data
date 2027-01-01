@@ -27,7 +27,7 @@ from synthetic_ecommerce_data.core import ground_truth
 from synthetic_ecommerce_data.core.config import LARGE_BUILD_LINES, GeneratorConfig
 from synthetic_ecommerce_data.core.model import Catalog
 from synthetic_ecommerce_data.domains.industrial.generate import generate
-from synthetic_ecommerce_data.domains.retail import retail_figures
+from synthetic_ecommerce_data.domains.retail.retail_figures import ceiling
 from synthetic_ecommerce_data.trap_rows import Trap
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -90,7 +90,7 @@ def count(retail: list[dict], catalog: Catalog) -> dict[str, Any]:
 def release_builds() -> tuple[list[dict], Catalog]:
     """The retail records and the industrial catalog at release size."""
     industrial = generate(GeneratorConfig(lines=LARGE_BUILD_LINES))
-    return list(retail_figures.ceiling().records), industrial
+    return list(ceiling().records), industrial
 
 
 def measure(
@@ -185,12 +185,12 @@ def block(counts: Mapping[str, Any]) -> str:
 
 def page(text: str, counts: Mapping[str, Any]) -> str:
     """``text`` with its generated block written again."""
-    head, rest = text.split(BEGIN, 1)
-    return f"{head}{BEGIN}\n{block(counts)}\n{END}{rest.split(END, 1)[1]}"
+    head, _, rest = text.partition(BEGIN)
+    return f"{head}{BEGIN}\n{block(counts)}\n{END}{rest.partition(END)[2]}"
 
 
 def main(argv: list[str] | None = None, measuring: Callable[[], dict] = measure) -> int:
-    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", 1)[0])
+    parser = argparse.ArgumentParser(description="Count the traps, and write docs/traps.md.")
     parser.add_argument(
         "--measure", action="store_true", help="count again over both release builds"
     )
