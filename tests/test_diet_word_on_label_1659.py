@@ -13,6 +13,8 @@ from dataclasses import replace
 import pytest
 
 from synthetic_ecommerce_data.domains.retail import (
+    breadth_row,
+    grocery,
     image_release,
     kit,
     pack_words,
@@ -87,6 +89,18 @@ def test_a_label_is_led_by_the_diet_word_it_lacks(phrase: str, label: str, print
 
 
 @pytest.mark.parametrize(
+    ("title", "label"),
+    [
+        ("Cask Alcohol Free Stout 0%", "Alcohol Free Stout"),
+        ("Cask Alcohol Free Amber Ale with Hops", "Alcohol Free Amber Ale"),
+        ("Cask Amber Ale with Vegan Finings", "Amber Ale"),
+    ],
+)
+def test_a_grocery_label_reads_the_words_of_the_product_alone(title: str, label: str) -> None:
+    assert grocery.pack_label(title, "Cask") == label
+
+
+@pytest.mark.parametrize(
     ("text", "settings"),
     [
         ("Cheddar Style Slices", [["Cheddar Style Slices"]]),
@@ -157,7 +171,7 @@ def test_a_label_without_a_diet_word_sits_where_it_did() -> None:
 
 
 def test_a_food_rows_label_keeps_the_word_and_another_rows_label_is_its_own() -> None:
-    row = next(r for r in without_word_rows.ROWS if r.code == "WWBUZ3")
+    row: breadth_row.Row = next(r for r in without_word_rows.ROWS if r.code == "WWBUZ3")
     assert row.doc()["drawing"]["label"] == "Decaf Instant Coffee"
     bag = replace(row, title="Vegan Leather Bag", label="Bag", path=("Accessories", "Bags"))
     assert bag.doc()["drawing"]["label"] == "Bag"
