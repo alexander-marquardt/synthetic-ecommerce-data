@@ -25,6 +25,7 @@ games moved from `kit_toys.py` to `kit_toys_games.py`, and the play sets to `kit
 product area at every kind and pack they are sold in, read with the sweep that called them flat
 (`scripts/picture_fill_1129.py`).
 
-The learning toys and the craft kits of gen#1548 are its slice 3.
+The learning toys and the craft kits of gen#1548 are its slice 3
+([learning-crafts-1548](learning-crafts-1548.md)).
 
 ![Games, play sets and a gift card, before and after](../images/games-1548.png)

@@ -26,7 +26,8 @@ ride_on       a balance bike, a scooter, a trike or a ride-on car, each    kind,
 ============  ===========================================================  ==================
 
 The jigsaw and the board games are in :mod:`kit_toys_games` and the play sets in
-:mod:`kit_toys_role_play`, lit and shaded (gen#1548).
+:mod:`kit_toys_role_play`, lit and shaded (gen#1548); so are the craft kits, in
+:mod:`kit_craft_kits`.
 
 Every shape also takes ``character``: the motif (:mod:`motifs`) of the style's invented
 range, drawn on a round badge, so a range is recognised across kinds. ``counts`` is a set's
