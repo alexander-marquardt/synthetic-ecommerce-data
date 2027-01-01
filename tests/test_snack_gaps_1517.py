@@ -18,11 +18,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import picture_fill_1129 as picture_fill  # noqa: E402
 
-from retail_ceiling import ceiling_build  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     grocery,
     image_release,
     kit,
+    kit_snack_gaps,
     pack_copies,
 )
 
@@ -47,8 +47,11 @@ NOT_DAIRY = re.compile(r"cocoa butter|coconut milk")
 
 
 @pytest.fixture(scope="module")
-def ceiling() -> list[dict]:
-    return ceiling_build().records
+def grocery_10k() -> list[dict]:
+    """The grocery records alone, no shared catalogue: the changed-line mutants gate leaves a file
+    that reads one out, and this file judges ``kit_snack_gaps.py`` and
+    ``grocery_snack_gap_families.py``. ``test_snack_gaps_catalog_1517.py`` reads the catalogue."""
+    return grocery.build(grocery.TARGET)
 
 
 @pytest.fixture(scope="module", params=[grocery.TARGET, 50_000])
@@ -82,8 +85,8 @@ def _pictures(kind: str) -> dict[tuple[str, str], str]:
 
 
 @pytest.mark.parametrize("kind", KINDS)
-def test_each_snack_fills_its_leaf_at_the_designed_count(ceiling, kind):
-    mine = [r for r in ceiling if r["product_type"] == kind]
+def test_each_snack_fills_its_leaf_at_the_designed_count(grocery_10k, kind):
+    mine = [r for r in grocery_10k if r["product_type"] == kind]
     assert len(mine) == COUNT
     aisle = "Sports Nutrition" if kind.startswith("Protein") else "Biscuits & Snacks"
     leaf = ("Food & Drink", aisle, kind)
@@ -93,8 +96,8 @@ def test_each_snack_fills_its_leaf_at_the_designed_count(ceiling, kind):
 
 
 @pytest.mark.parametrize("kind", KINDS)
-def test_every_snack_sku_states_its_flavor_pack_allergens_and_ingredients(ceiling, kind):
-    skus = [s for r in ceiling if r["product_type"] == kind for s in r["skus"]]
+def test_every_snack_sku_states_its_flavor_pack_allergens_and_ingredients(grocery_10k, kind):
+    skus = [s for r in grocery_10k if r["product_type"] == kind for s in r["skus"]]
     assert len(skus) == COUNT * 3
     codes = {f.name: _family(kind).base + f.codes for f in _family(kind).flavors}
     for sku in skus:
@@ -144,8 +147,6 @@ def test_a_snack_picture_shows_its_own_flavors_food(kind, monkeypatch):
     """The label and the layout of a heap differ by flavor too, so a picture that differs does not
     prove its food does: giving one flavor another's look must change its picture."""
     fam = _family(kind)
-    from synthetic_ecommerce_data.domains.retail import kit_snack_gaps
-
     looks = kit_snack_gaps.LOOKS[fam.shape]
     before = _pictures(kind)
     assert len(looks) == len(fam.flavors) == 8
@@ -193,8 +194,7 @@ def test_a_snack_pack_prints_every_word_of_its_flavor_and_its_size(kind):
 
 
 def test_a_label_breaks_where_it_prints_largest_and_never_after_an_ampersand():
-    from synthetic_ecommerce_data.domains.retail.kit_snack_gaps import lines_of
-
+    lines_of = kit_snack_gaps.lines_of
     assert lines_of("Jerky", 200, 60)[0] == ["Jerky"]
     assert lines_of("Sea Salt Crackers", 200, 60)[0] == ["Sea Salt", "Crackers"]
     tall = lines_of("White Chocolate & Raspberry Protein Bars", 120, 120)[0]
@@ -208,8 +208,6 @@ def test_a_label_breaks_where_it_prints_largest_and_never_after_an_ampersand():
 @pytest.mark.parametrize("kind", KINDS)
 def test_every_snack_flavor_names_what_its_picture_shows(kind):
     fam = _family(kind)
-    from synthetic_ecommerce_data.domains.retail import kit_snack_gaps
-
     assert {f.name for f in fam.flavors} == set(kit_snack_gaps.LOOKS[fam.shape])
 
 
