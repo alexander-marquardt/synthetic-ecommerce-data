@@ -60,15 +60,14 @@ def test_no_vegetarian_or_vegan_food_lists_a_slaughtered_animal(foods: list[dict
 
 def test_a_row_is_flagged_as_meat_or_fish_exactly_when_its_list_names_one() -> None:
     """Both ways, so the words above cannot miss a meat the rows sell."""
-    wrong, flagged = [], 0
-    for fam in (f for f in grocery_rows.FAMILIES if f.food):
-        for flavor in fam.flavors:
-            items = grocery_ingredients.ingredients(fam.code, flavor.name, "any") or []
-            meat = "x" in flavor.codes
-            flagged += meat
-            if items and meat != any(SLAUGHTERED.search(i) for i in items):
-                wrong.append((fam.code, flavor.name))
-    assert flagged
+    foods = [fam for fam in grocery_rows.FAMILIES if fam.food]
+    rows = [(fam.code, flavor) for fam in foods for flavor in fam.flavors]
+    assert any("x" in flavor.codes for _, flavor in rows)
+    wrong = []
+    for code, flavor in rows:
+        items = grocery_ingredients.ingredients(code, flavor.name, "any") or []
+        if items and ("x" in flavor.codes) != any(SLAUGHTERED.search(i) for i in items):
+            wrong.append((code, flavor.name))
     assert wrong == []
 
 
