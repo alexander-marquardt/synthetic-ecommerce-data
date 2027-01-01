@@ -91,6 +91,7 @@ def repo(tmp_path: Path) -> Path:
     (root / "scripts" / "file_size_cap.txt").write_text("cap 1750\n", encoding="utf-8")
     shutil.copytree(ROOT / "vendor", root / "vendor")
     shutil.copytree(ROOT / ".github" / "workflows", root / ".github" / "workflows")
+    shutil.copytree(ROOT / ".github" / "pr-quality", root / ".github" / "pr-quality")
     for name in ("pyproject.toml", "uv.lock", ".gitignore"):
         shutil.copy2(ROOT / name, root / name)
     (root / ".ignore").write_text("vendor/\n", encoding="utf-8")
