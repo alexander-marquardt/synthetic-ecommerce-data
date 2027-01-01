@@ -1,12 +1,12 @@
 {
   "measured": "2027-01-01",
-  "commit": "99f54bf44",
+  "commit": "9be0b9d99",
   "products": {
-    "retail": 49969,
+    "retail": 50137,
     "industrial": 54742
   },
   "skus": {
-    "retail": 399788,
+    "retail": 400292,
     "industrial": 187359
   },
   "carrying": {
