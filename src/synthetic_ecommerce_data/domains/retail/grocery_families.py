@@ -11,6 +11,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import 
     COLD_DRINK_BRANDS,
     COLD_DRINK_FAMILIES,
 )
+from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import CUPBOARD_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
 
@@ -848,4 +849,5 @@ FAMILIES: tuple[Family, ...] = (
             _pepper("Yellow Peppers", "#f2d51c", "Spain", "Yellow"), _pepper("Yellow Bell Peppers", "#e8b422", "Netherlands", "Yellow"),
             _pepper("Mixed Peppers", "#d9822b", "Spain")),
            _FRESH, 0.0, item_g=160, axis="variety", depth=True, styles=42),
+    *CUPBOARD_FAMILIES,
 )  # fmt: skip

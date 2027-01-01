@@ -76,6 +76,10 @@ from synthetic_ecommerce_data.domains.retail.export import (
     standard_document,
 )
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import COLD_DRINK_STORAGE
+from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import (
+    CUPBOARD_LABELS,
+    CUPBOARD_STORAGE,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_ingredients import (
     NUT_ALLERGENS,
     NUT_BASES,
@@ -105,6 +109,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_rows import (
     chocolate_of,
 )
 from synthetic_ecommerce_data.domains.retail.kit_cold_drinks import SKU_PARAMS as COLD_DRINK_PARAMS
+from synthetic_ecommerce_data.domains.retail.kit_cupboard import SKU_PARAMS as CUPBOARD_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_dairy import SKU_PARAMS as DAIRY_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_lunch import SKU_PARAMS as LUNCH_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_produce import sku_pile
@@ -171,6 +176,7 @@ UNIONED = frozenset({"contains", "may_contain"})
 WARNINGS = frozenset({"contains", "may_contain", "dietary"})
 #: A flavor whose pack label differs from its family's: the honey jar reads Honey, not Clear Honey.
 LABELS = {("HON", "Clear Honey"): "Honey", ("HON", "Set Honey"): "Honey"}
+LABELS |= CUPBOARD_LABELS
 #: A flavor whose pack is not its family's: butter is a foil-wrapped block, a spread a tub.
 SHAPES = {
     ("BUT", "Salted Butter"): "butter_block",
@@ -365,6 +371,12 @@ def _available(packs: list[dict]) -> str:
     return f"Available as {', '.join(sizes[:-1])} and {sizes[-1]}."
 
 
+#: The kinds that filled the gaps against Open Food Facts (gen#1517): their own storage
+#: sentences, and the shapes that draw each SKU's flavor and size.
+OWN_STORAGE = COLD_DRINK_STORAGE | CUPBOARD_STORAGE
+GAP_PARAMS = LUNCH_PARAMS | COLD_DRINK_PARAMS | CUPBOARD_PARAMS
+
+
 def _description(fam: Family, flavors: list[F], packs: list[dict], skus: list[dict]) -> str:
     """One sentence of copy for the product, then its pack sizes, then the storage and allergen
     lines (gen#449: the old text was the fields read back, "Pineapple, in 1L, 330ml.")."""
@@ -387,7 +399,7 @@ def _description(fam: Family, flavors: list[F], packs: list[dict], skus: list[di
     if len(names) == 1 and (fam.code, names[0]) in CUT_NOTES:
         out.append(CUT_NOTES[fam.code, names[0]])
     out.append(_available(packs))
-    out.append(COLD_DRINK_STORAGE.get(fam.product_type) or STORAGE_TEXT[fam.storage])
+    out.append(OWN_STORAGE.get(fam.product_type) or STORAGE_TEXT[fam.storage])
     # The text is the style's and the allergens are each SKU's: a line names only what every SKU
     # holds, so a Nut Free flavor never reads "Contains: Peanuts" for another flavor's (#913).
     contains = _common(s.get("contains", []) for s in skus)
@@ -452,7 +464,7 @@ def _drawing(
             (p for w, p in (("Buttons", "buttons"), ("Peanuts", "peanuts")) if w in flavor.name),
             "bites",
         )
-    if shape in LUNCH_PARAMS | COLD_DRINK_PARAMS:  # a SKU draws its own flavor and size (gen#1517)
+    if shape in GAP_PARAMS:  # a SKU draws its own flavor and size (gen#1517)
         marks |= {"flavor": flavor.name, "pack_size": pack["pack_size"]}
     if shape == "snack_bag":  # a bag shows the nuts or popcorn it holds and its size (gen#1515)
         marks |= {"snack": flavor.name, "pack_size": pack["pack_size"]}

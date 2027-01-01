@@ -25,6 +25,10 @@ import zlib
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import (
     COLD_DRINK_INGREDIENTS,
 )
+from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import (
+    CUPBOARD_BASE_ROWS,
+    CUPBOARD_INGREDIENTS,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_INGREDIENTS
 
 #: Families whose products are sold loose or whole, or are wine and cider (no label list), and carry no ingredients list.
@@ -424,6 +428,8 @@ HEAD: dict[tuple[str, str], str] = {
 
 HEAD |= LUNCH_INGREDIENTS | COLD_DRINK_INGREDIENTS
 
+HEAD |= CUPBOARD_INGREDIENTS
+
 
 def _split(text: str) -> list[str]:
     """Split on the commas outside brackets."""
@@ -749,10 +755,10 @@ watermelons: watermelon juice
 
 def _rows() -> dict[str, str]:
     out: dict[str, str] = {}
-    for line in _BASE_ROWS.strip().splitlines():
+    for line in (_BASE_ROWS.strip() + CUPBOARD_BASE_ROWS).splitlines():
         base, _, labels = line.partition(": ")
         for label in labels.split("; "):
-            if label in out:
+            if out.get(label, base) != base:
                 raise ValueError(f"label {label!r} has two base rows ({out[label]!r}, {base!r})")
             out[label] = base
     return out

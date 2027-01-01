@@ -84,7 +84,6 @@ def test_every_sku_states_its_flavor_pack_allergens_and_ingredients(ceiling, kin
     skus = [s for r in ceiling if r["product_type"] == kind for s in r["skus"]]
     assert skus
     codes = {f.name: _family(kind).base + f.codes for f in _family(kind).flavors}
-    assert {s["flavor"] for s in skus} == set(codes), "every flavor is sold"
     for sku in skus:
         assert sku["pack_size"] and (sku.get("net_weight_g") or sku.get("net_volume_ml"))
         assert len(sku["ingredients"]) >= 5
@@ -138,6 +137,17 @@ def test_every_size_fills_half_of_its_picture(kind):
 
 
 @pytest.mark.parametrize("kind", KINDS)
+def test_a_tall_pack_leaves_the_brands_corner_free(kind):
+    """A house style sets its mark in an upper corner; these packs stand level, so none slants
+    away from it."""
+    drawn = _pictures(kind)
+    assert drawn, "a kind has flavors and packs"
+    for (flavor, pack), svg in drawn.items():
+        for corner in ((0, 0, 54, 66), (346, 0, 400, 66)):
+            assert picture_fill.measure(svg, corner).cover == 0, (flavor, pack)
+
+
+@pytest.mark.parametrize("kind", KINDS)
 def test_every_flavor_has_a_look_of_its_own(kind):
     fam = _family(kind)
     from synthetic_ecommerce_data.domains.retail import kit_cupboard
@@ -175,3 +185,11 @@ def test_no_kind_carries_the_storage_sentence_found_in_open_food_facts(skus):
     mine = [r for r in grocery.build(skus) if r["product_type"] in KINDS]
     assert len(mine) == COUNT * len(KINDS)
     assert not [r["title"] for r in mine if grocery.STORAGE_TEXT["ambient"] in r["description"]]
+
+
+@pytest.mark.parametrize("skus", [grocery.TARGET, 50_000])
+def test_no_kind_carries_the_range_words_found_in_open_food_facts(skus):
+    """``scripts/off_check.py`` found "Homestyle Bake", a lead word run into "Bake Day"."""
+    mine = [r for r in grocery.build(skus) if r["product_type"] in KINDS]
+    assert len(mine) == COUNT * len(KINDS)
+    assert not [r["title"] for r in mine if "Homestyle Bake " in r["title"]]

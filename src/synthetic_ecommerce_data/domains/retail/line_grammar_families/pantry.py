@@ -14,7 +14,11 @@ label list (:mod:`food_title_words`, gen#729).
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import CUPBOARD_STYLES
+
 KINDS = (
+    "Baking Decorations", "Barbecue Sauce", "Creamer", "Filled Pasta", "Noodles", "Olives",
+    "Ready-Made Pastry", "Syrup",
     "Baby Food", "Battered Fish", "Biscuit", "Biscuits", "Bread", "Brownie Mix", "Butter & Spreads",
     "Cake",
     "Cereal", "Cereal Bar", "Cheese", "Chips", "Chocolate Bar", "Chocolate Box",
@@ -264,6 +268,7 @@ STYLES = {
         "Bio Live", "Strained", "Farmhouse", "Icelandic Style", "French Set", "Pot Set", "Luxury",
         "Swiss Style", "Whipped", "Lightly Set", "Indulgent",
     ),
+    **CUPBOARD_STYLES,
 }  # fmt: skip
 SUBS = tuple(dict.fromkeys(word for row in STYLES.values() for word in row))
 NUMBERS = ()

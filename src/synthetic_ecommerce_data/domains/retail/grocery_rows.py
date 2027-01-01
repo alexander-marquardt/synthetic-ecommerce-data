@@ -33,6 +33,7 @@ may-contain codes: the factory's traces.
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import COLD_DRINK_INTRO
+from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import CUPBOARD_INTRO
 from synthetic_ecommerce_data.domains.retail.grocery_families import (
     FAMILIES,
     TIER_BRANDS,  # noqa: F401 -- read through this module
@@ -178,6 +179,7 @@ INTRO = {
     "Cheese": "{name}, a cheese to slice, grate or serve on a board.",
     **LUNCH_INTRO,
     **COLD_DRINK_INTRO,
+    **CUPBOARD_INTRO,
     "Ready Meal": "{name}, a ready meal to heat through and serve.",
     "Pizza": "{name} pizza, ready to bake for lunch or supper.",
     "Ice Cream": "{name}, a frozen dessert to scoop from the tub.",
