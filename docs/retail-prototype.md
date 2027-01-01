@@ -180,6 +180,9 @@ Eggs, cream, pastries, bagels, flatbreads, prepared salads and burgers, the thir
 Syrup, noodles, baking decorations, creamer, barbecue sauce, ready-made pastry, olives and filled pasta
 (#1517): [retail-prototype/cupboard-gaps-1517.md](retail-prototype/cupboard-gaps-1517.md).
 
+Crackers, tortilla chips, dried fruit, jerky, protein bars and protein powder (#1517):
+[retail-prototype/snack-gaps-1517.md](retail-prototype/snack-gaps-1517.md).
+
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short
 of its budget. The tier adds range names (`grocery_rows.TIER_LINES`) and new invented brands per

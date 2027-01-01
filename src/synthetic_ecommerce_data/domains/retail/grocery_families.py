@@ -18,6 +18,10 @@ from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import 
 from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import CUPBOARD_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
+from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import (
+    SNACK_GAP_BRANDS,
+    SNACK_GAP_FAMILIES,
+)
 
 _CHOC = ("Crunchworth", "Pantry Mill", "Hearth & Table", "Barrowby Kitchen")
 _SNACK = ("Crunchworth", "Pantry Mill", "Wheatsheaf Lane", "Crofter's Bakehouse")
@@ -146,6 +150,7 @@ TIER_BRANDS: dict[tuple[str, ...], tuple[str, ...]] = {
     ("Hollowbrook Cellars", "Stonepine Estate"): ("Tamsworth Cellars",),
     COLD_DRINK_BRANDS: ("Brindlemere Drinks",),
     BAKERY_GAP_BRANDS: ("Dunnock Bakehouse",),
+    SNACK_GAP_BRANDS: ("Thistlemoor Snacks",),
 }
 
 
@@ -855,5 +860,6 @@ FAMILIES: tuple[Family, ...] = (
             _pepper("Mixed Peppers", "#d9822b", "Spain")),
            _FRESH, 0.0, item_g=160, axis="variety", depth=True, styles=42),
     *BAKERY_CHILLED_FAMILIES,
+    *SNACK_GAP_FAMILIES,
     *CUPBOARD_FAMILIES,
 )  # fmt: skip

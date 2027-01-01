@@ -15,6 +15,7 @@ label list (:mod:`food_title_words`, gen#729).
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import CUPBOARD_STYLES
+from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import SNACK_GAP_STYLES
 
 KINDS = (
     "Baking Decorations", "Barbecue Sauce", "Creamer", "Filled Pasta", "Noodles", "Olives",
@@ -31,7 +32,7 @@ KINDS = (
     "Sauce",
     "Seasoning", "Snack Bar", "Soup", "Spread", "Sugar", "Sweets", "Tinned Food", "Vinegar",
     "World Food", "Yogurt", "Eggs", "Cream", "Pastries", "Bagels", "Flatbreads", "Prepared Salad",
-    "Burgers",
+    "Burgers", *SNACK_GAP_STYLES,
 )  # fmt: skip
 #: The lead words of the scale build.
 LEADS = (
@@ -298,6 +299,7 @@ STYLES = {
         "Swiss Style", "Whipped", "Lightly Set", "Indulgent",
     ),
     **CUPBOARD_STYLES,
+    **SNACK_GAP_STYLES,
 }  # fmt: skip
 SUBS = tuple(dict.fromkeys(word for row in STYLES.values() for word in row))
 NUMBERS = ()
