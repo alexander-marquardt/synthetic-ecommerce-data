@@ -75,6 +75,8 @@ _P = (DEPARTMENT, "Phones")
 _C = (DEPARTMENT, "Computers")
 _T = (DEPARTMENT, "Tablets")
 _A = (DEPARTMENT, "Accessories")
+#: Every case leaf's parent (``tree_guard``: three or more siblings with one head noun nest).
+_CASE_PATH = (*_A, "Cases")
 
 
 def _a(key: str, name: str, v: str) -> tuple[str, str, str]:
@@ -347,7 +349,7 @@ _CASE_TEXT = {
     "wallet": "A folding case with slots for three cards and a stand fold for watching video.",
 }  # fmt: skip
 PHONE_CASES = tuple(
-    _row(f"ECS{i + 1:03d}", f"{n} for {fits}", b, (*_A, "Phone Cases"), "Phone Case", p,
+    _row(f"ECS{i + 1:03d}", f"{n} for {fits}", b, (*_CASE_PATH, "Phone Cases"), "Phone Case", p,
          "phone_case", f"{_CASE_TEXT[st]} Made to fit the {fits} exactly, with cut-outs for the "
          "camera and every port.", c,
          (_a("compatible_with", "Compatible with", fits), _a("case_style", "Case style", st.title())),
@@ -630,12 +632,12 @@ DECOY_ROWS = {
     ),
     "phone_case": (
         (5, "red phone case", "color facet: a color named in the text is not the case color",
-         _row("DCECS1", "Trim Edge Case for GrapePhone 14", CINDREL, (*_A, "Phone Cases"), "Phone Case", 13.0,
+         _row("DCECS1", "Trim Edge Case for GrapePhone 14", CINDREL, (*_CASE_PATH, "Phone Cases"), "Phone Case", 13.0,
               "phone_case", "A black case for the GrapePhone 14 with a thin red trim around the camera ring.",
               (BLACK,), (_a("compatible_with", "Compatible with", "GrapePhone 14"), _a("case_style", "Case style", "Clear")),
               params=(("style", "clear"),))),
         (4, "grapephone 15", "category facet: a bare model-line query returns the Smartphones first, then the cases",
-         _row("DCECS2", "Pocket Wallet Case for GrapePhone 15", WEXMOOR, (*_A, "Phone Cases"), "Phone Case", 18.0,
+         _row("DCECS2", "Pocket Wallet Case for GrapePhone 15", WEXMOOR, (*_CASE_PATH, "Phone Cases"), "Phone Case", 18.0,
               "phone_case", "A slim folding case for the GrapePhone 15 with a card slot, not a phone.",
               (BLACK, NAVY), (_a("compatible_with", "Compatible with", "GrapePhone 15"), _a("case_style", "Case style", "Wallet")),
               params=(("style", "wallet"),))),
