@@ -11,6 +11,7 @@ from __future__ import annotations
 import functools
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -22,7 +23,12 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
     kit,
     kit_bedding_storage,
+    kit_textured,
     kit_textured_bedding,
+    kit_textured_gifts,
+    kit_textured_outfits,
+    kit_textured_shoes,
+    pouch_looks,
     scale,
 )
 from synthetic_ecommerce_data.domains.retail.kit import Fill  # noqa: E402
@@ -82,12 +88,12 @@ def _pictures(category: tuple[str, str]) -> list[tuple[str, bytes]]:
 @pytest.mark.parametrize("category", FEWEST, ids=lambda c: c[0])
 def test_every_sku_is_textured_and_fills_half_the_product_area(category):
     pictures = _pictures(category)
+    assert len(pictures) >= FEWEST[category], (category, len(pictures))
     short = []
     for sku, svg in pictures:
         got = _measured(svg, pf.TURN_AREA)
         if got.cover < FLOOR or not got.highlight or not got.shadow or got.flat:
             short.append((sku, got))
-    assert len(pictures) >= FEWEST[category], (category, len(pictures))
     assert short == [], f"{len(short)} of {len(pictures)} {category} SKUs: {short[:3]}"
 
 
@@ -100,8 +106,10 @@ def test_no_picture_paints_past_the_product_area(category):
     """What the whole sheet's grid finds painted, the product area's finds too: nothing of the
     figure (its ground shadow aside) lies past the product area's edge. The brand's tag sits
     under the product area on purpose, so it is taken out first."""
+    pictures = dict(_pictures(category))
+    assert len(pictures) >= FEWEST[category], (category, len(pictures))
     past = []
-    for sku, svg in dict(_pictures(category)).items():
+    for sku, svg in pictures.items():
         figure = TAG.sub(b"", svg)
         over = _painted(figure, pf.IMAGE) - _painted(figure, pf.TURN_AREA)
         if over > 2 * pf.STEP**2:
@@ -196,3 +204,13 @@ def test_a_throw_is_finished_with_its_edge(edge):
     )
     assert svg.count('class="pompom"') == (8 if edge == "pompom" else 0)
     assert svg.count('class="fringe"') == (8 if edge == "fringe" else 0)
+
+
+def test_no_two_kits_name_a_look_alike():
+    """``textured_looks.drawing`` merges the kits' drawings by look name, so a name two kits share
+    draws one of them for both."""
+    kits = (kit_textured, kit_textured_bedding, kit_textured_gifts, kit_textured_outfits,
+            kit_textured_shoes)  # fmt: skip
+    names = [look for one in kits for look in one.DRAWINGS] + list(pouch_looks.drawings())
+    assert len(names) > len(kits)
+    assert sorted(n for n, count in Counter(names).items() if count > 1) == []
