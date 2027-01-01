@@ -319,13 +319,16 @@ def _task_lamp_svg(style: str) -> str:
 def _highest_joint(style: str) -> float:
     """The smallest ``cy`` of the joints a floor lamp of ``style`` draws: its head's height."""
     svg = _task_lamp_svg(style)
-    return min(float(y) for y in re.findall(r'<circle cx="[\d.]+" cy="([\d.]+)"', svg))
+    joints = re.findall(r'<circle cx="[\d.]+" cy="([\d.]+)"', svg)
+    assert joints, f"a {style} floor lamp draws no joint as a <circle>"
+    return min(float(y) for y in joints)
 
 
 def _highest_pole_point(style: str) -> float:
     """The smallest y any pole, arm or cord path (an unfilled ``<path>``) of ``style`` reaches."""
     svg = _task_lamp_svg(style)
     ds = re.findall(r'<path d="([^"]+)" fill="none"', svg)
+    assert ds, f"a {style} floor lamp draws no pole, arm or cord as an unfilled path"
     return min(float(y) for d in ds for y in re.findall(r"[\d.]+,([\d.]+)", d))
 
 
