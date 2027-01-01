@@ -59,7 +59,7 @@ KEPT = {
     ("Skin Tint", "bottle"): "b040aba947615c3e2c5b979711ff755f6ccc6dfbf6e9f91429c7c4090d2a64c0",
     ("Body Lotion", "bottle"): "de78abe5b431870590d2024f46fa436c9ac729c4de91ff59368f11ddb2cdcce1",
     ("Trainers", "shoe"): "06901d3f1c1dd44837c419da12a080fe9ef651101d10aa5fab44c34ffec5ae62",
-    ("Loafers", "shoe"): "66c25bd87ecdba44a643ebc1b02154a3e21647c243e27d53e27680dee71bb881",
+    ("Court Shoes", "shoe"): "a3d8e177606d6c8c067c198977bdf147bfbb891960d1da27006ec69512d94773",
     ("Lip Balm", "lipstick"): "6805b2346f243020250d50af78e62c372d4d60628b7f7ae693c56c876c4bdc0c",
 }
 #: The Gift Bag's pictures as #1587 drew them. Gift Set shares the shape and was pinned in
