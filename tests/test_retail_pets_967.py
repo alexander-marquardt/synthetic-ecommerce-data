@@ -27,6 +27,7 @@ import collections
 import pytest
 
 from retail_ceiling import ceiling_build
+from retail_golden import check_golden
 from synthetic_ecommerce_data.core import departments
 from synthetic_ecommerce_data.domains.retail import kit, pets_rows, scale, type_registry
 from synthetic_ecommerce_data.domains.retail.main_color_hex import MAIN_COLORS
@@ -158,7 +159,7 @@ GOLDEN: dict[str, list[tuple]] = {
 
 @pytest.mark.parametrize("ptype", TYPES)
 def test_each_type_golden_slice(pets, ptype) -> None:
-    assert _golden(pets, ptype) == GOLDEN[ptype]
+    check_golden(_golden(pets, ptype), GOLDEN[ptype])
 
 
 def test_few_pets_styles_share_a_picture(pets) -> None:
