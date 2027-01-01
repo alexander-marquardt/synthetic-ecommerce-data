@@ -44,8 +44,8 @@ _ROWS = [
     Row(
         "cupboard gaps: the cupboard kinds take the stock storage sentence",
         "grocery.py",
-        "OWN_STORAGE = COLD_DRINK_STORAGE | CUPBOARD_STORAGE",
-        "OWN_STORAGE = COLD_DRINK_STORAGE",
+        " | CUPBOARD_STORAGE",
+        "",
         f"{_T} -k found_in_open_food_facts",
         "no cupboard kind carries a sentence of Open Food Facts",
         _ROOT,
