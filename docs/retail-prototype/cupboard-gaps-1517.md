@@ -22,8 +22,9 @@ products move.
 
 A dietary mark agrees with the ingredients. Mini marshmallows list gelatine, so they are marked
 neither vegan nor vegetarian; egg noodles are not vegan; butternut squash and sage ravioli, made
-without egg or milk, is. A pack prints its flavor and its product, in up to three rows ("Vanilla Creamer", "Maple Barbecue
-Sauce", "Gluten Free Puff Pastry"), set at the size that fits the label (`label_panel`).
+without egg or milk, is. A pack prints its flavor and its product, in up to three rows ("Vanilla
+Creamer", "Maple Barbecue Sauce", "Gluten Free Puff Pastry"), set at the size that fits the label
+(`label_panel`).
 
 ## The text-match decoys
 

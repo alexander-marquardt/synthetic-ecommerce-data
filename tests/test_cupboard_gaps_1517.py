@@ -132,6 +132,7 @@ def test_a_pack_label_names_the_flavor_and_the_product(kind):
     labels = {f.name: grocery.LABELS.get((fam.code, f.name), f.name) for f in fam.flavors}
     assert len(set(labels.values())) == len(labels) == 8
     for flavor, label in labels.items():
+        assert label.split(), f"{flavor} has an empty label"
         words = iter(flavor.split())
         assert all(word in words for word in label.split()), (flavor, label)
         assert label.split()[-1] == flavor.split()[-1], (flavor, label)

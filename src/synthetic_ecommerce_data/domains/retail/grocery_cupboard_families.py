@@ -294,7 +294,7 @@ CUPBOARD_STYLES = {
         "Traditional",
     ),
     "Baking Decorations": (
-        "Birthday", "Home Baking", "Celebration", "Cake Making", "Weekend Baking", "Teatime",
+        "Birthday", "Home Baking", "Celebration", "Cake Making", "Weekend Baking", "Bakery Style",
         "Old Fashioned",
     ),
     "Creamer": (
