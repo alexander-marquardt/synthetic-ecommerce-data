@@ -17,11 +17,12 @@ measured as a smaller box than it has.
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import math
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 
 NS = "{http://www.w3.org/2000/svg}"
 
@@ -36,6 +37,9 @@ IDENTITY: Matrix = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
 _NOT_DRAWN = {"title", "desc", "text", "svg", "g"}
 #: Elements whose children are a definition (a tile, a clip, a mask, a gradient), not a drawing.
 _DEFINITIONS = ("defs", "clipPath", "pattern", "mask", "linearGradient", "radialGradient")
+#: Twice the area, in square units, of the triangle a point makes with the line it is inside: far
+#: above the rounding of the sums (about 1e-11) and far below anything drawn.
+_INSIDE = 1e-6
 _ARGS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
 _NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 _TRANSFORM = re.compile(r"([A-Za-z]+)\(([^)]*)\)")
@@ -150,9 +154,33 @@ def _arc_points(
 
 @functools.lru_cache(maxsize=8192)
 def _local_points(d: str) -> tuple[Point, ...]:
-    """:func:`_path_points` of ``d``, read once: a drawing measured at many leans (gen#1182), and
-    every size and colorway of one shape, reach the same paths, only placed by another matrix."""
-    return tuple(_path_points(d))
+    """The :func:`_outer` points of ``d``, read once: every size and colorway of one shape reach
+    the same paths, only placed by another matrix."""
+    return _outer(_path_points(d))
+
+
+def _outer(points: Iterable[Point]) -> tuple[Point, ...]:
+    """``points`` without those that lie clearly inside the outline of the rest, which can set no
+    side of the box at any angle (gen#1508). A point on the outline, or within rounding of it, is
+    kept, so the box is the one all the points give."""
+    pts = sorted(set(points))
+    if len(pts) < 4:
+        return tuple(pts)
+    return (*_chain(pts), *_chain(pts[::-1]))
+
+
+def _chain(pts: list[Point]) -> list[Point]:
+    """One side of the outline of the sorted ``pts``: a point is dropped when it is inside the line
+    between two others by more than :data:`_INSIDE`."""
+    out: list[Point] = []
+    for x, y in pts:
+        while len(out) > 1:
+            (x0, y0), (x1, y1) = out[-2], out[-1]
+            if (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0) >= -_INSIDE:
+                break
+            out.pop()
+        out.append((x, y))
+    return out
 
 
 def _path_points(d: str) -> Iterator[Point]:
@@ -228,54 +256,112 @@ def _use_target(el: ET.Element, named: dict[str, ET.Element]) -> ET.Element:
     return named[ref]
 
 
-def _boxes(el: ET.Element, m: Matrix, named: dict[str, ET.Element]) -> Iterator[Box]:
+@dataclasses.dataclass(frozen=True)
+class _Part:
+    """One element of a drawing as :func:`reaches` reads it, once for every angle: its own
+    ``transform`` (``step``, ``None`` when it has none), then what it draws: the local points of
+    a path or a rect, an ``oval`` (cx, cy, rx, ry), or the ``parts`` of a group or a ``<use>``."""
+
+    step: Matrix | None
+    points: Sequence[Point] = ()
+    oval: tuple[float, float, float, float] | None = None
+    parts: tuple[_Part, ...] = ()
+    clip: tuple[_Part, ...] | None = None
+
+
+def _read(el: ET.Element, named: dict[str, ET.Element]) -> _Part | None:
+    """The :class:`_Part` of ``el``, or ``None`` when it draws nothing: a definition, or a path
+    with no point. What the measure cannot read raises ``ValueError`` here, before any angle."""
     tag = el.tag.removeprefix(NS)
     if "transform" in el.get("style", ""):
         raise ValueError(f"<{tag}> style transform is not read by sheet_extent")
-    here = _mul(m, _transform(el.get("transform")))
+    move = el.get("transform")
+    step = _transform(move) if move else None
     if tag in _DEFINITIONS:
-        return  # a definition paints nothing until something uses it
+        return None  # a definition paints nothing until something uses it
     if tag == "path":
-        pts = [_apply(here, p) for p in _local_points(el.get("d", ""))]
-        if pts:
-            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-            yield _clipped((min(xs), min(ys), max(xs), max(ys)), el, here, named)
-    elif tag == "rect":
+        pts = _local_points(el.get("d", ""))
+        return _Part(step, points=pts, clip=_clip(el, named)) if pts else None
+    if tag == "rect":
         x, y, w, h = (_num(el, k) for k in ("x", "y", "width", "height"))
-        pts = [_apply(here, p) for p in ((x, y), (x + w, y), (x, y + h), (x + w, y + h))]
-        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-        yield _clipped((min(xs), min(ys), max(xs), max(ys)), el, here, named)
-    elif tag == "circle":
+        pts = ((x, y), (x + w, y), (x, y + h), (x + w, y + h))
+        return _Part(step, points=pts, clip=_clip(el, named))
+    if tag == "circle":
         r = _num(el, "r")
-        box = _ellipse_box(_num(el, "cx"), _num(el, "cy"), r, r, here)
-        yield _clipped(box, el, here, named)
-    elif tag == "ellipse":
-        box = _ellipse_box(_num(el, "cx"), _num(el, "cy"), _num(el, "rx"), _num(el, "ry"), here)
-        yield _clipped(box, el, here, named)
-    elif tag == "use":
-        yield from _boxes(_use_target(el, named), here, named)
-    elif tag not in _NOT_DRAWN:
+        return _Part(step, oval=(_num(el, "cx"), _num(el, "cy"), r, r), clip=_clip(el, named))
+    if tag == "ellipse":
+        oval = (_num(el, "cx"), _num(el, "cy"), _num(el, "rx"), _num(el, "ry"))
+        return _Part(step, oval=oval, clip=_clip(el, named))
+    if tag == "use":
+        drawn = _read(_use_target(el, named), named)
+        return _Part(step, parts=_gathered([drawn] if drawn else []))
+    if tag not in _NOT_DRAWN:
         raise ValueError(f"<{tag}> is not read by sheet_extent")
     if tag in ("g", "svg"):
-        for child in el:
-            yield from _boxes(child, here, named)
+        return _Part(step, parts=_gathered([p for child in el if (p := _read(child, named))]))
+    return None
 
 
-def _clipped(box: Box, el: ET.Element, m: Matrix, named: dict[str, ET.Element]) -> Box:
-    """``box`` cut to the box of the ``clip-path`` the element names, if it names one: a net
+def _gathered(parts: list[_Part]) -> tuple[_Part, ...]:
+    """``parts`` with the points one matrix places (no ``transform`` and no clip of their own) as
+    one part, so a group of many paths is placed at each angle by its few outer points."""
+    points: list[Point] = []
+    rest: list[_Part] = []
+    for part in parts:
+        for p in part.parts if part.parts and part.step is None else (part,):
+            if p.points and p.step is None and p.clip is None:
+                points.extend(p.points)
+            else:
+                rest.append(p)
+    return (_Part(None, points=_outer(points)), *rest) if points else tuple(rest)
+
+
+def _clip(el: ET.Element, named: dict[str, ET.Element]) -> tuple[_Part, ...] | None:
+    """The parts of the ``clip-path`` the element names, or ``None`` when it names none: a net
     that is drawn far wider than the bag it is clipped to is only as wide as the bag."""
     ref = el.get("clip-path")
     if ref is None:
-        return box
+        return None
     found = re.fullmatch(r"url\(#([^)]+)\)", ref)
     if not found or not named.get(found.group(1), ET.Element("")).tag.endswith("clipPath"):
         raise ValueError(f"clip-path {ref!r} names no clipPath in the SVG")
-    cut = [b for child in named[found.group(1)] for b in _boxes(child, m, named)]
-    if not cut:
+    return tuple(p for child in named[found.group(1)] if (p := _read(child, named)))
+
+
+def _box(parts: Sequence[_Part], m: Matrix) -> Box | None:
+    """The box around what ``parts`` draw, placed by ``m``, or ``None`` when they draw nothing."""
+    boxes: list[Box] = []
+    _place(parts, m, boxes)
+    if not boxes:
+        return None
+    x0, y0, x1, y1 = zip(*boxes, strict=True)
+    return (min(x0), min(y0), max(x1), max(y1))
+
+
+def _place(parts: Sequence[_Part], m: Matrix, boxes: list[Box]) -> None:
+    """Add to ``boxes`` the box of each run of points and each oval in ``parts``, placed by
+    ``m``."""
+    for part in parts:
+        here = _mul(m, part.step) if part.step else m
+        if part.parts:
+            _place(part.parts, here, boxes)
+        elif part.oval:
+            boxes.append(_clipped(_ellipse_box(*part.oval, here), part.clip, here))
+        elif part.points:
+            a, b, c, d, e, f = here  # _apply's sums, written out: this is the hot loop
+            xs = [a * x + c * y + e for x, y in part.points]
+            ys = [b * x + d * y + f for x, y in part.points]
+            boxes.append(_clipped((min(xs), min(ys), max(xs), max(ys)), part.clip, here))
+
+
+def _clipped(box: Box, clip: tuple[_Part, ...] | None, m: Matrix) -> Box:
+    """``box`` cut to the box of its clip's parts placed by ``m``, the clipped element's matrix."""
+    if clip is None:
+        return box
+    cut = _box(clip, m)
+    if cut is None:
         return (0.0, 0.0, 0.0, 0.0)
-    x0, y0 = min(b[0] for b in cut), min(b[1] for b in cut)
-    x1, y1 = max(b[2] for b in cut), max(b[3] for b in cut)
-    return (max(box[0], x0), max(box[1], y0), min(box[2], x1), min(box[3], y1))
+    return (max(box[0], cut[0]), max(box[1], cut[1]), min(box[2], cut[2]), min(box[3], cut[3]))
 
 
 def reach(svg: str | bytes) -> Box | None:
@@ -284,8 +370,9 @@ def reach(svg: str | bytes) -> Box | None:
 
 
 def reaches(svg: str | bytes, angles: Sequence[float]) -> list[Box | None]:
-    """:func:`reach` of the SVG turned by each of ``angles`` (degrees, about the origin), read
-    once: :mod:`.ground_shadow` measures one drawing leaned twenty ways for each shadow."""
+    """:func:`reach` of the SVG turned by each of ``angles`` (degrees, about the origin): the
+    drawing is read once and then only placed at each angle, since :mod:`.ground_shadow` measures
+    one drawing leaned twenty ways for each shadow (gen#1508)."""
     root = ET.fromstring(svg)
     if any(el is not root for el in root.iter(f"{NS}svg")):
         raise ValueError("a nested <svg> (its x, y and viewBox) is not read by sheet_extent")
@@ -293,15 +380,10 @@ def reaches(svg: str | bytes, angles: Sequence[float]) -> list[Box | None]:
     for clip in root.iter(f"{NS}clipPath"):
         if clip.get("transform") or clip.get("clipPathUnits"):
             raise ValueError("a <clipPath> transform or clipPathUnits is not read by sheet_extent")
-    out: list[Box | None] = []
-    for angle in angles:
-        turn = _transform(f"rotate({angle})") if angle else IDENTITY
-        boxes = list(_boxes(root, turn, named))
-        out.append(
-            (min(b[0] for b in boxes), min(b[1] for b in boxes),
-             max(b[2] for b in boxes), max(b[3] for b in boxes)) if boxes else None
-        )  # fmt: skip
-    return out
+    drawing = _read(root, named)
+    parts = (drawing,) if drawing else ()
+    turns = [_transform(f"rotate({angle})") if angle else IDENTITY for angle in angles]
+    return [_box(parts, turn) for turn in turns]
 
 
 def overrun(svg: str | bytes, sheet: float = 400.0, slack: float = 0.5) -> float:
