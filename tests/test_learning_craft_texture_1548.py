@@ -29,6 +29,7 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     kit_craft_kits,
     kit_learning_toys,
     kit_toys_craft,
+    kit_toys_learning,
     scale,
     sheet_extent,
 )
@@ -237,3 +238,10 @@ def test_a_craft_kit_stands_on_its_ground_shadow_with_its_range_badge_inside_the
     assert parts[1] == kit_toys_craft._shadow(200, 354, 170)
     assert 'cx="338.0" cy="62.0"' in parts[-1]
     assert _count("".join(parts), "character") == 1
+
+
+@pytest.mark.parametrize("draw, foot", [(kit_toys_learning.learning_toy, 352),
+                                        (kit_toys_learning.craft_tub, 354)])  # fmt: skip
+def test_a_learning_toy_and_a_craft_tub_stand_on_their_ground_shadow(draw, foot: int) -> None:
+    parts = draw("#2f6b45", kit.Fill("solid", "#2f6b45"), None)
+    assert parts and parts[0] == kit_toys_learning._shadow(200, foot, 170)
