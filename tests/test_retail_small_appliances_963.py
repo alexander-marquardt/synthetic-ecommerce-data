@@ -17,6 +17,7 @@ import collections
 import pytest
 
 from retail_ceiling import ceiling_build
+from retail_golden import check_golden
 from synthetic_ecommerce_data.domains.retail import kit, scale, type_registry
 
 #: The department, the top level of every path the slice adds to.
@@ -102,4 +103,4 @@ GOLDEN: dict[str, list[tuple]] = {
 
 @pytest.mark.parametrize("ptype", TYPES)
 def test_each_type_golden_slice(home, ptype) -> None:
-    assert _golden(home, ptype) == GOLDEN[ptype]
+    check_golden(_golden(home, ptype), GOLDEN[ptype])
