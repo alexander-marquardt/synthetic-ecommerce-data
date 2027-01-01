@@ -222,12 +222,25 @@ def golf_club(paint: str, fill: Fill, label: str | None, club_type: str = "drive
     dark = _shade(fill.base, 0.35)
     heads = {
         "driver": "M34,302 Q30,250 96,244 L150,248 Q184,256 186,292 Q182,346 112,352 Q38,352 34,302 Z",
-        "fairway wood": "M44,316 Q42,276 100,272 L150,274 Q180,280 180,308 Q176,346 116,350 Q48,350 44,316 Z",
+        "fairway wood": "M44,314 Q42,270 100,266 L150,269 Q180,276 180,306 Q176,346 116,350 Q48,350 44,314 Z",
         "7 iron": "M46,336 L62,294 Q118,272 166,282 L176,296 L168,346 Q108,354 52,350 Z",
         "sand wedge": "M42,326 Q44,282 98,268 Q148,262 172,284 L174,346 Q110,356 50,350 Z",
         "putter": "M38,330 Q40,288 110,284 Q182,288 184,330 L184,346 L38,346 Z",
     }
-    head = heads.get(kind, heads["driver"])
+    # Each head's own highlight, and a wood's own dark toe: another head's would float off it.
+    glosses = {
+        "driver": "M60,280 Q90,262 130,262",
+        "fairway wood": "M66,298 Q86,282 130,282",
+        "7 iron": "M74,298 Q112,289 150,290",
+        "sand wedge": "M66,296 Q88,280 134,278",
+        "putter": "M58,314 Q70,300 102,297",
+    }
+    toes = {
+        "driver": "M150,248 Q184,256 186,292 Q182,346 112,352 Q160,320 150,248 Z",
+        "fairway wood": "M150,269 Q180,276 180,306 Q176,346 116,350 Q158,324 150,269 Z",
+    }
+    kind = kind if kind in heads else "driver"
+    head = heads[kind]
     out = [_light(LIGHT), _shadow(170, 360, 140)]
     out += _along(*_at(*CLUB, 0.0), *_at(*CLUB, 0.66), 9, 7, POLE)
     out += _along(*_at(*CLUB, 0.66), *_at(*CLUB, 1.0), 22, 24, GRIP)
@@ -240,8 +253,8 @@ def golf_club(paint: str, fill: Fill, label: str | None, club_type: str = "drive
     elif kind == "putter":
         out.append(_line("M110,290 L110,342", 3, stroke="#ffffff"))
     else:
-        out.append(_path("M150,248 Q184,256 186,292 Q182,346 112,352 Q160,320 150,248 Z", dark, LW_DETAIL))
-    out.append(_highlight("M60,280 Q90,262 130,262", 6, 0.5))
+        out.append(_path(toes[kind], dark, LW_DETAIL))
+    out.append(_highlight(glosses[kind], 6, 0.5))
     return _label(out, label)
 
 

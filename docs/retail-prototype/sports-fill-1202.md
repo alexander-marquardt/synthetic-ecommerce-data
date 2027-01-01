@@ -53,6 +53,11 @@ their true thickness, they cover 6% to 8% and 10% to 15%. Both stay in `named_fl
 is wide, so drawn from above as tall as the product area it covers 43%; the type passes at its
 common pack (a comfort saddle, 60%), so it is no longer a listed exception.
 
+Each club head has its own highlight, and the two woods their own dark toe, drawn to that head's
+outline: every part lies inside the head it is drawn on.
+
+![The five clubs: driver, fairway wood, 7 iron, sand wedge and putter](../images/golf-clubs-1202.png)
+
 The smallest fishing reel, fishing rod, golf glove and tackle box are drawn at 86% of the largest
 (`size_ladder.BOTTOMS`), so no size falls under the floor.
 
