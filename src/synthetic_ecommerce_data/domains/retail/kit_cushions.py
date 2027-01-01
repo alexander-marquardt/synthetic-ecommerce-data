@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 import random
 from itertools import pairwise
+from typing import Any
 
 from synthetic_ecommerce_data.domains.retail import kit_cushion_prints as prints
 from synthetic_ecommerce_data.domains.retail.bag_light import points
@@ -167,17 +168,17 @@ def _pad(d: str, paint: str, fill: Fill, fabric: str, trim: str, motif: str, wor
     ]
 
 
-def _square(paint: str, fill: Fill, **cloth: str) -> list[str]:
+def _square(paint: str, fill: Fill, **cloth: Any) -> list[str]:
     box = (42, 44, 358, 356)
     return [*_pad(_sewn(*box), paint, fill, **cloth), *_creases(*box)]
 
 
-def _oblong(paint: str, fill: Fill, **cloth: str) -> list[str]:
+def _oblong(paint: str, fill: Fill, **cloth: Any) -> list[str]:
     box = (32, 94, 368, 304)
     return [*_pad(_sewn(*box, 9), paint, fill, **cloth, size=0.8), *_creases(*box)]
 
 
-def _headboard(paint: str, fill: Fill, **cloth: str) -> list[str]:
+def _headboard(paint: str, fill: Fill, **cloth: Any) -> list[str]:
     """A thick wedge as wide as a bed, buttoned in two rows, seen from a little above."""
     face = "M40,110 Q200,92 360,110 Q372,112 372,126 L366,314 Q365,326 352,328 Q200,342 48,328 Q35,326 34,314 L28,126 Q28,112 40,110 Z"
     lid = "M40,110 Q200,92 360,110 L338,72 Q200,56 62,72 Z"
@@ -188,7 +189,7 @@ def _headboard(paint: str, fill: Fill, **cloth: str) -> list[str]:
     return out
 
 
-def _fringed(paint: str, fill: Fill, **cloth: str) -> list[str]:
+def _fringed(paint: str, fill: Fill, **cloth: Any) -> list[str]:
     """A square with a knotted fringe on all four sides."""
     yarn = _shade(fill.base, 0.08)
     tassels, knots = [], []
@@ -203,7 +204,7 @@ def _fringed(paint: str, fill: Fill, **cloth: str) -> list[str]:
     return [_line(d, 6, "", _shade(fill.base, 0.5)), _line(d, 3.6, ' class="fringe"', yarn), *knots, *_pad(_sewn(*box, 9), paint, fill, **cloth), *_creases(*box)]
 
 
-def _tied(paint: str, fill: Fill, **cloth: str) -> list[str]:
+def _tied(paint: str, fill: Fill, **cloth: Any) -> list[str]:
     """A flat seat pad with a pair of ties at its two back corners."""
     tape = _shade(fill.base, 0.14)
     out = []
@@ -214,7 +215,7 @@ def _tied(paint: str, fill: Fill, **cloth: str) -> list[str]:
     return [*out, *_pad(_sewn(*box, 6), paint, fill, **cloth), *_creases(*box), stitches]
 
 
-def _round(paint: str, fill: Fill, **cloth: str) -> list[str]:
+def _round(paint: str, fill: Fill, **cloth: Any) -> list[str]:
     """A round cushion printed edge to edge."""
     return _pad(_ring(160), paint, fill, **cloth, center=(200, 196), size=1.75)
 
@@ -227,10 +228,11 @@ def _ring(r: float, cx: float = 200, cy: float = 196) -> str:
     )
 
 
-def _pleated(paint: str, fill: Fill, **cloth: str) -> list[str]:
+def _pleated(paint: str, fill: Fill, **cloth: Any) -> list[str]:
     """A round cushion, its cloth drawn in by pleats to a covered button."""
     out = _pad(_ring(160), paint, fill, **cloth)
-    folds, ridges = [], []
+    folds: list[str] = []
+    ridges: list[str] = []
     for k in range(28):
         a = math.tau * k / 28
         for lines, turn in ((folds, 0.0), (ridges, 0.09)):
@@ -250,7 +252,8 @@ def _bolster(paint: str, fill: Fill, fabric: str, trim: str) -> list[str]:
     body = "M84,126 Q206,112 318,124 Q362,132 362,200 Q362,268 318,276 Q206,288 84,274 Q34,268 34,200 Q34,132 84,126 Z"
     end = "M84,126 C52,128 32,160 32,200 C32,240 52,272 84,274 C112,272 130,240 130,200 C130,160 112,128 84,126 Z"
     side = points("M92,128 Q206,114 318,126 Q358,134 358,200 Q358,266 318,274 Q206,286 92,272 Q134,248 134,200 Q134,152 92,128 Z")
-    gathers, puffs = [], []
+    gathers: list[str] = []
+    puffs: list[str] = []
     for k in range(18):
         a = math.tau * k / 18
         for lines, turn in ((gathers, 0.0), (puffs, 0.17)):
@@ -267,7 +270,7 @@ def _bolster(paint: str, fill: Fill, fabric: str, trim: str) -> list[str]:
     return [f'<g transform="rotate(-34 200 200) translate(-4 -40) scale(1.03 1.2)">{"".join(parts)}</g>']
 
 
-def _cover(paint: str, fill: Fill, **cloth: str) -> list[str]:
+def _cover(paint: str, fill: Fill, **cloth: Any) -> list[str]:
     """An empty cover lying flat, its zip along its foot. A set of two is two of these
     (``pack_copies``)."""
     flat = "M44,46 Q200,52 356,47 Q350,200 357,354 Q200,349 43,354 Q49,200 44,46 Z"
@@ -279,7 +282,7 @@ def _cover(paint: str, fill: Fill, **cloth: str) -> list[str]:
     ]  # fmt: skip
 
 
-def _cat(paint: str, fill: Fill, **cloth: str) -> list[str]:
+def _cat(paint: str, fill: Fill, **cloth: Any) -> list[str]:
     """A cat shaped cushion, sitting up, its tail round its feet."""
     d = "M112,40 Q128,38 158,72 Q200,58 242,72 Q272,38 288,40 Q300,80 292,118 Q296,150 276,172 Q332,214 334,300 Q336,354 284,356 L116,356 Q64,354 66,300 Q68,214 124,172 Q104,150 108,118 Q100,80 112,40 Z"
     tail = "M330,286 Q372,300 360,334 Q344,362 262,346 Q216,338 196,344"
@@ -292,7 +295,7 @@ def _cat(paint: str, fill: Fill, **cloth: str) -> list[str]:
     return [*_pad(d, paint, fill, **cloth), _dim("M124,172 Q200,196 276,172 Q200,214 124,172 Z", 0.22), _line(tail, 25, "", INK), _line(tail, 20, ' class="tail"', fill.base), _moved(-2, -4, _line(tail, 4, ' stroke-opacity=".4"', "#ffffff")), *face]
 
 
-def _mouse(paint: str, fill: Fill, **cloth: str) -> list[str]:
+def _mouse(paint: str, fill: Fill, **cloth: Any) -> list[str]:
     """A harvest mouse shaped cushion, side on, its long tail curled over its back."""
     body = "M38,240 Q50,192 98,172 Q132,100 224,98 Q334,102 352,216 Q362,312 304,338 Q200,354 104,336 Q66,308 60,270 Q38,262 38,240 Z"
     tail = "M338,236 Q376,170 338,104 Q306,46 250,46 Q210,48 212,72 Q220,90 244,82"
@@ -306,7 +309,7 @@ def _mouse(paint: str, fill: Fill, **cloth: str) -> list[str]:
     ]  # fmt: skip
 
 
-def _lizard(paint: str, fill: Fill, **cloth: str) -> list[str]:
+def _lizard(paint: str, fill: Fill, **cloth: Any) -> list[str]:
     """A monitor lizard shaped cushion from above, curled, with a striped tail."""
     d = "M52,78 Q78,30 126,48 Q160,64 166,92 Q246,70 308,124 Q372,186 352,272 Q322,358 216,358 Q112,358 84,300 Q72,250 118,242 Q156,242 168,274 Q188,296 218,284 Q246,268 240,242 Q232,220 188,222 Q112,222 88,166 Q82,148 86,136 Q46,124 52,78 Z"
     legs = "M190,92 Q196,58 232,50 M104,186 Q74,208 50,200 M316,142 Q330,108 352,104"

@@ -47,7 +47,8 @@ def _long(rec: dict) -> bool:
 
 @pytest.mark.parametrize(("ptype", "shape"), FEWEST)
 def test_every_sku_is_textured_and_fills_half_the_product_area(ptype: str, shape: str) -> None:
-    short, checked, measured = [], 0, {}
+    short, checked = [], 0
+    measured: dict[bytes, pf.Measure] = {}
     for rec in _records(ptype, shape):
         floor = LONG_FLOOR if _long(rec) else FLOOR
         for sku in rec["skus"]:
