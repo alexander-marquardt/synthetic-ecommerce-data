@@ -258,6 +258,14 @@ def golf_club(paint: str, fill: Fill, label: str | None, club_type: str = "drive
     return _label(out, label)
 
 
+def _quarter(x: float, y: float, r: float) -> str:
+    """The upper right quarter of a disc of radius ``r`` about (``x``, ``y``). Its curve is a cubic
+    whose control points lie in the disc, so ``motifs.drawn_box`` reads the quarter's own extent:
+    an arc command's box is its radius about the chord's midpoint, here half a radius too wide."""
+    k = r * 0.5523
+    return f"M{x:g},{y:g} L{x + r:.1f},{y:g} C{x + r:.1f},{y - k:.1f} {x + k:.1f},{y - r:.1f} {x:g},{y - r:.1f} Z"
+
+
 def golf_ball(paint: str, fill: Fill, label: str | None, construction: str = "2-piece") -> list[str]:
     """A dimpled ball with a quarter cut away: a ``2-piece`` ball shows its core and cover, a
     ``3-piece`` one a mantle between, and a ``4-piece`` one two mantles."""
@@ -266,11 +274,11 @@ def golf_ball(paint: str, fill: Fill, label: str | None, construction: str = "2-
     out = [_light(LIGHT), *_shaded("M352,196 A152,152 0 1,1 48,196 A152,152 0 1,1 352,196 Z", paint, LIGHT)]
     out += [_ell(200 + dx, 196 + dy, 9, 9, dark, LW_DETAIL, ' fill-opacity=".3"')
             for dx in range(-120, 121, 34) for dy in range(-120, 121, 34) if dx * dx + dy * dy < 130 * 130 and not (dx > 0 and dy < 0)]  # fmt: skip
-    out.append(_path("M200,196 L352,196 A152,152 0 0 0 200,44 Z", _tint(fill.base, 0.2)))
+    out.append(_path(_quarter(200, 196, 152), _tint(fill.base, 0.2)))
     core = ("#e8823a", "#f2c230", "#3f6fb5", "#c8312e")
     for i in range(layers - 1):
         r = 138 - i * (90 / max(1, layers - 1))
-        out.append(_path(f"M200,196 L{200 + r:.1f},196 A{r:.1f},{r:.1f} 0 0 0 200,{196 - r:.1f} Z", core[i], 2))
+        out.append(_path(_quarter(200, 196, r), core[i], 2))
     out.append(_highlight("M92,130 Q118,78 176,62", 8, 0.5))
     return _label(out, label)
 

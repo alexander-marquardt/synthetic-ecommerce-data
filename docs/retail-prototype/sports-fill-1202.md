@@ -59,7 +59,7 @@ outline: every part lies inside the head it is drawn on.
 ![The five clubs: driver, fairway wood, 7 iron, sand wedge and putter](../images/golf-clubs-1202.png)
 
 The smallest fishing reel, fishing rod, golf glove and tackle box are drawn at 86% of the largest
-(`size_ladder.BOTTOMS`), so no size falls under the floor.
+(`size_ladder_families/fishing_golf.py`), so no size falls under the floor.
 
 `tests/test_sports_fill_1202.py` draws every SKU and every form each type is sold in, and holds it
 to a highlight, a shadow, no flat fill, and 50% or its named floor.
