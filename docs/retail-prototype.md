@@ -340,6 +340,9 @@ blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers an
 yoga mats, kickboards, picnic blankets, camping lanterns, tennis rackets, camping chairs, swim
 armbands, baseballs, resistance bands and swim caps
 ([camp-swim-fill-1202](retail-prototype/camp-swim-fill-1202.md)),
+exercise bikes, weight plates, weight benches, basketballs, volleyballs, shin guards, hockey
+sticks, pickleball paddles and table tennis bats
+([fitness-fill-1202](retail-prototype/fitness-fill-1202.md)),
 kites, marble runs, water guns, trading card products, ride-on toys, glue guns, caulking guns,
 kitchen scales, dolls, wooden toys and remote-control vehicles
 ([toys-fill-1209](retail-prototype/toys-fill-1209.md)), board games, jigsaws, card games, role play

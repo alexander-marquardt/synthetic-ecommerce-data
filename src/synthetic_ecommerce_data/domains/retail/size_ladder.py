@@ -8,7 +8,8 @@ true to dimension, so S is visibly smaller than M, and a 50 cm frame than a 58 c
   SKUs, smallest first), stepped evenly from :data:`BOTTOM` (the smallest) to :data:`TOP` (the
   largest), the scale the full-size drawing stands for (the largest keeps the style's size, the
   smallest draws at ``BOTTOM / TOP`` of it; a shape in :data:`BOTTOMS` has a narrower ladder of
-  its own, so its smallest size still fills the figure area, #1049 #1214). A product with one
+  its own, so its smallest size still fills the figure area, #1049 #1214; a family of shapes can
+  keep its rows in its own module of :mod:`size_ladder_families`, #1202). A product with one
   size has no ladder and is not scaled (:func:`size_scale` is ``None``).
 - THE PRIMARY SIZE is the one dimension that is bigger or smaller (:func:`primary`): the first key
   of the type's declared axis (:data:`size_axes.AXES`) that varies within the product. That is a
@@ -30,7 +31,7 @@ import re
 from typing import Any
 
 from synthetic_ecommerce_data.core.size_rungs import BOTTOM, TOP, scale_at
-from synthetic_ecommerce_data.domains.retail import size_axes, textured_looks
+from synthetic_ecommerce_data.domains.retail import size_axes, size_ladder_families, textured_looks
 
 __all__ = [
     "BOTTOM",
@@ -66,6 +67,7 @@ __all__ = [
 #: trousers and a girl's skirt (#1450), and a clock's, an artificial bunch's and a decorative
 #: tray's smallest size (#1205).
 BOTTOMS: dict[str, float] = {
+    **size_ladder_families.bottoms(),
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
     "skirt": 0.86, "tracksuit": 0.86, "trousers": 0.86, "dress": 0.86, "shirt_dress": 0.86,
     "costume": 0.86,
