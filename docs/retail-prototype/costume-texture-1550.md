@@ -27,7 +27,7 @@ A knight's sleeves are linked mail and the helmet is steel; a crown, a buckle an
   it, each once. A new material is one more entry in `costume_light.DEFS`.
 - **No other shape changed.** Of the kit's 643 shapes, only these four draw differently.
 
-`tests/test_costume_texture_1550.py` holds every product of the three types to a highlight, a
+`tests/test_retail_costumes_1450.py` holds every product of the three types to a highlight, a
 shadow and at least half of the product area at every pack it sells, in the SKU's color, and each
 theme and style to the material of its row. It also holds the details that change color to show
 on the SKU's: a witch's laces, a skeleton's bones, a vampire's lining, a cape's star, a cat's
