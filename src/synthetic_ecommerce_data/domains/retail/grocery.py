@@ -75,6 +75,9 @@ from synthetic_ecommerce_data.domains.retail.export import (
     drawing_id,
     standard_document,
 )
+from synthetic_ecommerce_data.domains.retail.grocery_bakery_chilled_families import (
+    BAKERY_CHILLED_STORAGE,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import COLD_DRINK_STORAGE
 from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import (
     CUPBOARD_LABELS,
@@ -107,6 +110,9 @@ from synthetic_ecommerce_data.domains.retail.grocery_rows import (
     F,
     Family,
     chocolate_of,
+)
+from synthetic_ecommerce_data.domains.retail.kit_bakery_chilled import (
+    SKU_PARAMS as BAKERY_CHILLED_PARAMS,
 )
 from synthetic_ecommerce_data.domains.retail.kit_cold_drinks import SKU_PARAMS as COLD_DRINK_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_cupboard import SKU_PARAMS as CUPBOARD_PARAMS
@@ -373,8 +379,8 @@ def _available(packs: list[dict]) -> str:
 
 #: The kinds that filled the gaps against Open Food Facts (gen#1517): their own storage
 #: sentences, and the shapes that draw each SKU's flavor and size.
-OWN_STORAGE = COLD_DRINK_STORAGE | CUPBOARD_STORAGE
-GAP_PARAMS = LUNCH_PARAMS | COLD_DRINK_PARAMS | CUPBOARD_PARAMS
+OWN_STORAGE = COLD_DRINK_STORAGE | BAKERY_CHILLED_STORAGE | CUPBOARD_STORAGE
+GAP_PARAMS = LUNCH_PARAMS | COLD_DRINK_PARAMS | BAKERY_CHILLED_PARAMS | CUPBOARD_PARAMS
 
 
 def _description(fam: Family, flavors: list[F], packs: list[dict], skus: list[dict]) -> str:

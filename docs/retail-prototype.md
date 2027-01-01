@@ -174,6 +174,9 @@ Fresh peppers by color, in a Peppers category under Fresh Vegetables (#1512):
 Bottled water, iced tea, energy drinks, kombucha and flavored milk, the next group (#1517):
 [retail-prototype/drinks-gaps-1517.md](retail-prototype/drinks-gaps-1517.md).
 
+Eggs, cream, pastries, bagels, flatbreads, prepared salads and burgers, the third group (#1517):
+[retail-prototype/bakery-chilled-gaps-1517.md](retail-prototype/bakery-chilled-gaps-1517.md).
+
 Syrup, noodles, baking decorations, creamer, barbecue sauce, ready-made pastry, olives and filled pasta
 (#1517): [retail-prototype/cupboard-gaps-1517.md](retail-prototype/cupboard-gaps-1517.md).
 
