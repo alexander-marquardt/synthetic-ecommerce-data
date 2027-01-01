@@ -50,4 +50,9 @@ and no single solid color painting most of it. It also pins `_fitted`: a drawing
 and stands on a shadow as wide as it is, a hanging one has no shadow, and a drawing with nothing
 to measure is left as it is.
 
+A title can name the hem of the five garments ("Baby Bodysuit with Yellow Hem"). `details.overlay`
+reads the scale and both translates of the group `_fitted` draws them in, so the named hem is
+painted on the bottom of the torso as it is drawn, on both legs; the same test file checks it for
+every combination of each garment's params.
+
 ![Sleepsuits, puddlesuits, bodysuits and all-in-ones (rows 1 and 2), then snowsuits, blankets, nappy caddies and nursery storage (rows 3 and 4), each before (above) and after (below)](../images/baby-fill-1203.png)

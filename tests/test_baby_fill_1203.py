@@ -170,14 +170,14 @@ def _svg_box(body: str):
 def test_a_named_hem_is_painted_on_the_bottom_of_the_drawn_torso(shape):
     """``details.overlay`` reads the fitted drawing's own coordinates: the band it paints, and the
     mask that cuts it, lie on the torso as it is drawn, at any stretch (#1203)."""
-    from synthetic_ecommerce_data.domains.retail import details, kit
+    from synthetic_ecommerce_data.domains.retail import details, kit, kit_baby
 
     paint, color = "#abcdef", "#f2c21b"
     fill = kit.Fill(base=paint, detail=("hem", color))
     forms = list(itertools.product(*PARAMS[shape].values()))
     assert forms
     for values in forms:
-        drawn = kit.SHAPES[shape](
+        drawn = getattr(kit_baby, shape)(
             paint, fill, None, **dict(zip(PARAMS[shape], values, strict=True))
         )
         hem = details.overlay(shape, fill, drawn, paint, "t")
@@ -190,6 +190,8 @@ def test_a_named_hem_is_painted_on_the_bottom_of_the_drawn_torso(shape):
         x0, y0, x1, y1 = _svg_box(f"{group}{''.join(torso)}</g>")
         cut = _svg_box(mask.group(1))
         assert cut == pytest.approx((x0, y0, x1, y1), abs=0.5), (shape, values)
+        # both halves of the torso are in the mask: it is as wide on the left as on the right
+        assert (cut[0] + cut[2]) / 2 == pytest.approx(200, abs=0.5), (shape, values, cut)
         bx0, by0, bx1, by1 = _svg_box(band.group(0))
         tall = y1 - y0
         assert by0 == pytest.approx(y0 + 0.89 * tall, abs=0.03 * tall), (shape, values)

@@ -1,6 +1,7 @@
 """Mutants over the changed lines of gen#1203 slice 1 (kit_baby fill); run with vendor/prism/scripts/mutant_run.py."""
 K = "src/synthetic_ecommerce_data/domains/retail/kit_baby.py"
 SL = "src/synthetic_ecommerce_data/domains/retail/size_ladder_families/baby.py"
+D = "src/synthetic_ecommerce_data/domains/retail/details.py"
 TESTS = ["tests/test_baby_fill_1203.py"]
 SHADOW = "shadow = [_shadow(FRAME[3] + 6, (x1 - x0) * kx * 0.42)] if ground else []"
 MUTANTS = [
@@ -27,4 +28,10 @@ MUTANTS = [
     (K, "    return _fitted(out, 1.0, share=0.92)", "    return out", "basket-unfitted"),
     (K, "range(6)], 3.8, fill)))\n    return _fitted(out)", "range(6)], 3.8, fill)))\n    return out", "sleepsuit-unfitted"),
     (K, '[_line(pile, 1.6, "", texture)]))\n    return _fitted(out)', '[_line(pile, 1.6, "", texture)]))\n    return out', "all-in-one-unfitted"),
+    (D, "sx, sy = sx * n[0], sy * n[-1]", "sx, sy = sx * n[0], sy * n[0]", "part-one-scale"),
+    (D, "tx, ty = tx + sx * n[0]", "tx, ty = tx + n[0]", "part-second-translate-unscaled-x"),
+    (D, "ty + sy * (n[1]", "ty + (n[1]", "part-second-translate-unscaled-y"),
+    (D, 'f"{sc[0]:g} {sc[1]:g}"', 'f"{sc[0]:g} {sc[0]:g}"', "part-mask-one-scale"),
+    (D, "ys += [ty + sc[1] * y", "ys += [ty + sc[0] * y", "part-box-one-scale"),
+    (D, "b[0] - 0.01 <= mid <= b[2] + 0.01", "b[0] <= mid <= b[2]", "hem-half-torso"),
 ]
