@@ -17,6 +17,7 @@ import collections
 import pytest
 
 from retail_ceiling import ceiling_build
+from retail_golden import check_golden
 from synthetic_ecommerce_data.domains.retail import kit, kit_hair, scale, type_registry
 
 TYPES = ("Hair Dryer", "Hair Straightener", "Hairbrush")
@@ -146,4 +147,4 @@ GOLDEN: dict[str, list[tuple]] = {
 
 @pytest.mark.parametrize("ptype", TYPES)
 def test_each_type_golden_slice(beauty, ptype) -> None:
-    assert _golden(beauty, ptype) == GOLDEN[ptype]
+    check_golden(_golden(beauty, ptype), GOLDEN[ptype])
