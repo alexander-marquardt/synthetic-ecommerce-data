@@ -125,6 +125,19 @@ def test_only_a_bare_tablet_shows_its_back_and_a_pro_has_two_lenses(form: str) -
     assert svg.count('class="handle"') == (form == "kids")
 
 
+def test_a_foam_case_has_a_fat_corner_past_each_side() -> None:
+    corners = _boxes(_drawn("kids"), "corner")
+    assert len(corners) == 4
+    assert {c for form in ("standard", "pro") for c in _boxes(_drawn(form), "corner")} == set()
+    outline = r'<path d="M([\d.]+),[\d.]+ L([\d.]+),[^"]*" [^>]*class="body"'
+    body = re.search(outline, _drawn("kids"))
+    assert body is not None
+    # the body's outline starts and turns a corner radius (32) in from its two sides
+    left, right = float(body[1]) - 32, float(body[2]) + 32
+    assert sorted(x < left for x, _, _, _ in corners) == [False, False, True, True]
+    assert sorted(x + w > right for x, _, w, _ in corners) == [False, False, True, True]
+
+
 def test_a_pro_has_a_larger_screen_in_the_same_glass() -> None:
     def border(form: str) -> float:
         svg = _drawn(form)

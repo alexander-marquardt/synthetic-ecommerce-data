@@ -1,9 +1,10 @@
 # Tablets drawn lit and shaded, with a live screen (gen#1549)
 
 The last slice of gen#1549, after the fridges and dishwashers
-([large-appliances-1549.md](large-appliances-1549.md)) and the cooking appliances. Every tablet was
-a flat frame round an empty dark screen. `kit_electronics.tablet` now draws the real product, from
-the parts in `kit_tablet.py`; the light on the body is `appliance_finish.py`'s.
+([large-appliances-1549.md](large-appliances-1549.md)) and the cooking appliances
+([cooking-appliances-1549.md](cooking-appliances-1549.md)). Every tablet was a flat frame round an
+empty dark screen. `kit_electronics.tablet` now draws the real product, from the parts in
+`kit_tablet.py`; the light on the body is `appliance_finish.py`'s.
 
 - **The color shows.** A `standard` and a `pro` tablet stand before the back of the same model, as a
   shop shows one: the record's color is on the whole back and on the lit edge round the glass. It is

@@ -207,7 +207,7 @@ def foam(paint: str, fill: Fill) -> list[str]:
     out += [_path(grip, paint, LW, ' class="handle"'), _plain(grip, "url(#tab-foam)"), _highlight("M141,46 Q144,37 154,37 L244,37", 4, 0.6)]
     out += [_button(x + w - 3, y + at, 8, 26, fill) for at in (64, 98)]
     for cx, cy in ((x, y), (x + w - 62, y), (x, y + h - 62), (x + w - 62, y + h - 62)):
-        out.append(_rect(cx + (-7 if cx == x else 7), cy, 62, 62, _shade(fill.base, 0.12), 24, LW))
+        out.append(_rect(cx + (-7 if cx == x else 7), cy, 62, 62, _shade(fill.base, 0.12), 24, LW, ' class="corner"'))
     body = _rr(x, y, w, h, 32)
     out += [_path(body, paint, LW, ' class="body"'), _plain(body, "url(#tab-foam)")]
     out.append(_highlight(f"M{x + 7:.1f},{y + 60:.1f} L{x + 7:.1f},{y + 34:.1f} Q{x + 8:.1f},{y + 8:.1f} {x + 34:.1f},{y + 7:.1f} L{x + w - 44:.1f},{y + 7:.1f}", 4.5, 0.65))
