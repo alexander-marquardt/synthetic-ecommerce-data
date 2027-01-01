@@ -11,6 +11,7 @@ from __future__ import annotations
 import functools
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -63,7 +64,7 @@ FORMS: dict[str, tuple[dict[str, str], ...]] = {
         *({"motif": "stone", "stone": s} for s in STONED),
     ),
 }
-DRAWN = {
+DRAWN: dict[str, Callable[..., list[str]]] = {
     "anklet": kit_fine_jewellery.anklet,
     "pendant": kit_fine_jewellery.pendant,
     "jewellery_set": kit_fine_jewellery.jewellery_set,
