@@ -44,8 +44,8 @@ _ROWS = [
     Row(
         "snack gaps: a snack takes the stock storage sentence",
         "grocery.py",
-        "OWN_STORAGE = COLD_DRINK_STORAGE | SNACK_GAP_STORAGE",
-        "OWN_STORAGE = COLD_DRINK_STORAGE",
+        "BAKERY_CHILLED_STORAGE | SNACK_GAP_STORAGE",
+        "BAKERY_CHILLED_STORAGE",
         f"{_T} -k found_in_open_food_facts",
         "no sentence of a snack stands in Open Food Facts",
         _ROOT,

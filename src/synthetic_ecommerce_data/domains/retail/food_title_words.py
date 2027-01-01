@@ -20,15 +20,15 @@ from synthetic_ecommerce_data.domains.retail.grocery_ingredients import facet_va
 
 #: The bakes, sweets and spreads, whose labels sell on what goes into them.
 _SWEET = frozenset({
-    "Biscuit", "Biscuits", "Cake", "Cereal Bar", "Chocolate Bar", "Chocolate Box", "Cookies",
-    "Doughnut", "Festive Bake", "Free From Snack", "Hot Chocolate", "Ice Cream", "Jam",
-    "Protein Bars", "Snack Bar", "Spread", "Sweets",
+    "Bagels", "Biscuit", "Biscuits", "Cake", "Cereal Bar", "Chocolate Bar", "Chocolate Box",
+    "Cookies", "Doughnut", "Festive Bake", "Free From Snack", "Hot Chocolate", "Ice Cream", "Jam",
+    "Pastries", "Protein Bars", "Snack Bar", "Spread", "Sweets",
 })  # fmt: skip
 #: The savory and everyday packed foods.
 _SAVORY = frozenset({
-    "Baby Food", "Bread", "Cereal", "Chutney", "Crackers", "Crisps", "Dip", "Dried Fruit",
-    "Jerky", "Nuts & Popcorn", "Pasta", "Pickle",
-    "Pizza", "Porridge", "Ready Meal", "Rice & Grains", "Sandwich", "Sauce",
+    "Baby Food", "Bread", "Burgers", "Cereal", "Chutney", "Crackers", "Crisps", "Dip",
+    "Dried Fruit", "Flatbreads", "Jerky", "Nuts & Popcorn", "Pasta", "Pickle",
+    "Pizza", "Porridge", "Prepared Salad", "Ready Meal", "Rice & Grains", "Sandwich", "Sauce",
     "Seasoning", "Soup", "Tinned Food", "Tortilla Chips", "World Food", "Yogurt",
 })  # fmt: skip
 #: The drinks with a label list that are not alcohol.

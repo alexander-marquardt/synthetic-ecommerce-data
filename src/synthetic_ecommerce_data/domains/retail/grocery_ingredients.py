@@ -22,6 +22,9 @@ from __future__ import annotations
 import re
 import zlib
 
+from synthetic_ecommerce_data.domains.retail.grocery_bakery_chilled_families import (
+    BAKERY_CHILLED_INGREDIENTS,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import (
     COLD_DRINK_INGREDIENTS,
 )
@@ -35,7 +38,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import (
 NO_LIST = frozenset({"ORA", "LEM", "APP", "VEG", "LIM", "STR", "WRD", "WWH", "WRS", "WSP", "WCH", "CDR",
                      "SWH", "SGN", "SVD", "SRM", "STQ", "FPT", "FSY", "FVM", "PRY", "MED",
                      "GRF", "MAN", "CLM", "SAT", "RSP", "BLU", "BLK", "GRP",
-                     "TOM", "ONI", "POT", "CAR", "BAN", "CHY", "PEP"})
+                     "TOM", "ONI", "POT", "CAR", "BAN", "CHY", "EGG", "PEP"})
 
 _MARK = re.compile(r"\{(\d+)-(\d+)\}")
 _VAT = "vitamin d3, vitamin a, calcium, riboflavin"
@@ -426,7 +429,8 @@ HEAD: dict[tuple[str, str], str] = {
 }  # fmt: skip
 
 
-HEAD |= LUNCH_INGREDIENTS | COLD_DRINK_INGREDIENTS | SNACK_GAP_INGREDIENTS
+HEAD |= LUNCH_INGREDIENTS | COLD_DRINK_INGREDIENTS | BAKERY_CHILLED_INGREDIENTS
+HEAD |= SNACK_GAP_INGREDIENTS
 
 
 def _split(text: str) -> list[str]:
@@ -494,13 +498,13 @@ def facet_value(item: str) -> str:
 #: no row keeps its own value and is reported by :func:`unmapped`. Several forms of one ingredient read as
 #: one: "orange peel" and "orange juice" are both oranges, "emulsifier (soya lecithin)" is soya.
 _BASE_ROWS = """
-almonds: almond; roasted almond; toasted almond; ground almond
+almonds: almond; roasted almond; toasted almond; ground almond; flaked almond
 brazil nuts: brazil nut
 cashews: cashew nut; roasted cashew nut
 hazelnuts: hazelnut; hazelnut paste; hazelnut praline; roasted hazelnut
 peanuts: peanut; peanut paste; peanut piece; roasted peanut
 walnuts: walnut
-pecans: pecan
+pecans: pecan; pecan nut
 pine nuts: pine nut
 coconut: coconut; coconut chip; coconut extract; coconut milk; coconut oil; coconut water; coconut water concentrate; desiccated coconut
 oranges: orange peel; candied orange peel; orange flake; orange flavoring; orange juice; orange juice cell; orange juice from concentrate; orange oil; orange pulp; orange puree; seville orange; blood orange juice; orange zest; candied orange; mandarin orange; pressed orange; blood orange
@@ -511,16 +515,16 @@ honey: acacia honey; clover honey; heather honey; honey; honey granule; honeycom
 maple syrup: maple syrup
 cocoa: cocoa butter; cocoa mass; cocoa mass (70% cocoa solids); cocoa powder
 chocolate: chocolate chip; dark chocolate chip; milk chocolate; milk chocolate chip; dark chocolate; white chocolate chip
-milk: milk; whole milk; condensed skimmed milk; skimmed milk powder; whole milk powder; milk protein concentrate; pasteurised cows' milk; pasteurised semi-skimmed cows' milk; pasteurised skimmed cows' milk; pasteurised whole cows' milk
+milk: milk; whole milk; condensed skimmed milk; skimmed milk powder; whole milk powder; milk protein concentrate; pasteurised cows' milk; pasteurised semi-skimmed cows' milk; pasteurised skimmed cows' milk; pasteurised whole cows' milk; skimmed milk
 cream: cream; double cream; pasteurised cream; cream powder; sour cream powder; sour cream
-cheese: cheese; cheddar cheese; cheese powder; edam cheese; emmental cheese; mozzarella cheese; soft cheese
+cheese: cheese; cheddar cheese; cheese powder; edam cheese; emmental cheese; mozzarella cheese; soft cheese; feta cheese; goat's cheese; halloumi cheese; hard cheese
 butter: butter
 whey: whey powder
 lactose: lactose
 lactase: lactase enzyme
-yoghurt: yoghurt; live yoghurt culture
+yoghurt: yoghurt; live yoghurt culture; natural yoghurt
 eggs: egg; egg white; egg yolk; pasteurised egg; pasteurised egg yolk; dried egg; boiled egg
-wheat: wheat bran; wheat flour; wheat malt; wheat rusk; wholegrain wheat; wholemeal wheat flour; durum wheat semolina; cooked lasagne pasta (water, durum wheat semolina); cooked macaroni (water, durum wheat semolina); wheat protein; malted wheat bread (wheat flour, water, malted wheat flakes, yeast, salt); white bread (wheat flour, water, yeast, salt)
+wheat: wheat bran; wheat flour; wheat malt; wheat rusk; wholegrain wheat; wholemeal wheat flour; durum wheat semolina; cooked lasagne pasta (water, durum wheat semolina); cooked macaroni (water, durum wheat semolina); wheat protein; malted wheat bread (wheat flour, water, malted wheat flakes, yeast, salt); white bread (wheat flour, water, yeast, salt); breadcrumbs (wheat flour, water, yeast, salt); cooked couscous (durum wheat semolina, water); croutons (wheat flour, water, yeast, salt)
 barley: barley malt; brown malt; chocolate malt; barley malt extract; barley malt vinegar; malted barley; malted barley flour; munich malt; caramalt; crystal malt; pale malt (barley); pilsner malt; pilsner malt (barley); roasted barley; pearl barley
 beer: beer (water, barley malt)
 oats: oat; oat bran; oat flour; rolled oat; wholegrain oat; gluten free oat; gluten free oat bran; gluten free rolled oat
@@ -537,11 +541,11 @@ sunflower seeds: sunflower seed
 tomatoes: tomato; tomatoe; tomato juice; tomato puree; roasted tomatoe; sun-dried tomatoe; tomato paste
 potatoes: potatoe; potato starch; new potatoe; potato
 sweet potatoes: sweet potato
-peppers: red pepper
+peppers: red pepper; jalapeno pepper
 black pepper: black pepper; black peppercorn
 paprika: paprika extract; smoked paprika; paprika
 chillies: chilli; chilli extract; chilli powder; red chilli
-sugar: sugar; icing sugar; caramelised sugar; sugar crystal; vanilla sugar; demerara sugar
+sugar: sugar; icing sugar; caramelised sugar; sugar crystal; vanilla sugar; demerara sugar; brown sugar
 glucose: dextrose; glucose syrup
 syrup: golden syrup; sugar syrup
 treacle: treacle
@@ -554,7 +558,7 @@ apples: apple juice; apple juice concentrate; apple juice from concentrate; appl
 apricots: apricot puree; apricot
 bananas: banana puree; dried banana
 blackcurrants: blackcurrant juice; blackcurrant
-blueberries: blueberry piece; blueberry juice
+blueberries: blueberry piece; blueberry juice; dried blueberry
 cranberries: cranberry; dried cranberry
 cherries: cherry juice; glace cherry; black cherry; cherry; morello cherry; cherry juice from concentrate; natural cherry flavoring
 dates: date
@@ -578,7 +582,7 @@ elderflower: elderflower cordial; elderflower extract
 cornflower: cornflower petal
 jasmine: jasmine petal
 hibiscus: hibiscus extract
-olives: olive extract
+olives: olive extract; olive
 aubergines: aubergine
 broccoli: broccoli floret; broccoli
 carrots: carrot; roasted carrot
@@ -588,7 +592,7 @@ peas: garden pea; pea protein; pea
 green beans: green bean
 haricot beans: haricot bean
 kidney beans: kidney bean
-onions: onion; onion powder; caramelised onion; pickled onion
+onions: onion; onion powder; caramelised onion; pickled onion; red onion
 shallots: shallot
 pumpkin seeds: pumpkin seed
 poppy seeds: poppy seed
@@ -665,7 +669,7 @@ dipotassium phosphate: acidity regulator (dipotassium phosphate)
 sodium citrate: acidity regulator (sodium citrate)
 sodium diacetate: acidity regulator (sodium diacetate)
 ascorbic acid: antioxidant (ascorbic acid); ascorbic acid
-rosemary: antioxidant (rosemary extract)
+rosemary: antioxidant (rosemary extract); rosemary
 sodium ascorbate: antioxidant (sodium ascorbate)
 annatto: color (annatto)
 anthocyanins: color (anthocyanins)
@@ -728,7 +732,7 @@ bacon: bacon
 black beans: black bean
 squash: butternut squash
 celery: celery
-pasta: cooked pasta (water, durum wheat semolina)
+pasta: cooked pasta (water, durum wheat semolina); cooked pasta (durum wheat semolina, water)
 turkey: cooked turkey breast
 cress: cress
 cucumbers: cucumber
@@ -741,13 +745,17 @@ mayonnaise: mayonnaise (rapeseed oil, water, egg yolk, white wine vinegar)
 mushrooms: mushroom
 prawns: prawn
 rocket: rocket
-sesame: sesame seed paste
+sesame: sesame seed paste; sesame seed
 spinach: spinach
 thyme: thyme
 pepper: white pepper
 kombucha culture: live kombucha culture
 taurine: taurine
 watermelons: watermelon juice
+lamb: lamb
+carrageenan: stabiliser (carrageenan)
+cabbages: white cabbage
+sage: sage
 """
 
 
