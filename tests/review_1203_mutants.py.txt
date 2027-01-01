@@ -1,6 +1,6 @@
 """Mutants over the changed lines of gen#1203 slice 1 (kit_baby fill); run with vendor/prism/scripts/mutant_run.py."""
 K = "src/synthetic_ecommerce_data/domains/retail/kit_baby.py"
-SL = "src/synthetic_ecommerce_data/domains/retail/size_ladder.py"
+SL = "src/synthetic_ecommerce_data/domains/retail/size_ladder_families/baby.py"
 TESTS = ["tests/test_baby_fill_1203.py"]
 SHADOW = "shadow = [_shadow(FRAME[3] + 6, (x1 - x0) * kx * 0.42)] if ground else []"
 MUTANTS = [
@@ -14,10 +14,10 @@ MUTANTS = [
     (K, "kx, ky = min(wide, tall * stretch) * share, min(tall, wide * stretch) * share", "kx, ky = min(wide, tall) * share, min(tall, wide) * share", "stretch-ignored"),
     (K, "    return [_light(_mirror(d), 0.18), _dark(d, 0.12)]", "    return [_dark(d, 0.12)]", "lit-no-light"),
     (K, "    return [_light(_mirror(d), 0.18), _dark(d, 0.12)]", "    return [_light(_mirror(d), 0.18)]", "lit-no-shade"),
-    (SL, '"all_in_one": 0.86, ', "", "bottoms-all-in-one"),
-    (SL, '"baby_bodysuit": 0.86, ', "", "bottoms-bodysuit"),
-    (SL, '"puddlesuit": 0.86, ', "", "bottoms-puddlesuit"),
-    (SL, '"sleepsuit": 0.86,', "", "bottoms-sleepsuit"),
+    (SL, '    "all_in_one": 0.86,\n', "", "bottoms-all-in-one"),
+    (SL, '    "baby_bodysuit": 0.86,\n', "", "bottoms-bodysuit"),
+    (SL, '    "puddlesuit": 0.86,\n', "", "bottoms-puddlesuit"),
+    (SL, '    "sleepsuit": 0.86,\n', "", "bottoms-sleepsuit"),
     (SL, '    "snowsuit": 0.86,\n', "", "bottoms-snowsuit"),
     (K, '"pram": (128, 146)', '"pram": (86, 112)', "pram-blanket-old-size"),
     (K, '"cot": (156, 160)', '"cot": (124, 148)', "cot-blanket-old-size"),

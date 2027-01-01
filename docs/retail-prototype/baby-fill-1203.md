@@ -17,7 +17,7 @@ organizer, which hangs.
 
 - **Sleepsuit, bodysuit, puddlesuit, snowsuit and all-in-one**: the body is drawn wider, the
   hood sits lower on the shoulders, and the sleeves and feet are lit with the body. The smallest
-  age size's rung is 0.86 (`size_ladder.BOTTOMS`), so it draws at 0.86 / 0.90 = 0.96 of the
+  age size's rung is 0.86 (`size_ladder_families/baby.py`), so it draws at 0.86 / 0.90 = 0.96 of the
   largest and still fills half the product area.
 - **Baby blanket**: a pram blanket is drawn 256 x 292 and a cot blanket 312 x 320 (they were
   172 x 224 and 248 x 296, `BLANKET_SIZES`); a flat blanket is lit on its left and shaded on its
