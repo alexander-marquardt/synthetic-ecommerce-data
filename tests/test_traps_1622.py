@@ -305,13 +305,16 @@ def test_the_command_writes_the_page_and_measures_only_when_asked(tmp_path, monk
     assert "at commit `abc`" in page.read_text()
 
 
-def test_the_measurement_is_of_both_release_builds(monkeypatch):
-    mugs, catalog = _build()
-    monkeypatch.setattr(traps.retail_figures, "ceiling", lambda: SimpleNamespace(records=mugs))
-    monkeypatch.setattr(traps, "generate", lambda c: catalog if c.lines == 39000 else None)
-    git = SimpleNamespace(stdout="0123456789abcdef\n")
-    monkeypatch.setattr(traps.subprocess, "run", lambda *_a, **_k: git)
-    measured = traps.measure()
-    assert {k: measured[k] for k in traps.count(mugs, catalog)} == traps.count(mugs, catalog)
-    assert re.fullmatch(r"\d{4}-\d\d-\d\d", measured["measured"])
-    assert measured["commit"] == "012345678"
+def test_a_measurement_states_its_day_and_its_commit_of_main(monkeypatch):
+    asked = []
+
+    def run(command, **options) -> SimpleNamespace:
+        asked.append((command, options["cwd"], options["check"], options["text"]))
+        return SimpleNamespace(stdout="0123456789abcdef\n")
+
+    monkeypatch.setattr(traps.subprocess, "run", run)
+    measured = traps.measure(_build)
+    assert asked == [(["git", "merge-base", "HEAD", "origin/main"], traps.ROOT, True, True)]
+    assert re.fullmatch(r"\d{4}-\d\d-\d\d", measured.pop("measured"))
+    assert measured.pop("commit") == "012345678"
+    assert measured == traps.count(*_build())

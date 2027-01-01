@@ -87,21 +87,23 @@ def count(retail: list[dict], catalog: Catalog) -> dict[str, Any]:
     }
 
 
-def measure() -> dict[str, Any]:
-    """:func:`count` over the two release builds, with the day and the commit it was made on."""
+def release_builds() -> tuple[list[dict], Catalog]:
+    """The retail records and the industrial catalog at release size."""
+    industrial = generate(GeneratorConfig(lines=LARGE_BUILD_LINES))
+    return list(retail_figures.ceiling().records), industrial
+
+
+def measure(
+    builds: Callable[[], tuple[list[dict], Catalog]] = release_builds,
+) -> dict[str, Any]:
+    """:func:`count` over the two builds, with the day and the commit it was made on."""
     # The commit of main the branch stands on: a branch's own commits are squashed away.
     base = subprocess.run(
         ["git", "merge-base", "HEAD", "origin/main"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     )  # fmt: skip
-    return {
-        "measured": datetime.date.today().isoformat(),
-        "commit": base.stdout[:9],
-        **count(
-            list(retail_figures.ceiling().records),
-            generate(GeneratorConfig(lines=LARGE_BUILD_LINES)),
-        ),
-    }
+    today = datetime.date.today().isoformat()
+    return {"measured": today, "commit": base.stdout[:9], **count(*builds())}
 
 
 def committed() -> dict[str, Any]:
