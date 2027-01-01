@@ -1,7 +1,7 @@
 # How the catalogue misleads a search engine, on purpose
 
-This catalogue is made up. Every product, brand and price in it was written by code, and much of it
-is built to lead a search engine to the wrong result. This page is the one place that lists how: each
+This catalogue is made up. Every product, brand and price in it was written by code, and parts of
+it are built to lead a search engine to the wrong result. This page is the one place that lists how: each
 kind of trap, a made-up example, the queries it hurts, the pattern in real shops that it copies, and
 how many products carry it.
 
