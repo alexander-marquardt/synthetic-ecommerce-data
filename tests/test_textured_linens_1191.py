@@ -22,15 +22,11 @@ import picture_fill_1129 as pf  # noqa: E402
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
     kit,
-    kit_textured,
-    kit_textured_bedding,
-    kit_textured_gifts,
     kit_textured_linens,
-    kit_textured_outfits,
-    kit_textured_shoes,
-    pouch_looks,
+    linen_looks,
     scale,
     size_ladder,
+    textured_looks,
 )
 from synthetic_ecommerce_data.domains.retail.kit import Fill  # noqa: E402
 
@@ -261,17 +257,26 @@ def test_a_pencil_heading_hangs_each_panel_on_seven_hooks():
     assert len(re.findall(r"M\d+,50 L\d+,64", svg)) == 14
 
 
-def test_no_two_kits_name_a_look_alike():
-    """``textured_looks.drawing`` finds a drawing by its look's name alone, so a name two kits
-    share draws one product as the other (a mattress protector as a quilted make-up bag)."""
-    modules = (
-        kit_textured,
-        kit_textured_bedding,
-        kit_textured_gifts,
-        kit_textured_linens,
-        kit_textured_outfits,
-        kit_textured_shoes,
-    )
-    names = [name for module in modules for name in module.DRAWINGS] + list(pouch_looks.drawings())
-    assert names
-    assert sorted({name for name in names if names.count(name) > 1}) == []
+def test_no_linen_look_or_category_is_also_one_of_textured_looks():
+    """``kit.render`` finds a drawing by its look's name alone and asks ``linen_looks`` first, so a
+    name both modules hold draws one product as the other (a mattress protector as a quilted
+    make-up bag)."""
+    others = {name for table in textured_looks.tables() for name in table}
+    assert {"protector", "gin", "taxi"} <= others  # bedding, spirits, toy vehicles
+    assert others & set(kit_textured_linens.DRAWINGS) == set()
+    assert set(linen_looks.LOOKS) & set(textured_looks.LOOKS) == set()
+
+
+def test_each_linen_drawing_is_some_types_look():
+    assert set(FEWEST) == set(linen_looks.LOOKS)
+    assert set(kit_textured_linens.DRAWINGS) == set(linen_looks.LOOKS.values())
+
+
+@pytest.mark.parametrize(
+    ("product_type", "shape"), [("Duvet Set", "duvet"), ("Pillow Protector", "pillow")]
+)
+def test_a_type_that_shares_a_shape_keeps_its_plain_drawing(product_type, shape):
+    rec = {"product_type": product_type, "drawing": {"shape": shape}}
+    assert linen_looks.params(rec) == {}
+    assert linen_looks.bottom(rec) is None
+    assert linen_looks.drawing(None) is None

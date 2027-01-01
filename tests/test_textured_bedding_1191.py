@@ -23,13 +23,9 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
     kit,
     kit_bedding_storage,
-    kit_textured,
     kit_textured_bedding,
-    kit_textured_gifts,
-    kit_textured_outfits,
-    kit_textured_shoes,
-    pouch_looks,
     scale,
+    textured_looks,
 )
 from synthetic_ecommerce_data.domains.retail.kit import Fill  # noqa: E402
 
@@ -209,8 +205,7 @@ def test_a_throw_is_finished_with_its_edge(edge):
 def test_no_two_kits_name_a_look_alike():
     """``textured_looks.drawing`` merges the kits' drawings by look name, so a name two kits share
     draws one of them for both."""
-    kits = (kit_textured, kit_textured_bedding, kit_textured_gifts, kit_textured_outfits,
-            kit_textured_shoes)  # fmt: skip
-    names = [look for one in kits for look in one.DRAWINGS] + list(pouch_looks.drawings())
-    assert len(names) > len(kits)
+    tables = textured_looks.tables()
+    names = [look for table in tables for look in table]
+    assert {"protector", "gin", "taxi"} <= set(names)  # bedding, spirits, toy vehicles
     assert sorted(n for n, count in Counter(names).items() if count > 1) == []

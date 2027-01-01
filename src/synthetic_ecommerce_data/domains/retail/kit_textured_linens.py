@@ -1,7 +1,7 @@
 """The textured drawings of curtains, a shower curtain, a window blind, a duvet, a duvet cover, a
 pillowcase and a rolled beach towel (gen#1191, slice 2).
 
-:mod:`textured_looks` says which categories are drawn with :data:`DRAWINGS`; the plain drawings of
+:mod:`linen_looks` says which categories are drawn with :data:`DRAWINGS`; the plain drawings of
 :mod:`kit_home` and :mod:`kit_softfurn` stay for every other use of the shapes (a Duvet Set, a
 Pillow Protector). Each is lit from the upper left by a gradient over the record's paint, so a
 print's pattern still shows, and hung cloth carries a second gradient of its folds. Each keeps the
