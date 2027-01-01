@@ -41,10 +41,10 @@ def _attrs(doc: dict) -> dict[str, str]:
     return {a["key"]: a["value"] for a in doc["attributes"]}
 
 
-def test_fifty_five_styles_across_womens_mens_and_kids() -> None:
-    assert len(DOCS) == len(fw.FOOTWEAR) == 55
-    assert Counter(d["category_path"][0] for d in DOCS) == {"Womens": 33, "Mens": 14, "Kids": 8}
-    assert len(BY_ID) == 55
+def test_fifty_six_styles_across_womens_mens_and_kids() -> None:
+    assert len(DOCS) == len(fw.FOOTWEAR) == 56
+    assert Counter(d["category_path"][0] for d in DOCS) == {"Womens": 34, "Mens": 14, "Kids": 8}
+    assert len(BY_ID) == 56
     assert all(d["department"][0] == "Footwear" for d in DOCS)
 
 
@@ -55,7 +55,7 @@ def test_every_kind_of_shoe_the_range_needs_is_sold() -> None:
               "Ballet Pumps", "Loafers", "Brogues", "Slippers", "Wellies",
               "Safety Boots"):  # fmt: skip
         assert types[t] >= 1, t
-    assert sum(d["sku_count"] for d in DOCS) == 2005
+    assert sum(d["sku_count"] for d in DOCS) == 2041
 
 
 def test_each_size_system_is_its_own_field_read_from_the_audiences_chart() -> None:
@@ -129,15 +129,16 @@ def test_closures_and_materials_are_attributes_a_filter_reads() -> None:
                      "FTW-WBALLT": 5.0}  # fmt: skip
 
 
-def test_the_safety_boot_bridges_footwear_and_workwear() -> None:
-    d = _doc("FTW-MSAFS3")
+@pytest.mark.parametrize(("pid", "toe_cap"), [("FTW-MSAFS3", "Steel"), ("FTW-WSAFS3", "Composite")])
+def test_the_safety_boot_bridges_footwear_and_workwear(pid: str, toe_cap: str) -> None:
+    d = _doc(pid)
     assert d["department"] == ["Footwear", "Workwear & PPE"]
     a = _attrs(d)
     assert a["safety_rating"] == "S3"
-    assert a["toe_cap"] == "Steel"
+    assert a["toe_cap"] == toe_cap
     assert d["drawing"]["label"] == "S3"
     others = [x["product_id"] for x in DOCS if "Workwear & PPE" in x["department"]]
-    assert others == ["FTW-MSAFS3"]
+    assert others == ["FTW-WSAFS3", "FTW-MSAFS3"]  # the women's safety boot, gen#1519
 
 
 def test_departments_paths_and_brands_hold_the_corpus_rules() -> None:
@@ -146,7 +147,7 @@ def test_departments_paths_and_brands_hold_the_corpus_rules() -> None:
     assert rc.check_category_paths(DOCS) == []
     assert sorted({d["brand"] for d in DOCS} - set(hs.HOUSE_STYLES)) == []
     ranks = sorted(d["bestseller_rank"] for d in DOCS)
-    assert ranks == list(range(1, 56))
+    assert ranks == list(range(1, 57))
 
 
 def test_option_lists_are_the_sku_set() -> None:
