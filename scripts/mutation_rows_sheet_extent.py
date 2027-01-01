@@ -116,8 +116,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "an element it cannot read is skipped",
         "sheet_extent.py",
-        "    elif tag not in _NOT_DRAWN:",
-        "    elif False:",
+        "    if tag not in _NOT_DRAWN:",
+        "    if False:",
         f"{_T} -k cannot_read_is_refused",
         "what the measure cannot read is refused",
         _ROOT,

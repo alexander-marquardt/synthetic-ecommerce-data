@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail.electronics_rows import (
     _A,
+    _CASE_PATH,
     _CONN,
     _FORM_TEXT,
     _OS,
@@ -143,7 +144,7 @@ _HAVE_CASE = {
     (_attr(r, "compatible_with"), dict(r.params)["style"]) for r in PHONE_CASES if r.brand != CARROT
 }
 PHONE_CASES_NEW = tuple(
-    _row(f"ECR{i + 1:03d}", f"{name} for {line}", brand, (*_A, "Phone Cases"), "Phone Case", price,
+    _row(f"ECR{i + 1:03d}", f"{name} for {line}", brand, (*_CASE_PATH, "Phone Cases"), "Phone Case", price,
          "phone_case", f"{text} Made to fit the {line} exactly, with cut-outs for the camera and "
          "every port.", colors,
          (_a("compatible_with", "Compatible with", line), _a("case_style", "Case style", style.title())),

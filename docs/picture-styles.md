@@ -74,8 +74,9 @@ then those with the most products.
 ## A textured look for one category of a shared shape
 
 Several product types can share a shape. To redraw one and leave the others as they are, give it a
-look: a drawing in the `DRAWINGS` of `kit_textured`, `kit_textured_shoes` or `kit_textured_gifts`, and
+look: a drawing in the `DRAWINGS` of `kit_textured`, `kit_textured_shoes`, `kit_textured_gifts` or `kit_textured_outfits`, and
 a line in `textured_looks.LOOKS` that names the look for the (product type, shape). The shape's name does not change
 ([textured-looks-1559](retail-prototype/textured-looks-1559.md)). A pouch's look is picked by its title too, in `pouch_looks.LOOKS`
-([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)). So are a lunch box's, a biscuit box's
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)).
+So are a lunch box's, a biscuit box's
 and the other boxed goods', in `boxed_looks.LOOKS` ([other-boxes-fill-1195](retail-prototype/other-boxes-fill-1195.md)).
