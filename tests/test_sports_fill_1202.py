@@ -186,14 +186,20 @@ def test_every_part_drawn_on_a_club_head_lies_inside_that_head(club):
     # The shaft and the grip are lit before the head, so the head is the last lit part.
     at = max(i for i, part in enumerate(parts) if f'url(#{kfg.LIGHT})"/>' in part)
     head, drawn = parts[at], parts[at + 1 :]
-    outline = _points(re.search(r' d="([^"]+)"', head)[1])
+
+    def value(attribute: str, part: str) -> str:
+        found = re.search(rf' {attribute}="([^"]+)"', part)
+        assert found, (attribute, part)
+        return found[1]
+
+    outline = _points(value("d", head))
     gloss = [part for part in drawn if 'stroke="#ffffff"' in part and "stroke-opacity" in part]
     assert len(gloss) == 1 and len(drawn) >= 2, drawn
     for part in drawn:
         # A shared edge may stray by less than the head's own half outline; a gloss stroke has
         # no outline to hide under, so its whole width stays on the head.
-        least = float(re.search(r'stroke-width="([\d.]+)"', part)[1]) / 2 if part in gloss else -1.5
-        drawing = _points(re.search(r' d="([^"]+)"', part)[1])
+        least = float(value("stroke-width", part)) / 2 if part in gloss else -1.5
+        drawing = _points(value("d", part))
         depth = min(_depth(point, outline) for point in drawing)
         assert depth >= least, (club, round(depth, 1), part)
 
