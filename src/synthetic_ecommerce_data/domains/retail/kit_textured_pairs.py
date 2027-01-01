@@ -78,9 +78,9 @@ def _w(toe: str, t: float) -> float:
         return lo + (hi - lo) * (1 - math.cos(math.pi * (t - a) / (b - a))) / 2
     u = (t - 0.72) / 0.28
     if toe == "pointed":
-        return max(0.0, 1 - u**1.25) ** 0.9
+        return float(max(0.0, 1 - u**1.25) ** 0.9)
     if toe == "almond":
-        return max(0.0, 1 - u**1.8) ** 0.62
+        return float(max(0.0, 1 - u**1.8) ** 0.62)
     if toe == "square":
         return 1.0 if u < 0.78 else math.sqrt(max(0.0, 1 - ((u - 0.78) / 0.22) ** 2))
     return math.sqrt(max(0.0, 1 - u * u))
@@ -399,7 +399,7 @@ def jelly(paint: str, fill: Fill, label: str | None, kind: str = "jelly", materi
         for t, wide, k in ((0.86, 0.1, -0.02), (0.72, 0.07, -0.04), (0.6, 0.06, -0.05)):
             coat.append(_region(last, t, k, t + wide, k))
             shoe += _strap(last, t, wide, gel, k)
-        (x0, y0), (x1, _) = _at(last, 0.6, 0), _at(last, 0.97, 0)
+        (x0, y0), x1 = _at(last, 0.6, 0), _at(last, 0.97, 0)[0]
         shoe += [_line(f"M{x0:.1f},{y0:.1f} L{x1:.1f},{y0:.1f}", 15), _line(f"M{x0:.1f},{y0:.1f} L{x1:.1f},{y0:.1f}", 12, "", gel)]
         shoe += _ankle_loop(last, gel, closure == "Buckle")
         if closure != "Buckle":
