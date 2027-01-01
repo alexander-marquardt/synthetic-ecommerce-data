@@ -61,7 +61,8 @@ Cake. Those two keep their flat drawing until their own issues redraw them (gen#
 Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bottle`.
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
 the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of
-`kit_textured`, `kit_textured_shoes`, `kit_textured_gifts`, `kit_textured_outfits` or `kit_spirits_oils`. The shape keeps its
+`kit_textured`, `kit_textured_bedding`, `kit_textured_gifts`, `kit_textured_outfits`,
+`kit_textured_shoes` or `kit_spirits_oils`. The shape keeps its
 name, so its named parts, print place and film emblem still apply. A look that draws a named part
 itself marks it `class="part-<part>"`, and `details.overlay` colors that outline: a contrast collar
 follows the rib.
@@ -80,3 +81,29 @@ Gift Set was held too, until gen#1194
 gave it a drawing of its own ([outfits-fill-1194](outfits-fill-1194.md)); the Gift Bag is held now.
 
 Trainers and the other `shoe` types and Lip Balm (`lipstick`) keep their drawings. The smallest shoe is drawn at 86/90 of the largest and the smallest bag at 84/90.
+
+## Bedding, towels and eyeliner (gen#1191, slice 1)
+
+`kit_textured_bedding` draws eight types, each by its own look in `textured_looks.LOOKS`, and
+`tests/test_textured_bedding_1191.py` holds every SKU to a 50% fill, a highlight and a shadow, with
+nothing painted past the product area.
+
+A Mattress Topper's thickness is its stated `depth` at 5 px per cm, the scale of the solid white
+mattress under it, and corner straps hold it on. No label states the depth. The drawing of the
+bare `mattress_topper` shape in `kit_home` (a faint mattress, 2.5 px per cm) is what `kit.render`
+gives with no look: the hand-written sample records, which name no product type, still use it.
+
+Fill on the plain sheet, every SKU of the built templates:
+
+| Type | Before | After |
+|---|---|---|
+| Eyeliner | 7% | 63% |
+| Mattress Protector | 12% to 31% | 61% to 68% |
+| Mattress Topper | 13% to 36% | 62% to 74% |
+| Bath Mat | 14% to 38% | 57% to 61% |
+| Towel | 13% to 35% | 56% to 64% |
+| Pillow (`bed_pillow`) | 13% to 42% | 57% to 70% |
+| Sheet Set | 17% to 46% | 55% to 61% |
+| Throws | 19% to 50% | 61% to 66% |
+
+![Eyeliner, Mattress Protector, Mattress Topper and Bath Mat, then Towel, Pillow, Sheet Set and Throws, each before (above) and after (below)](../images/textured-bedding-1191.png)

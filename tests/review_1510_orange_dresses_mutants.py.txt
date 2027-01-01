@@ -1,0 +1,25 @@
+D = "src/synthetic_ecommerce_data/domains/retail/decoy_apparel.py"
+W = "src/synthetic_ecommerce_data/domains/retail/womens_depth_rows.py"
+K = "src/synthetic_ecommerce_data/domains/retail/kids_depth_rows.py"
+TESTS = [
+    "tests/test_retail_orange_dresses_1510.py",
+    "tests/test_retail_womens_depth_310.py",
+    "tests/test_retail_kids_depth_310.py",
+    "tests/test_text_agrees_139.py",
+]
+DECOYS = ["tests/test_retail_apparel_decoys_311.py::test_large_types_carry_ten_percent_decoys"]
+PYTEST_ARGS = ["-q", "-p", "no:cacheprovider", "-n", "2"]
+MUTANTS = [
+    (D, "7: min(max(n, self.brand_decoys), len(BRANDS))", "7: min(n, len(BRANDS))", "class 7 ignores brand_decoys", DECOYS),
+    (D, '_BRAND_DECOYS = {"Dress": 8}', '_BRAND_DECOYS = {"Dress": 7}', "Dress gets no 39th decoy", DECOYS),
+    (D, "        brand_decoys=_BRAND_DECOYS.get(s.product_type, 0),\n", "", "the plan never sets brand_decoys", DECOYS),
+    (W, 'sleeves = "no sleeves" if s == "Sleeveless" else f"{SLEEVES[s][0].lower()} sleeves"', 'sleeves = "no sleeves" if s != "Sleeveless" else f"{SLEEVES[s][0].lower()} sleeves"', "a sleeved dress says no sleeves"),
+    (W, 'cut = "close to the body" if fit == "Fitted"', 'cut = "close to the body" if fit != "Fitted"', "a regular dress says close to the body"),
+    (W, '"Womens {color} {f} {neck} {noun}"', '"Womens {f} {neck} {noun}"', "womens title drops the color"),
+    (W, "                        desc, (_col(color),), attrs", '                        desc, (_col("Red"),), attrs', "womens dress sold in red"),
+    (W, "ROWS: tuple[LRow, ...] = (*_rows(), *_dress_packs(), *_orange_dresses())", "ROWS: tuple[LRow, ...] = (*_rows(), *_dress_packs())", "no womens orange dresses"),
+    (K, "    *_orange_dresses(),\n    *_coats(", "    *_coats(", "no girls orange dresses"),
+    (K, 'f"Girls {color} {f} {s} {name}"', 'f"Girls {f} {s} {name}"', "girls title drops the color"),
+    (K, '"dress", _price(14.0, i), desc, (_col(color),), attrs', '"dress", _price(14.0, i), desc, (_col("Red"),), attrs', "girls dress sold in red"),
+    (K, '{name.lower()} in {color.lower()}, cut', '{name.lower()} in red, cut', "girls description names another color"),
+]

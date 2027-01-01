@@ -1,0 +1,8 @@
+"""Mutants on the branches kit_basic_clothing.py adds (gen#1450, slice 3, basic clothing)."""
+KIT = "src/synthetic_ecommerce_data/domains/retail/kit_basic_clothing.py"
+TESTS = ["tests/test_retail_basic_clothing_1450.py"]
+PYTEST_ARGS = ["-k", "changes_the_drawing or fills_half_its_picture"]
+MUTANTS = [
+    (KIT, 'if style == "tutu":', 'if style != "pleated":', "tiered-drawn-as-tutu"),
+    (KIT, 'elif style == "pleated":', 'elif style != "tutu":', "tiered-drawn-pleated"),
+]

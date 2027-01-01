@@ -217,6 +217,7 @@ MATERIAL_FABRICS: dict[str, tuple[str, ...]] = {
     "Light Wash Denim": ("Denim",),
     "Lightweight Cotton": ("Cotton",),
     "Lightweight Nylon": ("Nylon",),
+    "Linen": ("Linen",),
     "Linen Cotton": ("Linen", "Cotton"),
     "Linen Viscose": ("Linen", "Viscose"),
     "Linen blend": ("Linen",),

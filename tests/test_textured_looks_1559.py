@@ -57,7 +57,7 @@ KEPT = {
     ("Jumper", "sweatshirt"): "6771ff635182fc96d65135c0a5e60b4373cf3cc356952d3dbe0703a7ad767430",
     ("Foot Cream", "socks"): "17f05a117d9ed01782fc70291c952cb96ffaf21d40e843bebacf8d3c397cc30f",
     ("Trainers", "shoe"): "06901d3f1c1dd44837c419da12a080fe9ef651101d10aa5fab44c34ffec5ae62",
-    ("Loafers", "shoe"): "66c25bd87ecdba44a643ebc1b02154a3e21647c243e27d53e27680dee71bb881",
+    ("Court Shoes", "shoe"): "a3d8e177606d6c8c067c198977bdf147bfbb891960d1da27006ec69512d94773",
     ("Lip Balm", "lipstick"): "6805b2346f243020250d50af78e62c372d4d60628b7f7ae693c56c876c4bdc0c",
 }
 #: The Gift Bag's pictures as #1587 drew them. Gift Set shares the shape and was pinned in
