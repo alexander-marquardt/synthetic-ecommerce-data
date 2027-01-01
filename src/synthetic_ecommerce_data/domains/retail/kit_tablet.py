@@ -88,13 +88,13 @@ def _music(x: float, y: float, w: float, h: float) -> list[str]:
 
     out = [_bar(x, y, w, h, "url(#tab-sky)"), _dot(x + w * 0.83, y + h * 0.24, 15, "#fff1cf")]
     ranges = (
-        ("#6f8fa8", f"M{at(0, 0.45)} L{at(0.2, 0.3)} L{at(0.36, 0.42)} L{at(0.56, 0.24)} L{at(0.8, 0.44)} L{at(1, 0.38)} L{at(1, 0.6)} L{at(0, 0.6)} Z"),
-        ("#45687f", f"M{at(0, 0.5)} L{at(0.14, 0.44)} L{at(0.4, 0.53)} L{at(0.72, 0.41)} L{at(1, 0.52)} L{at(1, 0.6)} L{at(0, 0.6)} Z"),
+        ("#4f6d88", f"M{at(0, 0.45)} L{at(0.2, 0.3)} L{at(0.36, 0.42)} L{at(0.56, 0.24)} L{at(0.8, 0.44)} L{at(1, 0.38)} L{at(1, 0.6)} L{at(0, 0.6)} Z"),
+        ("#375468", f"M{at(0, 0.5)} L{at(0.14, 0.44)} L{at(0.4, 0.53)} L{at(0.72, 0.41)} L{at(1, 0.52)} L{at(1, 0.6)} L{at(0, 0.6)} Z"),
         ("#5f9db0", f"M{at(0, 0.58)} L{at(1, 0.58)} L{at(1, 1)} L{at(0, 1)} Z"),
         ("#23483f", f"M{at(0, 0.56)} C{at(0.2, 0.55)} {at(0.34, 0.6)} {at(0.52, 0.66)} C{at(0.3, 0.7)} {at(0.2, 0.84)} {at(0, 0.88)} Z"),
     )
     out += [_plain(d, color) for color, d in ranges]
-    out.append(_plain(f"M{at(0.56, 0.24)} L{at(0.49, 0.3)} L{at(0.55, 0.29)} L{at(0.59, 0.315)} L{at(0.635, 0.3)} Z", "#f3f7f8"))
+    out.append(_plain(f"M{at(0.56, 0.24)} L{at(0.471, 0.32)} L{at(0.52, 0.305)} L{at(0.56, 0.335)} L{at(0.6, 0.305)} L{at(0.656, 0.32)} Z", "#f3f7f8"))
     out.append(_line(" ".join(f"M{at(0.8 - s, v)} L{at(0.8 + s, v)}" for s, v in ((0.13, 0.61), (0.09, 0.64), (0.11, 0.67))), 2, ' stroke-opacity=".6"', "#fff1cf"))
     # the player: its cover, the lines of a title, the slider and the three keys
     cx, cy, cw, ch = x + 10, y + h * 0.71, w - 20, h * 0.25
