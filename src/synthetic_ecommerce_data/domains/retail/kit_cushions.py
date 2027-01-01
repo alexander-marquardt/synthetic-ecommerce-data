@@ -74,7 +74,8 @@ def _spans(poly: list[Point], axis: int, step: float, inset: float = 4) -> list[
             for a, b in pairwise([*poly, poly[0]])
             if (a[other] < at) != (b[other] < at)
         )
-        for start, end in zip(cuts[::2], cuts[1::2], strict=False):
+        for k in range(0, len(cuts), 2):  # a closed outline is crossed an even number of times
+            start, end = cuts[k], cuts[k + 1]
             if end - start > 2 * inset:
                 ends = ((start + inset, at), (end - inset, at))
                 out.append(ends if axis == 0 else tuple((y, x) for x, y in ends))

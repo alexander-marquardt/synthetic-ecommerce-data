@@ -38,6 +38,22 @@ def _draw(look: str, color: str = GREEN, **params: str) -> str:
     return kit.render(SHAPES[look], fill, params={"look": look} | params)
 
 
+def _sheet(look: str, color: str = GREEN, **params: str) -> str:
+    """:func:`_draw`, or what broke it, so that a broken drawing fails its digest by name."""
+    try:
+        return _draw(look, color, **params)
+    except Exception as broken:  # any error at all is the finding
+        return f"<svg><!-- broken: {broken!r} --></svg>"
+
+
+def _read(rec: dict) -> dict[str, str]:
+    """What the looks table reads from ``rec``, or what broke it."""
+    try:
+        return textured_looks.params(rec)
+    except Exception as broken:  # any error at all is the finding
+        return {"broken": repr(broken)}
+
+
 def _cases() -> dict[str, str]:
     """Every drawing held by its digest, by name."""
     desk, cushion, mat = SHAPES
@@ -45,30 +61,30 @@ def _cases() -> dict[str, str]:
     for outline in ("rectangular", "l_shaped"):
         for drawers in "01234":
             name = f"desk {outline} {drawers}"
-            out[name] = _draw(desk, OAK, outline=outline, drawers=drawers)
+            out[name] = _sheet(desk, OAK, outline=outline, drawers=drawers)
     for color in (BROWN, WHITE, SILVER):
-        out[f"desk {color}"] = _draw(desk, color)
+        out[f"desk {color}"] = _sheet(desk, color)
     for legs in ("panel", "hairpin"):
-        out[f"desk on {legs}"] = _draw(desk, OAK, legs=legs, drawers="0")
+        out[f"desk on {legs}"] = _sheet(desk, OAK, legs=legs, drawers="0")
     for width, drawers in (("90", "0"), ("150", "3"), ("180", "0"), ("180", "2")):
-        out[f"desk {width} {drawers}"] = _draw(desk, WHITE, width=width, drawers=drawers)
+        out[f"desk {width} {drawers}"] = _sheet(desk, WHITE, width=width, drawers=drawers)
     for form in (*kit_cushions.FORMS, "bolster"):
-        out[f"cushion {form}"] = _draw(cushion, form=form)
+        out[f"cushion {form}"] = _sheet(cushion, form=form)
     for fabric in kit_cushions.FABRICS:
-        out[f"cushion {fabric}"] = _draw(cushion, fabric=fabric)
+        out[f"cushion {fabric}"] = _sheet(cushion, fabric=fabric)
     for motif in (*kit_cushion_prints.PICTURES, "check", "leaves", "Golf Ball"):
-        out[f"cushion print {motif}"] = _draw(cushion, motif=motif)
-    out["cushion pale print"] = _draw(cushion, WHITE, motif="Hose")
-    out["cushion words"] = _draw(cushion, WHITE, words="tool kit")
-    out["cushion trim"] = _draw(cushion, WHITE, trim="#2f6db5")
+        out[f"cushion print {motif}"] = _sheet(cushion, motif=motif)
+    out["cushion pale print"] = _sheet(cushion, WHITE, motif="Hose")
+    out["cushion words"] = _sheet(cushion, WHITE, words="tool kit")
+    out["cushion trim"] = _sheet(cushion, WHITE, trim="#2f6db5")
     for wipe in ("yes", "no"):
         for size in ("standard", "large"):
-            out[f"mat {wipe} {size}"] = _draw(mat, wipe_clean=wipe, size=size)
-        out[f"mat {wipe} pockets"] = _draw(mat, WHITE, wipe_clean=wipe, compartments="2")
+            out[f"mat {wipe} {size}"] = _sheet(mat, wipe_clean=wipe, size=size)
+        out[f"mat {wipe} pockets"] = _sheet(mat, WHITE, wipe_clean=wipe, compartments="2")
     for fitting in ("handle", "pouch", "clips"):
-        out[f"mat {fitting}"] = _draw(mat, wipe_clean="no", fitting=fitting)
-    out["mat raised"] = _draw(mat, edges="raised")
-    out["mat trim"] = _draw(mat, trim="#c8322b")
+        out[f"mat {fitting}"] = _sheet(mat, wipe_clean="no", fitting=fitting)
+    out["mat raised"] = _sheet(mat, edges="raised")
+    out["mat trim"] = _sheet(mat, trim="#c8322b")
     return out
 
 
@@ -168,7 +184,7 @@ def _rec(ptype: str, shape: str, title: str, text: str = "", **stated: str) -> d
 
 
 def test_a_record_is_drawn_from_what_it_states() -> None:
-    read = textured_looks.params
+    read = _read
     desk = _rec("Desk", "desk", "A Desk", item_width="120", item_height="75", item_depth="60")
     assert read(desk) == {"look": "built desk", "width": "120", "height": "75", "depth": "60"}
     assert read(_rec("Cushion", "cushion", "Kayak Print Cushion", fabric="Velvet")) == {
@@ -177,6 +193,8 @@ def test_a_record_is_drawn_from_what_it_states() -> None:
     assert read(_rec("Cushion", "cushion", "Tent Stitch Cushion", fabric="Velvet")) == {
         "look": "plump cushion", "fabric": "needlepoint",
     }  # fmt: skip
+    both = _rec("Cushion", "cushion", "A Cushion", fabric="Linen", material="Velvet")
+    assert read(both) == {"look": "plump cushion", "fabric": "linen"}
     said = "A cotton cushion printed with the words 'tool kit' and a joke."
     assert read(_rec("Cushion", "cushion", "Tool Kit Garage Cushion", said, material="Cotton")) == {
         "look": "plump cushion", "fabric": "cotton", "words": "tool kit",
@@ -198,7 +216,7 @@ def test_a_record_is_drawn_from_what_it_states() -> None:
 )
 def test_a_mats_fittings_are_read_from_its_record(title: str, text: str, own: dict) -> None:
     rec = _rec("Changing Mat", "changing_mat", title, text, mat_size="Large")
-    assert textured_looks.params(rec) == {"look": "padded mat", "size": "large"} | own
+    assert _read(rec) == {"look": "padded mat", "size": "large"} | own
 
 
 def test_every_form_and_print_a_title_can_name_is_drawn() -> None:

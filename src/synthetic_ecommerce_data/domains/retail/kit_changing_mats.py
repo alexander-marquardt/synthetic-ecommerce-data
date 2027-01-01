@@ -78,7 +78,7 @@ def _section(u: float, side: float, middle: float) -> float:
     return middle
 
 
-@dataclass(frozen=True)
+@dataclass
 class Pad:
     """A mat on the sheet: its middle, its width at the foot, its length up the sheet, and the
     thickness of its sides and its hollow."""
