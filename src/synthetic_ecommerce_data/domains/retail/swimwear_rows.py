@@ -132,7 +132,7 @@ SWIMSUIT_ROWS = (
 def _top(code, title, brand, shape, padded, price, desc, colors):
     return _row(
         code, title, brand, BIKINI_TOP, "Bikini Top", "bikini_top", price, desc, colors,
-        (("top_shape", "Top shape", shape, "top_shape"), ("padded", "Padded cups", padded)), UK,
+        (("top_shape", "Top shape", shape, "top_shape"), ("padded", "Padded cups", padded, "padded")), UK,
     )  # fmt: skip
 
 
@@ -246,7 +246,7 @@ SWIM_BOTTOM_ROWS = (
 def _cover(code, title, brand, length, fabric, price, desc, colors):
     return _row(
         code, title, brand, COVER_UP, "Cover-Up", "cover_up", price, desc, colors,
-        (("length", "Length", length, "length"), ("fabric", "Fabric", fabric)), LETTER,
+        (("length", "Length", length, "length"), ("fabric", "Fabric", fabric, "fabric")), LETTER,
     )  # fmt: skip
 
 
