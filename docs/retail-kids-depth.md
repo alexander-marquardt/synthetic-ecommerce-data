@@ -12,7 +12,7 @@ thin when a leaf holds fewer.
 
 | Leaf | Before | After | Added |
 |---|---|---|---|
-| Kids/Girls/Dresses | 1 | 31, and 6 packs (gen#727) | party, summer, skater, smocked, tiered, pinafore, jumper, wrap, T-shirt and shirt dresses |
+| Kids/Girls/Dresses | 1 | 31, 6 packs (gen#727) and 8 orange (gen#1510) | party, summer, skater, smocked, tiered, pinafore, jumper, wrap, T-shirt and shirt dresses |
 | Kids/Girls/Coats & Jackets | 0 | 30 | padded coats, parkas, rain macs, trench coats, pea coats, quilted jackets |
 | Kids/Boys/Coats & Jackets | 10 (2 real) | 40 (32 real) | the same six |
 
