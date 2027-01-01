@@ -353,10 +353,12 @@ GROUPS = (
 NO_REDRAW = {
     "kit_books": "fills 55% or more",
     "kit_cameras": "fills 54% or more",
+    "kit_computer_parts": "fills 50% or more",
     "kit_costumes": "fills 50% or more",
     "kit_craft_supplies": "fills 50% or more",
     "kit_cooking": "fills 59% or more",
     "kit_kitchen_serving": "fills 50% or more",
+    "kit_car_accessories": "fills 50% or more",
     "kit_vehicle_parts": "fills 53% or more",
     "kit_lunch": "gen#1517 draws it new",
     "kit_cold_drinks": "gen#1517 draws it new",
