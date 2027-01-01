@@ -33,7 +33,7 @@ without egg or milk, is. A pack prints the word that sets its flavor apart ("Glu
 | `agave syrup` | Agave Steps | Salted Caramel Syrup |
 | `rice noodles` | Rice Harbor | Udon Noodles |
 | `soba noodles` | Soba Lantern | Medium Egg Noodles |
-| `pastel sprinkles` | Pastel Cottage | Rainbow Sprinkles |
+| `pastel sprinkles` | Pastel Landing | Rainbow Sprinkles |
 | `rainbow sprinkles` | Rainbow Ridge | Chocolate Sprinkles |
 | `mocha creamer` | Mocha Veranda | Oat Creamer |
 | `hazelnut creamer` | Hazelnut Hollow | Coconut Creamer |

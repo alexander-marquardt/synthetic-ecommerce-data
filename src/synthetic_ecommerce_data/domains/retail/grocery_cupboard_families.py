@@ -47,7 +47,7 @@ CUPBOARD_FAMILIES: tuple[Family, ...] = (
             # Gelatine comes from an animal: neither vegan nor vegetarian.
             F("Mini Marshmallows", "#e07a9a", "x"), F("White Chocolate Curls", "#a8845a", "MS")),
            _CUP, 0.0, depth=True, styles=24,
-           decoys=(("pastel sprinkles", "Pastel Cottage", "Rainbow Sprinkles"),
+           decoys=(("pastel sprinkles", "Pastel Landing", "Rainbow Sprinkles"),
                    ("rainbow sprinkles", "Rainbow Ridge", "Chocolate Sprinkles"))),
     Family("CRR", (_FD, "Dairy & Alternatives", "Creamer"), "{line} {flavor}", "Creamer", "creamer_bottle", "Creamer", "chilled", "CD", 1.9,
            ("250ml", "500ml", "750ml"),
