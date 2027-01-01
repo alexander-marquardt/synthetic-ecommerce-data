@@ -362,7 +362,8 @@ phones, computers, screens, cables, chargers and their accessories
 ([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)), tablets, drawn with a live screen
 ([tablets-1549](retail-prototype/tablets-1549.md)), and clocks, artificial
 flowers, decorative trays, door stops, floor lamps, desk lamps, ceiling lights and wall lights, lit
-and shaded ([lighting-decor-fill-1205](retail-prototype/lighting-decor-fill-1205.md)). A type of any kit, a new one
+and shaded ([lighting-decor-fill-1205](retail-prototype/lighting-decor-fill-1205.md)), and desks, cushions
+and changing mats ([home-pieces-fill-1418](retail-prototype/home-pieces-fill-1418.md)). A type of any kit, a new one
 included, fills half its product area or is a listed exception
 ([fill-floor-1373](retail-prototype/fill-floor-1373.md)). The build makes
 one drawing per style, except the pizza: its `flavor` (the toppings) and
