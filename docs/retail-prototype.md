@@ -358,7 +358,8 @@ toys and gift cards, which are also lit and shaded
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
 devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges,
 phones, computers, screens, cables, chargers and their accessories
-([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)), and clocks, artificial
+([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)), tablets, drawn with a live screen
+([tablets-1549](retail-prototype/tablets-1549.md)), and clocks, artificial
 flowers, decorative trays, door stops, floor lamps, desk lamps, ceiling lights and wall lights, lit
 and shaded ([lighting-decor-fill-1205](retail-prototype/lighting-decor-fill-1205.md)). A type of any kit, a new one
 included, fills half its product area or is a listed exception
