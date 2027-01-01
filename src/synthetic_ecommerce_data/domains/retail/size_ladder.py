@@ -8,7 +8,8 @@ true to dimension, so S is visibly smaller than M, and a 50 cm frame than a 58 c
   SKUs, smallest first), stepped evenly from :data:`BOTTOM` (the smallest) to :data:`TOP` (the
   largest), the scale the full-size drawing stands for (the largest keeps the style's size, the
   smallest draws at ``BOTTOM / TOP`` of it; a shape in :data:`BOTTOMS` has a narrower ladder of
-  its own, so its smallest size still fills the figure area, #1049 #1214). A product with one
+  its own, so its smallest size still fills the figure area, #1049 #1214; a family of shapes can
+  keep its rows in its own module of :mod:`size_ladder_families`, #1202). A product with one
   size has no ladder and is not scaled (:func:`size_scale` is ``None``).
 - THE PRIMARY SIZE is the one dimension that is bigger or smaller (:func:`primary`): the first key
   of the type's declared axis (:data:`size_axes.AXES`) that varies within the product. That is a
@@ -30,7 +31,7 @@ import re
 from typing import Any
 
 from synthetic_ecommerce_data.core.size_rungs import BOTTOM, TOP, scale_at
-from synthetic_ecommerce_data.domains.retail import size_axes, textured_looks
+from synthetic_ecommerce_data.domains.retail import size_axes, size_ladder_families, textured_looks
 
 __all__ = [
     "BOTTOM",
@@ -64,8 +65,10 @@ __all__ = [
 #: tablecloth (#1450), of the swimwear (#1200), and a potted tree's smallest height (#1559), and
 #: the smallest size of kids' underwear, snow trousers, a romper, a leotard, overalls, baby
 #: trousers and a girl's skirt (#1450), and a clock's, an artificial bunch's and a decorative
-#: tray's smallest size (#1205).
+#: tray's smallest size (#1205), and a garden hose's shortest length, a potted herb's smallest
+#: pot, a lawn mower's and a grass trimmer's smallest cut and a barbecue's smallest grill (#1201).
 BOTTOMS: dict[str, float] = {
+    **size_ladder_families.bottoms(),
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
     "skirt": 0.86, "tracksuit": 0.86, "trousers": 0.86, "dress": 0.86, "shirt_dress": 0.86,
     "costume": 0.86,
@@ -86,6 +89,8 @@ BOTTOMS: dict[str, float] = {
     "brownie_tin": 0.86, "tumbler": 0.86, "travel_cup": 0.86, "microwave": 0.86,
     "house_plant": 0.86, "cut_flowers": 0.86, "crossbody_bag": 0.86, "shoulder_bag": 0.86,
     "messenger_bag": 0.86, "laptop_bag": 0.86, "tablecloth": 0.86, "potted_tree": 0.86,
+    "garden_hose": 0.86, "potted_herb": 0.86, "lawn_mower": 0.86, "grass_trimmer": 0.86,
+    "bbq": 0.86,
     "clock": 0.86, "stems": 0.86, "trinket_tray": 0.86,
     "kickboard": 0.86, "picnic_blanket": 0.86, "yoga_mat": 0.9,
 }  # fmt: skip
