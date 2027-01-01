@@ -68,5 +68,9 @@ check exits 1 on it.
 
 On 2026-12-30 it checked the 262 products of the two build sizes and found nothing.
 
+On the older drinks it found that "Vine & Valley" is an OFF brand. Those products now sell under
+"Verrow & Vale", which the dump does not hold, and `real_brands.KNOWN_REAL` refuses the old name in
+a brand, a title or a description (`tests/test_invented_drinks_brand_1566.py`, #1566).
+
 `tests/test_lunch_gaps_1517.py` holds the leaves, the counts, the facts, the drawings, the budgets
 and the check.
