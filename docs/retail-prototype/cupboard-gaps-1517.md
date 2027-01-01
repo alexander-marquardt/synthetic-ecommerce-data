@@ -30,21 +30,23 @@ without egg or milk, is. A pack prints the word that sets its flavor apart ("Glu
 | Query | Range | What the product is |
 |---|---|---|
 | `maple syrup` | Maple Landing | Chocolate Syrup |
-| `strawberry syrup` | Strawberry Steps | Salted Caramel Syrup |
+| `agave syrup` | Agave Steps | Salted Caramel Syrup |
 | `rice noodles` | Rice Harbor | Udon Noodles |
 | `soba noodles` | Soba Lantern | Medium Egg Noodles |
-| `chocolate sprinkles` | Chocolate Cottage | Rainbow Sprinkles |
+| `pastel sprinkles` | Pastel Cottage | Rainbow Sprinkles |
 | `rainbow sprinkles` | Rainbow Ridge | Chocolate Sprinkles |
-| `vanilla creamer` | Vanilla Veranda | Oat Creamer |
+| `mocha creamer` | Mocha Veranda | Oat Creamer |
 | `hazelnut creamer` | Hazelnut Hollow | Coconut Creamer |
 | `honey barbecue sauce` | Honey Thicket | Original Barbecue Sauce |
-| `maple barbecue sauce` | Maple Yard | Hot Chipotle Barbecue Sauce |
+| `hickory barbecue sauce` | Hickory Yard | Hot Chipotle Barbecue Sauce |
 | `filo pastry` | Filo Yard | Shortcrust Pastry |
-| `chocolate pastry` | Chocolate Court | Puff Pastry |
-| `garlic olives` | Garlic Gate | Kalamata Olives |
-| `lemon olives` | Lemon Terrace | Pitted Black Olives |
-| `mushroom ravioli` | Mushroom Manor | Four Cheese Ravioli |
+| `wholemeal pastry` | Wholemeal Court | Puff Pastry |
+| `kalamata olives` | Kalamata Gate | Pitted Green Olives |
+| `pimento olives` | Pimento Terrace | Pitted Black Olives |
+| `squash ravioli` | Squash Manor | Four Cheese Ravioli |
 | `spinach tortellini` | Spinach Steps | Beef Ragu Tortellini |
+
+A range word belongs to one brand in the catalogue, so a decoy uses no word another kind's range holds.
 
 ## The drawings
 

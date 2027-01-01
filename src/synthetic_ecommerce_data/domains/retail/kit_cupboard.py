@@ -526,8 +526,8 @@ def sprinkle_jar(paint: str, fill: Fill, label: str | None, flavor: str = "Rainb
     out.append(_path(tip, icing, LW_DETAIL, "", _shade(icing, 0.45)))
     for k, (u, v, t) in enumerate(_points(f"top:{flavor}", 26 if apart < 15 else 17)):
         y = 206 + 60 * v
-        half = 16 + (y - 140) * 0.44
-        out.append(_bit(form, cup + half * u, y, r, colors[k % len(colors)], t))
+        spread = 16 + (y - 140) * 0.44
+        out.append(_bit(form, cup + spread * u, y, r, colors[k % len(colors)], t))
     return [
         *out,
         _dark(f"M{cup + 46:g},{BASE - 74:g} L{cup + w:g},{BASE - 84:g} L{cup + w - 20:g},{BASE:g} L{cup + 30:g},{BASE:g} Z"),

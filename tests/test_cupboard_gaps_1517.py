@@ -110,6 +110,7 @@ def test_a_pack_prints_what_sets_its_flavor_apart(ceiling, kind):
     printed: dict[str, set[str]] = {}
     for r in mine:
         printed.setdefault(r["skus"][0]["flavor"], set()).add(r["drawing"]["label"])
+    assert printed, f"no {kind} has a flavor"
     assert all(len(labels) == 1 for labels in printed.values())
     assert len({label for labels in printed.values() for label in labels}) == len(printed)
     for flavor, labels in printed.items():
