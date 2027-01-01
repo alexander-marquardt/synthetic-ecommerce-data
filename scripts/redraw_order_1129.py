@@ -352,10 +352,13 @@ GROUPS = (
 #: tests/test_redraw_order_1129.py refuses a shape that is in no group and not here.
 NO_REDRAW = {
     "kit_books": "fills 55% or more",
+    "kit_device_cases": "fills 55% or more",
     "kit_cameras": "fills 54% or more",
     "kit_computer_parts": "fills 50% or more",
     "kit_costumes": "fills 50% or more",
+    "kit_craft_supplies": "fills 50% or more",
     "kit_cooking": "fills 59% or more",
+    "kit_desk_tools": "fills 50% or more",
     "kit_kitchen_serving": "fills 50% or more",
     "kit_car_accessories": "fills 50% or more",
     "kit_vehicle_parts": "fills 53% or more",

@@ -823,7 +823,8 @@ jobs:
     # The dependency review table matches the tree (#1180, docs/internals/dependency-review.md).
     # Core's scripts/dependency_review.py renders docs/internals/appendix/dependency-review-table.md
     # from pyproject.toml, uv.lock, scripts/dependency_review_data.json and every import of a
-    # dependency; --check exits 1 when the committed page differs from that render. Core is private
+    # dependency; --check exits 1 when the committed page differs from that render in more than a
+    # moved call-site count (#1434). Core is private
     # and this repository holds no secret that reads it, so the job runs the pinned copy under
     # .github/dependency-review/ (the form of .github/vuln-gate/, #1149) and checks the pin first.
     # The review maps imports to the distributions installed in .venv, so the dev group and every
