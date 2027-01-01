@@ -57,7 +57,8 @@ Slice 2 adds the smart home, office and printer types:
   contacts. An XL one is taller.
 - **Printer**: a box seen from a little above, paper in its feeder and a sheet coming out.
 
-Slice 3 adds `kit_electronics`, every shape but the tablet:
+Slice 3 adds `kit_electronics`, every shape but the tablet, which gen#1549 redraws
+([tablets-1549](tablets-1549.md)):
 
 - **Smartphone**: the phone's front, its edge seen at the right, the screen lit from the left
   under its camera cut-out. A foldable shows its fold.
