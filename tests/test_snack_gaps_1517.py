@@ -9,6 +9,7 @@ and its text-match decoys are planted. The check against Open Food Facts itself
 
 from __future__ import annotations
 
+import importlib
 import re
 import sys
 from pathlib import Path
@@ -25,6 +26,7 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     kit_snack_gaps,
     pack_copies,
 )
+from synthetic_ecommerce_data.domains.retail.type_registry import Home  # noqa: E402
 
 #: A kind, the name of its leaf -> its shape.
 KINDS = {
@@ -215,6 +217,7 @@ def test_every_snack_flavor_names_what_its_picture_shows(kind):
 def test_a_snack_kind_takes_no_budget_from_another_family(skus, monkeypatch):
     fams = [_family(kind) for kind in KINDS]
     budget = grocery.budgets(skus)
+    assert all(f.depth for f in fams)  # built last, from a stream of their own
     assert [budget[f.code] for f in fams] == [COUNT * len(f.packs) for f in fams]
     codes = {f.code for f in fams}
     monkeypatch.setattr(
@@ -250,3 +253,20 @@ def test_no_snack_carries_a_brand_or_a_sentence_found_in_open_food_facts(built):
 def test_the_50k_tier_adds_its_snack_brand_to_the_six_kinds():
     brands = {r["brand"] for r in grocery.build(50_000) if r["product_type"] in KINDS}
     assert "Thistlemoor Snacks" in brands
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_half_a_snacks_products_are_drawn_with_no_trace_line(kind):
+    weights = {codes: weight for weight, codes in _family(kind).may}
+    assert weights[""] * 2 == sum(weights.values())
+    assert weights == {"": 3, "S": 2, "T": 1}  # soy twice as often as nuts
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_snacks_rows_are_the_grocery_builds_and_no_style_is_derived_from_them(kind):
+    name = kind.lower().replace(" ", "_")
+    spec = importlib.import_module(
+        f"synthetic_ecommerce_data.domains.retail.type_specs.{name}"
+    ).SPEC
+    assert spec.product_type == kind and spec.rows == ()
+    assert spec.homes == (Home("grocery", False),)
