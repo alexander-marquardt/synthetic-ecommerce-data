@@ -40,6 +40,7 @@ EXCEPTIONS = {
     "Eyeliner": "cosmetic: a small range of liner shades",
     "Mascara": "cosmetic: black, brown and a few tinted shades",
     "Highlighter": "cosmetic: a glow shade of the pigment",
+    "Highlighter Pen": "fluorescent ink: the color is the ink's own (gen#1450)",
     "Perfume": "cosmetic: the color is the fragrance liquid's tint",
     "Watch": "metal case and strap finish: gold, silver, rose gold",
     "Earrings": "precious metal: the color is the metal",

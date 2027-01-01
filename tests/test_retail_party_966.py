@@ -17,6 +17,7 @@ import collections
 import pytest
 
 from retail_ceiling import ceiling_build
+from retail_golden import check_golden
 from synthetic_ecommerce_data.domains.retail import kit, scale, type_registry
 
 ROOT = "Gifts"
@@ -130,4 +131,4 @@ def test_each_decoy_names_a_color_its_fields_do_not_hold(ptype) -> None:
 
 @pytest.mark.parametrize("ptype", TYPES)
 def test_each_type_golden_slice(party, ptype) -> None:
-    assert _golden(party, ptype) == GOLDEN[ptype]
+    check_golden(_golden(party, ptype), GOLDEN[ptype])
