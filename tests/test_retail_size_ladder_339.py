@@ -88,8 +88,10 @@ def test_the_drawing_scale_strictly_increases_with_size_rank(pid, key, ladder):
         scales.append(next(iter(by_rung[rung])))
     assert None not in scales, f"{pid} has an unscaled size"
     assert scales == sorted(set(scales)), f"{pid} scales do not strictly increase: {scales}"
-    # the shared ladder's smallest rung, or the shape's own (trousers: 0.86, #1189)
-    assert scales[0] == (0.86 if rec["drawing"]["shape"] == "trousers" else size_ladder.BOTTOM)
+    # the shared ladder's smallest rung, or the look's own (trousers: 0.86, #1189; School Shoes:
+    # 0.86, #1190)
+    own = {"PLT-WIDTRS": 0.86, "FTW-KSCHLL": 0.86}
+    assert scales[0] == own.get(pid, 0.55)
     assert scales[-1] == size_ladder.TOP
 
 

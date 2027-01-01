@@ -50,8 +50,9 @@ The fill is measured on the plain sheet, over every SKU of the built templates
 ## Sizes and the two named floors
 
 The smallest sleeping bag, yoga block, foam roller, batting helmet, football, tent, bike helmet
-and baseball glove are drawn at 86% of the largest (`size_ladder.BOTTOMS`), so no size falls
-under half of the product area. Those eight leave `tests/data/picture_fill_exceptions_1373.json`.
+and baseball glove are drawn at 86% of the largest (`size_ladder_families/helmets_camp.py`), so
+no size falls under half of the product area. Those eight leave
+`tests/data/picture_fill_exceptions_1373.json`.
 
 Two stay under half and are listed there under `named_floor`, each at its own measured floor.
 Drawn any fuller, each would no longer look like what it is:

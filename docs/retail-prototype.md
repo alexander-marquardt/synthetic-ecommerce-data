@@ -337,9 +337,8 @@ walking sticks and tampons
 pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers,
 blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers and anti-vibration mats
 ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),
-sleeping bags, badminton sets, yoga blocks, foam rollers, batting and bike helmets, footballs,
-tents, baseball gloves and swimming goggles
-([helmets-camp-fill-1202](retail-prototype/helmets-camp-fill-1202.md)),
+garden hoses, potted herbs, lawn mowers, robot mowers, grass trimmers and barbecues
+([garden-fill-1201](retail-prototype/garden-fill-1201.md)),
 yoga mats, kickboards, picnic blankets, camping lanterns, tennis rackets, camping chairs, swim
 armbands, baseballs, resistance bands and swim caps
 ([camp-swim-fill-1202](retail-prototype/camp-swim-fill-1202.md)),
