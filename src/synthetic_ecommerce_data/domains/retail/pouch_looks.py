@@ -21,7 +21,7 @@ LOOKS: dict[str, tuple[tuple[str, str], ...]] = {
     "Gift Set": (("Velvet", "velvet set"), ("Summer", "beach set"), ("", "glow set")),
     "Hospital Bag": (("", "hospital kit"),),
     "Make-Up Bag": (
-        ("Quilted", "quilted_bag"),
+        ("Quilted", "quilted"),
         ("Lipstick", "lipstick case"),
         ("Brush", "brush bag"),
         ("", "make-up"),

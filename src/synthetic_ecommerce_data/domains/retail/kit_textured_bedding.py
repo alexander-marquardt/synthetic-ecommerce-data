@@ -140,7 +140,7 @@ def _slab(y: float, h: float) -> tuple[str, str, str]:
 _DROP = "M0,-24 C8,-10 15,-2 15,8 A15,15 0 0 1 -15,8 C-15,-2 -8,-10 0,-24 Z"
 
 
-def quilted(paint: str, fill: Fill, label: str | None) -> list[str]:
+def protector(paint: str, fill: Fill, label: str | None) -> list[str]:
     """A waterproof mattress protector fitted on a deep mattress: a quilted top in diamonds inside
     a stitched border, deep jersey sides gathered by elastic under the mattress, and beads of
     water standing on the top."""
@@ -645,7 +645,7 @@ def draped(paint: str, fill: Fill, label: str | None, edge: str = "fringe") -> l
 
 DRAWINGS = {
     "kohl": kohl,
-    "quilted": quilted,
+    "protector": protector,
     "foam": foam,
     "pile": pile,
     "terry": terry,

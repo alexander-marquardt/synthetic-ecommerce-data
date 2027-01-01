@@ -350,7 +350,7 @@ def canvas(paint: str, fill: Fill, label: str | None) -> list[str]:
 DRAWINGS = {
     "waffle": waffle,
     "gym wash": gym_wash,
-    "quilted_bag": quilted,
+    "quilted": quilted,
     "make-up": make_up,
     "lipstick case": lipstick_case,
     "brush bag": brush_bag,
