@@ -36,7 +36,7 @@ and the guide's ``Gauge`` column state them.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from synthetic_ecommerce_data.core.drawing.model import Figure, Point, arc
@@ -133,7 +133,7 @@ def build(gen: Any, type_key: str, category: tuple[str, ...]) -> LineDraft:
     """One line: a brand's glove of one model line, in a run of neighbouring sizes."""
     # Imported here: generate imports the type tables, which discover this module.
     from synthetic_ecommerce_data.core.brands import pick_brand
-    from synthetic_ecommerce_data.domains.industrial.generate import ChildDraft, LineDraft
+    from synthetic_ecommerce_data.domains.industrial.generate import LineDraft
 
     rng = gen.rng
     brand = pick_brand(rng, type_key, gen._exhausted)
@@ -152,8 +152,15 @@ def build(gen: Any, type_key: str, category: tuple[str, ...]) -> LineDraft:
         keyword_attribute("Knit Gauge", f"{model.gauge} Gauge"),
     ]
     draft.descriptors = [("ANSI Cut Level", model.cut_level)]
-    # A run that never wraps: a glove offered in XX-Large and X-Small and
-    # nothing between is not a model anyone stocks.
+    add_size_run(gen, draft)
+    return draft
+
+
+def add_size_run(gen: Any, draft: LineDraft) -> None:
+    """Give ``draft`` a run of neighbouring hand sizes, one SKU each. It never wraps: a glove
+    offered in XX-Large and X-Small and nothing between is not a model anyone stocks."""
+    from synthetic_ecommerce_data.domains.industrial.generate import ChildDraft
+
     count = max(1, min(gen._variant_count(), len(HAND_SIZES)))
     start = gen._rotate(f"size:{count}", len(HAND_SIZES) - count + 1)
     for size in HAND_SIZES[start : start + count]:
@@ -161,7 +168,6 @@ def build(gen: Any, type_key: str, category: tuple[str, ...]) -> LineDraft:
         child.primary = keyword_attribute("Size", size.name)
         child.attrs = [child.primary]
         draft.children.append(child)
-    return draft
 
 
 #: Nominal proportions of the drawn glove, for what no source gives. Of the glove's length: the
@@ -265,17 +271,18 @@ def _glove(size: HandSize) -> _Glove:
     return _Glove([*hem[:3], *hand[:-1]], above + wave, ribs, dots, shade, gloss)
 
 
-def figure(record: dict[str, str]) -> Drawn:
-    """The pair, cuffs down and overlapping: the back of one glove behind the palm of the other,
-    the palm in its coating, each lit by a highlight and a shadow (#1217). A glove is drawn at the
-    hand circumference and the minimum glove length of its EN ISO 21420 size; the pair fills the
-    figure area at every size and angle (``fit_turned``)."""
-    size = BY_NAME.get(record.get("Size", ""))
-    source = "record" if size else "nominal"
-    size = size or BY_NAME["Medium"]
+#: What a kind of glove adds to one glove of its pair, between the outline and the light: called
+#: with the figure, the glove, the turn onto the sheet, and whether this is the palm on top.
+Placed = Callable[[list[Point]], list[Point]]
+Dress = Callable[[Figure, "_Glove", Placed, bool], None]
+
+
+def pair(size: HandSize, dress: Dress, fill: str | None = None) -> Figure:
+    """A pair of gloves, cuffs down and overlapping: the back of one behind the palm of the
+    other, each lit by a highlight and a shadow (#1217) and dressed by its kind. ``fill`` is the
+    glove's color, or none for the color of its shell yarn."""
     glove = _glove(size)
     length = size.min_length_mm / MM_PER_INCH
-    coating = record.get("Coating", "")
     fig = Figure(size_in=length, fit_turned=True)
     for sign in (-1.0, 1.0):
         turn = math.radians(sign * SPLAY)
@@ -284,16 +291,45 @@ def figure(record: dict[str, str]) -> Drawn:
         def at(points: list[Point], dx: float = sign * APART * length, c: float = c, s: float = s):
             return [(x * c - y * s + dx, x * s + y * c) for x, y in points]
 
-        fig.poly(at(glove.outline))
-        if sign > 0:
-            if coating in COATING_FILL:
-                fig.poly(at(glove.coat), "grip", COATING_FILL[coating])
-            elif coating == "PVC Dots":
-                fig.dots(at(glove.dots), 0.045 * WIDTH * size.number)
-        fig.lines(tuple(at(list(rib))) for rib in glove.ribs)
+        # A ``part`` is painted in its material's color whatever its fill: a color needs ``handle``.
+        fig.poly(at(glove.outline), "handle" if fill else "part", fill)
+        dress(fig, glove, at, sign > 0)
         fig.poly(at(glove.shade), "shade")
         fig.poly(at(glove.gloss), "gloss")
-    return Drawn(fig, source)
+    return fig
+
+
+def dip(fig: Figure, glove: _Glove, at: Placed, coating: str, size: HandSize) -> None:
+    """The palm coating: a dip in its usual color, a grid of dots, or nothing on a bare palm."""
+    if coating in COATING_FILL:
+        fig.poly(at(glove.coat), "grip", COATING_FILL[coating])
+    elif coating == "PVC Dots":
+        fig.dots(at(glove.dots), 0.045 * WIDTH * size.number)
+
+
+def ribs(fig: Figure, glove: _Glove, at: Placed) -> None:
+    """The ribs of a knit cuff."""
+    fig.lines(tuple(at(list(rib))) for rib in glove.ribs)
+
+
+def recorded_size(record: dict[str, str]) -> tuple[HandSize, str]:
+    """The record's hand size and the drawing's source: a Medium, nominal, when it has none."""
+    size = BY_NAME.get(record.get("Size", ""))
+    return (size, "record") if size else (BY_NAME["Medium"], "nominal")
+
+
+def figure(record: dict[str, str]) -> Drawn:
+    """The pair (:func:`pair`) with its knit cuffs, the palm in its coating. A glove is drawn at
+    the hand circumference and the minimum glove length of its EN ISO 21420 size; the pair fills
+    the figure area at every size and angle (``fit_turned``)."""
+    size, source = recorded_size(record)
+
+    def dress(fig: Figure, glove: _Glove, at: Placed, palm: bool) -> None:
+        if palm:
+            dip(fig, glove, at, record.get("Coating", ""), size)
+        ribs(fig, glove, at)
+
+    return Drawn(pair(size, dress), source)
 
 
 def _bend(
