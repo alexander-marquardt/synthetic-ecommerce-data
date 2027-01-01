@@ -6,7 +6,8 @@ industrial product filed twice. Every safety boot, the men's and the new women's
 document filed at its retail path and at ``Workshop & safety > Safety > Foot protection > Safety
 boots`` through ``category_paths`` (gen#602, the mugs). The decoy safety boots of
 :mod:`decoy_apparel` are safety boots, so they are filed at both too. The only other retail
-products under ``Workshop & safety`` are the leather gardening gloves (gen#1521).
+products under ``Workshop & safety`` are the leather gardening gloves (gen#1521) and the racket
+sports glasses rated for work (gen#1520).
 """
 
 from __future__ import annotations
@@ -25,6 +26,8 @@ RETAIL = {root: (root, "Shoes", "Boots", "Safety boots") for root in ROOTS}
 FOOT = ("Workshop & safety", "Safety", "Foot protection", "Safety boots")
 #: Where a leather gardening glove is also filed (gen#1521).
 WORK_GLOVES = ("Workshop & safety", "Safety", "Hand protection", "Work gloves")
+#: Where a racket sports pair rated for work is also filed (gen#1520).
+PROTECTIVE_GLASSES = ("Workshop & safety", "Safety", "Eye protection", "Protective glasses")
 SEP = index.PATH_SEPARATOR
 #: The men's safety boot SKUs on the ceiling build before this change (main 941c3fe3).
 MENS_SKUS_BEFORE = 584
@@ -156,14 +159,14 @@ def test_the_foot_protection_node_holds_the_safety_boots_alone(
     assert held == {d["product_id"] for root in ROOTS for d in boots[root]}
 
 
-def test_only_safety_boots_and_work_gloves_sit_under_an_industrial_department(
+def test_only_boots_gloves_and_glasses_sit_under_an_industrial_department(
     documents: list[dict],
 ) -> None:
     under = {
         tuple(p) for d in documents for p in d.get("category_paths", [])
         if p[0] in departments.INDUSTRIAL
     }  # fmt: skip
-    assert under == {FOOT, WORK_GLOVES}
+    assert under == {FOOT, WORK_GLOVES, PROTECTIVE_GLASSES}
 
 
 def test_a_safety_boot_is_searchable_by_both_of_its_paths(boots: dict[str, list[dict]]) -> None:
