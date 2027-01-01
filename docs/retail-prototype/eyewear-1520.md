@@ -52,4 +52,6 @@ leaves `FILED_ONLY`.
 path, the primary first; no other retail product gains a path; in the golden catalog only the
 protective glasses are filed twice. `tests/test_racket_sports_eyewear_1520.py` pins the racket
 sports glasses: about 60 pairs, every one under Sports eyewear, the work-rated ones and only they
-at both protective places.
+at both protective places. `tests/test_racket_sports_eyewear_rules_1520.py` checks the same path
+rule, the drawing's marks, the rows and the decoys without a build, so the `mutants` job can run on
+them.
