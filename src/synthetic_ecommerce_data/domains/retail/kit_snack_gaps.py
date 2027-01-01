@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import math
 import random
+from collections.abc import Callable, Sequence
 from html import escape
 
 from synthetic_ecommerce_data.domains.retail import kit
@@ -106,6 +107,9 @@ LOOKS: dict[str, dict[str, tuple]] = {
         "Vanilla Egg White Protein Powder": ("#f8f0d8",),
     },
 }  # fmt: skip
+
+#: Draws the ``i``-th piece of a heap about (x, y), ``r`` in half width.
+Piece = Callable[[random.Random, int, float, float, float], str]
 
 #: The light on a round piece, across a pack, and down a flat carton.
 LIGHT = (
@@ -244,7 +248,9 @@ def _weight(x: float, y: float, text: str) -> list[str]:
     ]
 
 
-def _heap(draw, rng: random.Random, spots: list[tuple[float, float]], r: float) -> list[str]:  # noqa: ANN001
+def _heap(
+    draw: Piece, rng: random.Random, spots: Sequence[tuple[float, float]], r: float
+) -> list[str]:
     """One piece on each spot, no two at one size or turn."""
     return [
         draw(rng, i, x + rng.uniform(-3, 3), y + rng.uniform(-3, 3), r * rng.uniform(0.92, 1.1))
@@ -348,7 +354,7 @@ def cracker_box(paint: str, fill: Fill, label: str | None, flavor: str = "Sea Sa
 # -- tortilla chips --------------------------------------------------------------------------------
 
 
-def _chip(color: str, dust: tuple[str, ...]):  # noqa: ANN202
+def _chip(color: str, dust: tuple[str, ...]) -> Piece:
     """A drawer of one tortilla chip: a bowed triangle, blistered and dusted."""
 
     def draw(rng: random.Random, i: int, x: float, y: float, r: float) -> str:
@@ -446,7 +452,7 @@ def tortilla_bag(paint: str, fill: Fill, label: str | None, flavor: str = "Sea S
 # -- dried fruit -----------------------------------------------------------------------------------
 
 
-def _fruit(looks: tuple[tuple[str, str], ...]):  # noqa: ANN202
+def _fruit(looks: tuple[tuple[str, str], ...]) -> Piece:
     """A drawer of one piece of dried fruit, wrinkled as drying leaves it."""
 
     def draw(rng: random.Random, i: int, x: float, y: float, r: float) -> str:
@@ -552,7 +558,7 @@ def fruit_pouch(paint: str, fill: Fill, label: str | None, flavor: str = "Dried 
 # -- jerky -----------------------------------------------------------------------------------------
 
 
-def _jerky(meat: str, flecks: tuple[str, ...]):  # noqa: ANN202
+def _jerky(meat: str, flecks: tuple[str, ...]) -> Piece:
     """A drawer of one strip of jerky: torn edges, the grain of the meat and its seasoning."""
 
     def draw(rng: random.Random, i: int, x: float, y: float, r: float) -> str:

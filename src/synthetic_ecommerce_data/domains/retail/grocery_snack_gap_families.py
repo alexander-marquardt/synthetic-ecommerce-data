@@ -12,6 +12,9 @@ from __future__ import annotations
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
 
 _SNACKS = ("Food & Drink", "Biscuits & Snacks")
+#: Protein Bars beside Cereal Bars and Snack Bars would need a parent of their own (#283), so the two
+#: protein kinds share the aisle a supermarket gives them.
+_SPORTS = ("Food & Drink", "Sports Nutrition")
 #: The snack brands less Crofter's Bakehouse: "Crofter's" is a brand in Open Food Facts (#1598).
 SNACK_GAP_BRANDS = ("Crunchworth", "Pantry Mill", "Wheatsheaf Lane")
 #: Some lines share a floor with soy or with nuts. Never gluten: two kinds sell a gluten free flavor.
@@ -35,7 +38,7 @@ SNACK_GAP_FAMILIES: tuple[Family, ...] = (
             F("Sour Cream & Chive Tortilla Chips", "#5fa08a", "M"), F("Multigrain Tortilla Chips", "#a07a3a", "G")),
            SNACK_GAP_BRANDS, 0.0, may=_TRACES, depth=True, styles=24,
            decoys=(("jalapeno tortilla chips", "Jalapeno Ridge", "Sea Salt Tortilla Chips"),
-                   ("cheese tortilla chips", "Cheese Wharf", "Blue Corn Tortilla Chips"))),
+                   ("nacho tortilla chips", "Nacho Wharf", "Blue Corn Tortilla Chips"))),
     Family("DRF", (*_SNACKS, "Dried Fruit"), "{line} {flavor}", "Dried Fruit", "fruit_pouch", "Dried Fruit", "ambient", "AB", 1.9,
            ("100g", "250g", "500g"),
            (F("Dried Mango Slices", "#f09a1e"), F("Dried Apricots", "#e0762a"),
@@ -43,7 +46,7 @@ SNACK_GAP_FAMILIES: tuple[Family, ...] = (
             F("Dried Banana Chips", "#d9b02e"), F("Dried Pineapple Chunks", "#3f8f6a"),
             F("Dried Strawberries", "#d03a52"), F("Dried Tropical Fruit Mix", "#2f8f9a")),
            SNACK_GAP_BRANDS, 0.0, may=_TRACES, depth=True, styles=24,
-           decoys=(("mango slices", "Mango Quay", "Dried Apricots"),
+           decoys=(("pineapple chunks", "Pineapple Quay", "Dried Apricots"),
                    ("strawberry snack", "Strawberry Steps", "Dried Banana Chips"))),
     Family("JRK", (*_SNACKS, "Jerky"), "{line} {flavor}", "Jerky", "jerky_pouch", "Jerky", "ambient", "CD", 2.4,
            ("30g", "75g", "150g"),
@@ -53,8 +56,8 @@ SNACK_GAP_FAMILIES: tuple[Family, ...] = (
             F("Maple Bacon Jerky", "#b04a4f", "px"), F("Lemon Pepper Salmon Jerky", "#e0806a", "Fx")),
            SNACK_GAP_BRANDS, 0.0, may=_TRACES, depth=True, styles=24,
            decoys=(("turkey jerky", "Turkey Ridge", "Peppered Beef Jerky"),
-                   ("salmon jerky", "Salmon Weir", "Original Beef Jerky"))),
-    Family("PBR", (*_SNACKS, "Protein Bars"), "{line} {flavor}", "Protein Bars", "protein_bar", "Protein Bars", "ambient", "BC", 1.8,
+                   ("bacon jerky", "Bacon Weir", "Original Beef Jerky"))),
+    Family("PBR", (*_SPORTS, "Protein Bars"), "{line} {flavor}", "Protein Bars", "protein_bar", "Protein Bars", "ambient", "BC", 1.8,
            ("60g", "4 x 60g", "12 x 60g"),
            (F("Chocolate Brownie Protein Bars", "#6a3a26", "MS"), F("Salted Caramel Protein Bars", "#c8822e", "MS"),
             F("Peanut Butter Protein Bars", "#d0a03a", "PM"), F("Cookies & Cream Protein Bars", "#3f4f6a", "GMS"),
@@ -62,15 +65,15 @@ SNACK_GAP_FAMILIES: tuple[Family, ...] = (
             F("Lemon Oat Protein Bars", "#d0b82e", "GM"), F("Vegan Cocoa & Orange Protein Bars", "#4f8f4a")),
            SNACK_GAP_BRANDS, 0.0, may=_TRACES, depth=True, styles=24,
            decoys=(("peanut protein bars", "Peanut Yard", "Salted Caramel Protein Bars"),
-                   ("almond protein bars", "Almond Arch", "Chocolate Brownie Protein Bars"))),
-    Family("PPW", (*_SNACKS, "Protein Powder"), "{line} {flavor}", "Protein Powder", "protein_tub", "Protein Powder", "ambient", "AB", 13.0,
+                   ("coconut protein bars", "Coconut Cove", "Chocolate Brownie Protein Bars"))),
+    Family("PPW", (*_SPORTS, "Protein Powder"), "{line} {flavor}", "Protein Powder", "protein_tub", "Protein Powder", "ambient", "AB", 13.0,
            ("500g", "1kg", "2kg"),
            (F("Chocolate Whey Protein Powder", "#6f4030", "M"), F("Vanilla Whey Protein Powder", "#d0a84a", "M"),
             F("Strawberry Whey Protein Powder", "#d04f6f", "M"), F("Banana Whey Protein Powder", "#d9bf2e", "M"),
             F("Unflavored Whey Protein Powder", "#4f7fa8", "M"), F("Vegan Chocolate Pea Protein Powder", "#4f8f4a"),
             F("Vegan Vanilla Soy Protein Powder", "#7fa04a", "S"), F("Vanilla Egg White Protein Powder", "#e0922e", "E")),
            SNACK_GAP_BRANDS, 0.0, may=_TRACES, depth=True, styles=24,
-           decoys=(("chocolate protein powder", "Chocolate Mews", "Vanilla Whey Protein Powder"),
+           decoys=(("whey protein powder", "Whey Yard", "Vegan Vanilla Soy Protein Powder"),
                    ("banana protein powder", "Banana Bend", "Unflavored Whey Protein Powder"))),
 )  # fmt: skip
 

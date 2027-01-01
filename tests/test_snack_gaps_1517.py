@@ -26,7 +26,7 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     pack_copies,
 )
 
-#: A kind -> its leaf under Food & Drink > Biscuits & Snacks, and its shape.
+#: A kind, the name of its leaf -> its shape.
 KINDS = {
     "Crackers": "cracker_box",
     "Tortilla Chips": "tortilla_bag",
@@ -85,7 +85,8 @@ def _pictures(kind: str) -> dict[tuple[str, str], str]:
 def test_each_snack_fills_its_leaf_at_the_designed_count(ceiling, kind):
     mine = [r for r in ceiling if r["product_type"] == kind]
     assert len(mine) == COUNT
-    leaf = ("Food & Drink", "Biscuits & Snacks", kind)
+    aisle = "Sports Nutrition" if kind.startswith("Protein") else "Biscuits & Snacks"
+    leaf = ("Food & Drink", aisle, kind)
     assert {tuple(r["category_path"]) for r in mine} == {leaf}
     assert {r["drawing"]["shape"] for r in mine} == {KINDS[kind]}
     assert len({r["title"] for r in mine}) == COUNT
@@ -106,6 +107,7 @@ def test_the_dietary_marks_agree_with_the_ingredients(built):
     """Jerky is never vegetarian, whey, egg and honey never vegan, a gluten grain never gluten
     free (#1660 is sweets marked Vegetarian that list gelatine)."""
     seen = set()
+    assert all(rec["skus"] for rec in built)
     for rec in built:
         for sku in rec["skus"]:
             text = NOT_DAIRY.sub(" ", " ".join(sku["ingredients"]).lower())
@@ -155,7 +157,7 @@ def test_the_served_picture_of_a_pack_of_bars_repeats_no_bar(built):
     """The shape draws its own count, so the store's pack copies leave it alone: a pack of four
     was served as three piles, twelve bars."""
     recs = [r for r in built if r["product_type"] == "Protein Bars"]
-    assert len(recs) == COUNT
+    assert len(recs) == COUNT and all(rec["skus"] for rec in recs)
     for rec in recs:
         for sku in rec["skus"]:
             assert pack_copies.copies(rec, sku) == 1, (rec["title"], sku["pack_size"])
@@ -226,3 +228,8 @@ def test_no_snack_carries_a_brand_or_a_sentence_found_in_open_food_facts(built):
     for rec in built:
         assert "Crofter's" not in rec["title"] and rec["brand"] != "Crofter's Bakehouse"
         assert grocery.STORAGE_TEXT["ambient"] not in rec["description"]
+
+
+def test_the_50k_tier_adds_its_snack_brand_to_the_six_kinds():
+    brands = {r["brand"] for r in grocery.build(50_000) if r["product_type"] in KINDS}
+    assert "Thistlemoor Snacks" in brands

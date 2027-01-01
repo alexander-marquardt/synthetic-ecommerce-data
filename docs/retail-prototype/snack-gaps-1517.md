@@ -10,12 +10,13 @@ decoys are planted and what the check against OFF reads.
 | Tortilla Chips | 24 | `Biscuits & Snacks > Tortilla Chips` | 100g, 200g, 400g | `kit_snack_gaps.tortilla_bag` |
 | Dried Fruit | 24 | `Biscuits & Snacks > Dried Fruit` | 100g, 250g, 500g | `kit_snack_gaps.fruit_pouch` |
 | Jerky | 24 | `Biscuits & Snacks > Jerky` | 30g, 75g, 150g | `kit_snack_gaps.jerky_pouch` |
-| Protein Bars | 24 | `Biscuits & Snacks > Protein Bars` | 60g, 4 x 60g, 12 x 60g | `kit_snack_gaps.protein_bar` |
-| Protein Powder | 24 | `Biscuits & Snacks > Protein Powder` | 500g, 1kg, 2kg | `kit_snack_gaps.protein_tub` |
+| Protein Bars | 24 | `Sports Nutrition > Protein Bars` | 60g, 4 x 60g, 12 x 60g | `kit_snack_gaps.protein_bar` |
+| Protein Powder | 24 | `Sports Nutrition > Protein Powder` | 500g, 1kg, 2kg | `kit_snack_gaps.protein_tub` |
 
 `grocery_snack_gap_families.py` holds the families with 8 flavors each, their recipes, and their
 intro and storage sentences. Every SKU states its flavor, pack size, allergens and at least five
-ingredients. The counts are outside every budget's total, so no other family's products move.
+ingredients. The counts are outside every budget's total, so no other family's products move. The two protein kinds have an aisle of their own, since a
+third kind of bar under Biscuits & Snacks would need a parent node for bars.
 
 ## Dietary marks and the pack label
 
@@ -31,14 +32,14 @@ Crackers"), not its last two words, so the word that makes the product different
 | `cheddar crackers` | Cheddar Barn | Sea Salt Crackers |
 | `rosemary crackers` | Rosemary Walk | Wholemeal Crackers |
 | `jalapeno tortilla chips` | Jalapeno Ridge | Sea Salt Tortilla Chips |
-| `cheese tortilla chips` | Cheese Wharf | Blue Corn Tortilla Chips |
-| `mango slices` | Mango Quay | Dried Apricots |
+| `nacho tortilla chips` | Nacho Wharf | Blue Corn Tortilla Chips |
+| `pineapple chunks` | Pineapple Quay | Dried Apricots |
 | `strawberry snack` | Strawberry Steps | Dried Banana Chips |
 | `turkey jerky` | Turkey Ridge | Peppered Beef Jerky |
-| `salmon jerky` | Salmon Weir | Original Beef Jerky |
+| `bacon jerky` | Bacon Weir | Original Beef Jerky |
 | `peanut protein bars` | Peanut Yard | Salted Caramel Protein Bars |
-| `almond protein bars` | Almond Arch | Chocolate Brownie Protein Bars |
-| `chocolate protein powder` | Chocolate Mews | Vanilla Whey Protein Powder |
+| `coconut protein bars` | Coconut Cove | Chocolate Brownie Protein Bars |
+| `whey protein powder` | Whey Yard | Vegan Vanilla Soy Protein Powder |
 | `banana protein powder` | Banana Bend | Unflavored Whey Protein Powder |
 
 ## The drawings
