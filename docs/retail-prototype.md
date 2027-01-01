@@ -322,8 +322,9 @@ hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bag
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
 ([textured-looks-1559](retail-prototype/textured-looks-1559.md)), coiled belts, co-ord sets, outfit
 sets, packs of hangers and filled gift bags ([outfits-fill-1194](retail-prototype/outfits-fill-1194.md)), spirits, mead, olive oil, vinegar
-and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1196.md)),
-each product sold as a pouch
+and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1196.md)), bottled household cleaners, air
+fresheners, car polish, car shampoo and liquid car wax
+([household-car-fill-1196](retail-prototype/household-car-fill-1196.md)), each product sold as a pouch
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), night lights, toy figures and toy
 vehicles ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)), wall art, a painted canvas with a
 shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), hiking backpacks,
