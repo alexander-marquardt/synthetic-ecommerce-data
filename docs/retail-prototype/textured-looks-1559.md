@@ -56,9 +56,10 @@ fill is measured on the plain sheet, over every SKU of the built templates.
 
 ## A look: one category of a shared shape
 
-A Tee is drawn by the same `tshirt` shape as a T-Shirt, and a Festive Bake by the same `cake` as a
-Cake. Those two keep their flat drawing until their own issues redraw them (gen#1189, gen#1195). So do a
-Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bottle`.
+A Festive Bake is drawn by the same `cake` shape as a Cake, and keeps its flat drawing until its
+own issue redraws it (gen#1195). So do a Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bottle`. A Tee,
+drawn by the T-Shirt's `tshirt`, has had a look of its own since gen#1189
+([clothes-fill-1189](clothes-fill-1189.md)).
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
 the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of
 `kit_textured`, `kit_textured_bedding`, `kit_textured_gifts`, `kit_textured_outfits`,
@@ -75,7 +76,7 @@ Sweatshirt is drawn at 86/90 too, and the smallest Socks at 88/90. A Foundation 
 are drawn between 0.92 and 1.0 (`textured_looks.PACK_BOTTOMS`), each at a scale of its own.
 
 `tests/test_textured_looks_1559.py` holds every SKU of the three slices to a highlight, a shadow
-and 50%, and the pictures of Tee, Festive Bake, Jumper, Foot Cream, Skin Tint, Body Lotion,
+and 50%, and the pictures of Festive Bake, Jumper, Foot Cream, Skin Tint, Body Lotion,
 Trainers, Loafers and Lip Balm to the bytes they had before. Gift Set was held too, until gen#1194
 gave it a drawing of its own ([outfits-fill-1194](outfits-fill-1194.md)); the Gift Bag is held now.
 
