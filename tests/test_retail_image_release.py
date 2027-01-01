@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import os
 import subprocess
 import sys
 import tarfile
@@ -220,3 +221,68 @@ def test_a_style_with_one_print_colorway_and_solid_ones_renders_every_sku():
             assert keys & drawing.keys() == set(), f"{sku['color']} keeps the print's keys"
         assert image_release.render(rec, sku).startswith(b"<svg")
     assert set(patterns.values()) == {"print", "solid"}
+
+
+def test_a_release_rendered_by_4_workers_is_the_one_process_release(tmp_path):
+    """``--jobs`` renders in a pool of workers (gen#1375); the files, the content digest, the
+    archive and the drawings file are the bytes a one-process run writes."""
+    written = {}
+    for jobs in ("1", "4"):
+        out = tmp_path / f"jobs-{jobs}"
+        archive = out / "images.tar.gz"
+        argv = ["--out", str(out / "images"), "--archive", str(archive), "--jobs", jobs]
+        assert image_release.main(argv) == 0
+        written[jobs] = {
+            path.relative_to(out).as_posix(): path.read_bytes()
+            for path in sorted(out.rglob("*"))
+            if path.is_file()
+        }
+    assert len(written["1"]) > RETAIL_SKUS
+    assert written["4"] == written["1"]
+
+
+class _Pool:
+    """A stand-in ``ProcessPoolExecutor`` that names its worker count and maps in this process."""
+
+    workers: list[int] = []
+    chunks: list[int] = []
+
+    def __init__(self, max_workers: int) -> None:
+        self.workers.append(max_workers)
+
+    def __enter__(self) -> _Pool:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def map(self, fn, tasks, chunksize: int = 1):
+        self.chunks.append(chunksize)
+        return map(fn, tasks)
+
+
+def test_jobs_above_1_render_in_a_pool_of_that_many_workers(monkeypatch):
+    recs = RECORDS[:6]
+    monkeypatch.setattr(_Pool, "workers", [])
+    monkeypatch.setattr(_Pool, "chunks", [])
+    monkeypatch.setattr(image_release, "ProcessPoolExecutor", _Pool)
+    assert image_release.image_files(recs, jobs=1) == image_release.image_files(recs)
+    assert _Pool.workers == []
+    assert image_release.image_files(recs, jobs=3) == image_release.image_files(recs)
+    assert _Pool.workers == [3]
+    assert _Pool.chunks == [1], "6 records over 3 workers go one record per task"
+
+
+def test_the_command_renders_on_every_cpu_unless_jobs_says_otherwise(monkeypatch, tmp_path):
+    asked: list[int | None] = []
+
+    def _image_files(recs: list, jobs: int | None = None) -> list:
+        asked.append(jobs)
+        return []
+
+    monkeypatch.setattr(image_release, "image_files", _image_files)
+    image_release.main(["--out", str(tmp_path / "a")])
+    image_release.main(["--out", str(tmp_path / "b"), "--jobs", "2"])
+    assert asked == [os.cpu_count(), 2]
+    with pytest.raises(SystemExit):
+        image_release.main(["--out", str(tmp_path / "c"), "--jobs", "0"])

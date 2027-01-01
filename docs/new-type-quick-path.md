@@ -15,6 +15,8 @@ only when this page does not cover what you need.
    already builds that id (two keys that start `specimen_` would build one `BRD-SPECIM`);
    `--code ABCXYZ` sets it. A code a row still outside the registry uses is refused by the
    build, which names the id: give the new row another code.
+   The command then prints the share of the product area the example row fills, against the 50%
+   floor `tests/test_fill_floor_1373.py` holds your own drawing to (step "Draw it" below).
 2. Edit that file. Replace the example with the type's real rows:
    * a style is a `Row` (or an `LRow`, which adds a third SKU axis such as `sold_as`): its
      colors times its sizes are its SKUs; `path` is the category leaf, `shape` an existing

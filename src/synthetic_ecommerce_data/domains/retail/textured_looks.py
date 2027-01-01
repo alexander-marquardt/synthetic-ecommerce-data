@@ -2,8 +2,9 @@
 
 A shape can be shared by several product types, and one of them can get a new drawing before the
 others are redrawn: a T-Shirt is drawn in its own look while a Tee keeps ``kit``'s flat
-``tshirt``, and a Cake while a Festive Bake keeps ``cake``. The shape's name stays the same, so
-what is keyed by it (a named part, a print's place, a film's emblem) still applies.
+``tshirt``, Brogues while the other shoes keep ``shoe``, and a Foundation while a Body Lotion
+keeps ``bottle``. The shape's name stays the same, so what is keyed by it (a named part, a print's
+place, a film's emblem) still applies.
 
 :data:`LOOKS` names the look of each (product type, shape). :func:`params` puts it in the
 drawing's params as its image is drawn, as :mod:`snack_packs` does a bag's brand, and
@@ -14,21 +15,74 @@ from __future__ import annotations
 
 from typing import Any
 
+from synthetic_ecommerce_data.domains.retail import pouch_looks
+
 #: (product type, shape) -> the look it is drawn with.
-LOOKS = {("T-Shirt", "tshirt"): "jersey", ("Cake", "cake"): "iced"}
+LOOKS = {
+    ("T-Shirt", "tshirt"): "jersey",
+    ("Cake", "cake"): "iced",
+    ("Socks", "socks"): "knit",
+    ("Sweatshirt", "sweatshirt"): "fleece",
+    ("Foundation", "bottle"): "glass",
+    ("Brogues", "shoe"): "leather",
+    ("Running Shoes", "shoe"): "mesh",
+    ("Lipstick", "lipstick"): "satin",
+    ("Gift Bag", "gift_bag"): "paper",
+    ("Belt", "belt"): "coil",
+    ("Co-ord Set", "outfit_set"): "coord",
+    ("Outfit Set", "outfit_set"): "outfit",
+    ("Hanger", "hanger"): "hung",
+    ("Gift Set", "gift_bag"): "filled",
+}
+#: look -> the words of a title that name the kind drawn, the first found winning (gen#1194). A
+#: title that names none is drawn as the look's own default.
+KINDS = {
+    "coil": (("Brogue", "brogue"), ("Slim", "slim")),
+    "coord": (("Boat Neck", "boat"), ("Slash Neck", "slash"), ("Tie Neck", "tie")),
+    "hung": (
+        ("Scarf", "scarf"), ("Tea Towel", "towel"), ("Shorts", "shorts"), ("Trousers", "trousers"),
+        ("Dress", "velvet"), ("Shirt", "shirt"),
+    ),
+    "filled": (("Skincare", "skin"), ("Haircare", "hair")),
+}  # fmt: skip
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
-BOTTOMS = {"jersey": 0.86}
+BOTTOMS = {
+    "jersey": 0.86,
+    "fleece": 0.86,
+    "knit": 0.88,
+    "leather": 0.86,
+    "mesh": 0.86,
+    "paper": 0.84,
+    "coord": 0.86,
+}
+#: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
+PACK_BOTTOMS = {"glass": 0.92}
 
 
 def look(rec: dict) -> str | None:
-    """The textured look ``rec`` is drawn with, if its category has one."""
-    return LOOKS.get((rec.get("product_type", ""), rec.get("drawing", {}).get("shape", "")))
+    """The textured look ``rec`` is drawn with, if its category has one. A pouch's is its own
+    product's (:mod:`pouch_looks`)."""
+    shape = rec.get("drawing", {}).get("shape", "")
+    if shape == "pouch":
+        return pouch_looks.look(rec)
+    return LOOKS.get((rec.get("product_type", ""), shape))
 
 
 def params(rec: dict) -> dict[str, str]:
-    """The look as a drawing param; nothing for any other category."""
+    """The look as a drawing param, with the kind the title names (:data:`KINDS`) and the count of
+    a pack that draws each of its items (hangers); nothing for any other category."""
     own = look(rec)
-    return {"look": own} if own else {}
+    if not own:
+        return {}
+    out = {"look": own}
+    kind = next((k for word, k in KINDS.get(own, ()) if word in rec["title"]), None)
+    if kind:
+        out["kind"] = kind
+    if own == "hung":
+        from synthetic_ecommerce_data.domains.retail import pack_copies  # deferred: draws with kit
+
+        out["nested"] = str(pack_copies.count(rec, {}))
+    return out
 
 
 def drawing(params: dict | None) -> Any:
@@ -36,7 +90,13 @@ def drawing(params: dict | None) -> Any:
     own = (params or {}).get("look")
     if not own:
         return None
-    # deferred: kit_textured draws with the kit, which imports this module
-    from synthetic_ecommerce_data.domains.retail import kit_textured
+    # deferred: these draw with the kit, which imports this module
+    from synthetic_ecommerce_data.domains.retail import (
+        kit_textured,
+        kit_textured_gifts,
+        kit_textured_outfits,
+        kit_textured_shoes,
+    )
 
-    return kit_textured.DRAWINGS[own]
+    drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
+    return (drawings | kit_textured_outfits.DRAWINGS | pouch_looks.drawings())[own]
