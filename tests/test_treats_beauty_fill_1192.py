@@ -25,6 +25,8 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     kit,
     kit_bouquets,
     kit_earrings,
+    kit_festive_bakes,
+    kit_more,
     kit_powders,
     scale,
     treats_beauty_looks,
@@ -214,6 +216,18 @@ def test_a_part_the_kit_cannot_draw_is_refused() -> None:
     ):
         with pytest.raises(ValueError, match=why):
             _drawn(shape, **params)
+
+
+def test_kit_more_names_the_shapes_and_these_kits_draw_them() -> None:
+    drawn = {
+        "bouquet": kit_bouquets.bouquet,
+        "compact": kit_powders.compact,
+        "earrings": kit_earrings.earrings,
+        "panettone": kit_festive_bakes.panettone,
+        "pudding": kit_festive_bakes.pudding,
+        "socks": kit_more.socks,
+    }
+    assert {shape: kit.shapes()[shape] for shape in drawn} == drawn
 
 
 #: Name -> (shape, color, label, params, digest) of each form the four kits draw.
