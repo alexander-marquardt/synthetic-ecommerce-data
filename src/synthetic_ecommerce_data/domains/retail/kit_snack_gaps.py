@@ -367,7 +367,7 @@ def _chip(color: str, dust: tuple[str, ...]) -> Piece:
         ]
         mids = [
             ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            for a, b in zip(pts, pts[1:] + pts[:1], strict=True)
+            for a, b in ((pts[n], pts[(n + 1) % 3]) for n in range(3))
         ]
         d = f"M{pts[0][0] * 0.93 + mids[2][0] * 0.07:.1f},{pts[0][1] * 0.93 + mids[2][1] * 0.07:.1f} "
         for n in range(3):

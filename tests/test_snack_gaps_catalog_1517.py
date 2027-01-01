@@ -21,7 +21,9 @@ AISLES = {
 
 
 def test_the_catalogue_holds_24_of_each_snack_alone_in_its_leaf():
-    leaves = collections.defaultdict(collections.Counter)
+    leaves: dict[tuple[str, ...], collections.Counter[str]] = collections.defaultdict(
+        collections.Counter
+    )
     for rec in ceiling_build().records:
         leaves[tuple(rec["category_path"])][rec["product_type"]] += 1
     for kind, aisle in AISLES.items():
