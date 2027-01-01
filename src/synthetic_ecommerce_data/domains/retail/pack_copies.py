@@ -108,7 +108,7 @@ FANS = {
 #: The thin families sold on a hang card, their items upright side by side (gen#1210); the most in
 #: one row; how far apart, as a share of the item's width; how far a rear row stands above the
 #: front one, as a share of its height.
-CARDED = frozenset({"cutlery_piece", "pen", "pencil"})
+CARDED = frozenset({"cutlery_piece", "highlighter_pen", "marker", "pen", "pencil"})
 CARD_ACROSS = 12
 CARD_PITCH = 1.1
 CARD_RISE = 0.3
@@ -123,13 +123,15 @@ OWN_COUNT = ("count", "pieces", "units")
 #: A soft drink's multipack draws its own cans, in two rows under a card carrier, and a beer's
 #: 4-pack its own cans or bottles (gen#1127). A pack of hangers is its nested stack at full size,
 #: its count printed on it: six shrunken lone hangers filled a fifth of the area (gen#1212).
-#: A pack of false nails is one tray that holds that many nails (gen#1547).
+#: A pack of false nails is one tray that holds that many nails (gen#1547). A pack of the ``hanger``
+#: shape draws every one, so it prints no count (:func:`shown`, gen#1194).
 SELF_DRAWN_SHAPES = frozenset(
     {
         "anti_vibration_mat",
         "beer",
         "chocolate_bar",
         "false_nails",
+        "hanger",
         "hangers",
         "produce_pile",
         "side_table",
@@ -159,7 +161,9 @@ ONE_ITEM = {
     "cutlery_piece": {"upright": "1"},
     "espresso_cup": {"cups": "1"},
     "hangers": {"nested": "1"},
+    "highlighter_pen": {"upright": "1"},
     "knickers": {"flat": "1"},
+    "marker": {"upright": "1"},
     "pen": {"upright": "1"},
     "pencil": {"upright": "1"},
     "school_socks": {"lone": "1"},
@@ -236,6 +240,8 @@ def shown(rec: dict[str, Any]) -> int | None:
     kind = params.get("kind") or params.get("style")  # a bangle's stack is its style (gen#1113)
     if (shape, kind) in KIND_COUNT:
         return KIND_COUNT[shape, kind]
+    if shape == "hanger":
+        return title_count(rec["title"])
     if shape == "drill_bit_set":
         return min(int(params["bits"]), MOST_BITS) + 1
     for key in OWN_COUNT:

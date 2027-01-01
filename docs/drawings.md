@@ -68,7 +68,9 @@ Step by step:
 6. **Style.** `core/drawing/style.py` supplies the brand's house style (`ink`,
    `frame`, from the brand book in `core/brands.py`; the `paper` is the one
    every brand shares, `core/drawing/product_look.PAPER`, #849), the part fill
-   (the published finish's color, else the bare material's) and the section
+   (the published finish's color, else the bare material's; a `part` the figure
+   gives a `fill` of its own, such as the record's `Color`, is painted in that
+   fill instead, under the same hatch, #1577) and the section
    hatch (the material's). A brand, finish or material with no entry raises
    `UnknownStyleError` instead of falling back to a default color.
 7. **SVG bytes.** `core/drawing/svg.py` is the writer. It uses no figure library

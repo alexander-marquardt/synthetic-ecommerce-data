@@ -22,6 +22,7 @@ import collections
 import pytest
 
 from retail_ceiling import ceiling_build
+from retail_golden import check_golden
 from synthetic_ecommerce_data.domains.retail import kit, scale, type_registry
 
 SLICE_1 = ("Diapers", "Baby Wipes", "Baby Bottle")
@@ -168,4 +169,4 @@ GOLDEN: dict[str, list[tuple]] = {
 def test_each_type_golden_slice(gear, ptype) -> None:
     got = _golden(gear, ptype)
     assert got, ptype
-    assert got == GOLDEN[ptype]
+    check_golden(got, GOLDEN[ptype])
