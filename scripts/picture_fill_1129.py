@@ -794,10 +794,20 @@ def sweep(recs: list[dict]) -> tuple[list[dict], dict, dict[str, bytes], set[str
     return renders, served, svgs, kits
 
 
-def common_rows(recs: list[dict]) -> dict[tuple[str, str], dict]:
+def _cover(rec: dict, sku: dict) -> float:
+    """The share of the product area that a SKU's plain sheet paints."""
+    return measure(ir.render(rec, sku, styled=False), TURN_AREA).cover
+
+
+def common_rows(
+    recs: list[dict], listed: frozenset[tuple[str, str]] = frozenset()
+) -> dict[tuple[str, str], dict]:
     """``(type, shape)`` to its kit, most common pack's SKU and plain-sheet area, as :func:`sweep`
     reads them (its ``common`` row). ``tests/test_fill_floor_1373.py`` holds each to ``FLOOR``
-    and ``new_type.py`` prints it (gen#1373)."""
+    and ``new_type.py`` prints it (gen#1373).
+
+    One product stands for its row, and which one follows the draw order. So a ``listed`` row
+    whose product reaches the floor takes the smallest fill among all its products at that pack."""
     shapes = kit.shapes()
     groups: dict[tuple[str, str], list[tuple[dict, dict, tuple]]] = collections.defaultdict(list)
     for rec in recs:
@@ -809,11 +819,15 @@ def common_rows(recs: list[dict]) -> dict[tuple[str, str], dict]:
         keys = [k for _, _, k in members]
         _, common = chosen_packs(keys)[0]
         rec, sku, _ = members[keys.index(common)]
-        plain = measure(ir.render(rec, sku, styled=False), TURN_AREA)
+        area = _cover(rec, sku)
+        if unit in listed and area >= FLOOR:
+            area, sku = min(
+                ((_cover(r, s), s) for r, s, k in members if k == common), key=lambda m: m[0]
+            )
         out[unit] = {
             "kit": _kit_of(shapes[unit[1]])[0],
             "sku": sku["sku"],
-            "area": round(plain.cover, 4),
+            "area": round(area, 4),
         }
     return out
 

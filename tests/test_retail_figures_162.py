@@ -94,9 +94,11 @@ CORPUS_FIGURES = {
         "| Charger | 98 | 15.7% / 16.3% / 30.8% | 54.8% / 57.1% / 60.8% |",
         "| Car Charger | 52 | 15.7% / 17.7% / 19.7% | 54.8% / 58.2% / 61.5% |",
     ),
-    # The same painted share (gen#1372): champagne's 15.7% rounds to that sharing rate too.
+    # The same painted share (gen#1372): champagne's 15.7% and fortified wine's 15.5%
+    # round to that sharing rate too.
     "docs/retail-prototype/home-furniture-fill-1372.md": (
         "| Champagne | 36 | 15.7%, 17.2% | 15.7%, 17.2% |",
+        "| Fortified Wine | 100 | 15.5%, 17.6%, flat | 15.5%, 17.6% |",
     ),
     # A count of the industrial catalogue; the grocery styles that share a picture are four too.
     "docs/retail-prototype/misspelled-words-944.md": ("titles only 4 SKUs with `pliers`",),
