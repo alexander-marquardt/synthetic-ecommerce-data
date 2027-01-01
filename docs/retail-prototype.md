@@ -321,7 +321,9 @@ and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1
 each product sold as a pouch
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), night lights, toy figures and toy
 vehicles ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)), wall art, a painted canvas with a
-shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
+shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), hiking backpacks,
+coolers, insulated bottles, bike lights and locks, sleds, snowboards and ski goggles
+([outdoor-fill-1202](retail-prototype/outdoor-fill-1202.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
 cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers,
 tea cups, espresso cup sets, travel cups, sippy cups, measuring jugs and party cups
@@ -341,6 +343,9 @@ tents, baseball gloves and swimming goggles
 yoga mats, kickboards, picnic blankets, camping lanterns, tennis rackets, camping chairs, swim
 armbands, baseballs, resistance bands and swim caps
 ([camp-swim-fill-1202](retail-prototype/camp-swim-fill-1202.md)),
+exercise bikes, weight plates, weight benches, basketballs, volleyballs, shin guards, hockey
+sticks, pickleball paddles and table tennis bats
+([fitness-fill-1202](retail-prototype/fitness-fill-1202.md)),
 kites, marble runs, water guns, trading card products, ride-on toys, glue guns, caulking guns,
 kitchen scales, dolls, wooden toys and remote-control vehicles
 ([toys-fill-1209](retail-prototype/toys-fill-1209.md)), board games, jigsaws, card games, role play
@@ -349,7 +354,9 @@ toys and gift cards, which are also lit and shaded
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
 devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges,
 phones, computers, screens, cables, chargers and their accessories
-([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)). A type of any kit, a new one
+([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)), and clocks, artificial
+flowers, decorative trays, door stops, floor lamps, desk lamps, ceiling lights and wall lights, lit
+and shaded ([lighting-decor-fill-1205](retail-prototype/lighting-decor-fill-1205.md)). A type of any kit, a new one
 included, fills half its product area or is a listed exception
 ([fill-floor-1373](retail-prototype/fill-floor-1373.md)). The build makes
 one drawing per style, except the pizza: its `flavor` (the toppings) and
