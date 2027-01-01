@@ -75,7 +75,7 @@ def _food(path: tuple[str, ...], product_type: str, shape: str, brand: str, pric
 def _water(flavor: str, label: str) -> Kind:
     """A sparkling water of ``flavor`` (a ``kit_soft_drinks.LIQUIDS`` key) under ``label``, its
     title's noun."""
-    return _food(("Drinks", "Soft Drinks"), "Soft Drink", "soft_drink", "Vine & Valley", 1.1,
+    return _food(("Drinks", "Soft Drinks"), "Soft Drink", "soft_drink", "Verrow & Vale", 1.1,
                  (("label", label), ("flavor", flavor), ("pack_size", "500ml")))  # fmt: skip
 
 
@@ -176,11 +176,11 @@ KINDS = {
     # The kinds of the class 9 plural decoys (gen#445), each in a leaf the grocery build has. A
     # juice sits in the Juice child of its fruit (gen#299); a smoothie in its own child there.
     "orange_juice": _food(("Drinks", "Juice", "Orange Juice"), "Juice", "carton",
-                    "Vine & Valley", 2.1),
+                    "Verrow & Vale", 2.1),
     "apple_juice": _food(("Drinks", "Juice", "Apple Juice"), "Juice", "carton",
-                   "Vine & Valley", 2.1),
+                   "Verrow & Vale", 2.1),
     "smoothie": _food(("Drinks", "Juice", "Smoothies"), "Juice", "carton",
-                "Vine & Valley", 2.1),
+                "Verrow & Vale", 2.1),
     # A flavored sparkling water in a 500ml PET bottle, the water near clear (gen#1127).
     "lemon_water": _water("Sparkling Lemon Water", "Water"),
     "lime_water": _water("Sparkling Lime Water", "Water & Limes"),
