@@ -81,7 +81,7 @@ GROUPS = (
         1189,
     ),
     Group("Sweatshirts, pyjamas, sheets, mugs and aprons", ("kit_surfaces",), 1193),
-    Group("Underwear and swimwear", ("kit:bra", "kit_underwear", "kit_swimwear"), 1200),
+    Group("Underwear and swimwear", ("kit:bra", "kit_underwear", "kit_textured_swimwear"), 1200),
     Group(
         "Coats, suits and school uniform",
         ("kit:coat", "kit_coats", "kit_outerwear", "kit_suits", "kit_suit_sets", "kit_school"),
@@ -363,6 +363,7 @@ NO_REDRAW = {
     "kit_cameras": "fills 54% or more",
     "kit_computer_parts": "fills 50% or more",
     "kit_costumes": "fills 50% or more",
+    "kit_craft_supplies": "fills 50% or more",
     "kit_cooking": "fills 59% or more",
     "kit_desk_tools": "fills 50% or more",
     "kit_kitchen_serving": "fills 50% or more",

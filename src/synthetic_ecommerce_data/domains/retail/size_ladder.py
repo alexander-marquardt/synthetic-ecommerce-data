@@ -61,11 +61,14 @@ __all__ = [
 #: smallest size, and a knitting needle's and a crochet hook's smallest size in millimeters
 #: (#1372), and the smallest size of leggings, joggers, shorts, cycling shorts, a tracksuit, a
 #: skirt, men's pants, trousers, a dress and a shirt dress (#1189), and of a costume and a
-#: tablecloth (#1450), and a potted tree's smallest height (#1559).
+#: tablecloth (#1450), of the swimwear (#1200), and a potted tree's smallest height (#1559).
 BOTTOMS: dict[str, float] = {
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
     "skirt": 0.86, "tracksuit": 0.86, "trousers": 0.86, "dress": 0.86, "shirt_dress": 0.86,
     "costume": 0.86,
+    "swimsuit": 0.88, "bikini_top": 0.88, "bikini_bottoms": 0.88, "swim_bottoms": 0.88,
+    "tankini": 0.88, "swim_shorts": 0.88, "kids_swimsuit": 0.88, "cover_up": 0.88,
+    "changing_robe": 0.88,
     "knitting_needles": 0.86, "crochet_hook": 0.86,
     "air_fryer": 0.86, "bicycle": 0.74, "bookcase": 0.84, "cable": 0.86, "ceiling_fan": 0.86,
     "desk_fan": 0.86, "dining_table": 0.84, "kettle": 0.86, "laptop_sleeve": 0.86, "mirror": 0.84,
@@ -77,6 +80,7 @@ BOTTOMS: dict[str, float] = {
     "messenger_bag": 0.86, "laptop_bag": 0.86, "tablecloth": 0.86, "potted_tree": 0.86,
     "baseball_glove": 0.86, "batting_helmet": 0.86, "bike_helmet": 0.86, "foam_roller": 0.86,
     "football": 0.86, "sleeping_bag": 0.86, "tent": 0.86, "yoga_block": 0.86,
+    "kickboard": 0.86, "picnic_blanket": 0.86, "yoga_mat": 0.9,
 }  # fmt: skip
 
 
