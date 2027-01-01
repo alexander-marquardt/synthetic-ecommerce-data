@@ -105,6 +105,18 @@ def test_ids_titles_and_skus_are_unique(goods) -> None:
         assert [v for v, n in collections.Counter(held).items() if n > 1] == [], field
 
 
+def test_a_sharpeners_power_is_a_value_other_types_hold() -> None:
+    """The Power facet is shared, so "plugs in" has one word there, not one for sharpeners alone."""
+    held = collections.defaultdict(set)
+    for record in ceiling_build().records:
+        for attribute in record["attributes"]:
+            if attribute["key"] == "power":
+                held[record["product_type"]].add(attribute["value"])
+    mine = held.pop("Pencil Sharpener")
+    assert mine - set().union(*held.values()) == set()
+    assert "Plug-In" in mine
+
+
 @pytest.mark.parametrize("ptype", TYPES)
 def test_each_drawn_attribute_changes_the_drawing(ptype) -> None:
     """Every row draws the value its own attribute states, and no two values share a picture."""
