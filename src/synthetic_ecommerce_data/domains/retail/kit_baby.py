@@ -699,8 +699,8 @@ def nursery_storage(paint: str, fill: Fill, label: str | None, kind: str = "bask
             )
         )
         return out
-    out: list[str] = []
-    tub = "M84,120 L316,120 L296,332 Q294,344 280,344 L120,344 Q106,344 104,332 Z"
+    out = []
+    tub ="M84,120 L316,120 L296,332 Q294,344 280,344 L120,344 Q106,344 104,332 Z"
     out += [_path(tub, paint), *_lit("M228,120 L316,120 L296,332 Q294,344 280,344 L228,344 Z")]
     out.append(_path("M84,120 Q200,150 316,120 Q200,98 84,120 Z", paint, LW_DETAIL + 0.6))
     out += _twin(
