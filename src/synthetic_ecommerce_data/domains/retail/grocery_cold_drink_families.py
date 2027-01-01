@@ -12,8 +12,8 @@ from __future__ import annotations
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
 
 _FD = "Food & Drink"
-#: The grocery brands that sell them. "Vine & Valley", which sells the soft drinks, is a real brand
-#: in Open Food Facts, so it is not one of them.
+#: The grocery brands that sell them. The soft drinks' brand is not one of them: when these kinds
+#: were added it was "Vine & Valley", a real brand in Open Food Facts, since renamed (#1566).
 COLD_DRINK_BRANDS = ("Freshfold", "Pantry Mill")
 
 COLD_DRINK_FAMILIES: tuple[Family, ...] = (

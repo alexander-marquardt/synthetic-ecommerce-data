@@ -633,7 +633,7 @@ HOUSE_STYLES: dict[str, HouseStyle] = {
     "Bramblewood":          H("thin",    "#7a3e75", "#3d2a4f", 0.75, False, "round", "spokes",            "mark_only",   "bottom_right",  "plain",    "serif",    400, "lower",     1.0, True),
     "Ferrowick Denim":      H("thin",    "#8a5a2b", "#2e2219", 1.2,  False, "sharp", "hex_trio",          "mark_only",   "top_left",      "rect",     "mono",     700, "caps",      1.0),
     "Meadowgate Dairy":     H("rounded", "#3f8f4a", "#24402a", 1.0,  False, "round", "scallops",          "mark_only",   "top_left",      "outline",  "humanist", 400, "title",     0.0),
-    "Vine & Valley":        H("double",  "#7b2340", "#3b1a26", 0.9,  False, "round", "dot_triangle",      "mark_only",   "top_left",      "stamp",    "serif",    400, "smallcaps", 1.0),
+    "Verrow & Vale":        H("double",  "#7b2340", "#3b1a26", 0.9,  False, "round", "dot_triangle",      "mark_only",   "top_left",      "stamp",    "serif",    400, "smallcaps", 1.0),
     "Hollowbrook Cellars":  H("heavy",   "#5a2a3a", "#2a1a20", 1.1,  True,  "sharp", "cask",             "mark_only",   "bottom_left",   "rect",     "serif",    700, "caps",      2.0),
     "Stonepine Estate":     H("thin",    "#3f5a3a", "#1f2a1c", 0.9,  False, "sharp", "grapes",             "mark_only",   "top_right",     "outline",  "serif",    400, "smallcaps", 1.5),
     "Orchardgate Cider Co.": H("ticks",   "#a8742a", "#3a2a14", 1.0,  False, "round", "orchard_leaf",          "mark_only",   "bottom_right",  "tab",      "humanist", 700, "title",     0.5),
