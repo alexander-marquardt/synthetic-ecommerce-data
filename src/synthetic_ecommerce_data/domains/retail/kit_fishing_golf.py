@@ -83,6 +83,7 @@ def fishing_rod(paint: str, fill: Fill, label: str | None, rod_type: str = "spin
     ``fly`` rod's fighting butt, reel seat behind a full-wells grip, and its snake guides."""
     kind = rod_type.lower()
     dark = _shade(fill.base, 0.35)
+    guides: tuple[tuple[float, int], ...]  # each guide's place along the rod and its radius
 
     def seg(a: float, b: float, w0: float, w1: float, color: str) -> list[str]:
         return _along(*_at(*ROD, a), *_at(*ROD, b), w0, w1, color)
