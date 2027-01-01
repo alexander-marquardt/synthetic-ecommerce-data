@@ -4,6 +4,9 @@ Cut 1 is stud earrings, bangles and cufflinks. Cut 2 is pendants, anklets and wa
 makes the jewellery and watch types derivable. Cut 3 is charms, brooches and jewellery boxes. Cut 4
 is jewellery sets, kids' watches, and the sports and dress styles of the analog and digital watches.
 
+The pendant, anklet, watch strap, charm, brooch, set and kids' watch were drawn again in gen#1418:
+[jewellery-fill-1418](jewellery-fill-1418.md).
+
 ## Cut 1: stud earrings, bangles and cufflinks
 
 gen#1113 asks for a real jewellery and watch range in Womens and Mens accessories. It names the

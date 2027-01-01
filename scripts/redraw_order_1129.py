@@ -266,13 +266,8 @@ GROUPS = (
     Group(
         "Jewellery, desks, meat alternatives, cushions and changing mats",
         (
-            "kit_jewellery:anklet",
-            "kit_jewellery:brooch",
-            "kit_jewellery:charm",
-            "kit_jewellery:jewellery_set",
-            "kit_jewellery:kids_watch",
-            "kit_jewellery:pendant",
-            "kit_jewellery:watch_strap",
+            "kit_fine_jewellery",
+            "kit_watch_straps",
             "kit_home_furniture:desk",
             "kit_surfaces:cushion",
             "kit_baby:changing_mat",
