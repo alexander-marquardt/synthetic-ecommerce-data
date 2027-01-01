@@ -537,9 +537,6 @@ def baseball(paint: str, fill: Fill, label: str | None, cover: str = "leather") 
     return _label(out, label)
 
 
-    return _label(out, label)
-
-
 def tennis_racket(paint: str, fill: Fill, label: str | None, strings: str = "open") -> list[str]:
     """A tennis racket across the diagonal, head up: its frame, an open throat and a wrapped grip;
     the string bed is ``open`` (fewer, wider-spaced strings) or ``dense``."""
