@@ -52,7 +52,7 @@ def _pictures() -> dict[tuple[str, str], dict[str, str]]:
             continue
         for sku in rec["skus"]:
             drawing = export.drawing_spec(rec, sku)["drawing"]
-            svg = image_release.render(rec, sku, styled=False)
+            svg = image_release.render(rec, sku, styled=False).decode()
             kind = (drawing.get("params") or {}).get("kind", "")
             out[drawing["shape"], kind][svg] = sku["sku"]
     return out

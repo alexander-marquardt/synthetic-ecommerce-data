@@ -236,8 +236,8 @@ def painting(paint: str, fill: Fill, pans: int, brushes: int, pots: int) -> list
     ]
     pw, ph = 284 / cols, 112 / rows
     for i in range(pans):
-        x, y, c = 46 + pw * (i % cols), 139 + ph * (i // cols), RAINBOW[i % len(RAINBOW)]
-        w, h = pw - 5, ph - 5
+        x, y = 46 + pw * (i % cols), 139 + ph * (i // cols)
+        w, h, c = pw - 5, ph - 5, RAINBOW[i % len(RAINBOW)]
         out.append(_piece([
             _rect(x, y, w, h, WHITE, 5, 1.4), _rect(x + 4, y + 4, w - 8, h - 8, c, 5, 1),
             light.wash_rect(x + 4, y + 4, w - 8, h - 8, "sheen", 5),
