@@ -107,6 +107,8 @@ COLD_DRINKS_1517 = ("flavored_milk", "iced_tea", "kombucha", "slim_can", "still_
 
 #: The mug #1522 redraws standing on a labelled shadow; the catalogue draws it turned.
 MUGS_1522 = ("gift_mug",)
+#: kit_garden's shapes that #1201 stands on a labelled shadow; the catalogue draws them turned.
+GARDEN_1201 = ("garden_hose", "grass_trimmer", "potted_herb")
 #: kit_sports' swimming, camping and ball-sport shapes that #1202 (slice 3) redraws on a labelled
 #: shadow; the catalogue draws them turned.
 CAMP_SWIM_1202 = (
@@ -218,7 +220,8 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     ``ELECTRONICS_1210``, ``PERSONAL_CARE_1207``, ``DECOR_1372``,
     ``PLANTS_1372``, ``BAGS_1372``, ``SEWING_1372``, ``CUPS_1208``,
     ``LOWERBODY_1189``, ``DRESSES_TROUSERS_1189``, ``LUNCH_1517``,
-    ``COLD_DRINKS_1517``, ``MUGS_1522``, ``CAMP_SWIM_1202`` or ``BASIC_CLOTHING_1450``)."""
+    ``COLD_DRINKS_1517``, ``MUGS_1522``, ``GARDEN_1201``, ``CAMP_SWIM_1202`` or
+    ``BASIC_CLOTHING_1450``)."""
     shadowed = {
         shape
         for shape in _turned()
@@ -231,7 +234,8 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     expected = labelled | set(ELECTRONICS_1210) | set(PERSONAL_CARE_1207) | set(DECOR_1372)
     expected |= set(PLANTS_1372) | set(BAGS_1372) | set(SEWING_1372) | set(CUPS_1208)
     expected |= set(LOWERBODY_1189) | set(DRESSES_TROUSERS_1189) | set(LUNCH_1517) | set(MUGS_1522)
-    expected |= set(COLD_DRINKS_1517) | set(CAMP_SWIM_1202) | set(BASIC_CLOTHING_1450)
+    expected |= set(COLD_DRINKS_1517) | set(GARDEN_1201) | set(CAMP_SWIM_1202)
+    expected |= set(BASIC_CLOTHING_1450)
     assert shadowed - set(SLICE_1) == expected
 
 
@@ -255,6 +259,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     + LUNCH_1517
     + COLD_DRINKS_1517
     + MUGS_1522
+    + GARDEN_1201
     + CAMP_SWIM_1202
     + BASIC_CLOTHING_1450,
 )
