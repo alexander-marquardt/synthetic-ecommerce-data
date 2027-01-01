@@ -1,27 +1,35 @@
 """Garden machine and barbecue shapes for the retail drawing kit (gen#203).
 
-Each type of :mod:`garden_rows` has its own flat drawing in the kit's house style: outlines in the
-kit's ink, the record's fill (color and pattern) on the product's main surface.
+Each type of :mod:`garden_rows` has its own drawing in the kit's house style: outlines in the
+kit's ink, the record's fill (color and pattern) on the product's main surface, a lit patch and a
+shaded side on each body, and a ground shadow. Each fills at least half of the product area at
+every size it sells, but for the grass trimmer, a thin tool held at its own measured floor
+(``tests/test_garden_fill_1201.py``, gen#1201).
 
 ==============  ==========================================  ==========================
 shape           draws                                       params
 ==============  ==========================================  ==========================
-lawn_mower      a deck on four wheels with a grass bag      power (cordless, petrol,
-                and a push handle                           electric), drive (push,
-                                                            self)
-robot_mower     a low domed body on two wheels              boundary (wire, gps)
-grass_trimmer   a long shaft with a cutting head at the     head (line, blade), power
-                foot and a handle at the top                (cordless, petrol, electric)
+lawn_mower      a deep deck under a motor hood on four      power (cordless, petrol,
+                wheels, a fabric grass box and a push       electric), drive (push,
+                handle                                      self)
+robot_mower     a wide low dome on two big wheels, docked   boundary (wire, gps)
+                on its charging station
+grass_trimmer   a shaft laid on the diagonal, a cutting     head (line, blade), power
+                head under its guard at the foot and a      (cordless, petrol, electric)
+                grip with a loop handle at the top
 bbq             a charcoal kettle, barrel, kamado egg or    kind (kettle, barrel,
-                portable bowl, or a gas cabinet with a      kamado, portable, gas),
-                knob per burner (one ``class="knob"``       burners
+                portable bowl, the bowl or base a tone      kamado, portable, gas),
+                darker than the lid, or a gas cabinet with  burners
+                a knob per burner (one ``class="knob"``
                 each)
-garden_hose     a coiled hose of three loops with a brass   style (coiled,
-                connector, or an expandable one laid in     expandable)
-                an S with a connector at each end
-potted_herb     a clump of upright stems in a pot, a        leaves (foliage hex), bloom
-                flower spike on each stem when it blooms    (flower hex, none: no flower)
-                (gen#509)
+garden_hose     a hose coiled in six turns seen from        style (coiled,
+                above, every other turn a tone darker,      expandable)
+                with a brass connector on its free end;
+                an expandable one is crinkled with a
+                second connector at its inner end
+potted_herb     a full clump of narrow leaves over a wide   leaves (foliage hex), bloom
+                pot, a flower spike over it when it         (flower hex, none: no flower)
+                blooms (gen#509)
 ==============  ==========================================  ==========================
 
 A decoy's title may name a part in a color the product lacks ("Red Wheels", "White Shelves"): its
@@ -39,11 +47,12 @@ source is drawn as what feeds it (a battery pack, a fuel cap and pull cord, or a
 
 from __future__ import annotations
 
+import math
+
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
     Fill,
-    _highlight,
     _line,
     _panel,
     _path,
@@ -51,7 +60,15 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
     register,
 )
-from synthetic_ecommerce_data.domains.retail.kit_sports import POLE, _ell, _label, _rect
+from synthetic_ecommerce_data.domains.retail.kit_appliances import _shadow
+from synthetic_ecommerce_data.domains.retail.kit_furniture import _area, _dim, _lit
+from synthetic_ecommerce_data.domains.retail.kit_sports import (
+    FABRIC_DARK,
+    POLE,
+    _ell,
+    _label,
+    _rect,
+)
 
 #: The knob classes a drawing marks: one group each, so a test counts them against the record.
 KNOB_CLASS = "knob"
@@ -104,160 +121,236 @@ class _Part:
         return el.replace("/>", f' data-part="{name}"/>', 1) if self.part == name else el
 
 
+def _bar(x0: float, y0: float, x1: float, y1: float, w: float, fill: str, width: float = 2.4) -> str:
+    """A straight rod ``w`` wide from one point to the other, drawn as a filled outline."""
+    n = math.hypot(x1 - x0, y1 - y0) or 1.0
+    px, py = -(y1 - y0) / n * w / 2, (x1 - x0) / n * w / 2
+    return _path(f"M{x0 + px:.1f},{y0 + py:.1f} L{x1 + px:.1f},{y1 + py:.1f} L{x1 - px:.1f},{y1 - py:.1f} L{x0 - px:.1f},{y0 - py:.1f} Z", fill, width)
+
+
+def _oval_light(cx: float, cy: float, rx: float, ry: float, lit: float = 0.3, dim: float = 0.2) -> list[str]:
+    """The light on an oval body: a lit patch at its upper left, a dimmed crescent at its lower right."""
+    # The quarter ellipse as a curve: ``motifs.drawn_box`` measures an arc past the sheet.
+    k = 0.5523
+    quarter = f"C{cx + k * rx:.1f},{cy + ry:.1f} {cx + rx:.1f},{cy + k * ry:.1f} {cx + rx:.1f},{cy:.1f}"
+    return [
+        _lit(_ellipse_d(cx - 0.3 * rx, cy - 0.32 * ry, 0.45 * rx, 0.38 * ry), lit),
+        _dim(f"M{cx:.1f},{cy + ry:.1f} {quarter} Q{cx + 0.72 * rx:.1f},{cy + 0.68 * ry:.1f} {cx:.1f},{cy + ry:.1f} Z", dim),
+    ]
+
+
+def _box_light(x: float, y: float, w: float, h: float) -> list[str]:
+    """The light on a box face: a lit band down its left, a dimmed band down its right."""
+    return [
+        _lit(f"M{x + 4:.1f},{y + 4:.1f} h{w * 0.2:.1f} v{h - 8:.1f} h{-w * 0.2:.1f} Z", 0.28),
+        _dim(f"M{x + w * 0.72:.1f},{y + 4:.1f} h{w * 0.28 - 4:.1f} v{h - 8:.1f} h{4 - w * 0.28:.1f} Z", 0.2),
+    ]
+
+
 def _wheel(cx: float, cy: float, r: float, pt: _Part) -> str:
-    return pt.mark("wheels", _ell(cx, cy, r, r, pt.fill("wheels", GREASE))) + _ell(cx, cy, r * 0.4, r * 0.4, POLE, 1.6)
+    """A tyre with a grey hub and a tread ring, the tyre marked as the wheels part."""
+    return (
+        pt.mark("wheels", _ell(cx, cy, r, r, pt.fill("wheels", GREASE)))
+        + _line(_ellipse_d(cx, cy, r * 0.78, r * 0.78), 2, ' stroke-opacity=".5" stroke-dasharray="4 5"', "#ffffff")
+        + _ell(cx, cy, r * 0.45, r * 0.45, POLE, 1.6)
+        + _lit(_ellipse_d(cx - r * 0.12, cy - r * 0.14, r * 0.22, r * 0.18), 0.45)
+    )
 
 
 def lawn_mower(paint: str, fill: Fill, label: str | None, power: str = "cordless", drive: str = "push",
                part: str = "", part_color: str = "") -> list[str]:  # fmt: skip
-    """A lawn mower: a deck, a grass bag and a push handle. ``power`` adds a battery pack
-    (cordless), a fuel cap with a pull cord (petrol) or a trailing cable (electric); ``self``
-    drive adds a drive lever on the handle and a drive arrow on the deck."""
+    """A lawn mower seen from the side: a deep cutting deck under a motor hood, a fabric grass box at
+    the back and a push handle. ``power`` adds a battery pack (cordless), an engine with a fuel cap
+    and a pull cord (petrol) or a trailing cable (electric); ``self`` drive adds a drive lever on
+    the handle, a drive arrow on the deck and a larger driven rear wheel."""
     power, drive = power.lower(), drive.lower()
     pt = _Part("lawn_mower", part, part_color)
     bag = pt.fill("grass-box", _tint(fill.base, 0.5))
+    hood = _shade(fill.base, 0.18)
     out = [
-        _line("M20,334 L380,334", 4),
-        pt.mark("grass-box", _path("M300,232 L384,232 L384,298 L300,298 Z", bag)),
-        _line("M318,236 L318,296 M342,236 L342,296 M366,236 L366,296", 1.6, ' stroke-opacity=".4"'),
-        _line("M296,230 L352,96 L384,106", 6),
-        pt.mark("handle", _line("M296,230 L352,96 L384,106", 3, stroke=pt.fill("handle", POLE))),
-        _path("M64,296 Q64,236 128,230 L282,230 Q338,236 338,296 Z", paint),
-        _highlight("M92,254 Q104,240 140,238", 4, 0.5),
-        _wheel(112, 306, 26, pt),
-        _wheel(284, 302, 36 if drive == "self" else 28, pt),
+        _shadow(200, 346, 172),
+        pt.mark("handle", _bar(300, 190, 350, 44, 16, pt.fill("handle", POLE))),
+        pt.mark("handle", _rect(330, 30, 42, 18, pt.fill("handle", POLE), 8, 2.4)),
+        pt.mark("grass-box", _path("M248,128 L362,112 Q372,112 372,124 L372,300 L250,300 Z", bag)),
+        _line("M276,130 L278,296 M304,126 L306,296 M332,122 L334,296 M356,118 L358,296", 1.6, ' stroke-opacity=".35"'),
+        _dim("M330,124 L370,116 L370,298 L332,298 Z", 0.16),
+        _path("M30,304 L30,232 Q36,160 120,154 L250,154 Q300,160 300,232 L300,304 Z", paint),
+        _path("M88,156 Q96,98 176,94 Q250,98 258,156 Z", hood),
+        _lit("M104,150 Q112,110 168,106 L150,150 Z", 0.32),
+        *_box_light(30, 160, 270, 140),
+        _rect(24, 288, 282, 22, _shade(fill.base, 0.45), 6, 2.4),
+        _wheel(92, 304, 42, pt),
+        _wheel(258, 300, 50 if drive == "self" else 44, pt),
     ]
     if drive == "self":
         out += [
-            f'<g class="{DRIVE_LEVER_CLASS}">{_line("M340,106 L356,156", 5, stroke=POLE)}</g>',
-            f'<g class="{DRIVE_ARROW_CLASS}">{_line("M92,276 L132,276 M122,266 L132,276 L122,286", 3)}</g>',
+            f'<g class="{DRIVE_LEVER_CLASS}">{_bar(334, 74, 352, 128, 8, POLE)}</g>',
+            f'<g class="{DRIVE_ARROW_CLASS}">{_line("M120,236 L170,236 M158,224 L170,236 L158,248", 4, stroke="#ffffff")}</g>',
         ]
     if power == "cordless":
         out += [
-            f'<g class="{BATTERY_CLASS}">{_rect(150, 190, 76, 44, _shade(fill.base, 0.35), 6)}'
-            f'{_line("M164,204 L212,204", 2.4, stroke="#ffffff")}{_line("M164,218 L196,218", 2.4, stroke="#ffffff")}</g>'
+            f'<g class="{BATTERY_CLASS}">{_rect(130, 62, 92, 36, _shade(fill.base, 0.4), 6)}'
+            f'{_line("M146,76 L206,76", 2.4, stroke="#ffffff")}{_line("M146,88 L184,88", 2.4, stroke="#ffffff")}</g>'
         ]
     elif power == "petrol":
         out += [
-            _rect(140, 196, 84, 36, _shade(fill.base, 0.35), 6),
-            f'<g class="{FUEL_CLASS}">{_ell(184, 188, 14, 8, POLE, 2.4)}</g>',
-            _line("M224,214 L252,214 Q262,214 262,224 L262,246", 3),
+            _rect(122, 64, 104, 34, _shade(fill.base, 0.4), 6),
+            f'<g class="{FUEL_CLASS}">{_ell(150, 58, 16, 9, POLE, 2.4)}</g>',
+            _line("M226,80 L262,80 Q274,80 274,94 L296,186", 3),
         ]
     else:
         out += [
-            _rect(160, 206, 56, 24, _shade(fill.base, 0.3), 6),
-            f'<g class="{CABLE_CLASS}">{_line("M384,106 Q398,200 372,318 Q330,350 250,350 Q150,350 120,342", 3.4, stroke="#e07a1f")}</g>',
+            _rect(140, 70, 72, 28, _shade(fill.base, 0.35), 6),
+            f'<g class="{CABLE_CLASS}">{_line("M370,48 Q392,200 372,330 Q330,356 240,354 Q140,352 110,346", 3.4, stroke="#e07a1f")}</g>',
         ]
     return _label(out, label)
 
 
 def robot_mower(paint: str, fill: Fill, label: str | None, boundary: str = "wire",
                 part: str = "", part_color: str = "") -> list[str]:  # fmt: skip
-    """A robot mower: a low dome on two wheels with a stop button. ``wire`` shows the boundary
-    wire pegged out in the grass in front of it; ``gps`` puts a satellite dome on its back."""
+    """A robot mower on its charging station: a wide low dome on two big wheels, a stop button
+    and a keypad lid, docked on the station's base plate in front of its charging post. ``wire``
+    shows the boundary wire pegged out in the grass in front of it; ``gps`` puts a satellite dome
+    on its back."""
     pt = _Part("robot_mower", part, part_color)
     dark = _shade(fill.base, 0.35)
-    out = [_line("M20,334 L380,334", 4)]
+    out = [
+        _shadow(200, 346, 172),
+        _rect(300, 108, 60, 196, FABRIC_DARK, 10),
+        _rect(312, 124, 36, 12, "#7fc16b", 4, 1.6),
+        _path("M28,300 L372,300 L362,342 L38,342 Z", FABRIC_DARK),
+        _lit("M34,304 L366,304 L364,312 L36,312 Z", 0.18),
+    ]
     if boundary.lower() == "gps":
-        out += [_ell(200, 150, 26, 18, POLE, 2.4), _line("M200,132 L200,112 M186,136 L170,122 M214,136 L230,122", 2.4)]
+        out += [_ell(200, 126, 34, 22, POLE, 2.4), _lit(_ellipse_d(190, 120, 14, 8), 0.4), _line("M200,104 L200,84 M184,110 L168,94 M216,110 L232,94", 2.4)]
     else:
-        out += [_line("M20,352 L380,352", 3.2, ' stroke-dasharray="10 8"', stroke="#e07a1f")]
+        out += [_line("M28,354 L372,354", 3.2, ' stroke-dasharray="10 8"', stroke="#e07a1f")]
     out += [
-        _path("M56,312 Q52,196 200,182 Q348,196 344,312 Z", paint),
-        pt.mark("bumper", _path("M56,312 L344,312 L344,326 Q200,338 56,326 Z", pt.fill("bumper", dark), 2.4)),
-        pt.mark("button", _rect(170, 214, 60, 22, pt.fill("button", dark), 8, 2.4)),
-        _line("M176,248 L224,248", 3, ' stroke-opacity=".5"'),
-        _wheel(96, 322, 22, pt),
-        _wheel(304, 322, 22, pt),
-        _highlight("M84,262 Q104,214 160,200", 4, 0.5),
+        _path("M36,304 Q30,154 200,138 Q370,154 364,304 Z", paint),
+        _path("M120,188 Q200,170 280,188 L270,236 Q200,246 130,236 Z", _shade(fill.base, 0.15), 2.4),
+        *_oval_light(200, 260, 164, 112),
+        pt.mark("bumper", _path("M32,296 L368,296 L368,316 Q200,330 32,316 Z", pt.fill("bumper", dark), 2.4)),
+        pt.mark("button", _rect(168, 196, 64, 24, pt.fill("button", dark), 8, 2.4)),
+        _line("M176,256 L224,256", 3, ' stroke-opacity=".5"'),
+        _wheel(92, 312, 32, pt),
+        _wheel(308, 312, 32, pt),
     ]
     return _label(out, label)
 
 
 def grass_trimmer(paint: str, fill: Fill, label: str | None, head: str = "line", power: str = "cordless",
                   part: str = "", part_color: str = "") -> list[str]:  # fmt: skip
-    """A grass trimmer: a long shaft from a cutting head to a handle. ``head`` draws a nylon-line
-    spool with two whiskers (line) or a toothed blade under a guard (blade); ``power`` puts a
-    battery pack (cordless), an engine with a fuel cap (petrol) or a cable (electric) at the top."""
+    """A grass trimmer laid on the diagonal: a shaft from a cutting head under its guard to a rear
+    grip with a trigger, and a loop handle on the shaft. ``head`` draws a nylon-line spool with two
+    whiskers (line) or a toothed blade (blade); ``power`` puts a battery pack (cordless), an engine
+    with a fuel cap (petrol) or a cable (electric) behind the grip."""
     head, power = head.lower(), power.lower()
     pt = _Part("grass_trimmer", part, part_color)
     dark = _shade(fill.base, 0.35)
-    out = [_line("M96,330 L296,92", 9), pt.mark("shaft", _line("M96,330 L296,92", 5, stroke=pt.fill("shaft", POLE)))]
+    out = [
+        _shadow(200, 352, 160),
+        pt.mark("shaft", _bar(104, 312, 300, 96, 16, pt.fill("shaft", POLE))),
+        _lit(f"M{104 - 5:.1f},{312 - 5:.1f} L{300 - 5:.1f},{96 - 5:.1f} L{300 - 1:.1f},{96 - 1:.1f} L{104 - 1:.1f},{312 - 1:.1f} Z", 0.5),
+        _path("M34,312 A84,58 0 0 1 196,300 L182,316 A64,40 0 0 0 52,326 Z", dark),
+        _path("M70,286 Q70,262 104,260 Q138,262 138,286 L138,322 L70,322 Z", paint),
+        _lit("M78,316 L78,288 Q80,270 100,268 L96,316 Z", 0.32),
+        _dim("M120,268 Q136,274 136,288 L136,320 L118,320 Z", 0.2),
+    ]
     if head == "blade":
         out += [
-            _path("M40,332 L100,310 L156,324 L150,350 L60,356 Z", GREASE, 2.4),
-            _path("M44,346 L68,338 L80,350 L104,338 L120,352 L146,344 L146,356 L44,358 Z", POLE, 2),
+            _path("M40,334 L64,322 L80,332 L104,318 L128,332 L152,322 L170,336 L150,350 L60,352 Z", POLE, 2),
+            _ell(104, 334, 14, 7, GREASE, 2),
         ]
     else:
         out += [
-            _ell(100, 336, 34, 16, paint),
-            _ell(100, 336, 12, 6, dark, 2),
-            _line("M66,336 L24,330 M134,336 L176,346", 2.2),
+            _ell(104, 330, 40, 16, GREASE, 2.4),
+            _ell(104, 328, 14, 6, dark, 2),
+            _line("M64,332 L18,326 M144,332 L192,346", 2.2),
         ]
     out += [
-        pt.mark("handle", _path("M262,132 Q320,112 340,70 Q348,52 330,50 L300,60 Q300,86 262,104 Z", pt.fill("handle", paint))),
-        _line("M232,160 L270,184", 7),
-        _line("M232,160 L270,184", 3.4, stroke=POLE),
+        _bar(150, 226, 236, 262, 14, GREASE),
+        _path("M232,262 Q250,246 248,226 L262,222 Q268,252 244,276 Z", GREASE, 2.4),
+        pt.mark("handle", _path("M248,150 Q300,128 330,92 Q354,62 340,40 L304,48 Q298,92 252,116 Z", pt.fill("handle", paint))),
+        _lit("M258,124 Q292,108 310,84 L314,60 Q306,96 262,116 Z", 0.35),
+        _path("M282,128 L270,156 L284,160 L296,132 Z", dark, 2),
     ]
     if power == "cordless":
-        out += [f'<g class="{BATTERY_CLASS}">{_rect(264, 46, 70, 40, dark, 6)}{_line("M276,66 L322,66", 2.4, stroke="#ffffff")}</g>']
+        out += [f'<g class="{BATTERY_CLASS}">{_rect(286, 28, 84, 46, dark, 6)}{_line("M300,50 L356,50", 2.4, stroke="#ffffff")}</g>']
     elif power == "petrol":
         out += [
-            pt.mark("engine", _rect(256, 52, 76, 36, pt.fill("engine", dark), 8)),
-            f'<g class="{FUEL_CLASS}">{_ell(294, 46, 12, 7, POLE, 2.4)}</g>',
+            pt.mark("engine", _rect(276, 30, 94, 50, pt.fill("engine", dark), 8)),
+            _line("M290,44 L356,44 M290,56 L356,56 M290,68 L356,68", 1.6, ' stroke-opacity=".45"'),
+            f'<g class="{FUEL_CLASS}">{_ell(318, 30, 13, 7, POLE, 2.4)}</g>',
         ]
     else:
-        out += [f'<g class="{CABLE_CLASS}">{_line("M340,70 Q380,120 360,230 Q340,330 280,350", 3.4, stroke="#e07a1f")}</g>']
+        out += [f'<g class="{CABLE_CLASS}">{_line("M340,44 Q382,120 364,230 Q344,330 280,350", 3.4, stroke="#e07a1f")}</g>']
     return _label(out, label)
 
 
 def _legs(*xs: float, pt: _Part, top: float = 272, bottom: float = 340) -> str:
-    d = " ".join(f"M{x:g},{top:g} L{x + (x - 200) * 0.12:g},{bottom:g}" for x in xs)
-    return pt.mark("legs", _line(d, 6, stroke=pt.fill("legs", INK)))
+    return "".join(pt.mark("legs", _bar(x, top, x + (x - 200) * 0.12, bottom, 10, pt.fill("legs", GREASE))) for x in xs)
 
 
 def _knobs(count: int, y: float, x0: float, x1: float) -> list[str]:
     gap = (x1 - x0) / max(count - 1, 1)
-    return [f'<g class="{KNOB_CLASS}">{_ell(x0 + i * gap, y, 9, 9, GREASE, 2.4)}</g>' for i in range(count)]
+    return [f'<g class="{KNOB_CLASS}">{_ell(x0 + i * gap, y, 10, 10, POLE, 2.4)}</g>' for i in range(count)]
 
 
 def bbq(paint: str, fill: Fill, label: str | None, kind: str = "kettle", burners: str = "3",
         side_burner: str = "no", part: str = "", part_color: str = "") -> list[str]:  # fmt: skip
-    """A barbecue. ``kettle`` is a dome on a bowl and three legs, ``barrel`` a horizontal drum on a
-    stand with a chimney, ``kamado`` an egg on a cradle, ``portable`` a low bowl on short legs with a
-    carry handle, and ``gas`` a cabinet under a hood with side shelves and one knob per burner, and a
-    hob on the right shelf when ``side_burner`` is ``yes``."""
+    """A barbecue. ``kettle`` is a round dome on a bowl with an ash catcher, three legs and two
+    wheels, ``barrel`` a horizontal drum with a firebox and a chimney on a stand with a shelf,
+    ``kamado`` a ceramic egg with a vent cap on a wheeled cradle between two side shelves,
+    ``portable`` a wide domed bowl on folding legs with a carry handle, and ``gas`` a hood over a
+    cabinet with doors, side shelves and one knob per burner, and a hob on the right shelf when
+    ``side_burner`` is ``yes``."""
     kind = kind.lower()
     side_burner = side_burner.lower() == "yes"
     pt = _Part("bbq", part, part_color)
     dark = _shade(fill.base, 0.35)
-    out = [_line("M20,346 L380,346", 4)]
+    out = [_shadow(200, 348, 168)]
     if kind == "barrel":
         out += [
-            pt.mark("legs", _line("M120,262 L96,346 M280,262 L304,346", 6, stroke=pt.fill("legs", INK))),
-            _path("M70,150 L330,150 Q352,150 352,206 Q352,262 330,262 L70,262 Q48,262 48,206 Q48,150 70,150 Z", paint),
-            _line("M70,150 L70,262 M330,150 L330,262", 2.4, ' stroke-opacity=".5"'),
-            _path("M96,150 L96,110 L128,110 L128,150", dark, 2.4),
-            _line("M140,164 L260,164", 6, stroke=POLE),
-            _path("M352,196 L384,196 L384,246 L352,246", dark, 2.4),
-            _ell(96, 346, 14, 14, GREASE, 2.4),
+            pt.mark("legs", _bar(96, 268, 80, 336, 12, pt.fill("legs", GREASE))),
+            pt.mark("legs", _bar(284, 268, 300, 336, 12, pt.fill("legs", GREASE))),
+            _rect(74, 292, 236, 14, POLE, 3, 2.4),
+            _path("M44,46 L76,46 L76,92 L44,92 Z", dark, 2.4),
+            _rect(306, 160, 66, 108, dark, 10),
+            # The lid, the drum's upper half, in the paint; the firebox below it a tone darker.
+            _path("M24,172 Q24,268 58,268 L302,268 Q336,268 336,172 Z", _shade(fill.base, 0.2)),
+            _path("M58,76 L302,76 Q336,76 336,172 L24,172 Q24,76 58,76 Z", paint),
+            _line("M58,76 L58,268 M302,76 L302,268", 2.4, ' stroke-opacity=".5"'),
+            *_box_light(24, 78, 312, 188),
+            _bar(120, 118, 240, 118, 10, POLE),
+            _ell(80, 336, 16, 16, GREASE, 2.4),
         ]
     elif kind == "kamado":
         out += [
-            _path("M200,40 Q310,40 322,170 Q326,290 200,300 Q74,290 78,170 Q90,40 200,40 Z", paint),
-            _line("M92,150 Q200,170 308,150", 7, stroke=POLE),
-            _path("M176,40 L176,20 L224,20 L224,40", dark, 2.4),
-            _path("M96,296 L96,340 L304,340 L304,296", dark, 2.4),
-            _line("M322,170 L350,170 L350,190", 5, stroke=POLE),
-            _highlight("M112,92 Q130,60 170,52", 4, 0.5),
+            _path("M28,176 L80,176 L80,192 L28,192 Z", "#b9895a", 2.4),
+            _path("M320,176 L372,176 L372,192 L320,192 Z", "#b9895a", 2.4),
+            _path("M92,300 L308,300 L296,326 L104,326 Z", GREASE, 2.4),
+            _ell(110, 334, 12, 12, GREASE, 2.4),
+            _ell(290, 334, 12, 12, GREASE, 2.4),
+            _path("M200,36 Q324,38 332,176 Q334,306 200,314 Q66,306 68,176 Q76,38 200,36 Z", paint),
+            # The base, under the band, a tone darker than the dome.
+            _path("M70,160 Q200,184 330,160 Q334,306 200,314 Q66,306 70,160 Z", _shade(fill.base, 0.2)),
+            *_oval_light(200, 176, 132, 138),
+            _line("M72,156 Q200,180 328,156", 7, stroke=POLE),
+            _path("M176,36 L176,20 L224,20 L224,36", dark, 2.4),
+            _line("M332,166 L356,166 L356,186", 5, stroke=POLE),
+            _rect(176, 236, 48, 30, dark, 4, 2.4),
         ]
     elif kind == "portable":
         out += [
-            _path("M80,226 Q80,160 200,160 Q320,160 320,226 Z", paint),
-            _path("M70,226 L330,226 Q320,276 200,282 Q80,276 70,226 Z", dark),
-            pt.mark("legs", _line("M100,282 L72,346 M300,282 L328,346", 6, stroke=pt.fill("legs", INK))),
-            _line("M120,176 Q200,126 280,176", 6, stroke=POLE),
-            _line("M320,214 L368,214", 6, stroke=POLE),
+            pt.mark("legs", _bar(96, 284, 60, 340, 10, pt.fill("legs", GREASE))),
+            pt.mark("legs", _bar(304, 284, 340, 340, 10, pt.fill("legs", GREASE))),
+            _path("M28,198 L372,198 Q360,308 200,314 Q40,308 28,198 Z", dark),
+            _path("M42,202 Q42,52 200,52 Q358,52 358,202 Z", paint),
+            *_oval_light(200, 202, 158, 150, 0.3, 0.0),
+            _dim("M278,74 Q354,110 356,200 L304,200 Q304,130 264,86 Z", 0.2),
+            _lit("M52,210 L348,210 L340,228 L60,228 Z", 0.18),
+            _bar(130, 70, 270, 70, 12, POLE),
+            _bar(358, 194, 380, 194, 10, POLE),
         ]
     elif kind == "gas":
         try:
@@ -265,39 +358,43 @@ def bbq(paint: str, fill: Fill, label: str | None, kind: str = "kettle", burners
         except ValueError:
             count = 3
         out += [
-            _legs(110, 290, pt=pt, top=276),
-            _ell(110, 346, 12, 12, GREASE, 2.4),
-            _ell(290, 346, 12, 12, GREASE, 2.4),
-            _path("M96,150 Q96,98 200,98 Q304,98 304,150 L304,168 L96,168 Z", paint),
-            _line("M170,120 L230,120", 6, stroke=POLE),
-            _path("M92,168 L308,168 L308,276 L92,276 Z", dark),
-            f'<g class="{SHELF_CLASS}">{pt.mark("shelves", _path("M30,184 L92,184 L92,198 L30,198 Z", pt.fill("shelves", paint), 2.4))}</g>',
-            f'<g class="{SHELF_CLASS}">{pt.mark("shelves", _path("M308,184 L370,184 L370,198 L308,198 Z", pt.fill("shelves", paint), 2.4))}</g>',
-            *_knobs(count, 188, 136, 264),
-            *([f'<g class="{SIDE_BURNER_CLASS}">{_ell(339, 176, 22, 7, GREASE, 2.4)}</g>'] if side_burner else []),
-            _line("M100,218 L300,218 M100,246 L300,246", 1.6, ' stroke-opacity=".4"'),
+            _legs(92, 308, pt=pt, top=318, bottom=338),
+            _ell(100, 340, 12, 12, GREASE, 2.4),
+            _ell(300, 340, 12, 12, GREASE, 2.4),
+            _path("M76,152 Q76,70 200,70 Q324,70 324,152 L324,168 L76,168 Z", paint),
+            *_oval_light(200, 150, 124, 76, 0.3, 0.0),
+            _bar(150, 110, 250, 110, 10, POLE),
+            _path("M72,168 L328,168 L328,320 L72,320 Z", dark),
+            _rect(84, 214, 112, 96, _shade(fill.base, 0.45), 4, 2.4),
+            _rect(204, 214, 112, 96, _shade(fill.base, 0.45), 4, 2.4),
+            *_box_light(72, 168, 256, 152),
+            _line("M180,232 L180,292 M220,232 L220,292", 5, stroke=POLE),
+            f'<g class="{SHELF_CLASS}">{pt.mark("shelves", _path("M28,168 L72,168 L72,196 L28,196 Z", pt.fill("shelves", paint), 2.4))}</g>',
+            f'<g class="{SHELF_CLASS}">{pt.mark("shelves", _path("M328,168 L372,168 L372,196 L328,196 Z", pt.fill("shelves", paint), 2.4))}</g>',
+            *_knobs(count, 190, 120, 280),
+            *([f'<g class="{SIDE_BURNER_CLASS}">{_ell(350, 160, 20, 7, GREASE, 2.4)}</g>'] if side_burner else []),
         ]
     else:
         out += [
-            pt.mark("legs", _line("M150,240 L120,346 M250,240 L280,346 M200,250 L200,346", 6, stroke=pt.fill("legs", INK))),
-            _path("M70,208 Q70,262 200,266 Q330,262 330,208 Z", dark),
-            _path("M80,208 Q80,96 200,96 Q320,96 320,208 Z", paint),
-            pt.mark("lid-handle", _ell(200, 84, 10, 10, pt.fill("lid-handle", POLE), 2.4)),
-            _line("M150,150 L150,150 M200,140 L200,140 M250,150 L250,150", 7),
-            _highlight("M100,170 Q104,124 150,106", 4, 0.5),
+            pt.mark("legs", _bar(144, 250, 112, 334, 12, pt.fill("legs", GREASE))),
+            pt.mark("legs", _bar(256, 250, 288, 334, 12, pt.fill("legs", GREASE))),
+            pt.mark("legs", _bar(200, 260, 200, 330, 12, pt.fill("legs", GREASE))),
+            _ell(112, 334, 14, 14, GREASE, 2.4),
+            _ell(288, 334, 14, 14, GREASE, 2.4),
+            _path("M128,296 L272,296 L262,314 L138,314 Z", POLE, 2.4),
+            _ell(200, 168, 144, 132, paint),
+            # The bowl, under the lid's rim, a tone darker than the lid.
+            _path("M56,176 Q200,206 344,176 A144,132 0 0 1 56,176 Z", _shade(fill.base, 0.2)),
+            *_oval_light(200, 168, 144, 132),
+            _line("M56,176 Q200,206 344,176", 3, ' stroke-opacity=".6"'),
+            _bar(170, 160, 230, 160, 10, POLE),
+            pt.mark("lid-handle", _ell(200, 40, 12, 10, pt.fill("lid-handle", POLE), 2.4)),
+            _line("M150,80 L150,80 M200,70 L200,70 M250,80 L250,80", 7),
         ]
     return _label(out, label)
 
 
 BRASS = "#c9a24a"
-#: The three loops of a coiled hose, as (x radius, y radius); the widest is drawn first.
-COIL_LOOPS = ((128, 92), (98, 68), (68, 44))
-
-
-def _tube(d: str, paint: str, width: float) -> str:
-    """One run of hose: an ink stroke, then the style's color narrower on top."""
-    ink = _line(d, width + 5, stroke=INK)
-    return ink + _line(d, width, stroke=paint)
 
 
 def _fitting(x: float, y: float, w: float, h: float, pt: _Part) -> str:
@@ -320,65 +417,86 @@ def _ellipse_d(cx: float, cy: float, rx: float, ry: float) -> str:
     )
 
 
+#: The turns of a coiled hose, as a share of the coil's radii, outermost first.
+COIL_TURNS = (0.92, 0.84, 0.76, 0.68, 0.6, 0.52)
+
+
 def garden_hose(paint: str, fill: Fill, label: str | None, style: str = "coiled",
                 part: str = "", part_color: str = "") -> list[str]:  # fmt: skip
-    """A garden hose: ``coiled`` (three loops of a plain hose, one free end with a brass
-    connector) or ``expandable`` (a thin ribbed hose laid in an S with a connector at each end).
-    A decoy that names the connectors' color ("with Green Connectors") passes ``part``
-    ``connectors`` and ``part_color``: every connector is drawn in it and the hose is not."""
+    """A garden hose lying coiled, seen from above at an angle: the turns of the coil around a
+    shaded middle, and a free end with a brass connector. ``expandable`` is a crinkled fabric
+    hose with a connector at each end, the second at its inner end. A decoy that names the
+    connectors' color ("with Green Connectors") passes ``part`` ``connectors`` and
+    ``part_color``: every connector is drawn in it and the hose is not."""
     pt = _Part("garden_hose", part, part_color)
-    if style.lower() == "expandable":
-        run = "M70,310 C70,230 330,260 330,190 C330,130 120,150 120,100"
-        out = [
-            _tube(run, paint, 14),
-            _line(run, 14, ' stroke-dasharray="2 9" stroke-opacity=".55"', _shade(fill.base, 0.4)),
-            _fitting(70, 322, 30, 26, pt),
-            _fitting(120, 88, 26, 24, pt),
-            _highlight("M334,200 C340,150 250,150 200,146", 3, 0.5),
-        ]
-    else:
-        out = []
-        for rx, ry in COIL_LOOPS:
-            out.append(_tube(_ellipse_d(190, 190, rx, ry), paint, 20))
-        out += [
-            _tube("M62,190 C40,250 70,320 150,330 L300,336", paint, 20),
-            _fitting(318, 336, 28, 30, pt),
-            _line("M334,326 L366,318 M334,346 L366,354", 3),
-            _highlight("M80,160 C100,110 150,92 190,98", 4, 0.5),
-            _line(_ellipse_d(190, 190, 28, 18), 2, ' stroke-opacity=".4"', _tint(fill.base, 0.2)),
-        ]
-    if label:
-        out += _panel(264, 350, 100, 28, label, 16)
-    return out
+    expandable = style.lower() == "expandable"
+    cx, cy, rx, ry = 200.0, 192.0, 168.0, 130.0
+    turn = ' stroke-opacity=".55"' + (' stroke-dasharray="3 4"' if expandable else "")
+    out = [
+        _shadow(200, 330, 170),
+        _bar(270, 300, 336, 330, 24, paint),
+        _fitting(348, 334, 26, 30, pt),
+        _line("M362,326 L372,322 M362,342 L372,346", 3),
+        _path(_ellipse_d(cx, cy, rx, ry), paint),
+        # Every other turn lies a tone darker, so the coil reads as turns of tube, not one disc.
+        *(_area(_ellipse_d(cx, cy + (1 - f) * 8, rx * f, ry * f), _shade(fill.base, 0.14) if i % 2 == 0 else paint, 1)
+          for i, f in enumerate(COIL_TURNS)),
+        *(_line(_ellipse_d(cx, cy + (1 - f) * 8, rx * f, ry * f), 3 if expandable else 2.4, turn) for f in COIL_TURNS),
+        _path(_ellipse_d(cx, cy - 4, rx * 0.44, ry * 0.44), _shade(fill.base, 0.4), 2.4),
+        _dim(_ellipse_d(cx, cy - 12, rx * 0.36, ry * 0.3), 0.15),
+        *_oval_light(cx, cy, rx, ry),
+    ]
+    if expandable:
+        out.append(_fitting(cx - 40, cy + 30, 22, 24, pt))
+    return _label(out, label)
 
 
-#: The stems of a potted herb: the tip each one reaches, from the soil at the pot's center.
-HERB_TIPS = ((124, 150), (154, 104), (184, 78), (216, 78), (246, 104), (276, 150), (200, 96))
+def _leaf(cx: float, cy: float, angle: float, length: float, width: float, color: str) -> str:
+    """One narrow leaf: a lens ``length`` long pointing at ``angle`` degrees, filled ``color``."""
+    ux, uy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    nx, ny = -uy * width, ux * width
+    x0, y0, x1, y1 = cx - ux * length / 2, cy - uy * length / 2, cx + ux * length / 2, cy + uy * length / 2
+    return (
+        f'<path d="M{x0:.1f},{y0:.1f} Q{cx + nx:.1f},{cy + ny:.1f} {x1:.1f},{y1:.1f} '
+        f'Q{cx - nx:.1f},{cy - ny:.1f} {x0:.1f},{y0:.1f} Z" fill="{color}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
+    )
+
+
+#: The clump of a potted herb: the circles (x, y, r) its foliage fills, over the pot's rim.
+HERB_CLUMP = ((200, 132, 100), (110, 168, 72), (290, 168, 72), (146, 96, 62), (254, 96, 62), (200, 196, 80))
+#: The tips of the flower spikes of a herb in bloom, along the top of the clump.
+HERB_TIPS = ((96, 118), (132, 62), (176, 40), (224, 40), (268, 62), (304, 118), (200, 76))
 
 
 def potted_herb(paint: str, fill: Fill, label: str | None, leaves: str = "#7f9a6b", bloom: str = "") -> list[str]:
-    """A herb in a pot: a clump of upright stems with narrow leaves. ``leaves`` is the foliage's
-    hex; ``bloom`` (a hex) puts a flower spike at the tip of each stem (lavender), and none draws
-    foliage only (sage, rosemary, thyme). The pot is the record's fill."""
-    stem = _shade(leaves, 0.35)
-    out = []
-    for x, y in HERB_TIPS:
-        out.append(_line(f"M200,246 Q{(200 + x) / 2:g},{(246 + y) / 2 - 14:g} {x},{y}", 3.2, stroke=stem))
-    for x, y in HERB_TIPS:
-        cx, cy = (200 + x) / 2, (246 + y) / 2 - 14
-        for t, side in ((0.45, -1), (0.6, 1), (0.75, -1), (0.9, 1)):
-            px = (1 - t) ** 2 * 200 + 2 * t * (1 - t) * cx + t**2 * x
-            py = (1 - t) ** 2 * 246 + 2 * t * (1 - t) * cy + t**2 * y
-            out.append(f'<ellipse cx="{px + 6 * side:.1f}" cy="{py:.1f}" rx="4.5" ry="11" fill="{leaves}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>')
-        if bloom:
-            out.append(f'<ellipse cx="{x}" cy="{y - 8}" rx="7" ry="22" fill="{bloom}" stroke="{INK}" stroke-width="{LW_DETAIL}" class="bloom"/>')
+    """A herb in a pot: a full clump of narrow leaves over the rim of a wide pot. ``leaves`` is the
+    foliage's hex, lit to the upper left and shaded within the clump; ``bloom`` (a hex) puts a
+    flower spike over the clump (lavender), and none draws foliage only (sage, rosemary, thyme).
+    The pot is the record's fill."""
+    deep, light = _shade(leaves, 0.3), _tint(leaves, 0.3)
+    out = [
+        _shadow(200, 356, 120),
+        _path("M96,232 L304,232 L286,356 L114,356 Z", paint),
+        _lit("M114,248 L150,248 L146,348 L128,348 Z", 0.3),
+        _dim("M250,248 L298,248 L284,348 L244,348 Z", 0.2),
+    ]
+    out += [_ell(x, y, r, r * 0.9, deep, 2.4) for x, y, r in HERB_CLUMP]
+    out += [_ell(x, y, r - 3, r * 0.9 - 3, deep, 0) for x, y, r in HERB_CLUMP]
+    for row, y in enumerate(range(44, 250, 18)):
+        for col, x in enumerate(range(48 + 11 * (row % 2), 356, 22)):
+            if not any((x - a) ** 2 + ((y - b) / 0.9) ** 2 < (r - 12) ** 2 for a, b, r in HERB_CLUMP):
+                continue
+            lean = math.degrees(math.atan2(y - 250, x - 200)) + (12 if (row + col) % 2 else -12)
+            out.append(_leaf(x, y, lean, 30, 7, light if x + y < 330 else leaves))
+    if bloom:
+        for x, y in HERB_TIPS:
+            out.append(f'<ellipse cx="{x}" cy="{y}" rx="8" ry="22" fill="{bloom}" stroke="{INK}" stroke-width="{LW_DETAIL}" class="bloom"/>')
     out += [
-        _path("M120,236 Q116,300 132,352 Q200,368 268,352 Q284,300 280,236 Q240,250 200,246 Q160,250 120,236 Z", paint),
-        _line("M120,238 Q200,254 280,238", 4.5, stroke=_shade(fill.accent, 0.05)),
-        _highlight("M136,262 Q132,300 146,336", 5, 0.4),
+        _rect(84, 216, 232, 30, paint, 6),
+        *_box_light(84, 216, 232, 30),
     ]
     if label:
-        out += [_line("M226,272 L240,282", 1.4), *_panel(226, 280, 76, 32, label, 18)]
+        out += [_line("M226,274 L240,284", 1.4), *_panel(226, 282, 76, 32, label, 18)]
     return out
 
 
