@@ -321,7 +321,9 @@ and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1
 each product sold as a pouch
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), night lights, toy figures and toy
 vehicles ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)), wall art, a painted canvas with a
-shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
+shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), hiking backpacks,
+coolers, insulated bottles, bike lights and locks, sleds, snowboards and ski goggles
+([outdoor-fill-1202](retail-prototype/outdoor-fill-1202.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
 cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers,
 tea cups, espresso cup sets, travel cups, sippy cups, measuring jugs and party cups
