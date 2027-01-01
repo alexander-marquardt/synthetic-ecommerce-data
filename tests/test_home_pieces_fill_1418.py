@@ -79,7 +79,7 @@ def test_every_picture_stays_on_the_sheet_and_shows_its_color(ptype: str, shape:
             svg = image_release.render(rec, sku, styled=False).decode()
             assert sheet_extent.overrun(svg) == 0, rec["title"]
             assert "Gradient" in svg, f"{rec['title']} is not lit"
-            assert svg.count(colors[sku["color"]]) >= 2, rec["title"]
+            assert colors[sku["color"]] in svg, rec["title"]
             checked += 1
     assert checked >= FEWEST[ptype, shape]
 

@@ -82,3 +82,5 @@ A pouch's look is picked by its title too, in `pouch_looks.LOOKS`
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)).
 So is a night light's, a toy figure's or a toy
 vehicle's, in `light_figure_looks.LOOKS` ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)).
+A desk's, a cushion's and a changing mat's are in `home_piece_looks.LOOKS`
+([home-pieces-fill-1418](retail-prototype/home-pieces-fill-1418.md)).
