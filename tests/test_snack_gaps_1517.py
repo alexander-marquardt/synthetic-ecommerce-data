@@ -140,6 +140,25 @@ def test_a_snack_picture_is_shaded_and_changes_with_the_flavor_and_the_pack(kind
 
 
 @pytest.mark.parametrize("kind", KINDS)
+def test_a_snack_picture_shows_its_own_flavors_food(kind, monkeypatch):
+    """The label and the layout of a heap differ by flavor too, so a picture that differs does not
+    prove its food does: giving one flavor another's look must change its picture."""
+    fam = _family(kind)
+    from synthetic_ecommerce_data.domains.retail import kit_snack_gaps
+
+    looks = kit_snack_gaps.LOOKS[fam.shape]
+    before = _pictures(kind)
+    assert len(looks) == len(fam.flavors) == 8
+    for flavor, other in zip(list(looks), [*list(looks)[1:], next(iter(looks))], strict=True):
+        with monkeypatch.context() as patch:
+            patch.setitem(looks, flavor, looks[other])
+            params = {"flavor": flavor, "pack_size": fam.packs[0]}
+            fill = kit.Fill("solid", next(f.hex for f in fam.flavors if f.name == flavor))
+            swapped = kit.render(fam.shape, fill, label=flavor, params=params)
+        assert swapped != before[flavor, fam.packs[0]], flavor
+
+
+@pytest.mark.parametrize("kind", KINDS)
 def test_every_snack_size_fills_half_of_its_picture(kind):
     """``test_fill_floor_1373.py`` measures one size of a kind; this measures each."""
     for (flavor, pack), svg in _pictures(kind).items():

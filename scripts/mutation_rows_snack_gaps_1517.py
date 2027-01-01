@@ -37,8 +37,8 @@ _ROWS = [
         "kit_snack_gaps.py",
         'LOOKS["cracker_box"][flavor]',
         'next(iter(LOOKS["cracker_box"].values()))',
-        f"{_T} -k changes_with_the_flavor_and_the_pack",
-        "each flavor has its own drawing",
+        f"{_T} -k own_flavors_food",
+        "each flavor shows its own food",
         _ROOT,
     ),
     Row(
