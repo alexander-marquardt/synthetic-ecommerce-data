@@ -170,9 +170,12 @@ def _quotations(stats: dict) -> dict[str, str]:
             # A signed figure is a slice's delta, not a total: "slice 2b (+1,052)" (a total of
             # 1052 Garden styles collided with it, gen#961).
             # A figure after "#" is a hex color, "#34466e" (a total of 34466 styles collided
-            # with it, gen#1130).
+            # with it, gen#1130). A figure hyphenated to a word ends a name, the issue number of a
+            # doc's "pouches-fill-1194.md" (a total of 1194 Office & School styles collided with
+            # it, #1450).
             plain = (
-                rf"(?<!#)(?<!ISO )(?<!DIN )(?<!ASTM F)(?<!\d:)(?<![\d.,_+A-Za-z]){value}(?![\d,_])"
+                rf"(?<!#)(?<!ISO )(?<!DIN )(?<!ASTM F)(?<!\d:)(?<![\d.,_+A-Za-z])(?<![A-Za-z]-)"
+                rf"{value}(?![\d,_])"
                 r"(?!-\d{2}-\d{2})"
             )
             grouped = rf"(?<![\d.,_+]){value:,}(?!\d)|(?<![\d.,_+]){value:_}(?!\d)"
@@ -248,6 +251,13 @@ def test_an_iso_date_is_not_a_restated_total() -> None:
     assert re.search(pattern, "The ceiling is 2026 styles")
     assert re.search(pattern, "CAPACITY = 2026-")  # a bare figure is still a figure
     assert not re.search(pattern, "the records (`iso2026def.csv`)")  # a name, not a figure
+
+
+def test_a_doc_name_ending_in_its_issue_number_is_not_a_restated_total() -> None:
+    pattern = _quotations({"ceiling": {"styles": 1194}})["ceiling.styles"]
+    assert not re.search(pattern, "([pouches-fill-1194](retail-prototype/pouches-fill-1194.md))")
+    assert re.search(pattern, "Office & School holds 1194 styles")
+    assert re.search(pattern, "styles - 1194")
 
 
 def test_the_guard_catches_a_restated_total(stats: dict) -> None:
