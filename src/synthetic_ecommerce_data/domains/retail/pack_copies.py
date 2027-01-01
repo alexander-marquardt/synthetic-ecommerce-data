@@ -113,7 +113,7 @@ FANS = {
 #: The thin families sold on a hang card, their items upright side by side (gen#1210); the most in
 #: one row; how far apart, as a share of the item's width; how far a rear row stands above the
 #: front one, as a share of its height.
-CARDED = frozenset({"cutlery_piece", "pen", "pencil"})
+CARDED = frozenset({"cutlery_piece", "highlighter_pen", "marker", "pen", "pencil"})
 CARD_ACROSS = 12
 CARD_PITCH = 1.1
 CARD_RISE = 0.3
@@ -166,7 +166,9 @@ ONE_ITEM = {
     "cutlery_piece": {"upright": "1"},
     "espresso_cup": {"cups": "1"},
     "hangers": {"nested": "1"},
+    "highlighter_pen": {"upright": "1"},
     "knickers": {"flat": "1"},
+    "marker": {"upright": "1"},
     "pen": {"upright": "1"},
     "pencil": {"upright": "1"},
     "school_socks": {"lone": "1"},
