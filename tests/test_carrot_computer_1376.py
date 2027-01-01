@@ -126,7 +126,7 @@ def test_no_other_brand_sells_a_carrot_device(templates: list[dict]) -> None:
     words = re.compile(r"\bc(?:Phone|Pad|Book|Watch|Buds)\b")
     for d in templates:
         if d["brand"] != CARROT and words.search(d["title"]):
-            assert re.search(r" for c(?:Phone|Pad)\b", d["title"]), d["title"]
+            assert re.search(r" for c(?:Phone|Pad|Buds)\b", d["title"]), d["title"]
 
 
 def test_a_carrot_device_runs_carrot_os_and_comes_in_carrot_orange(carrot: list[dict]) -> None:

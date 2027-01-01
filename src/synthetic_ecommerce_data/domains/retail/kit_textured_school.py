@@ -1,7 +1,8 @@
 """School uniform laid flat, folded or in its pack, lit and in its own cloth (gen#1204).
 
-:mod:`kit_school` names the eight shapes and their params; this module draws them. A garment is
-drawn in units of its own: 0 across is its center line, 0 down is its top. A :class:`Lay` puts
+:mod:`kit_school` names the eight shapes and their params; this module draws them, with
+:mod:`kit_school_skirts` for the skirts and pinafores and :mod:`kit_school_cloth` for the cloth. A garment
+is drawn in units of its own: 0 across is its center line, 0 down is its top. A :class:`Lay` puts
 those units on the sheet, so each garment keeps its proportions whatever size it is drawn at.
 
 Every outline is in the kit's ink, which a house style redraws in its brand's own hand (gen#849).
@@ -15,9 +16,8 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from typing import NamedTuple
 
-from synthetic_ecommerce_data.domains.retail import ground_shadow, pack_copies
+from synthetic_ecommerce_data.domains.retail import pack_copies
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -29,149 +29,23 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _tint,
 )
 from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim
-
-Point = tuple[float, float]
-
-#: The outline of a garment's pieces, and of a part sewn on one.
-OUTLINE, SEWN = 2.8, 2.0
-GOLD = "#d6b56a"
-STEEL = "#c3c8ce"
-LABEL = "#f6f3ea"
-
-
-class Lay(NamedTuple):
-    """Where a garment's units lie on the sheet: its center line at ``x``, its top at ``y``, ``k``
-    sheet units to one of its own."""
-
-    k: float
-    y: float
-    x: float = 200
-
-    def xy(self, u: float, v: float) -> Point:
-        return self.x + u * self.k, self.y + v * self.k
-
-    def d(self, path: str, flip: bool = False) -> str:
-        """``path``, absolute commands with ``u,v`` pairs, on the sheet; ``flip`` on the
-        garment's other side."""
-        out = []
-        for tok in path.split():
-            letter = tok[0] if tok[0].isalpha() else ""
-            if "," in tok:
-                u, v = (float(n) for n in tok[len(letter) :].split(","))
-                x, y = self.xy(-u if flip else u, v)
-                out.append(f"{letter}{x:.1f},{y:.1f}")
-            else:
-                out.append(tok)
-        return " ".join(out)
-
-    def both(self, path: str) -> tuple[str, str]:
-        return self.d(path), self.d(path, True)
-
-
-#: A mirrored piece on the garment's right side, then on its left (``Lay.d``'s ``flip``).
-SIDES = (True, False)
-
-# --------------------------------------------------------------------------
-# Cloth
-# --------------------------------------------------------------------------
-
-
-def _is_dark(color: str) -> bool:
-    return sum(int(color[i : i + 2], 16) for i in (1, 3, 5)) < 270
-
-
-def _seam(color: str, t: float = 0.42) -> str:
-    """The color a seam shows in on ``color``: lighter on a dark cloth, else darker."""
-    return _tint(color, t * 0.75) if _is_dark(color) else _shade(color, t)
-
-
-#: cloth -> the edge of its repeat, and the strokes in it as (path, width, color, opacity).
-_WEAVES = {
-    "twill": (5, (("M-1,6 L6,-1", 0.9, "#000000", 0.16), ("M-1,3.5 L3.5,-1 M1.5,6 L6,1.5", 0.6, "#ffffff", 0.14))),
-    "pique": (7, (("M3.5,.8 L6,3.5 L3.5,6.2 L1,3.5 Z", 0.8, "#000000", 0.17), ("M1.6,3 L3.4,1.4", 0.8, "#ffffff", 0.4))),
-    "poplin": (4, (("M0,2 L4,2 M2,0 L2,4", 0.5, "#000000", 0.08),)),
-    "flannel": (11, (("M2,3 L5,4 M7,8 L10,7 M8,2 L9,4", 0.9, "#000000", 0.16), ("M3,8 L5,10 M9,5 L11,4", 0.9, "#ffffff", 0.16))),
-    "jersey": (6, (("M1,1 L3,4 L5,1 M1,5.5 L1,6", 0.7, "#000000", 0.13),)),
-    "knit": (6, (("M0,0 Q1.5,3 0,6 M3,0 Q4.5,3 3,6", 0.8, "#000000", 0.15), ("M1.8,0 Q3,3 1.8,6", 0.7, "#ffffff", 0.2))),
-}  # fmt: skip
-
-
-def _light(gid: str, lit: float, dark: float, across: bool = False) -> str:
-    """A light at the upper left and a shade at the lower right, or ``across`` a round part."""
-    start = ("#000000", dark * 0.45) if across else ("#ffffff", lit)
-    return (
-        f'<linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="{0.1 if across else 0.65}">'
-        f'<stop offset="0" stop-color="{start[0]}" stop-opacity="{start[1]:.3g}"/>'
-        f'<stop offset=".28" stop-color="#ffffff" stop-opacity="{lit if across else lit * 0.5:.3g}"/>'
-        '<stop offset=".54" stop-color="#ffffff" stop-opacity="0"/>'
-        f'<stop offset="1" stop-color="#000000" stop-opacity="{dark:.3g}"/></linearGradient>'
-    )
-
-
-def _defs(*weaves: str) -> str:
-    """The lights and the ``weaves`` a garment is painted with."""
-    out = [_light("school-light", 0.32, 0.24), _light("school-round", 0.26, 0.3, True)]
-    for kind in weaves:
-        edge, strokes = _WEAVES[kind]
-        drawn = "".join(
-            f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-opacity="{o}"/>'
-            for d, w, color, o in strokes
-        )
-        out.append(
-            f'<pattern id="school-{kind}" width="{edge}" height="{edge}" '
-            f'patternUnits="userSpaceOnUse">{drawn}</pattern>'
-        )
-    return f"<defs>{''.join(out)}</defs>"
-
-
-def _cloth(
-    d: str, paint: str, weave: str, light: str = "light", cls: str = "", width: float = OUTLINE
-) -> str:
-    """One piece of a garment, in its paint and weave, under a light."""
-    out = [_path(d, paint, width, f' class="{cls}"' if cls else "")]
-    out += [f'<path d="{d}" fill="url(#school-{name})"/>' for name in (weave, light)]
-    if paint.startswith("#") and _is_dark(paint):
-        out.append(_line(d, 1.1, "", _seam(paint)))
-    return "".join(out)
-
-
-def _stitch(d: str, color: str, width: float = 1.2) -> str:
-    return _line(d, width, ' stroke-dasharray="4 3"', _seam(color))
-
-
-def _g(cls: str, *parts: str) -> str:
-    return f'<g class="{cls}">{"".join(parts)}</g>'
-
-
-def _ground(foot: float, x: float = 200, rx: float = 120) -> str:
-    return ground_shadow.ellipse(x, foot, rx, 9)
-
-
-def _button(x: float, y: float, r: float, color: str, cls: str = "button") -> str:
-    """A sewn button with its four holes and a glint."""
-    holes = " ".join(
-        f"M{x + i * r * 0.3:.1f},{y + j * r * 0.3:.1f} h.1" for i in (-1, 1) for j in (-1, 1)
-    )
-    return _g(
-        cls,
-        f'<circle cx="{x + 0.8:.1f}" cy="{y + 1.6:.1f}" r="{r * 1.08:.1f}" fill="#000000" fill-opacity=".22"/>',
-        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{color}" stroke="{INK}" stroke-width="1.2"/>',
-        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 0.68:.1f}" fill="none" stroke="#000000" stroke-opacity=".3" stroke-width=".9"/>',
-        _line(holes, 1.3, "", _shade(color, 0.6)),
-        _highlight(
-            f"M{x - r * 0.7:.1f},{y:.1f} Q{x - r * 0.5:.1f},{y - r * 0.6:.1f} {x:.1f},{y - r * 0.7:.1f}",
-            1.3,
-            0.8,
-        ),
-    )
-
-
-def _tag(lay: Lay, v: float, w: float = 13) -> str:
-    """The woven size label sewn in the back of the neck or waist, with no size on it."""
-    return _path(lay.d(f"M{-w},{v} L{w},{v} L{w},{v + 11} L{-w},{v + 11} Z"), LABEL, 1) + _line(
-        lay.d(f"M{-w + 4},{v + 4} L{w - 4},{v + 4} M{-w + 4},{v + 7} L{w - 8},{v + 7}"), 0.9
-    )
-
+from synthetic_ecommerce_data.domains.retail.kit_school_cloth import (
+    GOLD,
+    SEWN,
+    SIDES,
+    Lay,
+    Point,
+    _button,
+    _cloth,
+    _defs,
+    _g,
+    _ground,
+    _is_dark,
+    _seam,
+    _stitch,
+    _tag,
+)
+from synthetic_ecommerce_data.domains.retail.kit_school_skirts import school_pinafore, school_skirt
 
 # --------------------------------------------------------------------------
 # Trousers: one pair folded over at the knee, a pack's pairs flat side by side
@@ -471,270 +345,6 @@ def pe_shorts(paint: str, fill: Fill, label: str | None, leg: str = "short") -> 
         _line(lay.d(cord), 3.2, "", "#f4f1ea"),
         _line(lay.d("M-7,44 L-7,50 M11,41 L11,46"), 5.2, "", _shade("#f4f1ea", 0.35)),
     ]  # fmt: skip
-
-
-# --------------------------------------------------------------------------
-# Skirts and pinafores
-# --------------------------------------------------------------------------
-
-
-def _pleats(
-    lay: Lay,
-    fill: Fill,
-    top: tuple[float, float],
-    hem: tuple[float, float, float],
-    n: int,
-    only: slice = slice(None),
-) -> str:
-    """Knife pleats: ``n - 1`` folds from ``top`` (its half-width and height) down to ``hem`` (its
-    half-width, height and how far its middle hangs lower), each with its shaded underlay."""
-    (w0, v0), (w1, v1, sag) = top, hem
-    out = []
-    for i in list(range(1, n))[only]:
-        a, b = -1 + 2 * i / n, -1 + 2 * (i + 0.36) / n
-        end, far = v1 + sag * (1 - a * a) - 1, v1 + sag * (1 - b * b) - 1
-        fold = f"M{w0 * a:.1f},{v0} L{w1 * a:.1f},{end:.1f}"
-        c = -1 + 2 * (i - 0.3) / n
-        out.append(
-            _g(
-                "pleat",
-                _dim(lay.d(f"{fold} L{w1 * b:.1f},{far:.1f} Z"), 0.2),
-                _line(lay.d(fold), 1.7, "", _seam(fill.base)),
-                _highlight(lay.d(f"M{w0 * c:.1f},{v0 + 10} L{w1 * c:.1f},{end - 8:.1f}"), 2.2, 0.2),
-            )
-        )
-    return "".join(out)
-
-
-#: (style, length) -> half the waist, half the hem and the length of a skirt, in its units.
-SKIRTS = {
-    ("pleated", "knee"): (62, 106, 200), ("pleated", "midi"): (58, 106, 250),
-    ("a_line", "knee"): (62, 101, 196), ("a_line", "midi"): (58, 98, 250),
-    ("kilt", "knee"): (64, 96, 196), ("kilt", "midi"): (60, 94, 250),
-}  # fmt: skip
-
-
-def school_skirt(
-    paint: str, fill: Fill, label: str | None, style: str = "pleated", length: str = "knee"
-) -> list[str]:
-    """A school skirt laid flat: knife pleats all round, a plain A-line with darts and a side zip,
-    or a wrapped kilt with leather straps, a fringed edge and its pin."""
-    waist, hem, long = SKIRTS[style, length]
-    lay = Lay(326 / long, 34)
-    sag = 9
-    seam = _seam(fill.base)
-    band_foot = 21
-    body = f"M{-waist},16 L{waist},16 Q{waist + 8},{long * 0.36:.0f} {hem},{long - 6} Q0,{long + 2 * sag - 6} {-hem},{long - 6} Z"
-    out = [
-        _ground(lay.xy(0, long)[1]),
-        _defs("twill"),
-        _g(f"hem-{length}", _cloth(lay.d(body), paint, "twill")),
-    ]
-    if style == "pleated":
-        out.append(_pleats(lay, fill, (waist, band_foot), (hem, long - 6, sag), 13))
-    elif style == "a_line":
-        for flip in SIDES:
-            out.append(
-                _line(
-                    lay.d(f"M{waist * 0.5},{band_foot + 2} L{waist * 0.56},{band_foot + 34}", flip),
-                    1.6,
-                    "",
-                    seam,
-                )
-            )
-            out.append(
-                _dim(
-                    lay.d(
-                        f"M{waist * 0.5},{band_foot + 2} L{waist * 0.56},{band_foot + 34} L{waist * 0.62},{band_foot + 2} Z",
-                        flip,
-                    ),
-                    0.14,
-                )
-            )
-        drape = (f"M-34,{long - 4} Q-36,{long * 0.6:.0f} -24,{long * 0.4:.0f} Q-28,{long * 0.7:.0f} -12,{long - 2} Z",
-                 f"M30,{long - 2} Q28,{long * 0.62:.0f} 20,{long * 0.42:.0f} Q34,{long * 0.66:.0f} 52,{long - 5} Z")  # fmt: skip
-        out += [_dim(lay.d(d), 0.12) for d in drape]
-        out.append(
-            _highlight(
-                lay.d(
-                    f"M-46,{long - 24} Q-46,{long * 0.6:.0f} -38,{long * 0.34:.0f} M12,{long - 20} L10,{long * 0.5:.0f}"
-                ),
-                6,
-                0.2,
-            )
-        )
-        out.append(
-            _stitch(
-                lay.d(f"M{-hem + 2},{long - 16} Q0,{long + 2 * sag - 16} {hem - 2},{long - 16}"),
-                fill.base,
-            )
-        )
-        zipped = (
-            f"M{waist - 5},{band_foot} Q{waist + 1},{band_foot + 22} {waist + 5},{band_foot + 46}"
-        )
-        out += [
-            _line(lay.d(zipped), 5, "", _shade(fill.base, 0.5)),
-            _line(lay.d(zipped), 2.2, ' stroke-dasharray="1.8 1.6"', "#d5d9dd"),
-        ]
-    else:
-        out.append(_kilt(lay, paint, fill, waist, hem, long, sag))
-    band = f"M{-waist},2 Q0,11 {waist},2 L{waist + 1},{band_foot} Q0,{band_foot + 9} {-waist - 1},{band_foot} Z"
-    inside = _tint(fill.base, 0.2) if _is_dark(fill.base) else _shade(fill.base, 0.4)
-    out += [
-        _path(
-            lay.d(f"M{-waist + 2},3 Q0,-7 {waist - 2},3 Q0,12 {-waist + 2},3 Z"), inside, LW_DETAIL
-        ),
-        _tag(lay, -1, 9),
-        _g(
-            "waistband",
-            _cloth(lay.d(band), paint, "twill", cls="part-waistband", width=2.4),
-            _stitch(
-                lay.d(
-                    f"M{-waist + 2},{band_foot - 4} Q0,{band_foot + 5} {waist - 2},{band_foot - 4}"
-                ),
-                fill.base,
-                1.0,
-            ),
-        ),
-    ]
-    if style == "kilt":
-        out += _kilt_strap(lay, waist)
-    else:
-        out.append(_button(*lay.xy(waist - 8, 12.5), 3.8 * lay.k, _seam(fill.base, 0.55)))
-    return out
-
-
-def _kilt(
-    lay: Lay, paint: str, fill: Fill, waist: float, hem: float, long: float, sag: float
-) -> str:
-    """A kilt's pleats at the back of the wrap, its plain front apron beside them, the fringe down
-    the apron's edge, and the pin."""
-    top, foot = -waist * 0.3, -hem * 0.3
-    end = long - 6 + sag * (1 - (foot / hem) ** 2)
-    apron = f"M{top:.1f},16 L{waist},16 Q{waist + 8},{long * 0.36:.0f} {hem},{long - 6} Q{hem * 0.4:.0f},{long + sag * 1.4 - 5:.0f} {foot:.1f},{end:.1f} Z"
-    ticks = []
-    for i in range(1, 36):
-        t = i / 36
-        x, y = top + (foot - top) * t, 22 + (end - 22) * t
-        ticks.append(f"M{x + 1:.1f},{y:.1f} L{x - 6:.1f},{y + 2.5:.1f}")
-    fringe = " ".join(ticks)
-    behind = _pleats(lay, fill, (waist, 21), (hem, long - 6, sag), 24, slice(0, 8))
-    drape = f"M{hem * 0.3:.0f},{long} Q{hem * 0.28:.0f},{long * 0.6:.0f} 18,{long * 0.4:.0f} Q{hem * 0.36:.0f},{long * 0.66:.0f} {hem * 0.5:.0f},{long - 2} Z"
-    shade = lay.d(
-        f"M{top:.1f},22 L{foot:.1f},{end:.1f} L{foot - 13:.1f},{end - 1:.1f} L{top - 7:.1f},22 Z"
-    )
-    x, y = lay.xy(foot * 0.6 + top * 0.4 + 9, long * 0.62)
-    k = lay.k
-    pin = f"M{x:.1f},{y:.1f} L{x + 2 * k:.1f},{y + 40 * k:.1f} M{x + 7 * k:.1f},{y + 2 * k:.1f} L{x + 8 * k:.1f},{y + 39 * k:.1f} M{x:.1f},{y:.1f} Q{x + 3 * k:.1f},{y - 9 * k:.1f} {x + 7 * k:.1f},{y + 2 * k:.1f} M{x + 2 * k:.1f},{y + 40 * k:.1f} Q{x + 5 * k:.1f},{y + 47 * k:.1f} {x + 8 * k:.1f},{y + 39 * k:.1f}"
-    return "".join(
-        (
-            behind,
-            _dim(shade, 0.22),
-            _g("fringe", _line(lay.d(fringe), 2.4, "", INK), _line(lay.d(fringe), 1.4, "", _tint(fill.base, 0.25))),
-            _cloth(lay.d(apron), paint, "twill"),
-            _dim(lay.d(drape), 0.12),
-            _highlight(lay.d(f"M6,{long * 0.3:.0f} L8,{long - 26}"), 6, 0.18),
-            _stitch(lay.d(f"M{top + 5:.1f},26 L{foot + 6:.1f},{end - 3:.1f}"), fill.base),
-            _g("kilt-pin", _line(pin, 4.4 * k / 1.6), _line(pin, 2.6 * k / 1.6, "", GOLD), _highlight(f"M{x + 0.2 * k:.1f},{y + 4 * k:.1f} L{x + 1.4 * k:.1f},{y + 30 * k:.1f}", 1, 0.8)),
-        )
-    )  # fmt: skip
-
-
-def _kilt_strap(lay: Lay, waist: float) -> list[str]:
-    """The leather strap and buckle that fasten a kilt's apron at the waist."""
-    x, y = lay.xy(waist - 22, 13.5)
-    k = lay.k
-    strap = f"M{x - 12 * k:.1f},{y - 4 * k:.1f} L{x + 21 * k:.1f},{y - 6 * k:.1f} L{x + 21 * k:.1f},{y + 3 * k:.1f} L{x - 12 * k:.1f},{y + 5 * k:.1f} L{x - 16 * k:.1f},{y + 0.5 * k:.1f} Z"
-    frame = f"M{x - 1 * k:.1f},{y - 7 * k:.1f} L{x + 9 * k:.1f},{y - 7.6 * k:.1f} L{x + 9 * k:.1f},{y + 6 * k:.1f} L{x - 1 * k:.1f},{y + 6.6 * k:.1f} Z"
-    return [
-        _g(
-            "strap-buckle",
-            _path(strap, "#3a2a22", 1.4),
-            _line(frame, 4),
-            _line(frame, 2.2, "", STEEL),
-        ),
-    ]
-
-
-def school_pinafore(
-    paint: str, fill: Fill, label: str | None, style: str = "pinafore"
-) -> list[str]:
-    """A sleeveless school dress laid flat, alone: a pinafore has a squared bib between two
-    buttoned straps, a jumper dress a scoop neck cut in its own bodice; both have a pleated
-    skirt."""
-    lay = Lay(1.36, 36)
-    inside = _tint(fill.base, 0.2) if _is_dark(fill.base) else _shade(fill.base, 0.4)
-    seam = _seam(fill.base)
-    waist, hem, joint, long = 72, 118, 104, 236
-    skirt = f"M{-waist},{joint - 4} L{waist},{joint - 4} Q{waist + 14},{joint + 34} {hem},{long - 5} Q0,{long + 13} {-hem},{long - 5} Q{-waist - 14},{joint + 34} {-waist},{joint - 4} Z"
-    out = [
-        _ground(lay.xy(0, long)[1]),
-        _defs("twill"),
-        _cloth(lay.d(skirt), paint, "twill"),
-        _pleats(lay, fill, (waist, joint + 6), (hem - 2, long - 5, 9), 11),
-    ]
-    if style == "pinafore":
-        back = f"M-50,26 Q0,34 50,26 Q54,62 {waist - 2},76 L{waist},{joint} L{-waist},{joint} L{-waist + 2},76 Q-54,62 -50,26 Z"
-        out += [_path(lay.d(back), inside, SEWN), _dim(lay.d(back), 0.12)]
-        front = "M-52,42 Q-55,10 -46,2 Q-38,-5 -28,2 Q-35,12 -32,42 L-32,54 L-42,61 L-52,54 Z"
-        out += [
-            _path(d, inside, SEWN)
-            for d in lay.both("M-46,2 Q-38,-5 -28,2 Q-20,12 -18,34 L-36,34 Q-34,14 -46,2 Z")
-        ]
-        bib = f"M-52,38 L52,38 Q54,64 {waist},78 L{waist + 1},{joint} Q0,{joint + 8} {-waist - 1},{joint} L{-waist},78 Q-54,64 -52,38 Z"
-        out.append(
-            _g(
-                "bib",
-                _cloth(lay.d(bib), paint, "twill"),
-                _stitch(
-                    lay.d(f"M-48,43 L48,43 Q50,66 {waist - 4},82 M-48,43 Q-50,66 {-waist + 4},82"),
-                    fill.base,
-                ),
-                _dim(
-                    lay.d(
-                        f"M-30,{joint} Q-34,82 -26,70 Q-24,86 -18,{joint + 2} Z M26,{joint + 2} Q26,84 20,68 Q34,82 38,{joint} Z"
-                    ),
-                    0.12,
-                ),
-                _highlight(lay.d("M-40,52 Q-42,74 -50,92"), 5, 0.22),
-            )
-        )
-        if fill.detail:
-            out.append(_path(" ".join(lay.both(front)), paint, 1, ' class="part-straps"'))
-        out += [_g("strap", _cloth(d, paint, "twill", "round", width=2.4)) for d in lay.both(front)]
-        out += [_button(*lay.xy(u, 47), 5 * lay.k, _seam(fill.base, 0.55)) for u in (-42, 42)]
-    else:
-        nape = "M-34,2 Q0,14 34,2 L38,40 Q0,70 -38,40 Z"
-        out += [_path(lay.d(nape), inside, SEWN), _tag(lay, 13, 10)]
-        front = f"M-34,1 L-56,8 Q-46,44 {-waist - 2},66 L{-waist},{joint} Q0,{joint + 8} {waist},{joint} L{waist + 2},66 Q46,44 56,8 L34,1 Q34,52 0,53 Q-34,52 -34,1 Z"
-        strap = (
-            "M-34,1 L-56,8 Q-52,26 -56,42 L-28,42 Q-34,26 -34,1 Z",
-            "M34,1 L56,8 Q52,26 56,42 L28,42 Q34,26 34,1 Z",
-        )
-        out.append(_cloth(lay.d(front), paint, "twill"))
-        if fill.detail:
-            out.append(_path(lay.d(" ".join(strap)), paint, 1, ' class="part-straps"'))
-        out += [
-            _g(
-                "scoop",
-                _line(lay.d("M-34,1 Q-34,52 0,53 Q34,52 34,1"), 2.6),
-                _stitch(lay.d("M-38,3 Q-38,57 0,57 Q38,57 38,3"), fill.base),
-            ),
-            *[_stitch(d, fill.base) for d in lay.both(f"M-52,9 Q-42,46 {-waist + 2},70")],
-            *[_line(d, 1.7, "", seam) for d in lay.both(f"M-46,40 Q-32,66 -34,{joint + 1}")],
-            *[
-                _dim(d, 0.13)
-                for d in lay.both(
-                    f"M-46,40 Q-32,66 -34,{joint + 1} L-28,{joint + 2} Q-26,66 -46,40 Z"
-                )
-            ],
-            _highlight(lay.d("M-44,16 Q-40,36 -44,48 M-46,74 L-47,98"), 5, 0.22),
-        ]
-    out.append(
-        _g("waist-seam", _line(lay.d(f"M{-waist},{joint} Q0,{joint + 8} {waist},{joint}"), 2.4),
-           _stitch(lay.d(f"M{-waist + 1},{joint - 5} Q0,{joint + 3} {waist - 1},{joint - 5}"), fill.base))
-    )  # fmt: skip
-    return out
 
 
 # --------------------------------------------------------------------------

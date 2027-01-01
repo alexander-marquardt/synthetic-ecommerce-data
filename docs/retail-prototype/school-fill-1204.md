@@ -2,7 +2,8 @@
 
 The eight types of `kit_school` were small and flat. Each is now drawn as the garment alone, laid flat
 or folded, lit from the upper left over the weave of its cloth, on a ground shadow. The drawings are in
-`kit_textured_school.py`; `kit_school.py` still names the shapes and their params.
+`kit_textured_school.py`, the skirts and pinafores in `kit_school_skirts.py`, and the cloth they share in
+`kit_school_cloth.py`; `kit_school.py` still names the shapes and their params.
 
 | Type | Pack | Drawn as | Fill before | Fill now |
 | --- | --- | --- | --- | --- |
