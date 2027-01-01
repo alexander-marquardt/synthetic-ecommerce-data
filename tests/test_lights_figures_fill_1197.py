@@ -266,6 +266,52 @@ def test_a_toy_vehicle_runs_on_the_wheels_of_its_material():
     }
 
 
+def test_an_alloy_wheel_has_five_holes_a_wood_one_a_grain_ring_and_a_disk_neither():
+    marks = {"hole": 'fill="#4a4f57"', "grain": f'stroke="{kit_play_vehicles.GRAIN}"'}
+    shown, hubs = {}, {}
+    for kind in ("alloy", "wood", "disk"):
+        svg = "".join(kit_play_vehicles._wheel(200, 200, 100, "#abcdef", kind))
+        shown[kind] = {name: svg.count(mark) for name, mark in marks.items()}
+        hub = re.search(r'<path d="([^"]+)" fill="#abcdef"', svg)
+        assert hub, kind
+        box = sheet_extent.reach(
+            f'<svg xmlns="http://www.w3.org/2000/svg"><path d="{hub[1]}"/></svg>'
+        )
+        assert box is not None, kind
+        hubs[kind] = (box[2] - box[0]) / 2
+    assert shown == {
+        "alloy": {"hole": 5, "grain": 0},
+        "wood": {"hole": 0, "grain": 1},
+        "disk": {"hole": 0, "grain": 0},
+    }
+    assert hubs == pytest.approx({"alloy": 62, "wood": 66, "disk": 66}, abs=0.06)
+
+
+def test_a_racing_cars_number_ring_is_its_color_or_the_trim_on_a_cream_car():
+    """A cream ring would be lost on the cream roundel."""
+    rings = {}
+    for base in ("#c8312e", "#f4f1ea"):
+        svg = "".join(
+            kit_play_vehicles.racing_car(base, kit.Fill(base=base, accent="#123456"), None)
+        )
+        ring = [p for p in re.findall(r"<path[^>]*>", svg) if 'stroke-width="6"' in p]
+        assert ring, base
+        rings[base] = {c for p in ring for c in re.findall(r'stroke="(#[0-9a-f]{6})"', p)}
+    assert "#c8312e" in rings["#c8312e"] and "#123456" not in rings["#c8312e"]
+    assert "#123456" in rings["#f4f1ea"] and "#f4f1ea" not in rings["#f4f1ea"]
+
+
+def test_a_product_of_another_type_says_nothing_of_a_power_or_a_material():
+    rec = {
+        "product_type": "Soft Toy",
+        "title": "Plush Cat Soft Toy",
+        "drawing": {"shape": "cat"},
+        "attributes": [{"key": "material", "value": "Felt"}],
+    }
+    assert light_figure_looks.params(rec) == {}
+    assert light_figure_looks.params(rec | {"product_type": "Toy Figure"}) == {"material": "Felt"}
+
+
 @pytest.mark.parametrize(("ptype", "shape"), FEWEST)
 def test_every_picture_stays_on_the_sheet_and_clear_of_its_logo(ptype, shape):
     checked = 0
