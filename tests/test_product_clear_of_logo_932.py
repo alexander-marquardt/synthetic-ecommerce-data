@@ -41,8 +41,12 @@ def _free_rows(rec: dict) -> tuple[float, float]:
 
 def _product_rows(svg: str) -> tuple[float, float]:
     """The top and bottom of the product's box on the sheet."""
-    defs = svg[svg.index("<defs>") + 6 : svg.index("</defs>")] if "<defs>" in svg else ""
-    product = svg[svg.index('<g class="product"') : svg.index('<g class="brand">')]
+    start = svg.index('<g class="product"')
+    product = svg[start : svg.index('<g class="brand">')]
+    # The sheet's own, before the product: the product's stay in it, and a pack nests its copy's
+    # definitions in its own (#1204), so its first ``</defs>`` need not close its first ``<defs>``.
+    head = svg[:start]
+    defs = head[head.index("<defs>") + 6 : head.index("</defs>")] if "<defs>" in head else ""
     box = sheet_extent.reach(
         f'<svg xmlns="http://www.w3.org/2000/svg"><defs>{defs}</defs>{product}</svg>'
     )
