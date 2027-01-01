@@ -369,6 +369,8 @@ def test_a_mount_stands_on_the_base_its_position_names():
         "fins": 'fill="#4b525c"',
         "sticker": 'fill="#c8463a"',
         "reach": "scale(.91)",
+        "steel rod": "M232,222 L262,246 L170,318 L142,290 Z",
+        "motor lamp": 'fill="#4fd08a"',
     }
     shown = []
     for own in MAKES["phone cradle"]:
@@ -377,10 +379,10 @@ def test_a_mount_stands_on_the_base_its_position_names():
     assert shown == [
         {"vent blade"},
         {"slot blade"},
-        {"vent blade"},
+        {"vent blade", "motor lamp"},
         {"gel"},
         {"gel", "leaning cup"},
-        {"gel", "leaning cup", "reach"},
+        {"gel", "leaning cup", "reach", "steel rod"},
         {"fins"},
         {"vent blade"},
         {"vent blade"},
