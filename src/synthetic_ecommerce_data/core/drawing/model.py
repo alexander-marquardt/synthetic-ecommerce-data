@@ -14,16 +14,17 @@ from dataclasses import dataclass, field
 
 Point = tuple[float, float]
 
-#: How a shape is painted. ``part`` is the product's body: finish fill,
-#: material hatch, brand outline. ``plain`` is a secondary surface (a shank, an
-#: edge view): a paler fill, no hatch. ``hole`` is a bore or an arbor: the
-#: paper shows through. ``dark`` is a recess (a socket, a drive). ``line`` is
-#: line work only (flutes, thread crests). ``handle`` and ``grip`` take their
-#: color from the shape itself. ``break`` is a drafting break's zigzag, line work
-#: stroked at the outline's weight, solid; ``gap`` is the paper between a break's
-#: two zigzags, unoutlined, so a shank's cut end follows its zigzag (#822). ``gloss``
-#: and ``shade`` are light on the product: a translucent white or black overlay with
-#: no outline, laid over the shapes drawn before it (#1217).
+#: How a shape is painted. ``part`` is the product's body: its own ``fill`` (the
+#: record's color), else the finish fill; material hatch, brand outline. ``plain``
+#: is a secondary surface (a shank, an edge view): a paler fill, no hatch. ``hole``
+#: is a bore or an arbor: the paper shows through. ``dark`` is a recess (a socket, a
+#: drive). ``line`` is line work only (flutes, thread crests). ``handle`` and
+#: ``grip`` take their color from the shape itself. ``break`` is a drafting break's
+#: zigzag, line work stroked at the outline's weight, solid; ``gap`` is the paper
+#: between a break's two zigzags, unoutlined, so a shank's cut end follows its
+#: zigzag (#822). ``gloss`` and ``shade`` are light on the product: a translucent
+#: white or black overlay with no outline, laid over the shapes drawn before it
+#: (#1217).
 ROLES = (
     "part", "plain", "hole", "dark", "line", "handle", "grip", "break", "gap", "gloss", "shade",
 )  # fmt: skip

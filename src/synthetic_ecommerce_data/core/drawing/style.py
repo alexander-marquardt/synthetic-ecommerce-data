@@ -14,7 +14,8 @@ frame                  the brand (one of four frame treatments)
 figure angle           the product (one of its type's orientation set, :mod:`.product_look`)
 (ink, frame)           unique per brand, so the pair names the brand
 brand plate            the brand: its mark (motif + enclosure) and name
-part fill              the published finish; else the material's color
+part fill              the record's ``Color`` where the figure fills its part with it
+                       (#1577); else the published finish; else the material's color
 section hatch          the published material
 =====================  ==============================================
 

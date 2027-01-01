@@ -171,11 +171,38 @@ _NoDuplicateKeySafeLoader.add_constructor(
     _construct_mapping_no_duplicates,
 )
 
+#: The same refusal over libyaml's C scanner and parser (``CSafeLoader``), for a
+#: large machine-written file read whole (#17249): ``config_record/vocab_terms.yaml``
+#: (26.7 MB) took 36.9 s through the pure-Python parser and 10.9 s through this one.
+#: ``None`` where PyYAML was built without libyaml; :func:`_loader_class` then falls
+#: back to the pure-Python loader, which refuses the same keys, only slower.
+_NoDuplicateKeyCSafeLoader: type[Any] | None = None
+if getattr(yaml, "__with_libyaml__", False):
+
+    class _NoDuplicateKeyCSafeLoaderImpl(yaml.CSafeLoader):
+        """``CSafeLoader`` that refuses a mapping with a repeated key."""
+
+        prism_source: str | None = None
+
+    _NoDuplicateKeyCSafeLoaderImpl.add_constructor(
+        yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+        _construct_mapping_no_duplicates,
+    )
+    _NoDuplicateKeyCSafeLoader = _NoDuplicateKeyCSafeLoaderImpl
+
+
+def _loader_class(*, libyaml: bool) -> type[Any]:
+    """The strict loader to build: the C one when asked for and present (#17249)."""
+    if libyaml and _NoDuplicateKeyCSafeLoader is not None:
+        return _NoDuplicateKeyCSafeLoader
+    return _NoDuplicateKeySafeLoader
+
 
 def safe_load_strict(
     stream: str | bytes | IO[str] | IO[bytes],
     *,
     source: str | PathLike[str] | None = None,
+    libyaml: bool = False,
 ) -> Any:
     """``yaml.safe_load`` that REFUSES a duplicate mapping key.
 
@@ -189,13 +216,17 @@ def safe_load_strict(
             onto the refusal so the operator is told WHICH file to edit. Pass it
             whenever the caller knows; the ONE error format for every reader
             lives here rather than being re-assembled per call site.
+        libyaml: Parse with libyaml's C parser (#17249), about 3x faster on a
+            large file. Off by default: a hand-authored file is small, and the C
+            parser words a SYNTAX error differently (no source snippet). The
+            duplicate-key refusal and merge keys are the same either way.
 
     Drives the loader directly rather than through ``yaml.load(..., Loader=…)``
     — same construction ``safe_load`` performs, and it keeps the SAFE-by-
-    construction property legible at the call site (the only loader this module
-    can ever instantiate is the ``SafeLoader`` subclass above).
+    construction property legible at the call site (the only loaders this module
+    can ever instantiate are the ``SafeLoader`` and ``CSafeLoader`` subclasses above).
     """
-    loader = _NoDuplicateKeySafeLoader(stream)
+    loader = _loader_class(libyaml=libyaml)(stream)
     loader.prism_source = str(source) if source is not None else None
     try:
         return loader.get_single_data()
