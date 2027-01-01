@@ -41,6 +41,9 @@ attribute value, so a derived style that swaps the value is drawn true (gen#512)
 upright; a light, a cooler, goggles and a sled lie level (`orientations/outdoor_winter.py`,
 gen#849 and #1045). A capacity and a length are size axes (`size_axes.py`, gen#719).
 
+Snow trousers joined the Winter Sports family later, with the basic clothing of gen#1450:
+[basic-clothing-1450.md](basic-clothing-1450.md).
+
 **Breadth.** The scaled build draws more styles from each type by the three values its title
 shows. The department's rate is left as slice 2 set it: the ruling of 2026-11-16 holds department
 shares to loose guidance, and the rate moves no style of the ceiling build, where every template is

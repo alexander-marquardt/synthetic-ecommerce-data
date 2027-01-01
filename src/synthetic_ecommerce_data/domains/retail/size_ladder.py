@@ -63,7 +63,8 @@ __all__ = [
 #: skirt, men's pants, trousers, a dress and a shirt dress (#1189), and of a costume and a
 #: tablecloth (#1450), of the swimwear (#1200), and a potted tree's smallest height (#1559), and
 #: the smallest age size of a sleepsuit, a bodysuit, a snowsuit, a puddlesuit and an all-in-one
-#: (#1203).
+#: (#1203), and the smallest size of kids' underwear, snow trousers, a romper, a leotard,
+#: overalls, baby trousers and a girl's skirt (#1450).
 BOTTOMS: dict[str, float] = {
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
     "skirt": 0.86, "tracksuit": 0.86, "trousers": 0.86, "dress": 0.86, "shirt_dress": 0.86,
@@ -76,6 +77,8 @@ BOTTOMS: dict[str, float] = {
     "swimsuit": 0.88, "bikini_top": 0.88, "bikini_bottoms": 0.88, "swim_bottoms": 0.88,
     "tankini": 0.88, "swim_shorts": 0.88, "kids_swimsuit": 0.88, "cover_up": 0.88,
     "changing_robe": 0.88,
+    "kids_underwear": 0.86, "snow_trousers": 0.86, "romper": 0.86, "leotard": 0.86,
+    "overalls": 0.86, "baby_trousers": 0.86, "girls_skirt": 0.86,
     "knitting_needles": 0.86, "crochet_hook": 0.86,
     "air_fryer": 0.86, "bicycle": 0.74, "bookcase": 0.84, "cable": 0.86, "ceiling_fan": 0.86,
     "desk_fan": 0.86, "dining_table": 0.84, "kettle": 0.86, "laptop_sleeve": 0.86, "mirror": 0.84,
