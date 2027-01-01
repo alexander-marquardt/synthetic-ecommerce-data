@@ -41,12 +41,14 @@ GLOVES = {
     ("Workshop & safety", "Safety", "Hand protection", "Cut-resistant gloves"),
     ("Workshop & safety", "Safety", "Hand protection", "Insulated work gloves"),
 }
-#: The other retail paths filed twice (gen#602, gen#606, gen#808, gen#1521), by primary path.
+#: The other retail paths filed twice (gen#602, 606, 808, 1519, 1521), by primary path.
 EARLIER_PAIRS = {
     ("Gifts", "Mugs"),
     ("Womens", "Shoes", "Heels", "Court shoes"),
     ("Womens", "Shoes", "Formal shoes", "Court shoes"),
     ("Home", "Furniture", "Sofas"),
+    ("Mens", "Shoes", "Boots", "Safety boots"),
+    ("Womens", "Shoes", "Boots", "Safety boots"),
     ("Garden", "Garden tools", "Gardening gloves"),
 }
 #: The racket sports glasses of slice 2, filed at their own place and under Eyewear
