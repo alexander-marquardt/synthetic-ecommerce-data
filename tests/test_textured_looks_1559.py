@@ -55,7 +55,6 @@ KEPT = {
     ("Tee", "tshirt"): "fa994990ab8e1b402a059d97716bb43f38899b441228ea34950fa914e82d0ec5",
     ("Festive Bake", "cake"): "e6a4483a7f529e3509d5deb5d43c7834166313a06f2164e1382a5ee2222d6624",
     ("Jumper", "sweatshirt"): "6771ff635182fc96d65135c0a5e60b4373cf3cc356952d3dbe0703a7ad767430",
-    ("Foot Cream", "socks"): "17f05a117d9ed01782fc70291c952cb96ffaf21d40e843bebacf8d3c397cc30f",
     ("Skin Tint", "bottle"): "b040aba947615c3e2c5b979711ff755f6ccc6dfbf6e9f91429c7c4090d2a64c0",
     ("Body Lotion", "bottle"): "de78abe5b431870590d2024f46fa436c9ac729c4de91ff59368f11ddb2cdcce1",
     ("Trainers", "shoe"): "06901d3f1c1dd44837c419da12a080fe9ef651101d10aa5fab44c34ffec5ae62",

@@ -52,6 +52,7 @@ from synthetic_ecommerce_data.domains.retail import (
     size_systems,
     snack_packs,
     textured_looks,
+    treats_beauty_looks,
     type_registry,
 )
 from synthetic_ecommerce_data.domains.retail.audience import audience_of
@@ -256,7 +257,7 @@ def drawing_spec(rec: dict, sku: dict) -> dict:
     swatch = next((c for c in rec.get("color_options", ()) if c["color"] == sku.get("color")), None)
     spec = {"drawing": rec["drawing"], "swatch": swatch}
     own = {k: str(sku[k]) for k in rec["drawing"].get("params") or {} if k in sku}
-    own |= pack_copies.pile_count(rec, sku)
+    own |= pack_copies.pile_count(rec, sku) | treats_beauty_looks.params(rec)
     own |= lipstick_looks.params(rec) | pack_looks.params(rec) | chocolate_brands.params(rec)
     own |= snack_packs.params(rec) | textured_looks.params(rec)
     if own:
