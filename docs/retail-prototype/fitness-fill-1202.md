@@ -71,3 +71,6 @@ stitches, each shin guard's sleeve and cups, a blade's tape or ribs, a paddle fa
 and grain, a carbon bat's layers, and each bike's frame and bench's pad. Every form's highlight
 must lie on the product (on a bike or a bench, on one part), and the lines of a paddle's or a bat's
 face must end inside its outline.
+
+Slice 6 draws the sleeping bags, badminton sets, yoga blocks, foam rollers, helmets, footballs,
+tents, baseball gloves and swimming goggles: [helmets-camp-fill-1202](helmets-camp-fill-1202.md).
