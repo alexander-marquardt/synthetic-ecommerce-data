@@ -234,12 +234,21 @@ def test_kit_more_names_the_shapes_and_these_kits_draw_them() -> None:
 PINNED = Path(__file__).parent / "data" / "treats_beauty_drawings_1192.json"
 
 
+def _digest(shape: str, color: str, label: str | None, params: dict[str, str]) -> str:
+    """The digest of one form, or the error its kit draws it with."""
+    try:
+        svg = _drawn(shape, color, label, **params)
+    except (KeyError, TypeError, ValueError) as error:
+        return f"{shape} {params}: {error!r}"
+    return hashlib.sha256(svg.encode()).hexdigest()[:16]
+
+
 def test_each_drawing_is_the_one_that_was_looked_at() -> None:
     """A digest of every form. One that changes on purpose is looked at again, and then its digest
     is replaced with the one this test prints."""
     pinned = json.loads(PINNED.read_text("utf-8"))
     now = {
-        name: hashlib.sha256(_drawn(shape, color, label, **params).encode()).hexdigest()[:16]
+        name: _digest(shape, color, label, params)
         for name, (shape, color, label, params, _) in pinned.items()
     }
     assert len(set(now.values())) == len(pinned) >= 20

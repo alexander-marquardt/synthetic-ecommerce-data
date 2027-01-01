@@ -11,7 +11,6 @@ names a stone, a faceted drop hung from it. They are lit from the upper left, li
 from __future__ import annotations
 
 import math
-from itertools import pairwise
 
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
@@ -204,10 +203,10 @@ def _drop(cx: float, top: float, half: float, high: float, stone: str, paint: st
     edge = _shade(stone, 0.45)
     outer, mid, table = pear(1), pear(0.76), pear(0.46)
     out = [_path(_quad(*outer), stone, 2.4)]
-    for i, ((a, b), (c, d)) in enumerate(zip(pairwise([*outer, outer[0]]), pairwise([*mid, mid[0]]), strict=True)):
-        out.append(_path(_quad(a, b, d, c), tones[(5 * i) % 7], 0.9, ' class="facet"', edge))
-    for i, ((a, b), (c, d)) in enumerate(zip(pairwise([*mid, mid[0]]), pairwise([*table, table[0]]), strict=True)):
-        out.append(_path(_quad(a, b, d, c), tones[(3 * i + 2) % 7], 0.9, ' class="facet"', edge))
+    for ring, inner, step, first in ((outer, mid, 5, 0), (mid, table, 3, 2)):
+        for i in range(16):
+            j = (i + 1) % 16
+            out.append(_path(_quad(ring[i], ring[j], inner[j], inner[i]), tones[(step * i + first) % 7], 0.9, ' class="facet"', edge))
     whole = _quad(*outer)
     return [
         *out,

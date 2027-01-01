@@ -10,6 +10,8 @@ and in the crumb of the slice cut from it.
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW_DETAIL,
     Fill,
@@ -79,7 +81,7 @@ def _holly(x: float, y: float, length: float, turn: float) -> str:
 
     def half(side: int) -> str:
         d = "M0,0"
-        for (x0, y0), (x1, y1) in zip(edge, edge[1:], strict=False):
+        for (x0, y0), (x1, y1) in pairwise(edge):
             d += f" Q{(x0 + x1) / 2:.1f},{side * (min(y0, y1) + 0.18 * abs(y1 - y0)):.1f} {x1:.1f},{side * y1:.1f}"
         return d
 

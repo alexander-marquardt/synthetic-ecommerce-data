@@ -121,7 +121,7 @@ def _gerbera(x: float, y: float, r: float, paint: str, base: str, turn: float) -
     ])  # fmt: skip
 
 
-def _leaf(x: float, y: float, n: float, width: float, turn: float, color: str, glossy: bool = True) -> str:
+def _leaf(x: float, y: float, n: float, width: float, turn: float, color: str, glossy: bool) -> str:
     """One leaf from its stalk at (x, y), ``n`` long, its lower half shaded and its midrib drawn."""
     h = width / 1.5
     up = f"C{0.2 * n:.1f},{-h:.1f} {0.68 * n:.1f},{-h:.1f} {n:.1f},0"
@@ -288,7 +288,7 @@ def bouquet(
         '<radialGradient id="bloom-light" cx=".3" cy=".24" r=".85"><stop offset="0" stop-color="#ffffff" stop-opacity=".34"/>'
         '<stop offset=".4" stop-color="#ffffff" stop-opacity="0"/><stop offset=".58" stop-color="#000000" stop-opacity="0"/>'
         '<stop offset="1" stop-color="#000000" stop-opacity=".34"/></radialGradient>',
-        _shadow(200, 358, 150 if wrap == "gift box" else 80),
+        _shadow(200, 358, 80),
         *back,
         *_greens(foliage, leaves),
     ]  # fmt: skip
