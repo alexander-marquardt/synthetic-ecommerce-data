@@ -154,7 +154,10 @@ filling at least half of the figure area ([drawings](drawings.md#breadth-types-f
   category, and 74 by size (rugs, throws, beach towels, bath mats, kayaks, snowboards,
   fishing rods, Christmas trees, scarves and the like). `tests/test_tilt_guard_1101.py`
   checks a recorded slice of the built catalogue (a sofa, a mountain bike, a fridge, a
-  wardrobe and a glove): only the glove is turned. The guard also levels each product of
+  wardrobe and a glove): only the glove is turned.
+The guard also levels
+  the night lights and toy figures of `light_figure_looks.LOOKS`, which are drawn standing (#1197).
+The guard also levels each product of
   `boxed_looks.LOOKS`, which stands on its base (#1195).
 
   Tilt is opt-in in retail (#1101, slice 2). A shape that no `orientations/` module names is

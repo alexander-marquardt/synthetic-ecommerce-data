@@ -287,7 +287,9 @@ chocolate it is made of), the sharing bags a `chocolate_bag` (a stand-up bag, it
 buttons or bites in a window and spilled in front), hot chocolate a `hot_chocolate` (a
 lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolate_orange` (a
 ball of segments in its opened foil;
-[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); nuts, popcorn and coconut chips
+[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); costumes, masks, novelty
+headbands and fake mustaches are lit and drawn in the material each states
+([costume-texture-1550](retail-prototype/costume-texture-1550.md)); nuts, popcorn and coconut chips
 draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
 [nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); sewing pins, sewing needles,
 embroidery kits and fabric are lit and drawn in steel, felt, linen, floss and woven cloth
@@ -316,9 +318,9 @@ hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bag
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
 ([textured-looks-1559](retail-prototype/textured-looks-1559.md)), coiled belts, co-ord sets, outfit
 sets, packs of hangers and filled gift bags ([outfits-fill-1194](retail-prototype/outfits-fill-1194.md)), spirits, mead, olive oil, vinegar
-and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1196.md)),
-each product sold as a pouch
-([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), lunch boxes, boxed groceries, socket
+and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1196.md)), each product sold as a pouch
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), night lights, toy figures and toy
+vehicles ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)), lunch boxes, boxed groceries, socket
 sets and car organizers ([other-boxes-fill-1195](retail-prototype/other-boxes-fill-1195.md)), wall art, a painted canvas with a
 shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
