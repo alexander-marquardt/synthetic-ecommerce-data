@@ -14,15 +14,19 @@ from __future__ import annotations
 
 import math
 import random
+from html import escape
 
+from synthetic_ecommerce_data.domains.retail import kit
 from synthetic_ecommerce_data.domains.retail.kit import (
+    FONT,
+    INK,
     LW,
     LW_DETAIL,
     Fill,
-    _panel,
     _path,
     _shade,
     _tint,
+    _word,
     register,
 )
 from synthetic_ecommerce_data.domains.retail.kit_lunch import BASE, _dark, _ellipse, _gloss, _ground
@@ -62,6 +66,55 @@ def _fleck(x: float, y: float, rx: float, ry: float, color: str, turn: float) ->
 
 
 # -- pastry ----------------------------------------------------------------------------------------
+
+
+def label_rows(label: str, width: float, height: float) -> tuple[list[str], float]:
+    """``label`` in the one to three rows of whole words that print it largest in a box, and the
+    size of its letters. No row ends on "&"."""
+    words = label.split()
+    n = len(words)
+    cuts = [
+        (),
+        *((a,) for a in range(1, n)),
+        *((a, b) for a in range(1, n) for b in range(a + 1, n)),
+    ]
+    best: tuple[list[str], float] = ([label], 0.0)
+    for cut in cuts:
+        edges = (0, *cut, n)
+        rows = [" ".join(words[a:b]) for a, b in zip(edges, edges[1:], strict=False)]
+        if any(row.endswith("&") for row in rows):
+            continue
+        size = min(height / (1.08 * len(rows)), width / (0.7 * max(map(len, rows))))
+        if size >= best[1]:  # of two breaks at one size, the later keeps the flavor together
+            best = (rows, size)
+    return best
+
+
+def label_panel(x: float, y: float, w: float, h: float, label: str, most: float) -> list[str]:
+    """A white panel with the flavor and the product in rows of at most ``most``, the range name
+    under them and a band of the flavor's color."""
+    marks, cx = kit._MARKS, x + w / 2
+    low, rows_low = y + h - 5, y + h - 25
+    rows, size = label_rows(label, w - 10, rows_low - y - 4)
+    size = min(size, most)
+    top = (y + 4 + rows_low - size * 1.08 * len(rows)) / 2
+    out = [
+        f'<rect class="label" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="6" fill="#ffffff" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
+    ]
+    out += [
+        f'<text x="{cx:g}" y="{top + size * (0.9 + 1.08 * k):.1f}" font-family="{FONT}" font-weight="700" font-size="{size:.1f}" text-anchor="middle" fill="{INK}">{escape(row)}</text>'
+        for k, row in enumerate(rows)
+    ]
+    if line := marks.get("line"):
+        out.append(_word(line, cx, low - 12, w - 10, 11, "#5a5f66"))
+    if chips := marks.get("chips"):
+        colors = chips.split(",")
+        step = (w - 10) / len(colors)
+        out += [
+            f'<rect x="{x + 5 + k * step:.1f}" y="{low - 5:g}" width="{step:.1f}" height="6" fill="{c}" stroke="{INK}" stroke-width="1"/>'
+            for k, c in enumerate(colors)
+        ]
+    return out
 
 
 def _rolled(y: float, r: float, left: float, right: float, dough: str) -> list[str]:
@@ -144,7 +197,7 @@ def pastry_roll(paint: str, fill: Fill, label: str | None, flavor: str = "Puff P
         *out,
         _path(sleeve, paint, LW, ' class="sleeve"'),
         _dark(f"M{x0 - 5:g},{mid + r * 0.45:g} L{x1 + 5:g},{mid + r * 0.45:g} L{x1:g},{mid + r + 3:g} L{x0:g},{mid + r + 3:g} Z"),
-        *_panel(x0 + 12, mid - 30, x1 - x0 - 24, 60, label or "Pastry", 36),
+        *label_panel(x0 + 8, mid - 33, x1 - x0 - 16, 66, label or "Pastry", 36),
         _gloss(f"M{x0 + 6:g},{mid - r + 7:g} L{x1 - 12:g},{mid - r + 7:g}", 4),
         "</g>",
     ]  # fmt: skip
@@ -241,7 +294,7 @@ def filled_pasta_tray(paint: str, fill: Fill, label: str | None, flavor: str = "
     return [
         *out,
         _path(f"M{left:g},{foot:g} L{right:g},{foot:g} L{right:g},{BASE - 12:g} Q{right:g},{BASE:g} {right - 12:g},{BASE:g} L{left + 12:g},{BASE:g} Q{left:g},{BASE:g} {left:g},{BASE - 12:g} Z", paint, LW, ' class="band"'),
-        *_panel(84, foot + 12, 232, 64, label or "Filled Pasta", 38),
+        *label_panel(84, foot + 8, 232, 72, label or "Filled Pasta", 38),
         _dark(f"M{right - 30:g},{foot:g} L{right:g},{foot:g} L{right:g},{BASE - 12:g} Q{right:g},{BASE:g} {right - 12:g},{BASE:g} L{right - 36:g},{BASE:g} Z"),
         _gloss(f"M{left + 44:g},{top + 16:g} L{left + 16:g},{top + 62:g}", 7),
         _gloss(f"M{right - 18:g},{top + 30:g} L{right - 40:g},{top + 66:g}", 5),

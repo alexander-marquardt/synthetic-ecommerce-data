@@ -50,6 +50,24 @@ _ROWS = [
         "no cupboard kind carries a sentence of Open Food Facts",
         _ROOT,
     ),
+    Row(
+        "cupboard gaps: a creamer's label drops its noun",
+        "grocery_cupboard_families.py",
+        '"Vanilla Creamer"): "Vanilla Creamer"',
+        '"Vanilla Creamer"): "Vanilla"',
+        f"{_T} -k names_the_flavor",
+        "a label ends on the product's noun",
+        _ROOT,
+    ),
+    Row(
+        "cupboard gaps: a label stays on one row",
+        "kit_cupboard_chilled.py",
+        "    for cut in cuts:",
+        "    for cut in cuts[:1]:",
+        f"{_T} -k printed_whole",
+        "a label prints in letters a shopper can read",
+        _ROOT,
+    ),
 ]
 
 

@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import picture_fill_1129 as picture_fill  # noqa: E402
 
 from retail_ceiling import ceiling_build  # noqa: E402
-from synthetic_ecommerce_data.domains.retail import grocery, kit  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import grocery, kit, kit_cupboard_chilled  # noqa: E402
 
 #: A kind -> its path under Food & Drink and its shape.
 KINDS = {
@@ -52,7 +52,7 @@ PANEL = re.compile(
 ROW = re.compile(r'<text x="[^"]+" y="([\d.]+)"[^>]*? font-size="([\d.]+)"[^>]*>([^<]*)</text>')
 #: The smallest letters of a label, in units of the 400-unit sheet; the height of a capital and the
 #: width of an average letter, as shares of their size.
-READABLE, CAPITAL, LETTER = 14.0, 0.74, 0.62
+READABLE, CAPITAL, LETTER = 14.0, 0.74, 0.66
 
 
 @pytest.fixture(scope="module")
@@ -239,3 +239,13 @@ def test_no_kind_carries_the_range_words_found_in_open_food_facts(skus):
     mine = [r for r in grocery.build(skus) if r["product_type"] in KINDS]
     assert len(mine) == COUNT * len(KINDS)
     assert not [r["title"] for r in mine if "Homestyle Bake " in r["title"]]
+
+
+def test_a_label_breaks_where_it_prints_largest_and_keeps_its_flavor_together():
+    rows = kit_cupboard_chilled.label_rows
+    assert rows("Puff Pastry", 200, 30)[0] == ["Puff Pastry"]
+    assert rows("Medium Egg Noodles", 168, 37)[0] == ["Medium Egg", "Noodles"]
+    assert rows("Salmon & Dill Ravioli", 222, 43)[0] == ["Salmon & Dill", "Ravioli"]
+    assert rows("Maple Barbecue Sauce", 110, 78)[0] == ["Maple", "Barbecue", "Sauce"]
+    assert rows("Maple & Vanilla Syrup", 110, 78)[0] == ["Maple", "& Vanilla", "Syrup"]
+    assert rows("Marshmallows", 84, 40) == (["Marshmallows"], pytest.approx(10))

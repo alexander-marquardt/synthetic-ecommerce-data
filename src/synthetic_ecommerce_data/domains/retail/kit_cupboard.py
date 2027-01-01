@@ -30,14 +30,13 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     LW_DETAIL,
     Fill,
     _mix,
-    _panel,
     _path,
     _shade,
     _tint,
     register,
 )
 from synthetic_ecommerce_data.domains.retail.kit_cold_drinks import _garnish
-from synthetic_ecommerce_data.domains.retail.kit_cupboard_chilled import CHILLED_LOOKS
+from synthetic_ecommerce_data.domains.retail.kit_cupboard_chilled import CHILLED_LOOKS, label_panel
 from synthetic_ecommerce_data.domains.retail.kit_lunch import BASE, _dark, _ellipse, _gloss, _ground
 
 #: A shape -> a flavor -> what its picture shows.
@@ -265,7 +264,7 @@ def _label(cx: float, half: float, top: float, low: float, paint: str, word: str
     """The printed band with its white panel; the panel spans the band but for a margin."""
     return [
         _wrap(cx, half, top, low, paint),
-        *_panel(cx - half + 5, top + 17, 2 * half - 10, low - top - 24, word, 29),
+        *label_panel(cx - half + 4, top + 14, 2 * half - 8, low - top - 18, word, 27),
     ]
 
 
@@ -416,7 +415,7 @@ def noodle_pack(paint: str, fill: Fill, label: str | None, flavor: str = "Medium
     ware = "#2f4a5a"
     return [
         *out,
-        *_panel(left + 16, top + 24, right - left - 32, 62, label or "Noodles", 40),
+        *label_panel(left + 16, top + 20, right - left - 32, 66, label or "Noodles", 40),
         _dark(f"M{right - 30:g},{top + 14:g} L{right:g},{top + 14:g} L{right + 4:g},{top + 90:g} L{right:g},{BASE:g} L{right - 30:g},{BASE:g} Q{right - 18:g},{(top + BASE) / 2:g} {right - 30:g},{top + 14:g} Z"),
         _gloss(f"M{left + 8:g},{top + 30:g} L{left + 6:g},{BASE - 40:g}", 5),
         _path(dish, ware, LW, ' class="bowl"'),
@@ -499,7 +498,7 @@ def sprinkle_jar(paint: str, fill: Fill, label: str | None, flavor: str = "Rainb
         y, row = y + apart * 0.82, row + 1
     mid = (top + BASE) / 2 + 8
     out += [
-        *_label(cx, a, mid - 48, mid + 44, paint, label or "Sprinkles"),
+        *_label(cx, a, mid - 54, mid + 50, paint, label or "Sprinkles"),
         _side(cx, a, top, BASE - 14),
         _gloss(f"M{cx - a + 12:g},{top + 12:g} L{cx - a + 12:g},{mid - 54:g}", 6),
         _gloss(f"M{cx - a + 12:g},{mid + 66:g} L{cx - a + 14:g},{BASE - 20:g}", 6),
@@ -564,7 +563,7 @@ def creamer_bottle(paint: str, fill: Fill, label: str | None, flavor: str = "Ori
         '<g class="cupboard">',
         _path(body, paint, LW, ' class="bottle"'),
         _path(splash, cream, 1.5, ' class="cream"', _shade(cream, 0.35)),
-        *_panel(cx - a * 0.84, top + high * 0.5, a * 1.68, 70, label or "Creamer", 32),
+        *label_panel(cx - a * 0.86, top + high * 0.47, a * 1.72, 86, label or "Creamer", 32),
         _side(cx, a * 0.92, top + high * 0.28, BASE - 12),
         _path(f"M{cx - a * 0.5:g},{top - 26:g} Q{cx:g},{top - 36:g} {cx + a * 0.5:g},{top - 26:g} L{cx + a * 0.52:g},{top + 8:g} L{cx - a * 0.52:g},{top + 8:g} Z", "#f4f5f4", LW, ' class="cap"'),
         _stroke(f"M{cx - a * 0.48:g},{top - 10:g} L{cx + a * 0.48:g},{top - 10:g}", "#aab0b2", 2.5),
