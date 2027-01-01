@@ -14,18 +14,18 @@ shape           draws                                            params
 ==============  ===============================================  =========================
 bouquet         paper cone, ``stems`` rose heads in the fill     stems (5-9), foliage, wrap
 socks           one pair, or a fanned pack under a count band    pairs
-bed_frame       a bed from its foot: headboard, duvet, base      head
-watch           round case, dial, two strap halves               strap (mesh, link)
+bed_frame       a made bed from its foot (``kit_beds``)          head, size, finish
+watch           a watch from the front (``kit_watches``)         strap (mesh, link), dial
 earrings        a pair on a backing card                         kind (stud, hoop), stone
 compact         a powder: hinged compact or loose-powder pot     form (pressed, loose)
 cardigan        :func:`kit_garments.top` as a buttoned cardigan  neckline, sleeve
-bodysuit        a sleeveless top with a popper-fastened brief    neckline, sleeve
+bodysuit        laid flat, poppers below (``kit_bodysuits``)     neckline, sleeve, fabric
 wallet          a leather gift set laid in its box               pieces
-keyring         split ring, link and a stitched leather fob      ring
-trophy          a two-handled cup on a stem, plinth and plate    plinth
-charging_pad    a flat disc with a metal rim and a cable         surface
+keyring         a keyring or a key clip (``kit_keyrings``)       kind, ring
+trophy          an engraved cup on a plinth (``kit_watches``)    plinth
+charging_pad    a rimmed disc and its cable (``kit_watches``)    surface
 chairbed        an armchair, its foam mattress pulled out        --
-mattress        a deep sprung mattress with a quilted top        depth
+mattress        a quilted mattress (``kit_beds``)                depth, size, make
 potted_tree     a leafy small tree in a pot or a hessian wrap     leaves, wrap
 pudding         a dome pudding with brandy butter and holly      --
 panettone       a tall domed loaf in a paper case                --
@@ -38,9 +38,13 @@ Every params value is a string, as a style row's ``params`` carry it.
 
 from __future__ import annotations
 
-import math
-
-from synthetic_ecommerce_data.domains.retail import kit_textured
+from synthetic_ecommerce_data.domains.retail import (
+    kit_beds,
+    kit_bodysuits,
+    kit_keyrings,
+    kit_textured,
+    kit_watches,
+)
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -228,54 +232,14 @@ def cardigan(paint: str, fill: Fill, label: str | None, neckline: str = "v_neck"
     return top(paint, fill, label, neckline=neckline, sleeve=sleeve, kind="cardigan")
 
 
-def bodysuit(paint: str, fill: Fill, label: str | None, neckline: str = "square", sleeve: str = "sleeveless") -> list[str]:
-    """A bodysuit: the top's body above a brief cut high at the leg, poppers at the crotch."""
-    brief = "M128,286 L272,286 Q236,300 222,348 L178,348 Q164,300 128,286 Z"
-    return [
-        _path(brief, paint),
-        _line("M136,292 Q166,304 180,340 M264,292 Q234,304 220,340", 1.2, ' stroke-dasharray="4 3"'),
-        *[_circle(x, 340, 3.2, _tint(fill.accent, 0.2), 1.2) for x in (192, 200, 208)],
-        f'<g transform="translate(40 8) scale(0.8)">{"".join(top(paint, fill, label, neckline=neckline, sleeve=sleeve))}</g>',
-    ]
+def bodysuit(paint: str, fill: Fill, label: str | None, neckline: str = "square", sleeve: str = "sleeveless", fabric: str = "cotton") -> list[str]:
+    """A bodysuit laid flat in its ``fabric``, with poppers at its gusset (:mod:`kit_bodysuits`)."""
+    return kit_bodysuits.bodysuit(paint, fill, neckline, sleeve, fabric)
 
 
-def watch(paint: str, fill: Fill, label: str | None, strap: str = "mesh") -> list[str]:
-    """A wristwatch in the record's metal: round case and crown, a dial, a ``mesh`` or ``link`` strap."""
-    upper, lower = "M172,36 L228,36 L234,150 L166,150 Z", "M166,250 L234,250 L228,364 L172,364 Z"
-    if strap == "mesh":
-        texture = _line(
-            " ".join(f"M{168 + (y - 36) * 0.05:.1f},{y} L{232 - (y - 36) * 0.05:.1f},{y}" for y in range(42, 150, 6))
-            + " "
-            + " ".join(f"M{168 + (y - 250) * 0.05:.1f},{y} L{232 - (y - 250) * 0.05:.1f},{y}" for y in range(256, 360, 6)),
-            0.8,
-            ' stroke-opacity=".45"',
-        )
-    elif strap == "link":
-        texture = _line(
-            " ".join(f"M168,{y} L232,{y}" for y in (*range(54, 150, 18), *range(268, 364, 18)))
-            + " M188,36 L188,150 M212,36 L212,150 M188,250 L188,364 M212,250 L212,364",
-            1.4,
-        )
-    else:
-        raise ValueError(f"unknown strap {strap!r}; mesh or link")
-    ticks = []
-    for k in range(12):
-        a = math.radians(k * 30)
-        r0 = 42 if k % 3 else 36
-        ticks.append(f"M{200 + r0 * math.sin(a):.1f},{200 - r0 * math.cos(a):.1f} L{200 + 48 * math.sin(a):.1f},{200 - 48 * math.cos(a):.1f}")
-    return [
-        _path(upper, paint),
-        _path(lower, paint),
-        texture,
-        _path("M176,330 L224,330 L223,346 L177,346 Z", _shade(fill.base, 0.15), LW_DETAIL),
-        _path("M266,190 L280,190 L280,210 L266,210 Z", paint, LW_DETAIL),
-        _circle(200, 200, 68, paint),
-        _circle(200, 200, 56, "#fbf8f2", LW_DETAIL),
-        _line(" ".join(ticks), 1.8),
-        _line("M200,200 L200,166 M200,200 L230,214", 3.2),
-        _circle(200, 200, 4, INK, 1),
-        _highlight("M148,168 Q160,144 186,136", 5, 0.5),
-    ]
+def watch(paint: str, fill: Fill, label: str | None, strap: str = "mesh", dial: str = "slim") -> list[str]:
+    """A wristwatch in the record's metal: its ``dial`` under glass, on a ``mesh`` or ``link`` strap (:mod:`kit_watches`)."""
+    return kit_watches.watch(fill, strap, dial)
 
 
 def earrings(paint: str, fill: Fill, label: str | None, kind: str = "stud", stone: str | None = None) -> list[str]:
@@ -385,143 +349,30 @@ def wallet(paint: str, fill: Fill, label: str | None, pieces: str = "wallet+card
     ]
 
 
-def keyring(paint: str, fill: Fill, label: str | None, ring: str = BRASS) -> list[str]:
-    """A keyring: a split ring and link in ``ring`` metal, a stitched leather fob in the record's fill."""
-    fob = "M156,176 L244,176 L244,300 Q244,344 200,354 Q156,344 156,300 Z"
-    return [
-        *_ring(200, 92, 42, ring, 7),
-        _line("M232,64 Q240,72 242,82", 1.4),
-        f'<rect x="190" y="130" width="20" height="42" rx="8" fill="none" stroke="{INK}" stroke-width="7"/>',
-        f'<rect x="190" y="130" width="20" height="42" rx="8" fill="none" stroke="{ring}" stroke-width="4"/>',
-        _path(fob, paint),
-        _line("M166,186 L234,186 L234,298 Q234,334 200,342 Q166,334 166,298 Z", 1.0, ' stroke-dasharray="4 3" stroke-opacity=".6"'),
-        _circle(200, 196, 8, ring, 1.6),
-        _highlight("M170,214 L170,296", 4, 0.35),
-        *(_panel(160, 360, 80, 28, label, 16) if label else []),
-    ]
+def keyring(paint: str, fill: Fill, label: str | None, kind: str = "fob", ring: str = BRASS) -> list[str]:
+    """A charm or a fob on a split ring, or a key clip: what ``kind`` names (:mod:`kit_keyrings`)."""
+    if kind in kit_keyrings.CLIPS:
+        return kit_keyrings.key_clip(fill, kind)
+    return kit_keyrings.keyring(fill, kind, ring)
 
 
 def trophy(paint: str, fill: Fill, label: str | None, plinth: str = "#3b2a20") -> list[str]:
-    """A two-handled trophy cup in the record's fill on a stem, a ``plinth`` block and its engraving plate."""
-    bowl = "M128,92 L272,92 Q272,196 200,214 Q128,196 128,92 Z"
-    return [
-        _line("M130,108 Q78,108 86,154 Q94,188 146,180", 9),
-        _line("M270,108 Q322,108 314,154 Q306,188 254,180", 9),
-        _path(bowl, paint),
-        _path("M188,212 L212,212 L210,266 L190,266 Z", paint),
-        _path("M160,266 L240,266 L250,286 L150,286 Z", paint),
-        f'<rect x="134" y="286" width="132" height="70" rx="4" fill="{plinth}" stroke="{INK}" stroke-width="{LW}"/>',
-        f'<rect x="156" y="304" width="88" height="34" rx="3" fill="#d9c27a" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
-        _highlight("M150,108 Q152,170 190,198", 6, 0.45),
-        *(_panel(150, 364, 100, 28, label, 16) if label else []),
-    ]
+    """An engraved two-handled cup on a ``plinth`` of polished wood (:mod:`kit_watches`)."""
+    return kit_watches.cup(fill, plinth)
 
 
 # --------------------------------------------------------------------------
 # Home and electricals
 # --------------------------------------------------------------------------
 
-_HEADS = ("shaker", "panel", "spindle", "upholstered", "ottoman", "sleigh")
+def bed_frame(paint: str, fill: Fill, label: str | None, head: str = "shaker", size: str = "double", finish: str = "natural") -> list[str]:
+    """A made bed seen from its foot: a ``head`` headboard in ``finish``, as wide as its ``size`` (:mod:`kit_beds`)."""
+    return kit_beds.bed(fill, head, size, finish)
 
 
-def _headboard(head: str, paint: str, fill: Fill) -> list[str]:
-    if head == "shaker":
-        slats = [_path(f"M{x - 7:.1f},96 L{x + 7:.1f},96 L{x + 7:.1f},236 L{x - 7:.1f},236 Z", paint, LW_DETAIL) for x in _spread(5, 136, 264)]
-        return [
-            *slats,
-            _path("M92,70 L308,70 L308,96 L92,96 Z", paint),
-            _path("M92,64 L112,64 L112,240 L92,240 Z M288,64 L308,64 L308,240 L288,240 Z", paint),
-        ]
-    if head == "panel":
-        insets = [f"M{x},{92} L{x + 52},{92} L{x + 52},{196} L{x},{196} Z" for x in (112, 174, 236)]
-        return [
-            _path("M92,64 L308,64 L308,240 L92,240 Z", paint),
-            *[_path(d, paint, LW_DETAIL) for d in insets],
-            *[_dark(d, 0.14) for d in insets],
-            _path("M84,56 L316,56 L316,68 L84,68 Z", paint, LW_DETAIL),
-        ]
-    if head == "spindle":
-        bars = " ".join(f"M{x:.1f},92 L{x:.1f},236" for x in _spread(9, 122, 278))
-        return [
-            _line(bars, 9, stroke=INK),
-            _line(bars, 5, stroke=paint),
-            _path("M96,84 L304,84 L304,94 L96,94 Z M96,196 L304,196 L304,206 L96,206 Z", paint, LW_DETAIL),
-            _path("M92,72 L106,72 L106,240 L92,240 Z M294,72 L308,72 L308,240 L294,240 Z", paint, LW_DETAIL),
-            _circle(99, 64, 10, paint, LW_DETAIL),
-            _circle(301, 64, 10, paint, LW_DETAIL),
-        ]
-    if head == "sleigh":
-        return [_path("M100,240 L100,96 Q100,66 70,64 Q52,64 56,80 Q62,92 84,86 L84,86 Q120,76 200,76 Q280,76 316,86 Q338,92 344,80 Q348,64 330,64 Q300,66 300,96 L300,240 Z", paint)]
-    # upholstered, ottoman: a padded, buttoned headboard
-    buttons = [(x, y) for y in (100, 132, 164) for x in _spread(5, 124, 276)]
-    return [
-        _path("M92,240 L92,104 Q92,68 128,68 L272,68 Q308,68 308,104 L308,240 Z", paint),
-        *[_circle(x, y, 3.4, _shade(fill.base, 0.3), 1) for x, y in buttons],
-        _line("M100,108 Q100,76 130,76 L270,76 Q300,76 300,108", 1.0, ' stroke-dasharray="4 3" stroke-opacity=".6"'),
-    ]
-
-
-def bed_frame(paint: str, fill: Fill, label: str | None, head: str = "shaker") -> list[str]:
-    """A bed seen from its foot: a ``head`` headboard and the base in the record's fill, pillows and duvet in white.
-
-    ``head`` is one of shaker, panel, spindle, upholstered, ottoman (a deep
-    lift-up storage base) or sleigh (scrolled head and foot boards).
-    """
-    if head not in _HEADS:
-        raise ValueError(f"unknown head {head!r}; one of {_HEADS}")
-    out = _headboard(head, paint, fill)
-    out += [
-        _path("M110,182 Q108,172 120,172 L190,172 Q200,172 198,184 L196,214 L112,214 Z", "#ffffff", LW_DETAIL),
-        _path("M202,184 Q200,172 210,172 L280,172 Q292,172 290,182 L288,214 L204,214 Z", "#ffffff", LW_DETAIL),
-        _path("M98,206 L302,206 L332,262 L68,262 Z", LINEN),
-        _line("M90,222 L310,222", 1.2, ' stroke-opacity=".5"'),
-        _path("M68,262 L332,262 L332,290 L68,290 Z", _shade(LINEN, 0.05), LW_DETAIL),
-    ]
-    if head == "ottoman":
-        out += [
-            _path("M60,288 L340,288 L340,340 L60,340 Z", paint),
-            _line("M62,302 L338,302", 1.4),
-            _path("M188,312 L212,312 L212,326 L188,326 Z", _shade(fill.base, 0.3), 1.2),
-        ]
-    elif head == "sleigh":
-        out.append(_path("M70,262 Q54,262 54,248 Q54,234 70,234 Q86,236 86,252 L314,252 Q314,236 330,234 Q346,234 346,248 Q346,262 330,262 L330,342 L70,342 Z", paint))
-    else:
-        legs = "M70,320 L88,320 L86,346 L72,346 Z M312,320 L330,320 L328,346 L314,346 Z"
-        out += [_path("M62,288 L338,288 L338,322 L62,322 Z", paint), _path(legs, paint, LW_DETAIL)]
-        if head == "upholstered":
-            out.append(_line("M66,294 L334,294", 1.0, ' stroke-dasharray="4 3" stroke-opacity=".6"'))
-        if head == "spindle":
-            bars = " ".join(f"M{x:.1f},262 L{x:.1f},318" for x in _spread(11, 92, 308))
-            out += [
-                _line(bars, 8, stroke=INK),
-                _line(bars, 4, stroke=paint),
-                _path("M66,256 L334,256 L334,266 L66,266 Z", paint, LW_DETAIL),
-                _circle(66, 250, 9, paint, LW_DETAIL),
-                _circle(334, 250, 9, paint, LW_DETAIL),
-            ]
-    return out
-
-
-def mattress(paint: str, fill: Fill, label: str | None, depth: str = "25cm") -> list[str]:
-    """A deep sprung mattress: quilted top, a border with handles and vents, its ``depth`` dimensioned."""
-    top_face = "M100,120 L340,120 L304,200 L60,200 Z"
-    front = "M60,200 L304,200 L304,300 L60,300 Z"
-    side = "M304,200 L340,120 L340,220 L304,300 Z"
-    tufts = [(x + (y - 120) * -0.45, y) for y in (140, 160, 180) for x in (124, 164, 204, 244, 284, 324) if x + (y - 120) * -0.45 < 330]
-    return [
-        _path(top_face, paint),
-        _line("M120,128 L82,192 M168,128 L130,192 M216,128 L178,192 M264,128 L226,192 M312,128 L274,192", 1.0, ' stroke-opacity=".35"'),
-        *[_circle(x, y, 2.6, _shade(fill.base, 0.25), 0.8) for x, y in tufts],
-        _path(front, paint),
-        _dark(front, 0.08),
-        _path(side, paint),
-        _dark(side, 0.22),
-        _line("M64,210 L300,210 M64,290 L300,290", 1.2, ' stroke-dasharray="5 3"'),
-        _path("M120,240 L170,240 L170,254 L120,254 Z M194,240 L244,240 L244,254 L194,254 Z", _shade(fill.base, 0.15), 1.2),
-        *[_circle(x, 272, 4, "#ffffff", 1.2) for x in (90, 280)],
-        _line("M40,200 L40,300 M34,200 L46,200 M34,300 L46,300", 1.4),
-        f'<text x="40" y="324" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="{INK}">{depth}</text>',
-    ]
+def mattress(paint: str, fill: Fill, label: str | None, depth: str = "25cm", size: str = "double", make: str = "pocket") -> list[str]:
+    """A deep mattress, its ``depth`` to scale, quilted for its ``make`` and as wide as its ``size`` (:mod:`kit_beds`)."""
+    return kit_beds.slab(fill, depth, size, make)
 
 
 def chairbed(paint: str, fill: Fill, label: str | None) -> list[str]:
@@ -556,19 +407,8 @@ def chairbed(paint: str, fill: Fill, label: str | None) -> list[str]:
 
 
 def charging_pad(paint: str, fill: Fill, label: str | None, surface: str = "#3b3f46") -> list[str]:
-    """A slim wireless charging pad: a disc on a metal rim in the record's fill, its cable curling off."""
-    return [
-        _line("M318,206 C368,214 364,292 302,302 C252,312 244,340 272,352", 9, stroke=INK),
-        _line("M318,206 C368,214 364,292 302,302 C252,312 244,340 272,352", 5, stroke="#e9e9ea"),
-        _path("M262,346 L286,346 L286,362 L262,362 Z", "#d0d3d8", LW_DETAIL),
-        _path("M70,196 L70,220 A130,52 0 0 0 330,220 L330,196 Z", paint),
-        f'<ellipse cx="200" cy="196" rx="130" ry="52" fill="{paint}" stroke="{INK}" stroke-width="{LW}"/>',
-        f'<ellipse cx="200" cy="194" rx="118" ry="45" fill="{surface}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
-        *[f'<ellipse cx="200" cy="194" rx="{rx}" ry="{rx * 0.38:.1f}" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="1.4"/>' for rx in (36, 56, 76)],
-        _path("M204,176 L190,198 L202,198 L196,214 L212,190 L200,190 Z", "#ffffff", 1),
-        _circle(200, 254, 3, "#7fe0a0", 1),
-        _highlight("M96,212 Q130,244 190,250", 4, 0.5),
-    ]
+    """A slim wireless charging pad: a metal rim round a soft ``surface``, and its cable (:mod:`kit_watches`)."""
+    return kit_watches.charger(fill, surface)
 
 
 register(
