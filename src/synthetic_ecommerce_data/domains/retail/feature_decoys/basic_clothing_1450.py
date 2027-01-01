@@ -10,11 +10,16 @@ kinds are ones the tables already hold.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import TypeVar
+
+_Row = TypeVar("_Row")
+
 # DY numbers 9637 and 9638: after outdoor_winter_959's 9621 to 9636.
 _FIRST = 9637
 
 
-def word_rows(d):
+def word_rows(d: Callable[..., _Row]) -> tuple[_Row, ...]:
     rows = (
         # kind, title, description, color, query, noun, cross, target
         (
