@@ -133,7 +133,7 @@ def test_a_desks_color_says_what_it_is_made_of() -> None:
 def test_a_desk_has_exactly_its_drawers_and_only_a_corner_desk_a_return() -> None:
     for outline in ("rectangular", "l_shaped"):
         for width in ("90", "180"):
-            for drawers in "01234":
+            for drawers in ("0", "1", "2", "3", "4"):
                 svg = _draw("built desk", outline=outline, width=width, drawers=drawers)
                 assert svg.count('class="drawer"') == int(drawers)
                 assert svg.count('class="return"') == (outline == "l_shaped")
@@ -195,6 +195,8 @@ def test_a_record_is_drawn_from_what_it_states() -> None:
     }  # fmt: skip
     both = _rec("Cushion", "cushion", "A Cushion", fabric="Linen", material="Velvet")
     assert read(both) == {"look": "plump cushion", "fabric": "linen"}
+    made = _rec("Cushion", "cushion", "A Cushion", material="Velvet")
+    assert read(made) == {"look": "plump cushion", "fabric": "velvet"}
     said = "A cotton cushion printed with the words 'tool kit' and a joke."
     assert read(_rec("Cushion", "cushion", "Tool Kit Garage Cushion", said, material="Cotton")) == {
         "look": "plump cushion", "fabric": "cotton", "words": "tool kit",

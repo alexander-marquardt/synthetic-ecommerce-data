@@ -47,7 +47,7 @@ TOP, LEG, RAIL, PEDESTAL, GAP = 4.0, 6.0, 8.0, 46.0, 4.0
 LONG = 150.0
 
 
-@dataclass(frozen=True)
+@dataclass
 class View:
     """Where a point of the desk, in centimeters (across, back from the front edge, up), is drawn."""
 
@@ -77,7 +77,7 @@ def view(width: float, height: float, depth: float, reach: float = 0.0) -> View:
     return View(scale, left + scale * right * reach, floor - scale * up * reach, right, up)
 
 
-@dataclass(frozen=True)
+@dataclass
 class Maker:
     """Draws a desk's boards in one color and material, seen as ``view`` sees them."""
 
@@ -86,10 +86,10 @@ class Maker:
     #: How high the underside of the desk's top lies.
     top: float
 
-    def finish(self, x: float, y: float, w: float, h: float, seed: int, upright: bool) -> list[str]:
+    def finish(self, x: float, y: float, w: float, h: float, seed: int) -> list[str]:
         """What the material shows on a board: a timber's grain, a metal's brushing, or nothing."""
         if self.paint in TIMBERS:
-            return [(wood.upright_grain if upright else wood.grain)(x, y, w, h, self.paint, seed)]
+            return [(wood.upright_grain if h > w else wood.grain)(x, y, w, h, self.paint, seed)]
         if self.paint in METALS:
             rows = " ".join(f"M{x + 2:.1f},{y + k:.1f} L{x + w - 2:.1f},{y + k:.1f}" for k in range(3, int(h) - 1, 4))
             return [_line(rows, 1.2, ' class="brushed" stroke-opacity=".3"', "#ffffff")]
@@ -98,10 +98,9 @@ class Maker:
     def front(self, x0: float, x1: float, z0: float, z1: float, back: float = 0.0, seed: int = 0, dark: float = 0.0, cls: str = "") -> list[str]:
         """A board that faces the viewer."""
         (a, b), (c, d) = self.view.at(x0, back, z1), self.view.at(x1, back, z0)
-        upright = d - b > c - a
         return [
             _rect(a, b, c - a, d - b, _shade(self.paint, dark) if dark else self.paint, LW_DETAIL, rx=1.5, cls=cls),
-            *self.finish(a, b, c - a, d - b, seed, upright),
+            *self.finish(a, b, c - a, d - b, seed),
             wood.sheen(a, b, c - a, d - b, 1.5),
         ]
 
@@ -165,7 +164,7 @@ def _drawers(make: Maker, x0: float, x1: float, z0: float, z1: float, count: int
         front = wood.panel(x, y, w, h, make.paint, "drawer", seed=seed + k)
         out += [part for part in front if make.paint in TIMBERS or 'class="grain"' not in part]
         if make.paint in METALS:
-            out += make.finish(x + 3, y + 2, w - 6, h - 4, k, False)
+            out += make.finish(x + 3, y + 2, w - 6, h - 4, k)
         out += wood.handle(x + w / 2, y + h / 2, min(46, w * 0.5))
     return out
 

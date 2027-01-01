@@ -96,6 +96,8 @@ CORPUS_FIGURES = {
     ),
     # The same painted share (gen#1372): champagne's 15.7% rounds to that sharing rate too.
     "docs/retail-prototype/home-furniture-fill-1372.md": (
+        # gen#1418's desks and cushions moved that rate to the fortified wine's 15.5%.
+        "| Fortified Wine | 100 | 15.5%, 17.6%, flat | 15.5%, 17.6% |",
         "| Champagne | 36 | 15.7%, 17.2% | 15.7%, 17.2% |",
     ),
     # A count of the industrial catalogue; the grocery styles that share a picture are four too.

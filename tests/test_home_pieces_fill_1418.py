@@ -28,11 +28,13 @@ FEWEST = {("Desk", "desk"): 950, ("Cushion", "cushion"): 185, ("Changing Mat", "
 
 @functools.cache
 def _records(ptype: str, shape: str) -> tuple[dict, ...]:
-    return tuple(
+    found = tuple(
         r
         for r in scale.templates()
         if r["product_type"] == ptype and r["drawing"]["shape"] == shape
     )
+    assert found, f"the templates hold no {ptype}"
+    return found
 
 
 def _long(rec: dict) -> bool:
@@ -51,6 +53,7 @@ def test_every_sku_is_textured_and_fills_half_the_product_area(ptype: str, shape
     measured: dict[bytes, pf.Measure] = {}
     for rec in _records(ptype, shape):
         floor = LONG_FLOOR if _long(rec) else FLOOR
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             svg = image_release.render(rec, sku, styled=False)
             got = measured.get(svg) or measured.setdefault(svg, pf.measure(svg, pf.TURN_AREA))
@@ -76,6 +79,7 @@ def test_every_picture_stays_on_the_sheet_and_shows_its_color(ptype: str, shape:
     checked = 0
     for rec in _records(ptype, shape):
         colors = {c["color"]: c["hex"] for c in rec["color_options"]}
+        assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
             svg = image_release.render(rec, sku, styled=False).decode()
             assert sheet_extent.overrun(svg) == 0, rec["title"]
