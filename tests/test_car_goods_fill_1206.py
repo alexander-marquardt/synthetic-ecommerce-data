@@ -10,6 +10,7 @@ from __future__ import annotations
 import collections
 import functools
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -18,7 +19,18 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    car_goods_looks,
+    house_styles,
+    image_release,
+    kit,
+    kit_car_cabin,
+    kit_car_goods,
+    pack_copies,
+    scale,
+    sheet_extent,
+    textured_looks,
+)
 
 FLOOR = 0.50
 #: (product type, shape) -> the (products, SKUs) its built templates hold at least, so an emptied
@@ -87,3 +99,262 @@ def test_another_fluid_sold_in_the_jug_keeps_its_pictures(ptype):
         for sku in rec["skus"]:
             digest.update(image_release.render(rec, sku, styled=False))
     assert digest.hexdigest()[:40] == KEPT[ptype]
+
+
+def _draw(look: str, base: str = "#3a6ea5", **own: str) -> str:
+    return kit.render("car", kit.Fill("solid", base), params={"look": look, **own})
+
+
+#: look -> the params its drawings are told apart by: every make the built templates sell, and one
+#: value no drawing knows, which still draws.
+MAKES = {
+    "car scent": [
+        {"style": style, "scent": scent}
+        for style in ("card", "vent_clip", "gel_can")
+        for scent in (*kit_car_goods.SCENTS, "Fresh Linen")
+    ],
+    "microfiber": [
+        {"style": "folded", "towel_type": "Drying Towel"},
+        {"style": "stack", "towel_type": "All-Purpose Cloth"},
+        {"style": "stack", "towel_type": "Glass Cloth"},
+    ],
+    "wash pile": [{"style": "chenille"}, {"style": "lambswool"}],
+    "washer jug": [
+        {"blend": blend, "fluid_form": form}
+        for blend in ("All-Season", "De-Icer", "Bug Remover")
+        for form in ("Ready to Use", "Concentrate")
+    ],
+    "phone cradle": [
+        {"style": "vent", "mount_position": "Air Vent", "hold_type": "Spring Clamp"},
+        {"style": "vent", "mount_position": "CD Slot", "hold_type": "Spring Clamp"},
+        {"style": "vent", "mount_position": "Air Vent", "hold_type": "Motorized Clamp",
+         "make": "Wireless Charging"},
+        {"style": "suction", "mount_position": "Dashboard", "hold_type": "Spring Clamp"},
+        {"style": "suction", "mount_position": "Windshield", "hold_type": "Spring Clamp"},
+        {"style": "suction", "mount_position": "Windshield", "hold_type": "Spring Clamp",
+         "make": "Long Arm"},
+        {"style": "cup_holder", "mount_position": "Cup Holder", "hold_type": "Spring Clamp"},
+        {"style": "magnetic", "mount_position": "Air Vent", "hold_type": "Magnetic"},
+        {"style": "magnetic", "mount_position": "Air Vent", "hold_type": "Magnetic",
+         "make": "Wireless Charging"},
+        {"style": "magnetic", "mount_position": "Dashboard", "hold_type": "Magnetic"},
+    ],
+    "fitted seat": [
+        {"style": style, "material": material}
+        for style in ("bucket", "bench")
+        for material in ("Neoprene", "Faux Leather", "Polyester Mesh", "Canvas",
+                         "Faux Sheepskin", "Polyester", "Quilted Polyester")
+    ],
+    "wheel wrap": [
+        {"style": "stitched", "material": "Faux Leather"},
+        {"style": "stitched", "material": "Microfiber Suede"},
+        {"style": "grip", "material": "Silicone"},
+        {"style": "grip", "material": "Rubber"},
+    ],
+    "sun reflector": [
+        {"style": "accordion"},
+        {"style": "accordion", "make": "Reflective Bubble"},
+        {"style": "twist"},
+        {"style": "umbrella"},
+        {"style": "side"},
+    ],
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("look", MAKES)
+def test_each_make_is_a_drawing_of_its_own_that_fills_half(look):
+    drawn = [_draw(look, **own) for own in MAKES[look]]
+    assert len(set(drawn)) == len(MAKES[look])
+    for own, svg in zip(MAKES[look], drawn, strict=True):
+        got = pf.measure(svg, pf.TURN_AREA)
+        assert got.cover >= FLOOR and not got.flat, (own, got)
+        assert sheet_extent.overrun(svg) == 0, own
+
+
+def test_every_template_sells_a_make_listed_here():
+    """A make a template adds, whose drawing nothing here looks at, is named."""
+    sold: dict[str, list[dict]] = collections.defaultdict(list)
+    for category in FEWEST:
+        for rec in _records(*category):
+            own = textured_looks.params(rec) | (rec["drawing"].get("params") or {})
+            look = own.pop("look")
+            if own not in sold[look]:
+                sold[look].append(own)
+    assert set(sold) == set(car_goods_looks.LOOKS.values()) == set(MAKES)
+    assert [
+        (look, own) for look, all_ in sold.items() for own in all_ if own not in MAKES[look]
+    ] == []
+
+
+@pytest.mark.parametrize(
+    ("title", "key", "value"),
+    [
+        ("Vanilla Sky Pine Hanging Car Air Freshener", "scent", "Pine"),
+        ("De-Icer Pro Bug Remover Windshield Washer Fluid", "blend", "Bug Remover"),
+        ("Magnetic North Air Vent Phone Mount", "hold_type", "Spring Clamp"),
+        ("Leather Lane Breathable Mesh Seat Covers", "material", "Polyester Mesh"),
+        ("Neoprene Seat Covers, Warmer than Sheepskin", "material", "Neoprene"),
+        ("Leather Grain Silicone Steering Wheel Cover", "material", "Silicone"),
+    ],
+)
+def test_a_drawing_follows_the_record_where_its_title_misleads(title, key, value):
+    found = [rec for category in FEWEST for rec in _records(*category) if rec["title"] == title]
+    assert len(found) == 1, title
+    assert textured_looks.params(found[0])[key] == value
+
+
+def test_only_these_types_get_a_car_look_and_a_make_is_read_from_the_title():
+    rec = {"product_type": "Motor Oil", "title": "Motor Oil", "drawing": {"shape": "fluid_jug"}}
+    assert car_goods_looks.params(rec) == {} and textured_looks.look(rec) is None
+    shade = {"product_type": "Sun Shade", "title": "Sun Shade", "drawing": {"shape": "sun_shade"}}
+    assert car_goods_looks.params(shade) == {}
+    bubble = shade | {"title": "Reflective Bubble Windshield Sun Shade"}
+    assert car_goods_looks.params(bubble) == {"make": "Reflective Bubble"}
+
+
+@pytest.mark.parametrize(("ptype", "shape"), FEWEST)
+def test_every_picture_shows_its_color_and_each_item_of_its_pack(ptype, shape):
+    checked = 0
+    for rec in _records(ptype, shape):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        for sku in rec["skus"]:
+            svg = image_release.render(rec, sku, styled=False).decode()
+            base = image_release.colorway_drawing(rec, sku)["base"]
+            assert f'="{base}"' in svg, (rec["title"], base)
+            n = pack_copies.count(rec, sku)
+            assert svg.count('class="pack-copy"') == (n if n > 1 else 0), (rec["title"], n)
+            checked += 1
+    assert checked >= FEWEST[ptype, shape][1]
+
+
+@pytest.mark.parametrize(("ptype", "shape"), FEWEST)
+def test_every_picture_stays_on_the_sheet_and_clear_of_its_logo(ptype, shape):
+    checked = 0
+    for rec in _records(ptype, shape):
+        style = house_styles.HOUSE_STYLES[rec["brand"]]
+        top, bottom = house_styles.reach(style, rec["brand"])
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        seen = set()
+        for sku in rec["skus"]:
+            spec = (sku.get("pack_size"), sku.get("net_volume_ml"))
+            checked += 1
+            if spec in seen:  # a color moves no outline
+                continue
+            seen.add(spec)
+            plain = image_release.render(rec, sku, styled=False).decode()
+            assert sheet_extent.overrun(plain) == 0, rec["title"]
+            svg = image_release.render(rec, sku, styled=True).decode()
+            defs = svg[svg.index("<defs>") : svg.index("</defs>") + 7] if "<defs>" in svg else ""
+            product = svg[svg.index('<g class="product"') : svg.index('<g class="brand">')]
+            box = sheet_extent.reach(
+                f'<svg xmlns="http://www.w3.org/2000/svg">{defs}{product}</svg>'
+            )
+            assert box is not None, rec["title"]
+            assert min(box) >= 0 and max(box) <= kit.SIZE, (rec["title"], box)
+            if style.mark != house_styles.NO_MARK:
+                assert box[1] >= top - 0.06, (rec["title"], box, top)
+                assert box[3] <= kit.SIZE - bottom + 0.06, (rec["title"], box, bottom)
+    assert checked >= FEWEST[ptype, shape][1]
+
+
+def _painted(svg: str, x: float, y: float) -> bool:
+    return pf.measure(svg, (x - 4, y - 4, x + 4, y + 4)).cover > 0
+
+
+def test_the_jugs_handle_and_the_wheels_rim_are_open():
+    jug = _draw("washer jug", blend="De-Icer")
+    assert not _painted(jug, 258, 116) and _painted(jug, 258, 82) and _painted(jug, 258, 152)
+    wheel = _draw("wheel wrap", material="Faux Leather")
+    assert not _painted(wheel, 200, 96) and _painted(wheel, 200, 50) and _painted(wheel, 200, 196)
+
+
+def test_a_bigger_jug_is_drawn_bigger():
+    rec = _records("Windshield Washer Fluid", "fluid_jug")[0]
+    covers = [
+        _measured(image_release.render(rec, sku, styled=False)).cover
+        for sku in sorted(rec["skus"], key=lambda s: int(s["net_volume_ml"]))
+    ]
+    assert len(covers) == 3 and covers == sorted(set(covers))
+
+
+def test_a_jug_shows_what_its_fluid_is_for():
+    flake, sun, struck = "rotate(300)", 'fill="#f4b93a"', 'stroke="#c8312e"'
+    marks = {
+        blend: [m in _draw("washer jug", blend=blend) for m in (flake, sun, struck)]
+        for blend in ("All-Season", "De-Icer", "Bug Remover")
+    }
+    assert marks == {
+        "All-Season": [True, True, False],
+        "De-Icer": [True, False, False],
+        "Bug Remover": [False, False, True],
+    }
+    water = 'fill="#a9d3ec"'
+    assert water in _draw("washer jug", fluid_form="Concentrate")
+    assert water not in _draw("washer jug", fluid_form="Ready to Use")
+
+
+def test_a_mount_shows_what_holds_the_phone_and_whether_it_charges():
+    bolt, jaw = 'fill="#7df0ae"', kit_car_cabin._arms("#112233", kit.Fill("solid", "#112233"), True)
+    clamp = kit_car_cabin._arms("#112233", kit.Fill("solid", "#112233"), False)
+    assert "".join(jaw).count('fill="#112233"') == 3 and "".join(clamp).count('fill="#112233"') == 2
+    assert bolt in _draw("phone cradle", hold_type="Motorized Clamp", make="Wireless Charging")
+    assert bolt not in _draw("phone cradle", hold_type="Spring Clamp")
+    route = 'stroke="#2f7be0"'
+    assert route in _draw("phone cradle") and route not in _draw(
+        "phone cradle", make="Wireless Charging"
+    )
+    magnet = 'stroke="#d6402f"'
+    assert magnet in _draw("phone cradle", style="magnetic")
+    lead = 'stroke="#e9ecef"'
+    plain = _draw("phone cradle", style="magnetic")
+    charging = _draw("phone cradle", style="magnetic", make="Wireless Charging")
+    assert magnet not in charging and lead in charging and lead not in plain
+
+
+def test_a_sheepskin_seat_is_wool_all_over_and_any_other_has_sewn_panels():
+    def stitched(material: str) -> bool:
+        return "stroke-dasharray" in _draw("fitted seat", style="bucket", material=material)
+
+    assert stitched("Canvas") and stitched("Faux Leather") and not stitched("Faux Sheepskin")
+
+
+def test_a_bench_has_its_zip_or_its_pet_sheets_straps():
+    strap, zipped = 'stroke="#23272d"', 'stroke="#59606a"'
+    plain = _draw("fitted seat", style="bench", material="Polyester")
+    pet = _draw("fitted seat", style="bench", material="Quilted Polyester")
+    assert zipped in plain and strap not in plain
+    assert pet.count(strap) == 2 and zipped not in pet
+
+
+def test_only_a_sewn_wheel_cover_is_laced_and_only_a_rubber_one_has_knobs():
+    laced = f'stroke="{kit._tint("#3a6ea5", 0.7)}"'
+    knob = f'fill="{kit._shade("#3a6ea5", 0.55)}"'
+    shown = {
+        own["material"]: (laced in _draw("wheel wrap", **own), knob in _draw("wheel wrap", **own))
+        for own in MAKES["wheel wrap"]
+    }
+    assert shown == {
+        "Faux Leather": (True, False),
+        "Microfiber Suede": (True, False),
+        "Silicone": (False, False),
+        "Rubber": (False, True),
+    }
+
+
+def test_a_mitt_is_round_at_the_fingers_and_straight_down_the_palm():
+    assert kit_car_goods._half(28) == 0 and kit_car_goods._half(150) == 124
+    assert kit_car_goods._half(290) == 124 and 60 < kit_car_goods._half(50) < 110
+
+
+def test_an_ellipse_drawn_the_other_way_is_cut_out():
+    d = kit_car_cabin.hole(50, 40, 20, 10)
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg"><path d="{d}"/></svg>'
+    assert sheet_extent.reach(svg) == pytest.approx((30, 30, 70, 50), abs=0.06)
+
+
+def test_a_stitch_is_dashed_and_every_second_pleat_is_lighter():
+    assert 'stroke-dasharray="5 4"' in kit_car_cabin.dashed("M0,0 L9,9", 2, "#ffffff", "5 4")
+    svg = _draw("sun reflector", style="accordion")
+    light = len(re.findall(f'fill="{kit._tint(kit_car_cabin.FOIL, 0.35)}"', svg))
+    dark = len(re.findall(f'fill="{kit._shade(kit_car_cabin.FOIL, 0.14)}"', svg))
+    assert (light, dark) == (6, 6)
