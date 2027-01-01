@@ -82,3 +82,5 @@ A coffee, seasoning, candle or other jar is picked by its title too, in
 `jar_goods_looks.LOOKS` ([other-jars-fill-1196](retail-prototype/other-jars-fill-1196.md)).
 A pouch's look is picked by its title too, in `pouch_looks.LOOKS`
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)).
+So is a night light's, a toy figure's or a toy
+vehicle's, in `light_figure_looks.LOOKS` ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)).
