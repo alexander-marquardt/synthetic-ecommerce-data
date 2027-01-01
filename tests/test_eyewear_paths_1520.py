@@ -49,6 +49,9 @@ EARLIER_PAIRS = {
     ("Home", "Furniture", "Sofas"),
     ("Garden", "Garden tools", "Gardening gloves"),
 }
+#: The racket sports glasses of slice 2, filed at their own place and under Eyewear
+#: (``tests/test_racket_sports_eyewear_1520.py``).
+RACKET = ("Sports & outdoors", "Team & racket sports", "Racket sports eyewear")
 
 
 def _paths(doc: dict) -> list[tuple[str, ...]]:
@@ -95,7 +98,7 @@ def test_the_retail_eyewear_documents_pass_the_standard_and_the_tree_rules(
 def test_every_other_retail_product_keeps_its_one_path(documents: list[dict]) -> None:
     twice = {tuple(d["category_path"]) for d in documents if "category_paths" in d}
     assert twice
-    assert twice <= EARLIER_PAIRS | set(RETAIL_EYEWEAR), sorted(twice - EARLIER_PAIRS)
+    assert twice <= EARLIER_PAIRS | set(RETAIL_EYEWEAR) | {RACKET}, sorted(twice - EARLIER_PAIRS)
 
 
 def test_every_protective_glasses_sku_is_filed_under_eyewear_too(
