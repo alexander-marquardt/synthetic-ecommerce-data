@@ -21,14 +21,13 @@ adds are dropped. No drawing prints a number: a style's sizes share one image.
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import kit_craft_kits, kit_learning_toys
 from synthetic_ecommerce_data.domains.retail.kit import Fill, _panel, _path, _shade, _tint, register
 from synthetic_ecommerce_data.domains.retail.kit_furniture import _dim, _lit
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
-from synthetic_ecommerce_data.domains.retail.kit_toy_parts import _shadow, _star
+from synthetic_ecommerce_data.domains.retail.kit_toy_parts import _shadow
 
 DARK, STEEL, GLASS, WATER = "#2f2f35", "#cfd5da", "#e4eef4", "#9cc9e6"
-#: The bright colors of the beads, tiles and pom-poms, whatever the kit's color.
-MIX = ("#c8312e", "#3f6fb5", "#5f9a4a", "#f2c94c", "#e07a1f", "#f2a1b8")
 
 
 def _kind(value: str, prefix: str = "", suffix: str = "") -> str:
@@ -38,30 +37,10 @@ def _kind(value: str, prefix: str = "", suffix: str = "") -> str:
 def craft_tub(
     paint: str, fill: Fill, label: str | None, kind: str = "bead kit", theme: str = ""
 ) -> list[str]:
-    """A craft kit's open box: the theme on the lid, four trays of the kind's pieces below."""
-    kind = _kind(kind, suffix=" kit")
-    out = [_shadow(200, 362, 150), _rect(60, 36, 280, 120, _tint(fill.base, 0.45), 12)]
-    out += _panel(80, 66, 240, 50, theme.title() or None, 26)
-    out.append(_rect(60, 170, 280, 180, _tint(fill.base, 0.75), 12))
-    for i in range(4):
-        x, y = 76 + (i % 2) * 130, 186 + (i // 2) * 80
-        out.append(_rect(x, y, 118, 68, "#ffffff", 8))
-        for j in range(3):
-            color = MIX[(i + j) % len(MIX)]
-            cx, cy = x + 22 + j * 37, y + 34
-            if kind == "mosaic":
-                out.append(_rect(cx - 13, cy - 13, 26, 26, color, 3))
-            elif kind == "gem art":
-                out.append(
-                    _path(
-                        f"M{cx},{cy - 16} L{cx + 14},{cy} L{cx},{cy + 16} L{cx - 14},{cy} Z", color
-                    )
-                )
-            elif kind == "pom-pom":
-                out.append(_ell(cx, cy, 15, 15, color))
-            else:
-                out += [_ell(cx, cy, 11, 11, color), _ell(cx, cy, 3, 3, "#ffffff", 1)]
-    return _label(out, label)
+    """A craft kit's open box: the theme and a finished make on its lid, and the kind's pieces
+    heaped in its four trays, lit and shaded (:func:`kit_craft_kits.craft_tub`, gen#1548)."""
+    drawn = kit_craft_kits.craft_tub(paint, fill, _kind(kind, suffix=" kit"), theme)
+    return _label([_shadow(200, 354, 170), *drawn], label)
 
 
 def _wheel(cx: float, cy: float, r: float) -> list[str]:
@@ -163,33 +142,11 @@ def rc_vehicle(
 def learning_toy(
     paint: str, fill: Fill, label: str | None, kind: str = "activity cube", theme: str = ""
 ) -> list[str]:
-    """A learning toy of the kind in ``paint``: an activity cube with a bead maze on top, a
-    shape sorter with its shapes, a tablet with letter keys, or an abacus of colored beads."""
-    kind = _kind(kind)
-    dark = _shade(fill.base, 0.35)
-    out = [_shadow(200, 362, 150)]
-    out += _panel(70, 30, 260, 46, theme.title() or None, 26)
-    if kind == "shape sorter":
-        out += [_rect(80, 160, 240, 170, paint, 14), _rect(80, 140, 240, 30, dark, 10)]
-        out += [_ell(130, 220, 22, 22, DARK), _rect(178, 198, 44, 44, DARK, 2)]
-        out += [_path("M270,196 L294,242 L246,242 Z", DARK), _star(200, 290, 20, MIX[3])]
-    elif kind == "learning tablet":
-        out += [_rect(70, 100, 260, 240, paint, 22), _rect(96, 122, 208, 110, GLASS, 8)]
-        out += [_ell(120 + 40 * i, 280, 14, 14, MIX[i]) for i in range(5)]
-        out.append(_star(200, 176, 26, MIX[3]))
-    elif kind == "counting abacus":
-        out += [_rect(70, 100, 16, 240, dark, 4), _rect(314, 100, 16, 240, dark, 4)]
-        out.append(_rect(60, 330, 280, 20, paint, 6))
-        for row in range(5):
-            y = 130 + row * 42
-            out.append(_rect(86, y - 2, 228, 4, STEEL, 2))
-            out += [_ell(110 + 24 * b, y, 11, 14, MIX[row]) for b in range(4)]
-    else:
-        out += [_rect(100, 180, 200, 160, paint, 12), _rect(120, 200, 70, 60, GLASS, 6)]
-        out += [_ell(250, 230, 26, 26, MIX[0]), _rect(214, 280, 66, 40, MIX[3], 6)]
-        out.append(_path("M120,180 L120,120 Q200,90 280,120 L280,180", "none", 5, stroke=dark))
-        out += [_ell(150 + 50 * i, 118 - (i % 2) * 14, 12, 12, MIX[i + 1]) for i in range(3)]
-    return _label(out, label)
+    """A learning toy of the kind in ``paint``, lit and shaded: an activity cube with a bead maze on
+    top, a shape sorter with its blocks, a tablet with letter keys, or an abacus of ten colored
+    beads a rod (:func:`kit_learning_toys.learning_toy`, gen#1548)."""
+    drawn = kit_learning_toys.learning_toy(paint, fill, _kind(kind), theme)
+    return _label([_shadow(200, 352, 170), *drawn], label)
 
 
 SHAPES = {"craft_tub": craft_tub, "rc_vehicle": rc_vehicle, "learning_toy": learning_toy}
