@@ -1,4 +1,4 @@
-"""The six snack kinds of gen#1517 in the whole retail catalogue, each in a leaf of its own.
+"""The six snack kinds of gen#1517 in the shared catalogue build, each in a leaf of its own.
 
 Apart from ``test_snack_gaps_1517.py`` because it reads the shared catalogue build, and the
 changed-line mutants gate runs no file that does.

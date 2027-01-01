@@ -217,7 +217,7 @@ def test_every_snack_flavor_names_what_its_picture_shows(kind):
 def test_a_snack_kind_takes_no_budget_from_another_family(skus, monkeypatch):
     fams = [_family(kind) for kind in KINDS]
     budget = grocery.budgets(skus)
-    assert all(f.depth for f in fams)  # built last, from a stream of their own
+    assert len(fams) == 6 and all(f.depth for f in fams)  # built last, from a stream of their own
     assert [budget[f.code] for f in fams] == [COUNT * len(f.packs) for f in fams]
     codes = {f.code for f in fams}
     monkeypatch.setattr(

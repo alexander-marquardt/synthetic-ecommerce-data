@@ -49,7 +49,7 @@ front of it. A larger size is a larger pack, a pile holds four bars and a displa
 (the shape is in `pack_copies.SELF_DRAWN_SHAPES`, or the store would repeat the pile). Every
 size fills 55% or more of the product area.
 
-![Each kind in four flavors and its three sizes](../images/snack-gaps-1517.png)
+![Each kind: two products at each of its three sizes](../images/snack-gaps-1517.png)
 
 ## The check against Open Food Facts
 
