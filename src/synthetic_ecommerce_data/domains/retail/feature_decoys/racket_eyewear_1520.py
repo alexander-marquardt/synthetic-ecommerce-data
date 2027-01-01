@@ -12,11 +12,14 @@ hold. Neither is a clothing kind, so no apparel decoy is cloned from them.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
 # DY numbers 9637 and 9638: a block of its own after outdoor_winter_959's 9621 to 9636.
 _FIRST = 9637
 
 
-def word_rows(d):
+def word_rows(d: Callable[..., Any]) -> tuple[Any, ...]:
     rows = (
         # kind, title, description, color, query, noun, cross, target
         ("cushion", "Squash Glasses Print Cushion", "A cushion with a print of squash glasses and a zip cover.", "Blue", "squash glasses", "squash", True, "Racket Sports Glasses"),

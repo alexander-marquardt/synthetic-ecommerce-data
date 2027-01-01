@@ -16,6 +16,7 @@ the SKU's color; each SKU is a color in a size.
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail.breadth_rows import Row
 from synthetic_ecommerce_data.domains.retail.fitness_team_rows import TEAM
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
@@ -116,7 +117,7 @@ def _sizes(price: float) -> tuple[tuple[str, float], ...]:
     return _words(("S", price), ("M", price), ("L", price))
 
 
-def _r(code: str, coating: str, frame: str, sport: str, brand: str, price: float, desc: str, colors: tuple, rating: str):  # noqa: ANN202 -- a Row
+def _r(code: str, coating: str, frame: str, sport: str, brand: str, price: float, desc: str, colors: tuple, rating: str) -> Row:
     return _row(code, f"{coating} {frame} {sport} Glasses", brand, PATH, "Racket Sports Glasses", price, "racket_glasses",
                 desc, colors, _attrs(coating, frame, sport, rating), _sizes(price), "size", (("style", frame.lower()), ("lens", coating.lower()), ("sport", sport.lower())))
 
