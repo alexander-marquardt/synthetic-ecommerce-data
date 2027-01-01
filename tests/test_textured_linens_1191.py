@@ -26,6 +26,7 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     kit_textured_bedding,
     kit_textured_gifts,
     kit_textured_linens,
+    kit_textured_outfits,
     kit_textured_shoes,
     pouch_looks,
     scale,
@@ -49,7 +50,7 @@ FEWEST = {
 #: (shape, look) -> the param whose values each draw a picture of their own.
 APART = {
     ("curtains", "pleated"): ("heading", ("eyelet", "pencil", "tab")),
-    ("shower_curtain", "hung"): ("hem", ("plain", "weighted")),
+    ("shower_curtain", "ringed"): ("hem", ("plain", "weighted")),
     ("blind", "fitted"): ("kind", ("roller", "roman", "venetian", "vertical")),
 }
 #: (shape, look, params) -> (class, count): the parts a drawing still counts out.
@@ -57,8 +58,8 @@ PARTS = {
     ("curtains", "pleated", ("heading", "eyelet")): ("ring", 8),
     ("curtains", "pleated", ("heading", "pencil")): ("pleat", 14),
     ("curtains", "pleated", ("heading", "tab")): ("tab", 8),
-    ("shower_curtain", "hung", ("hem", "weighted")): ("weight", 8),
-    ("shower_curtain", "hung", ("hem", "plain")): ("clip", 9),
+    ("shower_curtain", "ringed", ("hem", "weighted")): ("weight", 8),
+    ("shower_curtain", "ringed", ("hem", "plain")): ("clip", 9),
     ("blind", "fitted", ("kind", "venetian")): ("slat", 12),
     ("blind", "fitted", ("kind", "vertical")): ("louvre", 9),
     ("duvet", "buttoned", ("", "")): ("button", 6),
@@ -268,6 +269,7 @@ def test_no_two_kits_name_a_look_alike():
         kit_textured_bedding,
         kit_textured_gifts,
         kit_textured_linens,
+        kit_textured_outfits,
         kit_textured_shoes,
     )
     names = [name for module in modules for name in module.DRAWINGS] + list(pouch_looks.drawings())

@@ -497,7 +497,7 @@ def rolled(paint: str, fill: Fill, label: str | None) -> list[str]:
 
 DRAWINGS: dict[str, Callable[..., list[str]]] = {
     "pleated": pleated,
-    "hung": hung,
+    "ringed": hung,
     "fitted": fitted,
     "lofted": lofted,
     "buttoned": buttoned,
