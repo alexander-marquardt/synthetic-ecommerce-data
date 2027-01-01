@@ -15,10 +15,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import light_figure_looks, pouch_looks
+from synthetic_ecommerce_data.domains.retail import light_figure_looks, pair_looks, pouch_looks
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
+    **pair_looks.LOOKS,
     ("T-Shirt", "tshirt"): "jersey",
     ("Cake", "cake"): "iced",
     ("Socks", "socks"): "knit",
@@ -28,16 +29,6 @@ LOOKS = {
     ("Running Shoes", "shoe"): "mesh",
     ("Lipstick", "lipstick"): "satin",
     ("Gift Bag", "gift_bag"): "paper",
-    ("Kitten Heels", "shoe"): "court-kitten",
-    ("Block Heels", "shoe"): "court-block",
-    ("Mules", "shoe"): "mule",
-    ("Jelly Shoes", "shoe"): "jelly",
-    ("Sandals", "shoe"): "sandal",
-    ("Espadrilles", "shoe"): "espadrille",
-    ("Clogs", "shoe"): "clog",
-    ("Slippers", "shoe"): "slipper",
-    ("Loafers", "shoe"): "loafer",
-    ("School Shoes", "shoe"): "school",
     ("Gin", "bottle"): "gin",
     ("Mead", "bottle"): "mead",
     ("Olive Oil", "bottle"): "olive_oil",
@@ -74,7 +65,13 @@ KINDS = {
 }  # fmt: skip
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
-    "jersey": 0.86, "fleece": 0.86, "knit": 0.88, "leather": 0.86, "mesh": 0.86, "paper": 0.84,
+    **pair_looks.BOTTOMS,
+    "jersey": 0.86,
+    "fleece": 0.86,
+    "knit": 0.88,
+    "leather": 0.86,
+    "mesh": 0.86,
+    "paper": 0.84,
     "coord": 0.86,
     "protector": 0.86,
     "foam": 0.86,
@@ -83,12 +80,7 @@ BOTTOMS = {
     "plump": 0.86,
     "folded_sheets": 0.86,
     "draped": 0.86,
-    **dict.fromkeys(
-        ("court-kitten", "court-block", "mule", "jelly", "sandal", "espadrille", "clog",
-         "slipper", "loafer", "school"),
-        0.86,
-    ),
-}  # fmt: skip
+}
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
 PACK_BOTTOMS = {
     "glass": 0.92,
@@ -142,16 +134,15 @@ def tables() -> tuple[dict[str, Any], ...]:
         kit_textured_bedding,
         kit_textured_gifts,
         kit_textured_outfits,
-        kit_textured_pairs,
         kit_textured_shoes,
     )
 
     return (
+        *pair_looks.tables(),
         kit_textured.DRAWINGS,
         kit_textured_bedding.DRAWINGS,
         kit_textured_gifts.DRAWINGS,
         kit_textured_outfits.DRAWINGS,
-        kit_textured_pairs.DRAWINGS,
         kit_textured_shoes.DRAWINGS,
         kit_spirits_oils.DRAWINGS,
         *light_figure_looks.tables(),

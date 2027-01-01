@@ -176,7 +176,7 @@ templates', to the hundred from 1,000 up):
 | 4 | Wine, beer and soft drinks | gen#1127 | `kit`, `kit_beer`, `kit_drinks`, `kit_packs`, `kit_soft_drinks` | 11 | 1,000 | 22% | 11 |
 | 5 | Milk and yoghurt | gen#1128 | `kit_dairy` | 0 | 0 | - | 0 |
 | 6 | Dresses, tops, jeans and trousers | gen#1189 | `kit`, `kit_garments`, `kit_lowerbody`, `mens_pants` | 24 | 37,100 | 15% | 99 |
-| 7 | Shoes and boots | gen#1190 | `kit_footwear` | 27 | 18,000 | 8% | 48 |
+| 7 | Shoes and boots ([ten redrawn](textured-pairs-1190.md)) | gen#1190 | `kit_footwear` | 27 | 18,000 | 8% | 48 |
 | 8 | Bedding, towels, soft furnishings, lipstick and eyeliner | gen#1191 | `kit_bedding_storage`, `kit_home`, `kit_softfurn` | 24 | 1,600 | 23% | 37 |
 | 9 | Beds, plants, socks and the other kit_more shapes | gen#1192 | `kit_more` | 18 | 665 | 24% | 37 |
 | 10 | Sweatshirts, pyjamas, sheets, mugs and aprons | gen#1193 | `kit_surfaces` | 7 | 1,200 | 39% | 36 |

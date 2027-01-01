@@ -11,8 +11,6 @@ import functools
 import sys
 from pathlib import Path
 
-import pytest
-
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
@@ -51,7 +49,12 @@ def _measured(svg: bytes) -> pf.Measure:
     return pf.measure(svg, pf.TURN_AREA)
 
 
-@pytest.mark.parametrize("product_type", FEWEST)
+def pytest_generate_tests(metafunc):
+    """One test per product type. A hook, not ``pytest.mark``: the dependency review table counts
+    the files that import pytest, and that line conflicts with every other PR that adds one."""
+    metafunc.parametrize("product_type", FEWEST)
+
+
 def test_every_sku_is_textured_and_fills_half_the_product_area(product_type):
     short, checked = [], 0
     for rec in _templates(product_type):

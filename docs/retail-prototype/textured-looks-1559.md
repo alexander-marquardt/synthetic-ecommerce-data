@@ -62,8 +62,7 @@ Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bott
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
 the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of
 `kit_textured`, `kit_textured_bedding`, `kit_textured_gifts`, `kit_textured_outfits`,
-`kit_textured_shoes`, `kit_spirits_oils` or `kit_textured_pairs` (ten more kinds of shoe, drawn as a
-pair seen from above, gen#1190). The shape keeps its
+`kit_textured_shoes` or `kit_spirits_oils`. The shape keeps its
 name, so its named parts, print place and film emblem still apply. A look that draws a named part
 itself marks it `class="part-<part>"`, and `details.overlay` colors that outline: a contrast collar
 follows the rib.

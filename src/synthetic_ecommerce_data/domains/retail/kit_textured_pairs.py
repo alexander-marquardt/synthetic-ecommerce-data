@@ -1,6 +1,6 @@
 """Ten kinds of shoe drawn as a pair seen from above, lit and shaded (gen#1190).
 
-:mod:`textured_looks` says which product types are drawn here; every other ``shoe`` keeps
+:mod:`pair_looks` says which product types are drawn here; every other ``shoe`` keeps
 :mod:`kit_footwear`'s side view. A heeled shoe or a sandal seen from its side is a low strip with
 air under its arch and between its straps, so these are drawn as a shopper sees them laid out: two
 shoes, toes to the right, one above the other, seen from above and a little in front. Each fills
