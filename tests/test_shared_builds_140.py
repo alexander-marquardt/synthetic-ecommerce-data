@@ -169,14 +169,16 @@ def test_a_cache_directory_made_before_pytests_own_is_still_ignored_by_git(tmp_p
 
 
 #: Modules that may name the large build size: the shared builds, the name census, this guard,
-#: and the release tests, which read the size to check release.yaml's default and build nothing
-#: (gen#706, gen#837, gen#949).
+#: the release tests, which read the size to check release.yaml's default and build nothing
+#: (gen#706, gen#837, gen#949), and the traps page's test, which checks the size against a
+#: stand-in for the generator and builds nothing (gen#1622).
 _MAY_ASK = {
     "shared_builds.py",
     "test_large_build_name_62.py",
     "test_no_derived_files_536.py",
     "test_release_size_sweep_949.py",
     "test_release_sizes_837.py",
+    "test_traps_1622.py",
     Path(__file__).name,
 }
 
