@@ -48,7 +48,7 @@ WHAT DOES NOT, said so the guarantee is not over-read:
 Shared by ``tests/fixtures/docker-es/helpers/docker_cli.py`` and
 ``.github/scripts/check_interpreter_floor.py``; both reach it through a
 ``sys.path`` insert of ``scripts/``.
-``tests/test_bounded_process_ends_the_group_10290.py`` holds the behaviour;
+``tests/test_processes/test_a_bounded_command_ends_with_its_whole_process_group.py`` holds the behaviour;
 ``tests/test_docker_subprocess_has_timeout_10290.py`` refuses a docker command
 handed to anything else.
 """
