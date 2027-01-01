@@ -15,7 +15,8 @@ the packs and the bed:
   an orthopedic mattress on egg-crate foam, a cushion, a cave and a radiator hammock on its frame.
 
 A bag's smaller sizes are drawn at 0.92 of the line's largest or more
-(`pack_scale_families/pets.py`), and a bed's smallest size at 0.9 (`size_ladder.BOTTOMS`).
+(`pack_scale_families/pets.py`), and every size of a bed at the full size
+(`size_ladder_families/pets.py`).
 
 | Type | Shape | Fill before | Fill now |
 | --- | --- | --- | --- |

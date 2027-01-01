@@ -27,16 +27,16 @@ from synthetic_ecommerce_data.domains.retail import (
 )
 
 #: The store's departments, and the only values the top level of a retail ``category_path``
-#: takes: core's closed list (``core/departments.py``, slice 3 of the 2026-10-28 ruling on #125).
-DEPARTMENTS = frozenset(departments.RETAIL)
+#: takes: core's closed list (``core/departments.py``, slice 3 of the 2026-10-28 ruling on #125),
+#: and the industrial department that safety boots (gen#1519) and leather gardening gloves
+#: (gen#1521) are also filed under.
+DEPARTMENTS = frozenset(departments.RETAIL) | {"Workshop & safety"}
 #: The departments that hold only further paths (``category_paths``): each product there keeps
-#: its own department as its primary path (Eyewear, gen#1520, until its own glasses land).
-FILED_ONLY = frozenset({"Eyewear"})
+#: its own department as its primary path (Eyewear, gen#1520, until its own glasses land; the
+#: safety boots' and work gloves' Workshop & safety, gen#1519, gen#1521).
+FILED_ONLY = frozenset({"Eyewear", "Workshop & safety"})
 #: The departments a primary ``category_path`` starts at.
 PRIMARY = DEPARTMENTS - FILED_ONLY
-#: Every department a retail product is filed under: the store's own, and the industrial one that
-#: takes a leather gardening glove as a work glove too (gen#1521).
-FILED = DEPARTMENTS | {"Workshop & safety"}
 #: The roots the build once had -> the first two nodes their subtree now starts with.
 FOLDED_ROOTS = {
     "Food": ["Food & drink", "Fruit & vegetables"],
@@ -78,19 +78,19 @@ def _filed_tops(docs: list[dict[str, Any]], *, records: bool = False) -> set[str
 def test_the_build_records_sit_under_exactly_the_declared_departments(built: scale.Scaled) -> None:
     assert len(built.records) > len(scale.templates())  # derived styles are in it
     assert set(_top_levels(built.records)) == PRIMARY
-    assert _filed_tops(built.records, records=True) == FILED
+    assert _filed_tops(built.records, records=True) == DEPARTMENTS
 
 
 def test_the_templates_sit_under_exactly_the_declared_departments() -> None:
     assert set(_top_levels(scale.templates())) == PRIMARY
-    assert _filed_tops(scale.templates(), records=True) == FILED
+    assert _filed_tops(scale.templates(), records=True) == DEPARTMENTS
 
 
 def test_the_nested_documents_sit_under_exactly_the_declared_departments(
     nested: list[dict[str, Any]],
 ) -> None:
     assert set(_top_levels(nested)) == PRIMARY
-    assert _filed_tops(nested) == FILED
+    assert _filed_tops(nested) == DEPARTMENTS
 
 
 def test_the_flat_documents_sit_under_exactly_the_declared_departments(
@@ -98,7 +98,7 @@ def test_the_flat_documents_sit_under_exactly_the_declared_departments(
 ) -> None:
     flat = scale.flat(nested)
     assert {r["category_path"][0] for r in flat} == PRIMARY
-    assert _filed_tops(flat) == FILED
+    assert _filed_tops(flat) == DEPARTMENTS
 
 
 def test_the_authored_export_sits_under_declared_departments() -> None:
