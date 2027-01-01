@@ -113,6 +113,9 @@ the issue names, each a spec of its own, drawn by `kit_sewing_notions.py`:
 | Sewing Pins | `type_specs/sewing_pins.py` | Office & School > Sewing & Knitting > Sewing Pins | ball head dressmaker, glass head quilting, flat head quilting, ball head tailoring | color of the heads x single, 2 pack |
 | Embroidery Kit | `type_specs/embroidery_kit.py` | Office & School > Sewing & Knitting > Embroidery Kits | floral and heart, cross stitch and stamped | floss color, a kit sold singly |
 
+Sewing kits and iron-on patches (gen#1450) sit beside them, on the craft supplies page:
+[craft-supplies-1450.md](craft-supplies-1450.md).
+
 **Counts kept out of the title.** A needle book states how many needles it holds and a pin card
 how many pins (`needle_count`, `pin_count`), as an attribute and in the description, never in
 the title. The pack drawing reads a count from the title, so a "20" there would draw twenty books.

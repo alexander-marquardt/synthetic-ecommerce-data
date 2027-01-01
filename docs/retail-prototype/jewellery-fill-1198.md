@@ -19,7 +19,8 @@ right and along the bottom. None of them stands on a ground shadow.
 - **Hoop earrings**: the pair overlaps, each an open hoop whose hinged post crosses the gap.
 
 A bangle's, a fitness band's and an analog or digital watch's smallest size is drawn at
-0.86 / 0.90 = 0.96 of the line's largest (`size_ladder.BOTTOMS`). Before, it was drawn at 0.61.
+0.86 / 0.90 = 0.96 of the line's largest (`size_ladder_families/jewellery.py`). Before, it was
+drawn at 0.61.
 
 Two forms keep a named floor under half in `tests/test_jewellery_fill_1198.py`. A hoop is an open
 ring of wire, so the paper shows through its middle: drawn as large as the pair fits, it paints

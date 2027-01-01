@@ -422,7 +422,7 @@ class ClassRow:
 #: Who makes a brand: the retailer ("own") or another house ("third_party").
 BRAND_OWNERS = ("own", "third_party")
 _THIRD_PARTY = ("Kestlewood Cosmetics", "Stridewell", "Calderby & Lune", "Bramblewood",
-                "Hollinwray Knits", "Lanternby", "Vine & Valley", "Thistle & Wren",
+                "Hollinwray Knits", "Lanternby", "Verrow & Vale", "Thistle & Wren",
                 "Crunchworth", "Olivar Grove", "Pewley Table",
                 # Independent makers by name; grocery_rows.OWNERS says the same (gen#236).
                 "Goldfield Farms", "Crofter's Bakehouse", "Copper Hill Preserves",

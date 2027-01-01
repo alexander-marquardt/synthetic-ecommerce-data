@@ -154,7 +154,8 @@ filling at least half of the figure area ([drawings](drawings.md#breadth-types-f
   category, and 74 by size (rugs, throws, beach towels, bath mats, kayaks, snowboards,
   fishing rods, Christmas trees, scarves and the like). `tests/test_tilt_guard_1101.py`
   checks a recorded slice of the built catalogue (a sofa, a mountain bike, a fridge, a
-  wardrobe and a glove): only the glove is turned.
+  wardrobe and a glove): only the glove is turned. The guard also levels
+  the night lights and toy figures of `light_figure_looks.LOOKS`, which are drawn standing (#1197).
 
   Tilt is opt-in in retail (#1101, slice 2). A shape that no `orientations/` module names is
   `level` (`orientation.of`), so a new shape is never turned by accident. Only a small thing
@@ -223,7 +224,8 @@ filling at least half of the figure area ([drawings](drawings.md#breadth-types-f
   extents are the pre-100K ones, so one 14-5/8" outlier no longer draws every
   socket screw 2.5x smaller.
 * **Finish and material** are the part's fill (the finish's color, else the
-  bare material's) and its section hatch.
+  bare material's) and its section hatch. A part the figure fills with the
+  record's own `Color` (a level, a utility knife) shows that color instead.
 * **Small SVG**, written directly rather than through a figure library:
   about 2 KB a drawing. `figures.drawings` in `golden-catalog/stats.json` has
   the committed catalog's count, total and largest bytes and the largest's
@@ -413,8 +415,9 @@ package shape.
 `image_id`, `product_id`, `sku`, `title` and `drawing`. A retail `drawing` is the colorway
 drawing the file was rendered from: `shape`, the fill (`base`, `pattern`, `accent`), `params`
 (a dress's `features`, a lamp's `finish`), and any `size_scale`, `pack_scale` or `pack_count`.
-An industrial one is `core.drawing.drawing_spec`: the type's figure (`shape`), the part fill its
-finish or material picks (`fill`) and the published values the figure reads (`params`). When an
+An industrial one is `core.drawing.drawing_spec`: the type's figure (`shape`), the fill its
+part is painted in (`fill`: the record's own `Color` where the figure uses it, else the one its
+finish or material picks) and the published values the figure reads (`params`). When an
 image contradicts its title (gen#922), look the image up instead of re-deriving its drawing
 from the templates. The lookup needs no cluster:
 

@@ -14,7 +14,8 @@ own drawing.
 up and to the right. **From 4 to 24** they stand in rows: the front row is full size and each row
 behind is 10% smaller and higher, so a six-pack is two in front with two more rows behind. A wide
 item takes fewer columns, and a tall one no more than a square would. A stack past the product's
-area on the sheet is scaled down as a whole and centered.
+area on the sheet is scaled down as a whole and centered. A shape in `pack_copies.RISING` (a toy car,
+gen#1197) steps up further, until the pack is the shape of the product's area.
 
 **Socks and knickers fan** (gen#734). In rows, socks read as a heap and knickers as a stepped pyramid,
 with most of each item hidden. A shop's listing lays them flat in one overlapped sweep, so `pack_copies.FANS`
@@ -69,7 +70,7 @@ states a count. A title's count (`Set of 4`, `Box of 12`, `Set of Three`, `6 Pac
 - **own drawing**: the shape draws its count itself (`pack_copies.shown`): a suit's 2 or 3
   pieces, a nest of 3 tables, a craft kit's paints and brushes (its `counts`), a drill bit case
   with every bit its contents name and the case (up to 23 bits), a knife block's 5 knives and the
-  block.
+  block, a pack of hangers (type Hanger, gen#1194).
 - **printed**: a piece set whose drawing shows its parts rather than N items (a dinner set's
   plate, bowl and mug, a cutlery set's fork, knife and spoon, a tool kit's case and tools), or a
   count above 24 that the shape draws itself (a 1000 piece puzzle), carries the count on a white
@@ -132,10 +133,10 @@ reading, made by `uv run python -m synthetic_ecommerce_data.domains.retail.pack_
 | Fridge Magnets | 8 | 8 | copies | Photo and Note Magnets, Set of 8 |
 | Glass Cleaner | 40 | 40 | outer box | Eucalyptus Glass Cleaning Wipes, Pack of 40 |
 | Glassware | 4 | 4 | copies | Red Wine Glasses, Set of 4 |
-| Hanger | 3 | 3 | copies | Denim Shorts Hanger, Set of 3 |
-| Hanger | 4 | 4 | copies | Tea Towel Hanger, 4 Pack |
-| Hanger | 5 | 5 | copies | Jeans Hanger, Pack of 5 |
-| Hanger | 10 | 10 | copies | Blue Shirt Hangers, Pack of 10 |
+| Hanger | 3 | 3 | own drawing | Denim Shorts Hanger, Set of 3 |
+| Hanger | 4 | 4 | own drawing | Tea Towel Hanger, 4 Pack |
+| Hanger | 5 | 5 | own drawing | Jeans Hanger, Pack of 5 |
+| Hanger | 10 | 10 | own drawing | Blue Shirt Hangers, Pack of 10 |
 | Jigsaw Puzzle | 24 | 24 | own drawing | Puddlecombe Toys Driftwhistle Bay 24 Piece Floor Puzzle |
 | Jigsaw Puzzle | 35 | 35 | printed | Pipwick Toys Rumblesaur Ridge 35 Piece Jigsaw Puzzle |
 | Jigsaw Puzzle | 48 | 48 | printed | Pipwick Toys Moonmoth Rangers 48 Piece Jigsaw Puzzle |

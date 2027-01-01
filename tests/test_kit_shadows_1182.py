@@ -12,8 +12,10 @@ then meets slice 1's checks (``test_flat_shadow_1182._check``).
 from __future__ import annotations
 
 import functools
+import json
 import re
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import pytest
 
@@ -21,8 +23,9 @@ from synthetic_ecommerce_data.domains.retail import ground_shadow, kit, orientat
 from synthetic_ecommerce_data.domains.retail import house_styles as hs
 from test_flat_shadow_1182 import _check
 
-#: The shapes whose kit drew its shadow unlabelled and that the catalogue draws turned.
-NEWLY_LABELLED = (
+#: The shapes whose kit drew its shadow unlabelled and that the catalogue draws turned, and those
+#: of each ``data/kit_shadows_1182/<family>.json``, so a new family edits no shared line (#1202).
+NEWLY_LABELLED: tuple[str, ...] = (
     "action_figure", "all_in_one", "baby_blanket", "bath_towel", "bed_pillow", "bikini_bottoms",
     "bikini_top", "board_game", "bowl", "boxers", "brick_box", "building_set", "casserole",
     "changing_robe", "chopping_board", "colander", "cover_up", "craft_kit", "craft_tub", "cushion",
@@ -31,6 +34,11 @@ NEWLY_LABELLED = (
     "knickers", "laundry_basket", "learning_toy", "mens_pants", "mop", "nappy_caddy", "plate",
     "puddlesuit", "role_play", "saucepan", "shapewear", "shoe", "sleepsuit", "slip", "snowsuit",
     "storage_box", "swim_bottoms", "swim_shorts", "swimsuit", "tankini", "vest", "wooden_toy",
+    *(
+        shape
+        for path in sorted((Path(__file__).parent / "data/kit_shadows_1182").glob("*.json"))
+        for shape in json.loads(path.read_text(encoding="utf-8"))["shapes"]
+    ),
 )  # fmt: skip
 #: kit_cleaning's shapes that #1213 stands on a labelled shadow; the catalogue draws them turned.
 CLEANING_1213 = ("angled_bottle", "jug", "squeeze_bottle")
@@ -43,6 +51,9 @@ TOYS_1209 = ("marble_run", "water_gun", "glue_gun", "caulking_gun", "kitchen_sca
 #: kit_toys_play's and kit_toy_word_decoys' shapes that #1548 redraws on a labelled shadow; the
 #: catalogue draws them turned.
 GAMES_1548 = ("card_game", "gift_card")
+#: kit_outdoor_winter's shapes that #1202 (slice 2) redraws standing on a labelled shadow; the
+#: catalogue draws them turned.
+OUTDOOR_1202 = ("bottle_insul", "hiking_backpack")
 #: kit_audio's, kit_gaming's, kit_gadgets', kit_smart_home's, kit_office's, kit_printers' and
 #: kit_electronics' shapes that #1210 redraws on a labelled shadow; the catalogue draws them turned.
 ELECTRONICS_1210 = (
@@ -52,6 +63,8 @@ ELECTRONICS_1210 = (
     "basic_phone", "cable", "charger", "dishwasher_tablets", "e_reader", "earbuds", "keyboard",
     "laptop", "laptop_sleeve", "memory_card", "mouse", "phone_case", "screen_protector",
     "smartphone",
+    # gen#1549 slice 3: the tablet
+    "tablet",
 )  # fmt: skip
 #: kit_hair's, kit_grooming's, kit_bath_shave's, kit_beauty's and kit_skin's shapes that #1207
 #: redraws on a labelled shadow; the catalogue draws them turned.
@@ -93,12 +106,25 @@ CUPS_1208 = ("measuring_cup", "party_cup", "sippy_cup", "tea_cup", "travel_cup",
 LUNCH_1517 = ("dip_tub", "sandwich_pack", "soup_pot")
 #: kit_cold_drinks' shapes (#1517), drawn standing on a labelled shadow.
 COLD_DRINKS_1517 = ("flavored_milk", "iced_tea", "kombucha", "slim_can", "still_water")
-#: kit_luggage's soft shapes #1198 redraws standing on a labelled shadow; the catalogue draws them
-#: turned (the cases are drawn level).
-LUGGAGE_1198 = ("holdall", "neck_pillow", "travel_organizer", "weekend_bag")
+#: kit_bakery_chilled's turned shapes (#1517), drawn standing on a labelled shadow.
+BAKERY_CHILLED_1517 = ("cream_pot", "salad_bowl")
 
 #: The mug #1522 redraws standing on a labelled shadow; the catalogue draws it turned.
 MUGS_1522 = ("gift_mug",)
+#: kit_garden's shapes that #1201 stands on a labelled shadow; the catalogue draws them turned.
+GARDEN_1201 = ("garden_hose", "grass_trimmer", "potted_herb")
+#: kit_sports' swimming, camping and ball-sport shapes that #1202 (slice 3) redraws on a labelled
+#: shadow; the catalogue draws them turned.
+CAMP_SWIM_1202 = (
+    "baseball", "kickboard", "lantern", "resistance_band", "swim_armbands", "swim_cap",
+    "tennis_racket",
+)  # fmt: skip
+#: kit_basic_clothing's garments (#1450), drawn lying on a labelled shadow; the catalogue draws
+#: them turned.
+BASIC_CLOTHING_1450 = (
+    "baby_trousers", "girls_skirt", "kids_underwear", "leotard", "overalls", "romper",
+    "snow_trousers",
+)  # fmt: skip
 #: Slice 1's shapes, which labelled their shadow already.
 SLICE_1 = (
     "produce_pile", "punnet", "loaf", "chocolate_box", "hot_chocolate", "milk_carton", "milk_jug",
@@ -194,11 +220,12 @@ def _turned() -> dict[str, dict]:
 def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> None:
     """Every shape drawn turned whose kit draws a shadow is one of slice 1's or listed here
     (``NEWLY_LABELLED``, ``CLEANING_1213``, ``GOODS_1212``, ``TOYS_1209``,
-    ``GAMES_1548``, ``LUGGAGE_1198`` or
+    ``GAMES_1548``, ``OUTDOOR_1202`` or
     ``ELECTRONICS_1210``, ``PERSONAL_CARE_1207``, ``DECOR_1372``,
     ``PLANTS_1372``, ``BAGS_1372``, ``SEWING_1372``, ``CUPS_1208``,
     ``LOWERBODY_1189``, ``DRESSES_TROUSERS_1189``, ``LUNCH_1517``,
-    ``COLD_DRINKS_1517`` or ``MUGS_1522``)."""
+    ``COLD_DRINKS_1517``, ``BAKERY_CHILLED_1517``, ``MUGS_1522``, ``GARDEN_1201``,
+    ``CAMP_SWIM_1202`` or ``BASIC_CLOTHING_1450``)."""
     shadowed = {
         shape
         for shape in _turned()
@@ -206,11 +233,13 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
         in "".join(kit._drawn(kit.shapes()[shape], _FILL.base, _FILL, None, None))
     }
     labelled = set(NEWLY_LABELLED) | set(CLEANING_1213) | set(GOODS_1212) | set(TOYS_1209)
-    labelled |= set(GAMES_1548) | set(LUGGAGE_1198)
+    labelled |= set(GAMES_1548)
+    labelled |= set(OUTDOOR_1202)
     expected = labelled | set(ELECTRONICS_1210) | set(PERSONAL_CARE_1207) | set(DECOR_1372)
     expected |= set(PLANTS_1372) | set(BAGS_1372) | set(SEWING_1372) | set(CUPS_1208)
     expected |= set(LOWERBODY_1189) | set(DRESSES_TROUSERS_1189) | set(LUNCH_1517) | set(MUGS_1522)
-    expected |= set(COLD_DRINKS_1517)
+    expected |= set(COLD_DRINKS_1517) | set(BAKERY_CHILLED_1517) | set(GARDEN_1201)
+    expected |= set(CAMP_SWIM_1202) | set(BASIC_CLOTHING_1450)
     assert shadowed - set(SLICE_1) == expected
 
 
@@ -221,7 +250,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     + GOODS_1212
     + TOYS_1209
     + GAMES_1548
-    + LUGGAGE_1198
+    + OUTDOOR_1202
     + ELECTRONICS_1210
     + PERSONAL_CARE_1207
     + DECOR_1372
@@ -233,7 +262,11 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     + CUPS_1208
     + LUNCH_1517
     + COLD_DRINKS_1517
-    + MUGS_1522,
+    + BAKERY_CHILLED_1517
+    + MUGS_1522
+    + GARDEN_1201
+    + CAMP_SWIM_1202
+    + BASIC_CLOTHING_1450,
 )
 def test_a_turned_product_of_each_newly_labelled_shape_stands_on_a_flat_shadow(shape: str) -> None:
     rec = _turned()[shape]

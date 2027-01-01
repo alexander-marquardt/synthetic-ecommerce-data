@@ -84,6 +84,7 @@ def test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow(sha
     templates = _templates(shape)
     assert templates, shape
     for rec in templates:
+        assert rec["skus"], f"a {shape} template sells no SKU"
         for sku in rec["skus"]:
             got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
             checked += 1
@@ -105,8 +106,10 @@ def _drawn(shape: str, params: dict[str, str]) -> str:
 @pytest.mark.parametrize("shape", TYPES)
 def test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow(shape):
     names = list(FORMS[shape])
+    forms = list(itertools.product(*(FORMS[shape][n] for n in names)))
+    assert forms, f"{shape} has no form to draw"
     short = []
-    for values in itertools.product(*(FORMS[shape][n] for n in names)):
+    for values in forms:
         params = dict(zip(names, values, strict=True))
         got = pf.measure(_drawn(shape, params), pf.TURN_AREA)
         if _short(got):

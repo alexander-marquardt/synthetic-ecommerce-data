@@ -53,5 +53,5 @@ sheet, the fill, the colors and the decoys.
 
 ## Remaining
 
-Slice 3 of gen#1450 still holds 9 groups (ranks 6 to 14 of the issue's list), one pull request
-each, and the repeated count over the 2,400 queries.
+The next group of slice 3 is
+[computer parts and storage](computer-parts-1450.md), whose page lists what is left.

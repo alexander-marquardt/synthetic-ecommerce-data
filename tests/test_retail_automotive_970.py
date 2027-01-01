@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 from retail_ceiling import ceiling_build
+from retail_golden import check_golden
 from synthetic_ecommerce_data.core import departments
 from synthetic_ecommerce_data.domains.retail import scale
 
@@ -108,4 +109,4 @@ def test_the_golden_slice_matches_the_fixture() -> None:
     built = json.loads(json.dumps(_golden_of(_automotive(scale.templates())), default=str))
     got = [d for d in built if d["product_type"] in CAR_CARE_TYPES]
     assert {d["product_type"] for d in got} == CAR_CARE_TYPES
-    assert got == expected
+    check_golden(got, expected)
