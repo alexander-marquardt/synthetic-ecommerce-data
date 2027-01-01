@@ -56,7 +56,7 @@ OWNERS = {
     "Meadowgate Dairy": "third_party", "Mossgill Dairy": "third_party",
     "Olivar Grove": "third_party", "Copper Hill Preserves": "third_party",
     "Kettleby Tea Co.": "third_party", "Brewhollow Roasters": "third_party",
-    "Vine & Valley": "third_party", "Freshfold": "third_party",
+    "Verrow & Vale": "third_party", "Freshfold": "third_party",
     "Clearbrook Household": "third_party", "Soapwell": "third_party",
     "Brightwater Botanics": "third_party", "Velling Apothecary": "third_party",
     "Orrin Skin": "third_party",
