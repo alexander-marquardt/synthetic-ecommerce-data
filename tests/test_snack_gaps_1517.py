@@ -1,0 +1,211 @@
+"""Crackers, tortilla chips, dried fruit, jerky, protein bars and protein powder (gen#1517).
+
+The snack half of the last group of the gaps between Open Food Facts and the store. These checks
+hold the group's Done-when: each kind fills a results page in a leaf of its own, every SKU states
+its facts, its dietary marks agree with its ingredients, its pictures are shaded and show the food,
+and its text-match decoys are planted. The check against Open Food Facts itself
+(``scripts/off_check.py``) is tested in ``test_lunch_gaps_1517.py``.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import picture_fill_1129 as picture_fill  # noqa: E402
+
+from retail_ceiling import ceiling_build  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import grocery, kit  # noqa: E402
+
+#: A kind -> its leaf under Food & Drink > Biscuits & Snacks, and its shape.
+KINDS = {
+    "Crackers": "cracker_box",
+    "Tortilla Chips": "tortilla_bag",
+    "Dried Fruit": "fruit_pouch",
+    "Jerky": "jerky_pouch",
+    "Protein Bars": "protein_bar",
+    "Protein Powder": "protein_tub",
+}
+#: 5 per 1,000 Open Food Facts products is 19 at most for these kinds, so each takes the floor.
+COUNT = 24
+#: This module's own word lists, so a wrong mark cannot pass by agreeing with the generator.
+MEAT = re.compile(r"\b(?:beef|turkey|pork|bacon|salmon|chicken|gelatine|collagen)\b")
+DAIRY_EGG_HONEY = re.compile(
+    r"\b(?:whey|milk|casein|cheese|cheddar|cream|butter|lactose|egg|honey|beeswax)\b"
+)
+GLUTEN = re.compile(r"\b(?:wheat|barley|rye|oats?|malt)\b")
+NOT_DAIRY = re.compile(r"cocoa butter|coconut milk")
+
+
+@pytest.fixture(scope="module")
+def ceiling() -> list[dict]:
+    return ceiling_build().records
+
+
+@pytest.fixture(scope="module", params=[grocery.TARGET, 50_000])
+def built(request) -> list[dict]:
+    """The six kinds' products in each of the two grocery builds."""
+    mine = [r for r in grocery.build(request.param) if r["product_type"] in KINDS]
+    assert len(mine) == COUNT * len(KINDS)
+    return mine
+
+
+def _family(kind: str):
+    fam = next((f for f in grocery.FAMILIES if f.product_type == kind), None)
+    assert fam is not None, f"no family sells {kind}"
+    return fam
+
+
+def _pictures(kind: str) -> dict[tuple[str, str], str]:
+    fam = _family(kind)
+    drawn = {
+        (f.name, pack): kit.render(
+            fam.shape,
+            kit.Fill("solid", f.hex),
+            label=f.name,
+            params={"flavor": f.name, "pack_size": pack},
+        )
+        for f in fam.flavors
+        for pack in fam.packs
+    }
+    assert len(drawn) == len(fam.flavors) * len(fam.packs) >= 24
+    return drawn
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_each_snack_fills_its_leaf_at_the_designed_count(ceiling, kind):
+    mine = [r for r in ceiling if r["product_type"] == kind]
+    assert len(mine) == COUNT
+    leaf = ("Food & Drink", "Biscuits & Snacks", kind)
+    assert {tuple(r["category_path"]) for r in mine} == {leaf}
+    assert {r["drawing"]["shape"] for r in mine} == {KINDS[kind]}
+    assert len({r["title"] for r in mine}) == COUNT
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_every_snack_sku_states_its_flavor_pack_allergens_and_ingredients(ceiling, kind):
+    skus = [s for r in ceiling if r["product_type"] == kind for s in r["skus"]]
+    assert len(skus) == COUNT * 3
+    codes = {f.name: _family(kind).base + f.codes for f in _family(kind).flavors}
+    for sku in skus:
+        assert sku["flavor"] and sku["pack_size"] and len(sku["ingredients"]) >= 5
+        held = {name for code, name in grocery.ALLERGENS.items() if code in codes[sku["flavor"]]}
+        assert set(sku.get("contains", ())) == held
+
+
+def test_the_dietary_marks_agree_with_the_ingredients(built):
+    """Jerky is never vegetarian, whey, egg and honey never vegan, a gluten grain never gluten
+    free (#1660 is sweets marked Vegetarian that list gelatine)."""
+    seen = set()
+    for rec in built:
+        for sku in rec["skus"]:
+            text = NOT_DAIRY.sub(" ", " ".join(sku["ingredients"]).lower())
+            marks = set(sku.get("dietary", ()))
+            meat, animal = bool(MEAT.search(text)), bool(DAIRY_EGG_HONEY.search(text))
+            assert ("Vegetarian" in marks) == (not meat), rec["title"]
+            assert ("Vegan" in marks) == (not meat and not animal), rec["title"]
+            assert not ("Gluten Free" in marks and GLUTEN.search(text)), rec["title"]
+            assert meat == (rec["product_type"] == "Jerky"), rec["title"]
+            if re.search(r"\b(?:Vegan|Gluten Free)\b", rec["title"]):
+                word = "Vegan" if "Vegan" in rec["title"] else "Gluten Free"
+                assert word in marks, rec["title"]
+                seen.add(word)
+    assert seen == {"Vegan", "Gluten Free"}
+
+
+def test_the_pack_label_keeps_the_whole_flavor(built):
+    """The word that makes a product different stays on its pack (#1659)."""
+    for rec in built:
+        assert rec["drawing"]["label"] == rec["skus"][0]["flavor"], rec["title"]
+        assert rec["drawing"]["label"] in rec["title"]
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_snack_picture_is_shaded_and_changes_with_the_flavor_and_the_pack(kind):
+    drawn = _pictures(kind)
+    assert len(set(drawn.values())) == len(drawn)
+    for svg in drawn.values():
+        assert 'class="gloss"' in svg and 'class="shade"' in svg and 'class="ground"' in svg
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_every_snack_size_fills_half_of_its_picture(kind):
+    """``test_fill_floor_1373.py`` measures one size of a kind; this measures each."""
+    for (flavor, pack), svg in _pictures(kind).items():
+        got = picture_fill.measure(svg, picture_fill.TURN_AREA)
+        assert got.cover >= 0.5 and got.highlight and got.shadow, (flavor, pack, got)
+
+
+def test_a_box_of_bars_shows_as_many_bars_as_it_holds():
+    for (flavor, pack), svg in _pictures("Protein Bars").items():
+        units = grocery.parse_pack(pack)["units_per_pack"]
+        assert svg.count('class="item"') == units, (flavor, pack)
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_snack_pack_prints_every_word_of_its_flavor_and_its_size(kind):
+    for (flavor, pack), svg in _pictures(kind).items():
+        printed = " ".join(re.findall(r"<text[^>]*>([^<]*)</text>", svg)).replace("&amp;", "&")
+        assert flavor in printed, (flavor, pack)
+        assert pack in printed or pack == "4 x 60g", (flavor, pack)
+
+
+def test_a_label_breaks_where_it_prints_largest_and_never_after_an_ampersand():
+    from synthetic_ecommerce_data.domains.retail.kit_snack_gaps import lines_of
+
+    assert lines_of("Jerky", 200, 60)[0] == ["Jerky"]
+    assert lines_of("Sea Salt Crackers", 200, 60)[0] == ["Sea Salt", "Crackers"]
+    tall = lines_of("White Chocolate & Raspberry Protein Bars", 120, 120)[0]
+    assert tall == ["White Chocolate", "& Raspberry", "Protein Bars"]
+    rows, size = lines_of("Sweet & Spicy", 60, 200)
+    assert rows == ["Sweet", "& Spicy"]
+    assert size == pytest.approx(60 / (0.66 * 7))
+    assert lines_of("Jerky", 400, 33)[1] == pytest.approx(30)
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_every_snack_flavor_names_what_its_picture_shows(kind):
+    fam = _family(kind)
+    from synthetic_ecommerce_data.domains.retail import kit_snack_gaps
+
+    assert {f.name for f in fam.flavors} == set(kit_snack_gaps.LOOKS[fam.shape])
+
+
+@pytest.mark.parametrize("skus", [grocery.TARGET, 50_000])
+def test_a_snack_kind_takes_no_budget_from_another_family(skus, monkeypatch):
+    fams = [_family(kind) for kind in KINDS]
+    budget = grocery.budgets(skus)
+    assert [budget[f.code] for f in fams] == [COUNT * len(f.packs) for f in fams]
+    codes = {f.code for f in fams}
+    monkeypatch.setattr(
+        grocery, "FAMILIES", tuple(f for f in grocery.FAMILIES if f.code not in codes)
+    )
+    without = grocery.budgets(skus)
+    assert without == {code: n for code, n in budget.items() if code not in codes}
+
+
+def test_each_snack_plants_its_text_match_decoys(built):
+    """A decoy's title holds a word of its query; its flavor, recipe and allergens do not."""
+    for kind in KINDS:
+        fam = _family(kind)
+        assert len(fam.decoys) >= 2, kind
+        for query, name, flavor in fam.decoys:
+            word = query.split(" ", 1)[0]
+            hits = [r for r in built if r["product_type"] == kind and name in r["title"]]
+            assert len(hits) == 1, name
+            assert word in hits[0]["title"].lower().split()
+            for sku in hits[0]["skus"]:
+                assert sku["flavor"] == flavor
+                facts = (flavor, *sku["ingredients"], *sku.get("contains", ()))
+                assert not [f for f in facts if word in f.lower()], name
+
+
+def test_no_snack_carries_a_brand_or_a_sentence_found_in_open_food_facts(built):
+    """Earlier runs of ``scripts/off_check.py`` found this brand (#1598) and sentence (#1567)."""
+    for rec in built:
+        assert "Crofter's" not in rec["title"] and rec["brand"] != "Crofter's Bakehouse"
+        assert grocery.STORAGE_TEXT["ambient"] not in rec["description"]
