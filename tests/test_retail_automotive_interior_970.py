@@ -27,6 +27,7 @@ from pathlib import Path
 import pytest
 
 from retail_ceiling import ceiling_build
+from retail_golden import check_golden
 from synthetic_ecommerce_data.domains.retail import scale, type_registry
 
 ROOT = "Automotive"
@@ -144,4 +145,4 @@ def test_the_golden_slice_matches_the_fixture() -> None:
     assert {d["product_type"] for d in got} == set(INTERIOR)
     assert GOLDEN.is_file(), f"no fixture at {GOLDEN.name}"
     expected = json.loads(GOLDEN.read_text(encoding="utf-8"))
-    assert got == expected
+    check_golden(got, expected)
