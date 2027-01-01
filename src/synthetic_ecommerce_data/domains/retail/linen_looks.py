@@ -1,4 +1,4 @@
-"""Which drawing each curtain, blind, duvet, pillowcase and beach towel gets (gen#1191, slice 2).
+"""Which drawing each window, bed-linen, pillow and beach-towel type of ``LOOKS`` gets (gen#1191).
 
 These types share the shapes of :mod:`kit_home` and :mod:`kit_softfurn` with types that keep the
 plain drawing (a Duvet Set, a Pillow Protector), so the look is read from the product type and the
