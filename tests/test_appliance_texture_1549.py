@@ -273,6 +273,7 @@ def test_a_pan_supports_fingers_stay_inside_its_frame_and_reach_every_burner(zon
     reached = set()
     for d in supports:
         xs = [float(x) for x in re.findall(r"[ML]([\d.]+),", d)]
+        assert len(xs) > 4, "a pan support is drawn as its frame and then its fingers"
         left, right = xs[0], xs[1]  # the frame's top edge is drawn first
         assert all(left <= x <= right for x in xs)
         reached |= set(xs[4:])
