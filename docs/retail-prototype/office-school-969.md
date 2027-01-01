@@ -21,6 +21,8 @@ Sewing and knitting (thread, yarn, fabric, sewing machines, knitting needles, cr
 sewing needles, sewing pins and embroidery kits, gen#1118) sit beside Art Supplies under
 `Office & School > Sewing & Knitting` and have a page of their own:
 [sewing-knitting-1118.md](sewing-knitting-1118.md).
+Acrylic paint, modeling clay, craft beads and craft foam (gen#1450) sit under Art Supplies and
+have a page of their own: [craft-supplies-1450.md](craft-supplies-1450.md).
 
 Scissors, hole punches, erasers, pencil sharpeners, markers, highlighters, cutting mats and
 magnetic boards (gen#1450) have a page of their own: [desk-tools-1450.md](desk-tools-1450.md).
