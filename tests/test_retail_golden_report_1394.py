@@ -12,8 +12,6 @@ import json
 import re
 from pathlib import Path
 
-import pytest
-
 import retail_golden
 from synthetic_ecommerce_data.domains.retail import scale
 
@@ -43,7 +41,6 @@ BARE = re.compile(
 )
 
 
-@pytest.fixture
 def fixed_deal(monkeypatch, tmp_path) -> None:
     """The golden build used "giggle" and "pile"; the templates now also use "bounce"."""
     record = tmp_path / "words.txt"
@@ -53,25 +50,33 @@ def fixed_deal(monkeypatch, tmp_path) -> None:
 
 
 def _failure(got, golden) -> str:
-    with pytest.raises(AssertionError) as caught:
+    try:
         retail_golden.check_golden(got, golden)
-    return str(caught.value)
+    except AssertionError as caught:
+        return str(caught)
+    raise RuntimeError("check_golden passed a slice that moved")
 
 
-def test_a_moved_slice_prints_each_changed_rows_old_and_new_title(fixed_deal) -> None:
+def test_a_moved_slice_prints_each_changed_rows_old_and_new_title(monkeypatch, tmp_path) -> None:
+    fixed_deal(monkeypatch, tmp_path)
     text = _failure(NEW, OLD)
     assert [line.strip() for line in text.splitlines() if " -> " in line] == RETITLED
     assert OLD[2][0] not in text
 
 
-def test_a_moved_slice_prints_only_the_deal_words_the_golden_build_did_not_have(fixed_deal) -> None:
+def test_a_moved_slice_prints_only_the_deal_words_the_golden_build_did_not_have(
+    monkeypatch, tmp_path
+) -> None:
+    fixed_deal(monkeypatch, tmp_path)
     lines = _failure(NEW, OLD).splitlines()
     assert [line for line in lines if "deal words" in line] == [
         "deal words added to line_grammar text_words since the golden build: bounce"
     ]
 
 
-def test_a_moved_slice_of_json_lines_prints_the_same_report(fixed_deal) -> None:
+def test_a_moved_slice_of_json_lines_prints_the_same_report(monkeypatch, tmp_path) -> None:
+    fixed_deal(monkeypatch, tmp_path)
+
     def text(rows: list[tuple]) -> str:
         return "".join(json.dumps({"product_id": r[0], "title": r[1]}) + "\n" for r in rows)
 
@@ -79,7 +84,8 @@ def test_a_moved_slice_of_json_lines_prints_the_same_report(fixed_deal) -> None:
     assert [line.strip() for line in lines if " -> " in line] == RETITLED
 
 
-def test_a_row_that_came_or_went_and_a_changed_price_are_named(fixed_deal) -> None:
+def test_a_row_that_came_or_went_and_a_changed_price_are_named(monkeypatch, tmp_path) -> None:
+    fixed_deal(monkeypatch, tmp_path)
     came = ("BRD-00000000AAAA", "Pipwick Toys Imagine Racing Snails Family Board Game", 3, 7.0)
     dearer = (*OLD[0][:3], 18.0)
     lines = [line.strip() for line in _failure([came, dearer, OLD[1]], OLD).splitlines()]
@@ -88,7 +94,8 @@ def test_a_row_that_came_or_went_and_a_changed_price_are_named(fixed_deal) -> No
     assert f"{OLD[0][0]}: price 15.0 -> 18.0" in lines
 
 
-def test_the_same_rows_in_another_order_still_fail(fixed_deal) -> None:
+def test_the_same_rows_in_another_order_still_fail(monkeypatch, tmp_path) -> None:
+    fixed_deal(monkeypatch, tmp_path)
     assert "the rows are the same" in _failure(OLD[::-1], OLD)
 
 
