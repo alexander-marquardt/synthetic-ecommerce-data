@@ -132,10 +132,11 @@ def test_every_new_product_sells_the_six_main_colors(templates):
 
     ids = womens_depth_rows.product_ids()
     for r in templates:
-        # a dress pack whose title says Red sells in nothing else (gen#727)
-        if r["product_id"] in ids and " Red " not in r["title"]:
+        # a product whose title names its one color sells in nothing else: the Red dress pack
+        # (gen#727) and the orange dresses (gen#1510)
+        if r["product_id"] in ids:
             have = {o["color"] for o in r["color_options"]}
-            assert len(have) >= 2, r["product_id"]
+            assert len(have) >= 2 or f" {min(have)} " in r["title"], r["product_id"]
     by = {r["product_id"]: {o["color"] for o in r["color_options"]} for r in templates
           if r["product_id"] in ids}
     seen = set().union(*by.values())

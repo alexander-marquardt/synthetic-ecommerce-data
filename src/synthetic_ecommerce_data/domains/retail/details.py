@@ -296,6 +296,10 @@ def overlay(shape: str, fill: Fill, drawn: list[str], paint: str, uid: str) -> s
             out.append(f'<g transform="translate({tx:g} {ty:g}) scale({sc:g})">{el}</g>')
         if not out:
             raise ValueError(f"{shape!r}: the kit draws no element marked {spec['cls']!r}")
+        # the light and the stitching a look draws over its part lie over the color too (gen#1200)
+        for tx, ty, sc, el in _flat(drawn):
+            if f' class="{spec["cls"]}-over"' in el:
+                out.append(f'<g transform="translate({tx:g} {ty:g}) scale({sc:g})">{el}</g>')
         return "".join(out)
     if spec["kind"] == "sock":
         from synthetic_ecommerce_data.domains.retail import (
