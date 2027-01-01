@@ -212,7 +212,7 @@ GROCERY = Roster(
         "Mossgill Dairy", "Oakenshaw Mills", "Olivar Grove", "Orchardgate Cider Co.", "Orrin Skin",
         "Ovenden Vineyards", "Pantry Mill", "Pellam Crisps", "Pippinfold Cider Co.",
         "Plumtree Larder", "Saltmarsh Preserves", "Soapwell", "Stonepine Estate",
-        "Tamsworth Cellars", "Thistlemoor Snacks", "Velling Apothecary", "Vine & Valley",
+        "Tamsworth Cellars", "Thistlemoor Snacks", "Velling Apothecary", "Verrow & Vale",
         "Wetherly Creamery", "Wheatsheaf Lane", "Wyncote Skin",
     ),
     added=(),

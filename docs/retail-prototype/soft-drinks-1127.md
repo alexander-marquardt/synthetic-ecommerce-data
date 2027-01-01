@@ -12,7 +12,8 @@ sparkling waters ([the one-size rows](beer-1127.md#one-size-rows)).
 ![Soft drinks and two spirits, each pack, before (the generic bottle shrunk by pack_scale) and after](../images/soft-drinks-1127.png)
 
 The figure draws one product of each flavor and pack on the plain sheet, before and after. The
-whisky and gin keep `bottle`, unchanged.
+whisky and gin keep `bottle`, unchanged. The figure predates the renaming of the
+Verrow & Vale brand (#1566), so its labels show the old name, "Vine & Valley".
 
 **The container is the pack's own.** Each SKU draws its own `pack_size` and `flavor` (per-SKU
 drawing params), and `kit_soft_drinks.container` reads what that pack is sold in:

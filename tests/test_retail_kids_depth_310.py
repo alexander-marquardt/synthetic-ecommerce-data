@@ -180,7 +180,9 @@ def test_a_new_product_sells_in_school_ages_and_at_least_two_colors(templates):
     for r in rows:
         sizes = {s["size"] for s in r["skus"]}
         assert sizes and sizes <= SCHOOL_AGES, (r["product_id"], sizes)
-        assert len({o["color"] for o in r["color_options"]}) >= 2, r["product_id"]
+        # one color only where the title names it: the orange dresses (gen#1510)
+        have = {o["color"] for o in r["color_options"]}
+        assert len(have) >= 2 or f" {min(have)} " in r["title"], r["product_id"]
 
 
 def test_the_new_rows_sell_the_main_colors_between_them(templates):
