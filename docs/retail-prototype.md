@@ -55,10 +55,9 @@ a mug or cup draws as a `mug`, and a label is the title's product noun. The labe
 pairs not yet fixed are `LABEL_DEBT` there: it may only shrink. A changed drawing is a
 new image digest, so the retail image bundle is re-released after the merge.
 
-A mattress topper is drawn thin, on a faint mattress outline (#581): its thickness is its stated
-`depth` at 2.5 px per cm, the scale of the 25 cm mattress under it, so a 5 cm topper is a fifth
-of its mattress and a 10 cm one is visibly thicker (`kit_home.py`, `test_mattress_topper.py`).
-The mattress protector still draws its deep mattress, which suits a fitted cover.
+A mattress topper is drawn at its stated `depth` on its mattress, to one scale, and a mattress
+protector as a fitted cover. Both are textured looks of `kit_textured_bedding`
+([textured-looks-1559](retail-prototype/textured-looks-1559.md#bedding-towels-and-eyeliner-gen1191-slice-1)).
 
 | Class | Query → intended | Distractors that outrank without a policy | Fixed by |
 |---|---|---|---|
@@ -322,7 +321,9 @@ and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1
 each product sold as a pouch
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), night lights, toy figures and toy
 vehicles ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)), wall art, a painted canvas with a
-shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
+shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), hiking backpacks,
+coolers, insulated bottles, bike lights and locks, sleds, snowboards and ski goggles
+([outdoor-fill-1202](retail-prototype/outdoor-fill-1202.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
 cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers,
 tea cups, espresso cup sets, travel cups, sippy cups, measuring jugs and party cups
