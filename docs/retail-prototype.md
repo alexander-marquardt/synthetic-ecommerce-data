@@ -311,10 +311,11 @@ machines, knitting needles and crochet hooks
 shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 ([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
-([goods-fill-1212](retail-prototype/goods-fill-1212.md)), tiles in glazed relief and cabinet pulls
-in lit metal ([tile-and-pull-1546](retail-prototype/tile-and-pull-1546.md)), T-shirts, celebration
-cakes, potted trees, socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
-([textured-looks-1559](retail-prototype/textured-looks-1559.md)), each product sold as a pouch
+([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
+socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
+([textured-looks-1559](retail-prototype/textured-looks-1559.md)), coiled belts, co-ord sets, outfit
+sets, packs of hangers and filled gift bags ([outfits-fill-1194](retail-prototype/outfits-fill-1194.md)),
+each product sold as a pouch
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), wall art, a painted canvas with a
 shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
