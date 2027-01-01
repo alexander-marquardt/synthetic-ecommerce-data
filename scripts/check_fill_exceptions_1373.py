@@ -8,8 +8,9 @@ product area while an open issue owns its redraw. When that issue closes with th
 the file, nobody owns the redraw. The test that reads the file runs without the network, so this
 asks GitHub, in one ``gh api graphql`` call.
 
-Exit 0: every issue named is open. Exit 1: the issues that are closed or are not issues, each with
-the types that name it. Exit 2: GitHub's answer could not be read, which says nothing of the file.
+Exit 0: every issue named is open, or the list is empty. Exit 1: the issues that are closed or are
+not issues, each with the types that name it. Exit 2: GitHub's answer could not be read, which says
+nothing of the file.
 """
 
 from __future__ import annotations
@@ -64,7 +65,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     named = named_issues(args.file)
     try:
-        states = issue_states(list(named), args.repo)
+        # GitHub refuses a query that asks for no issue.
+        states = issue_states(list(named), args.repo) if named else {}
     except RuntimeError as err:
         print(f"fill-exceptions: could not read the issues' states from GitHub: {err}")
         return 2

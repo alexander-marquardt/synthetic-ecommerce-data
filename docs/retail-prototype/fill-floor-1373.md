@@ -34,6 +34,7 @@ runs without the network, so `scripts/check_fill_exceptions_1373.py` asks GitHub
 on main (`.github/workflows/fill-exceptions.yaml`). It fails and names each issue that is closed or
 does not exist, with the types that name it: reopen the issue, or give those types another open one.
 Exit 2 means GitHub's answer could not be read, not that an entry is wrong.
+Once `redraw` is empty it passes without asking GitHub.
 
 The file started from main on 2026-12-21 (6da4b258): 509 of the 813 retail rows were under 50%.
 491 are under `redraw`, owned by #1189 to #1206, #1372 and #1418, which was filed for the 11
