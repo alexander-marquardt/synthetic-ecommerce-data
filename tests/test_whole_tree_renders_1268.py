@@ -5,9 +5,9 @@ table stale without sharing a file with it: a first import does. A call-site cou
 does not (#1434). agentops' optimistic merge gate sends back once a PR that changes a render its
 repo lists in ``.github/whole-tree-renders.json`` when main changed a ``.py`` file,
 ``pyproject.toml`` or ``uv.lock`` since that PR's CI ran (agentops#3189, the 2026-12-02 ruling);
-main is merged in and the ``dependency-review`` check runs on the tree that
-lands. These tests hold this repository's half: the list names the table, and each change that
-makes the table stale is one the gate's rule reads. Docs: docs/internals/dependency-review.md.
+main is merged in and the ``dependency-review`` check runs on the tree that lands. These tests hold
+this repository's half: the list names the table, and each change that makes the table stale is one
+the gate's rule reads. Docs: docs/internals/dependency-review.md.
 """
 
 from __future__ import annotations
