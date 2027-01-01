@@ -43,6 +43,8 @@ beside the industrial lines. A pair rated for its sport alone stays out of them,
 protective places overlap a lot but not fully. The rating is not in the title, so a derived pair
 keeps its template's: three of the six templates carry both. The drawing (`racket_glasses`) is a
 one-piece lens in a padded frame, with temples (`Wraparound`) or an elastic strap (`Strap`).
+Its `size` (S to L) is a size axis (`size_axes.AXES`), as the ski goggles' is, so an S pair draws
+smaller than an L.
 
 **Still to come in gen#1520.** Men's and kids' sunglasses; prescription and reading glasses, with
 pictures. Once the reading and prescription glasses sit there, Eyewear holds primary paths and

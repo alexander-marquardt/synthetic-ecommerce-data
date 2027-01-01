@@ -87,6 +87,7 @@ AXES: dict[str, tuple[str, ...]] = {
     "Kayak": ("length_cm",),
     "Kettlebell": ("weight_kg",),
     "Kickboard": ("length_cm",),
+    "Racket Sports Glasses": ("size",),
     "Roll Mat": ("thickness_mm",),
     "Shin Guard": ("size",),
     "Skateboard": ("deck_width_in",),
