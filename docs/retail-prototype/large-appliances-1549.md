@@ -14,7 +14,8 @@ draw the forms; the light and the finishes are in `appliance_finish.py`.
   freezer, one on the rest. A side-by-side has its ice and water dispenser, an integrated fridge
   its hinges and cabinet panel, a table-top dishwasher the worktop it stands on.
 - **One set of gradients.** `appliance_finish.LIGHT` is drawn once in each picture, and every part
-  takes its light from it, so another appliance kit can use the same parts.
+  takes its light from it, so another appliance kit can use the same parts: the cooking
+  appliances do ([cooking-appliances-1549.md](cooking-appliances-1549.md)).
 
 Fill of the product area on the plain sheet, the same for every SKU of a form:
 
