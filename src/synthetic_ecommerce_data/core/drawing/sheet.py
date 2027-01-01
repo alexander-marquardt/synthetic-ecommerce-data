@@ -390,7 +390,8 @@ def _figure_at(
             page.polygon([at(p) for p in shape.points], fill=color, opacity=opacity)
             continue
         if shape.role == "part":
-            color, hatched = fill, True
+            # Its own fill (the record's color), else the finish or material's (#1577).
+            color, hatched = getattr(shape, "fill", None) or fill, True
         elif shape.role == "plain":
             color, hatched = pale, False
         elif shape.role == "hole":
