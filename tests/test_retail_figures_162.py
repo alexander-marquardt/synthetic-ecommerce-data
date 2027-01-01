@@ -98,6 +98,9 @@ CORPUS_FIGURES = {
     "docs/retail-prototype/home-furniture-fill-1372.md": (
         "| Champagne | 36 | 15.7%, 17.2% | 15.7%, 17.2% |",
     ),
+    # The range the derivable styles' picture sharing took over six seeds (gen#1023), beside its
+    # ceiling: the redrawn tops (gen#1189) moved the non-grocery rate at seed 0 to its upper end.
+    "tests/test_retail_scale.py": ("most it reached at seeds 0 to 5 (from 15.4% to 15.6%) once",),
     # A count of the industrial catalogue; the grocery styles that share a picture are four too.
     "docs/retail-prototype/misspelled-words-944.md": ("titles only 4 SKUs with `pliers`",),
     # A test's floor on the jewellery range, not a build total: Automotive reached exactly 2,300

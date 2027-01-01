@@ -1,8 +1,8 @@
 """Which categories of a shared shape are drawn in a textured look of their own (gen#1559).
 
 A shape can be shared by several product types, and one of them can get a new drawing before the
-others are redrawn: a T-Shirt is drawn in its own look while a Tee keeps ``kit``'s flat
-``tshirt``, Brogues while the other shoes keep ``shoe``, and a Foundation while a Body Lotion
+others are redrawn: a Cake is drawn in its own look while a Festive Bake keeps ``kit``'s flat
+``cake``, Brogues while the other shoes keep ``shoe``, and a Foundation while a Body Lotion
 keeps ``bottle``. The shape's name stays the same, so what is keyed by it (a named part, a print's
 place, a film's emblem) still applies.
 
@@ -15,11 +15,17 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import light_figure_looks, pair_looks, pouch_looks
+from synthetic_ecommerce_data.domains.retail import (
+    light_figure_looks,
+    pair_looks,
+    pouch_looks,
+    top_looks,
+)
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
     **pair_looks.LOOKS,
+    **top_looks.LOOKS,
     ("T-Shirt", "tshirt"): "jersey",
     ("Cake", "cake"): "iced",
     ("Socks", "socks"): "knit",
@@ -66,6 +72,7 @@ KINDS = {
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
     **pair_looks.BOTTOMS,
+    **top_looks.BOTTOMS,
     "jersey": 0.86,
     "fleece": 0.86,
     "knit": 0.88,
@@ -121,7 +128,7 @@ def params(rec: dict) -> dict[str, str]:
         from synthetic_ecommerce_data.domains.retail import pack_copies  # deferred: draws with kit
 
         out["nested"] = str(pack_copies.count(rec, {}))
-    return out | light_figure_looks.params(rec)
+    return out | light_figure_looks.params(rec) | top_looks.params(rec, own)
 
 
 def tables() -> tuple[dict[str, Any], ...]:
@@ -139,6 +146,7 @@ def tables() -> tuple[dict[str, Any], ...]:
 
     return (
         *pair_looks.tables(),
+        *top_looks.tables(),
         kit_textured.DRAWINGS,
         kit_textured_bedding.DRAWINGS,
         kit_textured_gifts.DRAWINGS,

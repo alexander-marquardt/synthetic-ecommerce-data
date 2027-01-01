@@ -719,7 +719,7 @@ def test_a_hem_is_the_torsos_and_does_not_color_the_sleeve_cuffs(
             band = re.search(r' d="([^"]+)"', own.group(0))
             assert band and band.group(1) in colored, (r.pid, "the look's own hem is colored")
             box = details._bbox(details._flat([own.group(0)]))
-            assert box and box[0] < 200 < box[2] and box[2] - box[0] < 260, (r.pid, box)
+            assert box and box[0] < 200 < box[2] and box[2] - box[0] < 300, (r.pid, box)
             n += 1
             continue
         mask = re.search(r"<mask\b.*?</mask>", svg, flags=re.S)

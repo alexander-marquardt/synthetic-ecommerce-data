@@ -89,8 +89,8 @@ def test_the_drawing_scale_strictly_increases_with_size_rank(pid, key, ladder):
     assert None not in scales, f"{pid} has an unscaled size"
     assert scales == sorted(set(scales)), f"{pid} scales do not strictly increase: {scales}"
     # the shared ladder's smallest rung, or the look's own (trousers: 0.86, #1189; School Shoes:
-    # 0.86, #1190)
-    own = {"PLT-WIDTRS": 0.86, "FTW-KSCHLL": 0.86}
+    # 0.86, #1190; a Tee: 0.86, #1189)
+    own = {"PLT-WIDTRS": 0.86, "FTW-KSCHLL": 0.86, "PLT-TEEW5": 0.86, "PLT-TEEK3": 0.86}
     assert scales[0] == own.get(pid, 0.55)
     assert scales[-1] == size_ladder.TOP
 
@@ -166,7 +166,7 @@ def test_a_ladder_stands_on_one_floor_and_the_largest_is_the_drawing_as_it_was()
         assert len({a[:2] for a in anchors[:-1]}) == 1, "the rungs share one bottom center"
         ratios = [a[2] for a in anchors[:-1]]
         assert ratios == sorted(set(ratios))
-        assert ratios[0] == pytest.approx(size_ladder.BOTTOM / size_ladder.TOP, abs=1e-3)
+        assert ratios[0] == pytest.approx(size_ladder.bottom(rec) / size_ladder.TOP, abs=1e-3)
         bare = {k: v for k, v in image_release.colorway_drawing(rec, skus[-1]).items()
                 if k != "size_scale"}  # fmt: skip
         from synthetic_ecommerce_data.domains.retail.build_preview import (
