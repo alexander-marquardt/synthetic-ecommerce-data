@@ -64,7 +64,8 @@ __all__ = [
 #: tablecloth (#1450), of the swimwear (#1200), and a potted tree's smallest height (#1559), and
 #: the smallest age size of a sleepsuit, a bodysuit, a snowsuit, a puddlesuit and an all-in-one
 #: (#1203), and the smallest size of kids' underwear, snow trousers, a romper, a leotard,
-#: overalls, baby trousers and a girl's skirt (#1450).
+#: overalls, baby trousers and a girl's skirt (#1450), and a clock's, an artificial bunch's and a
+#: decorative tray's smallest size (#1205).
 BOTTOMS: dict[str, float] = {
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
     "skirt": 0.86, "tracksuit": 0.86, "trousers": 0.86, "dress": 0.86, "shirt_dress": 0.86,
@@ -88,6 +89,7 @@ BOTTOMS: dict[str, float] = {
     "brownie_tin": 0.86, "tumbler": 0.86, "travel_cup": 0.86, "microwave": 0.86,
     "house_plant": 0.86, "cut_flowers": 0.86, "crossbody_bag": 0.86, "shoulder_bag": 0.86,
     "messenger_bag": 0.86, "laptop_bag": 0.86, "tablecloth": 0.86, "potted_tree": 0.86,
+    "clock": 0.86, "stems": 0.86, "trinket_tray": 0.86,
     "kickboard": 0.86, "picnic_blanket": 0.86, "yoga_mat": 0.9,
 }  # fmt: skip
 
