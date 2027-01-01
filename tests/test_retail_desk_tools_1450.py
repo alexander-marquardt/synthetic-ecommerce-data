@@ -1,7 +1,7 @@
 """Desk tools, slice 3's desk-tools group (gen#1450).
 
 Scissors, erasers, pencil sharpeners, hole punches, cutting mats, magnetic boards, markers and
-highlighters were the seventh most asked-for group the catalog lacked. Eight types join the
+highlighters were the eighth most asked-for group the catalog lacked. Eight types join the
 ``Office & School`` department, each with a spec of its own in ``type_specs`` and drawn by
 :mod:`kit_desk_tools`. These checks hold the group's Done-when: the ceiling build has every example
 type of the group in a category leaf of its own, and each drawn attribute changes the picture.

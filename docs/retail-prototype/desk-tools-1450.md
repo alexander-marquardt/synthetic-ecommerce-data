@@ -38,6 +38,9 @@ has, so the key holds one unit class), a hole punch `material` and `sheet_capaci
 eraser `material`, a sharpener `power`, a marker `ink`, and a cutting mat `material` and
 `dimensions`. A magnetic board carries `dimensions`.
 
+`power` is a facet shared with lamps, night lights, fans and toothbrushes, so a sharpener uses
+their words: `Plug-In` for the electric one and `Manual` for the rest.
+
 ## Decoys
 
 Each type has two text-match decoys. The class 4 one has a title that uses a query word for

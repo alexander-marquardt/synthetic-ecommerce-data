@@ -28,7 +28,7 @@ ROWS = (
                "A small block with a steel blade, for a pencil case or a pocket."),
     _sharpener("PSHDBL", "Double-Hole Pencil Sharpener", CALDERBY, "Double-Hole", "Manual", 4.0,
                "One hole for standard pencils and a wider one for jumbo and colored pencils, over a box that catches the shavings."),
-    _sharpener("PSHELC", "Electric Pencil Sharpener", LANTERNBY, "Electric", "Mains", 28.0,
+    _sharpener("PSHELC", "Electric Pencil Sharpener", LANTERNBY, "Electric", "Plug-In", 28.0,
                "A desk sharpener that stops when the point is sharp, with a bin that pulls out to empty."),
     _sharpener("PSHCRK", "Crank Pencil Sharpener", THISTLE, "Crank", "Manual", 19.0,
                "A classroom sharpener that clamps to a desk; the crank turns two cutters around the pencil."),
