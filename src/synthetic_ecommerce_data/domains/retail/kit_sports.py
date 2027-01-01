@@ -342,7 +342,7 @@ def yoga_strap(paint: str, fill: Fill, label: str | None, buckle: str = "ring") 
     else:
         out += [
             _path("M318,286 Q372,268 382,312 Q392,356 340,360 Z", "none", 7, ' class="d-ring"', POLE),
-            _path("M334,282 Q388,264 396,310 Q404,352 354,356 Z", "none", 7, ' class="d-ring"', POLE),
+            _path("M334,282 Q388,264 396,310 Q400,352 354,356 Z", "none", 7, ' class="d-ring"', POLE),
         ]
     return _label(out, label)
 
