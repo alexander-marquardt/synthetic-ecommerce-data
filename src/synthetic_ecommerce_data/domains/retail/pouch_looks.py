@@ -56,8 +56,8 @@ def look(rec: dict) -> str | None:
     return next((own for words, own in rows if words in rec.get("title", "")), None)
 
 
-def drawings() -> dict[str, Any]:
-    """look -> its drawing."""
+def tables() -> tuple[dict[str, Any], ...]:
+    """Each kit's look -> drawing table."""
     # deferred: these draw with the kit, which imports this module through textured_looks
     from synthetic_ecommerce_data.domains.retail import (
         kit_pouch_bags,
@@ -65,4 +65,9 @@ def drawings() -> dict[str, Any]:
         kit_pouch_sets,
     )
 
-    return kit_pouch_bags.DRAWINGS | kit_pouch_sets.DRAWINGS | kit_pouch_cases.DRAWINGS
+    return (kit_pouch_bags.DRAWINGS, kit_pouch_sets.DRAWINGS, kit_pouch_cases.DRAWINGS)
+
+
+def drawings() -> dict[str, Any]:
+    """look -> its drawing."""
+    return {name: draw for table in tables() for name, draw in table.items()}
