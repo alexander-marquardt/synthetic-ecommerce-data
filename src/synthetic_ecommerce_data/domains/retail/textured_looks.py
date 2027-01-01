@@ -15,7 +15,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import household_car_looks, pouch_looks
+from synthetic_ecommerce_data.domains.retail import (
+    household_car_looks,
+    light_figure_looks,
+    pouch_looks,
+)
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -80,19 +84,21 @@ PACK_BOTTOMS = {
 
 
 def look(rec: dict) -> str | None:
-    """The textured look ``rec`` is drawn with, if its category has one. A pouch's, a household
-    cleaner's and a car-care product's is its own product's (:mod:`pouch_looks`,
-    :mod:`household_car_looks`)."""
+    """The textured look ``rec`` is drawn with, if its category has one. A pouch's is its own
+    product's (:mod:`pouch_looks`), and so is a night light's, a toy figure's or a toy vehicle's
+    (:mod:`light_figure_looks`). So is a household cleaner's or a car-care product's
+    (:mod:`household_car_looks`)."""
     shape = rec.get("drawing", {}).get("shape", "")
     if shape == "pouch":
         return pouch_looks.look(rec)
     own = household_car_looks.look(rec) if shape == "bottle" else None
-    return own or LOOKS.get((rec.get("product_type", ""), shape))
+    return own or LOOKS.get((rec.get("product_type", ""), shape)) or light_figure_looks.look(rec)
 
 
 def params(rec: dict) -> dict[str, str]:
-    """The look as a drawing param, with the kind the title names (:data:`KINDS`) and the count of
-    a pack that draws each of its items (hangers); nothing for any other category."""
+    """The look as a drawing param, with the kind the title names (:data:`KINDS`), the count of a
+    pack that draws each of its items (hangers), and a night light's power or a toy's material
+    (:mod:`light_figure_looks`); nothing for any other category."""
     own = look(rec)
     if not own:
         return {}
@@ -104,7 +110,7 @@ def params(rec: dict) -> dict[str, str]:
         from synthetic_ecommerce_data.domains.retail import pack_copies  # deferred: draws with kit
 
         out["nested"] = str(pack_copies.count(rec, {}))
-    return out
+    return out | light_figure_looks.params(rec)
 
 
 def drawing(params: dict | None) -> Any:
@@ -126,6 +132,7 @@ def drawing(params: dict | None) -> Any:
         drawings
         | kit_textured_outfits.DRAWINGS
         | kit_spirits_oils.DRAWINGS
+        | light_figure_looks.drawings()
         | household_car_looks.drawings()
         | pouch_looks.drawings()
     )[own]
