@@ -31,13 +31,14 @@ LISTED = {
     ("Drinks", "Hot chocolate"), ("Food cupboard", "Herbs & spices"), ("Bakery", "Doughnuts"),
     ("Bakery", "Panettone"), ("Biscuits & snacks", "Cookies"), ("Desserts", "Christmas puddings"),
 }  # fmt: skip
-#: Its second table: fresh produce, a single oil, and drinks over 1.2% alcohol carry no list.
+#: Its second table: fresh produce, a single oil, and drinks over 1.2% alcohol carry no list. Nor do
+#: whole eggs (gen#1517), a food of one ingredient.
 UNLISTED = {
     ("Fruit & vegetables", "Fresh fruit"), ("Fruit & vegetables", "Fresh vegetables"),
     ("Fruit & vegetables", "Potatoes"), ("Food cupboard", "Olive oil"),
     ("Beer, wine & spirits", "Wine"), ("Beer, wine & spirits", "Spirits"),
     ("Beer, wine & spirits", "Cider"), ("Beer, wine & spirits", "Perry"),
-    ("Beer, wine & spirits", "Mead"),
+    ("Beer, wine & spirits", "Mead"), ("Dairy & alternatives", "Eggs"),
 }  # fmt: skip
 
 
