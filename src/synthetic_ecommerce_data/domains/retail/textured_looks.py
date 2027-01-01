@@ -15,10 +15,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import light_figure_looks, pair_looks, pouch_looks
+from synthetic_ecommerce_data.domains.retail import (
+    car_goods_looks,
+    light_figure_looks,
+    pair_looks,
+    pouch_looks,
+)
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
+    **car_goods_looks.LOOKS,
     **pair_looks.LOOKS,
     ("T-Shirt", "tshirt"): "jersey",
     ("Cake", "cake"): "iced",
@@ -83,6 +89,7 @@ BOTTOMS = {
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
 PACK_BOTTOMS = {
+    **car_goods_looks.PACK_BOTTOMS,
     "glass": 0.92,
     "gin": 0.92,
     "mead": 0.96,
@@ -121,7 +128,7 @@ def params(rec: dict) -> dict[str, str]:
         from synthetic_ecommerce_data.domains.retail import pack_copies  # deferred: draws with kit
 
         out["nested"] = str(pack_copies.count(rec, {}))
-    return out | light_figure_looks.params(rec)
+    return out | light_figure_looks.params(rec) | car_goods_looks.params(rec)
 
 
 def tables() -> tuple[dict[str, Any], ...]:
@@ -138,6 +145,7 @@ def tables() -> tuple[dict[str, Any], ...]:
     )
 
     return (
+        *car_goods_looks.tables(),
         *pair_looks.tables(),
         kit_textured.DRAWINGS,
         kit_textured_bedding.DRAWINGS,
