@@ -124,6 +124,6 @@ def test_the_two_decoys_keep_their_numbers_and_cross_the_department() -> None:
         return number, kind, words[-2], cross, target
 
     assert racket_eyewear_1520.word_rows(record) == (
-        (9637, "cushion", "squash", True, "Racket Sports Glasses"),
-        (9638, "s_towel", "racquetball", True, "Racket Sports Glasses"),
+        (9639, "cushion", "squash", True, "Racket Sports Glasses"),
+        (9640, "s_towel", "racquetball", True, "Racket Sports Glasses"),
     )

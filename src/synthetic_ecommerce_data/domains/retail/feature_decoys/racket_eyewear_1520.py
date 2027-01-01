@@ -15,8 +15,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-# DY numbers 9637 and 9638: a block of its own after outdoor_winter_959's 9621 to 9636.
-_FIRST = 9637
+# DY numbers 9639 and 9640: a block of its own after basic_clothing_1450's 9637 and 9638.
+_FIRST = 9639
 
 
 def word_rows(d: Callable[..., Any]) -> tuple[Any, ...]:
