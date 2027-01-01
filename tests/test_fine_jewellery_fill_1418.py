@@ -22,6 +22,8 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
     image_release,
     kit,
+    kit_fine_jewellery,
+    kit_watch_straps,
     scale,
     sheet_extent,
     size_ladder,
@@ -60,6 +62,15 @@ FORMS: dict[str, tuple[dict[str, str], ...]] = {
         *({"motif": m} for m in ("flower", "bee", "bow", "leaf", "pearl")),
         *({"motif": "stone", "stone": s} for s in STONED),
     ),
+}
+DRAWN = {
+    "anklet": kit_fine_jewellery.anklet,
+    "pendant": kit_fine_jewellery.pendant,
+    "jewellery_set": kit_fine_jewellery.jewellery_set,
+    "watch_strap": kit_watch_straps.watch_strap,
+    "charm": kit_fine_jewellery.charm,
+    "kids_watch": kit_watch_straps.kids_watch,
+    "brooch": kit_fine_jewellery.brooch,
 }
 GROUND = re.compile(r'<ellipse class="ground"[^>]*/>')
 SHEET = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">{}</svg>'
@@ -110,7 +121,7 @@ def test_no_form_draws_past_the_product_area(shape):
     x0, y0, x1, y1 = pf.TURN_AREA
     assert FORMS[shape], shape
     for params in FORMS[shape]:
-        parts = GROUND.sub("", "".join(kit.shapes()[shape](fill.base, fill, None, **params)))
+        parts = GROUND.sub("", "".join(DRAWN[shape](fill.base, fill, None, **params)))
         box = sheet_extent.reach(SHEET.format(parts))
         assert box is not None
         assert box[0] >= x0 and box[1] >= y0 and box[2] <= x1 and box[3] <= y1, (params, box)
@@ -129,7 +140,7 @@ def test_a_smaller_size_is_still_drawn_smaller_than_the_largest(shape):
 
 
 def _svg(shape: str, base: str = "#d4af37", **params: str) -> str:
-    return "".join(kit.shapes()[shape](base, kit.Fill("solid", base), None, **params))
+    return "".join(DRAWN[shape](base, kit.Fill("solid", base), None, **params))
 
 
 def _of(svg: str, cls: str) -> int:
@@ -171,8 +182,8 @@ def test_a_strap_shows_its_material_and_its_fastening():
     light, dark = (
         _svg("watch_strap", c, material="silicone", grain="leather") for c in ("#f4f1ea", "#2d2d33")
     )
-    ink = [re.search(r'stroke="(#\w+)"[^>]*class="grain"', svg) for svg in (light, dark)]
-    assert all(ink) and ink[0][1] == kit.INK != ink[1][1], "a dark strap's grain is drawn light"
+    ink = [re.findall(r'stroke="(#\w+)"[^>]*class="grain"', svg) for svg in (light, dark)]
+    assert ink[0] == [kit.INK] != ink[1] and len(ink[1]) == 1, "a dark strap's grain is light"
 
 
 def test_a_kids_watch_prints_its_numbers_or_reads_the_time():

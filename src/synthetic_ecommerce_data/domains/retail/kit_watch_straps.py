@@ -105,11 +105,11 @@ def _surface(material: str, paint: str, base: str, stitch: str, grain: str) -> l
             _line(warp, 1.2, ' class="weave" stroke-opacity=".3"'),
             _line(weft, 1.6, ' stroke-opacity=".3" stroke-dasharray="4 3"'),
         ]
-    rows = []
+    mesh = []
     for row in range(15):
         y = 0.03 + row * 0.064
-        rows.append("M" + " L".join(_front(-89 + 2.6 * k, y + (0.05 if k % 2 else 0)) for k in range(69)))
-    d = " ".join(rows)
+        mesh.append("M" + " L".join(_front(-89 + 2.6 * k, y + (0.05 if k % 2 else 0)) for k in range(69)))
+    d = " ".join(mesh)
     return [_line(d, 2.2, ' class="mesh"', _shade(base, 0.5)), f'<g transform="translate(-.6 -1.4)">{_highlight(d, 0.9, 0.65)}</g>']
 
 
