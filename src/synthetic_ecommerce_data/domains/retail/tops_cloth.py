@@ -55,7 +55,7 @@ WEAVES = {
 }  # fmt: skip
 
 
-@dataclass(frozen=True)
+@dataclass
 class Cloth:
     """One garment's ``paint`` and ``fill``, woven as ``weave``."""
 

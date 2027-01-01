@@ -96,14 +96,18 @@ def _draw(look: str, marks: dict[str, str], base: str = BLUE, **fill) -> str:
     return kit.render(SHAPES[look], kit.Fill("solid", base, **fill), params=params)
 
 
+def _pin(form: tuple[str, dict[str, str]]) -> str:
+    """The digest of a form's drawing on a pale and on a dark cloth; a form that cannot be drawn
+    gives its error, so the pins name every such form at once."""
+    try:
+        drawn = "".join(_draw(*form, c) for c in (CREAM, NAVY))
+    except (AttributeError, KeyError, TypeError) as error:
+        return f"not drawn: {error!r}"
+    return hashlib.sha256(drawn.encode()).hexdigest()[:16]
+
+
 def _pins() -> dict[str, str]:
-    """Each form on a pale and on a dark cloth, as the digest of its drawing."""
-    return {
-        name: hashlib.sha256("".join(_draw(*form, c) for c in (CREAM, NAVY)).encode()).hexdigest()[
-            :16
-        ]
-        for name, form in zip(IDS, FORMS, strict=True)
-    }
+    return {name: _pin(form) for name, form in zip(IDS, FORMS, strict=True)}
 
 
 def _box(svg: str) -> tuple[float, float, float, float]:
@@ -239,7 +243,10 @@ def _marks(ptype: str, title: str, neckline: str | None = None, **said: str) -> 
         "drawing": {"shape": shape},
         "attributes": [{"key": k, "value": v} for k, v in said.items()],
     }
-    return textured_looks.params(rec | ({"neckline": neckline} if neckline else {}))
+    try:
+        return textured_looks.params(rec | ({"neckline": neckline} if neckline else {}))
+    except (AttributeError, KeyError, TypeError) as error:
+        return {"not read": repr(error)}
 
 
 @pytest.mark.parametrize(
