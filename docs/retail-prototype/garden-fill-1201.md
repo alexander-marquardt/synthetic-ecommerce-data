@@ -45,8 +45,11 @@ smallest size is drawn at 0.86 / 0.90 = 0.96 of the largest.
 | BBQ | 8.0 / 21.4 / 53.1%, all flat | 52 / 57 / 62% |
 
 The test is `tests/test_garden_fill_1201.py`: every SKU of each shape's built templates, and
-every combination of its params, fills half of the product area (or its own floor), with a
-highlight and a shadow, and no one solid color paints most of it.
+every combination of its form params (a barbecue's one to six burners included), fills half of
+the product area (or its own floor), with a highlight and a shadow, and no one solid color paints
+most of it. A herb's colors take any hex, so they are sampled: two leaf colors, each with no
+flower and with one flower color. A decoy's recolored part is measured only as the built
+templates draw it.
 
 Before (top two rows) and after (bottom two rows), one picture per form:
 

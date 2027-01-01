@@ -4,12 +4,13 @@ Slice 1 of gen#1201: the six shapes of ``kit_garden``. Every SKU of every built 
 one of them is rendered on the plain sheet and measured with #1129's sweep
 (``picture_fill_1129.measure``), as ``tests/test_plants_fill_1372.py`` does for the plants: it
 fills half the product area, with a highlight and a shadow, and no one solid color paints most of
-it. The built templates draw only some forms of each shape, so every other combination of its
-params is drawn and measured too."""
+it. The built templates draw only some forms of each shape, so every combination of the values in
+:data:`PARAMS` is drawn and measured too."""
 
 from __future__ import annotations
 
 import functools
+import inspect
 import itertools
 import sys
 from pathlib import Path
@@ -19,7 +20,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import image_release, kit_garden, scale  # noqa: E402
 
 #: The shape each type of the slice draws, and the type.
 TYPES = {
@@ -40,10 +41,13 @@ FLOOR = 0.50
 #: head at one end and a grip at the other: laid on the diagonal of the frame, as the issue allows
 #: for a rod, it fills 19% at full size and 14% at its smallest cut, so its floor is 13%.
 FLOORS = {"grass_trimmer": 0.13}
-#: Every value of every param each shape draws.
+#: The values measured of each param a shape takes: every one of a param with a fixed set. A
+#: herb's colors take any hex, so they are sampled: two leaf colors, and no flower or one flower
+#: color. A decoy's ``part`` and ``part_color`` are left to the built templates.
 PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
     "bbq": {
         "kind": ("kettle", "barrel", "kamado", "portable", "gas"),
+        "burners": ("1", "2", "3", "4", "5", "6"),
         "side_burner": ("no", "yes"),
     },
     "garden_hose": {"style": ("coiled", "expandable")},
@@ -99,6 +103,12 @@ def test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow(sh
         if _short(shape, got):
             short.append((params, got))
     assert short == []
+
+
+@pytest.mark.parametrize("shape", TYPES)
+def test_the_forms_measured_vary_every_param_the_shape_takes(shape):
+    takes = set(inspect.signature(kit_garden.SHAPES[shape]).parameters)
+    assert set(PARAMS[shape]) == takes - {"paint", "fill", "label", "part", "part_color"}
 
 
 def test_a_named_floor_is_under_the_floor_and_names_a_shape_of_the_slice():
