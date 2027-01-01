@@ -109,8 +109,11 @@ def test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow(sh
 
 @pytest.mark.parametrize("shape", ["dry_pet_food", "dog_treats", "small_pet_supply", "cat_litter"])
 def test_a_smaller_bag_is_still_drawn_smaller_than_the_largest(shape):
-    factors = {pack_scale.factor(rec, sku) for rec in _templates(shape) for sku in rec["skus"]} - {
-        None
+    factors = {
+        f
+        for rec in _templates(shape)
+        for sku in rec["skus"]
+        if (f := pack_scale.factor(rec, sku)) is not None
     }
     assert factors, f"no {shape} line sells two sizes"
     assert all(0.85 <= f < 1 for f in factors), sorted(factors)[:3]
