@@ -666,13 +666,13 @@ def tennis_racket(paint: str, fill: Fill, label: str | None, strings: str = "ope
         w = ix * (1 - f * f) ** 0.5
         bed.append(_line(f"M{cx - w:.1f},{cy + iy * f:.1f} L{cx + w:.1f},{cy + iy * f:.1f}", 1.6, ' class="string" stroke-opacity=".75"'))
     racket = [
-        *_shaded("M150,248 Q170,272 186,280 L214,280 Q230,272 250,248 L230,252 Q210,262 200,270 Q190,262 170,252 Z", paint, LIGHT),
+        *_shaded("M122,232 Q146,284 178,312 L222,312 Q254,284 278,232 L250,248 Q232,282 212,296 L188,296 Q168,282 150,248 Z", paint, LIGHT),
         *_shaded(_oval(cx, cy, rx, ry), paint, LIGHT),
         _path(_oval(cx, cy, ix, iy), "#eef1ec", 2.4),
         *bed,
-        _path("M180,280 L220,280 L222,394 Q222,406 210,406 L190,406 Q178,406 178,394 Z", dark),
-        _line(" ".join(f"M179,{y} L221,{y - 10}" for y in range(292, 398, 12)), 1.6, ' stroke-opacity=".5"'),
-        _rect(176, 392, 48, 16, _shade(fill.base, 0.55), 5),
+        _path("M178,308 L222,308 L224,394 Q224,406 212,406 L188,406 Q176,406 176,394 Z", dark),
+        _line(" ".join(f"M177,{y} L223,{y - 10}" for y in range(320, 398, 12)), 1.6, ' stroke-opacity=".5"'),
+        _rect(173, 392, 54, 16, _shade(fill.base, 0.55), 5),
         _highlight(f"M{cx - 114},{cy + 10} Q{cx - 112},{cy - 108} {cx - 24},{cy - 125}", 6, 0.55),
     ]
     return _label([_light(LIGHT), _shadow(200, 352, 156), *_tilted(racket, 45, 200, 200)], label)

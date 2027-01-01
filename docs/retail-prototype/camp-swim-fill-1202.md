@@ -13,7 +13,8 @@ its own materials.
   a carry handle; a `waterproof` one's glossy backing shows under each layer.
 - **Camping Lantern**: on its base under a cap and a wire bail: an `led` frosted globe round a
   light column, or a `collapsible` one's pleated diffuser, pulled up and lit.
-- **Tennis Racket**: across the diagonal, head up: its frame, an open throat and a wrapped grip;
+- **Tennis Racket**: across the diagonal, head up: its frame, an open throat (the
+  background shows between the head and the grip) and a wrapped grip;
   `open` or `dense` strings.
 - **Camping Chair**: from the front, a ripstop back and seat with piped edges on crossed legs;
   `yes` adds armrests and a mesh cup holder.
@@ -32,7 +33,7 @@ its own materials.
 | Kickboard | 17% to 45% | 74% to 81% | 16 of 16 |
 | Picnic Blanket | 18% to 49% | 72% to 78% | 20 of 20 |
 | Camping Lantern | 20% to 27% | 57% to 61% | 20 of 20 |
-| Tennis Racket | 28% | 50% | 20 of 20 |
+| Tennis Racket | 28% | 52% | 20 of 20 |
 | Camping Chair | 31% to 32% | 55% to 58% | 8 of 8 |
 | Swim Armbands | 34% | 66% | 16 of 16 |
 | Baseball | 34% | 61% | 8 of 8 |
