@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 import sys
+from html import unescape
 from pathlib import Path
 
 import pytest
@@ -44,6 +45,14 @@ NOT_VEGAN = re.compile(
     NOT_VEGETARIAN.pattern + r"|\b(?:honey|egg|cream|butter|cheese|beeswax|shellac)\b"
     r"|(?<!coconut )\bmilk\b"
 )
+#: The white panel of a label, and a printed row: its foot, its letters' size and its text.
+PANEL = re.compile(
+    r'<rect class="label" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"'
+)
+ROW = re.compile(r'<text x="[^"]+" y="([\d.]+)"[^>]*? font-size="([\d.]+)"[^>]*>([^<]*)</text>')
+#: The smallest letters of a label, in units of the 400-unit sheet; the height of a capital and the
+#: width of an average letter, as shares of their size.
+READABLE, CAPITAL, LETTER = 14.0, 0.74, 0.62
 
 
 @pytest.fixture(scope="module")
@@ -113,9 +122,45 @@ def test_a_pack_prints_what_sets_its_flavor_apart(ceiling, kind):
     assert printed, f"no {kind} has a flavor"
     assert all(len(labels) == 1 for labels in printed.values())
     assert len({label for labels in printed.values() for label in labels}) == len(printed)
-    for flavor, labels in printed.items():
-        if "Gluten Free" in flavor:
-            assert "Gluten Free" in next(iter(labels))
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_pack_label_names_the_flavor_and_the_product(kind):
+    """ "Vanilla" on a creamer is half a name. A label takes its words from the flavor, in order,
+    and ends on the flavor's noun; no two flavors of a kind print the same one."""
+    fam = _family(kind)
+    labels = {f.name: grocery.LABELS.get((fam.code, f.name), f.name) for f in fam.flavors}
+    assert len(set(labels.values())) == len(labels) == 8
+    for flavor, label in labels.items():
+        words = iter(flavor.split())
+        assert all(word in words for word in label.split()), (flavor, label)
+        assert label.split()[-1] == flavor.split()[-1], (flavor, label)
+        assert len(label.split()) > 1 and ("Gluten Free" in label) == ("Gluten Free" in flavor)
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_label_is_printed_whole_in_readable_rows_inside_its_panel(kind):
+    fam = _family(kind)
+    fill = kit.Fill("solid", "#888888")
+    assert fam.flavors and fam.packs
+    for f in fam.flavors:
+        label = grocery.LABELS.get((fam.code, f.name), f.name)
+        for pack in fam.packs:
+            params = {"flavor": f.name, "pack_size": pack, "line": "Plentiful", "chips": "#123456"}
+            svg = kit.render(fam.shape, fill, label=label, params=params)
+            panel = PANEL.search(svg)
+            assert panel, "no label panel"
+            x, y, w, h = map(float, panel.groups())
+            printed = [(float(b), float(s), unescape(t)) for b, s, t in ROW.findall(svg)]
+            assert printed[-1][2] == "Plentiful"
+            rows, (name_foot, name_size, _) = printed[:-1], printed[-1]
+            assert " ".join(text for _, _, text in rows) == label
+            assert rows[0][0] - rows[0][1] * CAPITAL > y
+            assert rows[-1][0] < name_foot - name_size * CAPITAL
+            assert name_foot < y + h
+            for _, size, text in rows:
+                assert size >= READABLE, (label, pack, size)
+                assert len(text) * size * LETTER <= w, (label, pack)
 
 
 @pytest.mark.parametrize("kind", KINDS)
