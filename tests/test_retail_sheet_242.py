@@ -13,10 +13,13 @@ tests hold the measure itself, with the pole drawn as the review found it.
 
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
+
 import pytest
 
 from synthetic_ecommerce_data.domains.retail import (
     export,
+    ground_shadow,
     image_release,
     scale,
     sheet_extent,
@@ -244,3 +247,99 @@ def test_a_glow_keeps_the_text_of_every_number_inside_the_sheet() -> None:
     assert f'd="{inside}"' in kit_lighting._glow(inside)
     held = kit_lighting._glow("M246.0,216.0 L451.5,216.0 L-3,410 Z")
     assert 'd="M246.0,216.0 L400,216.0 L0,400 Z"' in held
+
+
+# --------------------------------------------------------------------------
+# One reading for every lean (gen#1508)
+# --------------------------------------------------------------------------
+
+#: The angles :func:`.ground_shadow._footprint` measures one drawing at.
+LEANED = [0, *(a for lean in ground_shadow.LEANS for a in (lean, -lean))]
+PATH = "M10,20 C10,-30 90,-30 90,20 A30,15 20 0 1 40,60 Z"
+
+
+def test_a_drawing_measured_at_every_lean_reads_each_transform_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    svg = _svg(
+        '<defs><clipPath id="c"><rect x="0" y="0" width="60" height="40"/></clipPath>'
+        f'<path id="p" d="{PATH}"/></defs>'
+        '<g transform="translate(30 10) scale(1.5)"><use href="#p"/>'
+        '<rect x="5" y="5" width="80" height="30" clip-path="url(#c)"/>'
+        '<g transform="rotate(12 40 40)"><circle cx="40" cy="40" r="9"/></g>'
+        '<ellipse cx="50" cy="70" rx="40" ry="6"/></g>'
+    )
+    read: list[str | None] = []
+    real = sheet_extent._transform
+
+    def counted(text: str | None) -> sheet_extent.Matrix:
+        read.append(text)
+        return real(text)
+
+    monkeypatch.setattr(sheet_extent, "_transform", counted)
+    sheet_extent.reaches(svg, LEANED)
+    elements = len(list(ET.fromstring(svg).iter()))
+    assert len(read) <= elements + len(LEANED), (
+        f"{len(read)} transform reads for {elements} elements"
+    )
+
+
+@pytest.mark.parametrize(
+    ("drawn", "same"),
+    [
+        ('<rect x="5" y="7" width="80" height="30"/>', '<path d="M5,7 H85 V37 H5 Z"/>'),
+        (
+            f'<path transform="translate(30 10) rotate(20)" d="{PATH}"/>',
+            f'<g transform="translate(30 10) rotate(20)"><path d="{PATH}"/></g>',
+        ),
+        (f'<defs><path id="p" d="{PATH}"/></defs><use href="#p"/>', f'<path d="{PATH}"/>'),
+        (
+            '<ellipse transform="translate(30 10) rotate(20)" cx="9" cy="7" rx="40" ry="6"/>',
+            '<g transform="translate(30 10) rotate(20)">'
+            '<ellipse cx="9" cy="7" rx="40" ry="6"/></g>',
+        ),
+    ],
+    ids=[
+        "rect-is-its-corners",
+        "own-transform-is-a-group's",
+        "use-is-what-it-draws",
+        "own-transform-of-an-oval",
+    ],
+)
+def test_the_same_drawing_written_two_ways_reaches_the_same_at_every_lean(
+    drawn: str, same: str
+) -> None:
+    assert sheet_extent.reaches(_svg(drawn), LEANED) == sheet_extent.reaches(_svg(same), LEANED)
+
+
+def test_a_clip_that_draws_nothing_lets_nothing_through() -> None:
+    svg = _svg(
+        '<defs><clipPath id="e"/></defs>'
+        '<rect x="5" y="7" width="80" height="30" clip-path="url(#e)"/>'
+    )
+    assert sheet_extent.reaches(svg, [0, 12]) == [(0.0, 0.0, 0.0, 0.0)] * 2
+
+
+def test_a_group_reaches_what_all_the_points_of_its_paths_reach_to_the_last_bit() -> None:
+    """Only the outer points of a group are placed at each lean; the box is the one that placing
+    every point gives, exactly."""
+    paths = [PATH, "M30,10 L50,12 L48,30 Z", "M-20,5 V45 H70", "M5,70 Q50,95 95,70 T120,60"]
+    drawn = "".join(f'<path d="{d}"/>' for d in paths)
+    svg = _svg(f'<g transform="translate(30 10) scale(1.5)">{drawn}</g>')
+    points = [p for d in paths for p in sheet_extent._path_points(d)]
+    want = []
+    for angle in LEANED:
+        turn = sheet_extent._transform(f"rotate({angle})")
+        m = sheet_extent._mul(turn, sheet_extent._transform("translate(30 10) scale(1.5)"))
+        xs, ys = zip(*(sheet_extent._apply(m, p) for p in points), strict=True)
+        want.append((min(xs), min(ys), max(xs), max(ys)))
+    assert sheet_extent.reaches(svg, LEANED) == want
+    assert len(sheet_extent._outer(points)) < len(points) / 2
+
+
+def test_a_group_reaches_what_it_draws_beside_its_plain_paths() -> None:
+    svg = _svg(
+        '<g><rect x="5" y="5" width="10" height="10"/><circle cx="100" cy="50" r="9"/>'
+        '<path transform="translate(0 200)" d="M0,0 H9 V9 Z"/></g>'
+    )
+    assert sheet_extent.reach(svg) == (0, 5, 109, 209)
