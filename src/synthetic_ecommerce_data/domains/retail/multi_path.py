@@ -13,7 +13,9 @@ Corner Sofas`` too, so a shopper who narrows to corner sofas finds its corner ve
 eyewear already in the catalog is filed under the Eyewear department too (gen#1520): sunglasses
 at ``Eyewear > Sunglasses > Womens Sunglasses``, ski and swimming goggles at ``Eyewear > Sports
 Eyewear``, each beside its own place, which stays primary (the industrial protective glasses join
-them from :mod:`...industrial.multi_path`). Nothing else in the catalog is filed twice yet.
+them from :mod:`...industrial.multi_path`). A leather gardening glove is filed at Hand Protection >
+Work Gloves too, and :mod:`...industrial.multi_path` files two kinds of industrial glove in a
+retail section (gen#1521). Nothing else in the catalog is filed twice yet.
 
 A pair is keyed by the path the build record sits at. The decoy mugs of :mod:`decor_rows` (an
 ornament, a thank-you card) sit at the Home path, and keep that one path as every Home mug does.
@@ -32,6 +34,10 @@ COURT_FORMAL = ("Womens", "Shoes", "Formal Shoes", "Court Shoes")
 COURT_PATHS = (COURT_HEELS, COURT_FORMAL)
 SOFAS = ("Home", "Furniture", "Sofas")
 CORNER_SOFAS = (*SOFAS, "Corner Sofas")
+#: A leather gardening glove is a work glove too (gen#1521): filed at the trade section as well.
+GARDENING_GLOVES = ("Garden", "Garden Tools", "Gardening Gloves")
+WORK_GLOVES = ("Workshop & Safety", "Safety", "Hand Protection", "Work Gloves")
+LEATHER_GLOVE_STYLES = frozenset({"Leather", "Gauntlet"})
 #: A path whose every product is also filed under Eyewear -> that Eyewear path (gen#1520).
 EYEWEAR = {
     ("Womens", "Accessories", "Sunglasses"): ("Eyewear", "Sunglasses", "Womens Sunglasses"),
@@ -53,6 +59,12 @@ def other_paths(rec: dict) -> list[tuple[str, ...]]:
         return [p for p in COURT_PATHS if p != here]
     if here == SOFAS and any(s.get("configuration") == "Corner" for s in rec["skus"]):
         return [CORNER_SOFAS]
+    if here == GARDENING_GLOVES and _glove_style(rec) in LEATHER_GLOVE_STYLES:
+        return [WORK_GLOVES]
     if here in EYEWEAR:
         return [EYEWEAR[here]]
     return []
+
+
+def _glove_style(rec: dict) -> str | None:
+    return next((e["value"] for e in rec["attributes"] if e["key"] == "glove_style"), None)

@@ -33,9 +33,9 @@ other department's styles move. The player counts and the item length and width 
 they are kept too.
 
 **Drawings.** Each param is the lower-cased attribute value, so it follows a swap (gen#512).
-`kit_toys.board_game` reads a kind that ends in " board game" and `kit_toys_play.card_game`
+`kit_toys_games.board_game` reads a kind that ends in " board game" and `kit_toys_play.card_game`
 one that ends in " card game", so a derived Party Board Game draws the sand timer and a
-derived Strategy Card Game the square pip. `kit_toys.jigsaw` maps the breadth themes to its
+derived Strategy Card Game the square pip. `kit_toys_games.jigsaw` maps the breadth themes to its
 pictures (`JIG_THEMES`: "world map" draws the map, "dinosaur" the dinosaurs, "landscape" the
 landscape) and draws a grid of exactly the piece count. A themed board game or card game also
 carries a `theme` param, and the kit prints the theme on a name panel on the box, as the title

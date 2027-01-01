@@ -169,6 +169,11 @@ Goga Cola and Schlepsi Cola, two made-up cola brands in the soft drinks (#1462):
 
 Soups, dips and sandwiches, the three largest gaps against Open Food Facts (#1517):
 [retail-prototype/lunch-gaps-1517.md](retail-prototype/lunch-gaps-1517.md).
+Fresh peppers by color, in a Peppers category under Fresh Vegetables (#1512):
+[retail-prototype/peppers-by-color-1512.md](retail-prototype/peppers-by-color-1512.md).
+
+Bottled water, iced tea, energy drinks, kombucha and flavored milk, the next group (#1517):
+[retail-prototype/drinks-gaps-1517.md](retail-prototype/drinks-gaps-1517.md).
 
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short
@@ -206,8 +211,8 @@ Food SKUs also carry a top-level `ingredients` list (5 to 20 invented items on a
 grocery-build SKU, in label order, never in conflict with `contains`, which names the allergens the
 list holds a source of); the flat file carries each SKU's own list. A product's list is the base recipe all its flavors share, so it
 may be shorter than 5. Fresh whole fruit and vegetables carry no list: the field is
-optional. The coffee pods, granolas, flours and brownie mixes the grocery build does not make have
-lists too, and a single-ingredient pack (a coffee pod, a rye flour) lists its one item:
+optional. The foods the grocery build does not make (coffee pods, granola, baking, pasta, tea,
+cakes, chips and more) have lists too, and a single-ingredient pack (a coffee pod, a rye flour) lists its one item:
 [label-lists-1518.md](retail-prototype/label-lists-1518.md). A pizza is chilled and always contains gluten (a Vegan Garden style and a
 Four Cheese style are pinned), and a honey jar is drawn with a Honey label.
 
@@ -282,11 +287,22 @@ chocolate it is made of), the sharing bags a `chocolate_bag` (a stand-up bag, it
 buttons or bites in a window and spilled in front), hot chocolate a `hot_chocolate` (a
 lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolate_orange` (a
 ball of segments in its opened foil;
-[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); nuts, popcorn and coconut chips
+[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); costumes, masks, novelty
+headbands and fake mustaches are lit and drawn in the material each states
+([costume-texture-1550](retail-prototype/costume-texture-1550.md)); nuts, popcorn and coconut chips
 draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
-[nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); tables, chairs, bookcases,
+[nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); sewing pins, sewing needles,
+embroidery kits and fabric are lit and drawn in steel, felt, linen, floss and woven cloth
+([sewing-texture-1550](retail-prototype/sewing-texture-1550.md)); books and spiral notebooks show their
+page edges, a lit cover and a shaded spine or coil
+([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
+quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md));
+fridges, freezers and dishwashers are drawn lit, in brushed steel or enamel
+([large-appliances-1549](retail-prototype/large-appliances-1549.md)); tables, chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
-([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), as do bar stools, office
+([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), chests of drawers and drinks
+cabinets are drawn as lit, grained timber
+([wood-furniture-1546](retail-prototype/wood-furniture-1546.md)), as do bar stools, office
 chairs, TV units, shoe storage, wall shelves, storage cabinets, faucets, storage canisters,
 bathroom storage, vanity units, artificial flowers, water features, decorative accessories, garden
 statues, benches and vanity lights, wine, beer and soft drinks lit and shaded, and cooker hoods,
@@ -295,9 +311,18 @@ crossbody, shoulder, clutch, messenger, laptop and belt bags and card holders, a
 machines, knitting needles and crochet hooks
 ([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), leggings, joggers,
 shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
-([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), and hangers, laces, jump leads,
+([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), swimwear and changing robes
+([swimwear-1200](retail-prototype/swimwear-1200.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
-([goods-fill-1212](retail-prototype/goods-fill-1212.md)), drill bit sets, cable ties and fridge
+([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
+socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
+([textured-looks-1559](retail-prototype/textured-looks-1559.md)), coiled belts, co-ord sets, outfit
+sets, packs of hangers and filled gift bags ([outfits-fill-1194](retail-prototype/outfits-fill-1194.md)), spirits, mead, olive oil, vinegar
+and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1196.md)),
+each product sold as a pouch
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), night lights, toy figures and toy
+vehicles ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)), wall art, a painted canvas with a
+shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), drill bit sets, cable ties and fridge
 magnets, lit and in their own materials
 ([hardware-texture-1550](retail-prototype/hardware-texture-1550.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
@@ -315,7 +340,9 @@ blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers an
 ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),
 kites, marble runs, water guns, trading card products, ride-on toys, glue guns, caulking guns,
 kitchen scales, dolls, wooden toys and remote-control vehicles
-([toys-fill-1209](retail-prototype/toys-fill-1209.md)), and
+([toys-fill-1209](retail-prototype/toys-fill-1209.md)), board games, jigsaws, card games, role play
+toys and gift cards, which are also lit and shaded
+([games-1548](retail-prototype/games-1548.md)), and
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
 devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges,
 phones, computers, screens, cables, chargers and their accessories
@@ -743,10 +770,13 @@ each once, so both category facets count a mug once and a filter on either path 
 The flat `text` holds the primary path and then the nodes each further path adds, each once
 (`standard.flat_documents`, gen#606), so a search reaches a mug at either path as well.
 The decoy mugs of `decor_rows.py` (an ornament, a thank-you card) keep their one Home path; other
-drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet filed twice. The
-eyewear already in the catalogue, industrial protective glasses among it, is filed under
-`Eyewear` too: [eyewear-1520.md](retail-prototype/eyewear-1520.md).
-`tests/test_retail_mug_paths_602.py` pins it. The retail loader in
+drinkware (travel cups, tumblers, cups and saucers, espresso sets) is not yet filed twice;
+`tests/test_retail_mug_paths_602.py` pins it. The eyewear already in the catalogue, industrial
+protective glasses among it, is filed under `Eyewear` too:
+[eyewear-1520.md](retail-prototype/eyewear-1520.md). A leather gardening glove is filed at
+`Garden > Garden tools > Gardening gloves` and at `Workshop & safety > Safety > Hand protection > Work gloves`
+([gloves-sections-1521](retail-prototype/gloves-sections-1521.md)); two kinds of industrial glove are
+filed in a retail section too ([work-gloves-1521](industrial-types/work-gloves-1521.md)). The retail loader in
 `elastic/prism-retail-and-industrial` builds `category_path_joined` as the same union
 (elastic/prism-retail-and-industrial-old#772).
 

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src/synthetic_ecommerce_data/domains/retail/pack_scale_families"
 
 #: The tables on main before the split (d96084e3), plus the shapes added since (#1125, #1213,
-#: #1207, #1515, #1517): the move changes no shape and no floor.
+#: #1207, #1515, #1517, #1547): the move changes no shape and no floor.
 SELF_SIZED_BEFORE = frozenset(
     {
         "produce_pile",
@@ -41,6 +41,11 @@ SELF_SIZED_BEFORE = frozenset(
         "soup_pot",
         "dip_tub",
         "sandwich_pack",
+        "still_water",
+        "iced_tea",
+        "slim_can",
+        "kombucha",
+        "flavored_milk",
         "squeeze_bottle",
         "angled_bottle",
         "wash_bottle",
@@ -59,9 +64,16 @@ SELF_SIZED_BEFORE = frozenset(
         "facial_cleanser",
         "deodorant",
         "nail_polish",
+        "false_nails",
     }
 )
-SHAPE_FLOORS_BEFORE = {"loaf": 0.9, "jug": 0.93, "rim_block": 0.89, "plant_food": 0.93}
+SHAPE_FLOORS_BEFORE = {
+    "loaf": 0.9,
+    "jug": 0.93,
+    "rim_block": 0.89,
+    "plant_food": 0.93,
+    "cotton_wool_bag": 0.84,
+}
 
 REPORT = """
 import json

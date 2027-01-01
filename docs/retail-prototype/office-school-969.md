@@ -21,6 +21,11 @@ Sewing and knitting (thread, yarn, fabric, sewing machines, knitting needles, cr
 sewing needles, sewing pins and embroidery kits, gen#1118) sit beside Art Supplies under
 `Office & School > Sewing & Knitting` and have a page of their own:
 [sewing-knitting-1118.md](sewing-knitting-1118.md).
+Acrylic paint, modeling clay, craft beads and craft foam (gen#1450) sit under Art Supplies and
+have a page of their own: [craft-supplies-1450.md](craft-supplies-1450.md).
+
+Scissors, hole punches, erasers, pencil sharpeners, markers, highlighters, cutting mats and
+magnetic boards (gen#1450) have a page of their own: [desk-tools-1450.md](desk-tools-1450.md).
 
 Slice 3 (the last three rows) adds the bag, art and desk types. School Backpack is its own
 product type, apart from Clothing's `Backpack` accessories. A set of colored pencils holds many
@@ -38,7 +43,8 @@ ten as ten pens, side by side on their hang card
 rollerball, felt tip), which draws the tip, and `mechanism` (retractable, capped), which draws a
 click button or a cap. `pencil` takes `eraser` (yes, no): a ferrule and an eraser, or a dipped
 end. `spiral_notebook` takes `binding` (side bound, top bound), which puts the coil on the side or
-the top, and `ruling` (lined, squared, plain, dotted), printed on the cover panel.
+the top, and `ruling` (lined, squared, plain, dotted), printed on the cover panel; its cover, sheets
+and coil are lit from the upper left ([paper-goods-1548](paper-goods-1548.md)).
 `ring_binder` draws an open binder lying flat and takes `ring_type` (round ring, d-ring, slanted
 ring), the shape of the mechanism's rings. `document_folder` takes `closure` (elastic, press stud,
 zip): two elastic bands over the corners, a press stud on the flap, or a zip with its pull.

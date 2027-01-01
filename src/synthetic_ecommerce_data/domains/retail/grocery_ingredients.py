@@ -22,13 +22,16 @@ from __future__ import annotations
 import re
 import zlib
 
+from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import (
+    COLD_DRINK_INGREDIENTS,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_INGREDIENTS
 
 #: Families whose products are sold loose or whole, or are wine and cider (no label list), and carry no ingredients list.
 NO_LIST = frozenset({"ORA", "LEM", "APP", "VEG", "LIM", "STR", "WRD", "WWH", "WRS", "WSP", "WCH", "CDR",
                      "SWH", "SGN", "SVD", "SRM", "STQ", "FPT", "FSY", "FVM", "PRY", "MED",
                      "GRF", "MAN", "CLM", "SAT", "RSP", "BLU", "BLK", "GRP",
-                     "TOM", "ONI", "POT", "CAR", "BAN", "CHY"})
+                     "TOM", "ONI", "POT", "CAR", "BAN", "CHY", "PEP"})
 
 _MARK = re.compile(r"\{(\d+)-(\d+)\}")
 _VAT = "vitamin d3, vitamin a, calcium, riboflavin"
@@ -419,7 +422,7 @@ HEAD: dict[tuple[str, str], str] = {
 }  # fmt: skip
 
 
-HEAD |= LUNCH_INGREDIENTS
+HEAD |= LUNCH_INGREDIENTS | COLD_DRINK_INGREDIENTS
 
 
 def _split(text: str) -> list[str]:
@@ -487,7 +490,7 @@ def facet_value(item: str) -> str:
 #: no row keeps its own value and is reported by :func:`unmapped`. Several forms of one ingredient read as
 #: one: "orange peel" and "orange juice" are both oranges, "emulsifier (soya lecithin)" is soya.
 _BASE_ROWS = """
-almonds: almond; roasted almond; toasted almond
+almonds: almond; roasted almond; toasted almond; ground almond
 brazil nuts: brazil nut
 cashews: cashew nut; roasted cashew nut
 hazelnuts: hazelnut; hazelnut paste; hazelnut praline; roasted hazelnut
@@ -496,7 +499,7 @@ walnuts: walnut
 pecans: pecan
 pine nuts: pine nut
 coconut: coconut; coconut chip; coconut extract; coconut milk; coconut oil; coconut water; coconut water concentrate; desiccated coconut
-oranges: orange peel; candied orange peel; orange flake; orange flavoring; orange juice; orange juice cell; orange juice from concentrate; orange oil; orange pulp; orange puree; seville orange; blood orange juice; orange zest; candied orange; mandarin orange; pressed orange
+oranges: orange peel; candied orange peel; orange flake; orange flavoring; orange juice; orange juice cell; orange juice from concentrate; orange oil; orange pulp; orange puree; seville orange; blood orange juice; orange zest; candied orange; mandarin orange; pressed orange; blood orange
 lemons: candied lemon peel; freeze-dried lemon; lemon curd; lemon curd filling; lemon juice; lemon juice from concentrate; lemon oil; lemon peel; lemon powder; lemon zest; natural lemon flavoring; lemon extract; lemon
 limes: kaffir lime peel; lime juice
 lime leaves: lime leaf
@@ -512,8 +515,8 @@ whey: whey powder
 lactose: lactose
 lactase: lactase enzyme
 yoghurt: yoghurt; live yoghurt culture
-eggs: egg; egg white; egg yolk; pasteurised egg; pasteurised egg yolk; boiled egg
-wheat: wheat bran; wheat flour; wheat malt; wheat rusk; wholegrain wheat; wholemeal wheat flour; durum wheat semolina; cooked lasagne pasta (water, durum wheat semolina); cooked macaroni (water, durum wheat semolina); malted wheat bread (wheat flour, water, malted wheat flakes, yeast, salt); white bread (wheat flour, water, yeast, salt)
+eggs: egg; egg white; egg yolk; pasteurised egg; pasteurised egg yolk; dried egg; boiled egg
+wheat: wheat bran; wheat flour; wheat malt; wheat rusk; wholegrain wheat; wholemeal wheat flour; durum wheat semolina; cooked lasagne pasta (water, durum wheat semolina); cooked macaroni (water, durum wheat semolina); wheat protein; malted wheat bread (wheat flour, water, malted wheat flakes, yeast, salt); white bread (wheat flour, water, yeast, salt)
 barley: barley malt; brown malt; chocolate malt; barley malt extract; barley malt vinegar; malted barley; malted barley flour; munich malt; caramalt; crystal malt; pale malt (barley); pilsner malt; pilsner malt (barley); roasted barley; pearl barley
 beer: beer (water, barley malt)
 oats: oat; oat bran; oat flour; rolled oat; wholegrain oat; gluten free oat; gluten free oat bran; gluten free rolled oat
@@ -524,17 +527,17 @@ rye: rye flour
 buckwheat: buckwheat flake; buckwheat flour
 spelt: spelt flake; wholemeal spelt flour
 quinoa: cooked quinoa
-soya: soya bean; soya flour; hulled soya bean; edamame soya bean; emulsifier (soya lecithin)
+soya: soya bean; soya flour; hulled soya bean; edamame soya bean; emulsifier (soya lecithin); soya protein
 sunflower: emulsifier (sunflower lecithin)
 sunflower seeds: sunflower seed
 tomatoes: tomato; tomatoe; tomato juice; tomato puree; roasted tomatoe; sun-dried tomatoe; tomato paste
 potatoes: potatoe; potato starch; new potatoe; potato
 sweet potatoes: sweet potato
 peppers: red pepper
-black pepper: black pepper
+black pepper: black pepper; black peppercorn
 paprika: paprika extract; smoked paprika; paprika
 chillies: chilli; chilli extract; chilli powder; red chilli
-sugar: sugar; icing sugar; caramelised sugar; sugar crystal; vanilla sugar
+sugar: sugar; icing sugar; caramelised sugar; sugar crystal; vanilla sugar; demerara sugar
 glucose: dextrose; glucose syrup
 syrup: golden syrup; sugar syrup
 treacle: treacle
@@ -544,12 +547,12 @@ tapioca: tapioca starch
 caramel: caramel color; caramel piece; caramel sauce; salted caramel piece; color (caramel); color (caramel e150d); salted caramel sauce
 toffee: toffee piece
 apples: apple juice; apple juice concentrate; apple juice from concentrate; apple puree; dried apple; apple; pressed apple
-apricots: apricot puree
+apricots: apricot puree; apricot
 bananas: banana puree; dried banana
-blackcurrants: blackcurrant juice
-blueberries: blueberry piece
+blackcurrants: blackcurrant juice; blackcurrant
+blueberries: blueberry piece; blueberry juice
 cranberries: cranberry; dried cranberry
-cherries: cherry juice; glace cherry; black cherry; cherry; morello cherry; cherry juice from concentrate
+cherries: cherry juice; glace cherry; black cherry; cherry; morello cherry; cherry juice from concentrate; natural cherry flavoring
 dates: date
 gooseberries: gooseberry puree
 grapes: concentrated grape juice; grape must
@@ -560,7 +563,7 @@ peaches: peache; peach puree
 pears: pear juice; pear puree
 pineapples: pineapple; pineapple juice; pineapple juice from concentrate; pineapple puree; dried pineapple
 papayas: dried papaya
-plums: plum puree; damson puree
+plums: plum puree; damson puree; damson
 raspberries: raspberry; raspberry juice; raspberry puree; freeze-dried raspberry; dried raspberry; raspberry jam
 strawberries: strawberry; strawberry jam; strawberry juice; strawberry piece; strawberry puree; dried strawberry; freeze-dried strawberry
 raisins: raisin
@@ -570,13 +573,14 @@ fruit juice: fruit juice from concentrate; dried lemon juice; dried lime juice; 
 elderflower: elderflower cordial; elderflower extract
 cornflower: cornflower petal
 jasmine: jasmine petal
+hibiscus: hibiscus extract
 olives: olive extract
 aubergines: aubergine
 broccoli: broccoli floret; broccoli
 carrots: carrot; roasted carrot
 chickpeas: chickpea; cooked chickpea; chickpea flour
 courgettes: courgette
-peas: garden pea; pea
+peas: garden pea; pea protein; pea
 green beans: green bean
 haricot beans: haricot bean
 kidney beans: kidney bean
@@ -627,10 +631,10 @@ salmon: salmon; smoked salmon
 sardines: sardine
 tuna: yellowfin tuna; skipjack tuna; tuna
 coffee: coffee extract; coffee oil; natural coffee aroma; dark roasted arabica coffee (brazil); dark roasted arabica coffee (colombia); dark roasted robusta coffee (vietnam); decaffeinated arabica coffee; decaffeinated robusta coffee; freeze-dried arabica coffee; freeze-dried robusta coffee; roasted arabica coffee (brazil); roasted arabica coffee (cauca); roasted arabica coffee (colombia); roasted arabica coffee (huila); roasted arabica coffee (narino); roasted arabica coffee (santander); roasted arabica coffee (tolima); roasted coffee (honduras); roasted coffee (peru); roasted coffee granule; roasted robusta coffee (vietnam); 100% arabica coffee
-black tea: black tea (assam); black tea (ceylon); black tea (kenya); black tea (malawi); black tea (rwanda); black tea
-green tea: green tea (gunpowder); green tea (sencha)
+black tea: black tea (assam); black tea (ceylon); black tea (kenya); black tea (malawi); black tea (rwanda); black tea; black tea extract
+green tea: green tea (gunpowder); green tea (sencha); green tea; green tea extract
 hops: cascade hop; centennial hop; citra hop; english hop; fuggle hop; goldings hop; hop; hop extract; hop pellet; mosaic hop; saaz hop
-water: water; spring water; carbonated water; carbonated mineral water; carbonated spring water
+water: water; spring water; carbonated water; carbonated mineral water; carbonated spring water; natural mineral water
 salt: salt; sea salt
 yeast: yeast; yeast extract
 sourdough: sourdough culture
@@ -639,7 +643,7 @@ starter culture: starter culture; lactic culture
 koji: koji
 rennet: vegetable rennet
 suet: vegetable suet
-vinegar: cider vinegar; unfiltered cider vinegar; spirit vinegar; white wine vinegar; white wine vinegar powder; wine vinegar; malt vinegar; vinegar
+vinegar: cider vinegar; unfiltered cider vinegar; spirit vinegar; white wine vinegar; white wine vinegar powder; wine vinegar; malt vinegar; vinegar; red wine vinegar
 wine: wine flavoring; red wine; red wine powder
 cola: cola flavoring
 smoke: oak smoke; smoke flavoring
@@ -695,6 +699,9 @@ sultanas: sultana
 riboflavin: riboflavin
 thiamin: thiamin
 iron: iron
+magnesium: magnesium
+potassium: potassium
+bicarbonate: bicarbonate
 calcium: calcium; calcium carbonate
 caffeine: caffeine
 aspartame: sweeteners (aspartame, acesulfame k)
@@ -702,6 +709,11 @@ sucralose: sweeteners (sucralose, acesulfame k)
 acidity regulator: acidity regulator
 goose fat: goose fat
 leeks: leek
+beetroot: beetroot juice; beetroot
+gherkins: gherkin
+nigella seeds: nigella seed
+squid ink: squid ink
+whisky: whisky
 milk powder: milk powder
 tahini: tahini
 vegetable stock: vegetable stock
@@ -709,7 +721,6 @@ yogurt: yogurt
 artichokes: artichoke
 avocados: avocado
 bacon: bacon
-beetroot: beetroot
 black beans: black bean
 squash: butternut squash
 celery: celery
@@ -730,6 +741,9 @@ sesame: sesame seed paste
 spinach: spinach
 thyme: thyme
 pepper: white pepper
+kombucha culture: live kombucha culture
+taurine: taurine
+watermelons: watermelon juice
 """
 
 

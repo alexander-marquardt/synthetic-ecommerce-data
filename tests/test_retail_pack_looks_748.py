@@ -48,8 +48,9 @@ def _outline(rec: dict, sku: dict) -> str:
     """What ``sku``'s image draws, with its colors, its words, its size and its ids gone."""
     svg = image_release.render(rec, sku, styled=False).decode().replace(rec["product_id"], "ID")
     svg = re.sub(r"<(text|title)\b.*?</\1>", "", svg, flags=re.S)
-    svg = re.sub(r'<g class="pack"[^>]*>|(?<=/>)</g>', "", svg)
-    return re.sub(r'#[0-9a-fA-F]{3,8}\b', "", svg)
+    svg = re.sub(r'<g class="pack"[^>]*>|(?<=/>)(?:</g>)+', "", svg)
+    svg = re.sub(r'<ellipse class="ground"[^>]*/>', "", svg)  # it grows with the pack's size
+    return re.sub(r"#[0-9a-fA-F]{3,8}\b", "", svg)
 
 
 def _spec(rec: dict) -> dict:

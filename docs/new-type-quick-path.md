@@ -15,6 +15,8 @@ only when this page does not cover what you need.
    already builds that id (two keys that start `specimen_` would build one `BRD-SPECIM`);
    `--code ABCXYZ` sets it. A code a row still outside the registry uses is refused by the
    build, which names the id: give the new row another code.
+   The command then prints the share of the product area the example row fills, against the 50%
+   floor `tests/test_fill_floor_1373.py` holds your own drawing to (step "Draw it" below).
 2. Edit that file. Replace the example with the type's real rows:
    * a style is a `Row` (or an `LRow`, which adds a third SKU axis such as `sold_as`): its
      colors times its sizes are its SKUs; `path` is the category leaf, `shape` an existing
@@ -53,9 +55,14 @@ only when this page does not cover what you need.
    asks (`retail_figures.figures()`). To see them, with the table of the apparel decoys (which now
    lists the new type's), run `uv run python scripts/build_derived.py --out build/derived`. Commit
    none of it: the `no-derived-files` job refuses a PR that tracks it.
+5. If a new row's text uses a range word another type is dealt (`line_grammar`), that word leaves the
+   deal and styles of other types are retitled. `tests/test_retail_golden_report_1394.py` then names
+   the word: reword the row, or check the golden slices and run
+   `uv run python tests/retail_golden.py`, which rewrites `tests/data/retail_golden_deal_words.txt`.
+   A golden slice test that fails prints each retitled row and the words added.
 
 No edit to `scale.py`, `export.py`, `retail_figures.py`, `decoy_apparel.py`, the registry or any
-test is needed, for a beauty type or a clothing one: the registry (`type_registry.py`) finds the
+test module is needed, for a beauty type or a clothing one: the registry (`type_registry.py`) finds the
 module and feeds the scaled build, the figures and the apparel decoys, and
 `tests/test_retail_type_specs_351.py` fails a type that is registered anywhere but a spec file.
 `tests/test_retail_type_specs_351.py::test_a_real_scaffolded_clothing_and_beauty_type_pass_the_apparel_census`

@@ -41,7 +41,11 @@ SUPERVISOR_PROMPT = re.compile(
 # How a v3 job opens: make_brief's header. v3 starts each job as a top-level
 # session, not a sub-agent file, so this line is what makes it an agent (#16302).
 # A kind may hold a space: v3/challenge.py opens `BRIEF (depends challenge) — `.
-JOB_BRIEF = re.compile(r"BRIEF \([\w -]+\) \N{EM DASH} elastic/prism(?![-\w])")
+# A header that names no repository after the dash is this one's job too: a lane
+# review, an adhoc or advisory brief, and the criteria brief (#18006).
+JOB_BRIEF = re.compile(
+    r"BRIEF \([\w -]+\) \N{EM DASH} (?:elastic/prism(?![-\w])|(?![\w.-]+/)\S)"
+)
 # The same header for any repository: a sister repository's job is no
 # coordinator session, and no agent of this repository either.
 ANY_JOB_BRIEF = re.compile(r"BRIEF \([\w -]+\) \N{EM DASH} [\w.-]+/[\w.-]+")
@@ -73,6 +77,17 @@ def coordinator_files(transcripts: Path) -> list[Path]:
     return sorted(transcripts.glob("*.jsonl"))
 
 
+def agent_files(transcripts: Path) -> list[Path]:
+    return sorted(transcripts.glob("*/subagents/*.jsonl"))
+
+
 def job_files(transcripts: Path) -> list[Path]:
     """The top-level sessions that are v3 jobs of this repository (#16302)."""
     return [p for p in coordinator_files(transcripts) if session_role(p) == "job"]
+
+
+def agent_transcripts(transcripts: Path) -> list[Path]:
+    """Every transcript that is one agent of this repository: the sub-agent
+    files, then the v3 job sessions (#18006). A sister repository's job is left
+    out, and so is every coordinator and supervisor session."""
+    return [*agent_files(transcripts), *job_files(transcripts)]

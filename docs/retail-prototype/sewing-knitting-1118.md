@@ -32,7 +32,8 @@ flanges, or a cone from 1000 m up, as tall as its length, large on a ground shad
 left (gen#1212). Its windings are spaced by `style`, and
 `material` adds a sheen. `yarn` is a ball under a paper ball band, shaded on its lower right: the strand is as thick as its
 `yarn_weight`, with a fuzzy halo for a wool and a sheen for an acrylic. `fabric` is three folded
-layers with the weave of `style` (poplin, canvas, jersey, crepe) on each face. Each param is the
+layers with the weave of `style` (poplin, canvas, jersey, crepe) on each face, each layer two
+plies lit along their fold ([sewing-texture-1550](sewing-texture-1550.md)). Each param is the
 lower-cased attribute value, so a derived style that swaps it is drawn true (gen#512). The
 orientations are in `orientations/sewing.py`.
 
@@ -112,6 +113,9 @@ the issue names, each a spec of its own, drawn by `kit_sewing_notions.py`:
 | Sewing Pins | `type_specs/sewing_pins.py` | Office & School > Sewing & Knitting > Sewing Pins | ball head dressmaker, glass head quilting, flat head quilting, ball head tailoring | color of the heads x single, 2 pack |
 | Embroidery Kit | `type_specs/embroidery_kit.py` | Office & School > Sewing & Knitting > Embroidery Kits | floral and heart, cross stitch and stamped | floss color, a kit sold singly |
 
+Sewing kits and iron-on patches (gen#1450) sit beside them, on the craft supplies page:
+[craft-supplies-1450.md](craft-supplies-1450.md).
+
 **Counts kept out of the title.** A needle book states how many needles it holds and a pin card
 how many pins (`needle_count`, `pin_count`), as an attribute and in the description, never in
 the title. The pack drawing reads a count from the title, so a "20" there would draw twenty books.
@@ -124,7 +128,8 @@ kind: five with a round eye (sharps), five with a long eye (embroidery), four th
 large eye (tapestry) or seven short ones (quilting). `sewing_pins` draws a card with two rows of
 pins whose heads are the SKU's color: small round heads, larger glass heads with a shine, or flat
 discs. `embroidery_kit` draws the wooden hoop on its linen, the motif (a flower or a heart) worked
-as a grid of crosses or a satin stitched shape, and two skeins of the floss. The orientations are
+as a grid of crosses or a satin stitched shape, and two skeins of the floss. All three are lit and
+drawn in their own materials ([sewing-texture-1550](sewing-texture-1550.md)). The orientations are
 in `orientations/sewing_notions.py`: a needle book and a pin card turn a little, and a hoop is
 level.
 
