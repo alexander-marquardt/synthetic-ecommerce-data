@@ -221,11 +221,11 @@ def painting(paint: str, fill: Fill, pans: int, brushes: int, pots: int) -> list
         _rect(42, 41, 292, 76, WHITE, 8, LW_DETAIL),
         light.wash_rect(42, 41, 292, 76, "sheen", 8),
     ]
-    for i, x in enumerate((90, 188, 286)):  # the mixing wells, a little paint left in each
-        out += [_ell(x, 79, 42, 29, "#e9ecee", 1.4), light.wash_ell(x, 76, 40, 25, "fade")]
+    for i, well in enumerate((90, 188, 286)):  # the mixing wells, a little paint left in each
+        out += [_ell(well, 79, 42, 29, "#e9ecee", 1.4), light.wash_ell(well, 76, 40, 25, "fade")]
         out += [
-            _ell(x + 5, 87, 24, 12, _tint(RAINBOW[i * 2 + 1], 0.25), 0),
-            light.wash_ell(x + 5, 87, 24, 12, "ball"),
+            _ell(well + 5, 87, 24, 12, _tint(RAINBOW[i * 2 + 1], 0.25), 0),
+            light.wash_ell(well + 5, 87, 24, 12, "ball"),
         ]
     out += [
         *light.face(32, 128, 312, 142, paint, 12, 3),
