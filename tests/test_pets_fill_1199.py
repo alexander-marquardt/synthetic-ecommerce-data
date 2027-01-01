@@ -77,6 +77,7 @@ def test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow(sha
     templates = _templates(shape)
     assert templates, shape
     for rec in templates:
+        assert rec["skus"], f"a {shape} template with no SKU"
         for sku in rec["skus"]:
             got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
             checked += 1
