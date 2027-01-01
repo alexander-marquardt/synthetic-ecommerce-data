@@ -70,6 +70,9 @@ BOTTOMS: dict[str, float] = {
     "costume": 0.86,
     "all_in_one": 0.86, "baby_bodysuit": 0.86, "puddlesuit": 0.86, "sleepsuit": 0.86,
     "snowsuit": 0.86,
+    # The smallest size of each kit_outdoor_winter shape, drawn textured by #1202 (slice 2).
+    "bike_light": 0.86, "bike_lock": 0.86, "bottle_insul": 0.86, "cooler": 0.86,
+    "hiking_backpack": 0.86, "ski_goggles": 0.86, "sled": 0.86, "snowboard": 0.86,
     "swimsuit": 0.88, "bikini_top": 0.88, "bikini_bottoms": 0.88, "swim_bottoms": 0.88,
     "tankini": 0.88, "swim_shorts": 0.88, "kids_swimsuit": 0.88, "cover_up": 0.88,
     "changing_robe": 0.88,
