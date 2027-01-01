@@ -25,6 +25,7 @@ import sys
 import pytest
 
 from retail_ceiling import ceiling_build
+from retail_golden import check_golden
 from synthetic_ecommerce_data.core.letter_case import sentence_case
 from synthetic_ecommerce_data.core.standard import check_catalog
 from synthetic_ecommerce_data.domains.retail import kit, line_grammar, scale, type_registry
@@ -209,7 +210,7 @@ def test_byte_determinism_two_hash_seeds_build_the_same_bytes(key: str) -> None:
 def test_the_committed_golden_slice_is_a_fresh_build(key: str) -> None:
     path = _slice_path(key)
     assert path.is_file(), f"no golden slice at {path}: run this file as a script"
-    assert path.read_text(encoding="utf-8") == _slice_text(key)
+    check_golden(_slice_text(key), path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
