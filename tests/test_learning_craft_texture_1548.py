@@ -126,6 +126,7 @@ def test_an_abacus_has_ten_beads_a_rod_counted_off_to_the_left() -> None:
     for x, y in found:
         rods[y].append(float(x))
     counted = []
+    assert rods, "an abacus draws its beads on rods"
     for xs in rods.values():
         gaps = [b - a for a, b in zip(xs, xs[1:], strict=False)]
         assert len(xs) == 10 and min(gaps) > 20
