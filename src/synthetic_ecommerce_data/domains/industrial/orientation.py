@@ -32,7 +32,7 @@ ANY: tuple[str, ...] = (
     "dowel_pins", "drill_bushings", "drill_jobber",
     "end_mill_ball", "end_mill_square", "er_collets",
     "flange_nuts",
-    "hex_bit_sockets", "hex_key", "hex_pipe_nipples", "key_stock",
+    "hex_bit_sockets", "hex_key", "hex_pipe_nipples", "insulated_work_gloves", "key_stock",
     "lag_screws", "lock_nuts_nylon_insert",
     "nail_finishing", "nail_framing", "nail_masonry", "nut_hex",
     "o_rings",
@@ -44,7 +44,7 @@ ANY: tuple[str, ...] = (
     "set_screws_hex_socket", "shackles",
     "studs_double_end", "tap_spiral_point", "threaded_rod",
     "turnbuckles", "wall_anchors", "washer_flat",
-    "wheel_depressed_center",
+    "wheel_depressed_center", "work_gloves",
 )
 
 #: Products with a natural up, and every type nobody was sure of: within +-36 degrees.
