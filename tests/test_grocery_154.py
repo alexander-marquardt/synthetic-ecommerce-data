@@ -420,7 +420,7 @@ def test_no_label_starts_on_a_dangling_modifier_and_each_names_its_product() -> 
     milk = [t for t, name in named.items() if name.endswith("Lactose Free Milk")]
     box = [t for t, name in named.items() if name.endswith("Chocolate Selection")]
     assert penne and milk and box
-    assert {by_title[t] for t in penne} == {"Penne"}
+    assert {by_title[t] for t in penne} == {"Gluten Free Penne"}
     assert {by_title[t] for t in milk} == {"Milk"}
     assert {by_title[t] for t in box} == {"Chocolate Selection"}
     for title, label in labels:  # the label's last word is a word of the title: its noun

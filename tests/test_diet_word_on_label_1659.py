@@ -63,6 +63,7 @@ def test_every_pack_prints_the_diet_word_in_readable_letters(foods: list[dict]) 
     small = []
     for r in foods:
         word = DIET.search(r["title"])[0]  # type: ignore[index]
+        assert r["skus"], r["title"]
         for sku in r["skus"]:
             printed = _labels(image_release.render(r, sku).decode())
             sizes = [size for text, size, _ in printed if word in text]
