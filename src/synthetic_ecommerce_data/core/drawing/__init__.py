@@ -259,12 +259,17 @@ def draw_sku(
 
 def drawing_spec(product_type: str, record: Mapping[str, str]) -> dict[str, object]:
     """What one SKU's drawing is asked to render (gen#924): its type's figure (``shape``), the
-    part fill its finish or material picks (``fill``, as :func:`_draw` paints it) and the
+    fill its ``part`` is painted in (``fill``: the figure's own, such as the record's ``Color``,
+    else the one its finish or material picks, as :func:`.sheet.paint` chooses, #1577) and the
     published values the figure reads (``params``). Written beside the image release, so a
     drawing that contradicts its title is traced without re-deriving it."""
     finish = _first(record, FINISH_ATTRIBUTES)
     material = _first(record, MATERIAL_ATTRIBUTES)
-    return {"shape": product_type, "fill": part_fill(finish, material), "params": dict(record)}
+    figure = _figure(product_type)[0](dict(record)).figure
+    parts = (shape for shape in figure.shapes if getattr(shape, "role", None) == "part")
+    own = next((fill for part in parts if (fill := getattr(part, "fill", None))), None)
+    fill = own or part_fill(finish, material)
+    return {"shape": product_type, "fill": fill, "params": dict(record)}
 
 
 def _figure(product_type: str):
