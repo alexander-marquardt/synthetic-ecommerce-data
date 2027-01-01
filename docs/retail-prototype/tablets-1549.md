@@ -35,4 +35,4 @@ half the product area, inside its picture, and each form to its own parts.
 
 Ten tablets before (top, main at `6f96755ea`) and after:
 
-![Ten tablets in ten colors, 8 to 12.9 inches, before and after](../images/tablets-1549.png)
+![Ten tablets in nine colors, 8 to 12.9 inches, before and after](../images/tablets-1549.png)
