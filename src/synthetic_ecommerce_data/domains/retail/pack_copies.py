@@ -100,7 +100,8 @@ class Fan(NamedTuple):
 #: The families that fan rather than stand in rows (gen#734).
 FANS = {
     "knickers": Fan(step=9.0, sweep=60.0, across=0.5, below=1.6, crown=True),
-    "socks": Fan(step=16.0, sweep=110.0, across=0.5, below=0.15),
+    # seven pairs step 10.7 degrees: a wider sweep is fitted to the sheet too small (gen#1559)
+    "socks": Fan(step=16.0, sweep=64.0, across=0.5, below=0.15),
     "school_socks": Fan(step=16.0, sweep=110.0, across=0.5, below=0.15),
 }
 
@@ -122,13 +123,15 @@ OWN_COUNT = ("count", "pieces", "units")
 #: A soft drink's multipack draws its own cans, in two rows under a card carrier, and a beer's
 #: 4-pack its own cans or bottles (gen#1127). A pack of hangers is its nested stack at full size,
 #: its count printed on it: six shrunken lone hangers filled a fifth of the area (gen#1212).
-#: A pack of false nails is one tray that holds that many nails (gen#1547).
+#: A pack of false nails is one tray that holds that many nails (gen#1547). A pack of the ``hanger``
+#: shape draws every one, so it prints no count (:func:`shown`, gen#1194).
 SELF_DRAWN_SHAPES = frozenset(
     {
         "anti_vibration_mat",
         "beer",
         "chocolate_bar",
         "false_nails",
+        "hanger",
         "hangers",
         "produce_pile",
         "side_table",
@@ -235,6 +238,8 @@ def shown(rec: dict[str, Any]) -> int | None:
     kind = params.get("kind") or params.get("style")  # a bangle's stack is its style (gen#1113)
     if (shape, kind) in KIND_COUNT:
         return KIND_COUNT[shape, kind]
+    if shape == "hanger":
+        return title_count(rec["title"])
     if shape == "drill_bit_set":
         return min(int(params["bits"]), MOST_BITS) + 1
     for key in OWN_COUNT:
