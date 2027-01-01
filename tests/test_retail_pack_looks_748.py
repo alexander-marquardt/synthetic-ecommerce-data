@@ -243,7 +243,7 @@ FOODS = {
 #: Another type of the shape -> the digest of its pictures, in the build's order.
 KEPT = {
     "Air Freshener": "600c80cf6a45ca74b45a39ae602e8291a8dc86a7ab37aa11067a5c106e64b6e7",
-    "Baby Food": "6f1f6767fb942de57b7886f0e3f85f70428e677bf7527a3d9b6cc34b8cba2eb7",
+    "Baby Food": "da79f7c730b496a22a18bc8df49a46f472657c05bccf9ba50c0f8d5a0a23cea4",
     "Bath Salts": "d6321d79735714c5a1eb662726523c69261892eace070a0b173950c5915c273b",
     "Coffee": "bc1588d2c26477ef123e3bccd1180c146423b1bb42e1ebdc7e92ac5ba73cdd9d",
     "Scented Candle": "f9cce235ffc27bc963c30c824d62ff249d9681120835d10590e4fbc9f6ace369",
