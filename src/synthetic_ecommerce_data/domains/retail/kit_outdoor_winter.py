@@ -27,7 +27,7 @@ ski_goggles      goggles face on, their strap looped         lens_shape (spheric
 
 Each is drawn across the product area, lit from the upper left by one gradient over the record's
 fill (``kit_textured._light``), with a ground shadow, so it fills at least half of the product
-area, textured (gen#1202, ``tests/test_outdoor_fill_1202.py``). A snowboard is long and thin:
+area, textured (gen#1202, ``tests/test_fill_floor_1373.py``). A snowboard is long and thin:
 laid across the diagonal it fills less, and the test holds it at its own measured floor.
 
 Each param's values are the lower-cased attribute values of the spec rows, so a derived style that

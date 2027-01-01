@@ -48,11 +48,11 @@ the built templates (`picture_fill_1129.measure`).
 A snowboard is about six times as long as it is wide. Laid across the diagonal, drawn twice its
 true width so its bindings show, it covers 31% to 34% at every profile. It is in `named_floor` of
 `tests/data/picture_fill_exceptions_1373.json` (30.79%, its common pack), and
-`tests/test_outdoor_fill_1202.py` holds every SKU at 30% (`FLOORS`).
+`tests/test_fill_floor_1373.py` holds every SKU at 30% (`FLOORS`).
 
 The smallest size of each of the eight shapes is drawn at 86% of the largest
 (`size_ladder.BOTTOMS`), so no size falls under the floor.
 
-`tests/test_outdoor_fill_1202.py` draws every SKU and every form each type is sold in, and holds it
+`tests/test_fill_floor_1373.py` draws every SKU and every form each type is sold in, and holds it
 to a highlight, a shadow, no flat fill, and 50% or its named floor. `MARKS` in the same file pins
 the part that tells each form apart, so a form that draws another form's parts fails.
