@@ -45,5 +45,6 @@ over every SKU of the built templates, with `picture_fill_1129.measure`.
 ![Each pair: before, after](../images/jewellery-fill-1418.png)
 
 `tests/test_fine_jewellery_fill_1418.py` holds every SKU and every form of these shapes to 50%, with a
-highlight and a shadow, inside the product area. Slice B of gen#1418 is the desk, meat alternative,
+highlight and a shadow, inside the product area. `tests/test_fine_jewellery_parts_1418.py` holds the
+parts each form draws. Slice B of gen#1418 is the desk, meat alternative,
 cushion and changing mat.
