@@ -46,8 +46,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "a new dress states a crew neck whatever its description says",
         "kids_depth_rows.py",
-        '(("neckline", NECKS[neck][0]),)))',
-        '(("neckline", "crew"),)))',
+        '(("neckline", NECKS[neck][0]),)))\n',
+        '(("neckline", "crew"),)))\n',
         f"{_T} -k states_the_neckline_its_description_names",
         "a Kids dress states the neckline its description names",
         _R,
@@ -55,8 +55,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "a new dress states a short sleeve whatever its title says",
         "kids_depth_rows.py",
-        '("sleeve_length", "Sleeve length", sleeve))',
-        '("sleeve_length", "Sleeve length", "Short"))',
+        '" blend")), ("sleeve_length", "Sleeve length", sleeve))',
+        '" blend")), ("sleeve_length", "Sleeve length", "Short"))',
         f"{_T} -k sleeve_the_title_names",
         "the sleeve a title names is the sleeve_length value",
         _R,

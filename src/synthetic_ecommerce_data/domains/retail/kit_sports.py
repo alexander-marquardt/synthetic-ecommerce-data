@@ -3,6 +3,12 @@
 Each type of :mod:`sports_rows` has its own flat drawing in the kit's house style: outlines in
 the kit's ink, the record's fill (color and pattern) on the product's main surface.
 
+The sleeping bag, badminton set, yoga block, foam roller, batting helmet, football, tent, bike
+helmet, baseball glove and swimming goggles are drawn textured (gen#1202, slice 6), in
+:mod:`kit_sports_lit`: lit from the upper left, with a highlight and a ground shadow. Eight fill
+half of the product area; a badminton set for two and the goggles hold a named floor
+(docs/retail-prototype/helmets-camp-fill-1202.md).
+
 ==============  ==========================================  =====================
 shape           draws                                       params
 ==============  ==========================================  =====================
@@ -10,30 +16,40 @@ tent            a dome (a half-round shell) or a tunnel     style
                 (a long arch), door flap and poles
 sleeping_bag    a tapered mummy bag with a hood or a        style
                 rectangular bag with a zip
-camp_chair      a folding chair, with or without arms       arms
-yoga_mat        a mat laid flat or rolled up                state
+camp_chair      a folding chair from the front, lit, with   arms
+                or without arms and a cup holder
+yoga_mat        a mat laid flat, its far end curled, or     state
+                rolled up and strapped
 dumbbell        a bar with hexagonal or rounded heads       style
 kettlebell      a round body under a flat-topped handle     (none)
 foam_roller     a cylinder, smooth or with a grid of        texture
                 raised bumps (one ``class="bump"`` each)
 yoga_block      a slab, foam (gloss) or cork (flecks)       material
 yoga_strap      a coil and a tail, D-rings or a clip        buckle
-resistance_band a flat loop or a tube with two handles      form
-lantern         an LED glass body or a concertina           style
+resistance_band a woven loop standing as a ring, or a       form
+                coiled tube with two foam handles
+lantern         a lit LED globe or a pulled-up pleated      style
+                diffuser, under a cap and a wire bail
 roll_mat        a rolled mat or a folded stack              form
 bike_pump       a floor pump with a gauge or a hand pump    style
 baseball_bat    a bat, wood (grain) or alloy (grip tape)    material
 baseball_glove  a glove, infield or deeper outfield web     position
-baseball        a ball, leather or synthetic (banded)       cover
+baseball        a lit ball, red-stitched leather or a       cover
+                molded synthetic seam
 batting_helmet  a helmet with one ear flap or two           flaps
 swim_goggles    two lenses and a strap, clear or mirrored   lens
-swim_cap        a dome, silicone or panelled lycra          material
-kickboard       a float, plain or with hand cut-outs        grips
-swim_armbands   a pair, two or three chambers each          chambers
+swim_cap        a lit dome, glossy silicone or panelled     material
+                matte lycra
+kickboard       a foam float, its side showing, plain or    grips
+                with hand cut-outs
+swim_armbands   a pair from the front, two or three         chambers
+                welded chambers each
 football        a ball, classic or modern panels            panels
-tennis_racket   a frame and handle, open or dense strings   strings
+tennis_racket   a lit racket on the diagonal, open or       strings
+                dense strings
 badminton_set   two or four rackets over a shuttlecock      players
-picnic_blanket  a blanket laid flat, a corner lifted        backing
+picnic_blanket  a checked blanket folded and strapped,      backing
+                plain or a waterproof backing
 bicycle         a road, mountain, kids or electric bike     style
 bike_helmet     a road, mountain or kids shell              style
 kayak           a sit-on-top hull or inflatable tubes,      style, seats
@@ -41,6 +57,10 @@ kayak           a sit-on-top hull or inflatable tubes,      style, seats
 kick_scooter    a folding, stunt or commuter scooter        style
 skateboard      a street deck, a cruiser or a longboard     style
 ==============  ==========================================  =====================
+
+The camping chair, yoga mat, resistance band, lantern, baseball, swim cap, kickboard, armbands,
+tennis racket and picnic blanket are drawn textured (gen#1202): one light from the upper left
+(``LIGHT``), a highlight, and a shadow on the ground; each fills half of the product area.
 
 A drawing never prints a size, a berth, a thickness or a weight: a style's SKUs share one image
 per colorway, except a bicycle's, whose sizes are on the size ladder (:mod:`size_ladder`, gen#718):
@@ -58,20 +78,43 @@ import math
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
+    LW_DETAIL,
     Fill,
     _highlight,
     _line,
-    _panel,
     _path,
     _shade,
     _tint,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_appliances import _shadow
+from synthetic_ecommerce_data.domains.retail.kit_sports_lit import (
+    BUMP_COLUMNS as BUMP_COLUMNS,
+)
+from synthetic_ecommerce_data.domains.retail.kit_sports_lit import (
+    BUMP_ROWS as BUMP_ROWS,
+)
+from synthetic_ecommerce_data.domains.retail.kit_sports_lit import (
+    FABRIC_DARK,
+    LIGHT,
+    PAPER2,
+    POLE,
+    _label,
+    _luminance,
+    _rect,
+    badminton_set,
+    baseball_glove,
+    batting_helmet,
+    bike_helmet,
+    foam_roller,
+    football,
+    sleeping_bag,
+    swim_goggles,
+    tent,
+    yoga_block,
+)
+from synthetic_ecommerce_data.domains.retail.kit_textured import _light, _shaded
 
-#: The raised bumps a ``grid`` foam roller draws, as columns x rows.
-BUMP_COLUMNS, BUMP_ROWS = 4, 3
-POLE = "#8d949c"
-FABRIC_DARK = "#3a3f46"
 #: A bicycle's frame tube, and the battery's two colors and the frame luminance it turns dark at:
 #: either side of it the block is at least 3:1 against the frame.
 TUBE = 8
@@ -87,105 +130,101 @@ def _ell(cx: float, cy: float, rx: float, ry: float, fill: str, width: float = L
     return f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{fill}" stroke="{INK}" stroke-width="{width}"{extra}/>'
 
 
-def _rect(x: float, y: float, w: float, h: float, fill: str, r: float = 6, width: float = LW) -> str:
-    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{r:g}" fill="{fill}" stroke="{INK}" stroke-width="{width}"/>'
+
+def _oval(cx: float, cy: float, rx: float, ry: float) -> str:
+    """An ellipse as a path's ``d``, so it takes the light (``_shaded``)."""
+    return f"M{cx - rx:.1f},{cy:.1f} A{rx:g},{ry:g} 0 1 0 {cx + rx:.1f},{cy:.1f} A{rx:g},{ry:g} 0 1 0 {cx - rx:.1f},{cy:.1f} Z"
 
 
-def _label(out: list[str], label: str | None) -> list[str]:
-    if label:
-        out += _panel(264, 350, 100, 28, label, 16)
-    return out
-
-
-def tent(paint: str, fill: Fill, label: str | None, style: str = "dome") -> list[str]:
-    """A tent: ``dome`` (a half-round shell on crossed poles) or ``tunnel`` (a long arch)."""
-    dark = _shade(fill.base, 0.35)
-    out = [_line("M30,312 L370,312", 4)]
-    if style.lower() == "tunnel":
-        out += [
-            _path("M40,312 L40,248 Q40,170 120,170 L280,170 Q360,170 360,248 L360,312 Z", paint),
-            _path("M150,312 L150,230 Q150,196 200,196 Q250,196 250,230 L250,312 Z", dark, 2.4),
-            _line("M120,170 Q120,240 120,312 M280,170 Q280,240 280,312", 2.4, ' stroke-opacity=".55"'),
-            _line("M40,312 L16,334 M360,312 L384,334", 2.4),
-            _highlight("M64,214 Q74,186 112,180", 4, 0.5),
-        ]
-    else:
-        out += [
-            _path("M50,312 Q50,128 200,128 Q350,128 350,312 Z", paint),
-            _line("M200,128 L200,312", 2.4, ' stroke-opacity=".5"'),
-            _line("M96,312 Q112,176 200,128 M304,312 Q288,176 200,128", 2.4, stroke=POLE),
-            _path("M158,312 Q158,222 200,206 Q242,222 242,312 Z", dark, 2.4),
-            _line("M200,206 L200,312", 2, ' stroke-opacity=".6"'),
-            _line("M50,312 L26,334 M350,312 L374,334", 2.4),
-            _highlight("M84,236 Q96,176 144,148", 4, 0.5),
-        ]
-    return _label(out, label)
-
-
-def sleeping_bag(paint: str, fill: Fill, label: str | None, style: str = "mummy") -> list[str]:
-    """A sleeping bag: a tapered ``mummy`` with a hood, or a ``rectangular`` bag; both have a zip."""
-    lining = _tint(fill.base, 0.55)
-    if style.lower() == "rectangular":
-        out = [
-            _path("M96,86 L304,86 Q320,86 320,102 L320,318 Q320,334 304,334 L96,334 Q80,334 80,318 L80,102 Q80,86 96,86 Z", paint),
-            _path("M96,86 L304,86 Q320,86 320,102 L320,132 L80,132 L80,102 Q80,86 96,86 Z", lining, 2.4),
-            _line("M200,132 L200,334", 2.4, ' stroke-dasharray="6 5"'),
-            _line("M120,176 L280,176 M120,230 L280,230 M120,284 L280,284", 1.6, ' stroke-opacity=".4"'),
-        ]
-    else:
-        out = [
-            _path("M200,60 Q262,60 270,118 Q292,180 280,250 Q272,326 238,344 L162,344 Q128,326 120,250 Q108,180 130,118 Q138,60 200,60 Z", paint),
-            _path("M200,60 Q262,60 270,118 Q236,138 200,138 Q164,138 130,118 Q138,60 200,60 Z", lining, 2.4),
-            _line("M200,138 L200,344", 2.4, ' stroke-dasharray="6 5"'),
-            _line("M150,190 L250,190 M146,246 L254,246 M156,300 L244,300", 1.6, ' stroke-opacity=".4"'),
-        ]
-    return _label(out, label)
+def _board(dx: float = 0, dy: float = 0) -> str:
+    """A kickboard's face, its nose rounded, moved by (dx, dy)."""
+    pts = ((60, 350), (60, 124), (60, 36), (148, 36), (252, 36), (340, 36), (340, 124), (340, 350), (340, 358), (330, 358), (70, 358), (60, 358), (60, 350))
+    x = [f"{px + dx:g},{py + dy:g}" for px, py in pts]
+    return f"M{x[0]} L{x[1]} Q{x[2]} {x[3]} L{x[4]} Q{x[5]} {x[6]} L{x[7]} Q{x[8]} {x[9]} L{x[10]} Q{x[11]} {x[12]} Z"
 
 
 def camp_chair(paint: str, fill: Fill, label: str | None, arms: str = "no") -> list[str]:
-    """A folding camping chair: a fabric seat and back on crossed legs; ``yes`` adds arms and a cup holder."""
+    """A folding camping chair from the front: a ripstop back and seat with piped edges on
+    crossed legs; ``yes`` adds armrests and a mesh cup holder."""
     dark = _shade(fill.base, 0.3)
+    pole = [
+        _line("M80,214 L56,352 M320,214 L344,352 M92,352 L308,232 M308,352 L92,232", 11, stroke=INK),
+        _line("M80,214 L56,352 M320,214 L344,352 M92,352 L308,232 M308,352 L92,232", 7, stroke=POLE),
+    ]
     out = [
-        _line("M110,230 L90,340 M290,230 L310,340", 9, stroke=INK),
-        _line("M110,230 L90,340 M290,230 L310,340", 5, stroke=POLE),
-        _line("M120,340 L280,250 M280,340 L120,250", 9, stroke=INK),
-        _line("M120,340 L280,250 M280,340 L120,250", 5, stroke=POLE),
-        _path("M98,92 Q200,76 302,92 L296,208 Q200,222 104,208 Z", paint),
-        _path("M96,214 Q200,232 304,214 L318,262 Q200,282 82,262 Z", dark),
-        _line("M130,110 L128,196 M200,104 L200,204 M270,110 L272,196", 1.6, ' stroke-opacity=".4"'),
+        _light(LIGHT),
+        _shadow(200, 354, 170),
+        *pole,
+        *_shaded("M70,44 Q200,22 330,44 L320,214 Q200,230 80,214 Z", paint, LIGHT),
+        _line(" ".join(f"M{x},{40 if x in (130, 270) else 34} L{x + (-2 if x < 200 else 2)},{214}" for x in range(100, 320, 30)), 1, ' stroke-opacity=".18"'),
+        _line(" ".join(f"M{76 + y / 40:.0f},{y} L{324 - y / 40:.0f},{y}" for y in range(70, 212, 30)), 1, ' stroke-opacity=".18"'),
+        _line("M70,44 Q200,22 330,44", 6, ' stroke-opacity=".7"', dark),
+        *_shaded("M76,208 Q200,234 324,208 L346,272 Q200,300 54,272 Z", dark, LIGHT),
+        _line("M60,268 Q200,294 340,268", 3, ' stroke-opacity=".5"', _shade(fill.base, 0.5)),
+        _highlight("M92,62 L86,196", 10, 0.4),
     ]
     if arms.lower() == "yes":
         out += [
-            _rect(68, 170, 52, 16, dark, 7),
-            _rect(280, 170, 52, 16, dark, 7),
-            _line("M94,186 L100,236 M306,186 L300,236", 6, stroke=INK),
-            _ell(306, 160, 14, 5, "none", 2),
+            _line("M60,190 L72,262 M340,190 L328,262", 9, stroke=INK),
+            _line("M60,190 L72,262 M340,190 L328,262", 5, stroke=POLE),
+            _rect(30, 172, 76, 22, dark, 8),
+            _rect(294, 172, 76, 22, dark, 8),
+            _path("M32,172 L36,138 L76,138 L80,172 Z", FABRIC_DARK, 2.4),
+            _line("M40,146 L72,146 M38,158 L76,158 M48,140 L46,170 M64,140 L66,170", 1.2, ' stroke-opacity=".5"', "#ffffff"),
+            _ell(56, 138, 20, 6, FABRIC_DARK, 2.4),
         ]
     return _label(out, label)
 
 
 def yoga_mat(paint: str, fill: Fill, label: str | None, state: str = "flat") -> list[str]:
-    """A yoga mat: laid ``flat`` (a slanted slab) or ``rolled`` up with a spiral end."""
+    """A yoga mat: laid ``flat`` in perspective, its far end still curled, with its grip texture
+    and alignment line; or ``rolled`` up, seen from its spiral end, a carry strap round it."""
     dark = _shade(fill.base, 0.3)
+    edge = _shade(fill.base, 0.45)
     if state.lower() == "rolled":
-        out = [
-            _path("M92,150 L292,150 L292,300 L92,300 Z", paint),
-            _ell(292, 225, 44, 75, paint),
-            _ell(292, 225, 30, 52, "none", 2),
-            _ell(292, 225, 17, 29, "none", 2),
-            _ell(292, 225, 6, 10, dark, 2),
-            _ell(92, 225, 44, 75, _tint(fill.base, 0.25)),
-            _line("M100,176 L284,176 M100,274 L284,274", 1.6, ' stroke-opacity=".35"'),
-            _line("M150,150 Q146,225 150,300 M236,150 Q232,225 236,300", 5, ' stroke-opacity=".8"', dark),
-        ]
-    else:
-        out = [
-            _path("M96,136 L336,136 L304,314 L40,314 Z", paint),
-            _path("M40,314 L304,314 L304,330 L40,330 Z", dark, 2.4),
-            _line("M110,176 L318,176 M96,226 L312,226 M80,276 L306,276", 1.6, ' stroke-opacity=".3"'),
-            _highlight("M120,152 L300,152", 4, 0.5),
-        ]
-    return _label(out, label)
+        # the roll's front end (F, radius 120) and its back end (B, radius 98), up and to the right
+        (fx, fy, fr), (bx, by, br) = (152, 236, 120), (272, 128, 98)
+        nx, ny = 0.651, 0.759  # the normal to the roll's axis, pointing down and to the right
+        body = (
+            f"M{fx - fr * nx:.1f},{fy - fr * ny:.1f} L{bx - br * nx:.1f},{by - br * ny:.1f} "
+            f"A{br},{br} 0 0 1 {bx + br * nx:.1f},{by + br * ny:.1f} L{fx + fr * nx:.1f},{fy + fr * ny:.1f} Z"
+        )
+        turns = [(fx + (12 + 21 * t) * math.cos(t * 2 * math.pi + 2.4), fy + (12 + 21 * t) * math.sin(t * 2 * math.pi + 2.4)) for t in [i / 24 for i in range(115)]]
+        spiral = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in turns)
+        mx, my = (fx + bx) / 2, (fy + by) / 2
+        return _label([
+            _light(LIGHT),
+            _shadow(214, 352, 150),
+            *_shaded(body, paint, LIGHT),
+            _line(" ".join(f"M{fx + k * nx:.1f},{fy + k * ny:.1f} L{bx + k * br / fr * nx:.1f},{by + k * br / fr * ny:.1f}" for k in range(-80, 100, 24)), 1.4, ' stroke-opacity=".25"'),
+            _line(f"M{mx - 103 * nx:.1f},{my - 103 * ny:.1f} Q{mx + 40:.1f},{my - 20:.1f} {mx + 103 * nx:.1f},{my + 103 * ny:.1f}", 14, stroke=INK),
+            _line(f"M{mx - 103 * nx:.1f},{my - 103 * ny:.1f} Q{mx + 40:.1f},{my - 20:.1f} {mx + 103 * nx:.1f},{my + 103 * ny:.1f}", 9, stroke=FABRIC_DARK),
+            _ell(fx, fy, fr, fr, _tint(fill.base, 0.2)),
+            _line(spiral, 2.4, "", edge),
+            _ell(fx, fy, 10, 10, dark, 2),
+            _highlight(f"M{fx - 96 * nx + 30:.1f},{fy - 96 * ny - 26:.1f} L{bx - 78 * nx:.1f},{by - 78 * ny:.1f}", 9, 0.45),
+        ], label)
+    # laid flat: the near edge wide at the foot, the far edge narrower, its end still curled
+    top = "M30,328 L370,328 L312,82 L88,82 Z"
+    rows = []
+    for y in range(100, 326, 15):
+        k = (328 - y) / 246 * 58
+        rows.append(f"M{30 + k + 6:.1f},{y} L{370 - k - 6:.1f},{y}")
+    return _label([
+        _light(LIGHT),
+        _shadow(200, 346, 176),
+        _path("M30,328 L370,328 L370,342 L30,342 Z", edge, 2.4),
+        *_shaded(top, paint, LIGHT),
+        # the grip texture, in rows of fine dots
+        _line(" ".join(rows), 2.2, ' stroke-dasharray="1.5 6" stroke-opacity=".3"', dark),
+        _line("M200,90 L200,322 M120,205 L280,205", 1.6, ' stroke-opacity=".45"', _tint(fill.base, 0.6)),
+        # the far end, still curled: a short roll across the mat
+        *_shaded("M88,86 L88,54 Q88,38 104,38 L298,38 Q314,38 314,54 L314,86 Z", paint, LIGHT),
+        _ell(306, 62, 12, 24, edge, 2.4),
+        _line("M306,46 Q296,62 306,78 Q314,62 306,54", 1.6),
+        _highlight("M100,96 L298,96", 6, 0.5),
+        _highlight("M104,46 L290,46", 5, 0.45),
+    ], label)
 
 
 def _hex_head(cx: float, cy: float, r: float, paint: str) -> str:
@@ -214,46 +253,12 @@ def kettlebell(paint: str, fill: Fill, label: str | None) -> list[str]:
     return _label(out, label)
 
 
-def foam_roller(paint: str, fill: Fill, label: str | None, texture: str = "smooth") -> list[str]:
-    """A foam roller: a cylinder lying on its side, ``smooth`` or a ``grid`` of raised bumps
-    (:data:`BUMP_COLUMNS` x :data:`BUMP_ROWS`, one ``class="bump"`` group each)."""
-    out = [
-        _path("M96,120 L304,120 L304,280 L96,280 Z", paint),
-        _ell(304, 200, 40, 80, _tint(fill.base, 0.2)),
-        _ell(304, 200, 14, 28, "none", 2),
-        _ell(96, 200, 40, 80, paint),
-    ]
-    if texture.lower() == "grid":
-        for col in range(BUMP_COLUMNS):
-            for row in range(BUMP_ROWS):
-                x, y = 130 + col * 50, 150 + row * 50
-                out.append(f'<g class="bump">{_ell(x, y, 11, 11, _shade(fill.base, 0.2), 1.6)}</g>')
-    else:
-        out += [_highlight("M110,138 L290,138", 5, 0.5)]
-    return _label(out, label)
-
-
 # --------------------------------------------------------------------------
 # Second increment (gen#368): blocks, straps, bands, lanterns, roll mats, pumps, baseball,
 # swimming, team and racket sports.
 # --------------------------------------------------------------------------
 
-PAPER2 = "#f4f4ee"
 GLOW = "#fff2b8"
-
-
-def yoga_block(paint: str, fill: Fill, label: str | None, material: str = "foam") -> list[str]:
-    """A yoga block: a slab seen from a corner; ``cork`` is flecked, ``foam`` has a gloss line."""
-    out = [
-        _path("M70,196 L120,152 L350,152 L300,196 Z", _tint(fill.base, 0.3)),
-        _path("M300,196 L350,152 L350,262 L300,310 Z", _shade(fill.base, 0.3)),
-        _rect(70, 196, 230, 114, paint, 8),
-    ]
-    if material.lower() == "cork":
-        out += [_ell(x, y, 5, 3, "#8a5a32", 1) for x, y in ((110, 230), (170, 262), (220, 224), (260, 276), (140, 288), (250, 242))]
-    else:
-        out.append(_highlight("M88,214 L282,214", 5, 0.5))
-    return _label(out, label)
 
 
 def yoga_strap(paint: str, fill: Fill, label: str | None, buckle: str = "ring") -> list[str]:
@@ -274,36 +279,87 @@ def yoga_strap(paint: str, fill: Fill, label: str | None, buckle: str = "ring") 
 
 
 def resistance_band(paint: str, fill: Fill, label: str | None, form: str = "loop") -> list[str]:
-    """A resistance band: a flat ``loop`` or a ``tube`` with a handle at each end."""
+    """A resistance band: a ``loop``, a wide woven band standing as a ring, seen from above so the
+    inside of its back and the ground within show; or a ``tube`` coiled, its two foam handles on
+    their webbing laid in the middle of the coil."""
+    dark = _shade(fill.base, 0.4)
     if form.lower() == "tube":
-        out = [
-            _line("M84,262 Q200,70 316,262", 24, stroke=INK),
-            _line("M84,262 Q200,70 316,262", 17, stroke=paint),
-            _rect(58, 250, 52, 56, POLE, 10),
-            _rect(290, 250, 52, 56, POLE, 10),
-        ]
-    else:
-        out = [_ell(200, 200, 150, 84, paint), _ell(200, 200, 112, 52, PAPER2), _highlight("M96,160 Q150,124 220,122", 5, 0.5)]
-    return _label(out, label)
+        loops = []
+        for k, (r, dx, dy) in enumerate(((164, 0, 0), (152, 10, -6), (140, -8, 6), (128, 6, 8), (118, -4, -4))):
+            d = _oval(200 + dx, 168 + dy, r, r * 0.82)
+            loops += [_line(d, 30, "", INK), _line(d, 24, "", paint)]
+            if k == 0:
+                loops.append(f'<path d="{_oval(200, 168, 178, 147)}" fill="url(#{LIGHT})"/>')
+        out = [_light(LIGHT), _shadow(200, 330, 176), *loops]
+        for a in (-24, 24):
+            out += _tilted([
+                _path("M200,140 L200,190", "none", 7, "", FABRIC_DARK),
+                _path("M184,190 L216,190 L210,206 L190,206 Z", FABRIC_DARK, 2.4),
+                _path("M178,206 L222,206 L222,300 Q222,316 206,316 L194,316 Q178,316 178,300 Z", FABRIC_DARK, LW, ' class="handle"'),
+                _line(" ".join(f"M182,{y} L218,{y}" for y in range(220, 312, 12)), 1.2, ' stroke-opacity=".35"', "#ffffff"),
+                _highlight("M186,214 L186,306", 4, 0.35),
+            ], a, 200, 180)
+        out += [_highlight("M58,150 Q80,74 180,40", 7, 0.5)]
+        return _label(out, label)
+    # the ring: its outer rim (rx 168, ry 90), the opening (rx 154, ry 78), the band 96 deep; the
+    # ground inside is where the opening and the back wall's foot, 96 lower, overlap
+    cx, cy, h = 200, 120, 96
+    gx = 154 * (1 - (h / 2 / 78) ** 2) ** 0.5
+    ring = (
+        f"M32,{cy} A168,90 0 0 1 368,{cy} L368,{cy + h} A168,90 0 0 1 32,{cy + h} Z "
+        f"M{cx - gx:.1f},{cy + h / 2:g} A154,78 0 0 0 {cx + gx:.1f},{cy + h / 2:g} A154,78 0 0 0 {cx - gx:.1f},{cy + h / 2:g} Z"
+    )
+    # the opening's short ends are quadratics: `motifs.drawn_box` bounds a short arc far too wide
+    qy = cy + h / 2 / (1 + gx / 154)
+    back = f"M46,{cy} A154,78 0 0 1 354,{cy} Q354,{qy:.1f} {cx + gx:.1f},{cy + h / 2:g} A154,78 0 0 0 {cx - gx:.1f},{cy + h / 2:g} Q46,{qy:.1f} 46,{cy} Z"
+    ribs = []
+    for x in range(48, 360, 14):
+        s = (1 - ((x - cx) / 168) ** 2) ** 0.5
+        ribs.append(f"M{x},{cy + 90 * s + 6:.1f} L{x},{cy + h + 90 * s - 6:.1f}")
+    return _label([
+        _light(LIGHT),
+        _shadow(200, 322, 176),
+        *_shaded(ring, paint, LIGHT),
+        _path(back, dark, 2.4),
+        _line(f"M54,{cy - 6} A148,72 0 0 1 346,{cy - 6}", 6, ' stroke-dasharray="3 5" stroke-opacity=".35"', "#ffffff"),
+        _line(" ".join(ribs), 1.2, ' stroke-opacity=".22"'),
+        _line(f"M32,{cy + 20} A168,90 0 0 0 368,{cy + 20} M32,{cy + h - 16} A168,90 0 0 0 368,{cy + h - 16}", 2, ' stroke-opacity=".45"', dark),
+        _highlight(f"M58,{cy + 30} L58,{cy + 100}", 10, 0.45),
+    ], label)
 
 
 def lantern(paint: str, fill: Fill, label: str | None, style: str = "led") -> list[str]:
-    """A camping lantern: an ``led`` glass body with a base and cap, or a ``collapsible`` concertina."""
+    """A camping lantern on its base under a cap and a wire bail: an ``led`` frosted globe round a
+    light column, or a ``collapsible`` one's pleated silicone diffuser, pulled up and lit."""
     dark = _shade(fill.base, 0.35)
-    out = [_line("M150,128 Q200,40 250,128", 9, stroke=INK)]
+    out = [
+        _light(LIGHT),
+        _shadow(200, 356, 150),
+        _line("M136,80 Q200,2 264,80", 10, stroke=INK),
+        _line("M136,80 Q200,2 264,80", 5, stroke=POLE),
+    ]
     if style.lower() == "collapsible":
-        for i in range(4):
-            y = 310 - i * 44
-            out.append(_path(f"M{140 - i * 4},{y} L{260 + i * 4},{y} L{250 + i * 4},{y - 44} L{150 - i * 4},{y - 44} Z", paint if i % 2 == 0 else dark, 2.4))
-        out.append(_ell(200, 126, 52, 12, GLOW))
+        left = " ".join(f"L{80 if i % 2 == 0 else 98},{112 + i * 178 / 6:.1f}" for i in range(7))
+        right = " ".join(f"L{320 if i % 2 == 0 else 302},{290 - i * 178 / 6:.1f}" for i in range(7))
+        out += [
+            *_shaded(f"M80,112 {left} {right} Z", GLOW, LIGHT),
+            _line(" ".join(f"M{80 if i % 2 == 0 else 98},{112 + i * 178 / 6:.1f} L{320 if i % 2 == 0 else 302},{112 + i * 178 / 6:.1f}" for i in range(1, 6)), 2, ' stroke-opacity=".45"', _shade(GLOW, 0.4)),
+        ]
     else:
         out += [
-            _path("M120,150 L280,150 L262,118 L138,118 Z", dark),
-            _rect(134, 150, 132, 170, paint, 16),
-            _rect(152, 170, 96, 130, GLOW, 10),
-            _line("M200,170 L200,300", 2, ' stroke-opacity=".4"'),
-            _rect(124, 320, 152, 24, dark, 6),
+            *_shaded("M80,112 L320,112 Q334,200 320,290 L80,290 Q66,200 80,112 Z", GLOW, LIGHT),
+            _line("M124,116 Q114,200 124,286 M162,116 Q158,200 162,286 M238,116 Q242,200 238,286 M276,116 Q286,200 276,286", 1.6, ' stroke-opacity=".25"'),
+            _rect(184, 124, 32, 154, "#ffffff", 10, LW_DETAIL),
         ]
+    out += [
+        *_shaded("M96,114 Q100,64 200,60 Q300,64 304,114 Z", paint, LIGHT),
+        _rect(150, 52, 100, 14, dark, 6, 2.4),
+        *_shaded("M78,290 L322,290 L314,348 Q312,356 302,356 L98,356 Q88,356 86,348 Z", paint, LIGHT),
+        _line("M80,300 L320,300", 2.4, ' stroke-opacity=".4"', dark),
+        _ell(200, 326, 16, 16, dark, 2.4),
+        _highlight("M98,128 Q88,200 98,276", 9, 0.55),
+        _highlight("M120,94 Q150,74 196,70", 5, 0.5),
+    ]
     return _label(out, label)
 
 
@@ -368,157 +424,174 @@ def baseball_bat(paint: str, fill: Fill, label: str | None, material: str = "woo
     return _label([*_tilted(parts, -32)], label)
 
 
-def baseball_glove(paint: str, fill: Fill, label: str | None, position: str = "infield") -> list[str]:
-    """A baseball glove: four fingers, a thumb and a web; the ``outfield`` glove has a deeper web."""
-    dark = _shade(fill.base, 0.35)
-    out = [
-        _path("M118,336 Q84,250 100,196 L108,112 Q112,92 134,98 L148,172 L162,72 Q168,52 188,58 L192,170 L216,68 Q224,50 242,58 L244,172 L270,102 Q282,86 296,98 Q294,190 304,244 Q314,304 272,340 Z", paint),
-        _path("M112,252 Q60,232 48,192 Q54,172 80,192 Z", dark, 2.4),
-        _line("M150,200 Q200,250 262,196", 3, ' stroke-dasharray="6 4"', dark),
-        _line("M130,310 Q200,336 262,310", 2.4, ' stroke-dasharray="5 4"', dark),
-    ]
-    if position.lower() == "outfield":
-        out += [_path("M150,172 L192,172 L244,172 L222,236 L170,236 Z", dark, 2.4), _line("M170,236 L192,172 M222,236 L192,172", 2)]
-    else:
-        out.append(_path("M168,172 L220,172 L206,212 L182,212 Z", dark, 2.4))
-    return _label(out, label)
-
-
 def baseball(paint: str, fill: Fill, label: str | None, cover: str = "leather") -> list[str]:
-    """A baseball: a ball with two curved seams; a ``synthetic`` cover adds a band round it."""
+    """A baseball: two curved seams, a ``leather`` cover's in red stitches, a ``synthetic``
+    cover's molded and raised over a pebbled skin."""
+    cx, cy, r = 200, 196, 150
     stitch = "#c8312e"
-    out = [
-        _ell(200, 200, 112, 112, paint),
-        _line("M138,108 Q184,200 138,292", 3, stroke=stitch),
-        _line("M262,108 Q216,200 262,292", 3, stroke=stitch),
-        _line("M138,108 Q184,200 138,292", 9, ' stroke-dasharray="2 12" stroke-opacity=".9"', stitch),
-        _line("M262,108 Q216,200 262,292", 9, ' stroke-dasharray="2 12" stroke-opacity=".9"', stitch),
-        _highlight("M120,160 Q132,130 168,114", 5, 0.5),
-    ]
+    seams = ((117, 73, 179, 196, 117, 319), (283, 73, 221, 196, 283, 319))
+    out = [_light(LIGHT, 0.4), _shadow(200, 352, 132), *_shaded(_oval(cx, cy, r, r), paint, LIGHT)]
+    for x0, y0, qx, qy, x1, y1 in seams:
+        d = f"M{x0},{y0} Q{qx},{qy} {x1},{y1}"
+        if cover.lower() == "synthetic":
+            out += [_line(d, 9, ' stroke-opacity=".9"', _shade(fill.base, 0.25)), _line(d, 4, "", stitch)]
+            continue
+        out.append(_line(d, 2.4, ' stroke-opacity=".6"', _shade(fill.base, 0.3)))
+        marks = []
+        for i in range(1, 16):
+            t = i / 16
+            px = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * qx + t * t * x1
+            py = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * qy + t * t * y1
+            tx, ty = 2 * (1 - t) * (qx - x0) + 2 * t * (x1 - qx), 2 * (1 - t) * (qy - y0) + 2 * t * (y1 - qy)
+            n = (tx * tx + ty * ty) ** 0.5
+            ux, uy = tx / n, ty / n
+            marks.append(f"M{px - 9 * uy - 4 * ux:.1f},{py + 9 * ux - 4 * uy:.1f} L{px:.1f},{py:.1f} L{px + 9 * uy - 4 * ux:.1f},{py - 9 * ux - 4 * uy:.1f}")
+        out.append(_line(" ".join(marks), 3, "", stitch))
     if cover.lower() == "synthetic":
-        out.append(_line("M90,204 Q200,226 310,204", 8, ' stroke-opacity=".55"', _shade(fill.base, 0.4)))
-    return _label(out, label)
-
-
-def batting_helmet(paint: str, fill: Fill, label: str | None, flaps: str = "single") -> list[str]:
-    """A batting helmet: a dome with a bill and an ear flap on one side or on ``double`` sides."""
-    dark = _shade(fill.base, 0.35)
-    out = [
-        _path("M70,260 Q70,100 200,100 Q330,100 330,260 L330,282 L70,282 Z", paint),
-        _path("M72,252 Q24,262 20,288 L150,288 L150,270 Z", dark, 2.6),
-        _path("M236,206 Q338,196 338,262 Q338,322 272,322 Q240,296 236,262 Z", dark),
-        _ell(210, 150, 6, 6, INK, 1), _ell(236, 134, 6, 6, INK, 1), _ell(176, 136, 6, 6, INK, 1),
-        _highlight("M96,196 Q104,146 160,120", 5, 0.5),
-    ]
-    if flaps.lower() == "double":
-        out.append(_path("M164,206 Q62,196 62,262 Q62,322 128,322 Q160,296 164,262 Z", dark))
-    return _label(out, label)
-
-
-def swim_goggles(paint: str, fill: Fill, label: str | None, lens: str = "clear") -> list[str]:
-    """Swimming goggles: two lenses on a nose bridge and a strap; ``mirrored`` lenses are dark."""
-    glass = "#4b5d78" if lens.lower() == "mirrored" else "#cfe8f5"
-    out = [
-        _line("M24,190 Q200,120 376,190", 14, stroke=INK),
-        _line("M24,190 Q200,120 376,190", 9, stroke=paint),
-        _ell(128, 214, 62, 46, paint),
-        _ell(272, 214, 62, 46, paint),
-        _ell(128, 214, 46, 32, glass, 2.4),
-        _ell(272, 214, 46, 32, glass, 2.4),
-        _line("M188,212 L212,212", 8),
-        _highlight("M100,200 Q112,188 136,186", 4, 0.6),
-        _highlight("M244,200 Q256,188 280,186", 4, 0.6),
-    ]
+        out.append(_line(" ".join(f"M{x},{y} l.1,0" for x in range(96, 310, 22) for y in range(96, 300, 22) if (x - cx) ** 2 + (y - cy) ** 2 < 128 ** 2), 3.4, ' stroke-opacity=".18"'))
+    out.append(_highlight("M96,170 Q108,110 166,82", 10, 0.55))
     return _label(out, label)
 
 
 def swim_cap(paint: str, fill: Fill, label: str | None, material: str = "silicone") -> list[str]:
-    """A swim cap: a dome; ``lycra`` shows panel seams, ``silicone`` a smooth gloss."""
-    out = [_path("M64,282 Q64,92 200,92 Q336,92 336,282 Q200,318 64,282 Z", paint)]
+    """A swim cap, a dome over a rolled rim: ``silicone`` glossy with soft wrinkles at the rim,
+    ``lycra`` matte with its stitched panel seams."""
+    dark = _shade(fill.base, 0.35)
+    out = [
+        _light(LIGHT),
+        _shadow(200, 352, 166),
+        *_shaded("M40,300 Q200,338 360,300 L362,318 Q200,358 38,318 Z", dark, LIGHT),
+        *_shaded("M40,300 Q34,50 200,44 Q366,50 360,300 Q200,338 40,300 Z", paint, LIGHT),
+        _line("M40,300 Q200,338 360,300", 2.4, ' stroke-opacity=".5"', dark),
+    ]
     if material.lower() == "lycra":
-        out += [_line("M200,92 L200,300 M138,100 Q118,200 146,296 M262,100 Q282,200 254,296", 2, ' stroke-opacity=".55"')]
+        out += [
+            _line("M200,46 L200,326 M136,58 Q92,180 118,318 M264,58 Q308,180 282,318", 2.4, ' stroke-opacity=".7"', dark),
+            _line("M206,52 L206,324 M142,62 Q100,180 125,318 M258,62 Q300,180 275,318", 1.4, ' stroke-dasharray="4 4" stroke-opacity=".6"', _tint(fill.base, 0.5)),
+            _highlight("M74,230 Q70,120 150,72", 16, 0.18),
+        ]
     else:
-        out += [_highlight("M104,200 Q108,130 160,110", 6, 0.55), _line("M70,276 Q200,308 330,276", 3, ' stroke-opacity=".5"')]
+        out += [
+            _line("M90,298 Q104,286 118,300 M168,306 Q182,294 196,308 M250,304 Q264,292 278,306", 2, ' stroke-opacity=".45"', dark),
+            _highlight("M78,224 Q74,120 160,74", 12, 0.6),
+            _highlight("M300,120 Q316,150 320,190", 6, 0.35),
+        ]
     return _label(out, label)
 
 
 def kickboard(paint: str, fill: Fill, label: str | None, grips: str = "none") -> list[str]:
-    """A kickboard: a rounded float; ``cutouts`` adds two hand holes near the top."""
+    """A foam kickboard: a rounded nose, its thickness showing along one side, two contrasting
+    stripes at the tail; ``cutouts`` adds a hand slot each side of the nose."""
     out = [
-        _path("M104,336 L104,120 Q104,64 160,64 L240,64 Q296,64 296,120 L296,336 Z", paint),
-        _line("M104,300 L296,300 M104,260 L296,260", 1.6, ' stroke-opacity=".3"'),
-        _highlight("M122,130 L122,290", 5, 0.5),
+        _light(LIGHT),
+        _shadow(206, 360, 160),
+        _path(_board(12, -6), _shade(fill.base, 0.35)),
+        *_shaded(_board(), paint, LIGHT),
+        _path("M60,272 Q200,246 340,272 L340,294 Q200,268 60,294 Z", _tint(fill.base, 0.6), LW_DETAIL),
+        _path("M60,306 Q200,280 340,306 L340,316 Q200,290 60,316 Z", _tint(fill.base, 0.6), LW_DETAIL),
+        _highlight("M82,130 L82,330", 10, 0.45),
+        _highlight("M120,52 Q148,46 200,46", 6, 0.5),
     ]
     if grips.lower() == "cutouts":
-        out += [_ell(166, 126, 18, 26, PAPER2, 2.4), _ell(234, 126, 18, 26, PAPER2, 2.4)]
+        # a slot each side of the nose, cut through: its far wall shows in shade
+        for cx in (112, 288):
+            out += [
+                _ell(cx, 118, 17, 44, PAPER2, 2.4, ' class="hand-hole"'),
+                _path(f"M{cx - 15},{108} Q{cx - 14},{78} {cx},{76} Q{cx + 14},{78} {cx + 15},{108} Q{cx},{92} {cx - 15},{108} Z", _shade(fill.base, 0.4), 0),
+            ]
     return _label(out, label)
 
 
 def swim_armbands(paint: str, fill: Fill, label: str | None, chambers: str = "two") -> list[str]:
-    """A pair of inflatable armbands, each split into ``two`` or ``three`` chambers."""
-    out = []
-    for cx in (130, 270):
-        out += [_ell(cx, 200, 60, 104, paint), _ell(cx, 200, 24, 46, PAPER2, 2.4)]
-        cuts = (200,) if chambers.lower() == "two" else (166, 234)
-        out += [_line(f"M{cx - 56},{y} Q{cx},{y + 14} {cx + 56},{y}", 2.4, ' stroke-opacity=".6"') for y in cuts]
-    return _label(out, label)
-
-
-def football(paint: str, fill: Fill, label: str | None, panels: str = "classic") -> list[str]:
-    """A football: ``classic`` black pentagon panels, or ``modern`` swirling thermal panels."""
-    dark = _shade(fill.base, 0.55)
-    out = [_ell(200, 200, 120, 120, paint)]
-    if panels.lower() == "modern":
-        out.append(_path("M200,142 L252,172 L252,228 L200,258 L148,228 L148,172 Z", _tint(fill.base, 0.35), 2.4))
-        out += [_line(f"M{a},{b} L{c},{d}", 2.4, ' stroke-opacity=".7"') for a, b, c, d in ((200, 142, 200, 84), (252, 172, 304, 142), (252, 228, 304, 258), (200, 258, 200, 316), (148, 228, 96, 258), (148, 172, 96, 142))]
-    else:
-        out += [_path("M200,150 L246,184 L228,236 L172,236 L154,184 Z", dark, 2.4)]
-        out += [_line(f"M{a},{b} L{c},{d}", 2.4, ' stroke-opacity=".7"') for a, b, c, d in ((200, 150, 200, 88), (246, 184, 304, 164), (228, 236, 266, 292), (172, 236, 134, 292), (154, 184, 96, 164))]
-    out.append(_highlight("M112,150 Q126,118 166,100", 5, 0.5))
+    """A pair of inflatable armbands from the front, the arm hole showing the inner wall, each
+    split by welded seams into ``two`` or ``three`` chambers, one valve to a chamber."""
+    rx, ry, hx, hy = 92, 140, 30, 58
+    cuts = 1 if chambers.lower() == "two" else 2
+    out = [_light(LIGHT), _shadow(200, 350, 176)]
+    for cx in (272, 128):  # the back one first
+        cy = 204
+        out += [*_shaded(_oval(cx, cy, rx, ry), paint, LIGHT), _ell(cx, cy, hx, hy, _shade(fill.base, 0.45))]
+        seams = []
+        for k in range(1, cuts + 1):
+            y = cy - ry + 2 * ry * k / (cuts + 1)
+            w = rx * (1 - ((y - cy) / ry) ** 2) ** 0.5
+            h = hx * max(0.0, 1 - ((y - cy) / hy) ** 2) ** 0.5
+            seams.append(f"M{cx - w:.1f},{y:.1f} L{cx - h:.1f},{y:.1f} M{cx + h:.1f},{y:.1f} L{cx + w:.1f},{y:.1f}")
+            out.append(_ell(cx + 52, y - 2 * ry / (cuts + 1) / 2, 8, 8, _tint(fill.base, 0.5), 2))
+        out += [_path(seam, "none", 4, ' class="chamber-seam" stroke-opacity=".7"', _shade(fill.base, 0.5)) for seam in seams]
+        out.append(_ell(cx + 52, cy + ry - 2 * ry / (cuts + 1) / 2, 8, 8, _tint(fill.base, 0.5), 2))
+        out.append(_highlight(f"M{cx - 70},{cy - 30} Q{cx - 64},{cy - 104} {cx - 22},{cy - 126}", 9, 0.5))
     return _label(out, label)
 
 
 def tennis_racket(paint: str, fill: Fill, label: str | None, strings: str = "open") -> list[str]:
-    """A tennis racket: an oval frame, a throat and a handle; the strings are ``open`` or ``dense``."""
-    n = 9 if strings.lower() == "dense" else 5
+    """A tennis racket across the diagonal, head up: its frame, an open throat and a wrapped grip;
+    the string bed is ``open`` (fewer, wider-spaced strings) or ``dense``."""
+    mains, crosses = (11, 11) if strings.lower() == "dense" else (8, 8)
     dark = _shade(fill.base, 0.35)
-    out = [_ell(200, 150, 86, 108, paint), _ell(200, 150, 68, 90, PAPER2, 2.4)]
-    for k in range(n):
-        f = (k + 0.5) / n * 2 - 1
-        dx, dy = 68 * f, 90 * f
-        hy, hx = 90 * (1 - f * f) ** 0.5, 68 * (1 - f * f) ** 0.5
-        out.append(_line(f"M{200 + dx:.1f},{150 - hy:.1f} L{200 + dx:.1f},{150 + hy:.1f}", 1.4, ' stroke-opacity=".6"'))
-        out.append(_line(f"M{200 - hx:.1f},{150 + dy:.1f} L{200 + hx:.1f},{150 + dy:.1f}", 1.4, ' stroke-opacity=".6"'))
-    out += [_path("M172,250 L200,300 L228,250 Z", paint), _rect(186, 296, 28, 76, dark, 8)]
-    return _label(out, label)
-
-
-def badminton_set(paint: str, fill: Fill, label: str | None, players: str = "2") -> list[str]:
-    """A badminton set: two or four rackets fanned out over a shuttlecock."""
-    angles = (-34, -11, 11, 34) if players == "4" else (-20, 20)
-    out = []
-    for a in angles:
-        out += _tilted([_ell(200, 130, 40, 54, paint), _ell(200, 130, 28, 40, PAPER2, 2), _line("M200,90 L200,170 M172,130 L228,130", 1.2, ' stroke-opacity=".5"'), _line("M200,184 L200,300", 6), _rect(192, 296, 16, 40, _shade(fill.base, 0.35), 5)], a, 200, 336)
-    out += [_path("M176,356 L224,356 L212,334 L188,334 Z", PAPER2, 2), _ell(200, 366, 14, 8, INK, 2)]
-    return _label(out, label)
+    cx, cy, rx, ry, ix, iy = 200, 132, 122, 136, 106, 120
+    bed = []
+    for k in range(mains):
+        f = (k + 0.5) / mains * 2 - 1
+        h = iy * (1 - f * f) ** 0.5
+        bed.append(_line(f"M{cx + ix * f:.1f},{cy - h:.1f} L{cx + ix * f:.1f},{cy + h:.1f}", 1.6, ' class="string" stroke-opacity=".75"'))
+    for k in range(crosses):
+        f = (k + 0.5) / crosses * 2 - 1
+        w = ix * (1 - f * f) ** 0.5
+        bed.append(_line(f"M{cx - w:.1f},{cy + iy * f:.1f} L{cx + w:.1f},{cy + iy * f:.1f}", 1.6, ' class="string" stroke-opacity=".75"'))
+    racket = [
+        *_shaded("M122,232 Q146,284 178,312 L222,312 Q254,284 278,232 L250,248 Q232,282 212,296 L188,296 Q168,282 150,248 Z", paint, LIGHT),
+        *_shaded(_oval(cx, cy, rx, ry), paint, LIGHT),
+        _path(_oval(cx, cy, ix, iy), "#eef1ec", 2.4),
+        *bed,
+        _path("M178,308 L222,308 L224,394 Q224,406 212,406 L188,406 Q176,406 176,394 Z", dark),
+        _line(" ".join(f"M177,{y} L223,{y - 10}" for y in range(320, 398, 12)), 1.6, ' stroke-opacity=".5"'),
+        _rect(173, 392, 54, 16, _shade(fill.base, 0.55), 5),
+        _highlight(f"M{cx - 114},{cy + 10} Q{cx - 112},{cy - 108} {cx - 24},{cy - 125}", 6, 0.55),
+    ]
+    return _label([_light(LIGHT), _shadow(200, 352, 156), *_tilted(racket, 45, 200, 200)], label)
 
 
 def picnic_blanket(paint: str, fill: Fill, label: str | None, backing: str = "plain") -> list[str]:
-    """A blanket laid flat with a lifted corner; the underside of a ``waterproof`` one is a glossy backing."""
+    """A picnic blanket as it is sold: folded into a block of rounded layers, checked, two straps
+    round it and a carry handle on top; a ``waterproof`` one's glossy backing shows under each
+    layer."""
     dark = _shade(fill.base, 0.3)
-    under = "#8fb4c4" if backing.lower() == "waterproof" else dark
+    under = "#8fb4c4" if backing.lower() == "waterproof" else _shade(fill.base, 0.15)
+    check = _shade(fill.base, 0.6)
     out = [
-        _path("M110,130 L370,130 L330,310 L40,310 Z", paint),
-        _path("M40,310 L330,310 L330,324 L40,324 Z", dark, 2.4),
-        _path("M330,310 L370,130 L378,142 L338,324 Z", dark, 2.4),
-        _path("M40,310 L110,130 L150,236 Z", under, 2.4),
-        _path("M40,310 L150,236 L150,310 Z", paint, 2.4),
-        _line("M150,236 L124,310", 2, ' stroke-opacity=".5"'),
+        _light(LIGHT),
+        _shadow(200, 352, 176),
+        *_shaded("M40,104 L330,104 L366,68 L76,68 Z", _tint(fill.base, 0.12), LIGHT),
+        *_shaded("M330,104 L366,68 L366,312 L330,348 Z", dark, LIGHT),
     ]
-    for x in range(52, 334, 32):
-        out.append(_line(f"M{x},324 L{x - 4},346", 2.4))
+    # the folded layers seen at the front and at the side, each with its underside
+    for i in range(5):
+        y = 104 + i * 48.8
+        out += [
+            _path(f"M330,{y + 41:.1f} L366,{y + 5:.1f} L366,{y + 12:.1f} L330,{y + 48:.1f} Z", under, LW_DETAIL),
+            *_shaded(f"M40,{y:.1f} L330,{y:.1f} Q342,{y + 24:.1f} 330,{y + 48:.1f} L40,{y + 48:.1f} Q28,{y + 24:.1f} 40,{y:.1f} Z", paint, LIGHT),
+            _path(f"M40,{y + 41:.1f} L330,{y + 41:.1f} Q336,{y + 45:.1f} 330,{y + 48:.1f} L40,{y + 48:.1f} Q34,{y + 45:.1f} 40,{y + 41:.1f} Z", under, LW_DETAIL),
+        ]
+        if fill.pattern == "solid":
+            out.append(_line(" ".join(f"M{x},{y + 2:.1f} L{x},{y + 40:.1f}" for x in range(70, 330, 52)), 18, ' stroke-opacity=".22"', check))
+            out.append(_line(f"M44,{y + 20:.1f} L326,{y + 20:.1f}", 14, ' stroke-opacity=".18"', check))
+    if fill.pattern == "solid":
+        out.append(_line(" ".join(f"M{x},102 L{x + 34},70" for x in range(70, 330, 52)), 14, ' stroke-opacity=".18"', check))
+    for x in (108, 262):
+        out += [
+            _path(f"M{x},104 L{x + 26},104 L{x + 26},348 L{x},348 Z", FABRIC_DARK, 2.4),
+            _path(f"M{x},104 L{x + 26},104 L{x + 62},68 L{x + 36},68 Z", FABRIC_DARK, 2.4),
+            _rect(x - 4, 196, 34, 26, POLE, 4, 2.4),
+        ]
+    out += [
+        _line("M150,84 Q150,18 216,18 Q282,18 282,84", 16, stroke=INK),
+        _line("M150,84 Q150,18 216,18 Q282,18 282,84", 11, stroke=FABRIC_DARK),
+        _highlight("M54,116 L54,136 M54,166 L54,186 M54,214 L54,234 M54,264 L54,284", 8, 0.45),
+        _highlight("M90,78 L300,78", 5, 0.45),
+    ]
     if backing.lower() == "waterproof":
-        out += [_highlight("M62,286 L112,166", 4, 0.6)]
+        out.append(_highlight("M150,350 L300,350", 3, 0.6))
     return _label(out, label)
 
 
@@ -534,13 +607,6 @@ def _wheel(cx: float, cy: float, r: float, tire: float) -> list[str]:
         _line(f"M{cx - r + 6:g},{cy:g} L{cx + r - 6:g},{cy:g} M{cx:g},{cy - r + 6:g} L{cx:g},{cy + r - 6:g}", 1.2, ' stroke-opacity=".35"'),
         _ell(cx, cy, 5, 5, INK),
     ]
-
-
-def _luminance(color: str) -> float:
-    """The WCAG relative luminance of a ``#rrggbb`` color."""
-    channels = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
-    r, g, b = (c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
 def _battery(hx: float, hy: float, bx: float, by: float, frame: str) -> list[str]:
@@ -632,32 +698,6 @@ def bicycle(paint: str, fill: Fill, label: str | None, style: str = "road") -> l
         ]
     else:
         out += [_line(f"M{hx - 4},{hy - 24} L{hx + 6},{hy} M{hx - 20},{hy - 26} L{hx + 28},{hy - 26}", 5), _line(f"M{hx + 6},{hy + 12} L{fx - 8},{cy - 34}", 4, stroke=INK)]
-    return _label(out, label)
-
-
-def bike_helmet(paint: str, fill: Fill, label: str | None, style: str = "road") -> list[str]:
-    """A bike helmet: ``road`` (a sleek shell with long vents), ``mountain`` (a peak at the front)
-    or ``kids`` (a rounder shell with a dial at the back)."""
-    kind = style.lower()
-    dark = _shade(fill.base, 0.4)
-    if kind == "kids":
-        shell = "M70,262 Q58,120 200,104 Q342,120 330,262 Q330,284 306,284 L94,284 Q70,284 70,262 Z"
-    elif kind == "mountain":
-        shell = "M64,262 Q70,116 200,104 Q324,112 336,240 L336,262 Q336,284 312,284 L88,284 Q64,284 64,262 Z"
-    else:
-        shell = "M52,276 Q58,128 186,108 Q310,102 352,222 L360,268 Q360,284 336,284 L76,284 Q52,284 52,276 Z"
-    out = [_path(shell, paint)]
-    vent = [(110, 154), (170, 140), (230, 140), (290, 154)] if kind != "kids" else [(130, 150), (200, 138), (270, 150)]
-    for x, y in vent:
-        out.append(_path(f"M{x - 16},{y + 40} Q{x},{y - 6} {x + 16},{y + 40} Z" if kind != "road" else f"M{x - 22},{y + 46} Q{x},{y} {x + 22},{y + 46} Z", dark, 2))
-    out.append(_path("M64,262 L336,262 L336,284 Q336,292 322,292 L78,292 Q64,292 64,284 Z", dark, 2.4))
-    out.append(_line("M150,292 Q150,330 190,346 M250,292 Q250,330 210,346", 5))
-    out.append(_rect(186, 338, 28, 18, POLE, 4, 2.4))
-    if kind == "mountain":
-        out.append(_path("M300,214 L384,236 Q392,250 372,254 L296,246 Z", dark))
-    if kind == "kids":
-        out.append(_ell(84, 238, 14, 14, dark, 2.4))
-    out.append(_highlight("M96,196 Q112,150 160,128", 5, 0.5))
     return _label(out, label)
 
 
