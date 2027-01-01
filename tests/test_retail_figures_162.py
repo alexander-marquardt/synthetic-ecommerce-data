@@ -93,6 +93,7 @@ CORPUS_FIGURES = {
         "| Soundbar | 50 | 15.7% / 23.6% / 23.6% | 34.8% / 56.2% / 72.8% |",
         "| Charger | 98 | 15.7% / 16.3% / 30.8% | 54.8% / 57.1% / 60.8% |",
         "| Car Charger | 52 | 15.7% / 17.7% / 19.7% | 54.8% / 58.2% / 61.5% |",
+        "| Desktop Computer | 88 | 15.4% / 42.6% / 45.2% | 58.0% / 60.0% / 78.4% |",
     ),
     # The same painted share (gen#1372): champagne's 15.7% rounds to that sharing rate too.
     "docs/retail-prototype/home-furniture-fill-1372.md": (
