@@ -63,6 +63,8 @@ ELECTRONICS_1210 = (
     "basic_phone", "cable", "charger", "dishwasher_tablets", "e_reader", "earbuds", "keyboard",
     "laptop", "laptop_sleeve", "memory_card", "mouse", "phone_case", "screen_protector",
     "smartphone",
+    # gen#1549 slice 3: the tablet
+    "tablet",
 )  # fmt: skip
 #: kit_hair's, kit_grooming's, kit_bath_shave's, kit_beauty's and kit_skin's shapes that #1207
 #: redraws on a labelled shadow; the catalogue draws them turned.
