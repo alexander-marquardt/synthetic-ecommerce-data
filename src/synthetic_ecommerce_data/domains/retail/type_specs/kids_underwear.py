@@ -33,5 +33,5 @@ SPEC = TypeSpec(
         _pants("KUWBXB", "Kids Underwear Boxer Briefs", bc.WRENFIELD, "Boxer Briefs", 7.0,
                "Close-fitting boxer briefs with short legs that stay put and a mock fly.", (bc.NAVY, bc.GREY, bc.BLACK, bc.BLUE)),
     ),
-    apparel=ApparelPlan(compounds=(("boxer", "Boxer Briefs"), ("bikini", "Bikini Briefs"), ("training", "Training Pants"))),
+    apparel=ApparelPlan(compounds=(("sports", "Sports Briefs"), ("bikini", "Bikini Briefs"), ("training", "Training Pants"))),
 )  # fmt: skip

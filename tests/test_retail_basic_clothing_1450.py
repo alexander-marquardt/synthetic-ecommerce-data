@@ -10,7 +10,9 @@ its own, and each drawn attribute changes the picture.
 from __future__ import annotations
 
 import collections
+import re
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -19,7 +21,12 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
 from retail_ceiling import ceiling_build  # noqa: E402
-from synthetic_ecommerce_data.domains.retail import image_release, kit, type_registry  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    image_release,
+    kit,
+    kit_basic_clothing,
+    type_registry,
+)
 
 #: What the shopper asks for (the issue's example types): its type, which its titles name -> its
 #: path, its spec's key and its drawing shape, the drawn attribute, and how many values that has.
@@ -103,6 +110,40 @@ def test_each_clothing_type_plans_three_real_compounds(ptype) -> None:
     assert plan is not None and len(plan.compounds) == 3, ptype
     for word, phrase in plan.compounds:
         assert word in phrase.lower().split(), (word, phrase)
+
+
+@pytest.mark.parametrize("ptype", APPAREL)
+def test_no_compound_names_a_drawn_value_of_its_own_type(ptype) -> None:
+    """A class 2 decoy is a clone of any row, so a word that is one of the type's own styles,
+    sleeves or lengths would title a product with a value its picture and field deny ("Tutu Skirt"
+    on a tiered skirt). A tank or a camisole is sleeveless, so neither names a garment sold by its
+    sleeve."""
+    spec = _spec(ptype)
+    param = EXAMPLES[ptype][2]
+    drawn = {w for row in spec.rows for w in dict(row.params)[param].split()}
+    assert drawn, ptype
+    if param == "sleeve":
+        drawn |= {"tank", "camisole"}
+    assert [phrase for word, phrase in spec.apparel.compounds if word in drawn] == []
+
+
+@pytest.mark.parametrize("sleeve", kit_basic_clothing.SLEEVES)
+def test_a_named_belt_colors_the_belt_and_nothing_else(sleeve) -> None:
+    """A "Romper with Red Belt" is red on the strip, the tails and the knot the kit draws, on
+    their own outlines, and nowhere else: not on the hips beside them."""
+    kit.register_all()
+    red = "#ff0000"
+    fill = kit.Fill("solid", "#00ff00", "#ffffff")
+    plain = kit.render("romper", fill, params={"sleeve": sleeve})
+    belted = kit.render("romper", replace(fill, detail=("belt", red)), params={"sleeve": sleeve})
+    strip, tails, knot = re.findall(
+        rf'<path d="([^"]*)" fill="{red}"[^>]* data-part="belt"/>', belted
+    )
+    assert belted.count(red) == belted.count('data-part="belt"') == 3
+    drawn = re.findall(r' d="([^"]*)"', plain)
+    assert strip in drawn and tails in drawn
+    assert '<circle cx="200" cy="218" r="7"' in plain
+    assert knot == "M193,218 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z"
 
 
 def test_the_snow_trousers_decoys_name_a_word_their_fields_do_not_hold() -> None:

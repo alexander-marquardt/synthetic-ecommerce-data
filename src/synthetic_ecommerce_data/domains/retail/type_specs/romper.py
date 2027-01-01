@@ -32,5 +32,5 @@ SPEC = TypeSpec(
         _romper("RMPLSV", "Womens Long Sleeve Crepe Romper", bc.HARBOUR, "Long Sleeve", "Crepe", 39.0,
                 "A crepe romper with long sleeves, a V neck and a tie waist, dressy enough for an evening out.", (bc.NAVY, bc.PINK, bc.BLACK)),
     ),
-    apparel=ApparelPlan(compounds=(("shirt", "Shirt Romper"), ("shorts", "Shorts Romper"), ("tank", "Tank Romper"))),
+    apparel=ApparelPlan(compounds=(("shirt", "Shirt Romper"), ("shorts", "Shorts Romper"), ("beach", "Beach Romper"))),
 )  # fmt: skip

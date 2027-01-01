@@ -33,5 +33,5 @@ SPEC = TypeSpec(
         _skirt("GSKTIR", "Girls Tiered Cotton Skirt", bc.FENWOLD, "Tiered", "Cotton", 14.0,
                "A cotton skirt of three gathered tiers, each wider than the one above, with a pull-on waist.", (bc.GREEN, bc.BLUE, bc.GREY)),
     ),
-    apparel=ApparelPlan(compounds=(("tutu", "Girls Tutu Skirt"), ("tennis", "Girls Tennis Skirt"), ("skater", "Girls Skater Skirt"))),
+    apparel=ApparelPlan(compounds=(("party", "Girls Party Skirt"), ("tennis", "Girls Tennis Skirt"), ("skater", "Girls Skater Skirt"))),
 )  # fmt: skip

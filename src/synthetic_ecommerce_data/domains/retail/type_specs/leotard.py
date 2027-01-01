@@ -32,5 +32,5 @@ SPEC = TypeSpec(
         _leotard("LEOLSV", "Girls Long Sleeve Gymnastics Leotard", bc.WRENFIELD, "Long Sleeve", 18.0,
                  "A long sleeve gymnastics leotard that stays in place through rolls and cartwheels.", (bc.GREEN, bc.YELLOW, bc.BLACK)),
     ),
-    apparel=ApparelPlan(compounds=(("tank", "Tank Leotard"), ("camisole", "Camisole Leotard"), ("ballet", "Ballet Leotard"))),
+    apparel=ApparelPlan(compounds=(("yoga", "Yoga Leotard"), ("skating", "Skating Leotard"), ("ballet", "Ballet Leotard"))),
 )  # fmt: skip

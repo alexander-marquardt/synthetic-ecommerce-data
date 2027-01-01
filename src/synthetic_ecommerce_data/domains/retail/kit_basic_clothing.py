@@ -178,12 +178,19 @@ def _with_sleeve(body: list[Pt], shoulder: int, sleeve: str) -> list[Pt]:
     return body[: shoulder + 1] + _SLEEVE[sleeve] + body[shoulder + 1 :]
 
 
+#: The romper's tie belt, the same for every sleeve: the strip round the waist, the bow's two tails
+#: and the knot, a circle of radius 7.
+_BELT = (102, 206, 298, 230)
+_BELT_TIE = "M200,218 L168,262 L184,266 L200,226 L216,266 L232,262 Z"
+_BELT_KNOT = "M193,218 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z"
+
+
 def romper(paint: str, fill: Fill, label: str | None, sleeve: str = "short sleeve") -> list[str]:
     """A romper: a top and shorts in one piece, tied at the waist, with or without sleeves."""
     body: list[Pt] = [(200, 86), (156, 44), (104, 50), (100, 134), (104, 214), (64, 232), (50, 352), (184, 352), (196, 300), (200, 300)]
     out = [ground(366, 150), *_shaded(_with_sleeve(body, 2, sleeve), paint)]
-    out += _band(paint, 102, 206, 298, 230)
-    out += [_path("M200,218 L168,262 L184,266 L200,226 L216,266 L232,262 Z", paint), _dot(200, 218, 7, paint)]
+    out += _band(paint, *_BELT)
+    out += [_path(_BELT_TIE, paint), _dot(200, 218, 7, paint)]
     out += [_line("M200,230 L200,300", 1.6, ' stroke-opacity=".6"'), fold("M120,150 Q160,170 190,160")]
     return out
 
@@ -299,7 +306,7 @@ register(SHAPES)
 details.register_parts("kids_underwear", {"waistband": details.WAIST})
 details.register_parts("baby_trousers", {"waistband": details.WAIST})
 details.register_parts("girls_skirt", {"waistband": details.WAIST})
-#: The romper's tie belt: 206 to 230 of its height, 44 to 352.
-details.register_parts("romper", {"belt": details.band((0.0, 0.53, 1.0, 0.6))})
+#: The belt's own paths: a box across the drawing would color the hips beside it and miss the tails.
+details.register_parts("romper", {"belt": details.shapes(_rect(*_BELT), _BELT_TIE, _BELT_KNOT)})
 details.register_parts("leotard", {"trim": details.free((_NECK_TRIM, 5.0))})
 details.register_parts("overalls", {"pocket": details.shapes(_BIB_POCKET)})

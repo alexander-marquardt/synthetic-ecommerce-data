@@ -32,7 +32,8 @@ type's `fabric` facet is derived from that material (`facet_leaves.MATERIAL_FABR
 is. No kids' underwear title says "pants": that search finds the adult underwear leaves (gen#780).
 
 The six clothing types carry the apparel decoys of their `ApparelPlan` (gen#311), each with three
-real compounds (`tests/decoy_real_compounds/basic_clothing.py`). A class 1 decoy names a part in a
+real compounds (`tests/decoy_real_compounds/basic_clothing.py`). No compound names a drawn value of its
+own type: a "Tutu Skirt" cloned from the tiered skirt would deny its own picture. A class 1 decoy names a part in a
 color ("Baby Trousers with Red Waistband") and its picture colors that part, so each of the six
 shapes registers the part it draws, beside the shapes in `kit_basic_clothing.py`: the waistband
 of kids' underwear, baby trousers and girls' skirts, the romper's tie belt, the leotard's neck

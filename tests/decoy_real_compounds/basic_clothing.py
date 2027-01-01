@@ -2,8 +2,8 @@
 overalls, baby trousers and girls' skirts."""
 
 COMPOUNDS = frozenset({
-    "Boxer Briefs", "Bikini Briefs", "Training Pants", "Shirt Romper", "Shorts Romper",
-    "Tank Romper", "Tank Leotard", "Camisole Leotard", "Ballet Leotard", "Bib Overalls",
+    "Sports Briefs", "Bikini Briefs", "Training Pants", "Shirt Romper", "Shorts Romper",
+    "Beach Romper", "Yoga Leotard", "Skating Leotard", "Ballet Leotard", "Bib Overalls",
     "Jogger Overalls", "Cargo Overalls", "Baby Jogger Trousers", "Baby Harem Trousers",
-    "Baby Cargo Trousers", "Girls Tutu Skirt", "Girls Tennis Skirt", "Girls Skater Skirt",
+    "Baby Cargo Trousers", "Girls Party Skirt", "Girls Tennis Skirt", "Girls Skater Skirt",
 })  # fmt: skip
