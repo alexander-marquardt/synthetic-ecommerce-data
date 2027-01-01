@@ -27,7 +27,9 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
     kit,
     kit_decor,
+    kit_lighting,
     scale,
+    sheet_extent,
 )
 
 #: The shape each type of the slice draws, and the type.
@@ -152,25 +154,95 @@ def test_only_a_vase_is_drawn_in_glass():
     assert not any(glass in part for part in _stems("rose", "loose"))
 
 
-@pytest.mark.parametrize(("flower", "radius"), [("peony", 46), ("rose", 40)])
+@pytest.mark.parametrize("holder", ["loose", "vase"])
+@pytest.mark.parametrize(
+    ("flower", "count"), [("peony", 8), ("rose", 8), ("pampas", 7), ("eucalyptus", 7)]
+)
+def test_a_bunch_is_drawn_as_separate_stems_that_meet(flower, count, holder):
+    """Each stem runs from its own head to one shared point, then to its foot: splayed below the
+    tie when loose, inside the vase when not."""
+    found = [re.search(r'class="stem" d="M(\S+) L(\S+) L(\S+)"', p) for p in _stems(flower, holder)]
+    runs = [m.groups() for m in found if m]
+    assert len(runs) == count
+    heads, ties, feet = (set(ends) for ends in zip(*runs, strict=True))
+    assert len(heads) == count
+    assert len(ties) == 1
+    feet_y = [float(foot.split(",")[1]) for foot in feet]
+    assert feet_y and all((y > 345) == (holder == "loose") for y in feet_y)
+
+
+@pytest.mark.parametrize(("flower", "radius"), [("peony", 53), ("rose", 49)])
 def test_a_peony_bloom_is_drawn_larger_than_a_rose(flower, radius):
-    x, y = kit_decor.BLOOMS[0]
-    dark = kit_decor._shade(_PAINT, 0.3)
-    bloom = kit_decor._bloom(flower, x, y, radius, _PAINT, dark)
-    drawn = _stems(flower)
-    at = drawn.index(bloom[0]) if bloom[0] in drawn else None
-    assert at is not None, f"no {flower} bloom of radius {radius} at {x}, {y}"
-    assert drawn[at : at + len(bloom)] == bloom
+    lit = re.compile(rf'<ellipse class="light" [^>]*rx="{radius}\.0"')
+    assert sum(bool(lit.search(part)) for part in _stems(flower)) == 8
 
 
-@pytest.mark.parametrize(("flower", "plumes"), [("pampas", 10), ("eucalyptus", 0)])
-def test_only_pampas_is_drawn_with_plume_lines(flower, plumes):
-    assert sum('stroke-opacity=".45"' in part for part in _stems(flower)) == plumes
+@pytest.mark.parametrize(
+    ("flower", "plumes", "leaves"),
+    [("pampas", 7, 0), ("eucalyptus", 0, 70), ("peony", 0, 0), ("rose", 0, 0)],
+)
+def test_pampas_has_a_plume_and_eucalyptus_five_leaf_pairs_on_each_stem(flower, plumes, leaves):
+    drawn = "".join(_stems(flower))
+    assert (drawn.count('class="plume"'), drawn.count('class="leaf"')) == (plumes, leaves)
 
 
-def test_eucalyptus_leaves_grow_inside_the_head_and_not_at_its_corners():
-    leaf = re.compile(r'<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="19(?:\.0)?"')
-    leaves = {(float(m[1]), float(m[2])) for m in map(leaf.match, _stems("eucalyptus")) if m}
-    # The middle and the left end of the two top rows: the head is round, so its corners are bare.
-    assert {(224.0, 60.0), (210.0, 94.0)} <= leaves
-    assert not {(86.0, 60.0), (72.0, 94.0)} & leaves
+def _points(d: str) -> list[tuple[float, float]]:
+    return [(float(x), float(y)) for x, y in re.findall(r"(-?[\d.]+),(-?[\d.]+)", d)]
+
+
+def _inside(x: float, y: float, ring: list[tuple[float, float]]) -> bool:
+    """Whether the convex ``ring`` holds the point."""
+    sides = [
+        (bx - ax) * (y - ay) - (by - ay) * (x - ax)
+        for (ax, ay), (bx, by) in itertools.pairwise([*ring, ring[0]])
+    ]
+    return all(s >= 0 for s in sides) or all(s <= 0 for s in sides)
+
+
+@pytest.mark.parametrize("arm", ["adjustable", "clamp-on"])
+def test_a_desk_lamp_shows_most_of_its_upper_arm_beside_its_shade(arm):
+    """The joints are drawn base, elbow, then the shade's pivot; the shade is the last path in
+    the paint."""
+    parts = kit_lighting.desk_lamp(_PAINT, _FILL, None, arm=arm)
+    light_balls = [p for p in parts if 'class="light"' in p and "toy-ball" in p]
+    joints = [
+        (float(m[1]), float(m[2]))
+        for p in light_balls
+        if (m := re.search(r'cx="(\S+)" cy="(\S+)"', p))
+    ]
+    (ex, ey), (hx, hy) = joints[-2:]
+    shade = _points([p for p in parts if p.startswith("<path") and f'fill="{_PAINT}"' in p][-1])
+    on_arm = [(ex + (hx - ex) * i / 50, ey + (hy - ey) * i / 50) for i in range(51)]
+    shown = sum(not _inside(x, y, shade) for x, y in on_arm) / len(on_arm)
+    assert shown > 0.5, shown
+
+
+@pytest.mark.parametrize("arm", ["adjustable", "clamp-on"])
+def test_a_desk_lamps_pool_of_light_lies_under_its_frame(arm):
+    parts = kit_lighting.desk_lamp(_PAINT, _FILL, None, arm=arm)
+    pool = [i for i, p in enumerate(parts) if kit_lighting.GLOW in p]
+    frame = [i for i, p in enumerate(parts) if f'fill="{_PAINT}"' in p]
+    assert pool and frame
+    assert max(pool) < min(frame)
+
+
+def test_an_arc_floor_lamps_pool_of_light_lies_under_its_base():
+    parts = kit_lighting.floor_lamp(_PAINT, _FILL, None, style="arc", finish="brass")
+    metal = kit_lighting.finish_color("brass")
+    pool = [i for i, p in enumerate(parts) if kit_lighting.GLOW in p]
+    frame = [i for i, p in enumerate(parts) if metal in p]
+    assert pool and frame
+    assert max(pool) < min(frame)
+
+
+@pytest.mark.parametrize("shape", TYPES)
+def test_every_form_stays_on_the_sheet(shape):
+    """A plug-in sconce's plug ran 72 units past the sheet; no SKU sells one, so gen#242's sweep of
+    the built records did not see it."""
+    forms = [
+        dict(zip(PARAMS[shape], values, strict=True))
+        for values in itertools.product(*PARAMS[shape].values())
+    ]
+    assert forms
+    over = [(p, by) for p in forms if (by := sheet_extent.overrun(_drawn(shape, **p)))]
+    assert over == []
