@@ -12,8 +12,10 @@ then meets slice 1's checks (``test_flat_shadow_1182._check``).
 from __future__ import annotations
 
 import functools
+import json
 import re
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import pytest
 
@@ -21,8 +23,9 @@ from synthetic_ecommerce_data.domains.retail import ground_shadow, kit, orientat
 from synthetic_ecommerce_data.domains.retail import house_styles as hs
 from test_flat_shadow_1182 import _check
 
-#: The shapes whose kit drew its shadow unlabelled and that the catalogue draws turned.
-NEWLY_LABELLED = (
+#: The shapes whose kit drew its shadow unlabelled and that the catalogue draws turned, and those
+#: of each ``data/kit_shadows_1182/<family>.json``, so a new family edits no shared line (#1202).
+NEWLY_LABELLED: tuple[str, ...] = (
     "action_figure", "all_in_one", "baby_blanket", "bath_towel", "bed_pillow", "bikini_bottoms",
     "bikini_top", "board_game", "bowl", "boxers", "brick_box", "building_set", "casserole",
     "changing_robe", "chopping_board", "colander", "cover_up", "craft_kit", "craft_tub", "cushion",
@@ -31,6 +34,11 @@ NEWLY_LABELLED = (
     "knickers", "laundry_basket", "learning_toy", "mens_pants", "mop", "nappy_caddy", "plate",
     "puddlesuit", "role_play", "saucepan", "shapewear", "shoe", "sleepsuit", "slip", "snowsuit",
     "storage_box", "swim_bottoms", "swim_shorts", "swimsuit", "tankini", "vest", "wooden_toy",
+    *(
+        shape
+        for path in sorted((Path(__file__).parent / "data/kit_shadows_1182").glob("*.json"))
+        for shape in json.loads(path.read_text(encoding="utf-8"))["shapes"]
+    ),
 )  # fmt: skip
 #: kit_cleaning's shapes that #1213 stands on a labelled shadow; the catalogue draws them turned.
 CLEANING_1213 = ("angled_bottle", "jug", "squeeze_bottle")
@@ -102,6 +110,8 @@ MUGS_1522 = ("gift_mug",)
 #: The weights and the floor pump #1202's fifth slice redraws on a labelled shadow; the
 #: catalogue draws them turned.
 WEIGHTS_1202 = ("bike_pump", "dumbbell", "kettlebell")
+#: kit_garden's shapes that #1201 stands on a labelled shadow; the catalogue draws them turned.
+GARDEN_1201 = ("garden_hose", "grass_trimmer", "potted_herb")
 #: kit_sports' swimming, camping and ball-sport shapes that #1202 (slice 3) redraws on a labelled
 #: shadow; the catalogue draws them turned.
 CAMP_SWIM_1202 = (
@@ -213,7 +223,8 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     ``ELECTRONICS_1210``, ``PERSONAL_CARE_1207``, ``DECOR_1372``,
     ``PLANTS_1372``, ``BAGS_1372``, ``SEWING_1372``, ``CUPS_1208``,
     ``LOWERBODY_1189``, ``DRESSES_TROUSERS_1189``, ``LUNCH_1517``,
-    ``COLD_DRINKS_1517``, ``MUGS_1522``, ``WEIGHTS_1202``, ``CAMP_SWIM_1202`` or
+    ``COLD_DRINKS_1517``, ``MUGS_1522``, ``WEIGHTS_1202``, ``GARDEN_1201``,
+    ``CAMP_SWIM_1202`` or
     ``BASIC_CLOTHING_1450``)."""
     shadowed = {
         shape
@@ -228,7 +239,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     expected |= set(PLANTS_1372) | set(BAGS_1372) | set(SEWING_1372) | set(CUPS_1208)
     expected |= set(LOWERBODY_1189) | set(DRESSES_TROUSERS_1189) | set(LUNCH_1517) | set(MUGS_1522)
     expected |= set(COLD_DRINKS_1517) | set(CAMP_SWIM_1202) | set(BASIC_CLOTHING_1450)
-    expected |= set(WEIGHTS_1202)
+    expected |= set(WEIGHTS_1202) | set(GARDEN_1201)
     assert shadowed - set(SLICE_1) == expected
 
 
@@ -252,6 +263,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     + LUNCH_1517
     + COLD_DRINKS_1517
     + MUGS_1522
+    + GARDEN_1201
     + CAMP_SWIM_1202
     + WEIGHTS_1202
     + BASIC_CLOTHING_1450,
