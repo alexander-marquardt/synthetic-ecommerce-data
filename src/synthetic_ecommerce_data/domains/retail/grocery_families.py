@@ -7,6 +7,10 @@ from __future__ import annotations
 from dataclasses import replace
 
 from synthetic_ecommerce_data.domains.retail import dark_blues
+from synthetic_ecommerce_data.domains.retail.grocery_bakery_chilled_families import (
+    BAKERY_CHILLED_FAMILIES,
+    BAKERY_GAP_BRANDS,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import (
     COLD_DRINK_BRANDS,
     COLD_DRINK_FAMILIES,
@@ -140,6 +144,7 @@ TIER_BRANDS: dict[tuple[str, ...], tuple[str, ...]] = {
     ("Clearbrook Household", "Soapwell"): ("Larchfield Home Care",),
     ("Hollowbrook Cellars", "Stonepine Estate"): ("Tamsworth Cellars",),
     COLD_DRINK_BRANDS: ("Brindlemere Drinks",),
+    BAKERY_GAP_BRANDS: ("Dunnock Bakehouse",),
 }
 
 
@@ -848,4 +853,5 @@ FAMILIES: tuple[Family, ...] = (
             _pepper("Yellow Peppers", "#f2d51c", "Spain", "Yellow"), _pepper("Yellow Bell Peppers", "#e8b422", "Netherlands", "Yellow"),
             _pepper("Mixed Peppers", "#d9822b", "Spain")),
            _FRESH, 0.0, item_g=160, axis="variety", depth=True, styles=42),
+    *BAKERY_CHILLED_FAMILIES,
 )  # fmt: skip
