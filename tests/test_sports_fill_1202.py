@@ -12,6 +12,7 @@ Slice 1 is ``kit_cycling`` (chain lube, a bike bottle, a saddle and pedals) and
 
 from __future__ import annotations
 
+import math
 import re
 import sys
 from pathlib import Path
@@ -56,7 +57,7 @@ FLOOR = 0.50
 #: The named exceptions, keyed by (shape, form), each held at its measured floor (#1202).
 #: A road saddle is about twice as long as it is wide: drawn from above as tall as the product
 #: area, it covers 43%. A rod and a club are long and thin: laid across the diagonal, a rod's
-#: grips at five times their true thickness, they cover 6% to 7% and 10% to 15%.
+#: grips at five times their true thickness, they cover 6% to 8% and 10% to 15%.
 FLOORS = {
     ("bike_saddle", "road"): 0.42,
     ("fishing_rod", "spinning"): 0.065,
@@ -146,6 +147,55 @@ def test_an_iron_and_a_wedge_have_grooves_and_only_a_putter_a_sight_line(club):
     svg = kit.render("golf_club", PAINT, params={"club_type": club})
     assert ("M70,300 L158,300" in svg) == (club in ("7 iron", "sand wedge")), club
     assert ("M110,290 L110,342" in svg) == (club == "putter"), club
+
+
+def _points(path: str) -> list[tuple[float, float]]:
+    """Points along a path of M, L, Q and Z commands, each curve sampled at 20 steps."""
+    out: list[tuple[float, float]] = []
+    for command, body in re.findall(r"([A-Za-z])([^A-Za-z]*)", path):
+        n = [float(v) for v in re.findall(r"-?[\d.]+", body)]
+        assert command in "MLQZ", path
+        if command == "Q":
+            (x0, y0), ts = out[-1], [i / 20 for i in range(1, 21)]
+            for cx, cy, x1, y1 in zip(n[::4], n[1::4], n[2::4], n[3::4], strict=True):
+                for t in ts:
+                    a, b, c = (1 - t) ** 2, 2 * t * (1 - t), t * t
+                    out.append((a * x0 + b * cx + c * x1, a * y0 + b * cy + c * y1))
+                x0, y0 = x1, y1
+        else:
+            out += zip(n[::2], n[1::2], strict=True)
+    return out
+
+
+def _depth(point: tuple[float, float], outline: list[tuple[float, float]]) -> float:
+    """How far ``point`` lies inside the closed ``outline``: below zero when it is outside."""
+    x, y = point
+    inside, nearest = False, float("inf")
+    for (ax, ay), (bx, by) in zip(outline, outline[1:] + outline[:1], strict=True):
+        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+            inside = not inside
+        dx, dy = bx - ax, by - ay
+        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy or 1.0)))
+        nearest = min(nearest, math.hypot(x - ax - t * dx, y - ay - t * dy))
+    return nearest if inside else -nearest
+
+
+@pytest.mark.parametrize("club", ["driver", "fairway wood", "7 iron", "sand wedge", "putter"])
+def test_every_part_drawn_on_a_club_head_lies_inside_that_head(club):
+    parts = kfg.golf_club(PAINT.base, PAINT, None, club)
+    # The shaft and the grip are lit before the head, so the head is the last lit part.
+    at = max(i for i, part in enumerate(parts) if f'url(#{kfg.LIGHT})"/>' in part)
+    head, drawn = parts[at], parts[at + 1 :]
+    outline = _points(re.search(r' d="([^"]+)"', head)[1])
+    gloss = [part for part in drawn if 'stroke="#ffffff"' in part and "stroke-opacity" in part]
+    assert len(gloss) == 1 and len(drawn) >= 2, drawn
+    for part in drawn:
+        # A shared edge may stray by less than the head's own half outline; a gloss stroke has
+        # no outline to hide under, so its whole width stays on the head.
+        least = float(re.search(r'stroke-width="([\d.]+)"', part)[1]) / 2 if part in gloss else -1.5
+        drawing = _points(re.search(r' d="([^"]+)"', part)[1])
+        depth = min(_depth(point, outline) for point in drawing)
+        assert depth >= least, (club, round(depth, 1), part)
 
 
 def test_a_tapered_piece_is_its_given_width_at_each_end():
