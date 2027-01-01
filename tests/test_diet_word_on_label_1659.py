@@ -126,6 +126,7 @@ def test_only_a_long_label_with_a_diet_word_may_break(text: str, settings: list)
     [
         ("Milk", 100, 20, [("Milk", "207.0", "20.0")]),
         ("", 100, 20, [("", "207.0", "20.0")]),
+        ("X", 6.2, 20, [("X", "203.5", "10.0")]),
         ("Salt & Pepper", 80.6, 20, [("Salt &amp; Pepper", "203.5", "10.0")]),
         ("Unsalted Butter", 93, 12, [("Unsalted Butter", "203.5", "10.0")]),
         ("Unsalted Butter", 99.2, 40, [("Unsalted", "196.2", "20.0"), ("Butter", "217.8", "20.0")]),
