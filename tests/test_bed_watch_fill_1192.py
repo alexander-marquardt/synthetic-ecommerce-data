@@ -27,6 +27,7 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     kit_beds,
     kit_bodysuits,
     kit_keyrings,
+    kit_more,
     kit_watches,
     scale,
     sheet_extent,
@@ -293,6 +294,14 @@ def test_each_drawing_is_the_one_that_was_looked_at() -> None:
     }
     assert len(set(now.values())) == len(pinned) >= 40
     assert {n: d for n, d in now.items() if pinned[n][3] != d} == {}
+
+
+@pytest.mark.parametrize("kind", kit_keyrings.CLIPS)
+def test_the_keyring_shape_draws_a_key_clip_for_a_clip_kind(kind: str) -> None:
+    fill = kit.Fill("solid", "#a8502e")
+    drawn = kit_more.keyring(fill.base, fill, None, kind=kind)
+    assert drawn == kit_keyrings.key_clip(fill.base, fill, kind)
+    assert drawn != kit_more.keyring(fill.base, fill, None)
 
 
 def test_every_kind_a_kit_names_is_pinned() -> None:
