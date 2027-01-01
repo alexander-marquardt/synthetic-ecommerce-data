@@ -366,13 +366,9 @@ def _noodles(fill: Fill) -> list[str]:
         half = _half(y + 6) - 9
         n = round(2 * half / 18)
         xs = [200 - half + 2 * half * (i + 0.5) / n + (3 if j % 2 else -3) for i in range(n)]
-        lean = [(i * 7 + j * 5) % 5 - 2 + (x - 200) * 0.05 for i, x in enumerate(xs)]
-        d = " ".join(
-            f"M{x:.1f},{y} q{k:.1f},10 {1.4 * k:.1f},20" for x, k in zip(xs, lean, strict=True)
-        )
-        high = " ".join(
-            f"M{x - 3:.1f},{y} q{k:.1f},8 {1.2 * k:.1f},14" for x, k in zip(xs, lean, strict=True)
-        )
+        strands = [(x, (i * 7 + j * 5) % 5 - 2 + (x - 200) * 0.05) for i, x in enumerate(xs)]
+        d = " ".join(f"M{x:.1f},{y} q{k:.1f},10 {1.4 * k:.1f},20" for x, k in strands)
+        high = " ".join(f"M{x - 3:.1f},{y} q{k:.1f},8 {1.2 * k:.1f},14" for x, k in strands)
         out += [
             ink(d, 19, 1, _shade(fill.base, 0.5)),
             ink(d, 15.5, 1, fill.base),

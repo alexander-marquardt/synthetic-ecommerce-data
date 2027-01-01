@@ -358,3 +358,170 @@ def test_a_stitch_is_dashed_and_every_second_pleat_is_lighter():
     light = len(re.findall(f'fill="{kit._tint(kit_car_cabin.FOIL, 0.35)}"', svg))
     dark = len(re.findall(f'fill="{kit._shade(kit_car_cabin.FOIL, 0.14)}"', svg))
     assert (light, dark) == (6, 6)
+
+
+def test_a_mount_stands_on_the_base_its_position_names():
+    marks = {
+        "vent blade": 'fill="#565d67"',
+        "gel": 'fill="#7fb6c9"',
+        "leaning cup": "rotate(-24 96 316)",
+        "slot blade": "M70,322 L330,322",
+        "fins": 'fill="#4b525c"',
+        "sticker": 'fill="#c8463a"',
+        "reach": "scale(.91)",
+    }
+    shown = []
+    for own in MAKES["phone cradle"]:
+        svg = _draw("phone cradle", **own)
+        shown.append({name for name, mark in marks.items() if mark in svg})
+    assert shown == [
+        {"vent blade"},
+        {"slot blade"},
+        {"vent blade"},
+        {"gel"},
+        {"gel", "leaning cup"},
+        {"gel", "leaning cup", "reach"},
+        {"fins"},
+        {"vent blade"},
+        {"vent blade"},
+        {"sticker"},
+    ]
+
+
+def test_a_charging_phone_shows_a_dark_screen():
+    dark = f'fill="{kit_car_cabin.GLASS}"'
+    assert dark in "".join(kit_car_cabin._phone(True))
+    assert dark not in "".join(kit_car_cabin._phone(False))
+
+
+def test_each_cover_material_is_laid_in_its_own_marks():
+    marks = {
+        "Faux Leather": 'stroke-width="3.4"',
+        "Polyester Mesh": 'fill-opacity="0.75"',
+        "Canvas": 'stroke-width="1.5"',
+        "Quilted Polyester": 'stroke-dasharray="5 4"',
+        "Faux Sheepskin": kit_car_goods.LOCKS[0],
+        "Neoprene": 'fill-opacity="0.55"',
+        "Polyester": 'stroke-width="2"',
+    }
+    area = (76, 96, 326, 278)
+    for material in marks:
+        drawn = "".join(kit_car_cabin._fabric("x", material, "#3a6ea5", area))
+        found = {name for name, mark in marks.items() if mark in drawn}
+        assert material in found and found <= {material, "Polyester"}, material
+
+
+def test_leather_and_neoprene_seats_shine_and_the_others_are_matte():
+    glossy = {
+        material: "url(#play-slab)" in _draw("fitted seat", style="bucket", material=material)
+        for material in ("Faux Leather", "Neoprene", "Canvas", "Polyester Mesh", "Faux Sheepskin")
+    }
+    assert [m for m, shines in glossy.items() if shines] == ["Faux Leather", "Neoprene"]
+
+
+def test_a_bench_has_covered_headrests_unless_it_is_a_pet_sheet():
+    grey = 'fill="#5a616b"'
+    assert grey not in _draw("fitted seat", style="bench", material="Polyester")
+    pet = _draw("fitted seat", style="bench", material="Quilted Polyester")
+    assert pet.count(grey) == 3
+    lights = re.findall(r'class="light"[^>]*url\(#play-(\w+)\)', pet)
+    assert lights[3:5] == ["matte", "slab"]  # the back, then the seat, after three headrests
+
+
+def test_suede_is_dull_and_rubber_is_the_darker_of_the_two_grips():
+    bright = {
+        own["material"]: 'stroke-width="11" stroke-linejoin="round" stroke-linecap="round" '
+        'stroke-opacity="0.42"' in _draw("wheel wrap", **own)
+        for own in MAKES["wheel wrap"]
+    }
+    assert [m for m, shines in bright.items() if not shines] == ["Microfiber Suede"]
+    dull = _draw("wheel wrap", material="Microfiber Suede")
+    assert 'stroke-opacity="0.22"' in dull and 'stroke-width="7"' in dull
+    dots = {
+        m: f'fill="{kit._shade("#3a6ea5", 0.6)}"' in _draw("wheel wrap", style="grip", material=m)
+        for m in ("Silicone", "Rubber")
+    }
+    assert dots == {"Silicone": False, "Rubber": True}
+
+
+def test_a_shades_pleats_stand_in_turn_and_only_the_bubble_one_has_bubbles():
+    pleated = _draw("sun reflector", style="accordion")
+    bubble = _draw("sun reflector", style="accordion", make="Reflective Bubble")
+    lit, dim = kit._tint(kit_car_cabin.FOIL, 0.35), kit._shade(kit_car_cabin.FOIL, 0.14)
+    faces = re.findall(f'fill="({lit}|{dim})"', pleated)
+    assert faces == [dim, lit] * 6
+    assert 'fill-opacity="0.85"' in bubble and 'fill-opacity="0.85"' not in pleated
+    assert "M28.0,85 L56.7,97 L56.7,315" in pleated  # the edge zigzags: up, then down
+    creases = re.search(r'd="(M32\.0,112 l[^"]*)"', pleated)
+    assert creases and creases[1].startswith("M32.0,112 l18.7,7 ")
+    assert "M60.7,112 l18.7,-7 " in creases[1]
+
+
+def test_the_front_round_is_the_lighter_and_an_umbrellas_panels_are_shaded_in_turn():
+    rounds = re.findall(
+        "|".join(f'fill="({kit._shade(kit_car_cabin.FOIL, t)})"' for t in (0.16, 0.06)),
+        _draw("sun reflector", style="twist"),
+    )
+    assert [bool(back) for back, _ in rounds] == [True, False]
+    svg = _draw("sun reflector", style="umbrella")
+    panels = re.search(r'd="(M200,150 L44,106 L128,68 Z[^"]*)"', svg)
+    assert panels and panels[1].count("Z") == 5
+    assert svg.count(f'fill="{kit_car_cabin.STEEL}"') == 7  # the tips that hang free
+
+
+def test_a_glass_cloth_is_a_waffle_and_any_other_is_looped():
+    loop = "q5,-7 8,0"
+    looped = {
+        kind: loop in _draw("microfiber", style="stack", towel_type=kind)
+        for kind in ("Glass Cloth", "All-Purpose Cloth")
+    }
+    assert looped == {"Glass Cloth": False, "All-Purpose Cloth": True}
+    towel = _draw("microfiber", style="folded", towel_type="Drying Towel")
+    assert "q7,-8 11,1" in towel and loop not in towel
+    layers = re.findall(r'd="M(\d+),(\d+) Q200,\d+ \d+,\d+ Q', towel)
+    assert layers[1:9:2] == [("36", "312"), ("34", "284"), ("36", "256"), ("34", "228")]
+
+
+def test_a_lambswool_mitt_is_wool_and_a_chenille_one_is_noodles():
+    wool = {style: kit_car_goods.LOCKS[0] in _draw("wash pile", style=style)
+            for style in ("lambswool", "chenille")}  # fmt: skip
+    assert wool == {"lambswool": True, "chenille": False}
+    rows = kit_car_goods._noodles(kit.Fill("solid", "#3a6ea5"))
+    firsts = [float(re.search(r'd="M([\d.]+),', row)[1]) for row in rows[::3]]  # type: ignore[index]
+    assert len(firsts) == 11
+    low, next_low = firsts[:2]  # rows 10 and 9 are as wide as each other, set 6 apart
+    assert low - next_low == pytest.approx(-6, abs=0.1)
+
+
+def test_rows_of_loops_and_dots_are_set_half_a_step_apart():
+    assert kit_car_goods._scatter(0, 0, 10, 10, 10, 10) == [(0, 0), (10, 0), (5, 10), (15, 10)]
+    dots = kit_car_cabin._dots(0, 0, 20, 20, 10, 2)
+    assert re.findall(r"M(-?\d+),(\d+)", dots) == [
+        ("-2", "0"),
+        ("8", "0"),
+        ("3", "10"),
+        ("13", "10"),
+    ]
+
+
+def test_wool_has_a_shade_and_a_light_for_each_lock_and_a_glint_on_every_second():
+    marks = kit_car_goods.wool([(0, 0), (20, 0), (40, 0), (60, 0), (80, 0)], "#3a6ea5")
+    assert [sum(mark.count(lock) for lock in kit_car_goods.LOCKS) for mark in marks] == [5, 5, 3]
+    assert [
+        kit_car_goods.LOCKS.index(lock) for lock in re.findall(r" (q[^M\"]+?)(?= M|\")", marks[1])
+    ] == [0, 1, 1, 0, 1]
+
+
+def test_lavender_is_lit_from_the_left():
+    sprig = "".join(kit_car_goods._lavender())
+    left = re.search(r'd="M-14\.5,[^"]*" fill="([^"]+)"', sprig)
+    assert left and left[1] == "#a78ccb"
+
+
+def test_locks_of_wool_lie_on_the_mitt_and_in_staggered_rows_on_a_seat():
+    light = kit_car_goods._curls(kit.Fill("solid", "#3a6ea5"))[4]
+    spots = [(float(x), float(y)) for x, y in re.findall(r"M([-\d.]+),([-\d.]+) q", light)]
+    assert len(spots) > 200
+    assert all(abs(x - 200) <= kit_car_goods._half(y) + 10 for x, y in spots)
+    seat = kit_car_cabin._fabric("x", "Faux Sheepskin", "#3a6ea5", (0, 0, 17, 26))[1]
+    assert re.findall(r"M([-\d.]+),([-\d.]+) q", seat) == [("0", "0"), ("13", "16")]
