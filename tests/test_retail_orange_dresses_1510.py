@@ -10,8 +10,7 @@ SKU and in its picture, so neither the color filter nor the shopper's eye is mis
 from __future__ import annotations
 
 import colorsys
-
-import pytest
+import functools
 
 from retail_ceiling import ceiling_build
 
@@ -31,17 +30,17 @@ def _colors(doc: dict) -> set[str]:
     return {s["color"] for s in doc["skus"]}
 
 
-@pytest.fixture(scope="module")
-def dresses() -> list[dict]:
+@functools.cache
+def _dresses() -> list[dict]:
     """Every product in the two sections of ``orange dress``."""
     return [d for d in ceiling_build().records if _section(d)]
 
 
-@pytest.fixture(scope="module")
-def named(dresses: list[dict]) -> list[tuple[dict, str]]:
+@functools.cache
+def _named() -> list[tuple[dict, str]]:
     """Each dress whose title leads with an orange shade after its section word, and the shade."""
     out = []
-    for d in dresses:
+    for d in _dresses():
         section = _section(d)
         assert section, d["product_id"]
         lead = SECTIONS[section]
@@ -51,29 +50,32 @@ def named(dresses: list[dict]) -> list[tuple[dict, str]]:
     return out
 
 
-def test_at_least_ten_orange_dress_products_four_in_each_section(dresses: list[dict]) -> None:
-    orange = [d for d in dresses if ORANGE in _colors(d)]
+def test_at_least_ten_orange_dress_products_four_in_each_section() -> None:
+    orange = [d for d in _dresses() if ORANGE in _colors(d)]
     by_section = {s: sum(_section(d) == s for d in orange) for s in SECTIONS}
     assert len(orange) >= 10, len(orange)
     assert by_section, "SECTIONS names no dress section"
     assert all(n >= 4 for n in by_section.values()), by_section
 
 
-def test_a_dress_titled_orange_comes_in_its_sizes(named: list[tuple[dict, str]]) -> None:
+def test_a_dress_titled_orange_comes_in_its_sizes() -> None:
+    named = _named()
     assert named, "no dress title names an orange shade"
     for d, _shade in named:
         sizes = {s["size"] for s in d["skus"]}
         assert len(sizes) >= 4, (d["title"], sorted(sizes))
 
 
-def test_a_dress_titled_orange_is_that_shade_in_every_sku(named: list[tuple[dict, str]]) -> None:
+def test_a_dress_titled_orange_is_that_shade_in_every_sku() -> None:
+    named = _named()
     assert named, "no dress title names an orange shade"
     for d, shade in named:
         assert d["product_type"] == "Dress", d["title"]
         assert _colors(d) == {shade}, (d["title"], sorted(_colors(d)))
 
 
-def test_a_dress_titled_orange_is_drawn_orange(named: list[tuple[dict, str]]) -> None:
+def test_a_dress_titled_orange_is_drawn_orange() -> None:
+    named = _named()
     assert named, "no dress title names an orange shade"
     for d, _shade in named:
         base = d["drawing"]["base"].lstrip("#")
@@ -82,18 +84,16 @@ def test_a_dress_titled_orange_is_drawn_orange(named: list[tuple[dict, str]]) ->
         assert 15 <= hue * 360 <= 40 and sat >= 0.5, (d["title"], d["drawing"]["base"])
 
 
-def test_the_orange_dresses_include_a_shade_beside_plain_orange(
-    named: list[tuple[dict, str]],
-) -> None:
+def test_the_orange_dresses_include_a_shade_beside_plain_orange() -> None:
+    named = _named()
     shades = {shade for _d, shade in named}
     assert ORANGE in shades and shades - {ORANGE}, shades
 
 
-def test_a_dress_titled_orange_says_its_shade_fit_and_sleeves(
-    named: list[tuple[dict, str]],
-) -> None:
+def test_a_dress_titled_orange_says_its_shade_fit_and_sleeves() -> None:
     """The description agrees with the record: it names the shade of the title, says "close to the
     body" only for a Fitted dress, and "no sleeves" only for a Sleeveless one."""
+    named = _named()
     assert named
     for d, shade in named:
         attrs = {a["key"]: a["value"] for a in d["attributes"]}
