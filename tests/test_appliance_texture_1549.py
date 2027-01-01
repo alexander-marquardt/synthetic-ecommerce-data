@@ -237,3 +237,51 @@ def test_a_bar_is_lit_across_its_thickness_and_a_pane_from_its_top() -> None:
         )
     }
     assert across == {"sheen": True, "post": True, "fall": False, "rail": False, "glass": False}
+
+
+def _zone_outlines(svg: str) -> list[tuple[float, float]]:
+    """The centre of each cooking zone, in the order drawn."""
+    found = re.findall(r'class="zone" cx="([\d.]+)" cy="([\d.]+)"', svg)
+    return [(float(cx), float(cy)) for cx, cy in found]
+
+
+def test_only_a_ceramic_zone_glows() -> None:
+    glowing = {
+        (shape, kind)
+        for shape, kind in [*(("hob", k) for k in HOBS), ("range_cooker", "induction")]
+        if "url(#cook-heat)" in _drawn(shape, kind)
+    }
+    assert glowing == {("hob", "ceramic")}
+
+
+def test_an_induction_ranges_outer_zones_lie_nearer_its_front_than_its_inner_ones() -> None:
+    zones = sorted(_zone_outlines(_drawn("range_cooker", "induction")))
+    left, inner_left, inner_right, right = [cy for _, cy in zones]
+    assert left == right > inner_left == inner_right
+
+
+def test_only_a_single_ovens_housing_has_a_cupboard_handle_and_a_drawer_handle() -> None:
+    handles = {k: _drawn("built_in_oven", k).count("url(#wood-bar)") for k in ("single", "double")}
+    assert handles == {"single": 2, "double": 0}
+
+
+@pytest.mark.parametrize("zones", ["3", "4", "5"])
+def test_a_pan_supports_fingers_stay_inside_its_frame_and_reach_every_burner(zones: str) -> None:
+    svg = _drawn("hob", "gas", zones=zones)
+    supports = re.findall(rf'd="([^"]+)"[^>]*stroke="{kit_cooking.IRON}"', svg)
+    assert supports
+    reached = set()
+    for d in supports:
+        xs = [float(x) for x in re.findall(r"[ML]([\d.]+),", d)]
+        left, right = xs[0], xs[1]  # the frame's top edge is drawn first
+        assert all(left <= x <= right for x in xs)
+        reached |= set(xs[4:])
+    burners = re.findall(r'class="burner" cx="([\d.]+)"', svg)
+    assert {float(cx) for cx in burners} <= reached
+
+
+def test_a_glass_hobs_touch_dots_leave_room_for_the_marks_between_them() -> None:
+    svg = _drawn("hob", "induction")
+    dots = [float(cx) for cx in re.findall(r'<circle cx="([\d.]+)"[^>]* r="3\.4"', svg)]
+    assert len(dots) == 4
+    assert all(cx < 194 or cx > 206 for cx in dots)
