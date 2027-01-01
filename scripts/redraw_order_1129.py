@@ -201,7 +201,14 @@ GROUPS = (
     ),
     Group(
         "Sports and outdoors",
-        ("kit_sports", "kit_fitness_team", "kit_fishing_golf", "kit_cycling", "kit_outdoor_winter"),
+        (
+            "kit_sports",
+            "kit_sports_lit",
+            "kit_fitness_team",
+            "kit_fishing_golf",
+            "kit_cycling",
+            "kit_outdoor_winter",
+        ),
         1202,
     ),
     Group(
@@ -351,6 +358,7 @@ GROUPS = (
 #: may still hold single shapes of such a kit.
 #: tests/test_redraw_order_1129.py refuses a shape that is in no group and not here.
 NO_REDRAW = {
+    "kit_basic_clothing": "fills 50% or more",
     "kit_books": "fills 55% or more",
     "kit_device_cases": "fills 55% or more",
     "kit_cameras": "fills 54% or more",
@@ -364,6 +372,7 @@ NO_REDRAW = {
     "kit_vehicle_parts": "fills 53% or more",
     "kit_lunch": "gen#1517 draws it new",
     "kit_cold_drinks": "gen#1517 draws it new",
+    "kit_bakery_chilled": "gen#1517 draws it new",
     "kit_snacks": "fills 50% or more",
     "kit:trainer": "no template draws it",
     "kit:sandal": "no template draws it",
