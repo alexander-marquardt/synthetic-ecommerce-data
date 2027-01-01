@@ -17,6 +17,7 @@ import picture_fill_1129 as pf  # noqa: E402
 
 from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     image_release,
+    kit,
     kit_pet_gear,
     kit_pets,
     pack_scale,
@@ -44,6 +45,8 @@ FEWEST = {
 #: The shapes drawn as a bag, whose smaller sizes are drawn smaller.
 BAGS = ("dry_pet_food", "dog_treats", "small_pet_supply", "cat_litter")
 FLOOR = 0.50
+#: The tag of a bed's cover, drawn over the bed, with 4 units of air round it.
+COVER_TAG = (296, 36, 368, 108)
 #: Each form a shape draws: one param and its values (the first word of each table).
 FORMS: dict[str, tuple[str, tuple[str, ...]]] = {
     "dry_pet_food": ("animal", ("dog", "cat")),
@@ -61,6 +64,8 @@ FORMS: dict[str, tuple[str, tuple[str, ...]]] = {
 def pytest_generate_tests(metafunc):
     """One test per shape. A hook, not ``pytest.mark``: the dependency review table counts the
     files that import pytest, and that line conflicts with every other PR that adds one."""
+    if "shape" not in metafunc.fixturenames:
+        return
     bags_only = metafunc.function is test_a_smaller_bag_is_still_drawn_smaller_than_the_largest
     metafunc.parametrize("shape", BAGS if bags_only else tuple(TYPES))
 
@@ -122,3 +127,17 @@ def test_a_smaller_bag_is_still_drawn_smaller_than_the_largest(shape):
     }
     assert factors, f"no {shape} line sells two sizes"
     assert all(0.85 <= f < 1 for f in factors), sorted(factors)[:3]
+
+
+def test_no_bed_reaches_under_its_cover_tag():
+    """The tag is drawn last, so a part of the bed behind it is hidden (a radiator bed's hook)."""
+    paint = "#c8302c"
+    assert kit_pet_gear.BEDS
+    under = {}
+    for style in kit_pet_gear.BEDS:
+        bed = "".join(kit_pet_gear.pet_bed(paint, kit.Fill(base=paint), None, bed_style=style))
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">{bed}</svg>'
+        assert pf.measure(svg, pf.TURN_AREA).cover > FLOOR, style
+        if cover := pf.measure(svg, COVER_TAG).cover:
+            under[style] = round(cover, 3)
+    assert under == {}
