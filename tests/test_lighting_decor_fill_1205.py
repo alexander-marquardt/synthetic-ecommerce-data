@@ -56,7 +56,7 @@ FLOORS: dict[str, float] = {
     # pole allows and its pool of light.
     "floor_lamp": 0.39,
     # A desk lamp is a base, a thin neck and a head: the gooseneck's slim head paints 34.7%, the
-    # adjustable and the clamp-on arms about 41%.
+    # adjustable and the clamp-on arms about 42%.
     "desk_lamp": 0.34,
     # A ceiling light with one spotlight is one can on a bar (40.0%), and a five-arm chandelier is
     # five small shades on open arms (43.2%); every pendant, flush and semi-flush light fills half.

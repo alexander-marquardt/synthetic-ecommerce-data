@@ -225,71 +225,143 @@ def _bloom(kind: str, cx: float, cy: float, r: float, paint: str, dark: str) -> 
     ]
 
 
-def _bunch(cx: float, cy: float, rx: float, ry: float, lobes: int) -> str:
-    """The outline of a bunch's head: an ellipse with ``lobes`` rounded bumps round its edge."""
-    d = f"M{cx + rx:.1f},{cy:.1f}"
-    for i in range(lobes):
-        mid, end = 2 * math.pi * (i + 0.5) / lobes, 2 * math.pi * (i + 1) / lobes
-        bump = (cx + rx * 1.16 * math.cos(mid), cy + ry * 1.16 * math.sin(mid))
-        d += f" Q{bump[0]:.1f},{bump[1]:.1f} {cx + rx * math.cos(end):.1f},{cy + ry * math.sin(end):.1f}"
-    return d + " Z"
+#: Where the stems of a bunch meet: at the tie of a loose bunch, in the mouth of a vase.
+TIE = (200.0, 300.0)
+#: The stems of each flower, back ones first: the angle each leans from upright, in degrees, and
+#: the length from the tie to the middle of its bloom or to the tip of its plume or its leaves.
+SPRAYS: dict[str, tuple[tuple[float, float], ...]] = {
+    "bloom": (
+        (-52, 176),
+        (52, 176),
+        (-26, 222),
+        (26, 222),
+        (0, 242),
+        (-34, 118),
+        (34, 118),
+        (0, 146),
+    ),
+    "pampas": ((-54, 212), (54, 212), (-19, 268), (19, 268), (-37, 244), (37, 244), (0, 272)),
+    "eucalyptus": (
+        (-60, 196),
+        (60, 196),
+        (-40, 232),
+        (40, 232),
+        (-20, 254),
+        (20, 254),
+        (0, 268),
+    ),
+}
 
 
-#: Where the blooms of a rose or peony bunch sit in its head.
-BLOOMS = (
-    (128, 92),
-    (200, 64),
-    (272, 92),
-    (96, 164),
-    (166, 140),
-    (234, 140),
-    (304, 164),
-    (200, 206),
-)
-#: The head of a bunch: its middle and its two radii.
-HEAD = (200, 150, 158, 110)
+def _along(lean: float, r: float, side: float = 0) -> tuple[float, float]:
+    """The point ``r`` up a stem that leans ``lean`` degrees from :data:`TIE`, ``side`` to its right."""
+    a = math.radians(lean)
+    ux, uy = math.sin(a), -math.cos(a)
+    return TIE[0] + ux * r - uy * side, TIE[1] + uy * r + ux * side
+
+
+def _stem(lean: float, length: float, loose: bool) -> str:
+    """One stem from its head down to the tie, and past it to a splayed foot when ``loose``."""
+    (x, y), (fx, fy) = _along(lean, length), _along(lean * 0.5, -62 if loose else -20)
+    d = f"M{x:.1f},{y:.1f} L{TIE[0]:.1f},{TIE[1]:.1f} L{fx:.1f},{fy:.1f}"
+    return (
+        f'<path class="stem" d="{d}" fill="none" stroke="{INK}" stroke-width="8"/>'
+        f'<path d="{d}" fill="none" stroke="{STEM}" stroke-width="5"/>'
+    )
+
+
+def _leaf(lean: float, r: float, side: int, size: float, paint: str) -> str:
+    """A pointed leaf growing from a stem ``r`` up it, to its left (-1) or its right (1)."""
+    x, y = _along(lean, r)
+    tx, ty = _along(lean, r + size * 0.5, side * size)
+    ax, ay = _along(lean, r + size * 0.75, side * size * 0.3)
+    bx, by = _along(lean, r - size * 0.1, side * size * 0.7)
+    return _path(
+        f"M{x:.1f},{y:.1f} Q{ax:.1f},{ay:.1f} {tx:.1f},{ty:.1f} Q{bx:.1f},{by:.1f} {x:.1f},{y:.1f} Z",
+        paint,
+        2,
+    )
+
+
+def _plume(lean: float, tip: float, paint: str, dark: str) -> list[str]:
+    """A pampas plume round the top of a stem: a soft brush with no hard outline, edged with a
+    fringe of fine hairs and streaked with them along its length."""
+    steps, long, wide = 22, 196.0, 42.0
+    rows = []
+    for i in range(1, steps):
+        t = i / steps
+        rows.append((tip - long + long * t, wide * math.sin(math.pi * t**1.2) ** 0.55))
+    left = [_along(lean, r, -half) for r, half in rows]
+    right = [_along(lean, r, half) for r, half in reversed(rows)]
+    ring = [_along(lean, tip - long), *left, _along(lean, tip), *right]
+    d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in ring) + " Z"
+    hairs = []
+    for r, half in rows:
+        for share in (-1, -0.62, -0.25, 0.25, 0.62, 1):
+            (x, y), (mx, my) = (
+                _along(lean, r, half * share),
+                _along(lean, r + 12, half * share * 1.08),
+            )
+            ex, ey = _along(lean, r + 20, half * share + 7 * share)
+            hairs.append(f"M{x:.1f},{y:.1f} Q{mx:.1f},{my:.1f} {ex:.1f},{ey:.1f}")
+    fringe = f'fill="none" stroke="{dark}" stroke-width="1.5" stroke-linecap="round"'
+    return [
+        f'<g class="plume"><path d="{d}" fill="{paint}" stroke="{dark}" stroke-width="1.2"/>'
+        f'{light.wash(d, "ball")}<path d="{" ".join(hairs)}" {fringe} stroke-opacity=".7"/></g>'
+    ]
+
+
+def _sprig(lean: float, tip: float, paint: str) -> list[str]:
+    """A eucalyptus stem's leaves: round ones in pairs, smaller towards the single one at its tip."""
+    out = []
+    for i in range(5):
+        r, size = 78 + i * (tip - 100) / 4.5, 32 - i * 1.9
+        for side in (-1, 1):
+            x, y = _along(lean, r, side * (size + 2))
+            turn = f' transform="rotate({lean + side * -22:.0f} {x:.1f} {y:.1f})"'
+            out.append(
+                f'<g class="leaf"{turn}>{_ell(x, y, size, size * 0.68, paint, 2)}'
+                f"{light.wash_ell(x, y, size, size * 0.68, 'ball')}</g>"
+            )
+    x, y = _along(lean, tip)
+    return [*out, _ell(x, y, 15, 20, paint, 2), light.wash_ell(x, y, 15, 20, "ball")]
 
 
 def stems(
     paint: str, fill: Fill, label: str | None, flower: str = "eucalyptus", holder: str = "loose"
 ) -> list[str]:
-    """A full bunch of artificial stems: ``eucalyptus`` (leaf pairs), ``peony`` or ``rose`` (blooms
-    over their leaves), ``pampas`` (plumes); its stems tied ``loose`` or standing in a glass ``vase``."""
+    """A bunch of separate artificial stems: ``eucalyptus`` (round leaves in pairs), ``peony`` or
+    ``rose`` (a bloom on each stem, over its leaves), ``pampas`` (a feathery plume on each); tied
+    ``loose``, their feet splayed below the tie, or standing in a glass ``vase``."""
     dark = _shade(fill.base, 0.3)
     kind = flower.lower()
     vase = holder.lower() == "vase"
-    head = _bunch(*HEAD, 14)
-    foot = 300 if vase else 356
-    out = [light.LIGHT, _path(f"M166,240 L234,240 L218,{foot} L182,{foot} Z", STEM, 2)]
-    if kind in ("peony", "rose"):
-        out += [_path(head, LEAF), light.wash(head, "ball")]
-        for x, y in BLOOMS:
-            out += _bloom(kind, x, y, 46 if kind == "peony" else 40, paint, dark)
-    elif kind == "pampas":
-        out += [_path(head, paint), light.wash(head, "ball")]
-        out += [
-            _line(
-                f"M200,236 L{200 + 150 * math.cos(a):.1f},{148 + 100 * math.sin(a):.1f}",
-                1.6,
-                ' stroke-opacity=".45"',
-            )
-            for a in (math.radians(t) for t in range(190, 360, 17))
-        ]
+    blooms = kind in ("peony", "rose")
+    sprays = SPRAYS["bloom" if blooms else kind]
+    out = [light.LIGHT, *(_stem(lean, length, not vase) for lean, length in sprays)]
+    if blooms:
+        for lean, length in sprays[:5]:
+            out += [_leaf(lean, length - 82, side, 70, LEAF) for side in (-1, 1)]
+        for lean, length in sprays:
+            x, y = _along(lean, length)
+            r = 53 if kind == "peony" else 49
+            out += [*_bloom(kind, x, y, r, paint, dark), light.wash_ell(x, y, r, r * 0.92, "ball")]
     else:
-        out += [_path(head, _shade(fill.base, 0.2)), light.wash(head, "ball")]
-        for y in range(60, 236, 34):
-            for x in range(72, 340, 46):
-                if ((x - 200) / 150) ** 2 + ((y - 148) / 102) ** 2 < 1:
-                    out.append(_ell(x + (y // 34 % 2) * 14, y, 19, 11, paint, 2))
+        for lean, length in sprays:
+            out += (
+                _plume(lean, length, paint, dark)
+                if kind == "pampas"
+                else _sprig(lean, length, paint)
+            )
     if vase:
-        glass = "M138,288 L262,288 L278,350 Q278,362 264,362 L136,362 Q122,362 122,350 Z"
+        glass = "M142,280 L258,280 Q252,300 276,330 Q288,364 264,364 L136,364 Q112,364 124,330 Q148,300 142,280 Z"
         out += [
             _path(glass, "#dfe8ea"),
             light.wash(glass, "tube"),
-            _highlight("M146,300 L140,346", 4, 0.6),
+            _highlight("M150,314 Q132,336 138,352", 4, 0.6),
         ]
     else:
-        out.append(_rect(180, 262, 40, 18, LEAF_DARK, 3, 2))
+        out.append(_rect(180, 291, 40, 18, LEAF_DARK, 3, 2))
     return _label(out, label)
 
 

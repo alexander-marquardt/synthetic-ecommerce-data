@@ -8,14 +8,16 @@ and the floor lamp, desk lamp, ceiling light and wall light of `kit_lighting`.
 
 **Each is drawn filled, lit and shaded** with `kit_toy_light`'s gradients over the record's own
 fill, so the color still drives the drawing: a sheen over each face, a lit ball on each knob and
-joint, a lit band across each pole and arm, and a cast shadow on the floor under a standing piece.
+joint and a lit band across each pole and arm. A floor lamp and a desk lamp on a base also throw a
+shadow on the floor; the other pieces draw none of their own.
 
 - **Clock**: a wall clock's round frame fills the area; a mantel clock is an arched case on a
   plinth and an alarm clock twin bells on feet. Its smallest size draws at 0.86 of its largest
   (`size_ladder.BOTTOMS`).
-- **Artificial flowers**: a full bunch of stems (peony or rose blooms over their leaves, pampas
-  plumes or eucalyptus leaf pairs), tied loose or standing in a glass vase, 0.86 at the smallest
-  size.
+- **Artificial flowers**: separate stems that meet at a tie and splay below it, or stand in a glass
+  vase. Each of eight peony or rose stems ends in its bloom, over leaves; each of seven pampas stems
+  in a feathery plume; each of seven eucalyptus stems carries five pairs of round leaves and one at
+  its tip (`SPRAYS` holds every stem's lean and length). 0.86 at the smallest size.
 - **Decorative tray**: seen a little from above, its rim and its floor lit, 0.86 at the smallest.
 - **Door stop**: a wedge seen from its thin end, its ridged top lit, or a weighted stop with a
   handle, drawn across the area.
@@ -23,7 +25,9 @@ joint, a lit band across each pole and arm, and a cast shadow on the floor under
   height of the area, its shade as large as its pole allows, with its pool of light. A task lamp's
   pole and arm are one stroke, lit across each run, so its head joint is the top of its pole
   (gen#238).
-- **Desk lamp**: a weighted base, a neck and a head, larger and lit.
+- **Desk lamp**: a weighted base or a clamp, an arm or a neck, and a head, larger and lit. Most of an
+  adjustable or clamp-on lamp's upper arm shows beside its shade, and its pool of light lies under
+  its frame.
 - **Ceiling light**: pendants, flush and semi-flush lights, chandeliers and spotlight bars, their
   shades lit and their light falling under them.
 - **Wall light**: a sconce's drum shade, a swing arm's cone on its two arms, and a picture light
@@ -35,12 +39,12 @@ the redraw no SKU of these types is flat.
 
 | type | SKUs | before | now |
 |---|---|---|---|
-| Artificial Flowers | 38 | 1.8% / 6.8% / 18.0% | 51.1% / 55.8% / 62.5% |
+| Artificial Flowers | 38 | 1.8% / 6.8% / 18.0% | 50.5% / 54.0% / 63.5% |
 | Decorative Tray | 29 | 14.9% / 26.9% / 46.5% | 54.3% / 57.7% / 60.1% |
 | Clock | 49 | 16.3% / 40.1% / 61.6% | 59.6% / 67.0% / 73.8% |
 | Door Stop | 10 | 21.8% / 35.3% / 35.3% | 53.6% / 54.2% / 54.2% |
 | Floor Lamp | 45 | 14.0% / 17.7% / 26.9% | 39.5% / 41.7% / 68.8% |
-| Desk Lamp | 15 | 11.9% / 20.7% / 24.4% | 34.7% / 40.7% / 41.9% |
+| Desk Lamp | 15 | 11.9% / 20.7% / 24.4% | 34.7% / 41.8% / 42.2% |
 | Ceiling Light | 50 | 9.2% / 37.6% / 45.1% | 43.2% / 61.7% / 75.1% |
 | Wall Light | 22 | 19.6% / 29.7% / 55.6% | 33.0% / 60.0% / 60.1% |
 
@@ -52,7 +56,7 @@ frame allows would no longer read as the product.
 - **Floor lamp, 0.39**: the task lamp, a cone on an angled arm, paints 39.5%; the arc and the
   uplighter about 41.5%.
 - **Desk lamp, 0.34**: the gooseneck's slim head paints 34.7%; the adjustable and clamp-on arms
-  about 41%.
+  about 42%.
 - **Ceiling light, 0.40**: one spotlight on its bar paints 40.0%, a five-arm chandelier 43.2%;
   every pendant, flush and semi-flush light fills half.
 - **Wall light, 0.33**: the swing arm, a back plate, two thin arms and a cone, paints 33.0%; the

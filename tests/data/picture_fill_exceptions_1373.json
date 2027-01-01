@@ -424,7 +424,7 @@
     {"kit": "kit_health_care", "type": "Walking Sticks", "shape": "walking_stick", "area": 0.1612, "test": "tests/test_personal_care_fill_1207.py"},
     {"kit": "kit_household", "type": "Clothes Airer", "shape": "clothes_airer", "area": 0.186, "test": "tests/test_tableware_fill_1208.py"},
     {"kit": "kit_household", "type": "Drying Racks", "shape": "clothes_airer", "area": 0.186, "test": "tests/test_tableware_fill_1208.py"},
-    {"kit": "kit_lighting", "type": "Desk Lamp", "shape": "desk_lamp", "area": 0.4066, "test": "tests/test_lighting_decor_fill_1205.py"},
+    {"kit": "kit_lighting", "type": "Desk Lamp", "shape": "desk_lamp", "area": 0.4176, "test": "tests/test_lighting_decor_fill_1205.py"},
     {"kit": "kit_lighting", "type": "Floor Lamp", "shape": "floor_lamp", "area": 0.4168, "test": "tests/test_lighting_decor_fill_1205.py"},
     {"kit": "kit_tableware", "type": "Glassware", "shape": "drinking_glass", "area": 0.4657, "test": "tests/test_tableware_fill_1208.py"},
     {"kit": "kit_tableware", "type": "Kitchen Knife", "shape": "kitchen_knife", "area": 0.2509, "test": "tests/test_tableware_fill_1208.py"},

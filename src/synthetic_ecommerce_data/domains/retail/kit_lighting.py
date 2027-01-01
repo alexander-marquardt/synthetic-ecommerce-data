@@ -252,9 +252,11 @@ def floor_lamp(
     style = style.lower()
     out = [light.LIGHT]
     if style == "arc":
-        out += [*_foot(104, 66, metal), *_rod("M104,346 L104,190 C104,50 226,24 274,98", metal, 10)]
+        pool, *shade = _lit_dome(274, 116, 196, 118, paint)
+        out += [pool, *_foot(104, 66, metal)]
+        out += _rod("M104,346 L104,190 C104,50 226,24 274,98", metal, 10)
         out += _rod("M274,98 L274,116", INK, 2)
-        return out + _lit_dome(274, 116, 196, 118, paint)
+        return out + shade
     if style == "tripod":
         out.append(light.wash_ell(206, FLOOR - 2, 150, 14, "spot"))
         out.append(_glow("M90,206 L310,206 L356,350 L44,350 Z"))
@@ -309,7 +311,8 @@ def desk_lamp(
     paint: str, fill: Fill, label: str | None, arm: str = "adjustable", base: str = "round"
 ) -> list[str]:
     """A desk lamp painted all over in the fill: ``arm`` sets its form, a ``pad`` base marks
-    the phone-charging coil. Its base, arms and shade are lit from the upper left."""
+    the phone-charging coil. Its base, arms and shade are lit from the upper left, and its pool
+    of light lies under its frame."""
     arm = arm.lower()
     dark = _shade(paint, 0.3) if paint.startswith("#") else INK
     out: list[str] = [light.LIGHT]
@@ -317,6 +320,8 @@ def desk_lamp(
         out.append(_path("M28,296 L330,296 L330,332 L28,332 Z", "#c69c6d"))
         out.append(light.wash("M28,296 L330,296 L330,332 L28,332 Z", "sheen"))
         out.append(_line("M48,306 L310,306", 1.2, ' stroke-opacity=".4"'))
+        pool, *shade = _cone(146, 92, 112, 112, 150, paint)
+        out.append(pool)
         out.append(
             _path(
                 "M300,278 L344,278 L344,352 L318,352 L318,334 L330,334 L330,292 L300,292 Z", paint
@@ -326,9 +331,12 @@ def desk_lamp(
         out.append(_path("M308,368 L340,368 L340,378 L308,378 Z", dark))
         out += [*_tube(322, 280, 268, 156, 16, paint), *_tube(268, 156, 146, 92, 16, paint)]
         out += [*light.ball(322, 280, 11, dark), *light.ball(268, 156, 12, dark)]
-        return out + _cone(146, 92, 112, 112, 150, paint)
+        return out + shade
     width = 200 if base == "pad" else 176
     cx = 130
+    pool, *shade = _cone(226, 92, 58, 118, 156, paint)
+    if arm == "adjustable":
+        out.append(pool)
     out.append(light.wash_ell(cx + 12, 356, width * 0.66, 18, "spot"))
     out.append(
         f'<ellipse cx="{cx}" cy="348" rx="{width / 2:g}" ry="20" fill="{dark}" stroke="{INK}" stroke-width="{LW}"/>'
@@ -337,9 +345,9 @@ def desk_lamp(
     if base == "pad":
         out += _charging_pad(cx, 338, paint)
     if arm == "adjustable":
-        out += [*_tube(cx, 330, 196, 196, 18, paint), *_tube(196, 196, 290, 126, 18, paint)]
-        out += [*light.ball(cx, 330, 11, dark), *light.ball(196, 196, 12, dark)]
-        return out + _cone(290, 126, 100, 106, 150, paint)
+        out += [*_tube(cx, 330, 82, 198, 18, paint), *_tube(82, 198, 226, 92, 18, paint)]
+        out += [*light.ball(cx, 330, 11, dark), *light.ball(82, 198, 12, dark)]
+        return out + shade
     if arm == "gooseneck":
         out += _tube(cx, 332, cx, 230, 18, paint)
         neck = f"M{cx},232 C{cx},140 190,76 270,78"
@@ -516,7 +524,7 @@ def wall_light(
         out.append(_glow("M140,40 L300,40 L340,28 L100,28 Z"))
         out.append(_glow("M130,240 L294,240 L340,350 L84,350 Z"))
         out += _lit_drum(212, 40, 160, 210, 200, paint)
-        cable_at = (62, 286)
+        cable_at = (62, 210)
     elif kind == "swing arm":
         out += [_plate(40, 110, 40, 130, metal), light.wash_rect(40, 110, 40, 130, "tube", 20)]
         out += [*_tube(80, 176, 130, 176, 10, metal), *_tube(130, 176, 236, 120, 10, metal)]
