@@ -154,3 +154,60 @@ def test_a_long_sleeve_reaches_further_than_a_short_one(shape):
         return max(box[2] - box[0], box[3] - box[1])
 
     assert sleeve_length("long") > 1.5 * sleeve_length("short")
+
+
+#: The garments whose title may name a hem ("Baby Bodysuit with Yellow Hem").
+HEMMED = ("all_in_one", "baby_bodysuit", "puddlesuit", "sleepsuit", "snowsuit")
+
+
+def _svg_box(body: str):
+    box = sheet_extent.reach(f'<svg xmlns="http://www.w3.org/2000/svg">{body}</svg>')
+    assert box is not None
+    return box
+
+
+@pytest.mark.parametrize("shape", HEMMED)
+def test_a_named_hem_is_painted_on_the_bottom_of_the_drawn_torso(shape):
+    """``details.overlay`` reads the fitted drawing's own coordinates: the band it paints, and the
+    mask that cuts it, lie on the torso as it is drawn, at any stretch (#1203)."""
+    from synthetic_ecommerce_data.domains.retail import details, kit
+
+    paint, color = "#abcdef", "#f2c21b"
+    fill = kit.Fill(base=paint, detail=("hem", color))
+    forms = list(itertools.product(*PARAMS[shape].values()))
+    assert forms
+    for values in forms:
+        drawn = kit.SHAPES[shape](
+            paint, fill, None, **dict(zip(PARAMS[shape], values, strict=True))
+        )
+        hem = details.overlay(shape, fill, drawn, paint, "t")
+        mask = re.search(r"<mask\b[^>]*>(.*)</mask>", hem, flags=re.S)
+        band = re.search(r'<rect [^>]*data-part="hem"[^>]*/>', hem)
+        assert mask and band, (shape, values)
+        # the torso, as the fitting group places it: read by sheet_extent, not by details
+        group = next(p for p in drawn if p.startswith("<g transform="))
+        torso = [el for *_, el in details._body(drawn, paint, "torso")]
+        x0, y0, x1, y1 = _svg_box(f"{group}{''.join(torso)}</g>")
+        cut = _svg_box(mask.group(1))
+        assert cut == pytest.approx((x0, y0, x1, y1), abs=0.5), (shape, values)
+        bx0, by0, bx1, by1 = _svg_box(band.group(0))
+        tall = y1 - y0
+        assert by0 == pytest.approx(y0 + 0.89 * tall, abs=0.03 * tall), (shape, values)
+        assert by1 == pytest.approx(y1, abs=0.03 * tall), (shape, values)
+        assert bx0 <= x0 + 0.05 * (x1 - x0) and bx1 >= x1 - 0.05 * (x1 - x0), (shape, values)
+
+
+def test_a_part_is_placed_through_both_scales_and_every_translate_of_its_groups():
+    from synthetic_ecommerce_data.domains.retail import details
+
+    el = '<path d="M10 10 L20 30" fill="#abcdef"/>'
+    fitted = f'<g transform="translate(200 350) scale(1.5 2) translate(-10 -30)">{el}</g>'
+    assert details._bbox(details._flat([fitted])) == (200.0, 310.0, 215.0, 350.0)
+    # one number scales both ways, groups nest, and a closed group places nothing after it
+    nested = f'<g transform="translate(5,6) scale(2)"><g transform="scale(.5 1)">{el}</g></g>{el}'
+    inner, outer = details._flat([nested])
+    assert details._bbox([inner]) == (15.0, 26.0, 25.0, 66.0)
+    assert details._bbox([outer]) == (10.0, 10.0, 20.0, 30.0)
+    # a turned group is left where its parent is, as before
+    turned = f'<g transform="translate(5 6) rotate(45)">{el}</g>'
+    assert details._bbox(details._flat([turned])) == (10.0, 10.0, 20.0, 30.0)
