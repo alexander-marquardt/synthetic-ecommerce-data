@@ -65,7 +65,7 @@ CUPBOARD_FAMILIES: tuple[Family, ...] = (
             F("Maple Barbecue Sauce", "#a8602a"), F("Apple & Molasses Barbecue Sauce", "#6a8a3a"),
             F("Sweet Mustard Barbecue Sauce", "#c8a82a"), F("Korean Style Barbecue Sauce", "#7a2a4a", "GS")),
            _CUP, 0.0, depth=True, styles=24,
-           decoys=(("honey barbecue sauce", "Honey Thicket", "Original Barbecue Sauce"),
+           decoys=(("mustard barbecue sauce", "Mustard Thicket", "Original Barbecue Sauce"),
                    ("hickory barbecue sauce", "Hickory Yard", "Hot Chipotle Barbecue Sauce"))),
     Family("RMP", (_FD, "Chilled", "Ready-Made Pastry"), "{line} {flavor}", "Ready-Made Pastry", "pastry_roll", "Pastry", "chilled", "DE", 1.6,
            ("320g", "375g", "500g"),

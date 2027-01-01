@@ -37,7 +37,7 @@ without egg or milk, is. A pack prints the word that sets its flavor apart ("Glu
 | `rainbow sprinkles` | Rainbow Ridge | Chocolate Sprinkles |
 | `mocha creamer` | Mocha Veranda | Oat Creamer |
 | `hazelnut creamer` | Hazelnut Hollow | Coconut Creamer |
-| `honey barbecue sauce` | Honey Thicket | Original Barbecue Sauce |
+| `mustard barbecue sauce` | Mustard Thicket | Original Barbecue Sauce |
 | `hickory barbecue sauce` | Hickory Yard | Hot Chipotle Barbecue Sauce |
 | `filo pastry` | Filo Yard | Shortcrust Pastry |
 | `wholemeal pastry` | Wholemeal Court | Puff Pastry |
