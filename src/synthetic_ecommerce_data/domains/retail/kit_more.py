@@ -26,7 +26,7 @@ trophy          a two-handled cup on a stem, plinth and plate    plinth
 charging_pad    a flat disc with a metal rim and a cable         surface
 chairbed        an armchair, its foam mattress pulled out        --
 mattress        a deep sprung mattress with a quilted top        depth
-potted_tree     a small tree in a tied hessian wrap              leaves
+potted_tree     a leafy small tree in a pot or a hessian wrap     leaves, wrap
 pudding         a dome pudding with brandy butter and holly      --
 panettone       a tall domed loaf in a paper case                --
 ==============  ===============================================  =========================
@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import math
 
+from synthetic_ecommerce_data.domains.retail import kit_textured
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -145,39 +146,10 @@ def bouquet(
     return out
 
 
-def potted_tree(paint: str, fill: Fill, label: str | None, leaves: str = "#8fa27a") -> list[str]:
-    """A young tree, its pot wrapped in hessian (the record's fill) and tied with twine; ``label`` on the tag."""
-    out = [
-        _path("M194,214 Q186,170 200,140 Q210,116 198,92 L208,90 Q222,118 210,144 Q200,172 208,214 Z", "#7a6a52", LW_DETAIL),
-        _path("M200,140 Q176,120 160,124", "none", 4),
-    ]
-    for cx, cy, rx, ry in ((150, 112, 54, 34), (250, 104, 58, 36), (200, 74, 62, 40), (176, 140, 40, 22), (232, 140, 44, 22)):
-        out.append(
-            f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{leaves}" stroke="{INK}" stroke-width="{LW_DETAIL}"/>'
-        )
-    out += [
-        _line(
-            "M120,104 L142,96 M164,118 L184,108 M226,96 L248,88 M262,112 L284,102 M184,66 L206,58 M210,84 L232,76",
-            2.2,
-            stroke=_shade(leaves, 0.3),
-        ),
-        *[f'<ellipse cx="{x}" cy="{y}" rx="4" ry="5.5" fill="#3d3a4f"/>' for x, y in ((138, 128), (262, 120), (214, 92))],
-        _path("M126,236 L108,204 L146,220 L158,196 L182,220 L200,194 L218,220 L242,196 L254,220 L292,204 L274,236 Z", paint),
-        _dark("M126,236 L108,204 L146,220 L158,196 L182,220 L200,194 L218,220 L242,196 L254,220 L292,204 L274,236 Z", 0.12),
-        _path("M120,236 Q110,300 126,352 Q200,370 274,352 Q290,300 280,236 Q240,248 200,244 Q160,248 120,236 Z", paint),
-        _line(
-            " ".join(f"M{x},{250} L{x + 4},{356}" for x in range(136, 268, 16))
-            + " "
-            + " ".join(f"M{124},{y} L{278},{y}" for y in range(262, 350, 16)),
-            0.8,
-            ' stroke-opacity=".3"',
-        ),
-        _line("M120,238 Q200,252 280,238", 4.5, stroke=_shade(fill.accent, 0.05)),
-        _line("M200,246 Q184,262 176,274 M200,246 Q216,262 226,272", 3, stroke=_shade(fill.accent, 0.05)),
-    ]
-    if label:
-        out += [_line("M226,272 L240,282", 1.4), *_panel(226, 280, 76, 32, label, 18)]
-    return out
+def potted_tree(paint: str, fill: Fill, label: str | None, leaves: str = "#6f9455", wrap: str = "pot") -> list[str]:
+    """A young tree with a dense crown, in a broad pot in the record's fill, or with its pot wrapped
+    in hessian (``wrap="hessian"``) and tied with twine; ``label`` on the tag."""
+    return kit_textured.tree(paint, fill, label, leaves, wrap)
 
 
 def pudding(paint: str, fill: Fill, label: str | None) -> list[str]:

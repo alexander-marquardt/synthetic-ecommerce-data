@@ -636,14 +636,21 @@ def _product(svg: str) -> str:
     return re.sub(r"<mask\b.*?</mask>", "", body, flags=re.S)
 
 
-def _garment_box(doc: dict) -> tuple[float, float, float, float]:
+def _garment_box(
+    doc: dict, at: tuple[float, float, float] | None = None
+) -> tuple[float, float, float, float]:
+    """The box of the garment, or of the one piece of it drawn ``at`` a translate and scale (one
+    shoe of a pair)."""
     bare = doc | {"drawing": {k: v for k, v in doc["drawing"].items() if k != "detail"}}
     # the kit's trim (lace scallops) is drawn with relative commands, which the box reader skips
     body = [
         p
         for p in details._body([_product(_svg(bare))], "", "all")
-        if ' d="' not in p[3]
-        or not re.search(r"[mlcqzhva]", re.search(r' d="([^"]*)"', p[3]).group(1))
+        if (at is None or p[:3] == at)
+        and (
+            ' d="' not in p[3]
+            or not re.search(r"[mlcqzhva]", re.search(r' d="([^"]*)"', p[3]).group(1))
+        )
     ]
     box = details._bbox(body)
     assert box, doc["title"]
@@ -655,6 +662,7 @@ def test_the_named_part_sits_where_the_part_sits_on_the_garment(
 ) -> None:
     """A hem is drawn at the bottom of the garment, a waistband or a collar at the top, a shoe's
     sole at the bottom of the shoe: the part's own box lies in that share of the garment's height.
+    Brogues and Running Shoes are drawn as a pair, so a sole is measured against its own shoe.
     A color block anywhere else on the garment is not the named part."""
     seen: set[str] = set()
     for r in (r for r in rows if r.cls in (1, 6, 7) and r.word in MAIN):
@@ -670,7 +678,10 @@ def test_the_named_part_sits_where_the_part_sits_on_the_garment(
             box = details._bbox([(tx, ty, sc, el)])
             assert box, (r.pid, part)
             lo, hi = ZONE[part]
-            centre = ((box[1] + box[3]) / 2 - top) / (bottom - top)
+            _, above, _, below = (
+                _garment_box(doc, (tx, ty, sc)) if part == "sole" else (0.0, top, 0.0, bottom)
+            )
+            centre = ((box[1] + box[3]) / 2 - above) / (below - above)
             assert lo <= centre <= hi, (r.pid, doc["title"], part, round(centre, 2))
             if part == "sole":  # drawn on the kit's own sole path, not on a band across the upper
                 bare = doc | {"drawing": {k: v for k, v in doc["drawing"].items() if k != "detail"}}
@@ -702,6 +713,15 @@ def test_a_hem_is_the_torsos_and_does_not_color_the_sleeve_cuffs(
         ):
             continue
         svg = _svg(doc)
+        own = re.search(r'<path [^>]*class="part-hem"[^>]*/>', svg)
+        if own:  # a textured look draws its hem band itself, and only that outline is colored
+            colored = svg[: svg.index('data-part="hem"')].rpartition("<")[2]
+            band = re.search(r' d="([^"]+)"', own.group(0))
+            assert band and band.group(1) in colored, (r.pid, "the look's own hem is colored")
+            box = details._bbox(details._flat([own.group(0)]))
+            assert box and box[0] < 200 < box[2] and box[2] - box[0] < 260, (r.pid, box)
+            n += 1
+            continue
         mask = re.search(r"<mask\b.*?</mask>", svg, flags=re.S)
         assert mask, (r.pid, "a hem is cut by a mask of the body")
         box = details._bbox(details._flat([mask.group(0)]))

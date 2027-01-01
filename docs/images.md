@@ -223,7 +223,8 @@ filling at least half of the figure area ([drawings](drawings.md#breadth-types-f
   extents are the pre-100K ones, so one 14-5/8" outlier no longer draws every
   socket screw 2.5x smaller.
 * **Finish and material** are the part's fill (the finish's color, else the
-  bare material's) and its section hatch.
+  bare material's) and its section hatch. A part the figure fills with the
+  record's own `Color` (a level, a utility knife) shows that color instead.
 * **Small SVG**, written directly rather than through a figure library:
   about 2 KB a drawing. `figures.drawings` in `golden-catalog/stats.json` has
   the committed catalog's count, total and largest bytes and the largest's
@@ -374,7 +375,7 @@ twenty SKUs of every type -- for judging the drawings by eye.
 
 ```sh
 uv run python -m synthetic_ecommerce_data.domains.retail.image_release --out out/images --archive out/images.tar.gz \
-    [--skus ceiling] [--industrial-catalog out/catalog-100k]
+    [--skus ceiling] [--industrial-catalog out/catalog-100k] [--jobs 32]
 ```
 
 packages the combined catalog's drawings as ONE image set under ONE pin (gen#706): every retail
@@ -383,7 +384,9 @@ SKU's image, and with `--industrial-catalog` every SKU of that industrial catalo
 industrial bundle's shape, so the same installer takes it. Members are `retail/<image_id>.svg`
 and `industrial/<image_id>.svg` in one archive, unpacked into one images folder; every
 `image_url` is its member under `/images/`. The deterministic archive, the content digest and
-the file count are printed and written beside it as `.content-sha256`.
+the file count are printed and written beside it as `.content-sha256`. The retail drawings
+render in `--jobs` worker processes (default: the machine's CPU count, gen#1375), each drawing
+once; every output is the bytes `--jobs 1` writes in one process.
 
 **Every SKU has its own file.** A retail `image_id` is `<type>/<product>/<sku>`, as an
 industrial one is. What the file draws is keyed separately (`export.drawing_id`): the style and
@@ -411,8 +414,9 @@ package shape.
 `image_id`, `product_id`, `sku`, `title` and `drawing`. A retail `drawing` is the colorway
 drawing the file was rendered from: `shape`, the fill (`base`, `pattern`, `accent`), `params`
 (a dress's `features`, a lamp's `finish`), and any `size_scale`, `pack_scale` or `pack_count`.
-An industrial one is `core.drawing.drawing_spec`: the type's figure (`shape`), the part fill its
-finish or material picks (`fill`) and the published values the figure reads (`params`). When an
+An industrial one is `core.drawing.drawing_spec`: the type's figure (`shape`), the fill its
+part is painted in (`fill`: the record's own `Color` where the figure uses it, else the one its
+finish or material picks) and the published values the figure reads (`params`). When an
 image contradicts its title (gen#922), look the image up instead of re-deriving its drawing
 from the templates. The lookup needs no cluster:
 

@@ -30,7 +30,7 @@ import re
 from typing import Any
 
 from synthetic_ecommerce_data.core.size_rungs import BOTTOM, TOP, scale_at
-from synthetic_ecommerce_data.domains.retail import size_axes
+from synthetic_ecommerce_data.domains.retail import size_axes, textured_looks
 
 __all__ = [
     "BOTTOM",
@@ -61,7 +61,7 @@ __all__ = [
 #: smallest size, and a knitting needle's and a crochet hook's smallest size in millimeters
 #: (#1372), and the smallest size of leggings, joggers, shorts, cycling shorts, a tracksuit, a
 #: skirt, men's pants, trousers, a dress and a shirt dress (#1189), and of a costume and a
-#: tablecloth (#1450).
+#: tablecloth (#1450), and a potted tree's smallest height (#1559).
 BOTTOMS: dict[str, float] = {
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
     "skirt": 0.86, "tracksuit": 0.86, "trousers": 0.86, "dress": 0.86, "shirt_dress": 0.86,
@@ -74,13 +74,14 @@ BOTTOMS: dict[str, float] = {
     "storage_box": 0.86, "hairbrush": 0.86, "kitchen_knife": 0.86, "chopping_board": 0.86,
     "brownie_tin": 0.86, "tumbler": 0.86, "travel_cup": 0.86, "microwave": 0.86,
     "house_plant": 0.86, "cut_flowers": 0.86, "crossbody_bag": 0.86, "shoulder_bag": 0.86,
-    "messenger_bag": 0.86, "laptop_bag": 0.86, "tablecloth": 0.86,
+    "messenger_bag": 0.86, "laptop_bag": 0.86, "tablecloth": 0.86, "potted_tree": 0.86,
 }  # fmt: skip
 
 
 def bottom(rec: dict) -> float:
     """The scale the smallest rung of ``rec``'s ladder stands for (a shape's own, or BOTTOM)."""
-    return BOTTOMS.get(rec.get("drawing", {}).get("shape", ""), BOTTOM)
+    own = textured_looks.BOTTOMS.get(textured_looks.look(rec) or "")
+    return own or BOTTOMS.get(rec.get("drawing", {}).get("shape", ""), BOTTOM)
 
 
 #: Letter sizes, smallest first; "2XL" is the same rung as "XXL".

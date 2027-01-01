@@ -189,8 +189,11 @@ def sku_file_problems(skus, members, prefix: str = "/images/") -> list[str]:
     return problems
 
 
-def rebuild(catalog_dir: Path) -> list[tuple[str, bytes]]:
+def rebuild(catalog_dir: Path, recorded_bytes: bool = True) -> list[tuple[str, bytes]]:
     """``(path, svg_bytes)`` for every SKU, checked against ``images.jsonl``.
+
+    ``recorded_bytes=False`` holds the drawn set to the recorded image ids alone: rows an
+    older commit built, drawn by this one (:mod:`synthetic_ecommerce_data.load_release`).
 
     Needs no registration step: the first read of the figure table registers
     the breadth rows and the type modules (:class:`.typespec.RegistryTable`).
@@ -225,7 +228,7 @@ def rebuild(catalog_dir: Path) -> list[tuple[str, bytes]]:
             if row is None:
                 mismatched.append(f"{image_id}: in the catalog, not in images.jsonl")
                 continue
-            if hashlib.sha256(data).hexdigest() != row["sha256"]:
+            if recorded_bytes and hashlib.sha256(data).hexdigest() != row["sha256"]:
                 mismatched.append(f"{image_id}: drawn bytes differ from the recorded sha256")
             seen.add(image_id)
             built.append((member_path(row["path"]), data))
