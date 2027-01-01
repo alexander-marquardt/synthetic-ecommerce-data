@@ -314,7 +314,9 @@ hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bag
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
 ([textured-looks-1559](retail-prototype/textured-looks-1559.md)), coiled belts, co-ord sets, outfit
-sets, packs of hangers and filled gift bags ([outfits-fill-1194](retail-prototype/outfits-fill-1194.md)), coffee, seasoning, baby food, bath
+sets, packs of hangers and filled gift bags ([outfits-fill-1194](retail-prototype/outfits-fill-1194.md)),
+spirits, mead, olive oil, vinegar
+and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1196.md)), coffee, seasoning, baby food, bath
 salts, candles, reed diffusers and storage jars
 ([other-jars-fill-1196](retail-prototype/other-jars-fill-1196.md)), each product sold as a pouch
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), wall art, a painted canvas with a
