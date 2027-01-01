@@ -61,6 +61,7 @@ HEX = {
     **MAIN_COLORS, "Navy": dark_blues.NAVY, "Charcoal": "#4a4a50", "Stone": "#bdb5a6", "Grey": "#9a9a9a",
     "Camel": "#b5835a", "Burgundy": "#6d1f2f", "Cream": "#efe4cf", "Pink": "#e7a9b8",
     "Olive": "#6b6b2f", "Brown": "#6b4a32", "Lilac": "#b9a6d4", "Teal": "#1c7c7d",
+    "Orange": "#e07a1f", "Burnt Orange": "#c4622d",
 }  # fmt: skip
 _PALETTE = ("Navy", "Black", "Red", "Cream", "Green", "Pink", "Blue", "White", "Camel", "Burgundy",
             "Yellow", "Olive", "Lilac", "Teal", "Charcoal", "Stone")  # fmt: skip
@@ -312,6 +313,19 @@ _PACKS = (
 _PACK_COUNTS = {2: "two", 3: "three"}
 _PACK_PRICE = 22.0
 
+#: The orange dresses of the "orange" demo (gen#1510): (leaf, fabric, fit, neck, sleeve, color).
+#: Each is its own product in one color, which its title names, so ``orange dress`` has womens
+#: dresses to filter to. The girls' half is in :mod:`kids_depth_rows`.
+_ORANGE = (
+    ("MD", "Crepe", "Regular", "V Neck", "Short Sleeve", "Orange"),
+    ("MX", "Pure Linen", "Relaxed", "Square Neck", "Sleeveless", "Orange"),
+    ("MN", "Cotton Poplin", "Fitted", "Square Neck", "Long Sleeve", "Orange"),
+    ("SL", "Satin", "Regular", "V Neck", "Sleeveless", "Orange"),
+    ("TS", "Cotton Jersey", "Relaxed", "Crew Neck", "Short Sleeve", "Orange"),
+    ("JD", "Ribbed Knit", "Regular", "High Neck", "Long Sleeve", "Orange"),
+    ("SH", "Crepe", "Regular", "Boat Neck", "Three Quarter Sleeve", "Burnt Orange"),
+)  # fmt: skip
+
 
 def _row(code, title, brand, kind: Kind, leaf: Leaf, desc, colors, attrs, *, price, params, facts,
          row: type[LRow] = LRow, **extra) -> LRow:  # fmt: skip
@@ -393,7 +407,24 @@ def _dress_packs() -> list[LRow]:
     return out
 
 
-ROWS: tuple[LRow, ...] = (*_rows(), *_dress_packs())
+def _orange_dresses() -> list[LRow]:
+    out: list[LRow] = []
+    kind = KINDS["Dress"]
+    for i, (abbr, f, fit, neck, s, color) in enumerate(_ORANGE):
+        leaf = next(lf for lf in _LEAVES if lf.abbr == abbr)
+        noun = leaf.path[-1].removesuffix("es")
+        sleeves = "no sleeves" if s == "Sleeveless" else f"{SLEEVES[s][0].lower()} sleeves"
+        cut = "close to the body" if fit == "Fitted" else f"to {_an(fit)} fit"
+        desc = (f"{_an(f).capitalize()} {noun.lower()} in {color.lower()}, cut {cut}, with a "
+                f"{neck.lower()}, {sleeves} and {_tail(kind, leaf, fit, f, neck, '')}.")  # fmt: skip
+        attrs = (("fit", "Fit", fit), ("material", "Material", f), ("sleeve_length", "Sleeve length", SLEEVES[s][0]))
+        out.append(_row(f"WDOR{i:03d}", f"Womens {color} {f} {neck} {noun}", _BRANDS[i % len(_BRANDS)], kind, leaf,
+                        desc, (_col(color),), attrs, price=round(kind.base_price + leaf.extra_price + 2.0 * (i % 4), 2),
+                        params=(), facts=(("neckline", NECKS[neck][0]), ("size_range", ["regular"]))))  # fmt: skip
+    return out
+
+
+ROWS: tuple[LRow, ...] = (*_rows(), *_dress_packs(), *_orange_dresses())
 
 
 def docs() -> list[dict]:
