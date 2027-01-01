@@ -26,7 +26,7 @@ from html import escape
 from pathlib import Path
 from types import MappingProxyType
 
-from synthetic_ecommerce_data.domains.retail import textured_looks
+from synthetic_ecommerce_data.domains.retail import pack_words, textured_looks
 from synthetic_ecommerce_data.domains.retail.figure_stretch import figure_at
 
 SIZE = 400
@@ -177,12 +177,7 @@ def _both(d: str, fill: str, width: float = LW) -> list[str]:
 
 def _word(text: str, cx: float, cy: float, width: float, max_size: float, color: str = INK) -> str:
     """``text`` centered on (cx, cy), as large as fits ``width``."""
-    size = min(max_size, width / (0.62 * max(len(text), 1)))
-    return (
-        f'<text x="{cx:g}" y="{cy + size * 0.35:.1f}" font-family="{FONT}" '
-        f'font-weight="700" font-size="{size:.1f}" text-anchor="middle" '
-        f'fill="{color}">{escape(text)}</text>'
-    )
+    return pack_words.word(text, cx, cy, width, max_size, color, FONT)
 
 
 #: The grocery marks of the pack being drawn (:data:`MARK_KEYS` from its params): the range
@@ -194,7 +189,10 @@ MARK_KEYS = ("line", "chips", "ending")  # "ending" tells two rounds of a model 
 def _marked(x: float, y: float, w: float, h: float, text: str, max_size: float) -> list[str]:
     """The panel's contents with marks: the word, the range name, and a band of flavor colors."""
     cx, out = x + w / 2, []
-    out.append(_word(text, cx, y + h * 0.36, w - 14, min(max_size * 0.8, h * 0.34)))
+    if len(pack_words.settings(text)) > 1:  # in rows, closer to the top (gen#1659)
+        out.append(_word(text, cx, y + h * 0.28, w - 14, h * 0.46))
+    else:
+        out.append(_word(text, cx, y + h * 0.36, w - 14, min(max_size * 0.8, h * 0.34)))
     if _MARKS.get("line"):
         out.append(_word(_MARKS["line"], cx, y + h * 0.62, w - 14, 13, "#5a5f66"))
     chips = _MARKS["chips"].split(",") if _MARKS.get("chips") else []
