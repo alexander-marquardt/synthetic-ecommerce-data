@@ -208,11 +208,11 @@ def _drop(cx: float, top: float, half: float, high: float, stone: str, paint: st
         out.append(_path(_quad(a, b, d, c), tones[(5 * i) % 7], 0.9, ' class="facet"', edge))
     for i, ((a, b), (c, d)) in enumerate(zip(pairwise([*mid, mid[0]]), pairwise([*table, table[0]]), strict=True)):
         out.append(_path(_quad(a, b, d, c), tones[(3 * i + 2) % 7], 0.9, ' class="facet"', edge))
-    d = _quad(*outer)
+    whole = _quad(*outer)
     return [
         *out,
         _path(_quad(*table), _tint(stone, 0.35), 0.9, "", edge),
-        f'<path d="{d}" fill="url(#hoop-stone)"/>',
+        f'<path d="{whole}" fill="url(#hoop-stone)"/>',
         _highlight(f"M{cx - 0.5 * half:.1f},{y + 0.66 * high:.1f} Q{cx - 0.44 * half:.1f},{y + 0.44 * high:.1f} {cx - 0.16 * half:.1f},{y + 0.3 * high:.1f}", 6, 0.85),
         _path(f"M{cx - 19:g},{y + 26:g} Q{cx - 15:g},{y - 4:g} {cx:g},{y - 6:g} Q{cx + 15:g},{y - 4:g} {cx + 19:g},{y + 26:g} L{cx + 7:g},{y + 20:g} L{cx:g},{y + 32:g} L{cx - 7:g},{y + 20:g} Z", paint, 1.8),
         _highlight(f"M{cx - 9:g},{y + 12:g} Q{cx - 7:g},{y + 2:g} {cx:g},{y:g}", 3, 0.8),
