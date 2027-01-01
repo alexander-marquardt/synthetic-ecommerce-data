@@ -28,6 +28,15 @@ LOOKS = {
     ("Running Shoes", "shoe"): "mesh",
     ("Lipstick", "lipstick"): "satin",
     ("Gift Bag", "gift_bag"): "paper",
+    ("Gin", "bottle"): "gin",
+    ("Mead", "bottle"): "mead",
+    ("Olive Oil", "bottle"): "olive_oil",
+    ("Rum", "bottle"): "rum",
+    ("Sauce", "bottle"): "sauce",
+    ("Tequila", "bottle"): "tequila",
+    ("Vinegar", "bottle"): "vinegar",
+    ("Vodka", "bottle"): "vodka",
+    ("Whisky", "bottle"): "whisky",
     ("Belt", "belt"): "coil",
     ("Co-ord Set", "outfit_set"): "coord",
     ("Outfit Set", "outfit_set"): "outfit",
@@ -56,7 +65,18 @@ BOTTOMS = {
     "coord": 0.86,
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
-PACK_BOTTOMS = {"glass": 0.92}
+PACK_BOTTOMS = {
+    "glass": 0.92,
+    "gin": 0.92,
+    "mead": 0.96,
+    "olive_oil": 0.92,
+    "rum": 0.92,
+    "sauce": 0.96,
+    "tequila": 0.92,
+    "vinegar": 0.96,
+    "vodka": 0.92,
+    "whisky": 0.92,
+}
 
 
 def look(rec: dict) -> str | None:
@@ -96,6 +116,7 @@ def drawing(params: dict | None) -> Any:
         return None
     # deferred: these draw with the kit, which imports this module
     from synthetic_ecommerce_data.domains.retail import (
+        kit_spirits_oils,
         kit_textured,
         kit_textured_gifts,
         kit_textured_outfits,
@@ -103,4 +124,9 @@ def drawing(params: dict | None) -> Any:
     )
 
     drawings = kit_textured.DRAWINGS | kit_textured_shoes.DRAWINGS | kit_textured_gifts.DRAWINGS
-    return (drawings | kit_textured_outfits.DRAWINGS | pouch_looks.drawings())[own]
+    return (
+        drawings
+        | kit_textured_outfits.DRAWINGS
+        | kit_spirits_oils.DRAWINGS
+        | pouch_looks.drawings()
+    )[own]
