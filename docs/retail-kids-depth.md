@@ -12,7 +12,7 @@ thin when a leaf holds fewer.
 
 | Leaf | Before | After | Added |
 |---|---|---|---|
-| Kids/Girls/Dresses | 1 | 31, and 6 packs (gen#727) | party, summer, skater, smocked, tiered, pinafore, jumper, wrap, T-shirt and shirt dresses |
+| Kids/Girls/Dresses | 1 | 31, 6 packs (gen#727) and 8 orange (gen#1510) | party, summer, skater, smocked, tiered, pinafore, jumper, wrap, T-shirt and shirt dresses |
 | Kids/Girls/Coats & Jackets | 0 | 30 | padded coats, parkas, rain macs, trench coats, pea coats, quilted jackets |
 | Kids/Boys/Coats & Jackets | 10 (2 real) | 40 (32 real) | the same six |
 
@@ -26,6 +26,10 @@ Wool Blend Pea Coat"): the fabric is the `material` value, the sleeve is the `sl
 value, a feature such as Hooded or Longline is a title word and a description phrase, and no word
 appears twice. The fit is a value of the existing `fit` facet (Regular or Relaxed); the rows add
 no value to it. Sizes are the school ages ("3-4 Yrs" to "15-16 Yrs"), six of them on a dress.
+
+## Orange dresses (gen#1510)
+
+Eight girls' dresses sell in one orange each, the color in the title, so `orange dress` has products to filter to; the womens seven are in the other depth module. The whole set, and the test that holds it: [orange-dresses-1510.md](retail-prototype/orange-dresses-1510.md).
 
 ## Dress multipacks (gen#727)
 
