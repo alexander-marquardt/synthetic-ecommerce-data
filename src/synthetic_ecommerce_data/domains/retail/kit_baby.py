@@ -613,15 +613,9 @@ def nappy_caddy(paint: str, fill: Fill, label: str | None, compartments: str = "
     a handle across the top."""
     n = max(2, int(compartments))
     out: list[str] = []
-    out.append(
-        _g(
-            "handle",
-            [
-                _line("M96,176 Q200,34 304,176", 7.0),
-                _line("M96,176 Q200,34 304,176", 3.0, "", paint),
-            ],
-        )
-    )
+    # a cubic, not a quadratic: `motifs.drawn_box` bounds a curve by its control points
+    handle = "M96,176 C165.33,81.33 234.67,81.33 304,176"
+    out.append(_g("handle", [_line(handle, 7.0), _line(handle, 3.0, "", paint)]))
     tub = "M62,170 L338,170 L318,320 Q316,334 300,334 L100,334 Q84,334 82,320 Z"
     out += [_path(tub, paint), *_lit("M250,170 L338,170 L318,320 Q316,334 300,334 L250,334 Z")]
     rim = "M62,170 Q200,194 338,170 L338,186 Q200,210 62,186 Z"
@@ -700,7 +694,7 @@ def nursery_storage(paint: str, fill: Fill, label: str | None, kind: str = "bask
         )
         return out
     out = []
-    tub ="M84,120 L316,120 L296,332 Q294,344 280,344 L120,344 Q106,344 104,332 Z"
+    tub = "M84,120 L316,120 L296,332 Q294,344 280,344 L120,344 Q106,344 104,332 Z"
     out += [_path(tub, paint), *_lit("M228,120 L316,120 L296,332 Q294,344 280,344 L228,344 Z")]
     out.append(_path("M84,120 Q200,150 316,120 Q200,98 84,120 Z", paint, LW_DETAIL + 0.6))
     out += _twin(
