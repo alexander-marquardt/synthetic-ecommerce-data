@@ -44,7 +44,7 @@ _ROWS = [
     Row(
         "drinks gaps: a drink takes the stock storage sentence",
         "grocery.py",
-        "COLD_DRINK_STORAGE.get(fam.product_type) or STORAGE_TEXT",
+        "OWN_STORAGE.get(fam.product_type) or STORAGE_TEXT",
         "STORAGE_TEXT",
         f"{_T} -k found_in_open_food_facts",
         "no sentence of a drink stands in Open Food Facts",
