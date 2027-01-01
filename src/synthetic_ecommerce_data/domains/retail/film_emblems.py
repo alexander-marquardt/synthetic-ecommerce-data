@@ -273,7 +273,7 @@ PLACES: dict[str, tuple[float, float, float]] = {
     "notebook": (304, 190, 40),
     "scarf": (152, 260, 24),
     "socks": (150, 150, 24),
-    "star": (200, 215, 40),
+    "star": (192, 208, 54),
     "travel_cup": (190, 242, 44),
 }
 
