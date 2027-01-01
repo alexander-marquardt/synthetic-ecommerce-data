@@ -13,6 +13,7 @@ the packs and the bed:
   its film lid over a ridged foil wall, so a pack of 24 trays still fills half the area.
 - **Pet Bed**: each style drawn larger, its padding shaded where it dips: a round bed, a bolster,
   an orthopedic mattress on egg-crate foam, a cushion, a cave and a radiator hammock on its frame.
+  No bed reaches under its cover tag, which is drawn over it at the top right.
 
 A bag's smaller sizes are drawn at 0.92 of the line's largest or more
 (`pack_scale_families/pets.py`), and every size of a bed at the full size
@@ -25,7 +26,7 @@ A bag's smaller sizes are drawn at 0.92 of the line's largest or more
 | Dog Treats | `dog_treats` | 16% to 46% | 54% to 64% |
 | Small Pet Supply | `small_pet_supply` | 13% to 46% | 54% to 65% |
 | Cat Litter | `cat_litter` | 18% to 51% | 54% to 64% |
-| Pet Bed | `pet_bed` | 9% to 47% | 55% to 68% |
+| Pet Bed | `pet_bed` | 9% to 47% | 56% to 68% |
 
 Before, every dry food, treat and litter picture was flat (no highlight and shadow), and so were
 22 of 36 supply pictures and 102 of 126 beds. None is now. Measured on the plain sheet over every
@@ -34,5 +35,5 @@ SKU of the built templates, with `picture_fill_1129.measure`.
 ![Each form, before (top of each pair) and after (bottom)](../images/pets-fill-1199.png)
 
 `tests/test_pets_fill_1199.py` holds every SKU and every form of these shapes to 50%, a highlight
-and a shadow. Leash & Collar, Grooming Brush and Pet Toy are the next slice; they stay in
+and a shadow. It also holds each bed clear of its cover tag. Leash & Collar, Grooming Brush and Pet Toy are the next slice; they stay in
 `tests/data/picture_fill_exceptions_1373.json` until then.

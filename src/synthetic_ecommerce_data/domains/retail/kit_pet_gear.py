@@ -272,13 +272,14 @@ def _cave(paint: str, fill: Fill) -> list[str]:
 
 
 def _radiator(paint: str, fill: Fill) -> list[str]:
-    """A radiator hammock: a deep fabric sling on a steel frame whose hooks go over a radiator."""
-    sling = "M52,146 L348,146 Q366,246 320,316 Q200,362 80,316 Q34,246 52,146 Z"
-    out = [*_lit(sling, paint), _path("M64,146 L336,146 Q320,206 200,212 Q80,206 64,146 Z", _tint(fill.base, 0.3), LW_DETAIL),
-           light.wash("M64,146 L336,146 Q320,206 200,212 Q80,206 64,146 Z", "fade")]  # fmt: skip
+    """A radiator hammock: a deep fabric sling on a steel frame whose hooks go over a radiator.
+    The hooks stop below the cover tag, which is drawn over the bed."""
+    sling = "M50,152 L350,152 Q368,268 330,326 Q200,362 70,326 Q32,268 50,152 Z"
+    out = [*_lit(sling, paint), _path("M64,152 L336,152 Q320,212 200,218 Q80,212 64,152 Z", _tint(fill.base, 0.3), LW_DETAIL),
+           light.wash("M64,152 L336,152 Q320,212 200,218 Q80,212 64,152 Z", "fade")]  # fmt: skip
     for x in (40, 348):
-        out += [_rect(x, 132, 12, 196, STEEL, 4, LW_DETAIL), light.wash_rect(x, 132, 12, 196, "tube", 4),
-                _path(f"M{x},136 L{x},96 Q{x + 6},80 {x + 20},92 L{x + 20},112 L{x + 12},112 L{x + 12},100 L{x + 12},136 Z", STEEL, LW_DETAIL)]  # fmt: skip
+        out += [_rect(x, 146, 12, 184, STEEL, 4, LW_DETAIL), light.wash_rect(x, 146, 12, 184, "tube", 4),
+                _path(f"M{x},150 L{x},126 Q{x + 6},110 {x + 20},122 L{x + 20},142 L{x + 12},142 L{x + 12},130 L{x + 12},150 Z", STEEL, LW_DETAIL)]  # fmt: skip
     return out
 
 
