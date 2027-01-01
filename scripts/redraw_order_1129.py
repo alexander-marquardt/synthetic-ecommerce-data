@@ -201,7 +201,14 @@ GROUPS = (
     ),
     Group(
         "Sports and outdoors",
-        ("kit_sports", "kit_fitness_team", "kit_fishing_golf", "kit_cycling", "kit_outdoor_winter"),
+        (
+            "kit_sports",
+            "kit_swim_picnic",
+            "kit_fitness_team",
+            "kit_fishing_golf",
+            "kit_cycling",
+            "kit_outdoor_winter",
+        ),
         1202,
     ),
     Group(
