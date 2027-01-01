@@ -20,6 +20,11 @@ when `tests/data/picture_fill_exceptions_1373.json` lists it in one of three pla
   ([picture-styles.md](../picture-styles.md)), so it gets no redraw (gen#1516). The test refuses a
   `technical` type under `redraw` and a `realistic` one here.
 
+`scripts/new_type.py` prints the same measure of the spec it writes
+(`area: ('Tracksuit', 'top') fills <n>% of the product area, meets the 50% floor`, or `under`).
+That is the example row's drawing, so it says nothing of the shape you draw afterwards: the test
+measures that. Both read `picture_fill_1129.common_rows` and its `FLOOR`.
+
 The list only shrinks. A listed row that reaches 50% fails the test until its entry is removed,
 so the redraw PR that lifts a type deletes its line. A row that falls more than one point below
 its listed area fails too, and so does an entry for a (type, shape) the build no longer draws.

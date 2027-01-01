@@ -14,7 +14,8 @@ eyewear already in the catalog is filed under the Eyewear department too (gen#15
 at ``Eyewear > Sunglasses > Womens Sunglasses``, ski and swimming goggles at ``Eyewear > Sports
 Eyewear``, each beside its own place, which stays primary (the industrial protective glasses join
 them from :mod:`...industrial.multi_path`). A leather gardening glove is filed at Hand Protection >
-Work Gloves too (gen#1521). Nothing else in the catalog is filed twice yet.
+Work Gloves too, and :mod:`...industrial.multi_path` files two kinds of industrial glove in a
+retail section (gen#1521). Nothing else in the catalog is filed twice yet.
 
 A pair is keyed by the path the build record sits at. The decoy mugs of :mod:`decor_rows` (an
 ornament, a thank-you card) sit at the Home path, and keep that one path as every Home mug does.
