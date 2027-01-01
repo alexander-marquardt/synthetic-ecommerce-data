@@ -96,8 +96,12 @@ def _burner(cx: float, cy: float, rx: float, ry: float) -> list[str]:
         return f'<ellipse{extra} cx="{cx:.1f}" cy="{cy - up:.1f}" rx="{rx * k:.1f}" ry="{ry * k:.1f}" fill="{fill}" stroke="{INK}" stroke-width="{width:g}"/>'
 
     rise = ry * 0.12
+    # The burner's own shade on the hob, which turns with it: a path, as a dark translucent
+    # ellipse is read as the product's ground shadow (#1182).
+    sx, sy = rx * 1.08, ry * 1.08
+    arc = f"a{sx:.1f},{sy:.1f} 0 1 0"
     return [
-        f'<ellipse cx="{cx + 1.5:.1f}" cy="{cy + 2.5:.1f}" rx="{rx * 1.08:.1f}" ry="{ry * 1.08:.1f}" fill="#000000" fill-opacity=".3"/>',
+        f'<path d="M{cx + 1.5 - sx:.1f},{cy + 2.5:.1f} {arc} {2 * sx:.1f},0 {arc} {-2 * sx:.1f},0 Z" fill="#000000" fill-opacity=".3"/>',
         disk(1, 0, "url(#wood-ball)", LW_DETAIL, ' class="burner"'),
         disk(0.72, rise, BLACK, 1),
         disk(0.72, rise, "url(#cook-cap)"),
