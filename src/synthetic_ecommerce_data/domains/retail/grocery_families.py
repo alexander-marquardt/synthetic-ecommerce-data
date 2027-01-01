@@ -13,6 +13,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import 
 )
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
+from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import SNACK_GAP_FAMILIES
 
 _CHOC = ("Crunchworth", "Pantry Mill", "Hearth & Table", "Barrowby Kitchen")
 _SNACK = ("Crunchworth", "Pantry Mill", "Wheatsheaf Lane", "Crofter's Bakehouse")
@@ -848,4 +849,5 @@ FAMILIES: tuple[Family, ...] = (
             _pepper("Yellow Peppers", "#f2d51c", "Spain", "Yellow"), _pepper("Yellow Bell Peppers", "#e8b422", "Netherlands", "Yellow"),
             _pepper("Mixed Peppers", "#d9822b", "Spain")),
            _FRESH, 0.0, item_g=160, axis="variety", depth=True, styles=42),
+    *SNACK_GAP_FAMILIES,
 )  # fmt: skip

@@ -19,7 +19,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import picture_fill_1129 as picture_fill  # noqa: E402
 
 from retail_ceiling import ceiling_build  # noqa: E402
-from synthetic_ecommerce_data.domains.retail import grocery, kit  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    grocery,
+    image_release,
+    kit,
+    pack_copies,
+)
 
 #: A kind -> its leaf under Food & Drink > Biscuits & Snacks, and its shape.
 KINDS = {
@@ -144,6 +149,18 @@ def test_a_box_of_bars_shows_as_many_bars_as_it_holds():
     for (flavor, pack), svg in _pictures("Protein Bars").items():
         units = grocery.parse_pack(pack)["units_per_pack"]
         assert svg.count('class="item"') == units, (flavor, pack)
+
+
+def test_the_served_picture_of_a_pack_of_bars_repeats_no_bar(built):
+    """The shape draws its own count, so the store's pack copies leave it alone: a pack of four
+    was served as three piles, twelve bars."""
+    recs = [r for r in built if r["product_type"] == "Protein Bars"]
+    assert len(recs) == COUNT
+    for rec in recs:
+        for sku in rec["skus"]:
+            assert pack_copies.copies(rec, sku) == 1, (rec["title"], sku["pack_size"])
+    served = image_release.render(recs[0], recs[0]["skus"][1], styled=False)
+    assert served.count(b'class="item"') == 4 and b"<use" not in served
 
 
 @pytest.mark.parametrize("kind", KINDS)
