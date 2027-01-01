@@ -12,8 +12,10 @@ the same table page. The columns come from three places:
   image's direct OS dependencies, one dependency row each. Their call sites are the
   lines that name the package's command, in the same Dockerfile (outside the install)
   and in the compose services built from it;
-* **docker** (``--images`` only, written to the data file): each image is built from
-  the repository root and measured: its size, its OS packages, the build tools on its
+* **docker** (``--images`` only, written to the data file): each image is built with
+  the context a compose service that builds it declares (``context: ..`` for a sister
+  whose Dockerfile copies core from the parent directory), else from the repository
+  root, and measured: its size, its OS packages, the build tools on its
   ``PATH``, the user it runs as (``id -un``), and its known vulnerabilities (Trivy, run
   as a container on the built image). Each installed package's version, licence (its
   ``copyright`` file) and transitive count (its ``Depends`` closure among the image's
@@ -75,6 +77,9 @@ def run_command(argv: list[str]) -> str:
     ).stdout
 
 
+EMPTY = "scratch"  # no image: docker refuses to pull or run it
+
+
 @dataclass
 class Image:
     dockerfile: str
@@ -82,6 +87,8 @@ class Image:
     installs: list[str]
     body: list[tuple[int, str]] = field(default_factory=list)
     ecosystem: str = "Debian"  # "Alpine" when an `apk add` installs the packages
+    # What a build stage installs into a folder (`apk add --root`), to be an image's root.
+    rooted: list[str] = field(default_factory=list)
 
     @property
     def tag(self) -> str:
@@ -162,9 +169,16 @@ def parse(root: Path, rel: str) -> Image:
         for p in _installs(line)
     ]
     alpine = any(_installs(line) and "apk" in line.split() for _, line in body)
-    return Image(
-        rel, base, list(dict.fromkeys(installs)), body, "Alpine" if alpine else "Debian"
-    )
+    rooted = [
+        name
+        for _, built in stages[:-1]
+        for _, line in built
+        if "--root" in line.split()
+        for name in _installs(line)
+        if not name.startswith("/")  # the folder `--root` names
+    ]
+    ecosystem = "Alpine" if alpine else "Debian"
+    return Image(rel, base, list(dict.fromkeys(installs)), body, ecosystem, rooted)
 
 
 def images(root: Path) -> list[Image]:
@@ -200,10 +214,19 @@ def _untag(node: yaml.Node) -> None:
             _untag(child)
 
 
-def _compose_services(root: Path) -> list[tuple[str, str, int, int]]:
-    """(compose file, Dockerfile it builds, first line, last line) of each service that builds one."""
+def _compose_services(root: Path) -> list[tuple[str, str, Path, int, int]]:
+    """(compose file, Dockerfile it builds, build context, first line, last line) of each service that builds one.
+
+    The Dockerfile is named from the repository root, so a service whose context is the
+    parent directory (``context: ..``, ``dockerfile: <repo dir>/Dockerfile``) names the
+    repository's own ``Dockerfile`` (#17085). The context is an absolute path.
+    """
+    here = root.resolve()
     found = []
-    for path in sorted(root.glob("docker-compose*.y*ml")):
+    for path in [
+        *sorted(root.glob("docker-compose*.y*ml")),
+        *sorted((root / "deploy" / "compose").glob("docker-compose*.y*ml")),
+    ]:
         node = yaml.compose(path.read_text())
         if node is None:
             continue
@@ -215,15 +238,14 @@ def _compose_services(root: Path) -> list[tuple[str, str, int, int]]:
             if build is None:
                 continue
             build = {"context": build} if isinstance(build, str) else build
-            dockerfile = os.path.normpath(
-                os.path.join(
-                    build.get("context", "."), build.get("dockerfile", "Dockerfile")
-                )
-            )
+            context = (path.parent.resolve() / build.get("context", ".")).resolve()
+            target = (context / build.get("dockerfile", "Dockerfile")).resolve()
+            dockerfile = Path(os.path.relpath(target, here)).as_posix()
             found.append(
                 (
-                    path.name,
+                    path.relative_to(root).as_posix(),
                     dockerfile,
+                    context,
                     service.start_mark.line + 1,
                     service.end_mark.line,
                 )
@@ -246,7 +268,7 @@ def call_sites(root: Path, imgs: list[Image]) -> dict[str, list[str]]:
         body = [(n, line) for n, line in image.body if not _installs(line)]
         scan(image.dockerfile, body, set(image.installs))
     by_file = {image.dockerfile: set(image.installs) for image in imgs}
-    for compose, dockerfile, first, last in _compose_services(root):
+    for compose, dockerfile, _, first, last in _compose_services(root):
         text = (root / compose).read_text().splitlines()
         lines = [
             (n, text[n - 1])
@@ -364,17 +386,28 @@ def _vuln_text(v: dict) -> str:
 
 def measure(root: Path, data: dict, runner: Run, fetch: Fetch) -> dict[str, dict]:
     """Build and measure every image; the data file's ``images`` entries, ``measured`` filled in."""
-    reviews = data.setdefault("images", {})
+    reviews: dict[str, dict] = data.setdefault("images", {})
+    contexts: dict[str, Path] = {}
+    for _, dockerfile, context, _, _ in _compose_services(root):
+        contexts.setdefault(dockerfile, context)
     for image in images(root):
+        if image.base == EMPTY:
+            continue  # no base to compare with, and no shell in it to probe
+        # The context its compose file declares; the repository root when none does (#17085).
+        context = contexts.get(image.dockerfile, root.resolve())
+        local = context == root.resolve()
+        dockerfile = (
+            image.dockerfile if local else str(root.resolve() / image.dockerfile)
+        )
         runner(
             [
                 "build",
                 "-q",
                 "-f",
-                image.dockerfile,
+                dockerfile,
                 "-t",
                 image.tag,
-                str(root),
+                str(root) if local else str(context),
             ]
         )
         built = probe(image.tag, runner, image.installs)
@@ -485,7 +518,7 @@ def _severe(severe: dict[str, dict]) -> str:
 
 def current(image: Image, review: dict) -> dict:
     """The measured entry when it was measured for this Dockerfile's base and installs, else {}."""
-    measured = review.get("measured", {})
+    measured: dict = review.get("measured", {})
     if measured.get("base") != image.base or sorted(
         measured.get("installs", {})
     ) != sorted(image.installs):

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import pouch_looks
+from synthetic_ecommerce_data.domains.retail import light_figure_looks, pouch_looks
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -96,16 +96,18 @@ PACK_BOTTOMS = {
 
 def look(rec: dict) -> str | None:
     """The textured look ``rec`` is drawn with, if its category has one. A pouch's is its own
-    product's (:mod:`pouch_looks`)."""
+    product's (:mod:`pouch_looks`), and so is a night light's, a toy figure's or a toy vehicle's
+    (:mod:`light_figure_looks`)."""
     shape = rec.get("drawing", {}).get("shape", "")
     if shape == "pouch":
         return pouch_looks.look(rec)
-    return LOOKS.get((rec.get("product_type", ""), shape))
+    return LOOKS.get((rec.get("product_type", ""), shape)) or light_figure_looks.look(rec)
 
 
 def params(rec: dict) -> dict[str, str]:
-    """The look as a drawing param, with the kind the title names (:data:`KINDS`) and the count of
-    a pack that draws each of its items (hangers); nothing for any other category."""
+    """The look as a drawing param, with the kind the title names (:data:`KINDS`), the count of a
+    pack that draws each of its items (hangers), and a night light's power or a toy's material
+    (:mod:`light_figure_looks`); nothing for any other category."""
     own = look(rec)
     if not own:
         return {}
@@ -117,14 +119,12 @@ def params(rec: dict) -> dict[str, str]:
         from synthetic_ecommerce_data.domains.retail import pack_copies  # deferred: draws with kit
 
         out["nested"] = str(pack_copies.count(rec, {}))
-    return out
+    return out | light_figure_looks.params(rec)
 
 
-def drawing(params: dict | None) -> Any:
-    """The drawing of the look ``params`` names, or None where it names none."""
-    own = (params or {}).get("look")
-    if not own:
-        return None
+def tables() -> tuple[dict[str, Any], ...]:
+    """Every kit's look -> drawing table, which :func:`drawing` merges. No two may name a look
+    alike, or the later one draws both (``test_no_two_kits_name_a_look_alike``)."""
     # deferred: these draw with the kit, which imports this module
     from synthetic_ecommerce_data.domains.retail import (
         kit_spirits_oils,
@@ -135,12 +135,21 @@ def drawing(params: dict | None) -> Any:
         kit_textured_shoes,
     )
 
-    drawings = (
-        kit_textured.DRAWINGS
-        | kit_textured_bedding.DRAWINGS
-        | kit_textured_gifts.DRAWINGS
-        | kit_textured_outfits.DRAWINGS
-        | kit_textured_shoes.DRAWINGS
-        | kit_spirits_oils.DRAWINGS
+    return (
+        kit_textured.DRAWINGS,
+        kit_textured_bedding.DRAWINGS,
+        kit_textured_gifts.DRAWINGS,
+        kit_textured_outfits.DRAWINGS,
+        kit_textured_shoes.DRAWINGS,
+        kit_spirits_oils.DRAWINGS,
+        *light_figure_looks.tables(),
+        *pouch_looks.tables(),
     )
-    return (drawings | pouch_looks.drawings())[own]
+
+
+def drawing(params: dict | None) -> Any:
+    """The drawing of the look ``params`` names, or None where it names none."""
+    own = (params or {}).get("look")
+    if not own:
+        return None
+    return {name: draw for table in tables() for name, draw in table.items()}[own]

@@ -55,10 +55,9 @@ a mug or cup draws as a `mug`, and a label is the title's product noun. The labe
 pairs not yet fixed are `LABEL_DEBT` there: it may only shrink. A changed drawing is a
 new image digest, so the retail image bundle is re-released after the merge.
 
-A mattress topper is drawn thin, on a faint mattress outline (#581): its thickness is its stated
-`depth` at 2.5 px per cm, the scale of the 25 cm mattress under it, so a 5 cm topper is a fifth
-of its mattress and a 10 cm one is visibly thicker (`kit_home.py`, `test_mattress_topper.py`).
-The mattress protector still draws its deep mattress, which suits a fitted cover.
+A mattress topper is drawn at its stated `depth` on its mattress, to one scale, and a mattress
+protector as a fitted cover. Both are textured looks of `kit_textured_bedding`
+([textured-looks-1559](retail-prototype/textured-looks-1559.md#bedding-towels-and-eyeliner-gen1191-slice-1)).
 
 | Class | Query → intended | Distractors that outrank without a policy | Fixed by |
 |---|---|---|---|
@@ -287,7 +286,9 @@ chocolate it is made of), the sharing bags a `chocolate_bag` (a stand-up bag, it
 buttons or bites in a window and spilled in front), hot chocolate a `hot_chocolate` (a
 lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolate_orange` (a
 ball of segments in its opened foil;
-[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); nuts, popcorn and coconut chips
+[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); costumes, masks, novelty
+headbands and fake mustaches are lit and drawn in the material each states
+([costume-texture-1550](retail-prototype/costume-texture-1550.md)); nuts, popcorn and coconut chips
 draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
 [nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); sewing pins, sewing needles,
 embroidery kits and fabric are lit and drawn in steel, felt, linen, floss and woven cloth
@@ -309,14 +310,17 @@ crossbody, shoulder, clutch, messenger, laptop and belt bags and card holders, a
 machines, knitting needles and crochet hooks
 ([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), leggings, joggers,
 shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
-([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), and hangers, laces, jump leads,
+([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), swimwear and changing robes
+([swimwear-1200](retail-prototype/swimwear-1200.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
 ([textured-looks-1559](retail-prototype/textured-looks-1559.md)), coiled belts, co-ord sets, outfit
 sets, packs of hangers and filled gift bags ([outfits-fill-1194](retail-prototype/outfits-fill-1194.md)), spirits, mead, olive oil, vinegar
-and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1196.md)), each product sold as a pouch
-([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), wall art, a painted canvas with a
+and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1196.md)),
+each product sold as a pouch
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), night lights, toy figures and toy
+vehicles ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)), wall art, a painted canvas with a
 shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
 cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers,

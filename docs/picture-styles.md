@@ -80,3 +80,5 @@ that names the look for the (product type, shape). The shape's name does not cha
 ([textured-looks-1559](retail-prototype/textured-looks-1559.md)).
 A pouch's look is picked by its title too, in `pouch_looks.LOOKS`
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)).
+So is a night light's, a toy figure's or a toy
+vehicle's, in `light_figure_looks.LOOKS` ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)).

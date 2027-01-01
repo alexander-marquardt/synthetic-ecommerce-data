@@ -85,7 +85,14 @@ Trainers and the other `shoe` types and Lip Balm (`lipstick`) keep their drawing
 
 `kit_textured_bedding` draws eight types, each by its own look in `textured_looks.LOOKS`, and
 `tests/test_textured_bedding_1191.py` holds every SKU to a 50% fill, a highlight and a shadow, with
-nothing painted past the product area. Fill on the plain sheet, every SKU of the built templates:
+nothing painted past the product area.
+
+A Mattress Topper's thickness is its stated `depth` at 5 px per cm, the scale of the solid white
+mattress under it, and corner straps hold it on. No label states the depth. The drawing of the
+bare `mattress_topper` shape in `kit_home` (a faint mattress, 2.5 px per cm) is what `kit.render`
+gives with no look: the hand-written sample records, which name no product type, still use it.
+
+Fill on the plain sheet, every SKU of the built templates:
 
 | Type | Before | After |
 |---|---|---|
