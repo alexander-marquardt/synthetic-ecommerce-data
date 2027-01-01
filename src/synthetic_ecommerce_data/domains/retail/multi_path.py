@@ -13,13 +13,17 @@ Corner Sofas`` too, so a shopper who narrows to corner sofas finds its corner ve
 eyewear already in the catalog is filed under the Eyewear department too (gen#1520): sunglasses
 at ``Eyewear > Sunglasses > Womens Sunglasses``, ski and swimming goggles at ``Eyewear > Sports
 Eyewear``, each beside its own place, which stays primary (the industrial protective glasses join
-them from :mod:`...industrial.multi_path`). A leather gardening glove is filed at Hand Protection >
-Work Gloves too, and :mod:`...industrial.multi_path` files two kinds of industrial glove in a
-retail section (gen#1521). Nothing else in the catalog is filed twice yet.
+them from :mod:`...industrial.multi_path`). A safety boot (gen#1519) is sold in a retailer's boots
+section and in a trade supplier's safety section: the men's and the women's sit at ``<Root> >
+Shoes > Boots > Safety Boots`` and are filed at :data:`FOOT_PROTECTION` too. A leather gardening
+glove is filed at Hand Protection > Work Gloves too, and :mod:`...industrial.multi_path` files two
+kinds of industrial glove in a retail section (gen#1521). Foot Protection and Work Gloves are only
+ever a second path for a retail product, so neither has a pair. Nothing else in the catalog is filed
+twice yet.
 
 A pair is keyed by the path the build record sits at. The decoy mugs of :mod:`decor_rows` (an
 ornament, a thank-you card) sit at the Home path, and keep that one path as every Home mug does.
-A decoy court shoe is a court shoe, so it is filed at both.
+A decoy court shoe is a court shoe, so it is filed at both, and so is a decoy safety boot.
 """
 
 from __future__ import annotations
@@ -34,6 +38,9 @@ COURT_FORMAL = ("Womens", "Shoes", "Formal Shoes", "Court Shoes")
 COURT_PATHS = (COURT_HEELS, COURT_FORMAL)
 SOFAS = ("Home", "Furniture", "Sofas")
 CORNER_SOFAS = (*SOFAS, "Corner Sofas")
+SAFETY_BOOTS = tuple((root, "Shoes", "Boots", "Safety Boots") for root in ("Mens", "Womens"))
+#: The industrial path every safety boot is also filed at (gen#1519), beside Eye protection.
+FOOT_PROTECTION = ("Workshop & Safety", "Safety", "Foot Protection", "Safety Boots")
 #: A leather gardening glove is a work glove too (gen#1521): filed at the trade section as well.
 GARDENING_GLOVES = ("Garden", "Garden Tools", "Gardening Gloves")
 WORK_GLOVES = ("Workshop & Safety", "Safety", "Hand Protection", "Work Gloves")
@@ -57,6 +64,8 @@ def other_paths(rec: dict) -> list[tuple[str, ...]]:
         return [MUG_HOME] if rec["product_id"] in gift_mug.everyday_ids() else []
     if here in COURT_PATHS:
         return [p for p in COURT_PATHS if p != here]
+    if here in SAFETY_BOOTS:
+        return [FOOT_PROTECTION]
     if here == SOFAS and any(s.get("configuration") == "Corner" for s in rec["skus"]):
         return [CORNER_SOFAS]
     if here == GARDENING_GLOVES and _glove_style(rec) in LEATHER_GLOVE_STYLES:
