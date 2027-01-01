@@ -174,6 +174,9 @@ Fresh peppers by color, in a Peppers category under Fresh Vegetables (#1512):
 Bottled water, iced tea, energy drinks, kombucha and flavored milk, the next group (#1517):
 [retail-prototype/drinks-gaps-1517.md](retail-prototype/drinks-gaps-1517.md).
 
+Eggs, cream, pastries, bagels, flatbreads, prepared salads and burgers, the third group (#1517):
+[retail-prototype/bakery-chilled-gaps-1517.md](retail-prototype/bakery-chilled-gaps-1517.md).
+
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short
 of its budget. The tier adds range names (`grocery_rows.TIER_LINES`) and new invented brands per
@@ -297,7 +300,9 @@ page edges, a lit cover and a shaded spine or coil
 ([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
 quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md));
 fridges, freezers and dishwashers are drawn lit, in brushed steel or enamel
-([large-appliances-1549](retail-prototype/large-appliances-1549.md)); tables, chairs, bookcases,
+([large-appliances-1549](retail-prototype/large-appliances-1549.md)), as are hobs, built-in ovens
+and range cookers ([cooking-appliances-1549](retail-prototype/cooking-appliances-1549.md)); tables,
+chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), chests of drawers and drinks
 cabinets are drawn as lit, grained timber
@@ -337,9 +342,14 @@ walking sticks and tampons
 pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers,
 blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers and anti-vibration mats
 ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),
+garden hoses, potted herbs, lawn mowers, robot mowers, grass trimmers and barbecues
+([garden-fill-1201](retail-prototype/garden-fill-1201.md)),
 yoga mats, kickboards, picnic blankets, camping lanterns, tennis rackets, camping chairs, swim
 armbands, baseballs, resistance bands and swim caps
 ([camp-swim-fill-1202](retail-prototype/camp-swim-fill-1202.md)),
+exercise bikes, weight plates, weight benches, basketballs, volleyballs, shin guards, hockey
+sticks, pickleball paddles and table tennis bats
+([fitness-fill-1202](retail-prototype/fitness-fill-1202.md)),
 kites, marble runs, water guns, trading card products, ride-on toys, glue guns, caulking guns,
 kitchen scales, dolls, wooden toys and remote-control vehicles
 ([toys-fill-1209](retail-prototype/toys-fill-1209.md)), board games, jigsaws, card games, role play
@@ -348,7 +358,9 @@ toys and gift cards, which are also lit and shaded
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
 devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges,
 phones, computers, screens, cables, chargers and their accessories
-([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)). A type of any kit, a new one
+([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)), and clocks, artificial
+flowers, decorative trays, door stops, floor lamps, desk lamps, ceiling lights and wall lights, lit
+and shaded ([lighting-decor-fill-1205](retail-prototype/lighting-decor-fill-1205.md)). A type of any kit, a new one
 included, fills half its product area or is a listed exception
 ([fill-floor-1373](retail-prototype/fill-floor-1373.md)). The build makes
 one drawing per style, except the pizza: its `flavor` (the toppings) and

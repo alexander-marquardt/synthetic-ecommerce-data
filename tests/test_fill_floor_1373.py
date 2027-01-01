@@ -76,7 +76,8 @@ def problems(measured: dict[Unit, dict], listed: dict[str, dict[Unit, dict]]) ->
 
 @functools.cache
 def _measured() -> dict[Unit, dict]:
-    return pf.common_rows(scale.templates())
+    listed = frozenset(unit for part in load().values() for unit in part)
+    return pf.common_rows(scale.templates(), listed)
 
 
 def test_every_type_fills_half_its_area_or_is_a_listed_exception():
