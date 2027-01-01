@@ -107,6 +107,22 @@ def test_a_dense_racket_has_more_strings_than_an_open_one(strings, count):
     assert svg.count('class="string"') == count, strings
 
 
+@pytest.mark.parametrize("strings", ["open", "dense"])
+def test_the_background_shows_through_a_rackets_open_throat(strings):
+    """Down the racket's axis from its head (drawn at 45 degrees about the sheet's center) the
+    paint stops once, at the throat, and starts again where the throat joins the grip."""
+    svg = kit.render("tennis_racket", PAINT, params={"strings": strings})
+    painted = []
+    for down in range(40, 180, 4):
+        x, y = 200 - down * 0.5**0.5, 200 + down * 0.5**0.5
+        painted.append(pf.measure(svg, (x - 2, y - 2, x + 2, y + 2)).cover > 0)
+    gap = painted.count(False)
+    assert gap >= 3, f"{strings}: no opening between the head and the grip"
+    first = painted.index(False)
+    assert painted == [True] * first + [False] * gap + [True] * (len(painted) - first - gap)
+    assert painted[-1], f"{strings}: the grip is not drawn below the throat"
+
+
 @pytest.mark.parametrize(("form", "handles"), [("loop", 0), ("tube", 2)])
 def test_only_a_tube_band_has_handles(form, handles):
     svg = kit.render("resistance_band", PAINT, params={"form": form})
