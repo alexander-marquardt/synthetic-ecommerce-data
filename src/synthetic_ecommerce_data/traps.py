@@ -105,7 +105,8 @@ def measure() -> dict[str, Any]:
 
 
 def committed() -> dict[str, Any]:
-    return json.loads(COUNTS.read_text())
+    counts: dict[str, Any] = json.loads(COUNTS.read_text())
+    return counts
 
 
 # --- the page -------------------------------------------------------------------------------

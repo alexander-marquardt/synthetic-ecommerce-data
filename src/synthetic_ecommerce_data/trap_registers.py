@@ -158,8 +158,8 @@ def authored() -> Mapping[str, frozenset[str]]:
     out["decor"] |= decor_rows.decoy_ids()
     out["neckline"] |= neckline_rows.decoy_ids()
     out["knacks"] |= knacks_rows.decoy_ids()
-    for row in class_rows.ROWS:
-        out[f"class_rows:{row.n}"] |= {s.doc()["product_id"] for s, _ in row.distractors}
+    for shape in class_rows.ROWS:
+        out[f"class_rows:{shape.n}"] |= {s.doc()["product_id"] for s, _ in shape.distractors}
     for planted in distractors.TABLE:
         out[f"distractors:{planted.cls}"] |= {x.doc["product_id"] for x in planted.distractors}
     out["franchise:films"] |= kids_films.ids()
