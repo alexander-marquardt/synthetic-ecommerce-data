@@ -69,6 +69,10 @@ ROW_SHRINK = 0.9
 ROW_FLOOR = 0.6
 #: A row's rise as a share of the item's height, and the column pitch as a share of its width.
 ROW_RISE = 0.5
+#: The shapes low and wide enough that a pack at those steps fills too little: its copies rise until
+#: the pack is as tall for its width as :data:`AREA`, or no copy hides another (#1197).
+RISING = frozenset({"car"})
+MOST_RISE = 0.9
 COLUMN_PITCH = 0.94
 #: The area a product stands in on the sheet: ``x0, y0, x1, y1`` (see ``house_styles``).
 AREA = (24.0, 28.0, 376.0, 362.0)
@@ -345,12 +349,12 @@ def rows(n: int, width: float, height: float) -> list[int]:
     return [each + 1 if row < extra else each for row in range(depth)]
 
 
-def _file(n: int, width: float, height: float) -> list[Place]:
+def _file(n: int, width: float, height: float, rise: float = FILE_STEP_Y) -> list[Place]:
     """A file of ``n`` copies, front first: each behind the last, smaller, up and to the right."""
-    return [(i * FILE_STEP_X * width, -i * FILE_STEP_Y * height, FILE_SHRINK**i) for i in range(n)]
+    return [(i * FILE_STEP_X * width, -i * rise * height, FILE_SHRINK**i) for i in range(n)]
 
 
-def _rows(n: int, width: float, height: float) -> list[Place]:
+def _rows(n: int, width: float, height: float, rise: float = ROW_RISE) -> list[Place]:
     """``n`` copies in rows, front row first: each row smaller, and raised over the one before."""
     counts = rows(n, width, height)
     deepest = len(counts) - 1
@@ -361,13 +365,25 @@ def _rows(n: int, width: float, height: float) -> list[Place]:
         size = shrink**depth
         pitch = COLUMN_PITCH * width * size
         out += [(pitch * (c - (across - 1) / 2), base, size) for c in range(across)]
-        base -= ROW_RISE * height * size
+        base -= rise * height * size
     return out
 
 
 def places(n: int, width: float, height: float) -> list[Place]:
     """Where each of ``n`` copies of an item of this size stands, front first, unfitted."""
     return _file(n, width, height) if n <= FILE_MOST else _rows(n, width, height)
+
+
+def _risen(n: int, width: float, height: float) -> list[Place]:
+    """The file or the rows of ``n`` copies of a low, wide item, spread up the sheet: each as far
+    above the one before it as makes the whole pack the shape of :data:`AREA`."""
+    lay, least = (_file, FILE_STEP_Y) if n <= FILE_MOST else (_rows, ROW_RISE)
+    flat, tall = lay(n, width, height, 0.0), lay(n, width, height, 1.0)
+    across = max(x + s * width / 2 for x, _, s in flat) - min(x - s * width / 2 for x, _, s in flat)
+    x0, y0, x1, y1 = AREA
+    free = across * (y1 - y0) / (x1 - x0) - flat[-1][2] * height
+    rise = free / -tall[-1][1]  # the flat lay's own rise is 0
+    return lay(n, width, height, min(MOST_RISE, max(least, rise)))
 
 
 def fitted(placed: list[Place], width: float, height: float) -> list[Place]:
@@ -592,7 +608,8 @@ def layout(body: str, parts: list[str], n: int, paint: str, uid: str, shape: str
         front = _loose(width, height)
         before = outer_box(n, paint)
     else:
-        front = fitted(places(n, width, height), width, height)
+        spread = _risen if shape in RISING else places
+        front = fitted(spread(n, width, height), width, height)
         before = ""
     uses = "".join(_use(item, box, place) for place in reversed(front))
     return (
