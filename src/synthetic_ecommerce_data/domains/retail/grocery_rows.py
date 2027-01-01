@@ -23,9 +23,9 @@ that share only the WORD (a chocolate orange, a beer battered haddock, a ginger 
 
 A flavor's ``codes`` are the allergens it contains: P peanuts, T tree nuts,
 M milk, G gluten, S soy, E egg, F fish. Two lower-case flags mark animal ingredients:
-``h`` is not vegan but is vegetarian (honey, gelatine), and ``x`` is not
-vegetarian (meat, fish). A family's ``may`` is a weighted choice of a style's
-may-contain codes: the factory's traces.
+``h`` is not vegan but is vegetarian (honey, beeswax), and ``x`` is not
+vegetarian (meat, fish, and gelatine, which is made from a slaughtered animal). A family's
+``may`` is a weighted choice of a style's may-contain codes: the factory's traces.
 """
 
 # ruff: noqa: E501 -- one family's flavors read better on few lines than wrapped (data only).

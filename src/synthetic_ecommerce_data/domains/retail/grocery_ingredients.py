@@ -333,7 +333,7 @@ HEAD: dict[tuple[str, str], str] = {
     ("SSN", "Smoky Steak Rub"): "smoked paprika, sea salt, sugar, black pepper, onion powder",
     ("GJU", "Red Grape Juice"): "concentrated grape juice ({90-99}%), water, vitamin c, antioxidant (ascorbic acid), citric acid",
     ("GJU", "White Grape Juice"): "concentrated grape juice ({90-99}%), water, vitamin c, citric acid, natural flavoring",
-    ("GCH", "Grape Fruit Chews"): "glucose syrup, sugar, gelatine, concentrated grape juice ({2-5}%), citric acid, natural flavoring",
+    ("GCH", "Grape Fruit Chews"): "glucose syrup, sugar, modified maize starch, concentrated grape juice ({2-5}%), citric acid, natural flavoring, glazing agent (beeswax)",
     ("GCH", "Grape Jellies"): "glucose syrup, sugar, modified maize starch, concentrated grape juice ({2-5}%), citric acid, natural flavoring",
     ("TUS", "Tuna Steaks in Brine"): "yellowfin tuna ({70-75}%), water, sea salt, acidity regulator (citric acid), antioxidant (ascorbic acid)",
     ("TUS", "Tuna Steaks in Sunflower Oil"): "yellowfin tuna ({70-75}%), sunflower oil, sea salt, water, antioxidant (ascorbic acid)",
@@ -403,8 +403,8 @@ HEAD: dict[tuple[str, str], str] = {
     ("VIN", "Raw Cider Vinegar"): "unfiltered cider vinegar, apple juice concentrate, water, the mother, acidity regulator (acetic acid)",
     ("VIN", "Balsamic Vinegar"): "wine vinegar, grape must ({20-30}%), concentrated grape juice, water, color (caramel)",
     ("VIN", "White Wine Vinegar"): "white wine vinegar, water, grape must, acidity regulator (acetic acid), natural flavoring",
-    ("WGM", "Wine Gums"): "glucose syrup, sugar, gelatine, wine flavoring, acid (citric acid), color (anthocyanins)",
-    ("WGM", "Sour Wine Gums"): "glucose syrup, sugar, gelatine, citric acid, wine flavoring, color (anthocyanins)",
+    ("WGM", "Wine Gums"): "glucose syrup, sugar, modified maize starch, wine flavoring, acid (citric acid), color (anthocyanins), glazing agent (beeswax)",
+    ("WGM", "Sour Wine Gums"): "glucose syrup, sugar, modified maize starch, citric acid, wine flavoring, color (anthocyanins), glazing agent (beeswax)",
     ("WGM", "Vegan Wine Gums"): "glucose syrup, sugar, modified maize starch, wine flavoring, citric acid, color (anthocyanins)",
     # The word orange, not the fruit.
     ("CHO", "Milk Chocolate Orange"): "sugar, cocoa butter, whole milk powder, cocoa mass, orange oil, orange flakes ({2-4}%)",
@@ -674,7 +674,6 @@ guar gum: guar gum; stabiliser (guar gum)
 locust bean gum: stabiliser (locust bean gum)
 sodium triphosphate: stabiliser (sodium triphosphate)
 xanthan gum: xanthan gum
-gelatine: gelatine
 beeswax: glazing agent (beeswax)
 calcium propionate: preservative (calcium propionate)
 potassium sorbate: preservative (potassium sorbate)

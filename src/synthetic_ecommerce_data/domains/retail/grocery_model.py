@@ -32,7 +32,7 @@ class F:
     """One flavor, scent or variety: its name, pack color and contained allergens.
 
     ``codes`` holds the allergens (upper case, :data:`ALLERGENS`) and the animal flags: ``x`` meat
-    or fish, ``h`` honey, ``p`` pork and ``s`` shellfish; ``p`` and ``s`` each imply ``x``."""
+    or fish, ``h`` honey or beeswax, ``p`` pork and ``s`` shellfish; ``p`` and ``s`` each imply ``x``."""
 
     name: str
     hex: str
