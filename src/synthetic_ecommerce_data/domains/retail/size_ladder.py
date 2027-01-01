@@ -8,7 +8,8 @@ true to dimension, so S is visibly smaller than M, and a 50 cm frame than a 58 c
   SKUs, smallest first), stepped evenly from :data:`BOTTOM` (the smallest) to :data:`TOP` (the
   largest), the scale the full-size drawing stands for (the largest keeps the style's size, the
   smallest draws at ``BOTTOM / TOP`` of it; a shape in :data:`BOTTOMS` has a narrower ladder of
-  its own, so its smallest size still fills the figure area, #1049 #1214). A product with one
+  its own, so its smallest size still fills the figure area, #1049 #1214; a family of shapes can
+  keep its rows in its own module of :mod:`size_ladder_families`, #1202). A product with one
   size has no ladder and is not scaled (:func:`size_scale` is ``None``).
 - THE PRIMARY SIZE is the one dimension that is bigger or smaller (:func:`primary`): the first key
   of the type's declared axis (:data:`size_axes.AXES`) that varies within the product. That is a
@@ -30,7 +31,7 @@ import re
 from typing import Any
 
 from synthetic_ecommerce_data.core.size_rungs import BOTTOM, TOP, scale_at
-from synthetic_ecommerce_data.domains.retail import size_axes, textured_looks
+from synthetic_ecommerce_data.domains.retail import size_axes, size_ladder_families, textured_looks
 
 __all__ = [
     "BOTTOM",
@@ -61,15 +62,22 @@ __all__ = [
 #: smallest size, and a knitting needle's and a crochet hook's smallest size in millimeters
 #: (#1372), and the smallest size of leggings, joggers, shorts, cycling shorts, a tracksuit, a
 #: skirt, men's pants, trousers, a dress and a shirt dress (#1189), and of a costume and a
-#: tablecloth (#1450), of the swimwear (#1200), and a potted tree's smallest height (#1559).
+#: tablecloth (#1450), of the swimwear (#1200), and a potted tree's smallest height (#1559), and
+#: the smallest size of kids' underwear, snow trousers, a romper, a leotard, overalls, baby
+#: trousers and a girl's skirt (#1450).
 BOTTOMS: dict[str, float] = {
+    **size_ladder_families.bottoms(),
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
     "skirt": 0.86, "tracksuit": 0.86, "trousers": 0.86, "dress": 0.86, "shirt_dress": 0.86,
     "costume": 0.86,
-    "basketball": 0.86, "volleyball": 0.86, "weight_plate": 0.86, "shin_guard": 0.86,
+    # The smallest size of each kit_outdoor_winter shape, drawn textured by #1202 (slice 2).
+    "bike_light": 0.86, "bike_lock": 0.86, "bottle_insul": 0.86, "cooler": 0.86,
+    "hiking_backpack": 0.86, "ski_goggles": 0.86, "sled": 0.86, "snowboard": 0.86,
     "swimsuit": 0.88, "bikini_top": 0.88, "bikini_bottoms": 0.88, "swim_bottoms": 0.88,
     "tankini": 0.88, "swim_shorts": 0.88, "kids_swimsuit": 0.88, "cover_up": 0.88,
     "changing_robe": 0.88,
+    "kids_underwear": 0.86, "snow_trousers": 0.86, "romper": 0.86, "leotard": 0.86,
+    "overalls": 0.86, "baby_trousers": 0.86, "girls_skirt": 0.86,
     "knitting_needles": 0.86, "crochet_hook": 0.86,
     "air_fryer": 0.86, "bicycle": 0.74, "bookcase": 0.84, "cable": 0.86, "ceiling_fan": 0.86,
     "desk_fan": 0.86, "dining_table": 0.84, "kettle": 0.86, "laptop_sleeve": 0.86, "mirror": 0.84,

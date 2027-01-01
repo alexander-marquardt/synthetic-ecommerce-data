@@ -48,7 +48,7 @@ over every SKU of the built templates (`picture_fill_1129.measure`).
 ## Sizes and the held floors
 
 The smallest basketball, volleyball, weight plate and shin guard are drawn at 86% of the largest
-(`size_ladder.BOTTOMS`), so no size falls under the floor.
+(`size_ladder_families/fitness.py`), so no size falls under the floor.
 
 Four types keep a floor under 50%, each held at its measured value in
 `tests/test_fitness_fill_1202.py` (`FLOORS`). Three of them, Weight Bench, Hockey Stick and

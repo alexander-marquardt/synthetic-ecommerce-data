@@ -51,8 +51,14 @@ OUTDOOR_WINTER = (
     "Hiking Backpack", "Cooler", "Insulated Water Bottle", "Bike Light", "Bike Lock", "Sled",
     "Snowboard", "Ski Goggles",
 )  # fmt: skip
+#: The basic clothing group's sports type of gen#1450 (decoys in
+#: ``feature_decoys/basic_clothing_1450.py``).
+BASIC_CLOTHING = ("Snow Trousers",)
 #: Every type this file holds to the two-decoy floor.
-SPORTS_TYPES = (*FIRST_INCREMENT, *SECOND_INCREMENT, *FISHING_GOLF, *FITNESS_TEAM, *OUTDOOR_WINTER)
+SPORTS_TYPES = (
+    *FIRST_INCREMENT, *SECOND_INCREMENT, *FISHING_GOLF, *FITNESS_TEAM, *OUTDOOR_WINTER,
+    *BASIC_CLOTHING,
+)  # fmt: skip
 COLOR_WORDS = {c.lower() for c in dpw.COLORS} - {"clear"}  # glass is clear, not a color
 
 

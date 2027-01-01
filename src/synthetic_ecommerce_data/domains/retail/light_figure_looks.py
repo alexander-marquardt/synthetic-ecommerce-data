@@ -61,8 +61,8 @@ def params(rec: dict) -> dict[str, str]:
     }
 
 
-def drawings() -> dict[str, Any]:
-    """look -> its drawing."""
+def tables() -> tuple[dict[str, Any], ...]:
+    """Each kit's look -> drawing table."""
     # deferred: these draw with the kit, which imports this module through textured_looks
     from synthetic_ecommerce_data.domains.retail import (
         kit_night_lights,
@@ -70,4 +70,9 @@ def drawings() -> dict[str, Any]:
         kit_play_vehicles,
     )
 
-    return kit_night_lights.DRAWINGS | kit_play_figures.DRAWINGS | kit_play_vehicles.DRAWINGS
+    return (kit_night_lights.DRAWINGS, kit_play_figures.DRAWINGS, kit_play_vehicles.DRAWINGS)
+
+
+def drawings() -> dict[str, Any]:
+    """look -> its drawing."""
+    return {name: draw for table in tables() for name, draw in table.items()}
