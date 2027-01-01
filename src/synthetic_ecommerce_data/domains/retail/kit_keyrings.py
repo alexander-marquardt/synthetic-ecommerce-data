@@ -99,14 +99,14 @@ def _eyes(x: float, y: float, r: float) -> list[str]:
     return [p for s in (-1, 1) for p in (_circle(s * x, y, r, "#1f2328"), _circle(s * x - r * 0.3, y - r * 0.35, r * 0.34, "#ffffff"))]
 
 
-def fox(fill: Fill) -> list[str]:
+def fox(paint: str, fill: Fill) -> list[str]:
     """A fox's head in hard enamel: each color lies between raised metal lines."""
     line = "#cfa64a"
     face = "M-72,-78 L-34,-46 Q0,-58 34,-46 L72,-78 Q82,-28 72,4 Q48,58 0,84 Q-48,58 -72,4 Q-82,-28 -72,-78 Z"
     cheek = "M-73,0 Q-36,-6 -14,26 Q-10,52 0,62 L0,84 Q-48,58 -73,0 Z"
     ear = "M-64,-60 L-42,-40 Q-56,-30 -62,-14 Q-70,-36 -64,-60 Z"
     flip = _flip
-    out = [_path(face, fill.base, 9), _path(face, fill.base, 5.5, "", line)]
+    out = [_path(face, paint, 9), _path(face, paint, 5.5, "", line)]
     for d, color in ((cheek, "#fbf7ef"), (ear, _shade(fill.base, 0.55))):
         out += [_path(one, color, 3, "", line) for one in (d, flip(d))]
     return [
@@ -132,7 +132,7 @@ def _flip(d: str) -> str:
     return " ".join(out)
 
 
-def hare(fill: Fill) -> list[str]:
+def hare(paint: str, fill: Fill) -> list[str]:
     """A cast hare sitting up, its ears laid back, its fur chased into the metal."""
     body = "M-62,74 Q-76,26 -38,-4 Q-10,-24 6,-30 Q-2,-62 -22,-88 Q-24,-100 -12,-97 Q14,-82 26,-52 Q28,-82 20,-100 Q26,-110 36,-98 Q52,-70 48,-44 Q72,-34 76,-16 Q72,-4 52,0 Q50,26 42,42 Q46,58 62,68 Q64,78 54,80 L-52,80 Q-60,80 -62,74 Z"
     tail = "M-62,52 Q-82,46 -82,62 Q-80,78 -60,74 Z"
@@ -140,7 +140,7 @@ def hare(fill: Fill) -> list[str]:
     fur = " ".join(f"M{x},{y} q5,5 3,12" for x, y in ((-44, 14), (-30, 2), (-14, -6), (-26, 20), (-10, 12), (4, 2), (-44, 34), (20, -6), (18, 14), (28, 28), (-2, 28), (12, 34)))
     return [
         *_metal(tail, _tint(fill.base, 0.2)),
-        *_metal(body, fill.base, 3),
+        *_metal(body, paint, 3),
         _line("M-48,76 Q-52,30 -12,30 Q20,34 16,66 Q14,76 2,78", 2.6, "", cut),
         _line("M30,44 Q26,64 32,76 M-12,-88 Q8,-66 16,-40 M28,-92 Q40,-68 38,-46", 2.2, "", cut),
         _line(fur, 1.8, ' stroke-opacity=".7"', cut),
@@ -150,7 +150,7 @@ def hare(fill: Fill) -> list[str]:
     ]  # fmt: skip
 
 
-def bee(fill: Fill) -> list[str]:
+def bee(paint: str, fill: Fill) -> list[str]:
     """A silver bee from above: veined wings, a furred back and a banded body."""
     cut = _shade(fill.base, 0.55)
     wing = "M-12,-18 Q-58,-66 -88,-40 Q-96,-10 -60,0 Q-30,4 -12,-6 Z"
@@ -164,7 +164,7 @@ def bee(fill: Fill) -> list[str]:
     bands = [f"M{-w},{y} Q0,{y + 12} {w},{y} L{w2},{y + 11} Q0,{y + 24} {-w2},{y + 11} Z" for y, w, w2 in ((8, 32, 33), (32, 32, 29), (54, 24, 17))]
     return [
         *out,
-        *_metal(body, fill.base, 3),
+        *_metal(body, paint, 3),
         *(_path(b, cut, 1.4) for b in bands),
         *_metal("M0,-44 Q26,-40 26,-16 Q22,4 0,4 Q-22,4 -26,-16 Q-26,-40 0,-44 Z", fill.base, 2.8),
         _line(" ".join(f"M{x},{y} l2,7" for x, y in ((-14, -30), (-4, -34), (8, -31), (-18, -18), (-7, -21), (4, -20), (15, -19), (-11, -8), (1, -9), (11, -8))), 1.8, ' stroke-opacity=".7"', cut),
@@ -175,7 +175,7 @@ def bee(fill: Fill) -> list[str]:
     ]  # fmt: skip
 
 
-def hedgehog(fill: Fill) -> list[str]:
+def hedgehog(paint: str, fill: Fill) -> list[str]:
     """A cast hedgehog, its spines in rows over its back."""
     cut = _shade(fill.base, 0.5)
     spikes = []
@@ -193,7 +193,7 @@ def hedgehog(fill: Fill) -> list[str]:
             x, y = -14 + r * math.sin(a), 32 - r * math.cos(a)
             rows.append(f"M{x:.1f},{y:.1f} l{9 * math.sin(a):.1f},{-9 * math.cos(a):.1f}")
     return [
-        *_metal(back, fill.base, 3),
+        *_metal(back, paint, 3),
         _line(" ".join(rows), 3, ' stroke-opacity=".75"', cut),
         *_metal("M-52,56 Q-52,72 -36,72 L-26,72 Q-22,62 -28,56 Z M36,56 Q36,72 50,72 L60,72 Q62,62 58,56 Z", fill.base, 2.4),
         *_metal(face, _tint(fill.base, 0.3), 2.8),
@@ -217,7 +217,7 @@ def _owl_face(rim: str, eye: str, beak: str) -> list[str]:
     return [*out, _path("M-14,-26 Q0,-36 14,-26 Q10,0 0,10 Q-10,0 -14,-26 Z", beak, 2.2)]
 
 
-def wooden_owl(fill: Fill) -> list[str]:
+def wooden_owl(paint: str, fill: Fill) -> list[str]:
     """An owl cut from a thin board: the grain of the wood, its charred edge, its lines burned in."""
     dark = wood_finish._luma(fill.base) < 0.2
     burn = _tint(fill.base, 0.55) if dark else "#6b4526"
@@ -226,7 +226,7 @@ def wooden_owl(fill: Fill) -> list[str]:
     wing = "M-112,-6 Q-96,14 -94,44 M-122,16 Q-108,34 -106,62 M-124,38 Q-116,54 -114,72"
     return [
         f'<g transform="translate(4 6)">{_path(_OWL, edge, 2.6)}</g>',
-        *_shaded(_OWL, fill.base, _LIGHT, 2.8),
+        *_shaded(_OWL, paint, _LIGHT, 2.8),
         wood_finish.upright_grain(-96, -82, 192, 176, fill.base, 4),
         _path(_OWL, "none", 2.4, ' stroke-opacity=".6"', burn),
         *(_circle(s * 44, -42, r, "none", 0, f' stroke="{burn}" stroke-width="{w}"') for s in (-1, 1) for r, w in ((41, 4), (28, 3))),
@@ -238,14 +238,14 @@ def wooden_owl(fill: Fill) -> list[str]:
     ]  # fmt: skip
 
 
-def ceramic_owl(fill: Fill) -> list[str]:
+def ceramic_owl(paint: str, fill: Fill) -> list[str]:
     """A glazed owl: a wet shine over brushed feathers and a little painted flower."""
     brush = _shade(fill.base, 0.5)
     belly = "M-64,26 Q0,-2 64,26 Q82,82 46,104 Q0,114 -46,104 Q-82,82 -64,26 Z"
     strokes = " ".join(f"M{x - 8},{y} Q{x},{y + 13} {x + 8},{y}" for row, y in enumerate((38, 58, 78)) for x in range(-40 + 10 * (row % 2), 46, 20) if abs(x) > 16 or row != 1)
     petals = "".join(_circle(9 * math.sin(math.radians(72 * k)), 64 - 9 * math.cos(math.radians(72 * k)), 6, "#d9647a", 1.2) for k in range(5))
     return [
-        *_shaded(_OWL, fill.base, _LIGHT, 3.2),
+        *_shaded(_OWL, paint, _LIGHT, 3.2),
         _path(belly, _tint(fill.base, 0.6), 1.8, ' stroke-opacity=".5"'),
         _line(strokes, 3, "", brush),
         petals, _circle(0, 64, 5, "#f0c040", 1.2),
@@ -257,14 +257,14 @@ def ceramic_owl(fill: Fill) -> list[str]:
     ]  # fmt: skip
 
 
-def fob(fill: Fill, x: float = 0, half: float = 48, top: float = -84, foot: float = 92) -> list[str]:
+def fob(paint: str, fill: Fill, x: float = 0, half: float = 48, top: float = -84, foot: float = 92) -> list[str]:
     """A stitched leather fob, its strap folded through the ring and riveted."""
     d = f"M{x - half * 0.5:g},{top:g} L{x + half * 0.5:g},{top:g} Q{x + half:g},{top + 34:g} {x + half:g},{top + 70:g} L{x + half:g},{foot - 42:g} Q{x + half:g},{foot:g} {x:g},{foot:g} Q{x - half:g},{foot:g} {x - half:g},{foot - 42:g} L{x - half:g},{top + 70:g} Q{x - half:g},{top + 34:g} {x - half * 0.5:g},{top:g} Z"
     i = half - 8
     seam = f"M{x - i:g},{top + 74:g} L{x - i:g},{foot - 42:g} Q{x - i:g},{foot - 9:g} {x:g},{foot - 9:g} Q{x + i:g},{foot - 9:g} {x + i:g},{foot - 42:g} L{x + i:g},{top + 74:g}"
     thread = _tint(fill.base, 0.55)
     return [
-        *_shaded(d, fill.base, _LIGHT, 3),
+        *_shaded(d, paint, _LIGHT, 3),
         _line(f"M{x - half:g},{top + 62:g} Q{x:g},{top + 72:g} {x + half:g},{top + 62:g}", 2.2, ' stroke-opacity=".7"'),
         _line(seam, 2, f' class="stitch"{_STITCH}', thread),
         _dim(f"M{x - half * 0.5:g},{top:g} L{x + half * 0.5:g},{top:g} L{x + half * 0.6:g},{top + 14:g} L{x - half * 0.6:g},{top + 14:g} Z", 0.25),
@@ -318,33 +318,33 @@ def _drop(x: float, y: float, parts: list[str], scale: float = 1.0, cls: str = "
     return f'<g class="{cls}" transform="translate({x:g} {y:g}) scale({scale:g})">{"".join(parts)}</g>'
 
 
-def _hung(kind: str, fill: Fill, ring: str) -> list[str]:
+def _hung(kind: str, paint: str, fill: Fill, ring: str) -> list[str]:
     """The keyring itself: ring, chain, tab or cord, and its charm."""
     if kind == "fob":
-        return [*_split_ring(200, 108, 40, ring), _drop(200, 230, fob(fill, half=52, foot=94)), _circle(200, 170, 8, ring, 2), _circle(200, 170, 7, f"url(#{_METAL})")]
+        return [*_split_ring(200, 108, 40, ring), _drop(200, 230, fob(paint, fill, half=52, foot=94)), _circle(200, 170, 8, ring, 2), _circle(200, 170, 7, f"url(#{_METAL})")]
     if kind == "hare":
         tab = "M184,126 L216,126 L214,166 Q200,174 186,166 Z"
-        return [*_split_ring(200, 100, 32, ring), _drop(200, 248, hare(fill), 0.84), *_shaded(tab, "#7a4f2e", _LIGHT, 2.4), _line("M189,132 L190,162 M211,132 L210,162", 1.4, _STITCH, "#e8cfa8"), _circle(200, 158, 4.4, ring, 1.6)]
+        return [*_split_ring(200, 100, 32, ring), _drop(200, 248, hare(paint, fill), 0.84), *_shaded(tab, "#7a4f2e", _LIGHT, 2.4), _line("M189,132 L190,162 M211,132 L210,162", 1.4, _STITCH, "#e8cfa8"), _circle(200, 158, 4.4, ring, 1.6)]
     if kind == "bee":
-        return [*_split_ring(200, 102, 34, ring), *_chain(134, 166, ring), _drop(200, 236, bee(fill), 1.06)]
+        return [*_split_ring(200, 102, 34, ring), *_chain(134, 166, ring), _drop(200, 236, bee(paint, fill), 1.06)]
     metals = {"fox": fox, "hedgehog": hedgehog}[kind]
-    return [*_split_ring(200, 104, 32, ring), *_chain(134, 198 if kind == "fox" else 186, ring), _drop(200, 246, metals(fill), 1.12)]
+    return [*_split_ring(200, 104, 32, ring), *_chain(134, 198 if kind == "fox" else 186, ring), _drop(200, 246, metals(paint, fill), 1.12)]
 
 
 KINDS = ("fob", "fox", "hare", "bee", "hedgehog", "wooden owl", "owl")
 
 
-def keyring(fill: Fill, kind: str, ring: str) -> list[str]:
+def keyring(paint: str, fill: Fill, kind: str, ring: str) -> list[str]:
     """One keyring of :data:`KINDS`, in its box, on its card, or alone."""
     out = [_light(_LIGHT, 0.34, 0.28), metal(_METAL)]
     if kind in ("wooden owl", "owl"):
-        draw: Callable[[Fill], list[str]] = wooden_owl if kind == "wooden owl" else ceramic_owl
+        draw: Callable[[str, Fill], list[str]] = wooden_owl if kind == "wooden owl" else ceramic_owl
         cord = "#8a6a48" if kind == "wooden owl" else "#4b5563"
-        return [*out, _shadow(200, 354, 120), *_split_ring(200, 66, 32, STEEL), _drop(200, 229, draw(fill), 1.12), *_cord(97, 139, cord), _circle(200, 139, 7, "#2f2a26", 2)]
+        return [*out, _shadow(200, 354, 120), *_split_ring(200, 66, 32, STEEL), _drop(200, 229, draw(paint, fill), 1.12), *_cord(97, 139, cord), _circle(200, 139, 7, "#2f2a26", 2)]
     if kind in ("fox", "hedgehog"):
-        plain = _hung(kind, fill, STEEL if kind == "fox" else ring)
+        plain = _hung(kind, paint, fill, STEEL if kind == "fox" else ring)
         return [*out, *_card(plain, "#f3ecdd", "#b59a63")]
-    hung = _hung(kind, fill, ring if kind == "fob" else STEEL)
+    hung = _hung(kind, paint, fill, ring if kind == "fob" else STEEL)
     card, lining = {"fob": ("#8d6a48", "#f0e7d6"), "hare": ("#5d6b5f", "#efe9dc"), "bee": ("#2f4256", "#3d5671")}[kind]
     return [*out, *_gift_box(hung, card, lining, kind == "hare")]
 
@@ -368,7 +368,7 @@ def _trigger(x: float, y: float, color: str) -> list[str]:
     ]
 
 
-def _belt_loop(fill: Fill) -> list[str]:
+def _belt_loop(paint: str, fill: Fill) -> list[str]:
     """A wide strap folded over a belt and closed by a press stud."""
     strap = "M152,76 Q152,64 164,64 L236,64 Q248,64 248,76 L248,178 Q248,196 232,200 L168,200 Q152,196 152,178 Z"
     flap = "M152,76 Q152,64 164,64 L236,64 Q248,64 248,76 L248,142 Q246,160 200,172 Q154,160 152,142 Z"
@@ -376,7 +376,7 @@ def _belt_loop(fill: Fill) -> list[str]:
     return [
         *_shaded(strap, _shade(fill.base, 0.12), _LIGHT, 2.8),
         _dim("M152,142 Q154,160 200,172 Q246,160 248,142 L248,156 Q246,174 200,186 Q154,174 152,156 Z", 0.3),
-        *_shaded(flap, fill.base, _LIGHT, 2.8),
+        *_shaded(flap, paint, _LIGHT, 2.8),
         _dim("M153,76 Q153,65 164,65 L236,65 Q247,65 247,76 L247,80 L153,80 Z", 0.25),
         _line("M160,82 L160,140 Q164,152 200,162 Q236,152 240,140 L240,82", 2, f' class="stitch"{_STITCH}', thread),
         _highlight("M170,88 L170,136", 7, 0.3),
@@ -402,14 +402,14 @@ def _carabiner(color: str) -> list[str]:
 CLIPS = ("belt clip", "leather clip", "brass clip", "carabiner")
 
 
-def key_clip(fill: Fill, kind: str) -> list[str]:
+def key_clip(paint: str, fill: Fill, kind: str) -> list[str]:
     """One key clip of :data:`CLIPS` with its key ring, on the card it hangs on in a shop. Its
     leather, or its metal where it has none, is in the record's color."""
     leather = kind in ("belt clip", "leather clip")
     if kind == "belt clip":
-        parts = [*_belt_loop(fill), *_trigger(200, 196, STEEL), *_split_ring(200, 314, 19, STEEL)]
+        parts = [*_belt_loop(paint, fill), *_trigger(200, 196, STEEL), *_split_ring(200, 314, 19, STEEL)]
     elif kind == "leather clip":
-        tab = [*_trigger(200, 232, STEEL), _drop(200, 158, fob(fill, half=40, top=-76, foot=86), cls="tab"), *_split_ring(200, 84, 25, STEEL), _circle(200, 130, 8, STEEL, 2), _circle(200, 130, 7, f"url(#{_METAL})")]
+        tab = [*_trigger(200, 232, STEEL), _drop(200, 158, fob(paint, fill, half=40, top=-76, foot=86), cls="tab"), *_split_ring(200, 84, 25, STEEL), _circle(200, 130, 8, STEEL, 2), _circle(200, 130, 7, f"url(#{_METAL})")]
         parts = [f'<g transform="translate(14 20) scale(0.93)">{"".join(tab)}</g>']
     elif kind == "brass clip":
         big = f'<g transform="translate(200 62) scale(1.55) translate(-200 0)">{"".join(_trigger(200, 8, fill.base))}</g>'

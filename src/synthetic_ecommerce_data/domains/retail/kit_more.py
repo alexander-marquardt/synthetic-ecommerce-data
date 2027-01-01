@@ -66,7 +66,6 @@ GOLD = "#d6b56a"
 BRASS = "#c9a227"
 KRAFT = "#c9a77c"
 GREEN = "#5a8f4a"
-LINEN = "#f7f5ef"
 CASE = "#2f2f35"
 
 
@@ -239,7 +238,7 @@ def bodysuit(paint: str, fill: Fill, label: str | None, neckline: str = "square"
 
 def watch(paint: str, fill: Fill, label: str | None, strap: str = "mesh", dial: str = "slim") -> list[str]:
     """A wristwatch in the record's metal: its ``dial`` under glass, on a ``mesh`` or ``link`` strap (:mod:`kit_watches`)."""
-    return kit_watches.watch(fill, strap, dial)
+    return kit_watches.watch(paint, fill, strap, dial)
 
 
 def earrings(paint: str, fill: Fill, label: str | None, kind: str = "stud", stone: str | None = None) -> list[str]:
@@ -352,13 +351,13 @@ def wallet(paint: str, fill: Fill, label: str | None, pieces: str = "wallet+card
 def keyring(paint: str, fill: Fill, label: str | None, kind: str = "fob", ring: str = BRASS) -> list[str]:
     """A charm or a fob on a split ring, or a key clip: what ``kind`` names (:mod:`kit_keyrings`)."""
     if kind in kit_keyrings.CLIPS:
-        return kit_keyrings.key_clip(fill, kind)
-    return kit_keyrings.keyring(fill, kind, ring)
+        return kit_keyrings.key_clip(paint, fill, kind)
+    return kit_keyrings.keyring(paint, fill, kind, ring)
 
 
 def trophy(paint: str, fill: Fill, label: str | None, plinth: str = "#3b2a20") -> list[str]:
     """An engraved two-handled cup on a ``plinth`` of polished wood (:mod:`kit_watches`)."""
-    return kit_watches.cup(fill, plinth)
+    return kit_watches.cup(paint, fill, plinth)
 
 
 # --------------------------------------------------------------------------
@@ -367,12 +366,12 @@ def trophy(paint: str, fill: Fill, label: str | None, plinth: str = "#3b2a20") -
 
 def bed_frame(paint: str, fill: Fill, label: str | None, head: str = "shaker", size: str = "double", finish: str = "natural") -> list[str]:
     """A made bed seen from its foot: a ``head`` headboard in ``finish``, as wide as its ``size`` (:mod:`kit_beds`)."""
-    return kit_beds.bed(fill, head, size, finish)
+    return kit_beds.bed(paint, fill, head, size, finish)
 
 
 def mattress(paint: str, fill: Fill, label: str | None, depth: str = "25cm", size: str = "double", make: str = "pocket") -> list[str]:
     """A deep mattress, its ``depth`` to scale, quilted for its ``make`` and as wide as its ``size`` (:mod:`kit_beds`)."""
-    return kit_beds.slab(fill, depth, size, make)
+    return kit_beds.slab(paint, fill, depth, size, make)
 
 
 def chairbed(paint: str, fill: Fill, label: str | None) -> list[str]:
@@ -408,7 +407,7 @@ def chairbed(paint: str, fill: Fill, label: str | None) -> list[str]:
 
 def charging_pad(paint: str, fill: Fill, label: str | None, surface: str = "#3b3f46") -> list[str]:
     """A slim wireless charging pad: a metal rim round a soft ``surface``, and its cable (:mod:`kit_watches`)."""
-    return kit_watches.charger(fill, surface)
+    return kit_watches.charger(paint, fill, surface)
 
 
 register(

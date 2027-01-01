@@ -84,12 +84,12 @@ def _quilt(d: str, t: float) -> str:
 # --------------------------------------------------------------------------
 
 
-def _timber(fill: Fill, painted: bool) -> Callable[..., list[str]]:
+def _timber(paint: str, fill: Fill, painted: bool) -> Callable[..., list[str]]:
     """Draws one board of a wooden frame: its grain under a clear finish, none under paint."""
 
     def board(x0: float, x1: float, z0: float, z1: float, t: float = 0.0, seed: int = 0, upright: bool = False) -> list[str]:
         (ax, ay), (bx, by) = _at(x0, t, z1), _at(x1, t, z0)
-        out = [_path(_face(x0, x1, z0, z1, t), fill.base, 2.2)]
+        out = [_path(_face(x0, x1, z0, z1, t), paint, 2.2)]
         if not painted:
             lines = wood_finish.upright_grain if upright else wood_finish.grain
             out.append(lines(ax, ay, bx - ax, by - ay, fill.base, seed))
@@ -133,7 +133,7 @@ _NAPS = {
 }  # fmt: skip
 
 
-def _cloth(finish: str, fill: Fill) -> tuple[str, Callable[..., list[str]]]:
+def _cloth(finish: str, paint: str, fill: Fill) -> tuple[str, Callable[..., list[str]]]:
     """(the cloth's weave to define, what draws one padded piece in it)."""
     w, h, d, width, opacity = _NAPS.get(finish, _NAPS["weave"])
     thread = _shade(fill.base, 0.5) if finish != "velvet" else "#ffffff"
@@ -144,7 +144,7 @@ def _cloth(finish: str, fill: Fill) -> tuple[str, Callable[..., list[str]]]:
     )
 
     def padded(d: str) -> list[str]:
-        return [_path(d, fill.base, 2.6), f'<path d="{d}" fill="url(#{pid})"/>', f'<path d="{d}" fill="url(#{_LIGHT})"/>']
+        return [_path(d, paint, 2.6), f'<path d="{d}" fill="url(#{pid})"/>', f'<path d="{d}" fill="url(#{_LIGHT})"/>']
 
     return nap, padded
 
@@ -348,7 +348,7 @@ def _bedding(half: float, size: str, hem: float) -> list[str]:
     ]  # fmt: skip
 
 
-def bed(fill: Fill, head: str, size: str, finish: str) -> list[str]:
+def bed(paint: str, fill: Fill, head: str, size: str, finish: str) -> list[str]:
     """A made bed: its ``head`` headboard, its foot end in the same ``finish``, and white bedding."""
     if head not in HEADS:
         raise ValueError(f"unknown head {head!r}; one of {HEADS}")
@@ -357,12 +357,12 @@ def bed(fill: Fill, head: str, size: str, finish: str) -> list[str]:
     defs = [_light(_LIGHT, 0.3, 0.24)]
     hem = 44.0
     if head in ("shaker", "panel"):
-        board = _timber(fill, finish == "painted")
+        board = _timber(paint, fill, finish == "painted")
         ends = _wood_head(head, half, board, fill), _wood_foot(head, half, board, fill.base)
     elif head == "spindle":
-        ends = _bars(half, 1, 64, _HEAD_TOP - 10, 9, fill.base), _bars(half, 0, 22, 84, 9, fill.base)
+        ends = _bars(half, 1, 64, _HEAD_TOP - 10, 9, paint), _bars(half, 0, 22, 84, 9, paint)
     else:
-        nap, padded = _cloth(finish, fill)
+        nap, padded = _cloth(finish, paint, fill)
         defs.append(nap)
         ends = _soft_head(head, half, fill, padded), _soft_foot(head, half, fill, padded)
     under = _face(-half + 6, half - 6, 10, 60)
@@ -426,7 +426,7 @@ def _label(x: float, y: float, words: list[str]) -> list[str]:
     ]
 
 
-def slab(fill: Fill, depth: str, size: str, make: str) -> list[str]:
+def slab(paint: str, fill: Fill, depth: str, size: str, make: str) -> list[str]:
     """A mattress alone, its ``depth`` drawn to scale: a quilted top with its comfort layer sewn on,
     taped edges, and a border with handles, vents and a label. ``make`` says how it is quilted."""
     if make not in MAKES:
@@ -494,20 +494,20 @@ def slab(fill: Fill, depth: str, size: str, make: str) -> list[str]:
         _tape([(lx, by), (rx, by)], edge),
         "</g>",
         '<g data-part="comfort-layer">',
-        *_shaded(comfort, base, _LIGHT),
+        *_shaded(comfort, paint, _LIGHT),
         _quilt(f"M{lx + 4:.1f},{ly + layer / 2:.1f} L{rx - 4:.1f},{ly + layer / 2:.1f}", 1.4),
         _tape([(lx, border), (rx, border)], edge),
-        *_shaded(top, base, _LIGHT),
+        *_shaded(top, paint, _LIGHT),
         *quilt,
         "</g>",
         _tape([_lay(-half, end, z), (lx, ly), (rx, ry), _lay(half, end, z)], edge),
     ]  # fmt: skip
     if make == "rolled":
-        return [*out, *_curl(half, z, end, fill, edge)]
+        return [*out, *_curl(half, z, end, paint, fill, edge)]
     return [*out, _tape([_lay(-half, 1, z), _lay(half, 1, z)], edge)]
 
 
-def _curl(half: float, z: float, t: float, fill: Fill, edge: str) -> list[str]:
+def _curl(half: float, z: float, t: float, paint: str, fill: Fill, edge: str) -> list[str]:
     """The head end of a mattress sold rolled, still curled up as it opens."""
     (x0, y), (x1, _) = _lay(-half, t, z), _lay(half, t, z)
     r = 31.0
@@ -517,7 +517,7 @@ def _curl(half: float, z: float, t: float, fill: Fill, edge: str) -> list[str]:
     return [
         '<g class="roll">',
         _round("bed-roll", 0.4, 0.36).replace('x2="1" y2="0"', 'x2="0" y2="1"'),
-        _path(roll, fill.base, 2.6),
+        _path(roll, paint, 2.6),
         f'<path d="{roll}" fill="url(#bed-roll)"/>',
         _line(" ".join(f"M{x0 + (x1 - x0) * k / 8:.1f},{cy - r + 2:.1f} Q{x0 + (x1 - x0) * k / 8 - 8:.1f},{cy:.1f} {x0 + (x1 - x0) * k / 8:.1f},{cy + r - 2:.1f}" for k in range(1, 8)), 1.5, ' stroke-opacity=".45"', _shade(fill.base, 0.45)),
         _path(cap, _tint(fill.base, 0.4), 2.2),

@@ -145,7 +145,7 @@ def _params(title: str) -> dict[str, str]:
     """The drawing params of the first SKU of the one built template with this title."""
     found = [r for r in scale.templates() if r["title"] == title]
     assert found, title
-    return export.colorway_drawing(found[0], found[0]["skus"][0])["params"]
+    return dict(export.colorway_drawing(found[0], found[0]["skus"][0])["params"])
 
 
 def _svg(title: str) -> str:

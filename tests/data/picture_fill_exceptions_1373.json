@@ -330,6 +330,7 @@
     {"kit": "kit_household", "type": "Drying Racks", "shape": "clothes_airer", "area": 0.186, "test": "tests/test_tableware_fill_1208.py"},
     {"kit": "kit_lighting", "type": "Desk Lamp", "shape": "desk_lamp", "area": 0.4176, "test": "tests/test_lighting_decor_fill_1205.py"},
     {"kit": "kit_lighting", "type": "Floor Lamp", "shape": "floor_lamp", "area": 0.4168, "test": "tests/test_lighting_decor_fill_1205.py"},
+    {"kit": "kit_more", "type": "Bodysuit", "shape": "bodysuit", "area": 0.409, "test": "tests/test_bed_watch_fill_1192.py"},
     {"kit": "kit_outdoor_winter", "type": "Snowboard", "shape": "snowboard", "area": 0.3079, "test": "tests/test_fill_floor_1373.py"},
     {"kit": "kit_sports_lit", "type": "Badminton Set", "shape": "badminton_set", "area": 0.3316, "test": "tests/test_sports_fill_1202_helmets_camp.py"},
     {"kit": "kit_sports_lit", "type": "Swim Goggles", "shape": "swim_goggles", "area": 0.3982, "test": "tests/test_sports_fill_1202_helmets_camp.py"},

@@ -3,9 +3,9 @@
 
 Their shapes' params hold part of it (a bed's headboard, a watch's strap, a mattress's depth). The
 rest is in the words of the record: a bed's timber, metal or cloth, a mattress's make, a
-bodysuit's fabric, which charm hangs on a keyring and which clip holds the keys. A derived style
-keeps the title of the template it came from after its range, so it reads the same. :func:`params`
-adds them as the image is drawn (``export.drawing_spec``), with the SKU's bed size.
+bodysuit's fabric, which charm hangs on a keyring and which clip holds the keys.
+:func:`params` adds them as the image is drawn
+(``export.drawing_spec``), with the SKU's bed size.
 """
 
 from __future__ import annotations

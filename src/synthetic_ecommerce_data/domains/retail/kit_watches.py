@@ -59,12 +59,12 @@ def _hand(angle: float, length: float, wide: float, color: str) -> list[str]:
     return [_dim(at(3, 4), 0.22), _path(at(0, 0), color, 1.2)]
 
 
-def _strap(strap: str, fill: Fill, flip: bool) -> list[str]:
+def _strap(strap: str, paint: str, fill: Fill, flip: bool) -> list[str]:
     """One half of the strap, curving away from the case: a woven mesh, or brushed links between
     polished ones."""
     turn = _upside if flip else (lambda d: d)
     body = "M134,112 Q136,62 142,40 Q146,29 160,29 L234,29 Q248,29 252,40 Q258,62 260,112 Z"
-    out = [*_shaded(turn(body), fill.base, "watch-strap", 2.8)]
+    out = [*_shaded(turn(body), paint, "watch-strap", 2.8)]
     if strap == "mesh":
         rows = []
         for i, y in enumerate(range(36, 110, 5)):
@@ -80,13 +80,13 @@ def _strap(strap: str, fill: Fill, flip: bool) -> list[str]:
     else:
         for y0, y1 in ((36, 54), (54, 74), (74, 96), (96, 118)):
             lean = (y1 - 36) * 0.13
-            a, b, c, d = 145 - lean, 176 - lean * 0.3, 218 + lean * 0.3, 249 + lean
+            a, b, c, e = 145 - lean, 176 - lean * 0.3, 218 + lean * 0.3, 249 + lean
             out += [
                 _path(turn(f"M{a:.1f},{y0} L{b:.1f},{y0} L{b:.1f},{y1} L{a:.1f},{y1} Z"), _shade(fill.base, 0.08), 1.8, ' class="link"'),
-                _path(turn(f"M{c:.1f},{y0} L{d:.1f},{y0} L{d:.1f},{y1} L{c:.1f},{y1} Z"), _shade(fill.base, 0.08), 1.8, ' class="link"'),
+                _path(turn(f"M{c:.1f},{y0} L{e:.1f},{y0} L{e:.1f},{y1} L{c:.1f},{y1} Z"), _shade(fill.base, 0.08), 1.8, ' class="link"'),
                 _path(turn(f"M{b:.1f},{y0 - 4} L{c:.1f},{y0 - 4} L{c:.1f},{y1 - 4} L{b:.1f},{y1 - 4} Z"), _tint(fill.base, 0.25), 1.8, ' class="link"'),
-                _highlight(turn(f"M{a + 5:.1f},{y0 + 5} L{b - 4:.1f},{y0 + 5} M{b + 5:.1f},{y0 + 1} L{c - 5:.1f},{y0 + 1} M{c + 4:.1f},{y0 + 5} L{d - 5:.1f},{y0 + 5}"), 2.4, 0.7),
-                _dim(turn(f"M{a:.1f},{y1 - 5} L{d:.1f},{y1 - 5} L{d:.1f},{y1} L{a:.1f},{y1} Z"), 0.16),
+                _highlight(turn(f"M{a + 5:.1f},{y0 + 5} L{b - 4:.1f},{y0 + 5} M{b + 5:.1f},{y0 + 1} L{c - 5:.1f},{y0 + 1} M{c + 4:.1f},{y0 + 5} L{e - 5:.1f},{y0 + 5}"), 2.4, 0.7),
+                _dim(turn(f"M{a:.1f},{y1 - 5} L{e:.1f},{y1 - 5} L{e:.1f},{y1} L{a:.1f},{y1} Z"), 0.16),
             ]  # fmt: skip
     # the strap turns away from the eye at its end
     out.append(_dim(turn("M142,40 Q146,29 160,29 L234,29 Q248,29 252,40 L254,52 L140,52 Z"), 0.24))
@@ -142,7 +142,7 @@ def _dial(dial: str, r: float, fill: Fill) -> list[str]:
     return [*out, _disc(5.5, fill.base, 1.4)]
 
 
-def watch(fill: Fill, strap: str, dial: str) -> list[str]:
+def watch(paint: str, fill: Fill, strap: str, dial: str) -> list[str]:
     """A wristwatch: its strap, lugs, crown and polished case, and its ``dial`` under the glass."""
     if strap not in STRAPS:
         raise ValueError(f"unknown strap {strap!r}; one of {STRAPS}")
@@ -156,19 +156,19 @@ def watch(fill: Fill, strap: str, dial: str) -> list[str]:
         _round("watch-strap", 0.5, 0.36),
         metal("watch-metal"),
         _shadow(_CX, 358, 74),
-        *_strap(strap, fill, False),
-        *_strap(strap, fill, True),
+        *_strap(strap, paint, fill, False),
+        *_strap(strap, paint, fill, True),
     ]
     for d in (lug, _across(lug), _upside(lug), _upside(_across(lug))):
-        out += _shaded(d, base, "watch-metal", 2.6)
+        out += _shaded(d, paint, "watch-metal", 2.6)
     # the crown, and a diver's guards at each side of it
     crown = "M314,179 L332,179 Q338,179 338,185 L338,205 Q338,211 332,211 L314,211 Z"
     if dial == "diver":
         out += _shaded("M300,156 Q322,160 328,176 L314,180 L314,210 L328,214 Q322,230 300,234 Z", base, "watch-metal", 2.4)
     out += [
-        *_shaded(crown, base, "watch-metal", 2.4),
+        *_shaded(crown, paint, "watch-metal", 2.4),
         _line(" ".join(f"M320,{y} L337,{y}" for y in range(184, 210, 5)), 1.4, ' stroke-opacity=".7"'),
-        _disc(case, base, 3, cls=' class="case"'),
+        _disc(case, paint, 3, cls=' class="case"'),
         _disc(case - 1, "url(#watch-metal)"),
     ]
     if dial == "diver":
@@ -215,7 +215,7 @@ def _ellipse(rx: float, ry: float, cy: float, paint: str, width: float = 0, extr
     return f'<ellipse cx="186" cy="{cy:g}" rx="{rx:g}" ry="{ry:g}" fill="{paint}"{edge}{extra}/>'
 
 
-def charger(fill: Fill, surface: str) -> list[str]:
+def charger(paint: str, fill: Fill, surface: str) -> list[str]:
     """A slim charging pad from above: a turned metal rim in the record's color, a soft ``surface``
     with its charging mark, a status light, and the USB cable it comes with."""
     base = fill.base
@@ -234,9 +234,9 @@ def charger(fill: Fill, surface: str) -> list[str]:
         *_shaded("M238,326 L286,326 L286,350 L238,350 Z", "#f4f5f6", "pad-light", 2.2),
         _path("M214,330 L238,330 L238,346 L214,346 Z", "#c3c9cf", 2),
         _line("M221,334 L221,342 M228,334 L228,342", 2),
-        *_shaded(wall, base, "pad-wall", 3),
+        *_shaded(wall, paint, "pad-wall", 3),
         _line("M36,186 A150,126 0 0 0 336,186", 1.4, ' stroke-opacity=".45"'),
-        _ellipse(150, 126, 170, base, 3, ' class="rim"'),
+        _ellipse(150, 126, 170, paint, 3, ' class="rim"'),
         _ellipse(149, 125, 170, "url(#pad-metal)"),
         _ellipse(123, 102, 169, _shade(base, 0.35), 1.6),
         _ellipse(119, 99, 168, surface, 1.6, ' class="surface"'),
@@ -271,7 +271,7 @@ def _laurel(cx: float, cy: float, r: float, color: str) -> str:
     return f'<path class="engraving" d="{" ".join(leaves)}" fill="{color}" fill-opacity=".5" stroke="{color}" stroke-width="1.2"/>'
 
 
-def cup(fill: Fill, plinth: str) -> list[str]:
+def cup(paint: str, fill: Fill, plinth: str) -> list[str]:
     """A broad trophy cup with two scrolled handles, a wreath and a message engraved on it, on a
     ``plinth`` of polished wood with an engraved plate."""
     base = fill.base
@@ -290,11 +290,11 @@ def cup(fill: Fill, plinth: str) -> list[str]:
         _shadow(200, 358, 128),
     ]
     for d, lit in ((handle, "M92,77 Q44,62 38,104 Q38,130 50,150"), (_mirror(handle), "M310,78 Q346,68 356,98 Q360,126 346,146")):
-        out += [_path(d, base, 2.6, ' class="handle"'), f'<path d="{d}" fill="url(#cup-metal)"/>', _highlight(lit, 4, 0.85)]
+        out += [_path(d, paint, 2.6, ' class="handle"'), f'<path d="{d}" fill="url(#cup-metal)"/>', _highlight(lit, 4, 0.85)]
     out += [
-        *_shaded(stem, base, "cup-round", 2.8),
+        *_shaded(stem, paint, "cup-round", 2.8),
         '<ellipse cx="200" cy="219" rx="25" ry="7" fill="' + base + f'" stroke="{INK}" stroke-width="2.2"/>',
-        *_shaded(bowl, base, "cup-round", 3),
+        *_shaded(bowl, paint, "cup-round", 3),
         _dim("M132,190 Q160,212 182,218 L218,218 Q240,212 268,190 Q240,202 200,202 Q160,202 132,190 Z", 0.2),
         _lit("M110,68 Q110,142 142,178 Q158,188 160,188 Q130,142 132,68 Z", 0.34),
         _highlight("M284,72 Q286,132 262,168", 4, 0.5),
