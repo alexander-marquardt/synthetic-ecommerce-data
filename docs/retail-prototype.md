@@ -373,7 +373,9 @@ one drawing per style, except the pizza: its `flavor` (the toppings) and
 `pack_size` (the inches, so the diameter) are per-SKU drawing params, so a pizza
 style draws one picture per flavour and size (`tests/test_pizza_drawn_604.py`;
 the before and after is `docs/images/pizza-drawn-604.svg`). A pack's label is the
-title's product noun (`grocery.pack_label`), and its panel also carries the range
+title's product noun (`grocery.pack_label`), led by the word that makes the food a different
+product ("Gluten Free Penne", `pack_words.DIET_WORDS`; the before and after is
+`docs/images/diet-words-1659.png`), and its panel also carries the range
 name and a band of the style's flavor colors (`kit._panel` reads them from the
 drawing's `line` and `chips` params). On a round container (`tin`, `bottle`, `jar`, and the
 lidded `tub`) the label wraps round it: its top and bottom edges are arcs of the container's rim

@@ -65,6 +65,7 @@ from synthetic_ecommerce_data.domains.retail import (
     kit_snacks,  # noqa: E402,F401 -- registers snack_bag (gen#1515)
     kit_soft_drinks,  # noqa: E402,F401 -- registers soft_drink (gen#1127)
     line_grammar,
+    pack_words,
     range_ownership,
 )
 from synthetic_ecommerce_data.domains.retail.departments import (
@@ -424,13 +425,15 @@ def pack_label(title: str, head: str) -> str:
     """The word a pack carries: the title's product noun phrase after the range name, cut where
     the phrase ends, its last two words when they fit :data:`LABEL_CHARS` ("Cereal Bars", "Tikka
     Masala"). It ends in the title's product noun, never a category fragment, and never starts
-    on a modifier: "Gluten Free Penne" is "Penne", "Chocolate Selection" stays whole."""
-    words = _CUT.split(title.removeprefix(head).strip())[0].split()
+    on a modifier ("Free Penne"); "Chocolate Selection" stays whole. A word that makes the food a
+    different product is kept in front: "Gluten Free Penne" (:func:`pack_words.kept`, gen#1659)."""
+    phrase = _CUT.split(title.removeprefix(head).strip())[0]
+    words = phrase.split()
     label = words[-1]
     if len(words) > 1 and words[-2] not in {"&", "and"} | DANGLING:
         two = f"{words[-2]} {label}"
         label = two if len(two) <= LABEL_CHARS or two in WHOLE else label
-    return label
+    return pack_words.kept(phrase, label)
 
 
 def _drawing(

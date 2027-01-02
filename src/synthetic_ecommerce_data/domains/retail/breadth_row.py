@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from synthetic_ecommerce_data.domains.retail import brand_owners
+from synthetic_ecommerce_data.domains.retail import brand_owners, pack_words
 from synthetic_ecommerce_data.domains.retail.departments import (
     check as check_departments,
 )
@@ -113,6 +113,9 @@ class Row:
         h = zlib.crc32(self.code.encode())
         skus = self.skus()
         swatches = {c[0]: swatch(c) for c in self.colors}
+        label = self.label
+        if label and self.path[0] == "Food & Drink":  # as a grocery pack's (gen#1659)
+            label = pack_words.kept(self.title, label)
         return product(
             f"BRD-{self.code}", skus, swatches,
             title=self.title, brand=self.brand, brand_owner=brand_owners.owner(self.brand),
@@ -120,7 +123,7 @@ class Row:
             category_path=list(self.path), category_leaf=self.path[-1],
             description=self.description,
             attributes=[attr(*a) for a in self.attrs],
-            drawing=drawing(self.shape, self.colors[0], self.label, **dict(self.params)),
+            drawing=drawing(self.shape, self.colors[0], label, **dict(self.params)),
             collections=[], currency="GBP", audience=self.audience,
             sold_last_5_days=5 + h % 90, rating=round(3.8 + (h >> 8) % 11 / 10, 1),
             review_count=3 + (h >> 16) % 400,

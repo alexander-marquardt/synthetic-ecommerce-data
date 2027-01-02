@@ -407,7 +407,7 @@ def test_a_product_states_the_union_of_its_skus_allergens_and_the_common_diet() 
 
 
 def test_no_label_starts_on_a_dangling_modifier_and_each_names_its_product() -> None:
-    """ "Gluten Free Penne" draws "Penne", not "Free Penne"; a chocolate box is not "Selection"."""
+    """ "Gluten Free Penne" keeps its first word, never "Free Penne"; no box is just "Selection"."""
     built = grocery.build(grocery.TARGET)
     labels = {(r["title"], r["drawing"]["label"]) for r in built}
     assert labels
@@ -420,9 +420,9 @@ def test_no_label_starts_on_a_dangling_modifier_and_each_names_its_product() -> 
     milk = [t for t, name in named.items() if name.endswith("Lactose Free Milk")]
     box = [t for t, name in named.items() if name.endswith("Chocolate Selection")]
     assert penne and milk and box
-    assert {by_title[t] for t in penne} == {"Penne"}
-    assert {by_title[t] for t in milk} == {"Milk"}
-    assert {by_title[t] for t in box} == {"Chocolate Selection"}
+    assert {by_title[t] for t in penne} == {"Gluten Free Penne"}
+    assert {by_title[t] for t in milk} == {"Lactose Free Milk"}
+    assert {by_title[t] for t in box} == {"Chocolate Selection", "Vegan Chocolate Selection"}
     for title, label in labels:  # the label's last word is a word of the title: its noun
         assert label.split()[-1].lower() in title.lower(), (title, label)
 
