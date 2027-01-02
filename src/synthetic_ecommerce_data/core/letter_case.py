@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
+from functools import lru_cache
 from typing import Any
 
 #: The exception list: words that keep their capital in a sentence-case name. Each is a
@@ -57,6 +58,7 @@ def _keeps_capitals(part: str) -> bool:
     return any(ch.isupper() for ch in part[1:])  # ``GrapePhone``
 
 
+@lru_cache(maxsize=1 << 14)  # a build asks 900,000 times for a few thousand names (#790)
 def sentence_case(name: str) -> str:
     """``name`` in sentence case under the exception list (see the module docstring)."""
     opened = False

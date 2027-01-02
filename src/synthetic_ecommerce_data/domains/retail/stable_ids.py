@@ -38,10 +38,13 @@ class IdCollision(ValueError):
     """Two products, or two SKUs, were given one id."""
 
 
+#: ``json.dumps`` with these options makes an encoder a call; a templates() makes 600,000 (#790).
+_encode = json.JSONEncoder(sort_keys=True, default=str, separators=(",", ":")).encode
+
+
 def digest(*parts: Any) -> str:
     """A stable hex digest of ``parts`` (the same on every run and machine)."""
-    text = json.dumps(parts, sort_keys=True, default=str, separators=(",", ":"))
-    return hashlib.sha256(text.encode()).hexdigest()
+    return hashlib.sha256(_encode(parts).encode()).hexdigest()
 
 
 def number(*parts: Any) -> int:

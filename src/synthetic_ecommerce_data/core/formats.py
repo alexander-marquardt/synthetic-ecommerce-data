@@ -49,6 +49,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import lru_cache
 
 MM_PER_INCH = 25.4
 
@@ -167,6 +168,7 @@ def format_length(inches: float, style: LengthStyle) -> str:
     raise UnpublishableMagnitude(f"unknown magnitude shape {style.shape!r}")
 
 
+@lru_cache(maxsize=1 << 16)  # a build writes the same few thousand lengths 450,000 times (#790)
 def format_length_best(inches: float, style: LengthStyle) -> str:
     """Write ``inches`` in ``style``, falling back along shapes that stay exact.
 

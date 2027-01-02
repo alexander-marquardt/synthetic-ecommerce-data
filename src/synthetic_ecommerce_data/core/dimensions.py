@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 
 MM_PER_INCH = 25.4
 
@@ -116,6 +117,12 @@ def parse_length(value: str) -> Length:
     """Read a published length such as ``3/8"``, ``1-3/8"``, ``6 mm``, ``0.411 in``."""
     if not isinstance(value, str):
         raise DimensionParseError(f"expected a catalog string, got {type(value).__name__}")
+    return _parse_length(value)
+
+
+@lru_cache(maxsize=1 << 16)
+def _parse_length(value: str) -> Length:
+    """:func:`parse_length` of a string, read once per spelling (#790)."""
     original = value
     text = value.strip()
     if not text:

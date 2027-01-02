@@ -30,9 +30,9 @@ FILE_BUDGET_SECONDS = 180.0
 REASONS = {
     "tests/test_merge_pr.py": (
         "965 s: each case clones the repository and runs scripts/merge_pr.sh, which gen_train "
-        "still calls for a conflicted PR; a worker's store of builds replays a build whose inputs "
-        "it already built (#790). Selected only by a change to the merge path (#1037) and split "
-        "over every shard (SPLIT_FILES)."
+        "still calls for a conflicted PR; a store the run's workers share replays a build whose "
+        "inputs one of them already built (#790). Selected only by a change to the merge path "
+        "(#1037) and split over every shard (SPLIT_FILES)."
     ),
     "tests/test_lowerbody_fill_1189.py": (
         "380 s, timed on the agent VM: it draws and measures each distinct picture of 23,400 "

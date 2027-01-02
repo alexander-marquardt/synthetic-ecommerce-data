@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import collections
 import re
+from functools import lru_cache
 
 from synthetic_ecommerce_data.core.standard import words
 from synthetic_ecommerce_data.domains.retail import line_grammar
@@ -134,11 +135,17 @@ def _line(rec: dict) -> str | None:
     return next((str(a["value"]) for a in rec["attributes"] if a["key"] == "line"), None)
 
 
+@lru_cache(maxsize=1 << 14)  # more names than re's own cache of 512 holds (#790)
+def _name_pattern(name: str) -> re.Pattern[str]:
+    """``name`` as a whole word, with the space after it."""
+    return re.compile(rf"\b{re.escape(name)}\b ?")
+
+
 def clone_key(rec: dict) -> tuple:
     """Leaf, brand, attributes and title, the range name taken out of both."""
     title, name = rec["title"], _line(rec)
     if name:
-        title = re.sub(rf"\b{re.escape(name)}\b ?", "", title)
+        title = _name_pattern(name).sub("", title)
     if line_grammar.family(rec):  # a brand-led model is its plain twin (gen#662)
         title = re.sub(rf"^(Kids' )?{re.escape(rec['brand'])} ", r"\1", title)
     attrs = tuple(
@@ -192,15 +199,21 @@ def _sku_values(rec: dict, skus: list[dict], swaps: dict[str, dict[str, str]]) -
                 rec[text] = _swap(rec[text], part, kept[0])
 
 
+@lru_cache(maxsize=1 << 14)  # more words than re's own cache of 512 holds (#790)
+def _swap_pattern(old: str) -> re.Pattern[str]:
+    """What :func:`_swap` reads as ``old``: an article before it, and the word."""
+    body = re.sub(r"(?<![A-Za-z])and(?![A-Za-z])", r"\\&", re.escape(old))
+    body = body.replace(r"\&", "(?:&|and)").replace(r"\-", r"[\s-]").replace(r"\ ", r"[\s-]+")
+    pattern = r"(?:(?<![A-Za-z0-9])([Aa]n?) )?(?<![A-Za-z0-9])(" + body + r")(?![A-Za-z0-9])"
+    return re.compile(pattern, re.IGNORECASE)
+
+
 def _swap(text: str, old: str, new: str) -> str:
     """``old`` -> ``new`` as a whole word in any case, each occurrence keeping its case
     and an "a"/"an" before it agreeing with ``new`` (:func:`_article`):
     lower stays lower, a capital first letter stays capital, otherwise ``new`` as given.
     Its words match across a space or a hyphen, and ``&`` and "and" match each other, so
     "Hook & Loop" rewrites "hook and loop"."""
-    body = re.sub(r"(?<![A-Za-z])and(?![A-Za-z])", r"\\&", re.escape(old))
-    body = body.replace(r"\&", "(?:&|and)").replace(r"\-", r"[\s-]").replace(r"\ ", r"[\s-]+")
-    pattern = r"(?:(?<![A-Za-z0-9])([Aa]n?) )?(?<![A-Za-z0-9])(" + body + r")(?![A-Za-z0-9])"
 
     def cased(m: re.Match[str]) -> str:
         article, hit = m.group(1), m.group(2)
@@ -216,7 +229,7 @@ def _swap(text: str, old: str, new: str) -> str:
         fixed = _article(word)
         return f"{fixed.capitalize() if article[0].isupper() else fixed} {word}"
 
-    return re.sub(pattern, cased, text, flags=re.IGNORECASE)
+    return _swap_pattern(old).sub(cased, text)
 
 
 def _title(tpl: dict, name: str) -> str:

@@ -271,6 +271,7 @@ def complete(tpls: list[dict], skip: frozenset[str] = frozenset()) -> list[dict]
     product_id is in ``skip`` (a text-match decoy, whose color field is its one true color)
     never takes a color, whatever its text names."""
     by_id = {r["product_id"]: r for r in tpls}
+    styles_of = groups(tpls)  # once, not once per group that lacks a color (#790)
     for (ptype, aud), lacks in missing(tpls).items():
         # A printed drawing takes no solid fill, so it never gets a color. Of the rest, the
         # best tier (no per-SKU material, text names no main color or color of its own)
@@ -278,7 +279,7 @@ def complete(tpls: list[dict], skip: frozenset[str] = frozenset()) -> list[dict]
         # that color itself, or the text-agrees gate reads the word as naming a value the
         # style lacks once the type offers it.
         styles = sorted(
-            (r for r in groups(tpls)[(ptype, aud)]
+            (r for r in styles_of[(ptype, aud)]
              if not _printed(r) and r["product_id"] not in skip),
             key=lambda r: r["product_id"],
         )

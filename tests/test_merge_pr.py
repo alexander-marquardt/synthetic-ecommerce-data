@@ -13,7 +13,7 @@ go first on ``PATH``:
   is how a case makes something change mid-run. With ``FAKE_UV_DNS_DOWN`` it
   also plays a network whose lookups fail: a build that is not offline
   (``UV_OFFLINE=1``) stops on the error uv printed when that happened (#178).
-  Its ``ecom-generate build`` goes through the worker's store of builds
+  Its ``ecom-generate build`` goes through the run's store of builds
   (``FAKE_UV_BUILD_STORE``, :mod:`merge_pr_build_store`): a tree whose
   ``src/``, ``pyproject.toml`` and ``uv.lock`` a green build already read gets
   that build's files and output, byte for byte, and any other tree, or a build
@@ -173,7 +173,7 @@ MSG
     touch "$FAKE_GH_LOG.skipped"
     exit 0
   fi
-  # The worker's store of builds (#790, tests/merge_pr_build_store.py): a tree whose inputs a
+  # The run's store of builds (#790, tests/merge_pr_build_store.py): a tree whose inputs a
   # green build already read gets what it wrote and printed; any other runs the real one.
   if [ -n "${FAKE_UV_BUILD_STORE:-}" ] && [[ " $* " == *" ecom-generate build "* ]]; then
     exec "$FAKE_UV_PYTHON" -I "$FAKE_UV_BUILD_STORE_PY" "$FAKE_UV_BUILD_STORE" "$REAL_UV" "$@"
@@ -305,6 +305,12 @@ def _seed(base: Path) -> Path:
     return seed
 
 
+def _run_temp(factory: pytest.TempPathFactory) -> Path:
+    """The run's basetemp: an xdist worker's own is a directory of it."""
+    base = factory.getbasetemp()
+    return base.parent if "PYTEST_XDIST_WORKER" in os.environ else base
+
+
 @pytest.fixture
 def world(tmp_path: Path, tmp_path_factory: pytest.TempPathFactory) -> dict:
     env = {**os.environ, **_IDENTITY}
@@ -333,8 +339,8 @@ def world(tmp_path: Path, tmp_path_factory: pytest.TempPathFactory) -> dict:
         REAL_UV=str(shutil.which("uv")),
         FAKE_UV_PYTHON=sys.executable,
         FAKE_UV_BUILD_STORE_PY=str(Path(__file__).resolve().parent / "merge_pr_build_store.py"),
-        # One store a worker: its basetemp, as the seed (#790).
-        FAKE_UV_BUILD_STORE=str(tmp_path_factory.getbasetemp() / "merge-pr-builds"),
+        # One store a run, which its workers share (#790).
+        FAKE_UV_BUILD_STORE=str(_run_temp(tmp_path_factory) / "merge-pr-builds"),
         PATH=f"{bin_dir}{os.pathsep}{env['PATH']}",
         FAKE_ORIGIN=str(origin),
         FAKE_GH_LOG=str(tmp_path / "gh.log"),
@@ -933,8 +939,9 @@ def _add_a_type(world: dict, branch: str, key: str, label: str, tuple_name: str)
     assert opening in text
     table.write_text(text.replace(opening, f'{opening}    "{key}",\n'))
     built = subprocess.run(
-        ["uv", "run", "--locked", "ecom-generate", "build", "--out", "golden-catalog"],
-        cwd=checkout,
+        # The script's own words, so its rebuild of this same tree is a hit in the store (#790).
+        ["uv", "run", "-q", "--locked", "--directory", str(checkout),
+         "ecom-generate", "build", "--out", "golden-catalog"],  # fmt: skip
         env=world["env"],
         capture_output=True,
         text=True,

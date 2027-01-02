@@ -16,6 +16,7 @@ fail ``tests/test_retail_color_words.py``. Standard library only.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 #: The words a color value is made of. A value is valid when every word is one of these
 #: (a shade code such as ``2N`` is no color: ``shades.SHADE_CODE``).
@@ -120,6 +121,7 @@ _WASH = re.compile(r"\b((?:Light|Mid|Bleach|Grey) Wash|Rinse|Washed)\b")
 DENIM_BASE = "Blue"
 
 
+@lru_cache(maxsize=1 << 14)  # a scale build asks 18,000,000 times for a few hundred shades (#790)
 def split(name: str) -> tuple[str, str | None]:
     """An authored shade -> (plain color, pattern or None).
 
