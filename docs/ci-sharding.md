@@ -297,6 +297,12 @@ at 97aafbac, by the weights, 2 of the 12 shards run three workers before and aft
 shard holds 481 s of seconds over workers after and 480 s before. With the rule and not the deal it is
 600 s.
 
+A change-scoped run pays more, since its few shards are full and have less room to sort. Replayed over
+main's last 30 merges with the 12 runs' test times, the shard counts stay the same, 52 of 570 sessions
+run three workers before and 12 after (21 of the 25 runs that had a three-worker shard lose it), the
+slowest shard ends 28 s later on average (496 to 525 s) and a run takes 2.5 more runner-minutes (3.8%).
+To win it back, lower what the modules with the highest residue leave.
+
 The residue table came from the artifacts of those 12 runs and has 696 files. The 114 files with no
 recorded peak got one from the same artifacts; a recorded peak was left as it was. A whole rewrite
 read 11 recorded modules at 1,501 to 2,217 MB for the first time, but each of them run alone peaks at
