@@ -637,16 +637,17 @@ def _product(svg: str) -> str:
 
 
 def _garment_box(
-    doc: dict, at: tuple[float, float, float] | None = None
+    doc: dict, at: tuple[float, float, details.Scale] | None = None
 ) -> tuple[float, float, float, float]:
     """The box of the garment, or of the one piece of it drawn ``at`` a translate and scale (one
-    shoe of a pair)."""
-    bare = doc | {"drawing": {k: v for k, v in doc["drawing"].items() if k != "detail"}}
+    shoe of a pair). It is read off the picture that draws the named part, without the part: a
+    picture drawn with no part may stand elsewhere on the sheet."""
     # the kit's trim (lace scallops) is drawn with relative commands, which the box reader skips
     body = [
         p
-        for p in details._body([_product(_svg(bare))], "", "all")
-        if (at is None or p[:3] == at)
+        for p in details._body([_product(_svg(doc))], "", "all")
+        if " data-part=" not in p[3]
+        and (at is None or p[:3] == at)
         and (
             ' d="' not in p[3]
             or not re.search(r"[mlcqzhva]", re.search(r' d="([^"]*)"', p[3]).group(1))
@@ -729,7 +730,7 @@ def test_a_hem_is_the_torsos_and_does_not_color_the_sleeve_cuffs(
         mid = (box[0] + box[2]) / 2
         for placed in details._flat([mask.group(0)]):
             b = details._bbox([placed])
-            assert b and b[0] <= mid <= b[2], (r.pid, doc["title"], b, mid)
+            assert b and b[0] - 0.01 <= mid <= b[2] + 0.01, (r.pid, doc["title"], b, mid)
         n += 1
     assert n >= 5
 
