@@ -7,6 +7,7 @@ import zlib
 
 import pytest
 
+import changed_first
 import ci_shard_split
 import per_test_timeout
 import templates_memo
@@ -22,6 +23,7 @@ def pytest_configure(config):
     in the environment before it starts the xdist workers, so ``retail_figures.figures()`` measures
     once for the run, not once per worker. A worker inherits the name and never makes its own.
     """
+    config.pluginmanager.register(changed_first, "changed_first")
     config.pluginmanager.register(ci_shard_split, "ci_shard_split")
     config.pluginmanager.register(worker_peak, "worker_peak")
     if not config.pluginmanager.is_registered(type_reads):  # a test of it loads it first (#1035)

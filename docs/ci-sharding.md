@@ -53,6 +53,10 @@ at 8, 12, 13 and 24 workers the run ends within a tenth of perfect balance and u
 alphabetical order plus one default unit (with few workers alphabetical order is near balance
 too, and the difference is how the units round). `--shard` stays alphabetical.
 
+That replay takes the queue in the listed order, and the real queue is not in it: xdist sorts its
+groups by their number of tests, most first (`--loadscope-reorder`, on by default), and the listed
+order only breaks ties. So moving a file in the plan does not move it in a run (#1331, below).
+
 ## A pull request runs the tests its change reaches (#495)
 
 The runner cap is about 20 concurrent jobs and one full run of this workflow is 22 jobs, about
@@ -704,7 +708,45 @@ pytest run ended. Run 47147900446: `tests (1)` red at 11.9 min, its siblings can
   module-peak and residue reports stop there. The refresh commands above read green runs, and a
   green run has no failure to stop at, so it runs whole.
 - `tests/test_ci_maxfail_1331.py` pins the option, the event it is added on and the skipped
-  session. Running a pull request's changed test files first in their shard is #1331's next slice.
+  session.
+
+### A pull request's changed test files run first (#1331)
+
+A test the pull request itself broke ran wherever xdist's queue put it. On a `pull_request` run
+the `test-plan` job also writes the test files the range changed or added
+(`scripts/ci_select.py --changed-tests`) to `changed-tests.txt` in the `test-plans` artifact. The
+Tests step names that file in `CHANGED_TESTS_FIRST`, and `tests/changed_first.py` moves those
+files' groups to the front of xdist's queue.
+
+- The plan is untouched: a shard holds the files it held, each test runs once, and the other groups
+  keep their order. A push, a dispatched run and a local run have no list and keep xdist's order.
+- A changed file that reads a shared build runs first in the second session, so a shard never waits
+  for the builds before its other files. Such a file cannot be red before the first session ends.
+- Each shard puts its own changed files first. The first red one ends its leg, and `fail-fast`
+  cancels the others.
+- The memory bound counts any two modules of a shard as meeting (`concurrent_peak`), so it holds
+  in every order.
+
+**The replay.** xdist's queue, replayed over the junit reports of 24 green pull request runs to
+2027-01-02 (54 changed test files), gives the time from a shard's start to the end of a changed
+file, the latest its failure can show:
+
+| The changed file | Files | Before | Changed first | Before, slowest | Changed first, slowest |
+| --- | --- | --- | --- | --- | --- |
+| reads no shared build | 44 | 2.1 min (median) | 0.9 min | 5.9 min | 2.0 min |
+| reads one | 10 | 6.4 min (median) | 5.4 min | 8.7 min | 7.3 min |
+
+A failure at that moment would cost under a third of the green run's `tests` runner minutes for 39
+of the 44 files that read no build (27 before), and for 1 of the 10 that read one (1 before). By the
+recorded module peaks, the most that ran at the same time in the 51 sessions with a changed file
+was 4,446 MB in both orders, against the bound of 4,944; it rose in 3 sessions (at most to 4,067)
+and fell in 5.
+
+**What it does not reach.** The 66 red `tests` jobs of the 500 pull request runs to the same date
+did not fail in a file their pull request had changed, not one: 65 failed in a test file it had
+not touched (`test_empty_iterable_asserts_1442.py` 13, `test_motifs.py` 8), and one names no failed
+test. Those keep their time. `tests/test_changed_first_1331.py` pins the order on a
+real xdist run, the list and the workflow's two steps.
 
 ## The metric: `gen-merge-minutes`
 
