@@ -33,8 +33,10 @@ and it checks that each slogan is printed as text on the drawing.
 
 ## The drawings
 
-`kit_gifts.gift_mug` draws a shaded body with a ground shadow, coffee in the cup, stoneware specks
-and a foot ring. A gift mug prints its slogan as text on a panel (the row's `slogan` param), so
-the words can be read. Every mug row of the spec, in the six SKU colors in turn:
+`gift_mug` draws a glazed body with a ground shadow and an empty, glazed inside: glossy ceramic,
+speckled stoneware on a bare clay foot, or enamel with a steel rim. A gift mug prints its slogan as
+text on the glaze (the row's `slogan` param), white on a dark mug and dark on a light one, so the
+words can be read. gen#1194 redrew it ([before and after](textured-looks-1559.md)). Every mug row
+of the spec as gen#1522 drew it, in the six SKU colors in turn:
 
 ![The gift_mug rows after gen#1522](../images/gift-mugs-1522.svg)
