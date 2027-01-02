@@ -177,6 +177,9 @@ Bottled water, iced tea, energy drinks, kombucha and flavored milk, the next gro
 Eggs, cream, pastries, bagels, flatbreads, prepared salads and burgers, the third group (#1517):
 [retail-prototype/bakery-chilled-gaps-1517.md](retail-prototype/bakery-chilled-gaps-1517.md).
 
+Crackers, tortilla chips, dried fruit, jerky, protein bars and protein powder (#1517):
+[retail-prototype/snack-gaps-1517.md](retail-prototype/snack-gaps-1517.md).
+
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short
 of its budget. The tier adds range names (`grocery_rows.TIER_LINES`) and new invented brands per
@@ -355,11 +358,13 @@ kites, marble runs, water guns, trading card products, ride-on toys, glue guns, 
 kitchen scales, dolls, wooden toys and remote-control vehicles
 ([toys-fill-1209](retail-prototype/toys-fill-1209.md)), board games, jigsaws, card games, role play
 toys and gift cards, which are also lit and shaded
-([games-1548](retail-prototype/games-1548.md)), and
+([games-1548](retail-prototype/games-1548.md)), learning toys and craft kits
+([learning-crafts-1548](retail-prototype/learning-crafts-1548.md)), and
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
 devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges,
 phones, computers, screens, cables, chargers and their accessories
-([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)), and clocks, artificial
+([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)), tablets, drawn with a live screen
+([tablets-1549](retail-prototype/tablets-1549.md)), and clocks, artificial
 flowers, decorative trays, door stops, floor lamps, desk lamps, ceiling lights and wall lights, lit
 and shaded ([lighting-decor-fill-1205](retail-prototype/lighting-decor-fill-1205.md)). A type of any kit, a new one
 included, fills half its product area or is a listed exception
