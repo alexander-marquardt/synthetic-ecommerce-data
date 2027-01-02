@@ -104,3 +104,25 @@ def test_a_noun_two_topics_map_differently_raises_and_names_both(
     monkeypatch.syspath_prepend(str(tmp_path))
     with pytest.raises(ValueError, match=r"'cup': a says 'Cups', b says 'Mugs'"):
         decoy_true_nodes._load(folder, "planted_conflict")
+
+
+#: The page of the picture-fill sweep, and the issues whose redraws it once told in one paragraph
+#: that every redraw PR edited (gen#1348).
+FILL_DOC = ROOT / "docs" / "retail-prototype" / "picture-fill-1129.md"
+FILL_ISSUES = (1189, 1190, 1201, 1205, 1207, 1208, 1209, 1210, 1211, 1212, 1213, 1214, 1215, 1372)
+
+
+def test_the_picture_fill_page_tells_no_redraw_and_links_no_page_of_one() -> None:
+    text = FILL_DOC.read_text(encoding="utf-8")
+    told = re.findall(r"^.*(?:\bis redrawn\b|\bRow \d+(?:'s| is)).*$", text, re.M)
+    told += re.findall(r"\]\([a-z-]+-\d+\.md[^)]*\)", text)
+    assert [line[:120] for line in told] == [], "put it in docs/retail-prototype/<slice>-<issue>.md"
+    assert "](../retail-prototype/)" in text
+
+
+@pytest.mark.parametrize("issue", FILL_ISSUES)
+def test_each_redraw_is_told_in_a_page_of_its_own_issue(issue: int) -> None:
+    pages = [p.read_text(encoding="utf-8") for p in FILL_DOC.parent.glob(f"*-{issue}.md")]
+    assert any("(picture-fill-1129.md#the-redraw-order)" in page for page in pages), (
+        f"docs/retail-prototype/<slice>-{issue}.md"
+    )
