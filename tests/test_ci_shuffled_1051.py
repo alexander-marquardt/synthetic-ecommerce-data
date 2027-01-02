@@ -103,7 +103,15 @@ def _job() -> dict:
     return jobs["shuffled"]
 
 
-def _run(tmp_path: Path, *, installed: bool, last: str = "", rc: int = 0, log: Path | None = None):
+#: What GitHub sets on each kind of machine; a local run (merge_pr.sh --local-ci) has neither.
+SELF_HOSTED = {"GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "self-hosted"}
+HOSTED = {"GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted"}
+
+
+def _run(
+    tmp_path: Path, *, installed: bool, last: str = "", rc: int = 0, log: Path | None = None,
+    machine: dict[str, str] = SELF_HOSTED,
+):  # fmt: skip
     """-> (exit status, output, summary text, the pass's record or None)."""
     script = local_ci_jobs.emit("shuffled", _job(), BASE, HEAD)
     planted = tmp_path / "shuffled_pass.py"
@@ -122,7 +130,8 @@ def _run(tmp_path: Path, *, installed: bool, last: str = "", rc: int = 0, log: P
     uv.chmod(0o755)
     summary, record = tmp_path / "summary.md", tmp_path / "record.json"
     env = {
-        **{k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"},
+        **{k: v for k, v in os.environ.items() if k not in ("PYTEST_ADDOPTS", *SELF_HOSTED)},
+        **machine,
         "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
         "GITHUB_STEP_SUMMARY": str(summary),
         "FAKE_RECORD": str(record),
@@ -181,12 +190,50 @@ def test_a_pass_that_errors_fails_the_job(tmp_path):
     assert summary.splitlines() == [LEFT_OUT, last]
 
 
-def test_a_runner_without_the_pass_says_so_and_passes(tmp_path):
-    status, out, summary, rec = _run(tmp_path, installed=False)
-    assert status == 0, out
-    assert "shuffled pass: not installed on this runner" in out
-    assert summary.strip() == "shuffled pass: not installed on this runner"
+@pytest.mark.parametrize(
+    "machine", [SELF_HOSTED, {"GITHUB_ACTIONS": "true"}], ids=["self-hosted", "unnamed"]
+)
+def test_a_self_hosted_runner_without_the_pass_fails_and_says_what_to_do(tmp_path, machine):
+    """Job 157054334116 (2026-12-21) ran no order on such a runner and read as green. A runner
+    that does not say it is GitHub-hosted counts as ours."""
+    status, out, summary, rec = _run(tmp_path, installed=False, machine=machine)
+    assert status == 1, out
+    for text in (out, summary):
+        assert "shuffled pass: not installed on this runner" in text
+        assert "no test order was checked" in text
+        assert "sudo vm/ci_runner/install.sh" in text and "rerun this job" in text
+        assert "not a fault in the pull request" in text
+    assert "::error title=shuffled pass not installed::" in out
     assert rec is None and not (tmp_path / "uv.log").exists()
+
+
+@pytest.mark.parametrize(
+    ("machine", "name"),
+    [(HOSTED, "a GitHub-hosted runner"), ({}, "a local run")],
+    ids=["hosted", "local"],
+)
+def test_a_machine_that_never_has_the_pass_passes_and_is_named(tmp_path, machine, name):
+    """A fork's pull request runs on a GitHub-hosted runner, and neither it nor a local run can
+    install the pass: the job passes, and the log, the summary and a warning say nothing ran."""
+    status, out, summary, rec = _run(tmp_path, installed=False, machine=machine)
+    assert status == 0, out
+    said = f"shuffled pass: NOT CHECKED: {name} has no pass, so no test order was checked"
+    assert said in out and summary.startswith(said)
+    assert "::warning title=shuffled pass not run::" in out
+    assert "shuffled pass: success" not in out + summary
+    assert rec is None and not (tmp_path / "uv.log").exists()
+
+
+def test_the_pass_step_fails_when_the_plan_step_did_not_excuse_a_missing_pass(tmp_path):
+    """The plan step alone judges the machine; the last step takes no missing pass on its own."""
+    step = next(s for s in _job()["steps"] if "pass in shuffled orders" in s.get("name", ""))
+    done = subprocess.run(
+        ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", step["run"].split("plan=")[0]],
+        cwd=tmp_path, env={**os.environ, "SHUFFLED_PASS": str(tmp_path / "none.py")},
+        capture_output=True, text=True, timeout=60, check=False,
+    )  # fmt: skip
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "shuffled pass: not installed on this runner" in done.stdout
 
 
 def _sections(log: str) -> dict[int, str]:
