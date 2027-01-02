@@ -31,7 +31,12 @@ import re
 from typing import Any
 
 from synthetic_ecommerce_data.core.size_rungs import BOTTOM, TOP, scale_at
-from synthetic_ecommerce_data.domains.retail import size_axes, size_ladder_families, textured_looks
+from synthetic_ecommerce_data.domains.retail import (
+    linen_looks,
+    size_axes,
+    size_ladder_families,
+    textured_looks,
+)
 
 __all__ = [
     "BOTTOM",
@@ -65,8 +70,9 @@ __all__ = [
 #: tablecloth (#1450), of the swimwear (#1200), and a potted tree's smallest height (#1559), and
 #: the smallest size of kids' underwear, snow trousers, a romper, a leotard, overalls, baby
 #: trousers and a girl's skirt (#1450), and a clock's, an artificial bunch's and a decorative
-#: tray's smallest size (#1205), and a garden hose's shortest length, a potted herb's smallest
-#: pot, a lawn mower's and a grass trimmer's smallest cut and a barbecue's smallest grill (#1201).
+#: tray's smallest size (#1205), and a garden hose's shortest length, a potted herb's smallest pot,
+#: a lawn mower's and a grass trimmer's smallest cut and a barbecue's smallest grill (#1201). and a
+#: bunting's shortest length (#1194).
 BOTTOMS: dict[str, float] = {
     **size_ladder_families.bottoms(),
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
@@ -93,12 +99,13 @@ BOTTOMS: dict[str, float] = {
     "bbq": 0.86,
     "clock": 0.86, "stems": 0.86, "trinket_tray": 0.86,
     "kickboard": 0.86, "picnic_blanket": 0.86, "yoga_mat": 0.9,
+    "bunting": 0.86,
 }  # fmt: skip
 
 
 def bottom(rec: dict) -> float:
     """The scale the smallest rung of ``rec``'s ladder stands for (a shape's own, or BOTTOM)."""
-    own = textured_looks.BOTTOMS.get(textured_looks.look(rec) or "")
+    own = linen_looks.bottom(rec) or textured_looks.BOTTOMS.get(textured_looks.look(rec) or "")
     return own or BOTTOMS.get(rec.get("drawing", {}).get("shape", ""), BOTTOM)
 
 

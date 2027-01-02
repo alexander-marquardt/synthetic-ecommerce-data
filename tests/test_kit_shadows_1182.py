@@ -63,6 +63,8 @@ ELECTRONICS_1210 = (
     "basic_phone", "cable", "charger", "dishwasher_tablets", "e_reader", "earbuds", "keyboard",
     "laptop", "laptop_sleeve", "memory_card", "mouse", "phone_case", "screen_protector",
     "smartphone",
+    # gen#1549 slice 3: the tablet
+    "tablet",
 )  # fmt: skip
 #: kit_hair's, kit_grooming's, kit_bath_shave's, kit_beauty's and kit_skin's shapes that #1207
 #: redraws on a labelled shadow; the catalogue draws them turned.
@@ -106,6 +108,8 @@ LUNCH_1517 = ("dip_tub", "sandwich_pack", "soup_pot")
 COLD_DRINKS_1517 = ("flavored_milk", "iced_tea", "kombucha", "slim_can", "still_water")
 #: kit_bakery_chilled's turned shapes (#1517), drawn standing on a labelled shadow.
 BAKERY_CHILLED_1517 = ("cream_pot", "salad_bowl")
+#: kit_snack_gaps' turned shapes (#1517), drawn standing on a labelled shadow.
+SNACK_GAPS_1517 = ("cracker_box", "fruit_pouch", "jerky_pouch", "protein_tub", "tortilla_bag")
 
 #: The mug #1522 redraws standing on a labelled shadow; the catalogue draws it turned.
 MUGS_1522 = ("gift_mug",)
@@ -223,7 +227,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     ``PLANTS_1372``, ``BAGS_1372``, ``SEWING_1372``, ``CUPS_1208``,
     ``LOWERBODY_1189``, ``DRESSES_TROUSERS_1189``, ``LUNCH_1517``,
     ``COLD_DRINKS_1517``, ``BAKERY_CHILLED_1517``, ``MUGS_1522``, ``GARDEN_1201``,
-    ``CAMP_SWIM_1202`` or ``BASIC_CLOTHING_1450``)."""
+    ``CAMP_SWIM_1202``, ``SNACK_GAPS_1517`` or ``BASIC_CLOTHING_1450``)."""
     shadowed = {
         shape
         for shape in _turned()
@@ -237,7 +241,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     expected |= set(PLANTS_1372) | set(BAGS_1372) | set(SEWING_1372) | set(CUPS_1208)
     expected |= set(LOWERBODY_1189) | set(DRESSES_TROUSERS_1189) | set(LUNCH_1517) | set(MUGS_1522)
     expected |= set(COLD_DRINKS_1517) | set(BAKERY_CHILLED_1517) | set(GARDEN_1201)
-    expected |= set(CAMP_SWIM_1202) | set(BASIC_CLOTHING_1450)
+    expected |= set(CAMP_SWIM_1202) | set(BASIC_CLOTHING_1450) | set(SNACK_GAPS_1517)
     assert shadowed - set(SLICE_1) == expected
 
 
@@ -261,6 +265,7 @@ def test_the_newly_labelled_shapes_are_every_turned_shape_with_a_shadow() -> Non
     + LUNCH_1517
     + COLD_DRINKS_1517
     + BAKERY_CHILLED_1517
+    + SNACK_GAPS_1517
     + MUGS_1522
     + GARDEN_1201
     + CAMP_SWIM_1202

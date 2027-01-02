@@ -55,8 +55,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "clipless pedals are drawn as flat ones",
         "kit_cycling.py",
-        'if style.lower() == "clipless":',
-        "if False:",
+        'pedal = _clipless_pedal if style.lower() == "clipless" else _flat_pedal',
+        "pedal = _flat_pedal",
         f'{_T} -k "draws_every_style and bike_pedals"',
         "each accessory style draws its own picture",
         _R,
