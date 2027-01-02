@@ -1,0 +1,9 @@
+{
+  "why": "The pet bags #1199 (slice 1) redraws standing on a labelled shadow; the catalogue draws them turned.",
+  "shapes": [
+    "cat_litter",
+    "dog_treats",
+    "dry_pet_food",
+    "small_pet_supply"
+  ]
+}
