@@ -177,6 +177,9 @@ Bottled water, iced tea, energy drinks, kombucha and flavored milk, the next gro
 Eggs, cream, pastries, bagels, flatbreads, prepared salads and burgers, the third group (#1517):
 [retail-prototype/bakery-chilled-gaps-1517.md](retail-prototype/bakery-chilled-gaps-1517.md).
 
+Crackers, tortilla chips, dried fruit, jerky, protein bars and protein powder (#1517):
+[retail-prototype/snack-gaps-1517.md](retail-prototype/snack-gaps-1517.md).
+
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short
 of its budget. The tier adds range names (`grocery_rows.TIER_LINES`) and new invented brands per
@@ -313,7 +316,8 @@ statues, benches and vanity lights, wine, beer and soft drinks lit and shaded, a
 steam irons, vacuum cleaners, microwaves and kitchen islands, house plants, bouquets and plant food,
 crossbody, shoulder, clutch, messenger, laptop and belt bags and card holders, and pliers, sewing
 machines, knitting needles and crochet hooks
-([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), leggings, joggers,
+([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), curtains, blinds, duvets,
+pillowcases and beach towels ([textured-linens-1191](retail-prototype/textured-linens-1191.md)), leggings, joggers,
 shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 ([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), swimwear and changing robes
 ([swimwear-1200](retail-prototype/swimwear-1200.md)), and hangers, laces, jump leads,
@@ -379,6 +383,10 @@ ellipse (on the tin its own `A88,20` rim), and the tub's label leans in with its
 apart; the flavor band is not seen by the picture gate (`scale.picture_key`).
 The grocery styles are held to the honesty tests of the main catalog and to a
 picture-sharing cap (`GROCERY_PICTURE_SHARING`).
+
+Sleepsuits, bodysuits, puddlesuits, snowsuits, all-in-ones, baby blankets, nappy caddies and nursery
+storage are drawn lit and shaded and fill half the product area
+([baby-fill-1203](retail-prototype/baby-fill-1203.md)).
 
 The grocery styles are also the LAST templates of the main retail build
 (`scale.templates()`, so `scale.py`, `image_release.py --skus N` and the flat export

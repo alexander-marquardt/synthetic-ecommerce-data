@@ -54,40 +54,23 @@ fill is measured on the plain sheet, over every SKU of the built templates.
 
 ![Brogues, Running Shoes, Lipstick and Gift Bag, before (top) and after (bottom)](../images/textured-looks-1559-slice-3.png)
 
-Eight types of `kit_surfaces` are drawn by `kit_textured_surfaces` (gen#1193), measured the same
-way, and `tests/test_textured_surfaces_1193.py` holds them:
-
-| Type | Before | After |
-|---|---|---|
-| Pyjamas | 15% to 42% | 69% to 76% |
-| Jumper | 21% to 58% | 71% to 79% |
-| Mug | 39% | 62% |
-| Baby Beakers | 39% | 54% |
-| Apron | 42% | 56% |
-| Valances | 46% | 69% |
-| Tea Towels | 45% to 54% | 59% to 62% |
-| Wrapping Paper | 53% | 69% |
-
-Every picture of the eight was flat before except 16 of the 356 Pyjamas, and none is now. A Kitchen
-Roll shares `wrapping_paper` and keeps its flat drawing until its own redraw.
-
-![Pyjamas, Jumper, Mug and Baby Beakers, then Apron, Valances, Tea Towels and Wrapping Paper, each before (above) and after (below)](../images/textured-surfaces-1193.png)
-
 ## A look: one category of a shared shape
 
 A Tee is drawn by the same `tshirt` shape as a T-Shirt, and a Festive Bake by the same `cake` as a
 Cake. Those two keep their flat drawing until their own issues redraw them (gen#1189, gen#1195). So do a
-Foot Cream (`socks`) and the other types drawn by `bottle`.
+Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bottle`.
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
 the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of
 `kit_textured`, `kit_textured_bedding`, `kit_textured_gifts`, `kit_textured_outfits`,
-`kit_textured_shoes`, `kit_spirits_oils` or `kit_textured_surfaces` (eight types of `kit_surfaces`,
-among them the Jumper, gen#1193). The shape keeps its
+`kit_textured_shoes` or `kit_spirits_oils`. The shape keeps its
 name, so its named parts, print place and film emblem still apply. A look that draws a named part
 itself marks it `class="part-<part>"`, and `details.overlay` colors that outline: a contrast collar
 follows the rib.
 
 Only Plant is drawn by `potted_tree`, so that shape is redrawn itself and needs no look.
+
+A Jumper (`sweatshirt`) has since been redrawn in a look of its own (gen#1193), so its pictures are no
+longer held to their earlier bytes ([textured-surfaces-1193](textured-surfaces-1193.md)).
 
 The smallest T-Shirt and the smallest potted tree are drawn at 86/90 of the largest
 (`textured_looks.BOTTOMS`, `size_ladder.BOTTOMS`), so no size falls under the floor. The smallest

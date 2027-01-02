@@ -1,7 +1,7 @@
 """The textured drawings of pyjamas, a knitted jumper, a mug, a baby beaker, an apron, a bed valance,
 a tea towel and a roll of wrapping paper (gen#1193).
 
-:mod:`textured_looks` says which categories are drawn with :data:`DRAWINGS`; the plain drawings of
+:mod:`surface_looks` says which categories are drawn with :data:`DRAWINGS`; the plain drawings of
 :mod:`kit_surfaces` stay for the shapes' other types (a Kitchen Roll keeps ``wrapping_paper``).
 Each is lit from the upper left by a gradient over the record's paint, so a print's pattern still
 shows, with its own material on top: a knit's ribs, flannel's piping and buttons, a glaze and its
@@ -368,7 +368,7 @@ def _roll_light(gid: str) -> str:
     )
 
 
-def rolled(paint: str, fill: Fill, label: str | None) -> list[str]:
+def unrolled(paint: str, fill: Fill, label: str | None) -> list[str]:
     """A roll of wrapping paper with a length unrolled toward the viewer, its front edge curling
     up to show the paper's white back; the roll's end shows its layers round a card core."""
     seam = _shade(fill.base, 0.4)
@@ -401,5 +401,5 @@ DRAWINGS = {
     "canvas": canvas,
     "valance": valance,
     "woven": woven,
-    "rolled": rolled,
+    "unrolled": unrolled,
 }

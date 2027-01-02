@@ -23,7 +23,11 @@ from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
     image_release,
     kit_textured,
+    kit_textured_surfaces,
+    pair_looks,
     scale,
+    surface_looks,
+    textured_looks,
 )
 
 FLOOR = 0.50
@@ -98,6 +102,15 @@ def test_a_jumpers_contrast_hem_colors_its_rib():
     svg = _svg(("Jumper", "sweatshirt"), "Jumper with Blue Hem")
     part = svg[: svg.index('data-part="hem"')].rpartition("<")[2]
     assert part.startswith("path "), part
+
+
+def test_each_surface_drawing_is_some_types_look_and_textured_looks_takes_them_all():
+    """The rows reach ``textured_looks`` through ``pair_looks``, and no shoe takes one over."""
+    assert set(FEWEST) == set(surface_looks.LOOKS)
+    assert set(kit_textured_surfaces.DRAWINGS) == set(surface_looks.LOOKS.values())
+    assert surface_looks.LOOKS.items() <= textured_looks.LOOKS.items()
+    assert surface_looks.BOTTOMS.items() <= textured_looks.BOTTOMS.items()
+    assert set(surface_looks.LOOKS) & set(pair_looks.SHOES) == set()
 
 
 def test_a_kitchen_roll_keeps_its_pictures():
