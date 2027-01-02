@@ -29,6 +29,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import 
     COLD_DRINK_INGREDIENTS,
 )
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_INGREDIENTS
+from synthetic_ecommerce_data.domains.retail.grocery_pie_families import PIE_INGREDIENTS
 from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import (
     SNACK_GAP_BASE_ROWS,
     SNACK_GAP_INGREDIENTS,
@@ -430,7 +431,7 @@ HEAD: dict[tuple[str, str], str] = {
 
 
 HEAD |= LUNCH_INGREDIENTS | COLD_DRINK_INGREDIENTS | BAKERY_CHILLED_INGREDIENTS
-HEAD |= SNACK_GAP_INGREDIENTS
+HEAD |= SNACK_GAP_INGREDIENTS | PIE_INGREDIENTS
 
 
 def _split(text: str) -> list[str]:
@@ -559,6 +560,7 @@ apricots: apricot puree; apricot
 bananas: banana puree; dried banana
 blackcurrants: blackcurrant juice; blackcurrant
 blueberries: blueberry piece; blueberry juice; dried blueberry
+blackberries: blackberry
 cranberries: cranberry; dried cranberry
 cherries: cherry juice; glace cherry; black cherry; cherry; morello cherry; cherry juice from concentrate; natural cherry flavoring
 dates: date

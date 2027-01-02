@@ -22,7 +22,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_ingredients import facet_va
 _SWEET = frozenset({
     "Bagels", "Biscuit", "Biscuits", "Cake", "Cereal Bar", "Chocolate Bar", "Chocolate Box",
     "Cookies", "Doughnut", "Festive Bake", "Free From Snack", "Hot Chocolate", "Ice Cream", "Jam",
-    "Pastries", "Protein Bars", "Snack Bar", "Spread", "Sweets",
+    "Pastries", "Pie", "Protein Bars", "Snack Bar", "Spread", "Sweets",
 })  # fmt: skip
 #: The savory and everyday packed foods.
 _SAVORY = frozenset({

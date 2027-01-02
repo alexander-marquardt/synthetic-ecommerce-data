@@ -18,7 +18,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import S
 
 KINDS = (
     "Baby Food", "Battered Fish", "Biscuit", "Biscuits", "Bread", "Brownie Mix", "Butter & Spreads",
-    "Cake",
+    "Cake", "Pie",
     "Cereal", "Cereal Bar", "Cheese", "Chips", "Chocolate Bar", "Chocolate Box",
     "Christmas Pudding", "Chutney", "Cookies", "Crisps", "Dip", "Doughnut", "Easy Peelers",
     "Festive Bake", "Fish", "Free From Snack", "Flour", "Fresh Fruit", "Fresh Vegetables",
@@ -47,6 +47,11 @@ GROCERY_LEADS = (
 _BAKED = (
     "Bakery Style", "Hand Finished", "Light & Fluffy", "Extra Moist", "Home Baked Style",
     "Celebration", "Tray Baked", "Layered",
+)  # fmt: skip
+#: Words that read true of a sweet pie and a savoury one alike (gen#1460).
+_PIE = (
+    "Bakery Style", "Hand Finished", "Home Baked Style", "Traditional", "Deep Filled",
+    "Oven Baked", "Slow Baked", "Hand Crimped",
 )  # fmt: skip
 _BISCUIT = (
     "Hand Baked", "Bakery Style", "Extra Crunchy", "Thin & Crispy", "Melt Away",
@@ -126,6 +131,7 @@ STYLES = {
         "Extra Creamy", "Easy Spreading", "Home Style",
     ),
     "Cake": _BAKED,
+    "Pie": _PIE,
     "Cereal": (
         "Extra Crunchy", "Oven Baked", "Lightly Toasted", "Slow Toasted", "Breakfast Style",
         "Hand Baked",

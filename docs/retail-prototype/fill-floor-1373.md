@@ -31,6 +31,13 @@ among all its products at the common pack. A listed row that has every one of th
 more fails the test until its entry is removed, so the redraw PR that lifts a type deletes its line. A row that falls more than one point below
 its listed area fails too, and so does an entry for a (type, shape) the build no longer draws.
 
+An issue can close with its entries still in the file, and then nobody owns those redraws. The test
+runs without the network, so `scripts/check_fill_exceptions_1373.py` asks GitHub instead, once a day
+on main (`.github/workflows/fill-exceptions.yaml`). It fails and names each issue that is closed or
+does not exist, with the types that name it: reopen the issue, or give those types another open one.
+Exit 2 means GitHub's answer could not be read, not that an entry is wrong.
+Once `redraw` is empty it passes without asking GitHub.
+
 The file started from main on 2026-12-21 (6da4b258): 509 of the 813 retail rows were under 50%.
 491 are under `redraw`, owned by #1189 to #1206, #1372 and #1418, which was filed for the 11
 types no open issue named. The other 18 are under `named_floor`.

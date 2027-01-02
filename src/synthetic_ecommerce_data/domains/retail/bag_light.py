@@ -78,15 +78,19 @@ def cut(poly: list[Point], axis: int, low: float, high: float) -> str:
 
 def body(d: str, paint: str) -> list[str]:
     """The outline ``d`` in ``paint``, lit from the left and shaded to the right and the bottom."""
+    return [_path(d, paint), *shading(d), _line(d, 3.4)]
+
+
+def shading(d: str) -> list[str]:
+    """The light :func:`body` lays over the outline ``d``, without its fill or its ink line, for a
+    part whose edge is drawn apart from it (a jewel's, gen#1198)."""
     poly = points(d)
     return [
-        _path(d, paint),
         _lit(cut(poly, 0, 0.0, 0.26), 0.16),
         _lit(cut(poly, 0, 0.05, 0.14), 0.2),
         _dim(cut(poly, 0, 0.7, 1.0), 0.12),
         _dim(cut(poly, 0, 0.88, 1.0), 0.14),
         _dim(cut(poly, 1, 0.84, 1.0), 0.12),
-        _line(d, 3.4),
     ]
 
 

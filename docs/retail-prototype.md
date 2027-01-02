@@ -180,6 +180,9 @@ Eggs, cream, pastries, bagels, flatbreads, prepared salads and burgers, the thir
 Crackers, tortilla chips, dried fruit, jerky, protein bars and protein powder (#1517):
 [retail-prototype/snack-gaps-1517.md](retail-prototype/snack-gaps-1517.md).
 
+Pies beside Cakes, apple pies among them, so `apple pie` names two categories (#1460):
+[retail-prototype/pies-1460.md](retail-prototype/pies-1460.md).
+
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short
 of its budget. The tier adds range names (`grocery_rows.TIER_LINES`) and new invented brands per
@@ -330,7 +333,9 @@ and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1
 each product sold as a pouch
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), night lights, toy figures and toy
 vehicles ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)), wall art, a painted canvas with a
-shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), hiking backpacks,
+shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), drill bit sets, cable ties and fridge
+magnets, lit and in their own materials
+([hardware-texture-1550](retail-prototype/hardware-texture-1550.md)), hiking backpacks,
 coolers, insulated bottles, bike lights and locks, sleds, snowboards and ski goggles
 ([outdoor-fill-1202](retail-prototype/outdoor-fill-1202.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,

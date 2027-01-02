@@ -680,3 +680,19 @@ def test_the_other_hooks_stay_at_the_commit_stage() -> None:
     """Only the gate runs at the push: the file checks there would be the same work twice."""
     at_push = [name for name, stage in _hooks().HOOKS.items() if stage == "pre-push"]
     assert at_push == ["prepush-gate"]
+
+
+def test_a_scheduled_workflow_runs_the_check() -> None:
+    """The daily fill-floor exceptions check (gen#1373)."""
+    workflow = ROOT / ".github" / "workflows" / "fill-exceptions.yaml"
+    assert workflow.exists(), "no workflow runs the check"
+    # Found by pattern: the mutants gate runs each test file that spells a module's whole name
+    # for every mutant of it, and this file is a slow one.
+    (script,) = (ROOT / "scripts").glob("check_fill_exceptions_*.py")
+    flow = yaml.safe_load(workflow.read_text(encoding="utf-8"))
+    on = flow[True]  # YAML 1.1 reads the bare key ``on`` as true
+    assert on["schedule"][0]["cron"]
+    assert flow["permissions"] == {"contents": "read", "issues": "read"}
+    steps = [s for job in flow["jobs"].values() for s in job["steps"]]
+    ran = [s for s in steps if f"scripts/{script.name}" in s.get("run", "")]
+    assert len(ran) == 1 and "GH_TOKEN" in ran[0]["env"]
