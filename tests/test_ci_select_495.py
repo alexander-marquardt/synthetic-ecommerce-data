@@ -290,6 +290,25 @@ def test_a_package_named_whole_in_a_string_of_product_code_is_imported_by_that_c
     assert _picked(tree, "src/pkg/data/__init__.py") == ["tests/test_reader.py"]
 
 
+def test_a_loader_named_by_module_and_function_in_product_code_is_imported(tmp_path: Path) -> None:
+    """``core/typespec.py`` names the loader of its type files ``"<module>:load"`` and imports it
+    at run time; a module named with no function is prose (#1686)."""
+    tree = _tree(
+        tmp_path,
+        {
+            "src/core/__init__.py": "",
+            "src/core/spec.py": 'LOADER = "plug.files:load"\nNOTE = "plug.prose"\n',
+            "src/plug/__init__.py": "",
+            "src/plug/files.py": "def load(): ...\n",
+            "src/plug/prose.py": "P = 1\n",
+            "tests/test_spec.py": "from core import spec\n",
+            "tests/test_other.py": "import json\n",
+        },
+    )
+    assert _picked(tree, "src/plug/files.py") == ["tests/test_spec.py"]
+    assert _picked(tree, "src/plug/prose.py") == []
+
+
 def test_a_test_file_named_in_a_string_selects_the_file_that_names_it(tmp_path: Path) -> None:
     """The mutation bed names the test file of a row; a change to that file can break the bed,
     and the bed's importers are not selected for it."""
