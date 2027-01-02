@@ -32,7 +32,10 @@ def pytest_xdist_make_scheduler(config, log):
     listed = config._changed_first
     if not listed or config.getvalue("dist") != "loadgroup":
         return None
-    from xdist.scheduler import LoadGroupScheduling  # noqa: PLC0415 - a run may have no xdist
+    # Imported here: a run may have no xdist.
+    from xdist.scheduler import (  # type: ignore[import-untyped]  # noqa: PLC0415
+        LoadGroupScheduling,
+    )
 
     changed = frozenset(Path(listed).read_text(encoding="utf-8").split())
 
