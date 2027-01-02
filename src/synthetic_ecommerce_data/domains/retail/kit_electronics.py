@@ -14,7 +14,7 @@ laptop              an open laptop, its keyboard deck seen     form (clamshell, 
                     from a little above                        gaming, workstation)
 desktop             a computer seen from a little above and    form (tower, all_in_one, mini)
                     to its left; an all-in-one is a screen
-tablet              a tablet, front                            form (standard, kids, pro)
+tablet              a tablet before its back, or in foam       form (standard, kids, pro)
 e_reader            a reader with a page of text               (none)
 phone_case          a phone's back in its case                 style (clear, rugged, wallet)
 screen_protector    a phone front, its glass sheet lifting     finish (clear, matte, privacy)
@@ -36,7 +36,7 @@ dishwasher_tablets  a tub of dishwasher tablets                (none)
 
 A drawing never prints a capacity, a size or a price. Every param is a string with a default.
 
-Each shape but ``tablet`` is drawn large, lit and shaded (gen#1210): its faces in the record's
+Each shape is drawn large, lit and shaded (gen#1210; ``tablet`` gen#1549): its faces in the record's
 fill under a light from the left (``kit_appliances._toned``), on a ground shadow, so it covers half
 of the product area. A cable sold in lengths is drawn coiled, as it is sold; a monitor's, a TV's, a
 cable's and a sleeve's smallest size keeps most of its largest (``size_ladder.BOTTOMS``). A
@@ -48,6 +48,7 @@ test's named exception at its measured floor (docs/retail-prototype/electronics-
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail import kit_tablet
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -244,20 +245,9 @@ def desktop(paint: str, fill: Fill, label: str | None, form: str = "tower") -> l
 
 
 def tablet(paint: str, fill: Fill, label: str | None, form: str = "standard") -> list[str]:
-    """A tablet: ``kids`` has a thick bumper, ``pro`` a camera bump and a home line."""
-    out = [_rect(84, 60, 232, 280, paint, 22), _screen(100, 76, 200, 248, 8)]
-    if form == "kids":
-        out = [
-            _rect(70, 48, 260, 304, _shade(paint, 0.15), 40),
-            _rect(84, 62, 232, 276, paint, 28),
-            _screen(106, 84, 188, 232, 8),
-            _ell(96, 70, 8, 8, "#f2c230", 1.6),
-            _ell(304, 330, 8, 8, "#f2c230", 1.6),
-        ]
-    elif form == "pro":
-        out.append(_rect(290, 66, 18, 40, _shade(paint, 0.25), 6, 1.6))
-    out.append(_line("M180,314 L220,314", 3, "", _tint(SCREEN, 0.6)))
-    return _label(out, label)
+    """A tablet (:mod:`.kit_tablet`): ``standard`` and ``pro`` before the back of the same model,
+    ``pro`` with a thinner border and two lenses, ``kids`` in a foam case with a handle."""
+    return _label(kit_tablet.draw(paint, fill, form), label)
 
 
 def e_reader(paint: str, fill: Fill, label: str | None) -> list[str]:
