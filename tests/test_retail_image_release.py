@@ -130,7 +130,9 @@ def test_a_colorway_image_draws_that_colorway():
     colors = {c[0]: c for c in next(s for s in FAMILIES["Bedding"] if s.code == "COVPRT").colors}
     first_color = [s for s in rec["skus"] if s["color"] == rec["skus"][0]["color"]]
     largest = max(first_color, key=lambda s: size_ladder.size_scale(rec, s))
-    assert image_release.render(rec, largest) == drawing_svg(rec).encode()
+    # the record's drawing with the textured look the SKU's spec adds to it (#1191)
+    own = rec | {"drawing": rec["drawing"] | {"params": {"look": "buttoned"}}}
+    assert image_release.render(rec, largest) == drawing_svg(own).encode()
     drawn: dict[str, bytes] = {}
     for sku in rec["skus"]:
         name, pattern, base, accent = colors[sku["color"]]

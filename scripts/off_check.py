@@ -3,6 +3,7 @@
 Usage::
 
     uv run python scripts/off_check.py DUMP.csv.gz --types Soup Dip Sandwich
+    uv run python scripts/off_check.py DUMP.csv.gz --brands
 
 DUMP is Open Food Facts' own CSV export (``en.openfoodfacts.org.products.csv.gz``), downloaded by
 hand and never committed: its data is under the Open Database License and is read here only to
@@ -10,6 +11,9 @@ prove that nothing of it is in the store. The check fails when a product's brand
 dump's brands, when its title holds one of two words or more, or when a sentence of its description
 stands in the dump's names, descriptions or ingredient lists. A one-word brand in a title is not
 reported: the dump lists plain words such as "Rice" as brands.
+
+``--brands`` checks the brands alone and prints each one the dump holds once (gen#1566). Without
+``--types`` every grocery product type is checked.
 """
 
 from __future__ import annotations
@@ -121,19 +125,47 @@ def findings(records: Iterable[dict], dump: Path) -> list[tuple[str, str, str]]:
     return out
 
 
+def held_brands(records: Iterable[dict], dump: Path) -> list[tuple[str, int, int]]:
+    """Each brand of the records the dump holds, as (brand, our products, the dump's products)."""
+    ours = Counter(r["brand"] for r in records)
+    wanted = frozenset(map(_plain, ours))
+
+    @functools.lru_cache(maxsize=1 << 16)
+    def held(brands: str) -> frozenset[str]:
+        return wanted & {_plain(b) for b in brands.split(",")}
+
+    uses: Counter[str] = Counter()
+    with gzip.open(dump, "rt", encoding="utf-8", errors="replace", newline="\n") as lines:
+        head = next(lines).rstrip("\r\n").split("\t")
+        at = head.index("brands")
+        for line in lines:
+            if line.count("\t") == len(head) - 1 and (brands := line.split("\t", at + 1)[at]):
+                uses.update(held(brands))
+    return [(b, n, uses[_plain(b)]) for b, n in sorted(ours.items()) if uses[_plain(b)]]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("dump", type=Path)
-    parser.add_argument("--types", nargs="+", required=True, help="the product types to check")
+    parser.add_argument(
+        "--types", nargs="+", help="the product types to check (default: every one)"
+    )
+    parser.add_argument("--brands", action="store_true", help="check the brands alone")
     args = parser.parse_args()
     from synthetic_ecommerce_data.domains.retail import grocery
 
     records = [
         r for skus in (grocery.TARGET, 50_000) for r in grocery.build(skus)
-        if r["product_type"] in args.types
+        if not args.types or r["product_type"] in args.types
     ]  # fmt: skip
     if not records:
         parser.error(f"no product of {', '.join(args.types)}")
+    if args.brands:
+        held = held_brands(records, args.dump)
+        for brand, ours, theirs in held:
+            print(f"brand: {brand!r}: {ours} products here, {theirs} in the dump")
+        print(f"{len({r['brand'] for r in records})} brands checked, {len(held)} held by the dump")
+        return 1 if held else 0
     hits = findings(records, args.dump)
     for where, title, words in hits:
         print(f"{where}: {title!r} holds {words!r}")

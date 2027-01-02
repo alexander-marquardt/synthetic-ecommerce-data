@@ -159,7 +159,15 @@ GROUPS = (
     ),
     Group(
         "Gifts, party goods, spray bottles and outfit sets",
-        ("kit_round4", "kit_gifts", "kit_party", "stickers", "kit_cleaning:squeeze_bottle"),
+        (
+            "kit_round4",
+            "kit_gifts",
+            "kit_party",
+            "kit_textured_party",
+            "kit_textured_presents",
+            "stickers",
+            "kit_cleaning:squeeze_bottle",
+        ),
         1194,
     ),
     Group("Picture motifs", ("kit_motifs", "kit_decor:ornament"), 1197),
