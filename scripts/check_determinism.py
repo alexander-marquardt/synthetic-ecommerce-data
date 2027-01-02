@@ -3,6 +3,8 @@
     uv run python scripts/check_determinism.py                  # the default ~10K catalog
     uv run python scripts/check_determinism.py --lines 39000    # the ~100K catalog
     uv run python scripts/check_determinism.py --images         # the drawings bundle too
+    uv run python scripts/check_determinism.py --retail         # the retail half, at its ceiling
+    uv run python scripts/check_determinism.py --retail --skus 2000
 
 elastic/prism-industrial-products#129 requires that the 100K build is
 deterministic, verified by two builds with identical digests. This script is
@@ -20,6 +22,11 @@ tree, outside ``--out`` (``_write_field_map``). Each build's copy is taken right
 after it runs and compared like any other file. A build that leaves an expected
 file missing, in either build, is refused: an empty comparison proves nothing.
 
+``--retail`` checks the retail half instead (gen#1374): it runs ``domains/retail/scale.py``
+in two fresh interpreters at once, about 2.6 GB each at the ceiling, and compares the
+nested, flat, ground-truth and report files. The report's build seconds and peak
+memory measure the run, not the catalog, so they are left out.
+
 What this proves: the output does not depend on the seed-independent sources of
 order (hash seed, set iteration) on one machine. It cannot see a date-only
 timestamp, filesystem listing order, locale or timezone, or the zlib build.
@@ -29,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -36,6 +44,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from synthetic_ecommerce_data.core import ground_truth
+from synthetic_ecommerce_data.core.config import RETAIL_RELEASE_SKUS
 from synthetic_ecommerce_data.domains.industrial.generate import GeneratorConfig
 from synthetic_ecommerce_data.generate_cli import field_map_target
 
@@ -110,12 +120,88 @@ def _sip_generate(args: list[str], hash_seed: str) -> None:
         )
 
 
+#: The retail build, run by ``python -c`` with the arguments after it.
+RETAIL_BUILD = (
+    "import sys; from synthetic_ecommerce_data.domains.retail.scale import main; "
+    "sys.exit(main(sys.argv[1:]))"
+)
+RETAIL_REPORT = "report.json"
+RETAIL_FILES = {"nested.jsonl", "flat.jsonl", ground_truth.FILE, RETAIL_REPORT}
+#: The report's measurements of the run itself, which differ between two equal builds.
+RUN_FIGURES = ("build_seconds", "peak_rss_mb")
+
+
+def _retail_builds(root: Path, args: list[str]) -> list[Path]:
+    """The retail build in two interpreters at once, a directory and a hash seed each."""
+    outs = [root / label for label in "ab"]
+    runs = []
+    for out, hash_seed in zip(outs, HASH_SEEDS, strict=True):
+        out.mkdir()
+        files = ["--out", str(out / "nested.jsonl"), "--flat", str(out / "flat.jsonl")]
+        files += ["--report", str(out / RETAIL_REPORT)]
+        runs.append(
+            subprocess.Popen(
+                [sys.executable, "-c", RETAIL_BUILD, *args, *files],
+                env={**os.environ, "PYTHONHASHSEED": hash_seed},
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+        )
+    errors = [run.communicate()[1] for run in runs]
+    for run, error in zip(runs, errors, strict=True):
+        if run.returncode != 0:
+            raise SystemExit(f"retail build {' '.join(args)} failed ({run.returncode}):\n{error}")
+    for out in outs:
+        path = out / RETAIL_REPORT
+        if path.is_file():
+            report = json.loads(path.read_text(encoding="utf-8"))
+            kept = {key: value for key, value in report.items() if key not in RUN_FIGURES}
+            path.write_text(json.dumps(kept, indent=1) + "\n", encoding="utf-8")
+    return outs
+
+
+def _verdict(left: Path, right: Path, expected: set[str], size: str) -> int:
+    """Print each file's verdict and the build's; 0 when every expected file matches."""
+    a, b = digests(left), digests(right)
+    differing = compare(left, right)
+    absent = {left.name: missing(a, expected), right.name: missing(b, expected)}
+    for name in sorted(a.keys() | b.keys()):
+        verdict = "DIFFERS" if name in differing else "same"
+        print(f"{name:<40} {verdict} {a.get(name, '-')[:16]} {b.get(name, '-')[:16]}")
+    if any(absent.values()):
+        print(f"NOT DETERMINISTIC ({size}): expected files missing: {absent}")
+        return 1
+    if differing:
+        print(f"NOT DETERMINISTIC ({size}): {len(differing)} file(s) differ: {differing}")
+        return 1
+    print(f"DETERMINISTIC ({size}): {len(a)} files byte-identical across two builds")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--lines", type=int, help="the size knob (default: the generator's)")
     parser.add_argument("--seed", type=int, help="the seed (default: the generator's)")
     parser.add_argument("--images", action="store_true", help="also compare the drawings bundle")
+    parser.add_argument("--retail", action="store_true", help="check the retail build instead")
+    parser.add_argument(
+        "--skus", help=f"the --retail size: a count or 'ceiling' (default: {RETAIL_RELEASE_SKUS})"
+    )
     args = parser.parse_args(argv)
+    if args.retail and (args.lines is not None or args.images):
+        parser.error("--lines and --images are the industrial build's: not with --retail")
+    if args.skus is not None and not args.retail:
+        parser.error("--skus is the retail build's size: give --retail too")
+
+    if args.retail:
+        skus = args.skus or RETAIL_RELEASE_SKUS
+        retail_args = ["--skus", skus]
+        if args.seed is not None:
+            retail_args += ["--seed", str(args.seed)]
+        with tempfile.TemporaryDirectory(prefix="retail-determinism-") as tmp:
+            left, right = _retail_builds(Path(tmp), retail_args)
+            return _verdict(left, right, RETAIL_FILES, f"--retail --skus {skus}")
 
     build_args = []
     if args.lines is not None:
@@ -168,21 +254,8 @@ def main(argv: list[str] | None = None) -> int:
                 for path in sorted(files.rglob("*"), reverse=True):
                     path.unlink() if path.is_file() else path.rmdir()
                 files.rmdir()
-        a, b = digests(left), digests(right)
-        differing = compare(left, right)
-        absent = {side.name: missing(digests(side), expected) for side in builds}
-        for name in sorted(a.keys() | b.keys()):
-            verdict = "DIFFERS" if name in differing else "same"
-            print(f"{name:<40} {verdict} {a.get(name, '-')[:16]} {b.get(name, '-')[:16]}")
-    size = f"--lines {args.lines}" if args.lines is not None else "default --lines"
-    if any(absent.values()):
-        print(f"NOT DETERMINISTIC ({size}): expected files missing: {absent}")
-        return 1
-    if differing:
-        print(f"NOT DETERMINISTIC ({size}): {len(differing)} file(s) differ: {differing}")
-        return 1
-    print(f"DETERMINISTIC ({size}): {len(a)} files byte-identical across two builds")
-    return 0
+        size = f"--lines {args.lines}" if args.lines is not None else "default --lines"
+        return _verdict(left, right, expected, size)
 
 
 if __name__ == "__main__":
