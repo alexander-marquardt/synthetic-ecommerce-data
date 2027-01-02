@@ -188,7 +188,7 @@ templates', to the hundred from 1,000 up):
 | 16 | Pets | gen#1199 | `kit_pet_care`, `kit_pet_gear`, `kit_pets` | 8 | 671 | 18% | 3 |
 | 17 | Underwear and swimwear | gen#1200 | `kit`, `kit_swimwear`, `kit_underwear` | 18 | 28,800 | 9% | 0 |
 | 18 | Garden and patio | gen#1201 | `kit_garden`, `kit_garden_care`, `kit_garden_yard`, `kit_outdoor`, `kit_patio` | 18 | 1,200 | 12% | 0 |
-| 19 | Sports and outdoors | gen#1202 | `kit_cycling`, `kit_fishing_golf`, `kit_fitness_team`, `kit_outdoor_winter`, `kit_sports` | 56 | 2,100 | 15% | 0 |
+| 19 | Sports and outdoors | gen#1202 | `kit_cycling`, `kit_fishing_golf`, `kit_fitness_team`, `kit_outdoor_winter`, `kit_sports`, `kit_swim_picnic` | 56 | 2,100 | 15% | 0 |
 | 20 | Baby clothes and baby gear | gen#1203 | `kit_baby`, `kit_baby_gear` | 15 | 1,600 | 18% | 0 |
 | 21 | Coats, suits and school uniform | gen#1204 | `kit`, `kit_coats`, `kit_outerwear`, `kit_school`, `kit_suit_sets`, `kit_suits` | 31 | 11,500 | 19% | 0 |
 | 22 | Lighting and decor | gen#1205 | `kit_decor`, `kit_lighting` | 12 | 459 | 21% | 0 |

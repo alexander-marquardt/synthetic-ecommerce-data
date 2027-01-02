@@ -1,7 +1,7 @@
 """Swim Cap (gen#368, moved to a spec by gen#351): the second Sports & Outdoors increment.
 
 The styles are templates only (``derivable`` False): the department grows by authored rows.
-:mod:`kit_sports` draws them.
+:mod:`kit_swim_picnic` draws them.
 """
 
 # ruff: noqa: E501 -- data rows read better whole than wrapped (prototype only).
