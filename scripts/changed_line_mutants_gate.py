@@ -115,6 +115,7 @@ JUDGED_KITS = (
     "domains/retail/kit_sewing_notions.py",
     "domains/retail/kit_soft_drinks.py",
     "domains/retail/kit_sports.py",
+    "domains/retail/kit_sports_lit.py",
     "domains/retail/kit_suit_sets.py",
     "domains/retail/kit_tableware.py",
     "domains/retail/kit_toy_parts.py",
