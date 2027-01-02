@@ -74,10 +74,11 @@ then those with the most products.
 ## A textured look for one category of a shared shape
 
 Several product types can share a shape. To redraw one and leave the others as they are, give it a
-look: a drawing in the `DRAWINGS` of `kit_textured`, `kit_textured_bedding`, `kit_textured_gifts`,
-`kit_textured_outfits`, `kit_textured_shoes` or `kit_spirits_oils`, and a line in `textured_looks.LOOKS`
-that names the look for the (product type, shape). The shape's name does not change
-([textured-looks-1559](retail-prototype/textured-looks-1559.md)).
+look: a module of its own in `textured_look_families/`, which names the look for the (product type,
+shape) and returns the `DRAWINGS` of the kit that draws it. The shape's name does not change
+([textured-looks-1559](retail-prototype/textured-looks-1559.md)). The modules are found by walking the
+package, and a family is described on its own page, so a new one adds no line here or to another
+shared file (#1653).
 A pouch's look is picked by its title too, in `pouch_looks.LOOKS`
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)).
 So is a night light's, a toy figure's or a toy

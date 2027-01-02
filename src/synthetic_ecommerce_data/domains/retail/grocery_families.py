@@ -17,6 +17,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import 
 )
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
+from synthetic_ecommerce_data.domains.retail.grocery_pie_families import PIE_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import (
     SNACK_GAP_BRANDS,
     SNACK_GAP_FAMILIES,
@@ -850,7 +851,7 @@ FAMILIES: tuple[Family, ...] = (
     *COLD_DRINK_FAMILIES,
     # Fresh peppers by color (#1512): a shopper's "green pepper" is the color filter, so each
     # single-color pepper carries the catalog's own color value; a mixed pack carries none. They
-    # share the Peppers node VEG's Sweet Peppers file in. A stated count, last: nothing else moves.
+    # share the Peppers node VEG's Sweet Peppers file in. A stated count: nothing else moves.
     Family("PEP", _p("Fruit & Vegetables", "Fresh Vegetables", "Peppers"), "{line} {flavor}", "Fresh Vegetables", "punnet",
            "Veg", _C, "A", 1.2, ("3 pack", "500g"),
            (_pepper("Green Peppers", "#5a9e2e", "Spain", "Green"), _pepper("Green Bell Peppers", "#4f932a", "Netherlands", "Green"),
@@ -860,4 +861,6 @@ FAMILIES: tuple[Family, ...] = (
            _FRESH, 0.0, item_g=160, axis="variety", depth=True, styles=42),
     *BAKERY_CHILLED_FAMILIES,
     *SNACK_GAP_FAMILIES,
+    # Pies beside Cakes (#1460), apple pies among them, so `apple pie` has two categories.
+    *PIE_FAMILIES,
 )  # fmt: skip

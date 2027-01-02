@@ -260,6 +260,7 @@ def drawing_spec(rec: dict, sku: dict) -> dict:
     own |= pack_copies.pile_count(rec, sku)
     own |= lipstick_looks.params(rec) | pack_looks.params(rec) | chocolate_brands.params(rec)
     own |= snack_packs.params(rec) | textured_looks.params(rec) | linen_looks.params(rec)
+    own |= textured_looks.sku_params(rec, sku)
     if own:
         spec["params"] = own
     shrink = pack_scale.factor(rec, sku)  # the pack's size within its line (gen#543)

@@ -82,9 +82,9 @@ A Tee is drawn by the same `tshirt` shape as a T-Shirt, and a Festive Bake by th
 Cake. Those two keep their flat drawing until their own issues redraw them (gen#1189, gen#1195). So do a
 Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bottle`.
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
-the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of
-`kit_textured`, `kit_textured_bedding`, `kit_textured_gifts`, `kit_textured_outfits`,
-`kit_textured_shoes` or `kit_spirits_oils`. The shape keeps its
+the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of the kit
+that the look's family names. Each family is a module of `textured_look_families/`, and
+`textured_looks` merges them (#1653). The shape keeps its
 name, so its named parts, print place and film emblem still apply. A look that draws a named part
 itself marks it `class="part-<part>"`, and `details.overlay` colors that outline: a contrast collar
 follows the rib.
