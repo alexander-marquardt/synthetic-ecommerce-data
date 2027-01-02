@@ -26,7 +26,7 @@ from html import escape
 from pathlib import Path
 from types import MappingProxyType
 
-from synthetic_ecommerce_data.domains.retail import pack_words, textured_looks
+from synthetic_ecommerce_data.domains.retail import linen_looks, pack_words, textured_looks
 from synthetic_ecommerce_data.domains.retail.figure_stretch import figure_at
 
 SIZE = 400
@@ -657,7 +657,8 @@ def tray(paint: str, fill: Fill, label: str | None) -> list[str]:
 
 
 def tub(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """One short, wide lidded tub, not a tall open pot that read as a cup (gen#1028); a pack is :mod:`pack_copies`'."""
+    """One short, wide lidded tub, not a tall open pot that read as a cup (gen#1028); a pack is
+    :mod:`pack_copies`'."""
     lid = _mix(fill.accent, "#ffffff", 0.55)
     top_rx, top_ry = _rim(124)
     return [
@@ -745,7 +746,8 @@ def _brand_tag(brand: str) -> list[str]:
 
 
 def _shrunk(drawn: list[str], body: str, shrink: float) -> str:
-    """``body`` scaled by ``shrink`` about the pack's bottom center (:mod:`pack_scale`, gen#543)."""
+    """``body`` scaled by ``shrink`` about the pack's bottom center (:mod:`pack_scale`,
+    gen#543)."""
     if shrink >= 1:
         return body
     from synthetic_ecommerce_data.domains.retail import (
@@ -959,7 +961,7 @@ def render(
         from synthetic_ecommerce_data.domains.retail import pack_copies  # deferred: draws with kit
 
         params = pack_copies.one_item(shape, params)
-    draw = textured_looks.drawing(params) or _draw(shape)
+    draw = linen_looks.drawing(params) or textured_looks.drawing(params) or _draw(shape)
     pid = f"fill-{uid}"
     defs = pattern_defs(fill, pid)
     paint = _paint(fill, pid)

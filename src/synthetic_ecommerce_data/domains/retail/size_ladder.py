@@ -31,7 +31,12 @@ import re
 from typing import Any
 
 from synthetic_ecommerce_data.core.size_rungs import BOTTOM, TOP, scale_at
-from synthetic_ecommerce_data.domains.retail import size_axes, size_ladder_families, textured_looks
+from synthetic_ecommerce_data.domains.retail import (
+    linen_looks,
+    size_axes,
+    size_ladder_families,
+    textured_looks,
+)
 
 __all__ = [
     "BOTTOM",
@@ -98,7 +103,7 @@ BOTTOMS: dict[str, float] = {
 
 def bottom(rec: dict) -> float:
     """The scale the smallest rung of ``rec``'s ladder stands for (a shape's own, or BOTTOM)."""
-    own = textured_looks.BOTTOMS.get(textured_looks.look(rec) or "")
+    own = linen_looks.bottom(rec) or textured_looks.BOTTOMS.get(textured_looks.look(rec) or "")
     return own or BOTTOMS.get(rec.get("drawing", {}).get("shape", ""), BOTTOM)
 
 
