@@ -54,6 +54,28 @@ fill is measured on the plain sheet, over every SKU of the built templates.
 
 ![Brogues, Running Shoes, Lipstick and Gift Bag, before (top) and after (bottom)](../images/textured-looks-1559-slice-3.png)
 
+## Gifts, party goods and stickers (gen#1194)
+
+Eight shapes that each draw one category are redrawn themselves, so they need no look:
+`kit_textured_presents` draws the first five and `kit_textured_party` the last three.
+`tests/test_textured_gifts_party_1194.py` holds every SKU of them, measured the same way, and
+`tests/test_textured_gifts_party_marks_1194.py` holds what each param draws.
+
+| Category | Fill before | Fill now |
+| --- | --- | --- |
+| Mug (`gift_mug`) | 34% | 59% to 62% |
+| Greeting Card | 47% | 81% |
+| Notebook | 67% to 78% | 82% to 83% |
+| Money Box | 29% to 38% | 56% to 68% |
+| Gift Hamper | 29% | 56% to 63% |
+| Balloon, packs of 5 to 50 | 32% to 66% | 51% to 66% |
+| Bunting, 3 to 10 m | 5% to 23% | 54% to 85% |
+| Stickers | 45% | 79% |
+
+All were flat before except 90 of the 132 mug pictures. None is now.
+
+![Two mugs, a card, a notebook, a money box, a hamper, balloons, bunting and stickers, before (top) and after (bottom)](../images/textured-gifts-party-1194.png)
+
 ## A look: one category of a shared shape
 
 A Festive Bake is drawn by the same `cake` shape as a Cake, and keeps its flat drawing until its
