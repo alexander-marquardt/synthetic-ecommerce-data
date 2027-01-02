@@ -60,6 +60,16 @@ from ci_shards import DEFAULT_SECONDS, load_weights  # noqa: E402
 #: side, from fixture rebuilds the weights cannot see (agent-ops#3586).
 GROUP_BUDGET_SECONDS = 450.0
 WEIGHTS = "scripts/ci_shard_weights.json"
+#: Seconds of a seed that holds the file alone, for the files the weights understate: a shard's
+#: worker replays builds its earlier files left (#790), and a seed's one process starts with none.
+#: Measured one seed at a time in 4 CPU / 6 GB (docs/ci-sharding.md, "The files left out").
+SERIAL_SECONDS = {
+    "tests/test_catalog_titles.py": 68.0,
+    "tests/test_merge_pr_github_ci_348.py": 147.0,
+    "tests/test_merge_pr_local_ci_guard_366.py": 159.0,
+    "tests/test_merge_pr_red_log_453.py": 131.0,
+    "tests/test_retail_scale.py": 196.0,
+}
 
 
 def is_test_file(path: str) -> bool:
@@ -130,6 +140,7 @@ def plan(
         return base, []
     files = [f for f in files if f not in set(leave_out)]
     weights = load_weights(root / WEIGHTS)
+    weights.update({f: max(s, weights.get(f, 0.0)) for f, s in SERIAL_SECONDS.items()})
     groups = deal(files, weights, budget)
     return base, [
         (g, sorted(set(files) - set(g)), sum(weights.get(f, DEFAULT_SECONDS) for f in g))
