@@ -55,6 +55,10 @@ ROW = re.compile(r'<text x="[^"]+" y="([\d.]+)"[^>]*? font-size="([\d.]+)"[^>]*>
 READABLE, CAPITAL, LETTER = 14.0, 0.74, 0.66
 
 
+#: The two brands of Open Food Facts that a title of these kinds once held.
+FOUND = re.compile(r"Homestyle Bake\b|Finest Bakery\b")
+
+
 @pytest.fixture(scope="module")
 def ceiling() -> list[dict]:
     return ceiling_build().records
@@ -236,10 +240,11 @@ def test_no_kind_carries_the_storage_sentence_found_in_open_food_facts(skus):
 
 @pytest.mark.parametrize("skus", [grocery.TARGET, 50_000])
 def test_no_kind_carries_the_range_words_found_in_open_food_facts(skus):
-    """``scripts/off_check.py`` found "Homestyle Bake", a lead word run into "Bake Day"."""
+    """``scripts/off_check.py`` found "Homestyle Bake" and "Finest Bakery", each a lead word run
+    into a style word."""
     mine = [r for r in grocery.build(skus) if r["product_type"] in KINDS]
     assert len(mine) == COUNT * len(KINDS)
-    assert not [r["title"] for r in mine if "Homestyle Bake " in r["title"]]
+    assert not [r["title"] for r in mine if FOUND.search(r["title"])]
 
 
 def test_a_label_breaks_where_it_prints_largest_and_keeps_its_flavor_together():

@@ -73,9 +73,10 @@ pictures stand level, since a stack of pancakes or a full cup would not stay put
 ## The check against Open Food Facts
 
 `scripts/off_check.py` on the OFF dump of 2026-12-28 first found one thing: "Homestyle Bake", a brand
-there, in a title that ran the lead word "Homestyle" into the range words "Bake Day". These kinds no
-longer use those range words. The check then found nothing in the 384 products of the two build sizes. The five
-kinds kept in a cupboard have storage sentences of their own, as the drinks do.
+there, in a title that ran the lead word "Homestyle" into the range words "Bake Day". A later run,
+after a change of style words, found "Finest Bakery" the same way. These kinds use neither. The
+check on the merge with the snack half found nothing in the 384 products of the two build sizes. The
+five kinds kept in a cupboard have storage sentences of their own, as the drinks do.
 
 `tests/test_cupboard_gaps_1517.py` holds the leaves, the counts, the facts, the dietary marks, the
 pack labels, the drawings, the budgets, the decoys and the findings.
