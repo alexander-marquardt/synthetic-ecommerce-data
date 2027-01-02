@@ -40,6 +40,12 @@ highlight and a shadow, and not flat; the eight types are off the exceptions lis
 
 ![One SKU of each type, and a second skirt, before (top) and after (bottom)](../images/lowerbody-fill-1189.png)
 
+## In the redraw order
+
+Rows are those of [the redraw order](picture-fill-1129.md#the-redraw-order). Row 6's first slice,
+`kit_lowerbody` and `mens_pants`, is redrawn: its eight types fill half the product area. So is its
+second, the dresses, jeans and trousers of `kit` and `kit_garments`: five more types.
+
 ## Dresses and trousers
 
 Slice 2 redraws the `dress` of `kit`, and the `shirt_dress` and `trousers` of `kit_garments`: Dress,

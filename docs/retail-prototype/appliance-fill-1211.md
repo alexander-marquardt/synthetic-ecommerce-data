@@ -47,6 +47,11 @@ its named floor), with a highlight and a shadow and more than one tone.
 
 ![Four SKUs of each fan, before (left) and after (right)](../images/appliance-fill-1211.png)
 
+## In the redraw order
+
+Rows are those of [the redraw order](picture-fill-1129.md#the-redraw-order). Row 28 is redrawn in
+full: the 16 types of `kit_appliances`, `kit_kitchen_appliances` and `kit_large_appliances`.
+
 ## Slice 2: the countertop appliances
 
 **The kettle, heater and toaster (`kit_appliances`) and the air fryer, coffee maker and blender

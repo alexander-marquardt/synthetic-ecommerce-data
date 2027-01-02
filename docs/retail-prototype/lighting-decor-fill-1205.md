@@ -76,3 +76,10 @@ forms: pendants, flush and semi-flush lights).
 
 The rest of row 22 is a later slice: the lampshade (drawn to scale against a fixed fitting), the
 wallpaper and the diary.
+
+## In the redraw order
+
+Rows are those of [the redraw order](picture-fill-1129.md#the-redraw-order). Row 22's first slice is
+redrawn: the clock, artificial flowers, decorative tray and door stop of `kit_decor` fill half the
+product area, and the floor lamp, desk lamp, ceiling light and wall light of `kit_lighting` are lit
+and shaded, each held at its own measured floor.

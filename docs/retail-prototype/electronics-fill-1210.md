@@ -154,3 +154,10 @@ Slice 2, before and after:
 Slice 3, before and after:
 
 ![Slice 3: one SKU of each drawn form, before (left) and after (right)](../images/electronics-fill-1210-slice3.png)
+
+## In the redraw order
+
+Rows are those of [the redraw order](picture-fill-1129.md#the-redraw-order). Row 27 is redrawn in
+full: the nine types of `kit_audio`, `kit_gaming` and `kit_gadgets`, the ten of `kit_smart_home`,
+`kit_office` and `kit_printers`, and the eighteen of `kit_electronics`, but for the soundbar sold
+alone and the keyboard, each held at its own measured floor.

@@ -7,6 +7,12 @@ the product area, at a median of 12%. The issue cuts them into slices by kit. Sl
 robot mower and the barbecue. The other kits (`kit_garden_care`, `kit_garden_yard`, `kit_outdoor`
 and `kit_patio`) still hold their entries in `tests/data/picture_fill_exceptions_1373.json`.
 
+## In the redraw order
+
+Rows are those of [the redraw order](picture-fill-1129.md#the-redraw-order). Row 18's first slice,
+`kit_garden`, is redrawn: its six types fill half the product area, but for the grass trimmer, held
+at its own measured floor.
+
 ## Slice 1: `kit_garden`
 
 **Each shape is drawn filled, lit and shaded on a ground shadow**, in the record's own fill, so the
