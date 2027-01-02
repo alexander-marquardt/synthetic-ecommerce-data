@@ -132,11 +132,16 @@ OWN_COUNT = ("count", "pieces", "units")
 SELF_DRAWN_SHAPES = frozenset(
     {
         "anti_vibration_mat",
+        "bagel_bag",
         "beer",
+        "burger_pack",
         "chocolate_bar",
+        "egg_carton",
         "false_nails",
+        "flatbread_pack",
         "hanger",
         "hangers",
+        "pastry_tray",
         "produce_pile",
         "protein_bar",
         "side_table",

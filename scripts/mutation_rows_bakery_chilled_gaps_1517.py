@@ -33,6 +33,15 @@ _ROWS = [
         _ROOT,
     ),
     Row(
+        "bakery chilled gaps: an egg box is laid out once for each egg it holds",
+        "pack_copies.py",
+        '        "egg_carton",\n',
+        "",
+        "tests/test_pack_own_count_1517.py -k never_laid_out_again",
+        "a drawing that shows its own count is drawn once",
+        _ROOT,
+    ),
+    Row(
         "bakery chilled gaps: the bakery kinds take the stock storage sentence",
         "grocery.py",
         "OWN_STORAGE = COLD_DRINK_STORAGE | BAKERY_CHILLED_STORAGE",

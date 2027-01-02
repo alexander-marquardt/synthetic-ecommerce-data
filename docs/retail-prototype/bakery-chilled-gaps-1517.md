@@ -45,6 +45,13 @@ holds, and a larger pot or bowl is taller. `kit_bakery_chilled.LOOKS` holds what
 
 Each size fills at least half of its picture.
 
+The five kinds sold by count draw their own pieces, so `pack_copies` lays out no copies of them (they
+are in its `SELF_DRAWN_SHAPES`): one box of 12 eggs, not twelve boxes of 12.
+`tests/test_pack_own_count_1517.py` holds this for every shape the store sells in a pack: a drawing
+that changes with the count it is told is never laid out again.
+
+![Before and after: a pack shows its count once](../images/pack-own-count-1517.png)
+
 ## The check against Open Food Facts
 
 `scripts/off_check.py` on the dump of 2026-12-30 first found four things. "Crofter's" is a brand in

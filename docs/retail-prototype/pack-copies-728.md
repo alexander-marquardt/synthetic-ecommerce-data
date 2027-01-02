@@ -45,7 +45,9 @@ fruit, a nest of tables, four rubber pads, and any drawing with its own `count`,
 of that number, such as a set of steak knives. A pile draws its own SKU's count, not the first pack
 of its line (`pack_copies.pile_count`). A soft drink's multipack draws its own cans, in two rows
 under a card carrier (`soft_drink`, gen#1127: [the soft drinks page](soft-drinks-1127.md)), and a beer's
-4-pack its own cans under a carrier or bottles in a card basket (`beer`: [the beer page](beer-1127.md)). `tub`, `socks` and `school_shirt` drew their own
+4-pack its own cans under a carrier or bottles in a card basket (`beer`: [the beer page](beer-1127.md)). Eggs,
+pastries, bagels, flatbreads and burgers draw their own pieces in one box, tray or bag
+([the bakery page](bakery-chilled-gaps-1517.md#the-drawings)). `tub`, `socks` and `school_shirt` drew their own
 packs and moved onto the layout. A shape that draws several items by default is told to draw one
 for a pack (`pack_copies.ONE_ITEM`: hangers, a pile of towels, packing cubes), so a copy is one item.
 
