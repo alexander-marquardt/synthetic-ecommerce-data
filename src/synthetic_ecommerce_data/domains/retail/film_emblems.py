@@ -251,7 +251,7 @@ PLACES: dict[str, tuple[float, float, float]] = {
     "mug": (180, 232, 54),
     "tshirt": (200, 188, 50),
     "sweatshirt": (200, 196, 48),
-    "pyjamas": (100, 182, 30),
+    "pyjamas": (150, 174, 30),
     "box": (180, 288, 44),
     "duvet": (186, 196, 64),
     "sticker_sheet": (146, 116, 56),

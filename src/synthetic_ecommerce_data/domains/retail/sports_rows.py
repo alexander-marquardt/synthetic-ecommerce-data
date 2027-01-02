@@ -28,7 +28,6 @@ from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail import (
     kit_sports,  # noqa: F401 -- registers tent, sleeping_bag, camp_chair, yoga_mat, ...
-    kit_swim_picnic,  # noqa: F401 -- registers swim_cap, kickboard, swim_armbands, picnic_blanket
     type_registry,
 )
 from synthetic_ecommerce_data.domains.retail.sports_helpers import DEPARTMENT

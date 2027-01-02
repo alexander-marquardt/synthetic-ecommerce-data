@@ -11,7 +11,6 @@ scaled, tires included.
 
 from __future__ import annotations
 
-import re
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -54,19 +53,10 @@ def _tube(style: str, name: str) -> float:
 
 
 def _tires(style: str) -> list[ET.Element]:
-    """The two main wheels' tires, the tread and the stabilizer aside."""
+    """The two main wheels: the widest unfilled circles, the tread and the stabilizer aside."""
     found = _classed(style, "tire")
     assert len(found) == 2, f"{style}: expected two tires, found {len(found)}"
     return found
-
-
-def _ring(tire: ET.Element) -> tuple[float, float, float]:
-    """A tire's axle x, its radius at the middle of the rubber and its width, read from the
-    ring it is drawn as (#1202): an outer circle, then the inner one drawn the other way."""
-    starts = re.findall(r"M(-?[\d.]+),-?[\d.]+ a([\d.]+),", tire.get("d", ""))
-    assert len(starts) == 2, tire.get("d")
-    (left, outer), (_, inner) = ((float(x), float(r)) for x, r in starts)
-    return left + outer, (outer + inner) / 2, outer - inner
 
 
 def _luminance(color: str) -> float:
@@ -117,7 +107,7 @@ def _bare_width(rec: dict, sku: dict) -> float:
 
 
 def test_the_mountain_tire_and_the_electric_down_tube_exceed_the_road_bikes():
-    assert _ring(_tires("mountain")[0])[2] > _ring(_tires("road")[0])[2]
+    assert _width(_tires("mountain")[0]) > _width(_tires("road")[0])
     assert _tube("electric", "down-tube") > _tube("road", "down-tube")
 
 
@@ -128,10 +118,10 @@ def test_the_electric_down_tube_is_about_two_and_a_half_times_the_top_tube():
 
 def test_the_mountain_wheels_are_larger_fatter_and_clear_of_each_other():
     rear, front = _tires("mountain")
-    axle, radius, tire = _ring(rear)
+    radius, tire = float(rear.get("rx", "0")), _width(rear)
     assert radius >= OLD_MOUNTAIN_RADIUS + 8
     assert tire >= 2 * OLD_MOUNTAIN_TIRE
-    apart = _ring(front)[0] - axle
+    apart = float(front.get("cx", "0")) - float(rear.get("cx", "0"))
     assert apart > 2 * (radius + tire / 2), "the wheels overlap"
 
 
@@ -185,9 +175,7 @@ def test_a_kids_bike_has_one_stabilizer_behind_the_rear_axle_on_the_same_ground(
     wheels = _classed("kids", "stabilizer")
     assert len(wheels) == 1, "a side view shows one stabilizer, never one each side of the wheel"
     rear, _front = _tires("kids")
-    # both at the middle of the rubber: the stabilizer's box leaves out its stroke
-    axle, _, width = _ring(rear)
-    bottom = _box(rear)[3] - width / 2
+    axle, bottom = float(rear.get("cx", "0")), _box(rear)[3]
     x, *_ = _box(wheels[0])
     assert x < axle and float(wheels[0].get("cx", "0")) < axle, "the stabilizer is behind the axle"
     assert _box(wheels[0])[3] == pytest.approx(bottom, abs=1.0)
