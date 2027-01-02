@@ -521,9 +521,11 @@ jobs:
     # /opt/shuffled-pass/, never a copy here (elastic/prism#15855): one process per seed, no
     # xdist, the seeds follow from the head sha, and a red names its seed and the command that
     # reproduces it. The last line it prints (the state, the seed or seeds, the file count) goes
-    # in the check's summary. A runner without the pass (a hosted runner, an image not yet
-    # rebuilt, a --local-ci run) says so and passes: nothing goes red before the image is in
-    # place. On a pull request and on merge_pr.sh's dispatched run, as red-commit-proof. The files
+    # in the check's summary. A self-hosted runner without the pass fails, with the command that
+    # rebuilds its image: it read as green on 2026-12-21 with no order checked (#1051). A
+    # GitHub-hosted runner (a fork's pull request) and a --local-ci run never have the pass, and
+    # the pull request cannot add it: they pass with a "NOT CHECKED" line and a warning. On a
+    # pull request and on merge_pr.sh's dispatched run, as red-commit-proof. The files
     # go in groups within a budget by the weights, one run of the pass a group
     # (scripts/shuffled_groups.py).
     #
@@ -615,9 +617,25 @@ jobs:
           set -o pipefail
           mkdir -p build
           : >build/shuffled-plan.txt
+          rm -f build/shuffled-not-checked.txt
           if [ ! -f "$SHUFFLED_PASS" ]; then
-            echo "shuffled pass: not installed on this runner"
             echo "run=false" >>"${GITHUB_OUTPUT:-/dev/null}"
+            summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
+            # Only a machine that never has the pass is excused, and by name; any other fails.
+            if [ "${GITHUB_ACTIONS:-}" != true ]; then
+              machine="a local run"
+            elif [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; then
+              machine="a GitHub-hosted runner"
+            else
+              echo "::error title=shuffled pass not installed::${RUNNER_NAME:-this runner} has no $SHUFFLED_PASS, so no test order was checked. Rebuild its runner image, then rerun this job."
+              {
+                echo "shuffled pass: not installed on this runner (${RUNNER_NAME:-unnamed}), so no test order was checked."
+                echo "This is a fault in the runner's image, not a fault in the pull request. On the runner's machine, in its agent-ops checkout, with no job running: git pull && sudo vm/ci_runner/install.sh (with the --jobs count that machine uses). Then rerun this job. docs/ci-sharding.md"
+              } | tee -a "$summary"
+              exit 1
+            fi
+            echo "::warning title=shuffled pass not run::$machine has no pass, so no test order was checked"
+            echo "shuffled pass: NOT CHECKED: $machine has no pass, so no test order was checked" | tee build/shuffled-not-checked.txt | tee -a "$summary"
             exit 0
           fi
           read -r -a over_budget <<<"$SHUFFLED_OVER_BUDGET"
@@ -650,7 +668,9 @@ jobs:
           set -o pipefail
           summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
           if [ ! -f "$SHUFFLED_PASS" ]; then
-            echo "shuffled pass: not installed on this runner" | tee -a "$summary"
+            # The plan step judged the machine, and wrote this file only for one it excused.
+            [ -s build/shuffled-not-checked.txt ] || { echo "shuffled pass: not installed on this runner" | tee -a "$summary"; exit 1; }
+            cat build/shuffled-not-checked.txt
             exit 0
           fi
           plan=build/shuffled-plan.txt

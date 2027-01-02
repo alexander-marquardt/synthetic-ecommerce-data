@@ -471,13 +471,29 @@ shuffled pass: failure: shuffled order fails at seed 2927495 (1 test file; log h
 shuffled pass: success: shuffled 1 test file, 8 seeds 2927495..2927502 ok (14s)
 ```
 
-A red names the seed: run the reproduce line from the log to see the order fail. A runner without
-the pass (a GitHub-hosted runner, a VM whose image is not yet rebuilt from an agent-ops checkout
-with the pass, or `merge_pr.sh --local-ci`) prints `shuffled pass: not installed on this runner`
-and passes. The job is a required check (`REQUIRED_CI`; the check that waits for `shuffled`
+A red names the seed: run the reproduce line from the log to see the order fail. The job is a
+required check (`REQUIRED_CI`; the check that waits for `shuffled`
 reads every `shuffled (N)` leg, as for `tests`), runs on a pull request and on
 `merge_pr.sh --github-ci`'s dispatched run, and has its cancel-on-red job (below).
 `tests/test_ci_shuffled_1051.py` runs its step with a planted pass.
+
+#### A runner without the pass
+
+A green `shuffled` leg means an order was checked, or the change had no test file for that leg. On
+2026-12-21 a self-hosted runner without the pass printed `not installed on this runner` and passed
+(job 157054334116), and a reader could not tell the two apart. The plan step now looks at the
+machine when `/opt/shuffled-pass/shuffled_pass.py` is missing:
+
+| Machine | How the step knows | Result |
+| --- | --- | --- |
+| A self-hosted runner | `RUNNER_ENVIRONMENT` is anything but `github-hosted` | Red: `shuffled pass: not installed on this runner (<name>)` |
+| A GitHub-hosted runner (a fork's pull request) | `RUNNER_ENVIRONMENT=github-hosted` | Passes, with a warning and `shuffled pass: NOT CHECKED: a GitHub-hosted runner has no pass` |
+| `merge_pr.sh --local-ci` | no `GITHUB_ACTIONS` | Passes, with `shuffled pass: NOT CHECKED: a local run has no pass` |
+
+The last two never have the pass, and the pull request cannot add it. The red one is a fault in the
+runner's image, not in the pull request. To clear it, on that runner's machine, in its agent-ops
+checkout, with no job running, run `git pull && sudo vm/ci_runner/install.sh` with the `--jobs`
+count the machine uses. Then rerun the job.
 
 #### Which files used a timed-out seed's time
 
