@@ -211,7 +211,6 @@ GROUPS = (
         "Sports and outdoors",
         (
             "kit_sports",
-            "kit_swim_picnic",
             "kit_sports_lit",
             "kit_fitness_team",
             "kit_fishing_golf",

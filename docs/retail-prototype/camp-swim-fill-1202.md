@@ -1,7 +1,7 @@
 # Camping, swimming, yoga and ball-sport pictures, drawn textured (gen#1202, slice 3)
 
 gen#1202 redraws the Sports & Outdoors types that filled under half of their product area. Slice
-3 is ten shapes of `kit_sports` and `kit_swim_picnic`. Each gets the textured style: one light from the upper left
+3 is ten shapes of `kit_sports`. Each gets the textured style: one light from the upper left
 (`kit_textured._light`, the gradient `sports-light`), a highlight, a shadow on the ground, and
 its own materials.
 
