@@ -60,6 +60,7 @@ from synthetic_ecommerce_data.domains.retail import (
     kids_depth_rows,
     kids_films,
     knacks_rows,
+    prints,
     real_brands,
     sock_titles,
     style_table,
@@ -722,6 +723,7 @@ def build(body: list[dict]) -> list[Row]:
             and d["product_id"] not in fishing_golf_959.ids()  # gen#959: nor its print pyjamas
             and d["product_id"] not in fitness_team_959.ids()  # gen#959 slice 2: nor these
             and d["product_id"] not in outdoor_winter_959.ids()  # and slice 3's
+            and d["product_id"] not in prints.CARROT_RANGE  # gen#1511: nor the carrot range
             and d["product_id"] not in NOT_EXEMPLARS
             and _names_its_drawing(d)
         ):

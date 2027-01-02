@@ -30,7 +30,13 @@ plain dresses beside its one.
 The Dress type carries one more apparel decoy, a fourth of class 3
 (`decoy_apparel._AUDIENCE_DECOYS`): `PLT-DA08303`, *Red Mini-Me Dress*, under Midi Dresses. Its 40
 decoys stay at a tenth of its 392 styles (`tests/test_retail_apparel_decoys_311.py`), and the other
-39 keep their titles and paths.
+39 are as they were.
+
+**No other style moves.** The eight styles of the range (`prints.CARROT_RANGE`) are left out of the
+passes that weigh one style against another: the missing main colors, the other styles' sale
+prices and the sources the decoys clone (`scale.templates`, `decoy_apparel.build`). In those passes
+they took colors from the Girls' Party Dress, the Plain Tea Dress and the Midi Tea Dress. They take
+a sale pass of their own, which puts one tea dress and one girls' dress on sale.
 
 In the scaled catalog, a derived tea dress may take either motif of its leaf (lemon or carrot,
 `scale._redraw_motif`), and keeps its template's grounds, so a derived carrot dress is never orange
@@ -38,3 +44,4 @@ either.
 
 `tests/test_carrot_print_dresses_1511.py` holds the two dresses, their print, their size runs and
 that no ground, title, description or brand says orange or carrot where it must not.
+It also holds the three dresses' colors, and that the range has its own part of the sale.

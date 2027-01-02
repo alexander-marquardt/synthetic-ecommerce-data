@@ -164,6 +164,7 @@ from synthetic_ecommerce_data.domains.retail import (
     owned_rows,
     picture_products,
     plus_sizes,
+    prints,
     range_ownership,
     sale_share,
     shoe_grid,
@@ -438,7 +439,10 @@ def templates(baseline: bool = True) -> list[dict]:
     # The wands-inspired products (gen#1093) are left out of both passes too, and take their own
     # below, so no style above them loses a main color or a sale price to one of them.
     pictured = picture_products.ids()
-    apart = kids | films | pictured  # once, not once a template (#1035)
+    # The carrot range (gen#1511) is left out too, and takes only a sale pass of its own: every
+    # main color of its groups is already sold by the styles above.
+    carrots = prints.CARROT_RANGE
+    apart = kids | films | pictured | carrots  # once, not once a template (#1035)
     seeded = [r for r in tpls if r["product_id"] not in apart]
     done = main_colors.complete(seeded, skip) if baseline else seeded
     done = sale_share.apply_all(done, DECOY_IDS | skip | planted)
@@ -462,6 +466,7 @@ def templates(baseline: bool = True) -> list[dict]:
         completed = main_colors.complete([*done, *pics], skip)
         pics = [r for r in completed if r["product_id"] in pictured]
     done += sale_share.apply_all(pics, ())
+    done += sale_share.apply_all([r for r in tpls if r["product_id"] in carrots], ())
     by_id = {r["product_id"]: r for r in done}
     # gen#935: every shoe is sold in UK sizes and colors; last, so nothing above moves. The Kids
     # shoes' added SKUs count toward the Kids sale share, so the Kids rows, which carry that

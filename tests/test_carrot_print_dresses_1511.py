@@ -15,7 +15,7 @@ import re
 
 import pytest
 
-from synthetic_ecommerce_data.domains.retail import motifs, scale
+from synthetic_ecommerce_data.domains.retail import motifs, prints, scale
 
 #: Where the issue asks for one each: written here, not read from the module.
 WOMENS = ("Womens", "Dresses", "Tea Dresses")
@@ -81,3 +81,15 @@ def test_the_carrot_range_takes_no_color_sale_or_decoy_from_another_style() -> N
     assert "was_price" in by_id["BRD-SCHLPL"], "the Kids sale moved off the school skirt"
     # a decoy copies its source's rating: 4.0 is the dress it was cloned from before the range
     assert by_id["PLT-DA20600"]["rating"] == 4.0, "the Dress decoys clone other dresses"
+
+
+def test_the_carrot_range_holds_its_own_part_of_the_sale() -> None:
+    """Left out of the other styles' sale pass, the range still has a style on sale for women and
+    one for girls."""
+    lines = ("PLT-DRSK", "PLT-DRS")  # the girls' code starts with the women's: read first
+    on_sale = {
+        next(line for line in lines if d["product_id"].startswith(line))
+        for d in scale.templates()
+        if d["product_id"] in prints.CARROT_RANGE and "was_price" in d
+    }
+    assert on_sale == set(lines)

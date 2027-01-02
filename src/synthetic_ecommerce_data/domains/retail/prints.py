@@ -240,6 +240,14 @@ def _glazes(*rows) -> tuple[tuple[str, tuple[Color, ...], str], ...]:
 TEE = "A soft cotton jersey tee with a ribbed crew neck."
 KIDS_TEE = "A soft cotton tee for kids, with a tag-free neck."
 
+#: The styles gen#1511 added: the two carrot dresses and the plain dresses beside them. The passes
+#: that weigh one style against another (:func:`scale.templates`, :func:`decoy_apparel.build`)
+#: leave them out, so no other dress loses a main color, a sale price or a decoy to them.
+CARROT_RANGE = frozenset((
+    "PLT-DRS4", "PLT-DRS5", "PLT-DRS6", "PLT-DRS-CARROT",
+    "PLT-DRSK1", "PLT-DRSK2", "PLT-DRSK3", "PLT-DRSK-CARROT",
+))  # fmt: skip
+
 LINES: tuple[Line, ...] = (
     Line("TEEW", "tops", "women", "core", "tshirt", "Tee", "Larkmoor", "Clothing",
          ("Womens", "Tops", "T-Shirts"), 14.0, (

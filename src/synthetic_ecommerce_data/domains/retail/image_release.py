@@ -8,7 +8,7 @@ Usage::
     uv run python -m synthetic_ecommerce_data.domains.retail.image_release \\
         --lookup <image_url | product id | sku> --drawings out/drawings.jsonl.gz
 
-Without ``--skus`` it releases the 360 authored styles; with it, the scaled
+Without ``--skus`` it releases the 361 authored styles; with it, the scaled
 build that reaches that SKU count (:func:`scale.build`, the 20K catalog's input),
 whose derived styles each name their own images. ``--industrial-catalog`` adds
 the drawings of an industrial catalog directory (``ecom-generate build``'s
@@ -89,7 +89,7 @@ def render(rec: dict, sku: dict, styled: bool = True) -> bytes:
 
 
 def records(skus: int | None = None) -> list[dict]:
-    """Every build record, in the export's order: the 360 authored styles, or with ``skus``
+    """Every build record, in the export's order: the 361 authored styles, or with ``skus``
     the scaled build that reaches that SKU count (:func:`scale.build`, e.g. the 20K catalog)."""
     if skus is not None:
         return scale.build(skus).records
