@@ -358,8 +358,7 @@ kites, marble runs, water guns, trading card products, ride-on toys, glue guns, 
 kitchen scales, dolls, wooden toys and remote-control vehicles
 ([toys-fill-1209](retail-prototype/toys-fill-1209.md)), board games, jigsaws, card games, role play
 toys and gift cards, which are also lit and shaded
-([games-1548](retail-prototype/games-1548.md)), pet food, treats, litter, small-pet supplies
-and pet beds ([pets-fill-1199](retail-prototype/pets-fill-1199.md)), learning toys and craft kits
+([games-1548](retail-prototype/games-1548.md)), learning toys and craft kits
 ([learning-crafts-1548](retail-prototype/learning-crafts-1548.md)), and
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
 devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges,

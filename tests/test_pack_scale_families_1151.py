@@ -86,10 +86,6 @@ SHAPE_FLOORS_BEFORE = {
     "rim_block": 0.89,
     "plant_food": 0.93,
     "cotton_wool_bag": 0.84,
-    "cat_litter": 0.92,
-    "dog_treats": 0.92,
-    "dry_pet_food": 0.92,
-    "small_pet_supply": 0.92,
 }
 
 REPORT = """

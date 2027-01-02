@@ -24,10 +24,6 @@ strokes, corduroy ribs, a quilted lattice, a water drop, a velvet sheen, sherpa 
 Each param's values are the lower-cased attribute values of the spec rows, so a derived style
 that changes one draws what it states (gen#512). The drawings are original and drawn by code
 (ruling 2026-11-02, gen#102).
-
-The treat pouch is :mod:`kit_pets`' lit bag, and each bed is drawn lit from the upper left on its
-ground shadow, its padding shaded where it dips (gen#1199). Both fill at least half of the
-product area.
 """
 
 # ruff: noqa: E501 -- SVG paths read better whole than wrapped (prototype only).
@@ -36,8 +32,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from synthetic_ecommerce_data.domains.retail import ground_shadow
-from synthetic_ecommerce_data.domains.retail import kit_toy_light as light
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW_DETAIL,
@@ -56,7 +50,6 @@ from synthetic_ecommerce_data.domains.retail.kit_pets import (
     _paw,
     _pips,
     _spare,
-    bag,
 )
 from synthetic_ecommerce_data.domains.retail.kit_sports import _ell, _label, _rect
 
@@ -102,8 +95,9 @@ def dog_treats(
     """A resealable pouch of treats: the body, a zip strip, a paw, a window of the treats (sized to
     the breed), the life stage's pips and the flavor's band."""
     k = next((v for w, v in BREED_SCALE.items() if breed_size.startswith(w)), 1.0)
-    out = bag(paint, fill, seal=False) + [
-        _rect(84, 92, 232, 10, _shade(fill.base, 0.2), 3, LW_DETAIL),
+    out = [
+        _path("M112,74 L288,74 Q296,212 300,350 L100,350 Q104,212 112,74 Z", paint),
+        _rect(112, 96, 176, 8, _shade(fill.base, 0.2), 3, LW_DETAIL),
         _rect(134, 180, 132, 110, PAPER, 12, LW_DETAIL),
     ]
     out += _treats(treat_form, k)
@@ -112,6 +106,7 @@ def dog_treats(
         out += _pips(124, 140, life_stage, PAPER)
     if flavor:
         out += _flavor_band(110, 306, 180, 22, flavor)
+    out.append(_highlight("M124,112 L114,330", 6, 0.35))
     return _label(out, label)
 
 
@@ -128,10 +123,7 @@ def _rope(paint: str, fill: Fill) -> list[str]:
     out += [_line(f"M{x},{y - 12} L{x + 10},{y + 12}", LW_DETAIL)
             for x, y in ((140, 192), (170, 180), (200, 178), (230, 180), (260, 192))]  # fmt: skip
     out += [_ell(96, 214, 26, 26, knot), _ell(304, 214, 26, 26, knot)]
-    out += [
-        _line(f"M{x},236 L{x + d},278", LW_DETAIL)
-        for x, d in ((86, -8), (96, 0), (106, 8), (294, -8), (304, 0), (314, 8))
-    ]
+    out += [_line(f"M{x},236 L{x + d},278", LW_DETAIL) for x, d in ((86, -8), (96, 0), (106, 8), (294, -8), (304, 0), (314, 8))]
     return out
 
 
@@ -177,15 +169,9 @@ TOYS: dict[str, Callable[[str, Fill], list[str]]] = {
 def _feature_mark(cx: float, cy: float, feature: str) -> list[str]:
     """A toy's feature, drawn beside it in ink."""
     if "squeak" in feature:
-        return [
-            _line(f"M{cx + r * 0.5},{cy - r} Q{cx + r},{cy} {cx + r * 0.5},{cy + r}", 2.4)
-            for r in (8, 16, 24)
-        ]
+        return [_line(f"M{cx + r * 0.5},{cy - r} Q{cx + r},{cy} {cx + r * 0.5},{cy + r}", 2.4) for r in (8, 16, 24)]
     if "float" in feature:
-        return [
-            _line(f"M{cx - 24},{cy + d} q8,-8 16,0 t16,0 t16,0", 2.4, stroke="#3a7ab8")
-            for d in (-10, 4, 18)
-        ]
+        return [_line(f"M{cx - 24},{cy + d} q8,-8 16,0 t16,0 t16,0", 2.4, stroke="#3a7ab8") for d in (-10, 4, 18)]
     if "chew" in feature or "tough" in feature:
         return [_path(f"M{cx},{cy - 22} L{cx + 18},{cy - 14} Q{cx + 16},{cy + 12} {cx},{cy + 22} "
                       f"Q{cx - 16},{cy + 12} {cx - 18},{cy - 14} Z", "#8a9aa8", LW_DETAIL)]  # fmt: skip
@@ -225,61 +211,38 @@ def pet_toy(
     return _label(out, label)
 
 
-def _lit(d: str, paint: str, width: float = 3.0) -> list[str]:
-    """``d`` in ``paint`` under the sheen."""
-    return [_path(d, paint, width), light.wash(d, "sheen")]
-
-
 def _donut(paint: str, fill: Fill) -> list[str]:
-    """A round bed: a plump rim round a sunken cushion, which the rim shades at its back."""
-    rim = "M32,224 C32,140 120,100 200,100 C280,100 368,140 368,224 C368,300 290,346 200,346 C110,346 32,300 32,224 Z"
-    seat = "M92,236 C92,186 150,166 200,166 C250,166 308,186 308,236 C308,280 256,300 200,300 C144,300 92,280 92,236 Z"
-    return [*_lit(rim, paint), _path(seat, _tint(fill.base, 0.3), LW_DETAIL), light.wash(seat, "fade"),
-            _line("M104,150 Q150,118 200,114", LW_DETAIL, stroke=_tint(fill.base, 0.5))]  # fmt: skip
+    return [_ell(200, 236, 156, 100, paint), _ell(200, 248, 96, 54, _tint(fill.base, 0.35)),
+            _highlight("M80,214 Q120,158 200,146", 8, 0.35)]  # fmt: skip
 
 
 def _bolster(paint: str, fill: Fill) -> list[str]:
-    """A cushion inside a bolster wall that rises round its back and sides."""
-    wall = "M36,344 L36,168 Q36,116 88,116 L312,116 Q364,116 364,168 L364,344 L314,344 L314,196 L86,196 L86,344 Z"
-    seat = "M80,196 L320,196 L324,340 L76,340 Z"
-    return [*_lit(seat, _tint(fill.base, 0.35)), light.wash("M80,196 L320,196 L320,236 L80,236 Z", "fade"),
-            *_lit(wall, paint), _line("M86,196 Q200,184 314,196", LW_DETAIL)]  # fmt: skip
+    return [_rect(56, 232, 288, 96, _tint(fill.base, 0.35), 20),
+            _path("M56,320 L56,192 Q56,160 92,160 L308,160 Q344,160 344,192 L344,320 L308,320 L308,204 L92,204 L92,320 Z", paint),
+            _highlight("M76,300 L76,190", 6, 0.35)]  # fmt: skip
 
 
 def _orthopedic(paint: str, fill: Fill) -> list[str]:
-    """A thick mattress: its cover in the bed's color over a slab of egg-crate foam."""
-    out = [_rect(32, 250, 336, 94, PAPER, 10), light.wash_rect(32, 250, 336, 94, "tube", 10),
-           *_lit("M32,150 Q32,138 46,138 L354,138 Q368,138 368,150 L368,256 L32,256 Z", paint)]  # fmt: skip
-    out += [_path(f"M{x},320 q11,-16 22,0", "none", LW_DETAIL) for x in range(42, 350, 26)]
-    out.append(_line("M44,150 L356,150", LW_DETAIL, stroke=_tint(fill.base, 0.45)))
+    out = [_rect(52, 268, 296, 52, PAPER, 8), _rect(52, 196, 296, 76, paint, 14)]
+    out += [_path(f"M{x},300 q10,-14 20,0", "none", LW_DETAIL) for x in range(66, 330, 26)]
     return out
 
 
 def _cushion(paint: str, fill: Fill) -> list[str]:
-    """A flat cushion with a piped edge and a quilted dip in the middle."""
-    body = "M30,196 Q30,140 86,140 L314,140 Q370,140 370,196 L370,288 Q370,344 314,344 L86,344 Q30,344 30,288 Z"
-    return [*_lit(body, paint), _rect(48, 158, 304, 168, "none", 44, LW_DETAIL),
-            _ell(200, 242, 92, 46, _shade(fill.base, 0.12), 1), light.wash_ell(200, 242, 92, 46, "fade")]  # fmt: skip
+    return [_rect(52, 196, 296, 120, paint, 44), _rect(66, 210, 268, 92, "none", 36, LW_DETAIL),
+            _highlight("M90,228 L300,228", 6, 0.3)]  # fmt: skip
 
 
 def _cave(paint: str, fill: Fill) -> list[str]:
-    """A hooded cave bed: a dome with a dark round door, on a lit cushion base."""
-    dome = "M44,334 Q40,88 200,80 Q360,88 356,334 Z"
-    return [*_lit(dome, paint),
-            _path("M120,334 Q124,190 200,184 Q276,190 280,334 Z", _shade(fill.base, 0.45), LW_DETAIL),
-            light.wash("M120,334 Q124,190 200,184 Q276,190 280,334 Z", "fade"),
-            *_lit("M36,320 Q36,312 46,312 L354,312 Q364,312 364,320 L364,344 L36,344 Z", _tint(fill.base, 0.35))]  # fmt: skip
+    return [_path("M72,326 Q72,126 200,118 Q328,126 328,326 Z", paint),
+            _path("M128,326 Q132,212 200,206 Q268,212 272,326 Z", _shade(fill.base, 0.45), LW_DETAIL),
+            _rect(60, 316, 280, 20, _tint(fill.base, 0.35), 8, LW_DETAIL)]  # fmt: skip
 
 
 def _radiator(paint: str, fill: Fill) -> list[str]:
-    """A radiator hammock: a deep fabric sling on a steel frame whose hooks go over a radiator.
-    The hooks stop below the cover tag, which is drawn over the bed."""
-    sling = "M50,152 L350,152 Q368,268 330,326 Q200,362 70,326 Q32,268 50,152 Z"
-    out = [*_lit(sling, paint), _path("M64,152 L336,152 Q320,212 200,218 Q80,212 64,152 Z", _tint(fill.base, 0.3), LW_DETAIL),
-           light.wash("M64,152 L336,152 Q320,212 200,218 Q80,212 64,152 Z", "fade")]  # fmt: skip
-    for x in (40, 348):
-        out += [_rect(x, 146, 12, 184, STEEL, 4, LW_DETAIL), light.wash_rect(x, 146, 12, 184, "tube", 4),
-                _path(f"M{x},150 L{x},126 Q{x + 6},110 {x + 20},122 L{x + 20},142 L{x + 12},142 L{x + 12},130 L{x + 12},150 Z", STEEL, LW_DETAIL)]  # fmt: skip
+    out = [_line("M76,150 L76,322", 6, stroke=STEEL), _line("M324,150 L324,322", 6, stroke=STEEL),
+           _line("M70,150 Q70,136 84,136", 4), _line("M330,150 Q330,136 316,136", 4)]  # fmt: skip
+    out.append(_path("M76,170 Q200,300 324,170 L324,196 Q200,326 76,196 Z", paint))
     return out
 
 
@@ -295,37 +258,20 @@ def _cover_swatch(x: float, y: float, cover: str, ink: str) -> list[str]:
     ``ink``."""
     out = [_rect(x, y, 64, 64, PAPER, 8, LW_DETAIL)]
     if "fur" in cover:
-        out += [
-            _line(f"M{x + 8 + i * 9},{y + 52} q-3,-14 2,-30", 1.6, stroke=ink) for i in range(6)
-        ]
+        out += [_line(f"M{x + 8 + i * 9},{y + 52} q-3,-14 2,-30", 1.6, stroke=ink) for i in range(6)]
     elif "corduroy" in cover:
         out += [_rect(x + 8 + i * 10, y + 8, 6, 48, ink, 3, 1) for i in range(5)]
     elif "quilt" in cover:
         out += [_line(f"M{x + 4},{y + d} L{x + d},{y + 4}", 1.4, stroke=ink) for d in (20, 36, 52)]
-        out += [
-            _line(f"M{x + 60},{y + 64 - d} L{x + 64 - d},{y + 60}", 1.4, stroke=ink)
-            for d in (20, 36, 52)
-        ]
-        out += [
-            _line(f"M{x + 4},{y + 64 - d} L{x + d},{y + 60}", 1.4, stroke=ink) for d in (20, 36, 52)
-        ]
+        out += [_line(f"M{x + 60},{y + 64 - d} L{x + 64 - d},{y + 60}", 1.4, stroke=ink) for d in (20, 36, 52)]
+        out += [_line(f"M{x + 4},{y + 64 - d} L{x + d},{y + 60}", 1.4, stroke=ink) for d in (20, 36, 52)]
     elif "waterproof" in cover:
         out.append(_path(f"M{x + 32},{y + 10} Q{x + 50},{y + 34} {x + 44},{y + 46} Q{x + 32},{y + 60} {x + 20},{y + 46} "
                          f"Q{x + 14},{y + 34} {x + 32},{y + 10} Z", "#5a9ad0", LW_DETAIL))  # fmt: skip
     elif "velvet" in cover:
-        out.append(
-            _path(
-                f"M{x + 8},{y + 56} Q{x + 32},{y + 4} {x + 56},{y + 8} Q{x + 36},{y + 22} {x + 8},{y + 56} Z",
-                ink,
-                1,
-            )
-        )
+        out.append(_path(f"M{x + 8},{y + 56} Q{x + 32},{y + 4} {x + 56},{y + 8} Q{x + 36},{y + 22} {x + 8},{y + 56} Z", ink, 1))
     elif "sherpa" in cover:
-        out += [
-            _ell(x + 14 + i * 18, y + 14 + j * 18, 6, 6, "none", 1.4)
-            for i in range(3)
-            for j in range(3)
-        ]
+        out += [_ell(x + 14 + i * 18, y + 14 + j * 18, 6, 6, "none", 1.4) for i in range(3) for j in range(3)]
     elif cover:
         out.append(_rect(x + 12, y + 12, 40, 40, _spare(cover), 4, 1))
     return out
@@ -338,7 +284,7 @@ def pet_bed(
     """The bed in its color, a swatch tag of its cover at the top right, and a paw at the top
     left (a dog's paw larger than a cat's)."""
     draw = next((d for w, d in BEDS.items() if w in bed_style), _donut)
-    out = [light.LIGHT, ground_shadow.ellipse(200, 346, 170, 12), *draw(paint, fill)]
+    out = draw(paint, fill)
     if cover:
         out += _cover_swatch(300, 40, cover, _shade(fill.base, 0.35))
     out += _paw(76, 72, 20 if animal == "dog" else 14, _tint(INK, 0.6))
