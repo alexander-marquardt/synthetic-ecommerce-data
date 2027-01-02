@@ -231,3 +231,5 @@ range held 367 SKUs on the ceiling build; after its four cuts it holds 2,700 (+2
 each type added are rows of the table in
 [catalogue-mix-837.md](../catalogue-mix-837.md#counts-added-by-the-gap-issues), which
 `tests/test_retail_jewellery_range_1113.py` holds against the build.
+
+The pictures of eight of these shapes are redrawn to fill half the product area: [jewellery-fill-1198.md](jewellery-fill-1198.md) (gen#1198).
