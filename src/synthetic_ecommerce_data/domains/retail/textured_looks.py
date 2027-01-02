@@ -109,7 +109,10 @@ def look(rec: dict) -> str | None:
 def params(rec: dict) -> dict[str, str]:
     """The look as a drawing param, with the kind the title names (:data:`KINDS`), the count of a
     pack that draws each of its items (hangers), and a night light's power or a toy's material
-    (:mod:`light_figure_looks`); nothing for any other category."""
+    (:mod:`light_figure_looks`); nothing for any other category, but for school trousers whose
+    title names their cuffs: folded over, their hems lie below the fold (gen#1204)."""
+    if rec["drawing"]["shape"] == "school_trousers" and "Cuffs" in rec["title"].split():
+        return {"hems": "below"}
     own = look(rec)
     if not own:
         return {}

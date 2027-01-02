@@ -2,7 +2,7 @@
 
 The first increment (`school_rows.py`) sold trousers, skirts, pinafores and shirts. These four
 types sell the rest of the issue's table, each a spec of its own under `Kids > School Uniform`,
-drawn in `kit_school.py` and held by `tests/test_retail_school_205_rest.py`.
+drawn in `kit_textured_school.py` ([school-fill-1204](school-fill-1204.md)) and held by `tests/test_retail_school_205_rest.py`.
 
 | Type (spec) | Leaf | Structured attributes | SKUs | Drawing params |
 |---|---|---|---|---|
@@ -12,8 +12,8 @@ drawn in `kit_school.py` and held by `tests/test_retail_school_205_rest.py`.
 | PE Shorts (`pe_shorts`) | PE Shorts | leg length, fabric, pack size | color x school age | `leg` (short, mid) |
 
 A pack is what a style is sold as, as it is for the school shirt: each pack is its own product,
-and `pack_copies.py` lays out that many items. School socks fan as socks do; a pack of tights fans
-each pair folded down its middle, because a fan of two-legged pairs reads as a tangle.
+and `pack_copies.py` lays out that many items. Ankle socks fan as socks do; knee socks,
+tights and trousers are long, so they lie side by side at full length.
 
 The UK size bands (`size_ladder.SOCK_BANDS`) rank by the band's place in the list: a child's sizes
 run to 13 and start again at 1, so `UK 4-7` is the largest although it opens on the smallest number.

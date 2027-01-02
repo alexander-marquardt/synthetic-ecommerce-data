@@ -70,8 +70,9 @@ __all__ = [
 #: tablecloth (#1450), of the swimwear (#1200), and a potted tree's smallest height (#1559), and
 #: the smallest size of kids' underwear, snow trousers, a romper, a leotard, overalls, baby
 #: trousers and a girl's skirt (#1450), and a clock's, an artificial bunch's and a decorative
-#: tray's smallest size (#1205), and a garden hose's shortest length, a potted herb's smallest
-#: pot, a lawn mower's and a grass trimmer's smallest cut and a barbecue's smallest grill (#1201).
+#: tray's smallest size (#1205), and a garden hose's shortest length, a potted herb's smallest pot,
+#: a lawn mower's and a grass trimmer's smallest cut and a barbecue's smallest grill (#1201). and
+#: the smallest age of a school garment (#1204).
 BOTTOMS: dict[str, float] = {
     **size_ladder_families.bottoms(),
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
@@ -98,6 +99,8 @@ BOTTOMS: dict[str, float] = {
     "bbq": 0.86,
     "clock": 0.86, "stems": 0.86, "trinket_tray": 0.86,
     "kickboard": 0.86, "picnic_blanket": 0.86, "yoga_mat": 0.9,
+    "pe_shorts": 0.88, "school_blazer": 0.88, "school_pinafore": 0.88, "school_polo": 0.88,
+    "school_shirt": 0.88, "school_skirt": 0.88, "school_socks": 0.88, "school_trousers": 0.88,
 }  # fmt: skip
 
 

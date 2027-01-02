@@ -84,7 +84,16 @@ GROUPS = (
     Group("Underwear and swimwear", ("kit:bra", "kit_underwear", "kit_textured_swimwear"), 1200),
     Group(
         "Coats, suits and school uniform",
-        ("kit:coat", "kit_coats", "kit_outerwear", "kit_suits", "kit_suit_sets", "kit_school"),
+        (
+            "kit:coat",
+            "kit_coats",
+            "kit_outerwear",
+            "kit_suits",
+            "kit_suit_sets",
+            "kit_school",
+            "kit_school_skirts",
+            "kit_textured_school",
+        ),
         1204,
     ),
     Group(

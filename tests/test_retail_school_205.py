@@ -209,10 +209,10 @@ def test_trousers_draw_two_pockets_a_crease_and_the_fit_they_state() -> None:
 
 
 def _leg_extent(**params) -> tuple[float, float]:
-    """The lowest point and the widest span of the legs' outline."""
-    svg = _svg(shape="school_trousers", **params)
-    d = re.search(r'<g class="leg-[a-z]+"><path d="([^"]+)"', svg).group(1)
-    pts = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", d)]
+    """The lowest point and the widest span of the legs' outline, on a pair laid flat."""
+    svg = _svg(shape="school_trousers", lone="1", **params)
+    ds = re.findall(r'<path d="([^"]+)" fill="#123456"', svg[svg.index('<g class="leg-') :])[:2]
+    pts = [float(n) for d in ds for n in re.findall(r"-?\d+(?:\.\d+)?", d)]
     xs, ys = pts[0::2], pts[1::2]
     return max(ys), max(xs) - min(xs)
 
@@ -241,7 +241,8 @@ def test_a_skirt_draws_the_folds_its_style_has() -> None:
 def test_a_pinafore_draws_a_bib_and_straps_a_jumper_dress_a_scoop_neck() -> None:
     pina = _svg(shape="school_pinafore", style="pinafore")
     jump = _svg(shape="school_pinafore", style="jumper_dress")
-    assert _count(pina, "strap") == 2 and _count(pina, "bib") == 1 and _count(pina, "blouse") == 1
+    assert _count(pina, "strap") == 2 and _count(pina, "bib") == 1
+    assert "blouse" not in pina + jump, "the dress is sold alone, so nothing is drawn under it"
     assert _count(jump, "strap") == 0 and _count(jump, "scoop") == 1
     assert _count(pina, "pleat") >= 8
 
