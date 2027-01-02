@@ -1,0 +1,19 @@
+{
+  "issue": 1198,
+  "title": "Accessories, jewellery and luggage",
+  "place": 6,
+  "kits": [
+    "kit_accessories",
+    "kit_jewellery",
+    "belt",
+    "gloves",
+    "hat_cap",
+    "scarf",
+    "wallet",
+    "sunglasses",
+    "kit_luggage",
+    "kit_bags",
+    "kit_bags_carry",
+    "card_holder"
+  ]
+}

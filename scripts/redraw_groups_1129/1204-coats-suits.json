@@ -1,0 +1,13 @@
+{
+  "issue": 1204,
+  "title": "Coats, suits and school uniform",
+  "place": 5,
+  "kits": [
+    "kit:coat",
+    "kit_coats",
+    "kit_outerwear",
+    "kit_suits",
+    "kit_suit_sets",
+    "kit_school"
+  ]
+}

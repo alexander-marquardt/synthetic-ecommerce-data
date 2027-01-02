@@ -1,0 +1,14 @@
+{
+  "issue": 1194,
+  "title": "Gifts, party goods, spray bottles and outfit sets",
+  "place": 15,
+  "kits": [
+    "kit_round4",
+    "kit_gifts",
+    "kit_party",
+    "kit_textured_party",
+    "kit_textured_presents",
+    "stickers",
+    "kit_cleaning:squeeze_bottle"
+  ]
+}

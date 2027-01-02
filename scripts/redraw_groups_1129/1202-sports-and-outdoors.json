@@ -1,0 +1,13 @@
+{
+  "issue": 1202,
+  "title": "Sports and outdoors",
+  "place": 21,
+  "kits": [
+    "kit_sports",
+    "kit_sports_lit",
+    "kit_fitness_team",
+    "kit_fishing_golf",
+    "kit_cycling",
+    "kit_outdoor_winter"
+  ]
+}

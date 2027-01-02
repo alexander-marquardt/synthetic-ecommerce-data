@@ -1,0 +1,11 @@
+{
+  "issue": 1211,
+  "title": "Appliances",
+  "place": 18,
+  "kits": [
+    "kit_kitchen_appliances",
+    "kit_appliances",
+    "kit_large_appliances",
+    "kit_household_appliances"
+  ]
+}

@@ -154,7 +154,9 @@ and still need the textured style (gen#1516), so they are not in this order. A r
 holds stops the script, so no picture is dropped. A test refuses a retail shape that is in no group and not in `NO_REDRAW`, which gives
 each shape's reason to have no redraw group (it already fills half, no template draws it, or
 gen#1372 redrew its kit). So a new
-kit joins a group in its own PR. The tiers:
+kit joins a group in its own PR, in a file of its own in `scripts/redraw_groups_1129/`, which the
+script finds by itself: `{"issue": 1204, "kits": ["kit_x"]}` adds to that issue's group, and
+`{"no_redraw": {"kit_x": "fills 50% or more"}}` gives a reason. The tiers:
 
 1. the redraws the maintainer named (`NAMED`), in the order gen#1129 lists them;
 2. the retail groups, by the top-12 slots their types fill, then by worst median area;

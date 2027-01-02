@@ -1,0 +1,15 @@
+{
+  "issue": 1547,
+  "title": "Toilet paper, pads, cotton wool, false nails and eye patches",
+  "place": 32,
+  "kits": [
+    "kit_paper:toilet_roll",
+    "kit_health_feminine:sanitary_pad_pack",
+    "kit_health_feminine:liner_pack",
+    "kit_health_care:pad_pack",
+    "kit_beauty_cotton:cotton_pad_pack",
+    "kit_beauty_cotton:cotton_wool_bag",
+    "kit_beauty:false_nails",
+    "kit_beauty:eye_patches"
+  ]
+}

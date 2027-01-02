@@ -1,0 +1,9 @@
+{
+  "issue": 1128,
+  "title": "Milk and yoghurt",
+  "tier": 1,
+  "place": 5,
+  "kits": [
+    "kit_dairy"
+  ]
+}

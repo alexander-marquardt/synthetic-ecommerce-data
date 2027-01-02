@@ -1,0 +1,22 @@
+{
+  "issue": 1127,
+  "title": "Wine, beer and soft drinks",
+  "tier": 1,
+  "place": 4,
+  "kits": [
+    "kit_drinks",
+    "kit_beer",
+    "kit_soft_drinks"
+  ],
+  "types": [
+    "Wine",
+    "Champagne",
+    "Fortified Wine",
+    "Beer",
+    "Cider",
+    "Perry",
+    "Soft Drink",
+    "Root Beer",
+    "Ginger Beer"
+  ]
+}

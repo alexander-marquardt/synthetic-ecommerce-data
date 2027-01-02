@@ -1,0 +1,15 @@
+{
+  "issue": 1209,
+  "title": "Toys",
+  "place": 24,
+  "kits": [
+    "kit_toys",
+    "kit_toys_craft",
+    "kit_toys_learning",
+    "kit_toys_play",
+    "kit_toys_figures",
+    "kit_toys_games",
+    "kit_toys_role_play",
+    "kit_toy_word_decoys"
+  ]
+}

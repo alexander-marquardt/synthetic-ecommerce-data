@@ -1,0 +1,10 @@
+{
+  "issue": 1199,
+  "title": "Pets",
+  "place": 23,
+  "kits": [
+    "kit_pet_care",
+    "kit_pet_gear",
+    "kit_pets"
+  ]
+}

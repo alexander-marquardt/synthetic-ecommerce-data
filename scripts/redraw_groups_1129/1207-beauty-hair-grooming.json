@@ -1,0 +1,16 @@
+{
+  "issue": 1207,
+  "title": "Beauty, hair, grooming and health",
+  "place": 8,
+  "kits": [
+    "kit_beauty",
+    "kit_beauty_cotton",
+    "kit_bath_shave",
+    "kit_skin",
+    "kit_grooming",
+    "kit_hair",
+    "kit_health",
+    "kit_health_care",
+    "kit_health_feminine"
+  ]
+}

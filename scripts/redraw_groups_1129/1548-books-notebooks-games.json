@@ -1,0 +1,17 @@
+{
+  "issue": 1548,
+  "title": "Books, notebooks, games, learning toys and craft kits",
+  "place": 33,
+  "kits": [
+    "kit_books:book_cover",
+    "kit_office:spiral_notebook",
+    "kit_toys_learning:learning_toy",
+    "kit_toys_learning:craft_tub",
+    "kit_toys_craft:craft_kit",
+    "kit_toys_games:board_game",
+    "kit_toys_play:card_game",
+    "kit_toys_games:jigsaw",
+    "kit_toys_role_play:role_play",
+    "kit_toy_word_decoys:gift_card"
+  ]
+}

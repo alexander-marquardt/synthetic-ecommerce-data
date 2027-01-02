@@ -1,0 +1,9 @@
+{
+  "issue": 1111,
+  "title": "Loose fruit and vegetables",
+  "tier": 1,
+  "place": 1,
+  "kits": [
+    "kit_produce"
+  ]
+}

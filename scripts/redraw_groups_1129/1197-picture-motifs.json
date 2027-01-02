@@ -1,0 +1,9 @@
+{
+  "issue": 1197,
+  "title": "Picture motifs",
+  "place": 16,
+  "kits": [
+    "kit_motifs",
+    "kit_decor:ornament"
+  ]
+}

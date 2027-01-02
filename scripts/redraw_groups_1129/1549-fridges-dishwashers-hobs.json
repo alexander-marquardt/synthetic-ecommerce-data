@@ -1,0 +1,13 @@
+{
+  "issue": 1549,
+  "title": "Fridges, dishwashers, hobs, ovens and tablets",
+  "place": 34,
+  "kits": [
+    "kit_large_appliances:fridge",
+    "kit_large_appliances:dishwasher",
+    "kit_cooking:hob",
+    "kit_cooking:built_in_oven",
+    "kit_cooking:range_cooker",
+    "kit_electronics:tablet"
+  ]
+}

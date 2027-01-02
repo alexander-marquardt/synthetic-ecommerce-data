@@ -1,0 +1,9 @@
+{
+  "issue": 1203,
+  "title": "Baby clothes and baby gear",
+  "place": 7,
+  "kits": [
+    "kit_baby",
+    "kit_baby_gear"
+  ]
+}

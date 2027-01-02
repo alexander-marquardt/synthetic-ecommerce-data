@@ -1,0 +1,15 @@
+{
+  "issue": 1215,
+  "title": "Drills, hammers, tool sets and ladders",
+  "tier": 3,
+  "place": 27,
+  "kits": [
+    "kit_drills",
+    "kit_pliers",
+    "industrial/case_figures",
+    "industrial/figures",
+    "industrial/hammer_figures",
+    "industrial/household_tool_sets",
+    "industrial/picture_hangers"
+  ]
+}

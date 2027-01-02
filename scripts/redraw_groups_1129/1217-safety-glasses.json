@@ -1,0 +1,10 @@
+{
+  "issue": 1217,
+  "title": "Safety glasses and cut-resistant gloves",
+  "tier": 3,
+  "place": 28,
+  "kits": [
+    "industrial/safety_glasses",
+    "industrial/cut_resistant_gloves"
+  ]
+}

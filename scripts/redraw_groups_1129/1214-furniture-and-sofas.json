@@ -1,0 +1,10 @@
+{
+  "issue": 1214,
+  "title": "Furniture and sofas",
+  "place": 13,
+  "kits": [
+    "kit_furniture",
+    "kit_seating",
+    "kit_storage_furniture"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "issue": 1550,
+  "title": "Sewing supplies, fabric, costumes, cable ties, drill bit sets and fridge magnets",
+  "place": 35,
+  "kits": [
+    "kit_sewing_notions:sewing_pins",
+    "kit_sewing_notions:sewing_needles",
+    "kit_sewing_notions:embroidery_kit",
+    "kit_sewing:fabric",
+    "kit_costumes:costume",
+    "kit_costumes:costume_mask",
+    "kit_costumes:novelty_headband",
+    "kit_costumes:fake_mustache",
+    "kit_goods:cable_ties",
+    "kit_drills:drill_bit_set",
+    "kit_large_appliances:fridge_magnet"
+  ]
+}

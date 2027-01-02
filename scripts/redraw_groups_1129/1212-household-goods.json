@@ -1,0 +1,12 @@
+{
+  "issue": 1212,
+  "title": "Household goods and sewing",
+  "place": 26,
+  "kits": [
+    "kit_goods",
+    "kit_plain_goods",
+    "kit_sewing",
+    "kit_sewing_tools",
+    "kit_sewing_notions"
+  ]
+}
