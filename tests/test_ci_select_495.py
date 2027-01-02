@@ -725,6 +725,22 @@ def test_a_documentation_change_selects_a_small_part_of_the_suite(real: ci_selec
     )
 
 
+def test_a_script_that_lists_module_names_does_not_import_the_scripts_beside_it(
+    real: ci_select.Tree,
+) -> None:
+    """``picture_fill_1129`` globs the retail kits' names and imports nothing by them; read as a
+    computed import, it gave each picture test every script, and the pages those name (#1193)."""
+    members, _ = real.closure("scripts/picture_fill_1129.py")
+    assert "scripts/ci_shards.py" not in members
+
+
+def test_a_loader_named_as_module_and_function_is_an_import(real: ci_select.Tree) -> None:
+    """``typespec.TYPE_FILE_LOADER`` names the industrial loader in a string, and nothing else
+    in ``src`` imports it (#1193)."""
+    members, _ = real.closure("src/synthetic_ecommerce_data/core/typespec.py")
+    assert "src/synthetic_ecommerce_data/domains/industrial/typefile.py" in members
+
+
 @pytest.mark.parametrize(
     "name", ["tests/test_type_shackles.py", "tests/test_type_seam.py", "tests/test_price.py"]
 )
