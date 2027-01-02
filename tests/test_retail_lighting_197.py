@@ -25,6 +25,7 @@ from synthetic_ecommerce_data.domains.retail import (
     image_release,
     kit,
     lighting_rows,
+    linen_looks,
     lipstick_looks,
     pack_copies,
     pack_looks,
@@ -155,7 +156,7 @@ def test_a_sku_that_carries_no_drawing_param_keeps_its_image_id() -> None:
                 continue
             if snack_packs.params(t):
                 continue
-            if textured_looks.params(t):
+            if textured_looks.params(t) or linen_looks.params(t):
                 continue
             checked += 1
             assert "params" not in export.drawing_spec(t, s), s["sku"]
@@ -318,13 +319,16 @@ def _task_lamp_svg(style: str) -> str:
 def _highest_joint(style: str) -> float:
     """The smallest ``cy`` of the joints a floor lamp of ``style`` draws: its head's height."""
     svg = _task_lamp_svg(style)
-    return min(float(y) for y in re.findall(r'<circle cx="[\d.]+" cy="([\d.]+)"', svg))
+    joints = re.findall(r'<circle cx="[\d.]+" cy="([\d.]+)"', svg)
+    assert joints, f"a {style} floor lamp draws no joint as a <circle>"
+    return min(float(y) for y in joints)
 
 
 def _highest_pole_point(style: str) -> float:
     """The smallest y any pole, arm or cord path (an unfilled ``<path>``) of ``style`` reaches."""
     svg = _task_lamp_svg(style)
     ds = re.findall(r'<path d="([^"]+)" fill="none"', svg)
+    assert ds, f"a {style} floor lamp draws no pole, arm or cord as an unfilled path"
     return min(float(y) for d in ds for y in re.findall(r"[\d.]+,([\d.]+)", d))
 
 

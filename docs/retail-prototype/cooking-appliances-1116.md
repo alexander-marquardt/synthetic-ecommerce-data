@@ -16,6 +16,8 @@ its fuel, width, oven count and energy rating are structured. An oven states its
 litres (a double oven's is both cavities together) and its 60 cm width. A hob states its width
 (60 to 90 cm) and its cooking zones. The drawing reads the same values: a 110 cm range is drawn
 wider than a 90 cm one, a three-oven range has three doors, a hob's zones are as many as it has.
+The three are drawn lit and shaded since gen#1549: see
+[cooking-appliances-1549.md](cooking-appliances-1549.md).
 
 Model numbers follow gen#622 (`appliance_model_numbers.py`, see
 [machine-model-numbers-622.md](machine-model-numbers-622.md)). The new kind letters are `G`

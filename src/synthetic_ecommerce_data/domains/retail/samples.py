@@ -416,7 +416,7 @@ FOOD = [
     },
     {
         "title": "Smooth Spanish Red Wine 75cl",
-        "brand": "Vine & Valley",
+        "brand": "Verrow & Vale",
         "department": ["food"],
         "category_path": ["Food & Drink", "Drinks", "Wine", "Red Wine"],
         "price": 7.50,
