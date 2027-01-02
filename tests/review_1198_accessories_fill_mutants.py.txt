@@ -11,4 +11,8 @@ MUTANTS = [
     ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "\"crossbody\": (40, 132, 360, 352,", "\"crossbody\": (4, 132, 360, 352,", "handbag-outside"),
     ("src/synthetic_ecommerce_data/domains/retail/size_ladder_families/accessories.py", "\"umbrella\": 0.86", "\"umbrella\": 0.8", "umbrella-bottom-low"),
     ("src/synthetic_ecommerce_data/domains/retail/size_ladder_families/accessories.py", "    \"handbag\": 0.86,\n", "", "handbag-bottom-gone"),
+    ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "CUFF_GAP = (244.0, 296.0)", "CUFF_GAP = (269.9, 270.1)", "cuff-closed"),
+    ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "        if k == \"bangle\":\n            out += _jewel()", "        if k != \"bangle\":\n            out += _jewel()", "cuff-and-bangle-swapped"),
+    ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "            out += _open_band(200, 128, 166, 94, depth, 30, paint)\n", "            out += _open_band(200, 128, 166, 94, depth, 30, paint)\n            out += [_rect(188, 31, 24, 52, \"#fbfaf6\", 3, 1.8)]\n", "cuff-paper-patch"),
+    ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "*j._arc(cx, low, rix, riy, g0, 180 + a)]),", "*j._arc(cx, low, rix, riy, 300, 180 + a)]),", "cuff-wall-uncut"),
 ]

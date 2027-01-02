@@ -13,8 +13,9 @@ shadow.
   `layered` necklace are loops of oval links laid flat. In a chain, a link seen flat shows its
   hole, and the link after it is seen edge on, under a dark wash. The wash is translucent so that
   a silver or steel chain, which has no hue, still reads as shaded.
-- **Bracelet**: a `bangle` or an open `cuff` is a band seen from above and in front, its inside
-  showing. A `chain`, a `beaded` loop and a `charm` chain are laid flat.
+- **Bracelet**: a `bangle` is a closed band seen from above and in front, its inside showing. A
+  `cuff` is the same view of an open band: the opening is cut out of the far rim and wall, so the
+  sheet shows through it whatever its color. A `chain`, a `beaded` loop and a `charm` chain are laid flat.
 - **Ring**: the band is seen from above and in front, its inside showing, with its signet face,
   stone or second and third bands.
 
@@ -44,7 +45,7 @@ Necklace (most common pack: a pendant, 15%) and Umbrella (most common pack: a fu
 | Purse | `purse` | 27% to 53% | 61% to 81% |
 | Umbrella | `umbrella` | 5% to 31% | 19% (furled, named floor) to 62% |
 | Necklace | `necklace` | 0% to 4% | 13% (chain, named floor) to 63% |
-| Bracelet | `bracelet` | 0% to 14% | 11% (chain, named floor) to 73% |
+| Bracelet | `bracelet` | 0% to 14% | 11% (chain, named floor) to 64% |
 | Ring | `ring` | 3% to 16% | 55% to 83% |
 
 Before, every SKU of these types was flat. None is now. Both columns are measured on the
@@ -53,4 +54,5 @@ plain sheet over every SKU of the built templates, with `picture_fill_1129.measu
 ![Each form, before (top of each pair) and after (bottom)](../images/accessories-fill-1198.png)
 
 `tests/test_accessories_fill_1198.py` holds every SKU and every form of these shapes to 50% (or its
-named floor), with a highlight and a shadow, and every form inside the product area.
+named floor), with a highlight and a shadow, and every form inside the product area. It also holds
+a cuff open through its far rim and wall, and a bangle closed.

@@ -65,6 +65,8 @@ STONES = {
     "pearl": "#f6f0e6", "peridot": "#a8c83f", "onyx": "#2c2c32", "lapis lazuli": "#27408b",
 }  # fmt: skip
 NEUTRAL_STONE = "#7aa6d8"
+#: Where a cuff's band starts and ends its opening, in degrees (270 is the far side).
+CUFF_GAP = (244.0, 296.0)
 
 
 def _n(value: str, default: int) -> int:
@@ -670,6 +672,38 @@ def _charm_shape(i: int, x: float, y: float, paint: str) -> list[str]:
     return [*_bead(x, y + 26, 24, paint), _circle(x, y + 26, 8, "#fbfaf6", 1.4)]
 
 
+def _open_band(
+    cx: float, cy: float, rx: float, ry: float, depth: float, wall: float, paint: str
+) -> list[str]:
+    """A cuff seen from above and in front: :func:`kit_jewellery._loop`'s band, its far side cut
+    away through the rim and the wall from ``CUFF_GAP[0]`` to ``CUFF_GAP[1]`` degrees. The opening
+    is out of the band's one outline, so whatever sheet it lies on shows through (gen#1198)."""
+    j = _jewel()
+    g0, g1 = CUFF_GAP
+    rix, riy = rx - wall, ry - wall * ry / rx
+    low = cy + depth
+    a = math.degrees(math.asin(min(depth / 2 / riy, 1.0)))
+    band = j._poly([
+        *j._arc(cx, cy, rx, ry, 180, g0), *j._arc(cx, cy, rix, riy, g0, g0, 1),
+        *j._arc(cx, low, rix, riy, g0, 180 + a), *j._arc(cx, cy, rix, riy, 180 - a, a),
+        *j._arc(cx, low, rix, riy, 360 - a, g1), *j._arc(cx, cy, rix, riy, g1, g1, 1),
+        *j._arc(cx, cy, rx, ry, g1, 360), *j._arc(cx, low, rx, ry, 0, 180),
+    ])  # fmt: skip
+    inside = [
+        j._poly([*j._arc(cx, cy, rix, riy, 180 - a, g0), *j._arc(cx, low, rix, riy, g0, 180 + a)]),
+        j._poly([*j._arc(cx, cy, rix, riy, g1, 360 + a), *j._arc(cx, low, rix, riy, 360 - a, g1)]),
+    ]
+    out = [_path(band, paint, 0), *j.light.shading(band)]
+    for d in inside:
+        out += [_path(d, _shade(paint, 0.3), 0), j._dim(d, 0.12), _line(d, LW_DETAIL)]
+    return [
+        *out,
+        _line(band, LW),
+        _highlight(j._open(j._arc(cx, cy, rx - wall / 2, ry - wall / 2, 190, g0 - 8, 10)), 4, 0.7),
+        _highlight(j._open(j._arc(cx, cy + depth * 0.5, rx - 6, ry, 115, 160, 10)), 6, 0.55),
+    ]
+
+
 def bracelet(
     paint: str,
     fill: Fill,
@@ -686,9 +720,10 @@ def bracelet(
     out: list[str] = []
     if k in ("bangle", "cuff"):
         depth = 104 if k == "bangle" else 116
-        out += _jewel()._loop(200, 128, 166, 94, depth, 20 if k == "bangle" else 30, paint)
-        if k == "cuff":
-            out += [_rect(188, 31, 24, 52, "#fbfaf6", 3, 1.8)]
+        if k == "bangle":
+            out += _jewel()._loop(200, 128, 166, 94, depth, 20, paint)
+        else:
+            out += _open_band(200, 128, 166, 94, depth, 30, paint)
         if stone:
             out += _gem(200, 128 + depth + 94 - 34, 22, stone)
     elif k == "beaded":
