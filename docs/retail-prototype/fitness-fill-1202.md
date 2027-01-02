@@ -74,3 +74,6 @@ face must end inside its outline.
 
 Slice 6 draws the sleeping bags, badminton sets, yoga blocks, foam rollers, helmets, footballs,
 tents, baseball gloves and swimming goggles: [helmets-camp-fill-1202](helmets-camp-fill-1202.md).
+
+Slice 1 draws the chain lube, bike bottles, saddles and pedals, and the fishing rods, reels, tackle
+boxes, golf clubs, balls and gloves: [sports-fill-1202](sports-fill-1202.md).
