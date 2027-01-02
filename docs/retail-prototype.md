@@ -333,7 +333,9 @@ and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1
 each product sold as a pouch
 ([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), night lights, toy figures and toy
 vehicles ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)), wall art, a painted canvas with a
-shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), hiking backpacks,
+shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), drill bit sets, cable ties and fridge
+magnets, lit and in their own materials
+([hardware-texture-1550](retail-prototype/hardware-texture-1550.md)), hiking backpacks,
 coolers, insulated bottles, bike lights and locks, sleds, snowboards and ski goggles
 ([outdoor-fill-1202](retail-prototype/outdoor-fill-1202.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,

@@ -57,6 +57,9 @@ A cable is wound in a coil and strapped, as it is sold, and a tool kit is open, 
 it holds. No type needs a named exception. `tests/test_fill_drills_1215.py` holds the floor, the light and the
 bounds. Before and after: [the sheet](images/drills-fill-1215.png).
 
+A drill bit set is lit and shaded, its bits fluted steel in a molded case
+([hardware-texture-1550](retail-prototype/hardware-texture-1550.md), gen#1550).
+
 ## Checks
 
 `tests/test_retail_drills_191.py` holds the types, brands, shapes, attributes, colors, decoys and
