@@ -45,7 +45,7 @@ WHITE, BLACK, STEEL, HOLE = "#ffffff", "#000000", "#c3c9d0", "#14161a"
 
 def rounded(points: list[Point], r: float) -> str:
     """The closed outline through ``points``, each corner rounded by ``r``."""
-    out = []
+    out: list[str] = []
     for k, (x, y) in enumerate(points):
         ends = []
         for px, py in (points[k - 1], points[(k + 1) % len(points)]):

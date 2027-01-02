@@ -8,7 +8,7 @@ liners, and `kit_leather_gifts` the gift sets.
 | --- | --- | --- | --- |
 | Floor Mat, front pair | two shaped mats, the passenger's a mirror image of the driver's | 55% | 68% |
 | Floor Mat, 4-piece set | the front pair and two notched rear mats | 55% | 70% |
-| Trunk Liner | a molded tray; a sheet of woven cloth; a quilted liner with its flap | 59% to 64% | 78% to 82% |
+| Trunk Liner | a molded tray; a sheet of woven cloth; a quilted liner with its flap | 59% to 64% | 80% to 84% |
 | Gift Set (`wallet`) | two leather pieces in an open presentation box | 60% | 88% |
 
 The fill is the least and the most over every SKU of the built templates, on the plain sheet. No

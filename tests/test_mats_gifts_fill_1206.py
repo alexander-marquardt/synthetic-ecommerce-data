@@ -153,7 +153,7 @@ def test_a_drawing_follows_the_record_where_its_title_misleads(title, key, value
 
 
 def test_a_set_shows_the_number_of_mats_its_sku_states():
-    shown = collections.Counter()
+    shown: collections.Counter[tuple[str, int]] = collections.Counter()
     for rec in _records("Floor Mat", "floor_mat"):
         assert rec["skus"], f"{rec['title']} holds no SKU"
         for sku in rec["skus"]:
@@ -225,7 +225,7 @@ def test_each_rubber_or_carpet_has_its_own_face():
         "brushed stripes": "l33,0",
         "heel pad": "M56,156 L116,156",
     }
-    shown = {}
+    shown: dict[tuple[str, str], list[set[str]]] = {}
     for own in MAKES["car mats"]:
         svg = _draw("car mats", **own)
         found = {name for name, mark in marks.items() if mark in svg}
