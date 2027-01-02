@@ -12,12 +12,14 @@ fill.
 ==============  ===============================================  =========================
 shape           draws                                            params
 ==============  ===============================================  =========================
-bouquet         paper cone, ``stems`` rose heads in the fill     stems (5-9), foliage, wrap
-socks           one pair, or a fanned pack under a count band    pairs
+bouquet         :mod:`kit_bouquets`: flowers in their wrapping  stems (5-12), foliage, wrap,
+                                                                 leaves, flowers, ribbon
+socks           one pair, or a fanned pack under a count band    pairs, lining (gel)
 bed_frame       a bed from its foot: headboard, duvet, base      head
 watch           round case, dial, two strap halves               strap (mesh, link)
-earrings        a pair on a backing card                         kind (stud, hoop), stone
-compact         a powder: hinged compact or loose-powder pot     form (pressed, loose)
+earrings        :mod:`kit_earrings`: a pair, close up            kind (stud, hoop), stone,
+                                                                 material (metal, resin)
+compact         :mod:`kit_powders`: open compact, or loose jar   form (pressed, loose), shimmer
 cardigan        :func:`kit_garments.top` as a buttoned cardigan  neckline, sleeve
 bodysuit        a sleeveless top with a popper-fastened brief    neckline, sleeve
 wallet          a leather gift set laid in its box               pieces
@@ -27,8 +29,8 @@ charging_pad    a flat disc with a metal rim and a cable         surface
 chairbed        an armchair, its foam mattress pulled out        --
 mattress        a deep sprung mattress with a quilted top        depth
 potted_tree     a leafy small tree in a pot or a hessian wrap     leaves, wrap
-pudding         a dome pudding with brandy butter and holly      --
-panettone       a tall domed loaf in a paper case                --
+pudding         :mod:`kit_festive_bakes`: a sauced fruit dome    --
+panettone       :mod:`kit_festive_bakes`: a cased loaf, a slice  --
 ==============  ===============================================  =========================
 
 Every params value is a string, as a style row's ``params`` carry it.
@@ -40,7 +42,13 @@ from __future__ import annotations
 
 import math
 
-from synthetic_ecommerce_data.domains.retail import kit_textured
+from synthetic_ecommerce_data.domains.retail import (
+    kit_bouquets,
+    kit_earrings,
+    kit_festive_bakes,
+    kit_powders,
+    kit_textured,
+)
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -53,7 +61,6 @@ from synthetic_ecommerce_data.domains.retail.kit import (
     _path,
     _shade,
     _tint,
-    _word,
     register,
 )
 from synthetic_ecommerce_data.domains.retail.kit_garments import _dark, top
@@ -102,91 +109,10 @@ def _ring(cx: float, cy: float, r: float, color: str, width: float) -> list[str]
 # --------------------------------------------------------------------------
 
 
-def bouquet(
-    paint: str, fill: Fill, label: str | None, stems: str = "7", foliage: str = GREEN, wrap: str = KRAFT
-) -> list[str]:
-    """A hand-tied bouquet in a paper cone: ``stems`` rose heads in the record's fill, leaves in ``foliage``."""
-    n = int(stems)
-    if not 5 <= n <= 9:
-        raise ValueError(f"a bouquet has 5 to 9 stems, not {n}")
-    r = 34 - 2 * (n - 5)
-    back = [(x, 120.0) for x in _spread(n // 2, 134, 266)]
-    front = [(x, 168.0) for x in _spread(n - n // 2, 112, 288)]
-    out = [_path("M78,212 L98,118 Q200,150 302,118 L322,212 Z", _tint(wrap, 0.25))]
-    out += [_line(f"M{x:.1f},{y + r:.1f} L{200 + (x - 200) * 0.12:.1f},360", 3.0, stroke=_shade(foliage, 0.25)) for x, y in (*back, *front)]
-    out += [
-        _leaf(108, 176, 62, 120, 0.22, foliage),
-        _leaf(292, 176, 338, 120, 0.22, foliage),
-        _leaf(150, 120, 120, 62, 0.22, foliage),
-        _leaf(250, 120, 280, 62, 0.22, foliage),
-        _leaf(200, 112, 200, 48, 0.22, foliage),
-    ]
-    swirl = _shade(fill.base, 0.35)
-    for cx, cy in (*back, *front):
-        out += [
-            _circle(cx, cy, r, paint, LW, ' class="bloom"'),
-            _line(
-                f"M{cx - 0.45 * r:.1f},{cy + 0.05 * r:.1f} Q{cx - 0.4 * r:.1f},{cy - 0.55 * r:.1f} {cx + 0.1 * r:.1f},{cy - 0.5 * r:.1f} "
-                f"Q{cx + 0.55 * r:.1f},{cy - 0.35 * r:.1f} {cx + 0.45 * r:.1f},{cy + 0.1 * r:.1f} "
-                f"Q{cx + 0.3 * r:.1f},{cy + 0.55 * r:.1f} {cx - 0.1 * r:.1f},{cy + 0.45 * r:.1f} "
-                f"M{cx - 0.15 * r:.1f},{cy:.1f} Q{cx:.1f},{cy - 0.25 * r:.1f} {cx + 0.15 * r:.1f},{cy:.1f}",
-                1.6,
-                stroke=swirl,
-            ),
-        ]
-    out += [
-        _path("M66,198 Q200,236 334,198 L214,378 L186,378 Z", wrap),
-        _line("M134,226 L194,372 M270,224 L210,372", 1.0, ' stroke-opacity=".45"'),
-        _path("M129.6,290 L270.4,290 L261.2,306 L138.8,306 Z", GOLD, LW_DETAIL),
-        _path("M200,298 Q170,276 166,292 Q170,310 200,298 Z M200,298 Q230,276 234,292 Q230,310 200,298 Z", GOLD, LW_DETAIL),
-        _line("M196,302 L184,330 M204,302 L216,330", 2.4, stroke=_shade(GOLD, 0.2)),
-    ]
-    if label:
-        out += _panel(150, 318, 100, 34, label, 20)
-    return out
-
-
 def potted_tree(paint: str, fill: Fill, label: str | None, leaves: str = "#6f9455", wrap: str = "pot") -> list[str]:
     """A young tree with a dense crown, in a broad pot in the record's fill, or with its pot wrapped
     in hessian (``wrap="hessian"``) and tied with twine; ``label`` on the tag."""
     return kit_textured.tree(paint, fill, label, leaves, wrap)
-
-
-def pudding(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A dome pudding on a plate, brandy butter over its crown and a sprig of holly on top."""
-    dome = "M86,314 Q84,172 200,162 Q316,172 314,314 Z"
-    specks = ((120, 270), (150, 240), (176, 286), (214, 256), (248, 290), (276, 246), (230, 228), (140, 300), (196, 304), (288, 288))
-    return [
-        '<ellipse cx="200" cy="320" rx="160" ry="30" fill="#ffffff" stroke="#2b3440" stroke-width="3.0"/>',
-        _path(dome, paint),
-        *[f'<circle cx="{x}" cy="{y}" r="4" fill="{_shade(fill.base, 0.4)}"/>' for x, y in specks],
-        *[f'<circle cx="{x + 12}" cy="{y - 10}" r="3" fill="{_tint(fill.base, 0.35)}"/>' for x, y in specks[::2]],
-        _path(
-            "M114,214 Q150,166 200,164 Q250,166 286,214 Q276,226 268,214 Q256,240 244,216 Q230,234 216,214 Q202,244 188,216 Q174,232 162,214 Q148,240 136,216 Q124,228 114,214 Z",
-            "#fbf6ea",
-            LW_DETAIL,
-        ),
-        _leaf(196, 160, 150, 134, 0.3, "#3f7a3a"),
-        _leaf(204, 160, 250, 134, 0.3, "#3f7a3a"),
-        *[_circle(x, y, 7, "#c0262f", 1.4) for x, y in ((192, 156), (206, 152), (200, 164))],
-        _highlight("M116,292 Q108,240 138,206", 6, 0.3),
-        *(_panel(140, 244, 120, 48, label, 26) if label else []),
-    ]
-
-
-def panettone(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A tall panettone: a domed crown in the record's fill over a pleated paper case."""
-    case = "M110,206 L290,206 L290,340 Q200,352 110,340 Z"
-    return [
-        _path("M100,216 Q94,108 200,94 Q306,108 300,216 Q200,232 100,216 Z", paint),
-        _line("M168,118 L232,150 M232,118 L168,150", 2.4, stroke=_shade(fill.base, 0.35)),
-        *[f'<circle cx="{x}" cy="{y}" r="4.5" fill="{_shade(fill.base, 0.55)}"/>' for x, y in ((130, 170), (162, 196), (250, 178), (276, 202), (206, 186))],
-        _highlight("M120,184 Q124,132 168,110", 6, 0.35),
-        _path(case, KRAFT),
-        _line(" ".join(f"M{x},{210} L{x},{340}" for x in range(126, 290, 16)), 1.0, ' stroke-opacity=".35"'),
-        _path("M110,226 L290,226 L290,242 L110,242 Z", GOLD, LW_DETAIL),
-        *(_panel(140, 262, 120, 52, label, 28) if label else []),
-    ]
 
 
 # --------------------------------------------------------------------------
@@ -212,9 +138,11 @@ def _sock(paint: str, transform: str) -> str:
     return f'<g class="sock" transform="{transform}">{"".join(parts)}</g>'
 
 
-def socks(paint: str, fill: Fill, label: str | None, lone: str = "") -> list[str]:
+def socks(paint: str, fill: Fill, label: str | None, lone: str = "", lining: str = "") -> list[str]:
     """One pair of socks; a pack of them is :mod:`pack_copies`', which fans ``lone`` socks, one
-    for a pair, as a shop's listing does (gen#734)."""
+    for a pair, as a shop's listing does (gen#734). A pair with a ``gel`` lining is a Foot Cream's."""
+    if lining == "gel":
+        return kit_powders.gel_socks(paint, fill, label)
     if lone:
         return [_sock(paint, "translate(86 74) scale(1.2)")]
     return [
@@ -276,68 +204,6 @@ def watch(paint: str, fill: Fill, label: str | None, strap: str = "mesh") -> lis
         _circle(200, 200, 4, INK, 1),
         _highlight("M148,168 Q160,144 186,136", 5, 0.5),
     ]
-
-
-def earrings(paint: str, fill: Fill, label: str | None, kind: str = "stud", stone: str | None = None) -> list[str]:
-    """A pair of earrings on a backing card: ``stud`` (a stone in a metal setting) or ``hoop`` (with an optional ``stone`` drop)."""
-    out = [
-        f'<rect x="110" y="64" width="180" height="280" rx="12" fill="#ffffff" stroke="{INK}" stroke-width="{LW_DETAIL}"/>',
-        '<ellipse cx="200" cy="84" rx="14" ry="5" fill="#fbfaf6" stroke="#2b3440" stroke-width="1.2"/>',
-    ]
-    for cx in (156, 244):
-        if kind == "stud":
-            gem = stone or "#eef6fb"
-            out += [
-                *[_circle(cx + dx, 190 + dy, 6, paint, 1.4) for dx, dy in ((-18, -18), (18, -18), (-18, 18), (18, 18))],
-                _circle(cx, 190, 26, paint),
-                _circle(cx, 190, 19, gem, LW_DETAIL),
-                _line(f"M{cx - 19},190 L{cx + 19},190 M{cx},{171} L{cx},{209} M{cx - 13},177 L{cx + 13},203 M{cx + 13},177 L{cx - 13},203", 0.8, ' stroke-opacity=".45"'),
-                _highlight(f"M{cx - 8},{180} L{cx - 2},{184}", 3, 0.9),
-            ]
-        elif kind == "hoop":
-            out += _ring(cx, 168, 40, paint, 8)
-            if stone:
-                out += [
-                    _line(f"M{cx},208 L{cx},222", 2),
-                    _path(f"M{cx},220 Q{cx + 22},252 {cx},272 Q{cx - 22},252 {cx},220 Z", stone, LW_DETAIL),
-                    _highlight(f"M{cx - 6},{244} Q{cx - 6},{236} {cx - 2},{232}", 3, 0.7),
-                ]
-        else:
-            raise ValueError(f"unknown earring kind {kind!r}; stud or hoop")
-    if label:
-        out.append(_word(label, 200, 318, 150, 22))
-    return out
-
-
-def compact(paint: str, fill: Fill, label: str | None, form: str = "pressed") -> list[str]:
-    """A face powder in the record's shade: an open hinged ``pressed`` compact, or a ``loose`` powder pot with its sifter."""
-    if form == "pressed":
-        return [
-            _circle(200, 116, 78, CASE),
-            _circle(200, 116, 64, "#dfe8ee", LW_DETAIL),
-            _highlight("M164,96 L190,70 M176,112 L214,74", 4, 0.8),
-            _path("M182,192 L218,192 L218,206 L182,206 Z", CASE, LW_DETAIL),
-            _circle(200, 284, 84, CASE),
-            _circle(200, 284, 66, paint, LW_DETAIL),
-            _line("M160,262 Q200,240 240,262 M150,286 Q200,262 250,286 M160,310 Q200,288 240,310", 1.2, ' stroke-opacity=".35"'),
-            _highlight("M156,252 Q170,234 196,228", 5, 0.45),
-            *(_panel(150, 356, 100, 30, label, 18) if label else []),
-        ]
-    if form == "loose":
-        holes = [(x, y) for y, xs in ((224, range(150, 260, 18)), (236, range(141, 270, 18))) for x in xs]
-        return [
-            f'<rect x="196" y="96" width="150" height="54" rx="12" transform="rotate(-14 270 122)" fill="{CASE}" stroke="{INK}" stroke-width="{LW}"/>',
-            _path("M110,230 L290,230 L290,326 Q290,344 272,344 L128,344 Q110,344 110,326 Z", "#f4f6f8"),
-            _path("M114,262 L286,262 L286,324 Q286,340 270,340 L130,340 Q114,340 114,324 Z", paint, LW_DETAIL),
-            f'<ellipse cx="200" cy="230" rx="90" ry="22" fill="{paint}" stroke="{INK}" stroke-width="{LW}"/>',
-            f'<ellipse cx="200" cy="230" rx="76" ry="16" fill="none" stroke="{INK}" stroke-width="1.2"/>',
-            *[f'<circle cx="{x}" cy="{y}" r="2.2" fill="{_shade(fill.base, 0.45)}"/>' for x, y in holes],
-            _highlight("M124,276 L124,326", 4, 0.5),
-            '<ellipse cx="300" cy="330" rx="56" ry="20" fill="#f6e9e4" stroke="#2b3440" stroke-width="1.6"/>',
-            _line("M286,316 Q300,300 314,316", 2.4),
-            *(_panel(150, 282, 100, 40, label, 22) if label else []),
-        ]
-    raise ValueError(f"unknown compact form {form!r}; pressed or loose")
 
 
 def _bifold(paint: str, x: float, y: float, w: float, h: float) -> list[str]:
@@ -572,9 +438,9 @@ def charging_pad(paint: str, fill: Fill, label: str | None, surface: str = "#3b3
 
 
 register(
-    {"bouquet": bouquet, "socks": socks, "bed_frame": bed_frame, "watch": watch,
-     "earrings": earrings, "compact": compact, "cardigan": cardigan, "bodysuit": bodysuit,
+    {"bouquet": kit_bouquets.bouquet, "socks": socks, "bed_frame": bed_frame, "watch": watch,
+     "earrings": kit_earrings.earrings, "compact": kit_powders.compact, "cardigan": cardigan, "bodysuit": bodysuit,
      "wallet": wallet, "keyring": keyring, "trophy": trophy, "charging_pad": charging_pad, "chairbed": chairbed,
-     "mattress": mattress, "potted_tree": potted_tree, "pudding": pudding, "panettone": panettone},
+     "mattress": mattress, "potted_tree": potted_tree, "pudding": kit_festive_bakes.pudding, "panettone": kit_festive_bakes.panettone},
     {"cardigan": 6},
 )  # fmt: skip

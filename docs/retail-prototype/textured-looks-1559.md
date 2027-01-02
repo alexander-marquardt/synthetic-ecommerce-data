@@ -80,7 +80,7 @@ All were flat before except 90 of the 132 mug pictures. None is now.
 
 A Tee is drawn by the same `tshirt` shape as a T-Shirt, and a Festive Bake by the same `cake` as a
 Cake. Those two keep their flat drawing until their own issues redraw them (gen#1189, gen#1195). So do a
-Jumper (`sweatshirt`), a Foot Cream (`socks`) and the other types drawn by `bottle`.
+Jumper (`sweatshirt`) and the other types drawn by `bottle`.
 `textured_looks.LOOKS` names the look of a (product type, shape), `export.drawing_spec` puts it in
 the drawing's params, and `kit.render` then draws the look's entry in the `DRAWINGS` of
 `kit_textured`, `kit_textured_bedding`, `kit_textured_gifts`, `kit_textured_outfits`,
@@ -97,7 +97,7 @@ Sweatshirt is drawn at 86/90 too, and the smallest Socks at 88/90. A Foundation 
 are drawn between 0.92 and 1.0 (`textured_looks.PACK_BOTTOMS`), each at a scale of its own.
 
 `tests/test_textured_looks_1559.py` holds every SKU of the three slices to a highlight, a shadow
-and 50%, and the pictures of Tee, Festive Bake, Jumper, Foot Cream, Skin Tint, Body Lotion,
+and 50%, and the pictures of Tee, Festive Bake, Jumper, Skin Tint, Body Lotion,
 Trainers, Loafers and Lip Balm to the bytes they had before. Gift Set was held too, until gen#1194
 gave it a drawing of its own ([outfits-fill-1194](outfits-fill-1194.md)); the Gift Bag is held now.
 

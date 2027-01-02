@@ -34,6 +34,7 @@ from synthetic_ecommerce_data.domains.retail import (
     size_ladder,
     snack_packs,
     textured_looks,
+    treats_beauty_looks,
 )
 
 DOCS = lighting_rows.docs()
@@ -157,6 +158,8 @@ def test_a_sku_that_carries_no_drawing_param_keeps_its_image_id() -> None:
             if snack_packs.params(t):
                 continue
             if textured_looks.params(t) or linen_looks.params(t):
+                continue
+            if treats_beauty_looks.params(t):  # words of its own record (gen#1192)
                 continue
             checked += 1
             assert "params" not in export.drawing_spec(t, s), s["sku"]

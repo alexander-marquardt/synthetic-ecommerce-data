@@ -152,7 +152,11 @@ GROUPS = (
         1191,
     ),
     Group("Furniture and sofas", ("kit_furniture", "kit_seating", "kit_storage_furniture"), 1214),
-    Group("Beds, plants, socks and the other kit_more shapes", ("kit_more",), 1192),
+    Group(
+        "Beds, plants, socks and the other kit_more shapes",
+        ("kit_more", "kit_bouquets", "kit_earrings", "kit_festive_bakes", "kit_powders"),
+        1192,
+    ),
     Group(
         "Gifts, party goods, spray bottles and outfit sets",
         (
