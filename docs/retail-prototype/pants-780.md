@@ -15,8 +15,8 @@ No clothing title, description, category or product type says `period`, `tampon`
 clothing keep those words where they describe the product (absorbent towels, leakproof bottles).
 `tests/test_retail_pants_780.py` holds all of this on the templates.
 
-**Drawings.** The women's pants keep the knicker drawings they had (`kit_underwear.knickers`,
-one per cut); none of them showed a period mark. The men's pants have their own shape,
+**Drawings.** The women's pants have one drawing per cut; none shows a period mark. They kept
+the knicker drawings until gen#1200 gave them their own ([underwear-1200](underwear-1200.md)). The men's pants have their own shape,
 `mens_pants`, drawn in their spec file: a brief, a low-rise brief or a hipster, each with a
 contoured pouch and no fly, so they read differently from the boxers' Y-front. The swim bottoms
 keep their waistband (`swim_bottoms`, renamed from `period_swimwear`), redrawn in

@@ -91,19 +91,19 @@ EDGE_WIDTH = 7.0
 class Fan(NamedTuple):
     """A family's fan: the turn between neighbours in degrees, the widest sweep it may take, and
     the point every item turns about, ``across`` the item's width and ``below`` its foot as a
-    share of its height. ``crown`` lays the middle item last, so it lies whole on top with the
-    rest showing to either side; else each item lies on the one to its left."""
+    share of its height. Each item lies on the one before it."""
 
     step: float
     sweep: float
     across: float
     below: float
-    crown: bool = False
 
 
 #: The families that fan rather than stand in rows (gen#734).
 FANS = {
-    "knickers": Fan(step=9.0, sweep=60.0, across=0.5, below=1.6, crown=True),
+    # turned about a point far to the lower left, so each pair lies below and right of the last with
+    # its waistband showing: fanned side by side, these wide items were drawn too small (gen#1200)
+    "knickers": Fan(step=4.0, sweep=24.0, across=-1.3, below=1.2),
     # seven pairs step 10.7 degrees: a wider sweep is fitted to the sheet too small (gen#1559)
     "socks": Fan(step=16.0, sweep=64.0, across=0.5, below=0.15),
     "school_socks": Fan(step=16.0, sweep=110.0, across=0.5, below=0.15),
@@ -488,8 +488,7 @@ def _loose(width: float, height: float) -> list[Place]:
 def turns(n: int, fan: Fan) -> list[float]:
     """Each of ``n`` items' turn in degrees, in the order they are laid, the last on top."""
     step = min(fan.step, fan.sweep / (n - 1))
-    swept = [step * (i - (n - 1) / 2) for i in range(n)]
-    return sorted(swept, key=abs, reverse=True) if fan.crown else swept
+    return [step * (i - (n - 1) / 2) for i in range(n)]
 
 
 def _edge(body: str, paint: str) -> str:

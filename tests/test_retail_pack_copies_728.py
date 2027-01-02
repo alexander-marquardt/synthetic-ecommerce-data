@@ -433,7 +433,8 @@ def test_one_drawing_many_uses_keeps_ids_unique_and_the_swatch() -> None:
 @pytest.mark.parametrize("shape", ["bra", "trainer"])
 def test_a_shape_drawn_off_center_stays_inside_the_area_as_a_pack(shape: str) -> None:
     svg = kit.render(shape, NAVY, copies=6)
-    plain = re.sub(r'<rect width="400".*?/>|<rect x="6".*?/>', "", svg)
+    # the items, not the soft ground shadow that falls past them
+    plain = re.sub(r'<rect width="400".*?/>|<rect x="6".*?/>|<ellipse class="ground".*?/>', "", svg)
     x0, y0, x1, y1 = sheet_extent.reach(plain)
     assert x0 >= 23 and y0 >= 27 and x1 <= 377 and y1 <= 363
 

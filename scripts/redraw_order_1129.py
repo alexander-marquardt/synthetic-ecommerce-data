@@ -81,7 +81,11 @@ GROUPS = (
         1189,
     ),
     Group("Sweatshirts, pyjamas, sheets, mugs and aprons", ("kit_surfaces",), 1193),
-    Group("Underwear and swimwear", ("kit:bra", "kit_underwear", "kit_textured_swimwear"), 1200),
+    Group(
+        "Underwear and swimwear",
+        ("kit_textured_bras", "kit_textured_underwear", "kit_textured_swimwear"),
+        1200,
+    ),
     Group(
         "Coats, suits and school uniform",
         ("kit:coat", "kit_coats", "kit_outerwear", "kit_suits", "kit_suit_sets", "kit_school"),

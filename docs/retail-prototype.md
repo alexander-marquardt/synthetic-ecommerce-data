@@ -320,7 +320,8 @@ machines, knitting needles and crochet hooks
 pillowcases and beach towels ([textured-linens-1191](retail-prototype/textured-linens-1191.md)), leggings, joggers,
 shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 ([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), swimwear and changing robes
-([swimwear-1200](retail-prototype/swimwear-1200.md)), and hangers, laces, jump leads,
+([swimwear-1200](retail-prototype/swimwear-1200.md)), bras and underwear
+([underwear-1200](retail-prototype/underwear-1200.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags

@@ -20,8 +20,8 @@ gen#1197) steps up further, until the pack is the shape of the product's area.
 **Socks and knickers fan** (gen#734). In rows, socks read as a heap and knickers as a stepped pyramid,
 with most of each item hidden. A shop's listing lays them flat in one overlapped sweep, so `pack_copies.FANS`
 turns each item about a point below the pack. Socks go left to right, one sock for each pair, each
-lying on the one before it. Knickers keep to a shallow arc with the middle one last, so it lies
-whole on top with the rest showing to either side. Each item lies on a light edge of its own, the
+lying on the one before it. Knickers step down to the lower right, each on the one before it, so
+every waistband shows (gen#1200). Each item lies on a light edge of its own, the
 silhouette of its painted paths, so black ones on black can still be counted. A family joins by a
 line in `FANS`, and `tests/test_retail_pack_fan_734.py` measures what shows of each item.
 

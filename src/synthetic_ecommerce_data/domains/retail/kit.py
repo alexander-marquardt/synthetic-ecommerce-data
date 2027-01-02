@@ -551,19 +551,6 @@ def sandal(paint: str, fill: Fill, label: str | None) -> list[str]:
     ]
 
 
-def bra(paint: str, fill: Fill, label: str | None) -> list[str]:
-    wing = "M112,176 L46,190 L50,228 L140,232 Z"
-    cup = "M200,182 C190,142 160,118 114,126 C98,164 104,210 142,230 C172,242 198,228 200,182 Z"
-    return [
-        _line("M118,130 L140,48 M282,130 L260,48", 4),
-        *_both(wing, paint),
-        *_both(cup, paint),
-        _line("M120,138 Q150,170 196,190", 1.2, ' stroke-opacity=".7"'),
-        _line(_mirror("M120,138 Q150,170 196,190"), 1.2, ' stroke-opacity=".7"'),
-        f'<circle cx="200" cy="200" r="6" fill="#ffffff" stroke="{INK}" stroke-width="1.4"/>',
-    ]
-
-
 # --------------------------------------------------------------------------
 # Food: every container carries the product word in large text
 # --------------------------------------------------------------------------
@@ -718,7 +705,6 @@ SHAPES = {
     "coat": coat,
     "trainer": trainer,
     "sandal": sandal,
-    "bra": bra,
     "carton": carton,
     "bottle": bottle,
     "jar": jar,
@@ -734,7 +720,7 @@ SHAPES = {
 
 
 #: Shapes drawn off the sheet's center, moved down (+) or up (-) to sit on it.
-OFFSET_Y = {"bra": 50, "trainer": -24}
+OFFSET_Y = {"trainer": -24}
 
 
 def _brand_tag(brand: str) -> list[str]:

@@ -153,8 +153,8 @@ TARGET = TEMPLATE_SKUS + DERIVED_SKUS
 CAPACITY = (FIGURES["ceiling"]["styles"], FIGURES["ceiling"]["skus"])
 #: The share of derivable styles that may share a picture with another product of their leaf at
 #: the ceiling (:func:`scale.picture_sharing`, gen#1023). It only goes down. One point over the
-#: most it reached at seeds 0 to 5 (from 15.4% to 15.6%) once the styles of one range and picture
-#: fold into one product (gen#1023 slice 1; 19.7% before).
+#: most it reached at seeds 0 to 5 once the styles of one range and picture fold into one product
+#: (gen#1023 slice 1; 19.7% before).
 CEILING_PICTURE_SHARING = 0.166
 #: The same share at :data:`TARGET`, the first load: 10.2% at seed 0.
 FIRST_LOAD_PICTURE_SHARING = 0.12

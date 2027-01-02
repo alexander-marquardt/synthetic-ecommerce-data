@@ -1,11 +1,11 @@
 """Underwear and nightwear types (gen#208): knickers, tights, vests, slips, shapewear,
 dressing gowns and boxers.
 
-:mod:`underwear_rows` holds the styles and :mod:`kit_underwear` draws them. These checks hold
-what the issue asked for: every type has its range (three styles, three brands), each style
-draws as its own shape, each key attribute the issue lists is a structured entry in the
-export, a count the record states is the count the drawing shows, and the styles reach the
-scaled build.
+:mod:`underwear_rows` holds the styles; ``test_retail_underwear_drawn_values_245.py`` holds what
+each drawing shows. These checks hold what
+the issue asked for: every type has its range (three styles, three brands), each style draws as
+its own shape, each key attribute the issue lists is a structured entry in the export, a count the
+record states is the count the drawing shows, and the styles reach the scaled build.
 """
 
 from __future__ import annotations

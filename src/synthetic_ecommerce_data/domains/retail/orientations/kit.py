@@ -3,7 +3,6 @@
 ANY: tuple[str, ...] = ("round_produce",)
 SLIGHT: tuple[str, ...] = (
     "blouse",
-    "bra",
     "coat",
     "dress",
     "jeans_bootcut",

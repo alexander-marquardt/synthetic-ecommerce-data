@@ -67,11 +67,12 @@ __all__ = [
 #: smallest size, and a knitting needle's and a crochet hook's smallest size in millimeters
 #: (#1372), and the smallest size of leggings, joggers, shorts, cycling shorts, a tracksuit, a
 #: skirt, men's pants, trousers, a dress and a shirt dress (#1189), and of a costume and a
-#: tablecloth (#1450), of the swimwear (#1200), and a potted tree's smallest height (#1559), and
-#: the smallest size of kids' underwear, snow trousers, a romper, a leotard, overalls, baby
-#: trousers and a girl's skirt (#1450), and a clock's, an artificial bunch's and a decorative
-#: tray's smallest size (#1205), and a garden hose's shortest length, a potted herb's smallest
-#: pot, a lawn mower's and a grass trimmer's smallest cut and a barbecue's smallest grill (#1201).
+#: tablecloth (#1450), of the swimwear (#1200), of a bra and the underwear (#1200), and a potted
+#: tree's smallest height (#1559), and the smallest size of kids' underwear, snow trousers, a
+#: romper, a leotard, overalls, baby trousers and a girl's skirt (#1450), and a clock's, an
+#: artificial bunch's and a decorative tray's smallest size (#1205), and a garden hose's shortest
+#: length, a potted herb's smallest pot, a lawn mower's and a grass trimmer's smallest cut and a
+#: barbecue's smallest grill (#1201).
 BOTTOMS: dict[str, float] = {
     **size_ladder_families.bottoms(),
     "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
@@ -85,6 +86,8 @@ BOTTOMS: dict[str, float] = {
     "changing_robe": 0.88,
     "kids_underwear": 0.86, "snow_trousers": 0.86, "romper": 0.86, "leotard": 0.86,
     "overalls": 0.86, "baby_trousers": 0.86, "girls_skirt": 0.86,
+    "bra": 0.88, "boxers": 0.88, "dressing_gown": 0.88, "knickers": 0.88, "shapewear": 0.88,
+    "slip": 0.88, "tights": 0.88, "vest": 0.88,
     "knitting_needles": 0.86, "crochet_hook": 0.86,
     "air_fryer": 0.86, "bicycle": 0.74, "bookcase": 0.84, "cable": 0.86, "ceiling_fan": 0.86,
     "desk_fan": 0.86, "dining_table": 0.84, "kettle": 0.86, "laptop_sleeve": 0.86, "mirror": 0.84,

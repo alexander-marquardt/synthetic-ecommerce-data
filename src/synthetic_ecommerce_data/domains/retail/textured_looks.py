@@ -15,7 +15,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import light_figure_looks, pair_looks, pouch_looks
+from synthetic_ecommerce_data.domains.retail import (
+    light_figure_looks,
+    pair_looks,
+    pouch_looks,
+    underwear_looks,
+)
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -38,6 +43,7 @@ LOOKS = {
     ("Vinegar", "bottle"): "vinegar",
     ("Vodka", "bottle"): "vodka",
     ("Whisky", "bottle"): "whisky",
+    ("Pants", "knickers"): "everyday pants",
     ("Belt", "belt"): "coil",
     ("Co-ord Set", "outfit_set"): "coord",
     ("Outfit Set", "outfit_set"): "outfit",
@@ -109,10 +115,11 @@ def look(rec: dict) -> str | None:
 def params(rec: dict) -> dict[str, str]:
     """The look as a drawing param, with the kind the title names (:data:`KINDS`), the count of a
     pack that draws each of its items (hangers), and a night light's power or a toy's material
-    (:mod:`light_figure_looks`); nothing for any other category."""
+    (:mod:`light_figure_looks`), and what a bra or underwear says of itself
+    (:mod:`underwear_looks`); nothing for any other category."""
     own = look(rec)
     if not own:
-        return {}
+        return underwear_looks.params(rec)
     out = {"look": own}
     kind = next((k for word, k in KINDS.get(own, ()) if word in rec["title"]), None)
     if kind:
@@ -121,7 +128,7 @@ def params(rec: dict) -> dict[str, str]:
         from synthetic_ecommerce_data.domains.retail import pack_copies  # deferred: draws with kit
 
         out["nested"] = str(pack_copies.count(rec, {}))
-    return out | light_figure_looks.params(rec)
+    return out | light_figure_looks.params(rec) | underwear_looks.params(rec)
 
 
 def tables() -> tuple[dict[str, Any], ...]:
@@ -135,6 +142,7 @@ def tables() -> tuple[dict[str, Any], ...]:
         kit_textured_gifts,
         kit_textured_outfits,
         kit_textured_shoes,
+        kit_textured_underwear,
     )
 
     return (
@@ -146,6 +154,7 @@ def tables() -> tuple[dict[str, Any], ...]:
         kit_textured_shoes.DRAWINGS,
         kit_spirits_oils.DRAWINGS,
         *light_figure_looks.tables(),
+        kit_textured_underwear.DRAWINGS,
         *pouch_looks.tables(),
     )
 

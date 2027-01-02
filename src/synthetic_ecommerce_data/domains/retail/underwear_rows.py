@@ -3,7 +3,7 @@
 The catalog had bras, pyjamas and pyjama shorts but no knickers, tights, vests, slips,
 shapewear, dressing gowns or boxers, so a search for any of them found a bra or a pair of
 pyjamas. Each type here is a leaf under the lingerie, hosiery, nightwear or underwear node
-of its audience, with its own drawing (:mod:`kit_underwear`), its shopper attributes (cut,
+of its audience, with its own drawing (:mod:`kit_textured_underwear`), its shopper attributes (cut,
 denier, fabric, control level, hood, ...) as structured entries, and SKUs over color, size
 and, where shoppers buy them, the pack: 1, 3 or 5 knickers, 2 or 3 tights.
 
@@ -22,7 +22,7 @@ from dataclasses import dataclass
 
 from synthetic_ecommerce_data.domains.retail import (
     dark_blues,
-    kit_underwear,  # noqa: F401 -- registers knickers, tights, vest, slip, ...
+    kit_textured_underwear,  # noqa: F401 -- registers knickers, tights, vest, slip, ...
 )
 from synthetic_ecommerce_data.domains.retail.breadth_rows import Row
 from synthetic_ecommerce_data.domains.retail.lowerbody_rows import LRow

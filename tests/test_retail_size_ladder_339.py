@@ -40,7 +40,8 @@ def _rung(sku: dict, key: str) -> str:
 
 
 def _by_rung(rec: dict, key: str) -> dict[str, set]:
-    """``rung -> the set of scales its SKUs are drawn at`` (one value each when the rung is one)."""
+    """``rung -> the set of scales its SKUs are drawn at`` (one value each when the rung is
+    one)."""
     out: dict[str, set] = {}
     for sku in rec["skus"]:
         out.setdefault(_rung(sku, key), set()).add(_scale(rec, sku))
@@ -89,8 +90,8 @@ def test_the_drawing_scale_strictly_increases_with_size_rank(pid, key, ladder):
     assert None not in scales, f"{pid} has an unscaled size"
     assert scales == sorted(set(scales)), f"{pid} scales do not strictly increase: {scales}"
     # the shared ladder's smallest rung, or the look's own (trousers: 0.86, #1189; School Shoes:
-    # 0.86, #1190)
-    own = {"PLT-WIDTRS": 0.86, "FTW-KSCHLL": 0.86}
+    # 0.86, #1190; a bra: 0.88, #1200)
+    own = {"PLT-WIDTRS": 0.86, "FTW-KSCHLL": 0.86, "PLT-CUPBAL": 0.88}
     assert scales[0] == own.get(pid, 0.55)
     assert scales[-1] == size_ladder.TOP
 
