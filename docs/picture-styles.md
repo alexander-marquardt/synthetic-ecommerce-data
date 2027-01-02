@@ -65,9 +65,9 @@ full-size build):
 A row's redraw issue is the one its group names in `scripts/redraw_order_1129.py`, when that issue
 is open. A group that names the row's own shape (`kit:shape`) wins over the group of its whole kit.
 `to file` means no open issue covers the row: file one that asks for the textured style and for
-before/after pictures, and give the shape a group
-in a file of `scripts/redraw_groups_1129/`. A `technical` type gets no redraw issue,
-flat or not, unless its picture is found broken.
+before/after pictures, and give the shape a group in a file of
+`scripts/redraw_groups_1129/`. A `technical` type gets no redraw issue, flat or not, unless its
+picture is found broken.
 
 The page opens with the ten to redraw first: the flat `realistic` rows with the most top-12 slots,
 then those with the most products.
