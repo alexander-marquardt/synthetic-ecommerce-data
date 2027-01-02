@@ -72,6 +72,12 @@ named floor), with a highlight and a shadow and more than one tone.
 
 ![Slice 2: one SKU of each of the five types, and a pack of three wash bags, before and after](../images/goods-fill-1212-slice-2.png)
 
+## In the redraw order
+
+Rows are those of [the redraw order](picture-fill-1129.md#the-redraw-order). Row 29's slices 1 and 2
+are redrawn: `kit_goods`' seven stroke-drawn types, and its wash bag, cable grip, sofa cover,
+garment bag and throw.
+
 ## Slice 3: plain goods and sewing
 
 The plant pot, battery, picture hook, sewing thread and yarn painted 17% to 45% of the product

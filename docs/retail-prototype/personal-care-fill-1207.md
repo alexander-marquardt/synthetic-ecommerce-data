@@ -7,6 +7,17 @@ is `kit_grooming`, `kit_hair` and `kit_bath_shave`; slice 2 is `kit_beauty`,
 `kit_beauty_cotton` and `kit_skin`; slice 3 is `kit_health`, `kit_health_care` and
 `kit_health_feminine`. All three are drawn, each below.
 
+## In the redraw order
+
+Rows are those of [the redraw order](picture-fill-1129.md#the-redraw-order). Row 25's first slice,
+`kit_grooming`, `kit_hair` and `kit_bath_shave`, is redrawn: its eleven pairs fill half the product
+area, but for the toothbrush, razor, hairbrush, hair straightener, toothpaste and shave gel, each
+held at its own measured floor. Its second slice, `kit_beauty`, `kit_beauty_cotton` and `kit_skin`,
+is redrawn: its thirteen types fill half the product area, but for the spray deodorant, held at its
+own measured floor. Its third slice, `kit_health`, `kit_health_care` and `kit_health_feminine`, is
+redrawn: its eleven pairs fill half the product area, but for the walking stick, held at its own
+measured floor.
+
 ## Slice 1: grooming, hair and bath and shave
 
 **Each shape is drawn filled, lit and shaded on a ground shadow**, in the record's own fill, so the

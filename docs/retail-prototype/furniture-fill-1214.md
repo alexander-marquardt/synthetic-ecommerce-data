@@ -50,6 +50,12 @@ and holds each to 50% (or its named floor), a highlight, a shadow and more than 
 
 ![Each product of the seven types before and after](../images/furniture-fill-1214.png)
 
+## In the redraw order
+
+Rows are those of [the redraw order](picture-fill-1129.md#the-redraw-order). Row 31 is redrawn in
+full: the seven `kit_furniture` types, the sofas, armchairs and footstools of `kit_seating` and the
+sideboard of `kit_storage_furniture`.
+
 ## Slice 2: the sofas
 
 Before slice 2, 173 of the 199 sofa SKUs painted under half of the product area: `kit_seating`

@@ -51,6 +51,23 @@ a ground shadow the measure skips, and that a wall shelf has none.
 
 ![The first SKU of each of the six types, before (top) and after (bottom)](../images/home-furniture-fill-1372.png)
 
+## In the redraw order
+
+gen#1372 has no row in [the redraw order](picture-fill-1129.md#the-redraw-order). gen#1372 redraws
+the 48 types that no row's issue named; its slice 1, the bar stool, office chair and TV unit of
+`kit_home_furniture` and the shoe storage, wall shelf and storage cabinet of
+`kit_storage_furniture`, fills at least 51% of the product area. Its second round, the faucet,
+storage canister, bathroom storage and vanity unit of `kit_bath_kitchen`, the artificial flowers,
+water feature, decorative accessory and garden statue of `kit_decor_pieces` and the bench and vanity
+light of `kit_home_variants`, fills at least 52% ([below](#bathroom-decor-bench-and-vanity-light)).
+Its third round, the wine, Champagne and fortified wine of `kit_drinks`, the beer, cider and perry
+of `kit_beer` and the soft drink, ginger beer and root beer of `kit_soft_drinks`, is lit and shaded,
+and its can and multipacks fill half the area; each single bottle and the 440ml can is held at its
+own measured floor ([below](#wine-beer-and-soft-drinks)). Its fourth round, the cooker hood of
+`kit_cooking`, the steam iron, vacuum cleaner and microwave of `kit_household_appliances` and the
+kitchen island of `kit_home_furniture`, fills at least 52%, but for the cordless stick vacuum, held
+at its own measured floor ([below](#cooker-hoods-irons-vacuums-microwaves-and-kitchen-islands)).
+
 ## Bathroom, decor, bench and vanity light
 
 The second round redraws ten more types: the faucet, storage canister, bathroom storage and vanity

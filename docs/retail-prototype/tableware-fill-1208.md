@@ -6,6 +6,15 @@ under half of the product area, at a median of 22%. The issue cuts them into thr
 kit first: slice 1 is `kit_household`'s eleven pairs (below); slice 2 is `kit_tableware`'s nine and
 `kit_baking`'s brownie tin; slice 3 is `kit_cups`' seven.
 
+## In the redraw order
+
+Rows are those of [the redraw order](picture-fill-1129.md#the-redraw-order). Row 24's first slice,
+`kit_household`, is redrawn: its eleven pairs fill half the product area, but for the clothes airers
+and the flat and sponge mops, each held at its own measured floor. Its second slice,
+`kit_tableware`'s nine pairs and `kit_baking`'s brownie tin, is redrawn: each fills half the product
+area, but for the single knives, utensils, lone steak knife and serving spoon and the stemmed
+glasses, each held at its own measured floor.
+
 ## Slice 1: the household kit
 
 **Each household shape is drawn filled, lit and shaded on a ground shadow**, in the record's own

@@ -11,6 +11,14 @@ cut into three slices, the worst kit first, each adding its pairs to
    Caulking Gun and Kitchen Scales.
 3. `kit_toys`' Doll and Wooden Toy, and `kit_toys_learning`'s Remote-Control Vehicle.
 
+## In the redraw order
+
+Rows are those of [the redraw order](picture-fill-1129.md#the-redraw-order). Row 26 is redrawn in
+full: `kit_toys_play`'s kite, marble run, water gun and trading card products, `kit_toys_craft`'s
+ride-ons, `kit_toy_word_decoys`' glue gun, caulking gun and kitchen scales, `kit_toys`' dolls and
+wooden toys and `kit_toys_learning`'s remote-control vehicles, but for the scooter and the caulking
+gun, each held at its own measured floor.
+
 ## Slice 1: `kit_toys_play`
 
 **Each product is drawn as it is sold, across the product area**, in the record's own fill, lit on

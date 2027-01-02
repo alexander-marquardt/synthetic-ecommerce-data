@@ -41,3 +41,7 @@ The fill of every SKU (min / median / max):
 highlight and a shadow.
 
 ![The ten kinds of shoe, before (top) and after (bottom)](../images/textured-shoes-1190.png)
+
+## In the redraw order
+
+Rows are those of [the redraw order](picture-fill-1129.md#the-redraw-order). Row 7: ten redrawn.
