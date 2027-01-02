@@ -236,6 +236,10 @@ def _reaches_the_directory(tmp_path: Path, tool: str) -> bool:
         'NAMES = frozenset({"import_module", "walk_packages"})\n',
         'PATTERN = r"\\b(import_module|iter_modules|__import__)\\b"\n',
         'def clear(cached):\n    return list(cached.glob("*.pyc"))\n',
+        'def walk(here):\n    return list(here.glob("*"))\n',
+        'print("help*.py")\n',
+        # a glob that names its files reads those, and ``helper.py`` is not one (#1686)
+        'def found(here):\n    return sorted(here.glob("kit_*.py"))\n',
     ],
 )
 def test_a_script_that_only_names_a_computed_import_does_not_depend_on_its_directory(
@@ -252,7 +256,8 @@ def test_a_script_that_only_names_a_computed_import_does_not_depend_on_its_direc
         "import importlib\n\nload = importlib.import_module\n",
         "def load(n):\n    return __import__(n)\n",
         "import pkgutil\n\nFOUND = list(pkgutil.iter_modules([]))\n",
-        'def found(here):\n    return sorted(here.glob("kit_*.py"))\n',
+        'def found(here):\n    return sorted(here.glob("help*.py"))\n',
+        'def found(here):\n    return sorted(here.glob("*.py"))\n',
         'def found(here, stem):\n    return sorted(here.rglob(f"{stem}*.py"))\n',
         'import glob\n\nFOUND = glob.glob(pathname="*.py")\n',
         'CODE = "import importlib; importlib.import_module(name)"\n',
