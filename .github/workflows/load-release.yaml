@@ -1,0 +1,94 @@
+name: Load release
+
+# What a catalogue load needs from this repository, built here and not on the agents VM (gen#1575):
+# each built commit of main is published as the release `load-<sha>`, with the flat export, the two
+# image halves, a `.content-sha256` of each and `release.json` (docs/releasing.md, "Load releases").
+# Not a pull-request check: scripts/local_ci_jobs.py (NOT_A_CHECK) leaves it out of --local-ci.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A running build finishes. GitHub keeps one waiting run in a group and drops it when a newer one
+# arrives, so only the newest waiting commit is built next. The ref is in the group so that a run
+# dispatched on a branch, which builds nothing, never drops main's waiting one.
+concurrency:
+  group: load-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # A job, so a container, for each part: image_release alone peaks at 5,458 MiB of the runner's
+  # 6 GB (agentops#7715). They ask for the `synth-ci` pool and never for `synth-ci-main`, which is
+  # kept for main's CI: the retail part takes about 48 minutes.
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && fromJSON('["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false  # "Re-run failed jobs" then builds the lost part alone
+      matrix:
+        include:
+          - part: flat.jsonl.gz
+            run: |
+              uv run --locked python -m synthetic_ecommerce_data.domains.retail.scale \
+                --skus ceiling --seed 0 --flat out/flat.jsonl --report out/report.json
+              uv run --locked python -m synthetic_ecommerce_data.load_publish pack \
+                --flat out/flat.jsonl --archive out/flat.jsonl.gz
+          - part: retail.tar.gz
+            run: |
+              uv run --locked python -m synthetic_ecommerce_data.domains.retail.image_release \
+                --skus ceiling --out out/images --archive out/retail.tar.gz --jobs 1
+          - part: industrial.tar.gz
+            # the checkout holds one commit; the rows are built in a worktree at the pinned one
+            run: |
+              git fetch --quiet --depth 1 origin \
+                "$(jq -r .commit src/synthetic_ecommerce_data/core/data/load_industrial_rows.json)"
+              uv run --locked python -m synthetic_ecommerce_data.load_release \
+                --work out/load --archive out/industrial.tar.gz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Build ${{ matrix.part }}
+        run: |
+          mkdir -p out
+          ${{ matrix.run }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: load-${{ matrix.part }}
+          path: |
+            out/${{ matrix.part }}
+            out/${{ matrix.part }}.content-sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+
+  publish:
+    needs: build
+    runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && fromJSON('["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: load-*
+          path: out
+          merge-multiple: true
+      - name: Publish the release and prune the old ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          uv run --locked python -m synthetic_ecommerce_data.load_publish publish \
+            --assets out --commit "$GITHUB_SHA"
