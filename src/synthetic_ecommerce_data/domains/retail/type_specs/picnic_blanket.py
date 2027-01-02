@@ -1,6 +1,6 @@
 """Picnic blankets (gen#217, a spec by gen#351): Sports & Outdoors > Camping > Picnic Blankets.
 
-Three styles from three brands, drawn by :func:`kit_sports.picnic_blanket`: the backing (plain or
+Three styles from three brands, drawn by :func:`kit_swim_picnic.picnic_blanket`: the backing (plain or
 waterproof) changes the drawing. The waterproof backing and the material are structured entries; a
 style is a color times its dimensions. Every name here is invented.
 """
@@ -9,7 +9,9 @@ style is a color times its dimensions. Every name here is invented.
 
 from __future__ import annotations
 
-from synthetic_ecommerce_data.domains.retail import kit_sports  # noqa: F401 -- registers the shapes
+from synthetic_ecommerce_data.domains.retail import (
+    kit_swim_picnic,  # noqa: F401 -- registers the shape
+)
 from synthetic_ecommerce_data.domains.retail.decor_rows import (
     BLACK,
     BLANKETS,

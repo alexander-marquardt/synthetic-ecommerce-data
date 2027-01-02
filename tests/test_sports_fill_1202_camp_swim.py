@@ -7,7 +7,8 @@ product area (``house_styles.TURN_AREA``) it paints, its highlight and its shado
 it is flat (one solid color over most of it, with gradients painting under a tenth). So every
 pack and size each type sells is measured, and every form each is sold in is drawn.
 
-Slice 3 is ten shapes of ``kit_sports``: a yoga mat, a kickboard, a picnic blanket, a camping
+Slice 3 is ten shapes of ``kit_sports`` and ``kit_swim_picnic``: a yoga mat, a kickboard, a
+picnic blanket, a camping
 lantern, a tennis racket, a camping chair, swim armbands, a baseball, a resistance band and a
 swim cap.
 """
@@ -22,7 +23,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import export, image_release, kit, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    export,
+    image_release,
+    kit,
+    kit_swim_picnic,
+    scale,
+)
 
 #: Each (product type, shape) this test holds, and the fewest SKUs the built templates hold of
 #: it, so an emptied type cannot pass unseen.
@@ -150,3 +157,16 @@ def test_only_a_solid_blanket_draws_its_own_check(pattern, checks, bands):
     a patterned one shows its own fill."""
     svg = kit.render("picnic_blanket", kit.Fill(pattern, "#123456", "#654321"))
     assert (svg.count('stroke-width="18"'), svg.count('stroke-width="14"')) == (checks, bands)
+
+
+def test_only_a_lycra_cap_is_stitched_and_only_a_waterproof_blanket_shows_its_backing() -> None:
+    fill = kit.Fill(base="#c8312e")
+
+    def drawn(shape, **params: str) -> str:
+        return "".join(shape("#c8312e", fill, None, **params))
+
+    assert "stroke-dasharray" in drawn(kit_swim_picnic.swim_cap, material="lycra")
+    assert "stroke-dasharray" not in drawn(kit_swim_picnic.swim_cap, material="silicone")
+    backing = "M150,350 L300,350"
+    assert backing in drawn(kit_swim_picnic.picnic_blanket, backing="waterproof")
+    assert backing not in drawn(kit_swim_picnic.picnic_blanket, backing="plain")
