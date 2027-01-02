@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
+from functools import lru_cache
 from typing import Any
 
 _NON_WORD = re.compile(r"[^a-z0-9]+")
@@ -149,6 +150,7 @@ _NAMED = {
 }
 
 
+@lru_cache(maxsize=1 << 14)  # a build asks 3,000,000 times for about a thousand names (#790)
 def sanitize(name: str) -> str:
     """``Milling Dia.`` -> ``milling_dia``: a usable field name.
 
@@ -232,6 +234,12 @@ def split(name: str, published: str, bare_unit: str | None = None) -> dict[str, 
     guard (``tests/test_no_wrong_kind_values_404.py``) refuses it, because the
     generator writes no such value (#404).
     """
+    return dict(_split(name, published, bare_unit))  # a dict of the caller's own
+
+
+@lru_cache(maxsize=1 << 16)
+def _split(name: str, published: str, bare_unit: str | None) -> dict[str, Any]:
+    """:func:`split`'s dict, worked out once per spelling (#790). Never handed out itself."""
     unit: str | None = None
     match = _WITH_UNIT.fullmatch(published)
     if match is not None:

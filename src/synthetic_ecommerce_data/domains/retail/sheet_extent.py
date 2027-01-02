@@ -169,6 +169,13 @@ def _outer(points: Iterable[Point]) -> tuple[Point, ...]:
     return (*_chain(pts), *_chain(pts[::-1]))
 
 
+@functools.lru_cache(maxsize=2048)
+def _group_outer(points: tuple[Point, ...]) -> tuple[Point, ...]:
+    """The :func:`_outer` points of a group, read once: the sizes, colorways and leans of a product
+    gather the same groups, six in seven of them over again (#790)."""
+    return _outer(points)
+
+
 def _chain(pts: list[Point]) -> list[Point]:
     """One side of the outline of the sorted ``pts``: a point is dropped when it is inside the line
     between two others by more than :data:`_INSIDE`."""
@@ -313,7 +320,7 @@ def _gathered(parts: list[_Part]) -> tuple[_Part, ...]:
                 points.extend(p.points)
             else:
                 rest.append(p)
-    return (_Part(None, points=_outer(points)), *rest) if points else tuple(rest)
+    return (_Part(None, points=_group_outer(tuple(points))), *rest) if points else tuple(rest)
 
 
 def _clip(el: ET.Element, named: dict[str, ET.Element]) -> tuple[_Part, ...] | None:

@@ -1,4 +1,4 @@
-"""A per-worker store of ``ecom-generate build`` runs for ``test_merge_pr.py``'s stand-in uv (#790).
+"""One store a pytest run of ``ecom-generate build`` runs, for ``test_merge_pr.py``'s uv (#790).
 
 Every ``test_merge_pr.py`` world runs ``scripts/merge_pr.sh``, which rebuilds the generated files
 on the merged tree with a real ``uv run --directory <tree> ecom-generate build --out
@@ -7,6 +7,11 @@ reads only ``src/``, ``pyproject.toml`` and ``uv.lock`` of the tree (an ``strace
 opens no other file of it), so a build is keyed by their content and by the command's other
 words. The first world with a key runs the real build; a later one gets what it wrote and
 printed, byte for byte. A key never seen, or a build that failed, runs the real command.
+
+The xdist workers of a run share the store: a world that asks for a key another worker is building
+waits for that build, under a lock the kernel frees when its holder dies. The field map under
+``src/`` is written by the build and never read (the same ``strace``), so it is in the key by its
+path alone: a tree that holds its own build's field map, as a pushed type PR does, is a hit.
 
     python3 merge_pr_build_store.py <store> <real uv> <uv's words ...>
 
@@ -19,6 +24,7 @@ path is not stored.
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import os
 import shutil
@@ -30,6 +36,12 @@ from pathlib import Path
 
 #: What ``ecom-generate build`` reads of the tree it runs in.
 INPUTS = ("src", "pyproject.toml", "uv.lock")
+
+#: What the build writes under :data:`INPUTS` and never reads (``generate_cli.field_map_target``).
+#: It writes it only where its directory is.
+WRITTEN_ONLY = frozenset(
+    {"src/prism_synthetic_industrial/data/field_weights/synthetic_industrial_flat.yaml"}
+)
 
 #: Never part of what a build wrote: git's, uv's and Python's own.
 NOT_OUTPUT = frozenset({".git", ".venv", "__pycache__"})
@@ -54,7 +66,7 @@ def _files(root: Path, skip: frozenset[str] = frozenset({"__pycache__"})) -> Ite
 
 def key(tree: Path, words: Sequence[str]) -> str:
     """The digest of the command's words (``--directory``'s value left out) and of each input
-    file's path and content."""
+    file's path and content (its path alone for :data:`WRITTEN_ONLY`)."""
     digest = hashlib.sha256()
     after_directory = False
     for word in words:
@@ -63,7 +75,10 @@ def key(tree: Path, words: Sequence[str]) -> str:
         after_directory = word == "--directory"
     for name in INPUTS:
         for path in _files(tree / name):
-            digest.update(path.relative_to(tree).as_posix().encode() + b"\0")
+            relative = path.relative_to(tree).as_posix()
+            digest.update(relative.encode() + b"\0")
+            if relative in WRITTEN_ONLY:  # its path only: a tree without it gets none written
+                continue
             digest.update(hashlib.sha256(path.read_bytes()).digest())
         digest.update(b"\1")
     return digest.hexdigest()
@@ -140,8 +155,15 @@ def run(store: Path, real: Sequence[str]) -> int:
     tree = directory_of(real)
     store.mkdir(parents=True, exist_ok=True)
     entry = store / key(tree, real[1:])
-    if entry.is_dir():
-        return _replay(entry, tree)
+    with (store / f".{entry.name}.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not entry.is_dir():
+            return _run_real(store, entry, tree, real)
+    return _replay(entry, tree)
+
+
+def _run_real(store: Path, entry: Path, tree: Path, real: Sequence[str]) -> int:
+    """Run ``real`` and, when it is green, keep what it wrote at ``entry``."""
     marker = store / f".marker.{os.getpid()}"
     marker.write_bytes(b"")
     since = marker.stat().st_mtime_ns

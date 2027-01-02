@@ -590,7 +590,9 @@ What a heavy file most often repeats is a build the worker could share:
 * `tests/test_merge_pr.py` runs `ecom-generate build` through its fake `uv` many times on the
   same tree. `tests/merge_pr_build_store.py` keys a build on its arguments (less the
   `--directory` path) and the content of `src/`, `pyproject.toml` and `uv.lock`, the only repo
-  files a build opens; a hit writes the files and output the first, real build wrote, and a
+  files a build opens. The field map under `src/` counts by its path alone, because the build
+  writes it and never reads it. The run's workers share the store, and one that needs a build
+  another is making waits for it. A hit writes the files and output the first, real build wrote, and a
   failed build is never kept, so a case that changes the source still builds it
   (`tests/test_merge_pr_build_store_790.py`, #790).
 
@@ -969,6 +971,51 @@ patches a row module still sees its change. Timed side by side on one loaded mac
 the same, and the unpickled ceiling is equal (its 49,143 records and their templates).
 `tests/test_ci_ceiling_build_1035.py` counts the work on stand-in templates and builds no
 catalogue. Done-when 2 is measured again on the push runs after this merges.
+
+## The builds answer a repeated question once (#790)
+
+Push-to-main run 53225336255 (97aafbac1, 16.6 min) ran 10,267 test seconds. Most of them are
+catalog builds and drawings that many modules need, so this cut is in what those calls do. A
+profile of each showed the same small question asked again and again:
+
+* the default industrial build: a name's sentence case (900,000 times), a name's key
+  (3,000,000), a length read from its text (800,000) and written to it (450,000), each for a few
+  thousand different inputs;
+* `scale.templates()`: the parameters of a drawing function, read again for each of 138,000
+  pictures; the 11,000 picture products, written once for their ids and once for themselves; the
+  templates grouped again for each group that lacks a main color;
+* `scale.build` and `export.standard_document`: a pattern compiled again for each derived style
+  (there are more of them than `re` keeps), and a shade split into color and pattern 18,000,000
+  times;
+* a drawing's measure (`sheet_extent`): the outline of a group of paths, six in seven of them
+  already worked out for another size or colorway.
+
+Each answer is now kept, in a bounded `lru_cache` or a local. `tests/test_build_repeats_790.py`
+holds each to one piece of work and to the answer it gave before. CPU seconds on one busy machine,
+main and the change in turn, twice each; every output is byte for byte the same:
+
+| Work | main | this change |
+| --- | --- | --- |
+| `ecom-generate build` (default) | 45.5, 38.9 | 26.8, 24.5 |
+| `scale.templates()` | 17.6, 14.1 | 8.6, 11.1 |
+| `scale.build` to the ceiling | 134.4, 124.7 | 83.0, 90.1 |
+| its 50,281 documents written | 46.0, 40.1 | 26.7, 22.9 |
+| 4,062 pictures drawn | 14.7, 14.2 | 11.7, 11.1 |
+| all 112,878 pictures drawn, once each | 472.9 | 309.1 |
+
+`tests/test_merge_pr.py` was the largest file (1,485 s). Each xdist worker of each shard built the
+default catalogue for itself, about 24 builds a run. The workers of a run now share one store.
+Its slowest case, `test_two_prs_that_each_add_a_type_merge_one_after_the_other_by_the_script`
+(182 s), built one type's tree twice: the case asked for it in other words than the script, and the
+pushed branch held the field map its first build wrote. The case now uses the script's words, and
+the store knows that file is written and never read.
+
+One shard's share of the file on two workers, as CI runs it, took 481 and 475 CPU seconds on main
+and 348 and 314 with the change; that case took 254 and 257 s, and 174 and 157 s. The slow
+items of six files that build or draw (`test_golden_pins_reseed_50`, `test_catalog_golden`,
+`test_noise_text`, `test_catalog_generate`, one part each of `test_every_image_clear_of_logo_932`
+and `test_retail_sheet_242`) took 431 CPU seconds on main and 274 with the change. The weights
+table is not touched here: refresh it from a green push run after the merge.
 
 ## Where the jobs run (#596)
 

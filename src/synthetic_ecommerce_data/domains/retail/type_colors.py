@@ -81,8 +81,11 @@ def _path(path) -> tuple[str, ...]:
 def allowed_for(path) -> tuple[str, ...] | None:
     """The colors a style at ``path`` comes in, or None when it is not restricted."""
     p = _path(path)
-    best = max((k for k in RESTRICTED if p[: len(k)] == k), key=len, default=None)
-    return None if best is None else RESTRICTED[best][0]
+    # the longest listed prefix, by look-up: a templates() call asks 560,000 times (#790)
+    for n in range(len(p), 0, -1):
+        if p[:n] in RESTRICTED:
+            return RESTRICTED[p[:n]][0]
+    return None
 
 
 def base_color(name: str) -> str:

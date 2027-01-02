@@ -13,9 +13,14 @@ import os
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import pytest
+
 import merge_pr_build_store as build_store
+import test_merge_pr
+from synthetic_ecommerce_data import generate_cli
 
 STORE_SCRIPT = Path(build_store.__file__)
 
@@ -142,3 +147,64 @@ def test_the_key_leaves_out_the_trees_path_and_python_bytecode(tmp_path: Path) -
     shutil.rmtree(two / "src" / "__pycache__")
     (two / "src" / "new.py").write_text("")
     assert build_store.key(one, words) != build_store.key(two, words)
+
+
+def test_a_tree_that_holds_its_own_field_map_is_a_hit_and_gets_the_build_s(tmp_path: Path) -> None:
+    """A pushed type PR carries the field map its build wrote; the build writes it and reads it
+    never, so it cannot change what the build makes. A hand edit of it is still overwritten."""
+    (field_map,) = build_store.WRITTEN_ONLY
+    store, real = tmp_path / "store", _real(tmp_path)
+    real.write_text(_REAL.replace('tree / "src" / "field_map.yaml"', f"tree / {field_map!r}"))
+    trees = [_tree(tmp_path, name) for name in ("first", "edited", "without")]
+    for tree, text in zip(trees[:2], ("fields: old", "a hand edit"), strict=True):
+        (tree / field_map).parent.mkdir(parents=True)
+        (tree / field_map).write_text(text)
+    with_map = trees[:2]
+    assert with_map, "no tree holds a field map"
+    for tree in with_map:
+        assert _build(store, real, tree).returncode == 0
+        assert (tree / field_map).read_text() == "fields: abc"
+    assert _runs(real) == 1, "a tree that differs only in the field map ran the real build"
+    words = ["run", "--directory", str(tmp_path), "ecom-generate", "build"]
+    assert build_store.key(trees[2], words) != build_store.key(trees[0], words), (
+        "a tree without the file has the key of one with it, and the real build writes none there"
+    )
+
+
+def test_the_written_only_file_is_the_field_map_the_build_writes_and_no_source_reads() -> None:
+    repo = STORE_SCRIPT.parents[1]
+    target = generate_cli.field_map_target()
+    assert {target.relative_to(repo).as_posix()} == build_store.WRITTEN_ONLY
+    assert target.is_file()
+    readers = [
+        path.relative_to(repo).as_posix()
+        for path in sorted((repo / "src" / "synthetic_ecommerce_data").rglob("*.py"))
+        if "FIELD_MAP_PATH" in path.read_text() or target.stem in path.read_text()
+    ]
+    assert readers == ["src/synthetic_ecommerce_data/generate_cli.py"], (
+        "a module of the build names the field map: if the build reads it, its content is an input"
+    )
+
+
+def test_two_workers_that_need_one_build_make_it_once(tmp_path: Path) -> None:
+    store, real = tmp_path / "store", _real(tmp_path)
+    # The real build takes long enough that the second asks while the first is building.
+    real.write_text("import time\ntime.sleep(1)\n" + _REAL)
+    trees = [_tree(tmp_path, name) for name in ("one", "two")]
+    with ThreadPoolExecutor(2) as pool:
+        done = list(pool.map(lambda tree: _build(store, real, tree), trees))
+    assert [d.returncode for d in done] == [0, 0], [d.stderr for d in done]
+    assert _runs(real) == 1, "each worker ran the real build"
+    assert trees, "no tree was built"
+    for tree in trees:
+        assert (tree / "golden-catalog" / "flat.jsonl").read_text() == "ABC"
+
+
+def test_the_workers_of_a_run_share_one_store(
+    tmp_path: Path, tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(tmp_path_factory, "getbasetemp", lambda: tmp_path / "popen-gw1")
+    monkeypatch.setenv("PYTEST_XDIST_WORKER", "gw1")
+    assert test_merge_pr._run_temp(tmp_path_factory) == tmp_path
+    monkeypatch.delenv("PYTEST_XDIST_WORKER")
+    assert test_merge_pr._run_temp(tmp_path_factory) == tmp_path / "popen-gw1"

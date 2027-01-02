@@ -292,7 +292,8 @@ def tier_of(brand: str, type_key: str) -> str:
 
 def brands_for(type_key: str) -> tuple[Brand, ...]:
     """The brands that make ``type_key``, in book order."""
-    return tuple(brand for brand in BRAND_BOOK if brand.makes(type_key))
+    family = domain.brand_family(type_key)  # one look-up, not one per brand (#790)
+    return tuple(brand for brand in BRAND_BOOK if family in brand.families)
 
 
 def pick_brand(

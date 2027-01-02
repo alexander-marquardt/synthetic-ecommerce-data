@@ -35,7 +35,7 @@ def pictures() -> tuple[Picture | Fallback, ...]:
 @functools.cache
 def ids() -> frozenset[str]:
     """The product id of every shipped product: the build's passes leave them out by these."""
-    return frozenset(d["product_id"] for d in docs())
+    return frozenset(writer.ids(pictures()))
 
 
 def docs() -> list[dict]:

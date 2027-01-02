@@ -19,8 +19,9 @@ from the picture the manifest was made from, and its name is the product id.
 
 from __future__ import annotations
 
+import functools
 import inspect
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from synthetic_ecommerce_data import drawings
@@ -48,9 +49,15 @@ class Product:
     svg: str
 
 
+@functools.cache
+def _parameters(draw: Callable[..., object]) -> Mapping[str, inspect.Parameter]:
+    """The parameters of one drawing function, read once: ``docs`` asks for each picture (#790)."""
+    return inspect.signature(draw).parameters
+
+
 def defaults(type_: str) -> dict[str, str]:
     """The value each part of ``type_`` is drawn with when a picture leaves it out."""
-    sig = inspect.signature(kit._draw(type_)).parameters
+    sig = _parameters(kit._draw(type_))
     return {part: sig[part].default for part in TYPES[type_]}
 
 
@@ -182,10 +189,14 @@ def doc(picture: Picture) -> dict:
     return _written(picture)[0]
 
 
+def _code(picture: Picture) -> str:
+    return "PC" + stable_ids.digest("picture-product", picture.image_id)[:8].upper()
+
+
 def _style(picture: Picture) -> tuple[str, str, str, tuple[int, int, int]]:
     """The code, brand, range and size of the product around ``picture``, each from its image
     id's hash."""
-    code = "PC" + stable_ids.digest("picture-product", picture.image_id)[:8].upper()
+    code = _code(picture)
     product_id = f"BRD-{code}"
     brand = stable_ids.pick(sorted(book.RANGES), "picture-brand", product_id)
     range_ = stable_ids.pick(list(book.RANGES[brand]), "picture-range", product_id)
@@ -239,6 +250,20 @@ def write(pictures: Iterable[Picture | Fallback]) -> list[Product]:
     return out
 
 
+def _products(pictures: Iterable[Picture | Fallback]) -> list[list[Picture]]:
+    """The described pictures, those of one product together (:func:`docs` says which are)."""
+    groups: dict[tuple, list[Picture]] = {}
+    for p in described(pictures):
+        _code, brand, range_, size = _style(p)
+        groups.setdefault((p.type, brand, range_, size, tuple(_parts(p))), []).append(p)
+    return list(groups.values())
+
+
+def ids(pictures: Iterable[Picture | Fallback]) -> list[str]:
+    """The product id of each of :func:`docs`'s documents, with no document written (#790)."""
+    return [f"BRD-{_code(g[0])}" for g in _products(pictures)]
+
+
 def docs(pictures: Iterable[Picture | Fallback]) -> list[dict]:
     """:func:`write`'s documents, with no picture drawn, as the retail build ships them.
 
@@ -246,10 +271,6 @@ def docs(pictures: Iterable[Picture | Fallback]) -> list[dict]:
     product (the product-split audit, gen#1022 item 5: no two products of one brand differ only
     in color). It is the first picture's, sold in each picture's color, first seen first; a
     picture whose color it already sells adds nothing (gen#1093)."""
-    groups: dict[tuple, list[Picture]] = {}
-    for p in described(pictures):
-        _code, brand, range_, size = _style(p)
-        groups.setdefault((p.type, brand, range_, size, tuple(_parts(p))), []).append(p)
-    out = [_written(g[0], tuple(dict.fromkeys(p.color for p in g)))[0] for g in groups.values()]
+    out = [_written(g[0], tuple(dict.fromkeys(p.color for p in g)))[0] for g in _products(pictures)]
     _unique([d["product_id"] for d in out])
     return out
