@@ -106,6 +106,9 @@ CORPUS_FIGURES = {
     # A test's floor on the jewellery range, not a build total: Automotive reached exactly 2,300
     # SKUs with gen#1450's car accessories.
     "docs/retail-prototype/jewellery-1113.md": ("holds a floor of 2,300 SKUs on the range",),
+    # The party games that hold the word (#1120), not the foods that hold "vanilla", which the snack
+    # kinds of gen#1517 brought to the same count.
+    "docs/retail-prototype/video-games-1120.md": ('(101 and 87 styles hold "party")',),
 }
 
 

@@ -5,7 +5,8 @@ bag, a holdall, a weekend bag, a luggage set, a packing cube or a neck pillow fo
 or nothing, and size, shell and wheel filters could not be shown for a high-volume family. Each
 type below is its own spec under `src/synthetic_ecommerce_data/domains/retail/type_specs/` (the quick path in
 [new-type-quick-path.md](new-type-quick-path.md)), built from the shared pieces in
-`luggage_common.py` and drawn by `kit_luggage.py`. Since gen#1114 every type is a breadth type
+`luggage_common.py` and drawn by `kit_luggage.py`, lit and shaded over half of the product area
+([luggage-fill-1198](retail-prototype/luggage-fill-1198.md)). Since gen#1114 every type is a breadth type
 (`derivable=True`): the scaled build derives styles from the authored rows (the decoys never), so
 the ceiling build (seed 0) holds 1,963 luggage SKUs, up from 138. A derived style keeps the keys
 its text and drawing follow (`scale_text.TYPE_FROZEN_KEYS`: a suitcase's shell, wheels, lock,
