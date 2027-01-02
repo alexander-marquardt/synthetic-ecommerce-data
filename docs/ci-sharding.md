@@ -227,7 +227,8 @@ A self-hosted runner's 6 GB container caps `-n auto` at two workers
 (`PYTEST_XDIST_AUTO_NUM_WORKERS=2`), because a few modules peak near 3 GB. A shard that runs none
 of them gets three (#790): before pytest starts, `scripts/ci_shards.py --workers <files>` reads
 `scripts/ci_module_peaks.json`, the recorded peak of each module in MB. When every planned file
-is recorded at 1,500 MB or less, it prints `3` and the step exports it. A file over 1,500 MB, or
+is recorded at 1,500 MB or less, and three whole workers fit with what the modules leave resident
+(#1318, below), it prints `3` and the step exports it. A file over 1,500 MB, or
 one with no recorded peak (a new module), keeps the runner's two. The reason goes in the log
 above the run, and a hosted runner, which sets no cap, keeps `-n auto`. Each shard writes every
 module's figure to `$MODULE_PEAKS_OUT` and uploads it as `module-peaks-<N>`, and
@@ -279,9 +280,44 @@ over the module's stretches on that worker and never below 0, is the module's re
 session writes every module's highest residue to `$MODULE_RESIDUE_OUT`, and a shard uploads its
 two sessions' files (#1035) as `module-residue-<N>`. `--refresh-residue` writes
 `scripts/ci_module_residue.json`, keeping each module's highest figure; every figure counts,
-since no other module's leftovers are in it. The table changes no worker count yet: the check that three whole workers fit the container is
-#1318's next slice, once main's runs have recorded the table. `tests/test_ci_worker_residue_1318.py`
+since no other module's leftovers are in it. `tests/test_ci_worker_residue_1318.py`
 holds the measurement, the upload and the refresh.
+
+`three_workers_mb` in `scripts/ci_shards.py` reads that table, and a session gets three workers only
+when its figure is at most `SHARD_PEAK_MB` (4,944 MB, below); otherwise it keeps the runner's two. The
+figure is the sum of every module's residue, since together the workers keep them all, plus what the
+three modules that need most hold past their own residue (recorded peak less residue). A module with
+no recorded residue counts its whole peak, the most it can leave, and one with no recorded peak is
+heavy, as before, so a new test file keeps its shard at two until both tables have it. A spread
+file counts on each of the three workers. The log line above the run gives the figure.
+
+The figure is an upper estimate, not a forecast: a recorded peak has earlier modules' leftovers in it,
+and a cache three modules share is counted for each. #1315's killed shard comes to 12,718 MB and keeps
+two workers. On the plan of main's 12 green runs 53166285973 to 53217975927, the four sessions that
+ran three workers come to 5,383, 7,389, 6,609 and 4,725 MB with the peak table of that day, while
+their three workers' own peaks added up to at most 2,659, 3,694, 4,262 and 2,354 MB. All four
+fitted, and the rule alone would have taken the third worker from three of them.
+
+So `deal()` reads the residue too: it puts a file on a three-worker shard only while the whole shard
+stays in the bound, and the modules that leave much go to the two-worker shards. On main's 697 files
+at 97aafbac, by the weights, 2 of the 12 shards run three workers before and after, and the slowest
+shard holds 481 s of seconds over workers after and 480 s before. With the rule and not the deal it is
+600 s.
+
+A change-scoped run pays more, since its few shards are full and have less room to sort. Replayed over
+main's last 30 merges with the 12 runs' test times, the shard counts stay the same, 52 of 570 sessions
+run three workers before and 12 after (21 of the 25 runs that had a three-worker shard lose it), the
+slowest shard ends 28 s later on average (496 to 525 s) and a run takes 2.5 more runner-minutes (3.8%).
+To win it back, lower what the modules with the highest residue leave.
+
+The residue table came from the artifacts of those 12 runs and has 696 files. The 114 files with no
+recorded peak got one from the same artifacts; a recorded peak was left as it was. A whole rewrite
+read 11 recorded modules at 1,501 to 2,217 MB for the first time, but each of them run alone peaks at
+236 to 1,265 MB: the rest is leftovers, which the residue now counts. One thing neither table sees is
+what a worker holds once it has collected a long shard's files: `test_type_seam` peaks at 306 MB alone
+and read 922 MB or more in its shard.
+`tests/test_ci_three_whole_workers_1318.py` replays the killed
+plan and holds the rule and the deal.
 
 ### What a shard's modules may peak at together (#1230)
 
@@ -299,13 +335,14 @@ own. `--shard all` and `--plan all` are one local run with its own memory-capped
 and are not bounded. The bound holds on a hosted runner too, which has no such container.
 `tests/test_ci_shard_memory_1230.py` replays #1172's plan and #839's shard 9.
 
-What the bound does not see: memory a worker keeps from an earlier module (#839's leak, below),
-unless a recorded peak shows it.
+What this bound does not see: memory one of two workers keeps from an earlier module (#839's leak,
+below), unless a recorded peak shows it. For three workers the residue is counted (#1318, above).
 
 ### The heavy modules go to as few shards as fit (#1035)
 
 A shard with a heavy module runs two workers and one with none runs three, so a shard's time is
-its seconds over its workers, not its seconds. Before this, a full deal weighed seconds alone and
+its seconds over its workers, not its seconds (since #1318 three only while three whole workers fit,
+above). Before this, a full deal weighed seconds alone and
 spread main's heavy modules one or two to a shard: on push run 45800458450, 11 of the 12 shards
 ran two workers. `deal()` now puts the heavy modules (over 1,500 MB, or with no figure) on the
 first `k` shards only, and puts each file on the shard it would end soonest on. It tries `k` from

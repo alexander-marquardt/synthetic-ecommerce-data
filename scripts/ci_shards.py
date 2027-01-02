@@ -31,6 +31,9 @@ No shard holds modules that can run at the same time and whose recorded peaks
 and a plan that cannot fails here with the modules named, not in pytest with an OOM-killed
 worker (#1230).
 
+A shard gets three workers only when three whole workers fit too, each with what its earlier
+modules left resident (``scripts/ci_module_residue.json``, ``three_workers_mb``, #1318).
+
 ``--plan`` prints the files in run order (``run_order``): heaviest first, the files whose
 tests xdist spreads last (``--dist loadgroup`` hands a free worker the next module in that
 order, so an alphabetical list left a late-sorting heavy module as the tail of the run).
@@ -103,7 +106,8 @@ MODULE_PEAKS = REPO / "scripts" / "ci_module_peaks.json"
 #: A module over this many MB is heavy: ``HEAVY_MB`` of ``tests/worker_peak.py``, the figure its
 #: ``module peak memory:`` line names a module by.
 HEAVY_MB = 1500
-#: The workers of a shard with no heavy module: 3 x 1.5 GB fits a runner's 6 GB container (#790).
+#: The workers of a shard with no heavy module, when three whole workers fit its container
+#: (``three_workers_mb``, #1318).
 LIGHT_WORKERS = 3
 #: A self-hosted shard's container, in MB: its cgroup's ``memory.max``.
 CONTAINER_MB = 6144
@@ -113,7 +117,7 @@ MARGIN_MB = 1200
 #: The most MB the modules that run at the same time in one shard may peak at together.
 SHARD_PEAK_MB = CONTAINER_MB - MARGIN_MB
 #: The workers of a shard that holds a heavy module: a self-hosted container's cap. A shard with
-#: none gets ``LIGHT_WORKERS`` (``workers``), which ``HEAVY_MB`` alone keeps in the bound.
+#: none gets ``LIGHT_WORKERS`` while ``three_workers_mb`` is in the bound (``workers``).
 HEAVY_WORKERS = 2
 #: The peak assumed for a module the table has no figure for: just heavy, as ``workers`` counts it.
 UNMEASURED_MB = HEAVY_MB + 1
@@ -127,11 +131,47 @@ def load_peaks(path: Path = MODULE_PEAKS) -> dict[str, int]:
     return {name: int(mb) for name, mb in json.loads(path.read_text(encoding="utf-8")).items()}
 
 
-def workers(files: list[str], peaks: dict[str, int], cap: str | None) -> tuple[int | None, str]:
+#: What each test module leaves resident on its CI worker, in MB (#1318): what a worker grows by
+#: over a shard, past any one module's peak. ``--refresh-residue`` writes it from the shards'
+#: ``module-residue-*`` artifacts, which ``tests/worker_peak.py`` writes.
+MODULE_RESIDUE = REPO / "scripts" / "ci_module_residue.json"
+
+
+def three_workers_mb(
+    files: Sequence[str], peaks: dict[str, int], residue: dict[str, int], spread: frozenset[str]
+) -> int:
+    """The most MB ``LIGHT_WORKERS`` whole workers can hold over a session of ``files`` (#1318).
+
+    A worker keeps what its earlier modules left, so together the workers hold every module's
+    residue, and on top the three running modules hold what each needs past its own residue (its
+    recorded peak less that). A module with no recorded residue counts its whole peak, the most it
+    can leave; one with no recorded peak counts ``UNMEASURED_MB``. A spread file runs on every
+    worker, so it counts on each. Where the figures hold, the estimate is high: a recorded peak
+    already has in it the leftovers of the modules that ran before it on its worker.
+    """
+    kept = 0
+    extra: list[int] = []
+    for name in files:
+        peak = peaks.get(name, UNMEASURED_MB)
+        left = residue.get(name, peak)
+        copies = LIGHT_WORKERS if name in spread else 1
+        kept += left * copies
+        extra += [max(peak - left, 0)] * copies
+    return kept + sum(sorted(extra, reverse=True)[:LIGHT_WORKERS])
+
+
+def workers(
+    files: list[str],
+    peaks: dict[str, int],
+    cap: str | None,
+    residue: dict[str, int] | None = None,
+    spread: frozenset[str] | None = None,
+) -> tuple[int | None, str]:
     """The worker count for a shard that runs ``files``, or None to keep the runner's, and why.
 
     A runner that caps ``-n auto`` below ``LIGHT_WORKERS`` (a 6 GB container's two) gets
-    ``LIGHT_WORKERS`` when every file's recorded peak is at most ``HEAVY_MB``. A file with no
+    ``LIGHT_WORKERS`` when every file's recorded peak is at most ``HEAVY_MB`` and three whole
+    workers fit the container less its margin (``three_workers_mb``, #1318). A file with no
     recorded peak (a new module) counts as heavy. A runner with no cap, or a higher one, keeps it.
     """
     if not cap or not cap.isdigit() or int(cap) >= LIGHT_WORKERS:
@@ -143,9 +183,20 @@ def workers(files: list[str], peaks: dict[str, int], cap: str | None) -> tuple[i
             for name in heavy
         )
         return None, f"workers: the runner's {cap}, over {HEAVY_MB} MB or not measured: {named}"
+    residue = load_peaks(MODULE_RESIDUE) if residue is None else residue
+    spread = spread_files(files) if spread is None else spread
+    total = three_workers_mb(files, peaks, residue, spread)
+    unknown = sum(name not in residue for name in files)
+    counted = (
+        f"{LIGHT_WORKERS} whole workers can hold {total} MB with what {len(files)} modules leave "
+        f"({MODULE_RESIDUE.name}; {unknown} with no figure, counted at their peak)"
+    )
+    if total > SHARD_PEAK_MB:
+        return None, f"workers: the runner's {cap}: {counted}, over {SHARD_PEAK_MB} MB"
     return LIGHT_WORKERS, (
         f"workers: {LIGHT_WORKERS}, not the runner's {cap}: no module of this shard's plan "
-        f"measured over {HEAVY_MB} MB ({MODULE_PEAKS.name})"
+        f"measured over {HEAVY_MB} MB ({MODULE_PEAKS.name}), and {counted}, within "
+        f"{SHARD_PEAK_MB} MB"
     )
 
 
@@ -167,12 +218,6 @@ def refresh_peaks(reports: list[Path]) -> dict[str, int]:
             if mb <= HEAVY_MB or mb == top:
                 table[name] = max(table.get(name, 0), mb)
     return dict(sorted(table.items()))
-
-
-#: What each test module leaves resident on its CI worker, in MB (#1318): what a worker grows by
-#: over a shard, past any one module's peak. ``--refresh-residue`` writes it from the shards'
-#: ``module-residue-*`` artifacts, which ``tests/worker_peak.py`` writes.
-MODULE_RESIDUE = REPO / "scripts" / "ci_module_residue.json"
 
 
 def refresh_residue(reports: list[Path]) -> dict[str, int]:
@@ -259,6 +304,7 @@ def deal(
     split: frozenset[str] | None = None,
     peaks: dict[str, int] | None = None,
     spread: frozenset[str] | None = None,
+    residue: dict[str, int] | None = None,
 ) -> list[list[str]]:
     """Split ``files`` into ``count`` shards: heaviest file first, each to the lightest shard
     whose modules can still run at the same time in its container (``concurrent_peak``, #1230).
@@ -270,7 +316,9 @@ def deal(
     (``workers``), so the heavy modules go to the first ``k`` shards only, and each file goes to
     the shard it ends soonest on: its seconds over its workers. ``k`` is the one whose slowest
     shard ends first (#1035): spread one or two to a shard, they took the third worker from 11
-    of 12. A shard is not dealt past ``SHARD_BUDGET_SECONDS`` while another can take the file.
+    of 12. The other shards take a file only while three whole workers still fit
+    (``three_workers_mb``, #1318), so ``workers`` gives them the third the deal counts on.
+    A shard is not dealt past ``SHARD_BUDGET_SECONDS`` while another can take the file.
     """
     if count < 1:
         raise ValueError("a run needs at least one shard")
@@ -278,6 +326,7 @@ def deal(
     whole = [name for name in files if name not in split] if count > 1 else list(files)
     divided = [name for name in files if name in split] if count > 1 else []
     peaks = load_peaks() if peaks is None else peaks
+    residue = load_peaks(MODULE_RESIDUE) if residue is None else residue
     spread = (spread_files(files) if spread is None else spread) | split
     if concurrent_peak(divided, peaks, spread)[0] > SHARD_PEAK_MB:
         raise PlanError(_refusal(divided, count, peaks, spread))
@@ -285,20 +334,28 @@ def deal(
     heavy = frozenset(name for name in files if peaks.get(name, UNMEASURED_MB) > HEAVY_MB)
     if count == 1 or not heavy & set(whole) or heavy & set(divided):
         # Every shard has the same workers: the deal by seconds alone.
-        return _deal_into(whole, divided, count, count, weight, heavy, peaks, spread)[0]
+        return _deal_into(whole, divided, count, count, weight, heavy, peaks, spread, residue)[0]
     best: tuple[tuple[float, float, int], list[list[str]]] | None = None
     # From every shard down: the slowest shard ends sooner as the heavy modules gather, until
     # the memory bound or the budget pushes back; the first k whose slowest shard is slower ends
     # the search, a tie does not.
     for k in range(count, 0, -1):
         try:
-            shards, load = _deal_into(whole, divided, count, k, weight, heavy, peaks, spread)
+            shards, load = _deal_into(
+                whole, divided, count, k, weight, heavy, peaks, spread, residue
+            )
         except PlanError:
             if best is None:
                 raise
             break
         walls = [
-            load[i] / (HEAVY_WORKERS if heavy.intersection(shard) else LIGHT_WORKERS)
+            load[i]
+            / (
+                LIGHT_WORKERS
+                if not heavy.intersection(shard)
+                and three_workers_mb(shard, peaks, residue, spread) <= SHARD_PEAK_MB
+                else HEAVY_WORKERS
+            )
             for i, shard in enumerate(shards)
         ]
         score = (round(max(walls), 6), round(max(load), 6), -k)
@@ -319,8 +376,11 @@ def _deal_into(
     heavy: frozenset[str],
     peaks: dict[str, int],
     spread: frozenset[str],
+    residue: dict[str, int],
 ) -> tuple[list[list[str]], list[float]]:
-    """``deal`` with the heavy files on the first ``k`` shards: each shard's files, and seconds."""
+    """``deal`` with the heavy files on the first ``k`` shards: each shard's files, and seconds.
+
+    A later shard is dealt as three workers, so a file goes there only while they fit."""
     shards: list[list[str]] = [list(divided) for _ in range(count)]
     load = [sum(weight[name] for name in divided) / count] * count
     speed = [HEAVY_WORKERS if i < k else LIGHT_WORKERS for i in range(count)]
@@ -330,10 +390,14 @@ def _deal_into(
             i
             for i in room
             if concurrent_peak([*shards[i], name], peaks, spread)[0] <= SHARD_PEAK_MB
+            and (
+                i < k
+                or three_workers_mb([*shards[i], name], peaks, residue, spread) <= SHARD_PEAK_MB
+            )
         ]
         if not fits:
             best = min(
-                (shards[i] for i in room),
+                (shards[i] for i in range(k)),  # open to every file, and bounded by the peaks alone
                 key=lambda shard: concurrent_peak([*shard, name], peaks, spread)[0],
             )
             raise PlanError(_refusal([*best, name], count, peaks, spread))
@@ -502,7 +566,8 @@ def _main(argv: list[str] | None) -> int:
     )
     args = parser.parse_args(argv)
     if args.workers:
-        count, why = workers(args.workers, load_peaks(args.peaks), os.environ.get(WORKERS_ENV))
+        cap = os.environ.get(WORKERS_ENV)
+        count, why = workers(args.workers, load_peaks(args.peaks), cap, load_peaks(args.residue))
         print(why, file=sys.stderr)
         if count is not None:
             print(count)
