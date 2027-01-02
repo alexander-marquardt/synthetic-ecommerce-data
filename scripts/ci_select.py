@@ -880,7 +880,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--head", default="")
     parser.add_argument("--changed", nargs="*", default=None)
     parser.add_argument("--why", action="store_true")
+    parser.add_argument(
+        "--changed-tests",
+        action="store_true",
+        help="print only the test files the range itself changed or added (#1331)",
+    )
+    parser.add_argument("--root", type=Path, default=REPO, help="the tree --changed-tests reads")
     args = parser.parse_args(argv)
+    if args.changed_tests:
+        # A range git cannot read lists nothing: the shards then keep their usual order.
+        for path in filter(is_test_file, changed_paths(args.base, args.head, args.root) or []):
+            print(path)
+        return 0
     if args.changed is not None:
         changed: list[str] | None = args.changed
     elif args.base and args.head:
