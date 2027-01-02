@@ -413,6 +413,84 @@ def test_a_deadline_with_no_failed_request_names_none(tmp_path: Path) -> None:
     assert "last failed" not in said[-1], said
 
 
+# --- the waiter, on a leg that queues for a runner (#1599) --------------------------------------
+
+CEILING, HUNDRED_K = RUNNING
+
+
+class QueuedApi(FakeApi):
+    """A ``FakeApi`` whose ``hundred_k`` leg is queued until ``starts``, then runs for ``takes``
+    seconds and ends with ``end``; its artifact is listed when it ends green. The other leg's
+    artifact is there from the start, unless ``both`` legs queue and run alike. ``breaks`` maps a
+    second to what every job listing answers from then on: an error, or a body."""
+
+    def __init__(
+        self,
+        starts: float,
+        takes: float = float("inf"),
+        end: str = "success",
+        *,
+        both: bool = False,
+        breaks: tuple[float, Exception | dict] | None = None,
+    ) -> None:
+        done = starts + takes if end == "success" else float("inf")
+        super().__init__({"ceiling-catalogue": done if both else 0.0, "hundred-k-builds": done}, {})
+        self.starts, self.ends, self.end, self.breaks = starts, starts + takes, end, breaks
+        self.legs = [CEILING, HUNDRED_K] if both else [HUNDRED_K]
+        self.asked: list[tuple[float, str]] = []  # each GitHub API request: when, and its URL
+
+    def get_json(self, url: str) -> dict:
+        self.asked.append((self.now, url))
+        if "/jobs?" in url:
+            if self.breaks and self.now >= self.breaks[0]:
+                if isinstance(self.breaks[1], Exception):
+                    raise self.breaks[1]
+                return self.breaks[1]
+            state: tuple[str, str | None] = ("in_progress", None)
+            if self.now < self.starts:
+                state = ("queued", None)
+            elif self.now >= self.ends:
+                state = ("completed", self.end)
+            self.jobs = {CEILING: ("completed", "success"), **dict.fromkeys(self.legs, state)}
+        return super().get_json(url)
+
+    def location(self, url: str) -> str:
+        self.asked.append((self.now, url))
+        return super().location(url)
+
+
+def test_the_time_a_leg_is_queued_for_a_runner_does_not_count(tmp_path: Path) -> None:
+    """Run 52910178174's tests (2) gave up 900 s after it asked, on a leg that had queued for
+    13 min 56 s and was 2 min into its 3 min build (#1599)."""
+    api = QueuedApi(starts=840.0, takes=180.0)
+    status, said = _wait(tmp_path, api)
+    assert status == 0, said
+    assert api.fetched == ["ceiling-catalogue", "hundred-k-builds"]
+    assert api.now == 1020.0, "it fetched later than the first poll after the upload"
+
+
+def test_a_leg_queued_past_the_whole_waits_limit_ends_it_red(tmp_path: Path) -> None:
+    api = QueuedApi(starts=float("inf"))
+    status, said = _wait(tmp_path, api)
+    assert status == 1, said
+    assert api.now == 1080.0, "the whole wait is not bounded at 1080 s"
+    assert "hundred-k-builds not uploaded 1080 s after this shard asked" in said[-1], said
+    assert "ceiling-catalogue (hundred_k): queued" in said[-1], said
+    assert "the 1080 s limit of the whole wait" in said[-1], said
+
+
+def test_a_queued_leg_is_asked_for_rarely_and_its_artifact_not_at_all(tmp_path: Path) -> None:
+    """The run's token has 1,000 requests an hour for the whole repository: a wait that lasts
+    longer must not ask more. A leg that is queued has uploaded nothing."""
+    api = QueuedApi(starts=840.0, takes=180.0, both=True)
+    status, said = _wait(tmp_path, api)
+    assert status == 0, said
+    queued = [url for when, url in api.asked if 0.0 < when < 840.0]
+    assert set(queued) == {f"{RUN}jobs?per_page=100"}, "it asked for a queued leg's artifact"
+    assert len(queued) == 27, "not one request each 30 s"
+    assert len(api.asked) < 100, "the 900 s wait before #1599 made 270 requests"
+
+
 def test_the_command_refuses_to_wait_with_no_run_to_wait_on(tmp_path: Path) -> None:
     env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_RUN_ID")}
     env["GITHUB_REPOSITORY"] = "o/r"
