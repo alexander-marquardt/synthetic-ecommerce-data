@@ -26,7 +26,7 @@ from html import escape
 from pathlib import Path
 from types import MappingProxyType
 
-from synthetic_ecommerce_data.domains.retail import textured_looks
+from synthetic_ecommerce_data.domains.retail import linen_looks, textured_looks
 from synthetic_ecommerce_data.domains.retail.figure_stretch import figure_at
 
 SIZE = 400
@@ -961,7 +961,7 @@ def render(
         from synthetic_ecommerce_data.domains.retail import pack_copies  # deferred: draws with kit
 
         params = pack_copies.one_item(shape, params)
-    draw = textured_looks.drawing(params) or _draw(shape)
+    draw = linen_looks.drawing(params) or textured_looks.drawing(params) or _draw(shape)
     pid = f"fill-{uid}"
     defs = pattern_defs(fill, pid)
     paint = _paint(fill, pid)
