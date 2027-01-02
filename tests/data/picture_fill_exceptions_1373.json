@@ -33,13 +33,6 @@
     {"kit": "kit", "type": "Tea", "shape": "tin", "area": 0.4001, "issue": 1195},
     {"kit": "kit", "type": "Tee", "shape": "tshirt", "area": 0.1762, "issue": 1189},
     {"kit": "kit", "type": "Tinned Food", "shape": "tin", "area": 0.1603, "issue": 1195},
-    {"kit": "kit_accessories", "type": "Bracelet", "shape": "bracelet", "area": 0.044, "issue": 1198},
-    {"kit": "kit_accessories", "type": "Handbag", "shape": "handbag", "area": 0.1107, "issue": 1198},
-    {"kit": "kit_accessories", "type": "Necklace", "shape": "necklace", "area": 0.012, "issue": 1198},
-    {"kit": "kit_accessories", "type": "Purse", "shape": "purse", "area": 0.27, "issue": 1198},
-    {"kit": "kit_accessories", "type": "Ring", "shape": "ring", "area": 0.0406, "issue": 1198},
-    {"kit": "kit_accessories", "type": "Tote Bag", "shape": "tote_bag", "area": 0.4, "issue": 1198},
-    {"kit": "kit_accessories", "type": "Umbrella", "shape": "umbrella", "area": 0.0482, "issue": 1198},
     {"kit": "kit_automotive", "type": "Car Air Freshener", "shape": "air_freshener", "area": 0.2177, "issue": 1206},
     {"kit": "kit_automotive", "type": "Microfiber Towel", "shape": "microfiber_towel", "area": 0.3685, "issue": 1206},
     {"kit": "kit_automotive", "type": "Wash Mitt", "shape": "wash_mitt", "area": 0.3766, "issue": 1206},
@@ -270,6 +263,8 @@
     {"kit": "wallet", "type": "Wallet", "shape": "wallet_fold", "area": 0.3407, "issue": 1198}
   ],
   "named_floor": [
+    {"kit": "kit_accessories", "type": "Necklace", "shape": "necklace", "area": 0.1457, "test": "tests/test_accessories_fill_1198.py"},
+    {"kit": "kit_accessories", "type": "Umbrella", "shape": "umbrella", "area": 0.1911, "test": "tests/test_accessories_fill_1198.py"},
     {"kit": "kit_appliances", "type": "Ceiling Fan", "shape": "ceiling_fan", "area": 0.4713, "test": "tests/test_fill_appliances_1211.py"},
     {"kit": "kit_appliances", "type": "Tower Fan", "shape": "tower_fan", "area": 0.4793, "test": "tests/test_fill_appliances_1211.py"},
     {"kit": "kit_cleaning", "type": "Toilet Cleaner", "shape": "angled_bottle", "area": 0.3998, "test": "tests/test_fill_cleaning_1213.py"},

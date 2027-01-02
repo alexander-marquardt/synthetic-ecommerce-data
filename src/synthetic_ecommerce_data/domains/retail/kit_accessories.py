@@ -37,6 +37,7 @@ card slots, ribs, layers, charms, stacked bands) is drawn as that many marked gr
 from __future__ import annotations
 
 import math
+from types import ModuleType
 
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
@@ -64,6 +65,8 @@ STONES = {
     "pearl": "#f6f0e6", "peridot": "#a8c83f", "onyx": "#2c2c32", "lapis lazuli": "#27408b",
 }  # fmt: skip
 NEUTRAL_STONE = "#7aa6d8"
+#: Where a cuff's band starts and ends its opening, in degrees (270 is the far side).
+CUFF_GAP = (244.0, 296.0)
 
 
 def _n(value: str, default: int) -> int:
@@ -129,11 +132,46 @@ def _body(x0: float, y0: float, x1: float, y1: float, t: float, r: float) -> str
             f"L{x0 + r},{y1} Q{x0},{y1} {x0},{y1 - r} Z")  # fmt: skip
 
 
+def _lit(d: str, paint: str) -> list[str]:
+    """The outline ``d`` in ``paint``, lit from the left and shaded to the right and the bottom as a
+    bag is (:func:`bag_light.body`, gen#1198)."""
+    from synthetic_ecommerce_data.domains.retail import bag_light  # it imports this module
+
+    return bag_light.body(d, paint)
+
+
+def _flap(d: str, paint: str) -> list[str]:
+    """A flap ``d`` laid over a bag, throwing its shadow (:func:`bag_light.panel`)."""
+    from synthetic_ecommerce_data.domains.retail import bag_light
+
+    return bag_light.panel(d, paint)
+
+
 def _handbag_strap(d: str, dark: str, strap: str) -> list[str]:
     if strap == "chain":
         return [_line(d, 9, stroke=INK), _line(d, 5.5, stroke=HARDWARE),
                 _line(d, 5.5, ' stroke-dasharray="2 4"', HARDWARE_DARK)]  # fmt: skip
     return _band(d, dark, 11)
+
+
+def _on_arch(arch: str, t: float) -> tuple[float, float]:
+    """The point at ``t`` of the cubic strap ``M x,y C x,y x,y x,y``."""
+    p = [
+        tuple(float(v) for v in xy.split(","))
+        for xy in arch.replace("M", "").replace("C", "").split()
+    ]
+    return tuple(
+        sum(math.comb(3, k) * (1 - t) ** (3 - k) * t**k * p[k][i] for k in range(4)) for i in (0, 1)
+    )  # type: ignore[return-value]
+
+
+#: A handbag's body by style, close up (gen#1198): left, top, right, bottom, the inset of the top
+#: corners, the radius of the bottom ones, and the strap or handle over it.
+HANDBAG_BODY = {
+    "shoulder": (32, 138, 368, 352, 14, 24, "M112,142 C96,22 304,22 288,142"),
+    "crossbody": (40, 132, 360, 352, 4, 48, "M62,138 C48,8 352,8 338,138"),
+    "top handle": (34, 132, 366, 354, 26, 18, "M136,136 C130,40 270,40 264,136"),
+}
 
 
 def handbag(
@@ -144,63 +182,76 @@ def handbag(
     flap: str = "open",
     strap: str = "leather",
 ) -> list[str]:
-    """A handbag: ``shoulder`` (short strap), ``crossbody`` (long strap), ``top handle`` (rigid
-    arch), ``clutch`` (no strap) or ``bucket`` (drawstring); ``flap`` is ``flap`` or ``open``."""
+    """A handbag close up and lit (gen#1198): ``shoulder`` (short strap), ``crossbody`` (long
+    strap, rounded), ``top handle`` (rigid arch, tapered), ``clutch`` (no strap, an envelope) or
+    ``bucket`` (drawstring); ``flap`` is ``flap`` (with a turn-lock) or ``open`` (a zip)."""
     dark = _shade(fill.base, 0.3)
     out: list[str] = []
     s = style.lower()
     if s == "clutch":
-        x0, y0, x1, y1, t, r = 56, 150, 344, 300, 0, 16
-        out += [_path(_body(x0, y0, x1, y1, t, r), paint)]
+        x0, y0, x1, y1 = 32, 112, 368, 330
+        out += _lit(_body(x0, y0, x1, y1, 0, 20), paint)
         if flap == "flap":
-            out += [_path(f"M{x0},{y0 + 8} Q{x0},{y0} {x0 + 12},{y0} L{x1 - 12},{y0} Q{x1},{y0} {x1},{y0 + 8} L{x1},{y0 + 40} L200,{y0 + 116} L{x0},{y0 + 40} Z", paint),
-                    _circle(200, y0 + 100, 9, HARDWARE, 1.6)]  # fmt: skip
+            out += _flap(
+                f"M{x0},{y0 + 10} Q{x0},{y0} {x0 + 14},{y0} L{x1 - 14},{y0} Q{x1},{y0} {x1},{y0 + 10} L{x1},{y0 + 50} L200,{y0 + 138} L{x0},{y0 + 50} Z",
+                paint,
+            )
+            out += [_circle(200, y0 + 120, 11, HARDWARE, 1.6)]
         else:
-            out += [_line(f"M{x0 + 14},{y0 + 22} L{x1 - 14},{y0 + 22}", 2.2, ' stroke-dasharray="7 3"'),
-                    _rect(x1 - 62, y0 + 12, 30, 20, HARDWARE, 5, 1.6)]  # fmt: skip
-        out += [
-            _stitch(f"M{x0 + 10},{y1 - 12} L{x1 - 10},{y1 - 12}"),
-            _highlight(f"M{x0 + 14},{y1 - 34} L{x0 + 14},{y0 + 60}", 4, 0.3),
-        ]
+            out += [_line(f"M{x0 + 16},{y0 + 24} L{x1 - 16},{y0 + 24}", 2.2, ' stroke-dasharray="7 3"'),
+                    _rect(x1 - 72, y0 + 12, 34, 24, HARDWARE, 5, 1.6)]  # fmt: skip
+        out += [_stitch(f"M{x0 + 12},{y1 - 14} L{x1 - 12},{y1 - 14}"),
+                _highlight(f"M{x0 + 16},{y1 - 40} L{x0 + 16},{y0 + 60}", 4, 0.4)]  # fmt: skip
+        y_label = y1 - 70
     elif s == "bucket":
-        out += _handbag_strap("M132,168 C112,34 288,34 268,168", dark, strap)
+        out += _handbag_strap("M120,156 C100,20 300,20 280,156", dark, strap)
+        out += _lit("M44,150 Q30,276 60,346 Q200,374 340,346 Q370,276 356,150 Z", paint)
         out += [
-            _path("M104,168 Q96,264 112,322 Q200,352 288,322 Q304,264 296,168 Z", paint),
-            _path("M104,168 Q128,144 152,170 Q176,146 200,170 Q224,146 248,170 Q272,144 296,168 Q200,192 104,168 Z", _tint(fill.base, 0.25)),
-            _line("M200,184 L184,262 M200,184 L218,270", 2.6, stroke=dark),
-            _circle(183, 266, 8, HARDWARE, 1.6), _circle(219, 274, 8, HARDWARE, 1.6),
-            _highlight("M120,214 Q116,262 124,300", 4, 0.3),
+            _path("M44,150 Q200,118 356,150 Q200,182 44,150 Z", _shade(fill.base, 0.45), LW_DETAIL),
+            _path("M44,150 Q200,182 356,150 L356,166 Q200,200 44,166 Z", _tint(fill.base, 0.2), LW_DETAIL),
+            _line("M200,178 L178,272 M200,178 L224,280", 3, stroke=dark),
+            _circle(177, 278, 10, HARDWARE, 1.6), _circle(225, 286, 10, HARDWARE, 1.6),
+            _highlight("M62,200 Q56,272 72,326", 5, 0.4),
         ]  # fmt: skip
+        y_label = 300
     else:
-        if s == "crossbody":
-            x0, y0, x1, y1, t, r = 108, 196, 292, 334, 6, 16
-            out += _handbag_strap("M126,200 C60,-20 340,-20 274,200", dark, strap)
-        elif s == "top handle":
-            x0, y0, x1, y1, t, r = 84, 176, 316, 338, 20, 16
+        x0, y0, x1, y1, t, r, arch = HANDBAG_BODY.get(s, HANDBAG_BODY["shoulder"])
+        if s == "top handle":
+            out += [_line(arch, 16, stroke=INK), _line(arch, 11, stroke=dark)]
+        else:
+            out += _handbag_strap(arch, dark, strap)
+        out += _lit(_body(x0, y0, x1, y1, t, r), paint)
+        if flap == "flap":
+            fh = 96
+            out += _flap(
+                f"M{x0 + t},{y0} L{x1 - t},{y0} L{x1 - t * 0.4:g},{y0 + fh} Q200,{y0 + fh + 30} {x0 + t * 0.4:g},{y0 + fh} Z",
+                paint,
+            )
             out += [
-                _line("M150,182 C146,84 254,84 250,182", 14, stroke=INK),
-                _line("M150,182 C146,84 254,84 250,182", 9, stroke=dark),
+                _rect(178, y0 + fh + 2, 44, 28, HARDWARE, 6, 2),
+                _rect(195, y0 + fh + 8, 10, 16, HARDWARE_DARK, 3, 1.4),
             ]
         else:
-            x0, y0, x1, y1, t, r = 88, 180, 312, 338, 10, 16
-            out += _handbag_strap("M140,186 C128,60 272,60 260,186", dark, strap)
-        out += [_path(_body(x0, y0, x1, y1, t, r), paint)]
-        if flap == "flap":
-            fh = 70
-            lx, rx = x0 + t * 0.6, x1 - t * 0.6
-            out += [_path(f"M{x0 + t},{y0} L{x1 - t},{y0} L{rx},{y0 + fh} Q200,{y0 + fh + 24} {lx},{y0 + fh} Z", paint),
-                    _circle(200, y0 + fh + 4, 9, HARDWARE, 1.6)]  # fmt: skip
-        else:
-            out += [_line(f"M{x0 + t + 10},{y0 + 16} L{x1 - t - 10},{y0 + 16}", 2.2, ' stroke-dasharray="7 3"'),
-                    _rect(x1 - t - 54, y0 + 6, 26, 18, HARDWARE, 5, 1.6)]  # fmt: skip
-        out += [
-            _stitch(f"M{x0 + 10},{y1 - 14} L{x1 - 10},{y1 - 14}"),
-            _highlight(f"M{x0 + 16},{y1 - 36} L{x0 + 22},{y0 + 96}", 4, 0.3),
-        ]
-        if s == "top handle":
-            out += [_circle(150, 182, 6, HARDWARE, 1.6), _circle(250, 182, 6, HARDWARE, 1.6)]
+            out += [_line(f"M{x0 + t + 14},{y0 + 20} L{x1 - t - 14},{y0 + 20}", 2.2, ' stroke-dasharray="7 3"'),
+                    _rect(x1 - t - 60, y0 + 8, 30, 22, HARDWARE, 5, 1.6)]  # fmt: skip
+        if strap == "adjustable" and s != "top handle":
+            bx, by = _on_arch(arch, 0.2)
+            out += [
+                _rect(bx - 14, by - 12, 28, 24, HARDWARE, 4, 1.8),
+                _rect(bx - 7, by - 6, 14, 12, dark, 2, 1.2),
+            ]
+        out += [_stitch(f"M{x0 + 12},{y1 - 16} L{x1 - 12},{y1 - 16}"),
+                _highlight(f"M{x0 + 18},{y1 - 40} L{x0 + 24},{y0 + 110}", 5, 0.4)]  # fmt: skip
+        ends = (arch.split()[0][1:], arch.split()[-1])
+        for end in ends:
+            x, y = (float(v) for v in end.split(","))
+            out += [
+                _rect(x - 12, y - 10, 24, 22, dark, 4, 1.8),
+                _circle(x, y - 10, 5, HARDWARE, 1.4),
+            ]
+        y_label = y1 - 60
     if label:
-        out += _panel(150, 350, 100, 30, label, 18)
+        out += _panel(150, y_label, 100, 28, label, 16)
     return out
 
 
@@ -260,27 +311,28 @@ GUSSET_DEPTH = {"flat": 8, "standard": 20, "wide": 34}
 def tote_bag(
     paint: str, fill: Fill, label: str | None, gusset: str = "standard", pocket: str = "no"
 ) -> list[str]:
-    """A tote: two parallel handles (one behind the open top, one in front), the opening
-    deepening with the ``gusset`` (flat, standard or wide); ``pocket`` adds a patch pocket (one ``class="pocket"`` group)."""
+    """A tote close up and lit (gen#1198): two parallel handles (one behind the open top, one in
+    front), the opening deepening with the ``gusset`` (flat, standard or wide); ``pocket`` adds a
+    patch pocket (one ``class="pocket"`` group)."""
     g = GUSSET_DEPTH.get(gusset.lower(), 20)
     dark = _shade(fill.base, 0.3)
-    top = 178
+    top = 150
     out = [
-        *_band(f"M146,{top - g + 2} C140,52 260,52 254,{top - g + 2}", _shade(fill.base, 0.45), 12),
-        _path(f"M94,{top} L{104 + 4},{top - g} L{296 - 4},{top - g} L306,{top} Z", LINING, LW_DETAIL),
-        _path(f"M94,{top} L306,{top} L322,336 Q323,350 308,350 L92,350 Q77,350 78,336 Z", paint),
-        *_band(f"M130,{top + 10} C122,70 278,70 270,{top + 10}", dark, 12),
-        _line(f"M130,{top + 22} L130,{top + 6} M270,{top + 22} L270,{top + 6}", 2, stroke=INK),
-        _stitch(f"M96,{top + 26} L304,{top + 26}"),
-        _highlight(f"M96,{top + 60} L88,330", 4, 0.3),
+        *_band(f"M140,{top - g + 2} C132,30 268,30 260,{top - g + 2}", _shade(fill.base, 0.45), 13),
+        _path(f"M40,{top} L56,{top - g} L344,{top - g} L360,{top} Z", LINING, LW_DETAIL),
+        *_lit(f"M40,{top} L360,{top} L370,338 Q371,354 354,354 L46,354 Q29,354 30,338 Z", paint),
+        *_band(f"M118,{top + 12} C108,44 292,44 282,{top + 12}", dark, 13),
+        _line(f"M118,{top + 26} L118,{top + 4} M282,{top + 26} L282,{top + 4}", 2, stroke=INK),
+        _stitch(f"M44,{top + 28} L356,{top + 28}"),
+        _highlight(f"M48,{top + 60} L42,330", 5, 0.4),
     ]  # fmt: skip
     if pocket.lower() in ("yes", "true", "1"):
         out.append(_group("pocket", [
-            _path("M206,252 L286,252 L288,324 Q288,330 282,330 L210,330 Q204,330 204,324 Z", _tint(fill.base, 0.12) if fill.pattern == "solid" else paint, 2),
-            _stitch("M210,262 L282,262"),
+            *_flap("M220,236 L330,236 L333,326 Q333,334 325,334 L227,334 Q218,334 218,326 Z", _tint(fill.base, 0.12) if fill.pattern == "solid" else paint),
+            _stitch("M226,248 L326,248"),
         ]))  # fmt: skip
     if label:
-        out += _panel(150, 360, 100, 28, label, 16)
+        out += _panel(80, 290, 100, 28, label, 16)
     return out
 
 
@@ -309,63 +361,67 @@ def purse(
     closure: str = "zip",
     slots: str = "0",
 ) -> list[str]:  # noqa: A002
-    """A small leather good: a ``coin`` purse (rounded pouch), a ``card`` holder (cards peeking
-    from a slim case) or a long ``wallet``; ``closure`` is ``zip`` or ``clasp``; each of the
-    ``slots`` cards is a ``class="slot"`` group (card and wallet only)."""
+    """A small leather good close up and lit (gen#1198): a ``coin`` purse (rounded pouch), a
+    ``card`` holder (cards peeking from a slim case) or a long ``wallet``; ``closure`` is ``zip``
+    or ``clasp``; each of the ``slots`` cards is a ``class="slot"`` group (card and wallet only)."""
     n = min(_n(slots, 0), 6)
     out: list[str] = []
     t = type.lower()
     if t == "coin":
-        out += [
-            _path(
-                "M92,214 Q92,164 200,160 Q308,164 308,214 L308,262 Q308,322 200,322 Q92,322 92,262 Z",
-                paint,
-            )
-        ]
+        out += _lit(
+            "M40,190 Q40,104 200,100 Q360,104 360,190 L360,250 Q360,350 200,352 Q40,350 40,250 Z",
+            paint,
+        )
         if closure == "clasp":
-            out += [
-                _path("M98,196 Q200,170 302,196 L302,212 Q200,190 98,212 Z", HARDWARE, 2),
-                _circle(122, 200, 8, HARDWARE, 1.6),
-                _circle(278, 200, 8, HARDWARE, 1.6),
-            ]
+            out += [_path("M48,170 Q200,110 352,170 L352,190 Q200,132 48,190 Z", HARDWARE, 2),
+                    _highlight("M70,166 Q200,118 330,166", 2.4, 0.7),
+                    _circle(178, 120, 11, HARDWARE, 1.6), _circle(222, 120, 11, HARDWARE, 1.6)]  # fmt: skip
         else:
-            out += [_line("M98,200 Q200,176 302,200", 6, ' stroke-dasharray="2 2"'), _line("M98,200 Q200,176 302,200", 2.2, stroke="#ffffff"),
-                    _rect(86, 186, 26, 22, HARDWARE, 4, 1.6), _circle(100, 220, 5, HARDWARE, 1.4)]  # fmt: skip
-        out += [
-            _stitch("M110,300 Q200,326 290,300"),
-            _highlight("M106,240 Q106,282 130,302", 4, 0.3),
-        ]
+            out += [_line("M52,180 Q200,120 348,180", 8, ' stroke-dasharray="2 2"'), _line("M52,180 Q200,120 348,180", 3, stroke="#ffffff"),
+                    _rect(40, 164, 30, 26, HARDWARE, 4, 1.6), _rect(48, 188, 14, 30, HARDWARE, 4, 1.4)]  # fmt: skip
+        out += [_stitch("M70,318 Q200,350 330,318"), _highlight("M62,226 Q62,292 98,326", 5, 0.4)]
+        y_label = 270
     elif t == "card":
-        yb = 210
-        out += _slots(n, 84, 316, yb)
-        out += [_path(f"M84,{yb + 8} Q84,{yb} 92,{yb} L308,{yb} Q316,{yb} 316,{yb + 8} L316,{yb + 108} Q316,{yb + 122} 302,{yb + 122} L98,{yb + 122} Q84,{yb + 122} 84,{yb + 108} Z", paint),
-                _stitch(f"M96,{yb + 14} L304,{yb + 14}"), _stitch(f"M96,{yb + 108} L304,{yb + 108}"),
-                _highlight(f"M96,{yb + 30} L96,{yb + 96}", 4, 0.3)]  # fmt: skip
+        yb = 150
+        out += _slots(n, 40, 360, yb)
+        out += _lit(
+            f"M40,{yb + 10} Q40,{yb} 50,{yb} L350,{yb} Q360,{yb} 360,{yb + 10} L360,{yb + 190} Q360,{yb + 204} 346,{yb + 204} L54,{yb + 204} Q40,{yb + 204} 40,{yb + 190} Z",
+            paint,
+        )
+        out += [_stitch(f"M54,{yb + 16} L346,{yb + 16}"), _stitch(f"M54,{yb + 190} L346,{yb + 190}"),
+                _line(f"M40,{yb + 70} L360,{yb + 70}", 1.6, ' stroke-opacity=".5"'),
+                _highlight(f"M56,{yb + 34} L56,{yb + 176}", 5, 0.4)]  # fmt: skip
+        y_label = yb + 110
     else:
-        yb = 190
-        out += _slots(n, 52, 348, yb)
-        out += [
-            _path(
-                f"M52,{yb + 10} Q52,{yb} 62,{yb} L338,{yb} Q348,{yb} 348,{yb + 10} L348,{yb + 124} Q348,{yb + 138} 334,{yb + 138} L66,{yb + 138} Q52,{yb + 138} 52,{yb + 124} Z",
+        yb = 128
+        out += _slots(n, 34, 366, yb)
+        out += _lit(
+            f"M34,{yb + 12} Q34,{yb} 46,{yb} L354,{yb} Q366,{yb} 366,{yb + 12} L366,{yb + 198} Q366,{yb + 214} 350,{yb + 214} L50,{yb + 214} Q34,{yb + 214} 34,{yb + 198} Z",
+            paint,
+        )
+        if closure == "clasp":
+            out += _flap(
+                f"M34,{yb + 12} Q34,{yb} 46,{yb} L354,{yb} Q366,{yb} 366,{yb + 12} L366,{yb + 76} L200,{yb + 92} L34,{yb + 76} Z",
                 paint,
             )
-        ]
-        if closure == "clasp":
-            out += [_path(f"M52,{yb + 10} Q52,{yb} 62,{yb} L338,{yb} Q348,{yb} 348,{yb + 10} L348,{yb + 50} L200,{yb + 62} L52,{yb + 50} Z", paint, 2),
-                    _circle(200, yb + 58, 9, HARDWARE, 1.6)]  # fmt: skip
+            out += [_circle(200, yb + 84, 11, HARDWARE, 1.6)]
         else:
-            out += [_stitch(f"M64,{yb + 12} L336,{yb + 12} L336,{yb + 126} L64,{yb + 126} Z"),
-                    _line(f"M64,{yb + 12} L336,{yb + 12}", 5, ' stroke-dasharray="2 2"'), _line(f"M64,{yb + 12} L336,{yb + 12}", 1.6, stroke="#ffffff"),
-                    _rect(322, yb + 2, 22, 22, HARDWARE, 4, 1.6)]  # fmt: skip
-        out += [_highlight(f"M66,{yb + 40} L66,{yb + 110}", 4, 0.3)]
+            out += [_stitch(f"M48,{yb + 14} L352,{yb + 14} L352,{yb + 200} L48,{yb + 200} Z"),
+                    _line(f"M48,{yb + 14} L352,{yb + 14}", 6, ' stroke-dasharray="2 2"'), _line(f"M48,{yb + 14} L352,{yb + 14}", 2, stroke="#ffffff"),
+                    _rect(336, yb + 2, 26, 26, HARDWARE, 4, 1.6)]  # fmt: skip
+        out += [_highlight(f"M50,{yb + 50} L50,{yb + 186}", 5, 0.4)]
+        y_label = yb + 130
     if label:
-        out += _panel(150, 350, 100, 28, label, 16)
+        out += _panel(150, y_label, 100, 28, label, 16)
     return out
 
 
 # --------------------------------------------------------------------------
 # Umbrella
 # --------------------------------------------------------------------------
+
+#: The canopy's hem and apex, and the lowest point of its underside, when open (gen#1198).
+HEM, APEX, UNDER = 262, 44, 352
 
 
 def umbrella(
@@ -376,80 +432,83 @@ def umbrella(
     handle: str = "curved",
     ribs: str = "8",
 ) -> list[str]:
-    """An umbrella: ``open`` (a dome with a scalloped hem) or ``closed`` (furled and strapped),
-    on a ``curved`` or ``straight`` handle. Each of the ``ribs`` is a ``class="rib"`` line."""
+    """An umbrella close up and lit (gen#1198): ``open`` (a dome with a scalloped hem, seen a
+    little from below so its underside shows) or ``closed`` (furled and strapped, laid
+    diagonally), on a ``curved`` or ``straight`` handle. Each of the ``ribs`` is a ``class="rib"``
+    group."""
     n = min(max(_n(ribs, 8), 2), 24)
     dark = _shade(fill.base, 0.35)
-    out: list[str] = []
+    grip = _shade(fill.base, 0.2) if fill.pattern == "solid" else dark
     if state == "closed":
-        xs = [158 + k * (84 / (n - 1)) for k in range(n)]
-        out += [
-            _line("M200,248 L200,330", 7, stroke=INK),
-            _line("M200,248 L200,330", 4, stroke=HARDWARE),
-        ]
-        out += [
-            _path(
-                "M200,34 C226,100 248,180 244,250 Q222,268 200,252 Q178,268 156,250 C152,180 174,100 200,34 Z",
-                paint,
-            )
-        ]
-        out += [_line(f"M200,44 Q{200 + (x - 200) * 0.9:.1f},150 {x:.1f},{250 + (4 if k in (0, n - 1) else 0) + 10 * math.sin(math.pi * k / (n - 1)):.1f}", 1.1, ' stroke-opacity=".7"', dark)
-                for k, x in enumerate(xs)]  # fmt: skip
-        out = out[:3] + [_group("rib", [ln]) for ln in out[3:]]
-        out += [
-            _rect(150, 196, 100, 18, dark, 6, 1.6),
-            _circle(200, 205, 5, HARDWARE, 1.2),
-            _line("M200,34 L200,16", 4),
-        ]
-        top = 330
-    else:
-        xs = [44 + k * (312 / (n - 1)) for k in range(n)]
-        sil = "M44,214 C50,116 122,70 200,66 C278,70 350,116 356,214 "
-        sil += (
-            " ".join(
-                f"Q{(xs[k] + xs[k - 1]) / 2:.1f},196 {xs[k - 1]:.1f},214"
-                for k in range(n - 1, 0, -1)
-            )
-            + " Z"
+        return _furled(paint, dark, grip, n, handle, label)
+    xs = [28 + k * (344 / (n - 1)) for k in range(n)]
+    sil = f"M28,{HEM} C28,128 90,{APEX + 2} 200,{APEX} C310,{APEX + 2} 372,128 372,{HEM} "
+    sil += (
+        " ".join(
+            f"Q{(xs[k] + xs[k - 1]) / 2:.1f},{HEM - 18} {xs[k - 1]:.1f},{HEM}"
+            for k in range(n - 1, 0, -1)
         )
-        out += [
-            _line("M200,206 L200,330", 8, stroke=INK),
-            _line("M200,206 L200,330", 5, stroke=HARDWARE),
-        ]
-        out += [_path(sil, paint)]
-        for k, x in enumerate(xs):
-            out.append(
-                _group(
-                    "rib",
-                    [
-                        _line(
-                            f"M200,68 Q{200 + (x - 200) * 0.78:.1f},100 {x:.1f},{212 if k in (0, n - 1) else 206}",
-                            1.6,
-                            ' stroke-opacity=".75"',
-                            dark,
-                        )
-                    ],
-                )
+        + " Z"
+    )
+    out = [_path(f"M28,{HEM} Q200,{UNDER} 372,{HEM} Z", _shade(fill.base, 0.5), LW_DETAIL),
+           _rect(194, HEM, 12, 66, HARDWARE, 3, 1.6), *_lit(sil, paint)]  # fmt: skip
+    for k, x in enumerate(xs):
+        seam = f"M200,{APEX + 2} Q{200 + (x - 200) * 0.8:.1f},{APEX + 40} {x:.1f},{HEM if k in (0, n - 1) else HEM - 6}"
+        under = f"M200,300 L{x:.1f},{HEM + 2}"
+        out.append(
+            _group(
+                "rib",
+                [
+                    _line(seam, 1.6, ' stroke-opacity=".7"', dark),
+                    _line(under, 1.4, ' stroke-opacity=".6"', paint),
+                ],
             )
-        out += [
-            _line("M200,66 L200,40", 5),
-            _circle(200, 38, 5, HARDWARE, 1.4),
-            _circle(200, 214, 7, HARDWARE, 1.4),
-        ]
-        top = 330
-    if handle == "straight":
-        out += [
-            _path(
-                f"M188,{top - 16} L212,{top - 16} L212,{top + 44} Q212,{top + 52} 204,{top + 52} L196,{top + 52} Q188,{top + 52} 188,{top + 44} Z",
-                _shade(fill.base, 0.2) if fill.pattern == "solid" else dark,
-                2.4,
-            )
-        ]
-    else:
-        out += [_line(f"M200,{top - 16} L200,{top + 20} C200,{top + 58} 160,{top + 58} 160,{top + 26}", 12, stroke=INK),
-                _line(f"M200,{top - 16} L200,{top + 20} C200,{top + 58} 160,{top + 58} 160,{top + 26}", 8, stroke=_shade(fill.base, 0.2) if fill.pattern == "solid" else dark)]  # fmt: skip
+        )
+    out += [_line(f"M200,{APEX} L200,{APEX - 12}", 5), _circle(200, 33, 4, HARDWARE, 1.4),
+            _highlight("M54,214 C58,150 102,86 170,64", 6, 0.45), _circle(200, 300, 8, HARDWARE, 1.4)]  # fmt: skip
+    out += _grip(200, 328, handle, grip)
     if label:
-        out += _panel(264, 346, 100, 28, label, 16)
+        out += _panel(150, 150, 100, 28, label, 16)
+    return out
+
+
+def _grip(x: float, y: float, handle: str, grip: str) -> list[str]:
+    """The handle below the shaft's end at (x, y): ``straight`` or a ``curved`` hook."""
+    if handle == "straight":
+        return [_path(f"M{x - 12},{y - 6} L{x + 12},{y - 6} L{x + 12},{y + 22} Q{x + 12},{y + 30} {x + 4},{y + 30} L{x - 4},{y + 30} Q{x - 12},{y + 30} {x - 12},{y + 22} Z", grip, 2.4),
+                _highlight(f"M{x - 6},{y} L{x - 6},{y + 20}", 2.4, 0.5)]  # fmt: skip
+    d = f"M{x},{y - 6} L{x},{y + 6} C{x},{y + 30} {x - 36},{y + 30} {x - 36},{y + 8}"
+    return [_line(d, 12, stroke=INK), _line(d, 8, stroke=grip)]
+
+
+def _furled(paint: str, dark: str, grip: str, n: int, handle: str, label: str | None) -> list[str]:
+    """A closed umbrella, furled and strapped, laid diagonally across the frame: a slim rod (its
+    named floor in ``tests/test_accessories_fill_1198.py``)."""
+    canopy = (
+        "M200,-8 C238,70 266,170 262,244 Q232,268 200,252 Q168,268 138,244 C134,170 162,70 200,-8 Z"
+    )
+    out = [_rect(194, 250, 12, 40, HARDWARE, 3, 1.6), *_lit(canopy, paint)]
+    for k in range(n):
+        x = 146 + k * (108 / (n - 1))
+        out.append(
+            _group(
+                "rib",
+                [
+                    _line(
+                        f"M200,4 Q{200 + (x - 200) * 0.9:.1f},150 {x:.1f},{246 + 8 * math.sin(math.pi * k / (n - 1)):.1f}",
+                        1.2,
+                        ' stroke-opacity=".7"',
+                        dark,
+                    )
+                ],
+            )
+        )
+    out += [_rect(134, 152, 132, 22, dark, 6, 1.8), _circle(200, 163, 6, HARDWARE, 1.4),
+            _highlight("M178,40 C160,100 150,170 152,230", 5, 0.45), _line("M200,-8 L200,-22", 4)]  # fmt: skip
+    out += _grip(200, 292, handle, grip)
+    out = ['<g transform="rotate(42 200 175)">' + "".join(out) + "</g>"]
+    if label:
+        out += _panel(40, 300, 100, 28, label, 16)
     return out
 
 
@@ -464,8 +523,64 @@ def _chain(d: str, paint: str, width: float = 5.5) -> list[str]:
             _line(d, 1.6, ' stroke-dasharray="1.5 4.5" stroke-opacity=".45"')]  # fmt: skip
 
 
-def _loop(w: float, yb: float, top: float = 54) -> str:
-    return f"M200,{top} C{200 - w},{top} {200 - w + 12},{yb - 24} 200,{yb} C{200 + w - 12},{yb - 24} {200 + w},{top} 200,{top}"
+def _jewel() -> ModuleType:  # imported late: kit_jewellery imports this module
+    from synthetic_ecommerce_data.domains.retail import kit_jewellery
+
+    return kit_jewellery
+
+
+def _oval(cx: float, cy: float, rx: float, ry: float, deg: float) -> str:
+    """The ellipse (cx, cy, rx, ry) turned ``deg`` degrees, as a closed path."""
+    a = math.radians(deg)
+    pts = [
+        (rx * math.cos(math.radians(t)), ry * math.sin(math.radians(t))) for t in range(0, 360, 20)
+    ]
+    return (
+        "M"
+        + " L".join(
+            f"{cx + x * math.cos(a) - y * math.sin(a):.1f},{cy + x * math.sin(a) + y * math.cos(a):.1f}"
+            for x, y in pts
+        )
+        + " Z"
+    )
+
+
+def _ring_pts(
+    cx: float, cy: float, rx: float, ry: float, n: int, a0: float = -90, a1: float = 270
+) -> list[tuple[float, float]]:
+    return [_ellipse_arc(cx, cy, rx, ry, a0 + (a1 - a0) * k / n) for k in range(n + 1)]
+
+
+def _links(pts: list[tuple[float, float]], size: float, paint: str) -> list[str]:
+    """A chain of oval links close up (gen#1198), one between each two of ``pts``: a link seen
+    flat shows its hole, the next is seen edge on, in shade, and every other flat one catches the
+    light; a glint runs along the chain."""
+    out: list[str] = []
+    for i in range(len(pts) - 1):
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+        cx, cy, deg = (x0 + x1) / 2, (y0 + y1) / 2, math.degrees(math.atan2(y1 - y0, x1 - x0))
+        half = math.hypot(x1 - x0, y1 - y0) * 0.66
+        if i % 2:
+            # A dark wash over the metal, not a solid shade: a grey metal (silver, steel) has
+            # no hue for a solid shade to be read as its shadow (picture_fill_1129.tone).
+            edge = _oval(cx, cy, half, size * 0.2, deg)
+            out += [_path(edge, paint, 1.4), f'<path d="{edge}" fill="#000000" fill-opacity=".25"/>']
+        else:
+            face = _tint(paint, 0.3) if i % 4 else paint
+            out += [_path(_oval(cx, cy, half, size / 2, deg), face, 1.6),
+                    _path(_oval(cx, cy, half - size * 0.32, size * 0.15, deg), _shade(paint, 0.45), 1.2)]  # fmt: skip
+    glint = "M" + " L".join(
+        f"{x - 2:.1f},{y - size * 0.3:.1f}" for x, y in pts[len(pts) // 2 : len(pts) * 3 // 4]
+    )
+    return [*out, _highlight(glint, 2.2, 0.55)]
+
+
+def _bead(x: float, y: float, r: float, paint: str) -> list[str]:
+    """A round bead lit from the upper left: a shaded rim, its face and a glint."""
+    return [_circle(x, y, r, _shade(paint, 0.3), 1.6),
+            f'<circle cx="{x - r * 0.1:.1f}" cy="{y - r * 0.1:.1f}" r="{r * 0.78:.1f}" fill="{paint}"/>',
+            f'<path d="M{x + r * 0.7:.1f},{y - r * 0.4:.1f} A{r * 0.8:.1f},{r * 0.8:.1f} 0 0 1 {x - r * 0.4:.1f},{y + r * 0.7:.1f} Z" fill="#000000" fill-opacity=".18"/>',
+            f'<circle cx="{x - r * 0.38:.1f}" cy="{y - r * 0.38:.1f}" r="{r * 0.22:.1f}" fill="#ffffff" fill-opacity=".7"/>']  # fmt: skip
 
 
 def necklace(
@@ -476,35 +591,55 @@ def necklace(
     layers: str = "2",
     stone: str = "",
 ) -> list[str]:
-    """A necklace laid flat: a ``pendant`` on a chain (a gem when ``stone`` is named), a plain
-    ``chain``, a short ``choker`` or ``layered`` chains. Each chain is a ``class="chain"`` group."""
+    """A necklace laid flat and close up (gen#1198): a ``pendant`` on a chain (a gem when
+    ``stone`` is named), a plain ``chain``, a ``choker`` band seen from above and in front, or
+    ``layered`` chains. Each chain is a ``class="chain"`` group."""
     k = kind.lower()
     out: list[str] = []
     if k == "choker":
-        d = _loop(120, 214, 96)
-        out += [_group("chain", [_line(d, 17, stroke=INK), _line(d, 13, stroke=paint), _line(d, 1.6, ' stroke-dasharray="1.5 4.5" stroke-opacity=".45"')]),
-                _circle(200, 96, 7, HARDWARE, 1.4)]  # fmt: skip
-        out += [_circle(200, 222, 13, paint, 2.4)]
+        out.append(_group("chain", _jewel()._loop(200, 124, 166, 92, 96, 26, paint)))
+        out += [_rect(186, 300, 28, 18, HARDWARE, 4, 1.6), *_bead(200, 334, 20, paint)]
     elif k == "layered":
         n = min(max(_n(layers, 2), 2), 3)
         for i in range(n):
-            out.append(_group("chain", _chain(_loop(120 + 22 * i, 236 + 36 * i), paint, 4.8)))
-        out += [_circle(200, 236 + 36 * (n - 1) + 8, 7, paint, 2)]
-        out += [_circle(200, 52, 7, HARDWARE, 1.4)]
+            out.append(
+                _group(
+                    "chain",
+                    _links(
+                        _ring_pts(200, 148 + 20 * i, 124 + 18 * i, 96 + 24 * i, 34 + 6 * i),
+                        22,
+                        paint,
+                    ),
+                )
+            )
+        out += _bead(200, 148 + 20 * (n - 1) + 96 + 24 * (n - 1) + 6, 18, paint)
+        out += [_rect(186, 30, 28, 22, HARDWARE, 6, 1.6)]
     else:
-        out.append(_group("chain", _chain(_loop(128, 262), paint)))
-        out += [_circle(200, 52, 7, HARDWARE, 1.4), _line("M200,46 L200,32", 3, stroke=INK)]
+        heavy = k == "chain"
+        out.append(
+            _group(
+                "chain",
+                _links(
+                    _ring_pts(200, 166 if heavy else 150, 150, 112 if heavy else 90, 34),
+                    30 if heavy else 24,
+                    paint,
+                ),
+            )
+        )
+        out += [_rect(186, 42, 28, 22, HARDWARE, 6, 1.6)]
         if k == "pendant":
-            out += [_circle(200, 276, 8, paint, 2.4)]
+            top = 150 + 90
+            out += [_rect(192, top - 6, 16, 24, paint, 6, 1.8)]
             if stone:
-                out += [_circle(200, 322, 34, paint, 3), *_gem(200, 322, 22, stone)]
-            else:
                 out += [
-                    _path("M200,284 C250,320 238,372 200,372 C162,372 150,320 200,284 Z", paint),
-                    _highlight("M184,318 Q176,344 186,358", 4, 0.4),
+                    *_jewel()._disc(200, top + 54, 46, paint, 8),
+                    *_gem(200, top + 54, 32, stone),
                 ]
+            else:
+                out += [*_jewel()._lit_part(f"M200,{top + 14} C266,{top + 64} 250,354 200,354 C150,354 134,{top + 64} 200,{top + 14} Z", paint),
+                        _highlight(f"M180,{top + 56} Q170,{top + 76} 180,{top + 86}", 5, 0.6)]  # fmt: skip
     if label:
-        out += _panel(264, 350, 100, 28, label, 16)
+        out += _panel(264, 330, 100, 28, label, 16)
     return out
 
 
@@ -514,25 +649,59 @@ def _ellipse_arc(cx: float, cy: float, rx: float, ry: float, deg: float) -> tupl
 
 
 def _charm_shape(i: int, x: float, y: float, paint: str) -> list[str]:
+    """Charm ``i`` hanging from (x, y), close up: a heart, a star or a disc, in turn."""
     j = i % 3
     if j == 0:
-        return [
-            _path(
-                f"M{x},{y + 30} C{x - 30},{y + 8} {x - 14},{y - 10} {x},{y + 4} C{x + 14},{y - 10} {x + 30},{y + 8} {x},{y + 30} Z",
-                paint,
-                2.2,
-            )
-        ]
+        return [_path(f"M{x},{y + 54} C{x - 54},{y + 14} {x - 26},{y - 18} {x},{y + 8} C{x + 26},{y - 18} {x + 54},{y + 14} {x},{y + 54} Z", paint, 2.2),
+                _highlight(f"M{x - 22},{y + 12} Q{x - 26},{y + 22} {x - 16},{y + 32}", 3, 0.6)]  # fmt: skip
     if j == 1:
         pts = [
             (
-                x + math.sin(math.radians(a)) * (16 if a % 72 == 0 else 7),
-                y + 14 - math.cos(math.radians(a)) * (16 if a % 72 == 0 else 7),
+                x + math.sin(math.radians(a)) * (28 if a % 72 == 0 else 12),
+                y + 26 - math.cos(math.radians(a)) * (28 if a % 72 == 0 else 12),
             )
             for a in range(0, 360, 36)
         ]
-        return [_path("M" + " L".join(f"{px:.1f},{py:.1f}" for px, py in pts) + " Z", paint, 2.2)]
-    return [_circle(x, y + 14, 13, paint, 2.2), _circle(x, y + 14, 5, "#fbfaf6", 1.4)]
+        return [
+            _path(
+                "M" + " L".join(f"{px:.1f},{py:.1f}" for px, py in pts) + " Z",
+                _shade(paint, 0.12),
+                2.2,
+            )
+        ]
+    return [*_bead(x, y + 26, 24, paint), _circle(x, y + 26, 8, "#fbfaf6", 1.4)]
+
+
+def _open_band(
+    cx: float, cy: float, rx: float, ry: float, depth: float, wall: float, paint: str
+) -> list[str]:
+    """A cuff seen from above and in front: :func:`kit_jewellery._loop`'s band, its far side cut
+    away through the rim and the wall from ``CUFF_GAP[0]`` to ``CUFF_GAP[1]`` degrees. The opening
+    is out of the band's one outline, so whatever sheet it lies on shows through (gen#1198)."""
+    j = _jewel()
+    g0, g1 = CUFF_GAP
+    rix, riy = rx - wall, ry - wall * ry / rx
+    low = cy + depth
+    a = math.degrees(math.asin(min(depth / 2 / riy, 1.0)))
+    band = j._poly([
+        *j._arc(cx, cy, rx, ry, 180, g0), *j._arc(cx, cy, rix, riy, g0, g0, 1),
+        *j._arc(cx, low, rix, riy, g0, 180 + a), *j._arc(cx, cy, rix, riy, 180 - a, a),
+        *j._arc(cx, low, rix, riy, 360 - a, g1), *j._arc(cx, cy, rix, riy, g1, g1, 1),
+        *j._arc(cx, cy, rx, ry, g1, 360), *j._arc(cx, low, rx, ry, 0, 180),
+    ])  # fmt: skip
+    inside = [
+        j._poly([*j._arc(cx, cy, rix, riy, 180 - a, g0), *j._arc(cx, low, rix, riy, g0, 180 + a)]),
+        j._poly([*j._arc(cx, cy, rix, riy, g1, 360 + a), *j._arc(cx, low, rix, riy, 360 - a, g1)]),
+    ]
+    out = [_path(band, paint, 0), *j.light.shading(band)]
+    for d in inside:
+        out += [_path(d, _shade(paint, 0.3), 0), j._dim(d, 0.12), _line(d, LW_DETAIL)]
+    return [
+        *out,
+        _line(band, LW),
+        _highlight(j._open(j._arc(cx, cy, rx - wall / 2, ry - wall / 2, 190, g0 - 8, 10)), 4, 0.7),
+        _highlight(j._open(j._arc(cx, cy + depth * 0.5, rx - 6, ry, 115, 160, 10)), 6, 0.55),
+    ]
 
 
 def bracelet(
@@ -543,51 +712,41 @@ def bracelet(
     charms: str = "3",
     stone: str = "",
 ) -> list[str]:
-    """A bracelet laid flat: a ``bangle`` ring, an open ``cuff``, a ``chain`` with a clasp, a
-    ``beaded`` loop or a ``charm`` chain; each of the ``charms`` is a ``class="charm"`` group."""
+    """A bracelet close up (gen#1198): a ``bangle`` or an open ``cuff`` seen from above and in
+    front, its inside showing; a ``chain`` with a clasp, a ``beaded`` loop or a ``charm`` chain laid
+    flat. Each of the ``charms`` is a ``class="charm"`` group."""
     k = kind.lower()
-    cx, cy, rx, ry = 200, 190, 128, 92
+    cx, cy, rx, ry = 200, 180, 138, 104
     out: list[str] = []
     if k in ("bangle", "cuff"):
-        irx, iry, icy = rx - 20, ry - 22, cy - 8
+        depth = 104 if k == "bangle" else 116
         if k == "bangle":
-            d = (f"M{cx - rx},{cy} A{rx},{ry} 0 1 0 {cx + rx},{cy} A{rx},{ry} 0 1 0 {cx - rx},{cy} Z "
-                 f"M{cx - irx},{icy} A{irx},{iry} 0 1 1 {cx + irx},{icy} A{irx},{iry} 0 1 1 {cx - irx},{icy} Z")  # fmt: skip
-            out += [_path(d, paint, LW, ' fill-rule="evenodd"')]
+            out += _jewel()._loop(200, 128, 166, 94, depth, 20, paint)
         else:
-            ox1, oy1 = _ellipse_arc(cx, cy, rx, ry, -32)
-            ox2, oy2 = _ellipse_arc(cx, cy, rx, ry, 32)
-            ix1, iy1 = _ellipse_arc(cx, icy, irx, iry, -32)
-            ix2, iy2 = _ellipse_arc(cx, icy, irx, iry, 32)
-            d = f"M{ox1:.1f},{oy1:.1f} A{rx},{ry} 0 1 0 {ox2:.1f},{oy2:.1f} L{ix2:.1f},{iy2:.1f} A{irx},{iry} 0 1 1 {ix1:.1f},{iy1:.1f} Z"
-            out += [_path(d, paint)]
-        out += [
-            _highlight(
-                f"M{cx - rx + 18},{cy + 28} Q{cx - rx + 30},{cy + ry - 12} {cx - 40},{cy + ry - 8}",
-                4,
-                0.5,
-            )
-        ]
+            out += _open_band(200, 128, 166, 94, depth, 30, paint)
         if stone:
-            out += _gem(cx, cy + ry - 12, 17, stone)
+            out += _gem(200, 128 + depth + 94 - 34, 22, stone)
     elif k == "beaded":
-        beads = 18
-        for i in range(beads):
-            x, y = _ellipse_arc(cx, cy, rx - 6, ry - 6, 90 + 360 * i / beads)
-            out.append(
-                _circle(x, y, 17, _tint(fill.base, 0.1) if fill.pattern == "solid" else paint, 2)
+        beads = 16
+        pts = sorted(
+            (_ellipse_arc(cx, cy, rx - 8, ry - 8, 360 * i / beads) for i in range(beads)),
+            key=lambda p: p[1],
+        )
+        for x, y in pts:
+            out += _bead(
+                x,
+                y,
+                30 + 6 * (y - cy) / ry,
+                _tint(fill.base, 0.1) if fill.pattern == "solid" else paint,
             )
-        out += [_ell(cx + rx - 6, cy, 8, 8, HARDWARE, 1.6)]
+        out += [_rect(cx + rx - 22, cy - 14, 28, 28, HARDWARE, 8, 1.6)]
     else:
-        d = f"M{cx - rx},{cy} A{rx},{ry} 0 1 0 {cx + rx},{cy} A{rx},{ry} 0 1 0 {cx - rx},{cy}"
-        out += _chain(d, paint)
-        out += [
-            _rect(cx + rx - 14, cy - 12, 34, 24, HARDWARE, 10, 2),
-            _circle(cx - rx, cy, 6, HARDWARE, 1.4),
-        ]
+        out += _links(_ring_pts(cx, cy, rx, ry, 30, 0, 360), 26, paint)
+        out += [_path(f"M{cx + rx - 18},{cy - 16} L{cx + rx + 18},{cy - 16} Q{cx + rx + 28},{cy} {cx + rx + 18},{cy + 16} L{cx + rx - 18},{cy + 16} Z", HARDWARE, 2),
+                _circle(cx - rx, cy, 9, HARDWARE, 1.6)]  # fmt: skip
         if k == "charm":
             n = min(max(_n(charms, 3), 1), 5)
-            span = 24 + 14 * n
+            span = 30 + 16 * n
             for i in range(n):
                 ang = 90 - span / 2 + (span / (n - 1) * i if n > 1 else span / 2)
                 x, y = _ellipse_arc(cx, cy, rx, ry, ang)
@@ -595,13 +754,13 @@ def bracelet(
                     _group(
                         "charm",
                         [
-                            _line(f"M{x:.1f},{y:.1f} L{x:.1f},{y + 8:.1f}", 2.4),
-                            *_charm_shape(i, round(x, 1), round(y + 6, 1), paint),
+                            _line(f"M{x:.1f},{y:.1f} L{x:.1f},{y + 10:.1f}", 3),
+                            *_charm_shape(i, round(x, 1), round(y + 8, 1), paint),
                         ],
                     )
                 )
     if label:
-        out += _panel(264, 350, 100, 28, label, 16)
+        out += _panel(264, 330, 100, 28, label, 16)
     return out
 
 
@@ -620,48 +779,41 @@ def ring(
     pieces: str = "1",
     stone: str = "",
 ) -> list[str]:
-    """A ring: a plain ``band``, a ``signet`` face, a ``stone`` setting on prongs, a ``statement``
-    gem with a halo, or a ``stacking`` set (each of the ``pieces`` is a ``class="band"``)."""
+    """A ring close up, its band seen from above and in front with its inside showing (gen#1198):
+    a plain ``band``, a ``signet`` face, a ``stone`` on prongs, a ``statement`` gem with a halo, all
+    on the band's far rim, or a ``stacking`` set (each of the ``pieces`` is a ``class="band"``)."""
     k = kind.lower()
+    j = _jewel()
     out: list[str] = []
     if k == "stacking":
         n = min(max(_n(pieces, 3), 1), 4)
-        y0 = 190 - 14 * (n - 1)
-        for i in range(n):
-            y = y0 + 40 * i
-            out.append(
-                _group(
-                    "band",
-                    [
-                        _annulus(200, y, 100, 84, paint, 0.42),
-                        _highlight(f"M120,{y + 4} Q130,{y + 28} 170,{y + 34}", 3, 0.5),
-                    ],
-                )
-            )
+        if n == 1:
+            out.append(_group("band", j._loop(200, 128, 168, 88, 100, 26, paint)))
+        else:
+            step = min(50.0, 100 / (n - 1))
+            for i in range(n):
+                out.append(_group("band", j._loop(200, 120 + step * i, 168, 90, 46, 14, paint)))
+    elif k == "band":
+        out += j._loop(200, 128, 168, 88, 100, 26, paint)
     else:
-        out += [_annulus(200, 252, 102, 80 if k == "band" else 84, paint)]
-        out += [_highlight("M120,262 Q124,318 170,336", 5, 0.5)]
+        out += j._loop(200, 186, 160, 78, 92, 24, paint)
         if k == "signet":
-            out += [
-                _ell(200, 150, 58, 44, paint, LW),
-                _ell(200, 150, 42, 30, "none", 1.4),
-                _highlight("M162,136 Q176,118 200,114", 4, 0.6),
-            ]
+            out += [_path(_oval(200, 108, 76, 50, 0), _shade(paint, 0.3), LW), *j._lit_part(_oval(200, 96, 76, 50, 0), paint),
+                    _path(_oval(200, 96, 56, 34, 0), "none", 1.6, ' stroke-opacity=".6"'),
+                    _highlight("M146,86 Q160,62 196,56", 4, 0.7)]  # fmt: skip
         elif k == "statement":
-            out += [_circle(200, 138, 56, paint, LW)]
-            for i in range(8):
-                x, y = _ellipse_arc(200, 138, 44, 44, i * 45)
-                out.append(_circle(x, y, 7, STONES["diamond"], 1.4))
-            out += _gem(200, 138, 26, stone or "sapphire")
-        elif k == "stone":
-            out += [
-                _line("M172,196 L168,150 M228,196 L232,150", 6, stroke=INK),
-                _line("M172,196 L168,150 M228,196 L232,150", 3.2, stroke=paint),
-            ]
-            out += _gem(200, 126, 40, stone or "diamond")
-            out += [_line("M164,112 L168,150 M236,112 L232,150", 3, stroke=INK)]
+            out += [*j._disc(200, 92, 62, paint, 10)]
+            for i in range(10):
+                x, y = _ellipse_arc(200, 92, 50, 50, i * 36)
+                out += [_circle(x, y, 8, STONES["diamond"], 1.4)]
+            out += _gem(200, 92, 34, stone or "sapphire")
+        else:
+            out += [_line("M168,140 L160,92 M232,140 L240,92", 8, stroke=INK),
+                    _line("M168,140 L160,92 M232,140 L240,92", 4.4, stroke=paint)]  # fmt: skip
+            out += _gem(200, 80, 56, stone or "diamond")
+            out += [_line("M150,64 L160,92 M250,64 L240,92", 4, stroke=INK)]
     if label:
-        out += _panel(264, 350, 100, 28, label, 16)
+        out += _panel(264, 330, 100, 28, label, 16)
     return out
 
 

@@ -233,3 +233,5 @@ each type added are rows of the table in
 `tests/test_retail_jewellery_range_1113.py` holds against the build.
 
 The pictures of eight of these shapes are redrawn to fill half the product area: [jewellery-fill-1198.md](jewellery-fill-1198.md) (gen#1198).
+
+The pictures of the necklace, the bracelet and the ring are redrawn to fill half the product area: [accessories-fill-1198.md](accessories-fill-1198.md) (gen#1198).
