@@ -1,8 +1,8 @@
 """One module per family of shapes with a narrower size ladder of its own (#1202).
 
-``size_ladder.BOTTOMS`` is one table, and each feature that redrew a family of shapes added its
-rows in the same place, so any two open at once conflicted on it. A family can be a module here
-instead, ``size_ladder_families/<family>.py``, which exposes:
+``size_ladder.BOTTOMS`` was one table, and each feature that redrew a family of shapes added its
+rows in the same place, so any two open at once conflicted on it. Each family is a module here
+instead, ``size_ladder_families/<family>.py``, and the table is read from them (#1672). It exposes:
 
 ``BOTTOMS``
     Drawing shape -> the scale its smallest size is drawn at (:data:`size_ladder.BOTTOMS`).
