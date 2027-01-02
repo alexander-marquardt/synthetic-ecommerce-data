@@ -42,7 +42,7 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     ),
     (
         "a small tablecloth draws on the shared, wider size ladder",
-        "size_ladder.py",
+        "size_ladder_families/cookware_tableware.py",
         '"tablecloth": 0.86,',
         '"tablecloth": 0.55,',
         f"{_T} -k fills_half_its_picture",

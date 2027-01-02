@@ -187,6 +187,14 @@ REGISTRIES: tuple[Registry, ...] = (
         (f"{RD}/line_grammar_families/__init__.py", f"{RD}/line_grammar_families/sport.py"),
     ),
     Registry(
+        f"{RD}/size_ladder.py",
+        _shapes(r'^\s+"\w+": \d\.\d+,'),
+        '    "probe": 0.86,',
+        f"add {RD}/size_ladder_families/<family>.py with a BOTTOMS dict (drawing shape -> the scale"
+        " of its smallest size); size_ladder.BOTTOMS finds it by walking the package (gen#1672)",
+        (f"{RD}/size_ladder_families/__init__.py", f"{RD}/size_ladder_families/swimwear.py"),
+    ),
+    Registry(
         "tests/test_retail_scale.py",
         _shapes(r"^def test_\w+\("),
         "def test_a_probe_title_is_numbered(ceiling):",

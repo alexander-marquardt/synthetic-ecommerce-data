@@ -33,7 +33,7 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     ),
     (
         "a small costume shrinks to the shared smallest rung",
-        "size_ladder.py",
+        "size_ladder_families/costumes.py",
         '    "costume": 0.86,\n',
         "",
         f"{_T} -k fills_half_its_picture",

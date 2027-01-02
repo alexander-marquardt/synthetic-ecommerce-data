@@ -8,9 +8,9 @@ true to dimension, so S is visibly smaller than M, and a 50 cm frame than a 58 c
   SKUs, smallest first), stepped evenly from :data:`BOTTOM` (the smallest) to :data:`TOP` (the
   largest), the scale the full-size drawing stands for (the largest keeps the style's size, the
   smallest draws at ``BOTTOM / TOP`` of it; a shape in :data:`BOTTOMS` has a narrower ladder of
-  its own, so its smallest size still fills the figure area, #1049 #1214; a family of shapes can
-  keep its rows in its own module of :mod:`size_ladder_families`, #1202). A product with one
-  size has no ladder and is not scaled (:func:`size_scale` is ``None``).
+  its own, so its smallest size still fills the figure area, #1049 #1214; each family of shapes
+  keeps its rows in its own module of :mod:`size_ladder_families`, #1202 #1672). A product with
+  one size has no ladder and is not scaled (:func:`size_scale` is ``None``).
 - THE PRIMARY SIZE is the one dimension that is bigger or smaller (:func:`primary`): the first key
   of the type's declared axis (:data:`size_axes.AXES`) that varies within the product. That is a
   footwear chart row (its UK, EU and US sizes are one rung), a letter size, a kids' age size, a
@@ -50,55 +50,11 @@ __all__ = [
     "stand",
 ]
 
-#: A drawing shape's own smallest rung, narrower than the shared :data:`BOTTOM` (#1049). A bicycle
-#: fills the figure area at full size, and its smallest frame draws at 0.74 / 0.90 = 0.82 of that
-#: (the shared ladder: 0.61), so every frame size still spans most of the figure area. A dining
-#: table's, a bookcase's, a mirror's and a sofa bed's smallest size draws at 0.84 / 0.90 = 0.93 of
-#: its largest, so it too holds half of the product area (#1214), and so does a plant pot's
-#: smallest diameter (#1212); a desk fan's smallest blade size and a ceiling fan's smallest span
-#: draw at 0.86 / 0.90 = 0.96 of its largest (#1211), and so do a kettle's and an air fryer's
-#: smallest capacity (#1211, slice 2), a balance bike's or a trike's smallest wheel (#1209), and a
-#: monitor's or a TV's smallest screen, a cable's shortest length and a laptop sleeve's smallest
-#: size (#1210, slice 3), and a saucepan's, a frying pan's, a casserole's, a kitchen bin's and a
-#: storage box's smallest size, a kitchen knife's shortest blade, and a chopping board's and a
-#: brownie tin's smallest size, and a tumbler's and a travel cup's smallest capacity (#1208), and a
-#: hairbrush's smallest head (#1207), and a microwave's smallest capacity, a house plant's
-#: smallest pot, a bouquet's fewest stems, and a crossbody, shoulder, messenger or laptop bag's
-#: smallest size, and a knitting needle's and a crochet hook's smallest size in millimeters
-#: (#1372), and the smallest size of leggings, joggers, shorts, cycling shorts, a tracksuit, a
-#: skirt, men's pants, trousers, a dress and a shirt dress (#1189), and of a costume and a
-#: tablecloth (#1450), of the swimwear (#1200), and a potted tree's smallest height (#1559), and
-#: the smallest size of kids' underwear, snow trousers, a romper, a leotard, overalls, baby
-#: trousers and a girl's skirt (#1450), and a clock's, an artificial bunch's and a decorative
-#: tray's smallest size (#1205), and a garden hose's shortest length, a potted herb's smallest
-#: pot, a lawn mower's and a grass trimmer's smallest cut and a barbecue's smallest grill (#1201).
-BOTTOMS: dict[str, float] = {
-    **size_ladder_families.bottoms(),
-    "cycling_shorts": 0.86, "joggers": 0.86, "leggings": 0.86, "mens_pants": 0.86, "shorts": 0.86,
-    "skirt": 0.86, "tracksuit": 0.86, "trousers": 0.86, "dress": 0.86, "shirt_dress": 0.86,
-    "costume": 0.86,
-    # The smallest size of each kit_outdoor_winter shape, drawn textured by #1202 (slice 2).
-    "bike_light": 0.86, "bike_lock": 0.86, "bottle_insul": 0.86, "cooler": 0.86,
-    "hiking_backpack": 0.86, "ski_goggles": 0.86, "sled": 0.86, "snowboard": 0.86,
-    "swimsuit": 0.88, "bikini_top": 0.88, "bikini_bottoms": 0.88, "swim_bottoms": 0.88,
-    "tankini": 0.88, "swim_shorts": 0.88, "kids_swimsuit": 0.88, "cover_up": 0.88,
-    "changing_robe": 0.88,
-    "kids_underwear": 0.86, "snow_trousers": 0.86, "romper": 0.86, "leotard": 0.86,
-    "overalls": 0.86, "baby_trousers": 0.86, "girls_skirt": 0.86,
-    "knitting_needles": 0.86, "crochet_hook": 0.86,
-    "air_fryer": 0.86, "bicycle": 0.74, "bookcase": 0.84, "cable": 0.86, "ceiling_fan": 0.86,
-    "desk_fan": 0.86, "dining_table": 0.84, "kettle": 0.86, "laptop_sleeve": 0.86, "mirror": 0.84,
-    "monitor": 0.86, "plant_pot": 0.84, "ride_on": 0.86, "sofa_bed": 0.84, "tv": 0.86,
-    "saucepan": 0.86, "frying_pan": 0.86, "casserole": 0.86, "kitchen_bin": 0.86,
-    "storage_box": 0.86, "hairbrush": 0.86, "kitchen_knife": 0.86, "chopping_board": 0.86,
-    "brownie_tin": 0.86, "tumbler": 0.86, "travel_cup": 0.86, "microwave": 0.86,
-    "house_plant": 0.86, "cut_flowers": 0.86, "crossbody_bag": 0.86, "shoulder_bag": 0.86,
-    "messenger_bag": 0.86, "laptop_bag": 0.86, "tablecloth": 0.86, "potted_tree": 0.86,
-    "garden_hose": 0.86, "potted_herb": 0.86, "lawn_mower": 0.86, "grass_trimmer": 0.86,
-    "bbq": 0.86,
-    "clock": 0.86, "stems": 0.86, "trinket_tray": 0.86,
-    "kickboard": 0.86, "picnic_blanket": 0.86, "yoga_mat": 0.9,
-}  # fmt: skip
+#: A drawing shape's own smallest rung, narrower than the shared :data:`BOTTOM` (#1049), so that its
+#: smallest size too holds half of the product area. This file names no shape: a family's rows are
+#: its own module, ``size_ladder_families/<family>.py``, which the package finds by itself, so two
+#: features that redraw two families edit no common line (#1672).
+BOTTOMS: dict[str, float] = size_ladder_families.bottoms()
 
 
 def bottom(rec: dict) -> float:

@@ -18,7 +18,7 @@ _FILL = f"{_T}::test_every_sku_fills_its_floor_with_a_highlight_and_a_shadow"
 ROWS: list[tuple[str, str, str, str, str, str]] = [
     (
         "a mirror is on the shared size ladder",
-        "size_ladder.py",
+        "size_ladder_families/home_furniture.py",
         '"mirror": 0.84',
         '"mirror": 0.55',
         f"{_T}::test_a_size_of_furniture_is_drawn_smaller_but_not_under_the_floor[mirror]",
@@ -26,7 +26,7 @@ ROWS: list[tuple[str, str, str, str, str, str]] = [
     ),
     (
         "a dining table is on the shared size ladder",
-        "size_ladder.py",
+        "size_ladder_families/home_furniture.py",
         '"dining_table": 0.84',
         '"dining_table": 0.55',
         f"{_FILL}[dining_table]",
@@ -58,7 +58,7 @@ ROWS: list[tuple[str, str, str, str, str, str]] = [
     ),
     (
         "a sofa bed is on the shared size ladder",
-        "size_ladder.py",
+        "size_ladder_families/home_furniture.py",
         '"sofa_bed": 0.84',
         '"sofa_bed": 0.55',
         f"{_T}::test_a_size_of_furniture_is_drawn_smaller_but_not_under_the_floor[sofa_bed]",
