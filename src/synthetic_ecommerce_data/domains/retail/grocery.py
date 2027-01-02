@@ -772,7 +772,9 @@ def build(skus: int = TARGET, seed: int = 0) -> list[dict]:
         brands = (*fam.brands, *extra)
         while held[fam.code] < budget[fam.code] and misses < attempts:
             if _single(fam):
-                flavors = [rng.choice(fam.flavors)]
+                nth = held[fam.code] // len(fam.packs) + misses
+                in_order = fam.flavors[nth % len(fam.flavors)] if fam.in_turn else None
+                flavors = [in_order or rng.choice(fam.flavors)]
                 packs = list(fam.packs)
             else:
                 lo, hi = fam.per_style
