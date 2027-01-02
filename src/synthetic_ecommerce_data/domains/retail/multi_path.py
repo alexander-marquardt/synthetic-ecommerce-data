@@ -13,13 +13,15 @@ Corner Sofas`` too, so a shopper who narrows to corner sofas finds its corner ve
 eyewear already in the catalog is filed under the Eyewear department too (gen#1520): sunglasses
 at ``Eyewear > Sunglasses > Womens Sunglasses``, ski and swimming goggles at ``Eyewear > Sports
 Eyewear``, each beside its own place, which stays primary (the industrial protective glasses join
-them from :mod:`...industrial.multi_path`). A safety boot (gen#1519) is sold in a retailer's boots
-section and in a trade supplier's safety section: the men's and the women's sit at ``<Root> >
-Shoes > Boots > Safety Boots`` and are filed at :data:`FOOT_PROTECTION` too. A leather gardening
-glove is filed at Hand Protection > Work Gloves too, and :mod:`...industrial.multi_path` files two
-kinds of industrial glove in a retail section (gen#1521). Foot Protection and Work Gloves are only
-ever a second path for a retail product, so neither has a pair. Nothing else in the catalog is filed
-twice yet.
+them from :mod:`...industrial.multi_path`). Every racket sports pair is filed at ``Eyewear > Sports
+Eyewear`` too, and one rated for work as well (:func:`racket_sports_eyewear.work_rated`) at both
+protective places, the Eyewear one and the Workshop & Safety one (gen#1520). A safety boot
+(gen#1519) is sold in a retailer's boots section and in a trade supplier's safety section: the
+men's and the women's sit at ``<Root> > Shoes > Boots > Safety Boots`` and are filed at
+:data:`FOOT_PROTECTION` too. A leather gardening glove is filed at Hand Protection > Work Gloves
+too, and :mod:`...industrial.multi_path` files two kinds of industrial glove in a retail section
+(gen#1521). Foot Protection and Work Gloves are only ever a second path for a retail product, so
+neither has a pair. Nothing else in the catalog is filed twice yet.
 
 A pair is keyed by the path the build record sits at. The decoy mugs of :mod:`decor_rows` (an
 ornament, a thank-you card) sit at the Home path, and keep that one path as every Home mug does.
@@ -29,7 +31,7 @@ A decoy court shoe is a court shoe, so it is filed at both, and so is a decoy sa
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail.gifts_rows import MUG_PATH as MUG_GIFTS
-from synthetic_ecommerce_data.domains.retail.type_specs import gift_mug
+from synthetic_ecommerce_data.domains.retail.type_specs import gift_mug, racket_sports_eyewear
 
 MUG_HOME = ("Home", "Kitchen & Dining", "Drinkware", "Mugs")
 COURT_HEELS = ("Womens", "Shoes", "Heels", "Court Shoes")
@@ -55,6 +57,14 @@ EYEWEAR = {
         "Eyewear", "Sports Eyewear", "Swimming Goggles",
     ),
 }  # fmt: skip
+RACKET_EYEWEAR = racket_sports_eyewear.PATH
+#: Where a racket sports pair is filed besides its own place; a pair rated for work is a pair of
+#: protective glasses too, so it joins the industrial ones in both their places (gen#1520).
+RACKET_SPORTS_EYEWEAR = ("Eyewear", "Sports Eyewear", "Racket Sports Eyewear")
+PROTECTIVE_PATHS = (
+    ("Eyewear", "Protective Glasses"),
+    ("Workshop & Safety", "Safety", "Eye Protection", "Protective Glasses"),
+)
 
 
 def other_paths(rec: dict) -> list[tuple[str, ...]]:
@@ -72,6 +82,9 @@ def other_paths(rec: dict) -> list[tuple[str, ...]]:
         return [WORK_GLOVES]
     if here in EYEWEAR:
         return [EYEWEAR[here]]
+    if here == RACKET_EYEWEAR:
+        work = racket_sports_eyewear.work_rated(rec)
+        return [RACKET_SPORTS_EYEWEAR, *(PROTECTIVE_PATHS if work else ())]
     return []
 
 

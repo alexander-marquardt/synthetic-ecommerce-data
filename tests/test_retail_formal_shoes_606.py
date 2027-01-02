@@ -19,7 +19,7 @@ import collections
 import pytest
 
 from retail_ceiling import ceiling_build
-from synthetic_ecommerce_data.core import standard
+from synthetic_ecommerce_data.core import departments, standard
 from synthetic_ecommerce_data.domains.retail import (
     export,
     multi_path,
@@ -118,7 +118,11 @@ def test_the_mens_node_has_no_court_shoes(records: list[dict]) -> None:
 
 
 def test_the_tree_rules_hold_on_every_filed_path(records: list[dict]) -> None:
-    paths = {path for r in records for path in _filed(r)}
+    # A second path into an industrial department ends in that department's own nodes (gen#1520:
+    # Safety holds Eye, Foot and Hand protection), which the retail tree rules do not name.
+    paths = {
+        path for r in records for path in _filed(r) if path[0] not in departments.INDUSTRIAL
+    }  # fmt: skip
     assert tree_guard.sibling_head_noun_findings(paths) == []
     assert tree_guard.headless_group_findings(paths) == []
     shoes = [r for r in records if r["category_path"][1:2] == ["Shoes"]]

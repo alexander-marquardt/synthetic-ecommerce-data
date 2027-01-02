@@ -1,0 +1,30 @@
+---
+# Each issue the fill floor's exceptions file names is still open (#1373). An issue closes with no
+# commit here, so this runs once a day on main and not on a pull request: a closed issue is not the
+# fault of the change under test. docs/retail-prototype/fill-floor-1373.md.
+name: fill-exceptions
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+# A silent git transfer aborts after 20 s, so the checkout's own fetch retry runs inside its cap.
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1
+  GIT_HTTP_LOW_SPEED_TIME: 20
+jobs:
+  fill-exceptions:
+    name: fill-exceptions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out this repository
+        timeout-minutes: 3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check that each issue the exceptions file names is open
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check_fill_exceptions_1373.py

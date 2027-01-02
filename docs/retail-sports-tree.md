@@ -85,6 +85,7 @@ no guidance example says `none` there too.
 | Sports & Outdoors > Team & Racket Sports > Hockey Sticks | material, hockey_type, blade_curve, handedness, color | none | none |
 | Sports & Outdoors > Team & Racket Sports > Pickleball Paddles | paddle_weight, face, paddle_shape, grip_size, color | none | none |
 | Sports & Outdoors > Team & Racket Sports > Table Tennis Bats | blade, play_style, bat_rubber, handle_shape, color | none | none |
+| Sports & Outdoors > Team & Racket Sports > Racket Sports Eyewear | lens_coating, frame_style, racket_sport, safety_rating, size, color | none | none |
 | Sports & Outdoors > Hiking > Hiking Backpacks | pack_fabric, pack_frame, pack_opening, capacity, color | none | none |
 | Sports & Outdoors > Camping > Coolers | cooler_use, cooler_type, ice_retention, capacity, color | none | none |
 | Sports & Outdoors > Camping > Insulated Water Bottles | bottle_coating, bottle_mouth, bottle_lid, capacity, color | none | none |

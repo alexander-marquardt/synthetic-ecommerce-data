@@ -103,6 +103,15 @@ KEYS = {
     "Sled": {"sled_build", "sled_riders", "sled_type", "item_length", "color"},
     "Snowboard": {"riding_style", "board_shape", "board_profile", "item_length", "color"},
     "Ski Goggles": {"lens_coating", "lens_shape", "goggle_fit", "size", "color"},
+    "Racket Sports Glasses": {
+        "lens_coating",
+        "frame_style",
+        "racket_sport",
+        "safety_rating",
+        "lens_material",
+        "size",
+        "color",
+    },
     # gen#1450: the basic clothing group's winter sports trousers, drawn by kit_basic_clothing
     "Snow Trousers": {"style", "material", "season", "color"},
 }
@@ -156,6 +165,7 @@ PLAIN_AXES = {
     "Table Tennis Bat": ("handle_shape", "handle_shape"),
     "Bike Light": ("light_output", "light_output"),
     "Ski Goggles": ("size", "size_letter"),  # a letter size (gen#125)
+    "Racket Sports Glasses": ("size", "size_letter"),  # a letter size, as the ski goggles
 }
 
 
@@ -199,6 +209,7 @@ def test_every_style_draws_as_its_own_sports_shape() -> None:
         | kit_fishing_golf.SHAPES
         | kit_fitness_team.SHAPES
         | kit_outdoor_winter.SHAPES
+        | {"racket_glasses": None}  # drawn in its spec, as the sunglasses (gen#1520)
         | kit_basic_clothing.SHAPES
     )
     assert {r.code: r.shape for r in ROWS if r.shape not in shapes} == {}
@@ -320,6 +331,7 @@ VARIANTS = [
     ("bike_light", {"light_position": "front"}, {"light_position": "rear"}),
     ("bike_lock", {"lock_type": "shackle"}, {"lock_type": "chain"}),
     ("sled", {"sled_type": "toboggan"}, {"sled_type": "saucer"}),
+    ("racket_glasses", {"style": "wraparound"}, {"style": "strap"}),
     ("snowboard", {"board_profile": "camber"}, {"board_profile": "rocker"}),
     ("ski_goggles", {"lens_shape": "spherical"}, {"lens_shape": "toric"}),
 ]
@@ -436,6 +448,7 @@ DERIVABLE = frozenset(
         "Exercise Bike", "Weight Plate", "Weight Bench", "Basketball", "Volleyball", "Shin Guard",
         "Hockey Stick", "Pickleball Paddle", "Table Tennis Bat", "Hiking Backpack", "Cooler",
         "Insulated Water Bottle", "Bike Light", "Bike Lock", "Sled", "Snowboard", "Ski Goggles",
+        "Racket Sports Glasses",
     }
 )  # fmt: skip
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 
 from synthetic_ecommerce_data.domains.retail import ground_shadow
+from synthetic_ecommerce_data.domains.retail import hardware_light as hw
 from synthetic_ecommerce_data.domains.retail.kit import (
     INK,
     LW,
@@ -128,18 +129,12 @@ def shoe_laces(paint: str, fill: Fill, label: str | None) -> list[str]:
 
 
 def cable_ties(paint: str, fill: Fill, label: str | None) -> list[str]:
-    """A bundle of cable ties, ratchet heads at the top, held by a band."""
-    out = []
-    for i in range(7):
-        x = 128 + 24 * i
-        out += [
-            _path(f"M{x},96 L{x + 12},96 L{x + 12},330 L{x},330 Z", paint, 2),
-            _path(
-                f"M{x - 2},84 L{x + 14},84 L{x + 14},108 L{x - 2},108 Z", _shade(fill.base, 0.2), 2
-            ),
-        ]
-    out.append(_path("M112,214 L296,214 L296,244 L112,244 Z", "#f4f1ea", LW_DETAIL))
-    return out
+    """A bundle of molded nylon cable ties, ratchet heads at the top, held by a paper band."""
+    out: list[str] = []
+    for i in range(9):
+        out += hw.tie(92 + 24 * i, 20, 84 + 5 * (i % 2), 326 + 4 * (i % 3), paint, fill.base)
+    out += hw.raised(hw.box(84, 208, 232, 40, 4), "#f4f1ea", "hw-roll")
+    return hw.with_defs(out)
 
 
 def _clamp(x: float, y: float, angle: float, grip: str) -> str:
