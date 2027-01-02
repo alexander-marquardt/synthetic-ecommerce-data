@@ -246,6 +246,39 @@ def test_the_step_runs_the_pass_once_a_group_from_the_first_parent_and_names_eac
     ]
 
 
+def test_a_file_the_weights_understate_counts_its_serial_seconds(tmp_path):
+    """A shard's worker replays a build an earlier file left, and a seed's one process does not:
+    the three merge-script files weigh 231 s and take 437 s in a seed. With a 200 s file beside
+    them the weights alone make one group, 637 s in one seed, past the 600 s cap."""
+    weights = {
+        "tests/test_merge_pr_github_ci_348.py": 79.0,
+        "tests/test_merge_pr_local_ci_guard_366.py": 84.1,
+        "tests/test_merge_pr_red_log_453.py": 68.3,
+        "tests/test_pr.py": 200.0,
+    }
+    root = tmp_path / "checkout"
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    base = _commit(root, {"scripts/ci_shard_weights.json": json.dumps(weights)}, "base")
+    _commit(root, dict.fromkeys(weights, ""), "pr")
+    _, groups = _planner().plan(root, base)
+    assert len(groups) == 2
+    assert sorted(f for files, _, _ in groups for f in files) == sorted(weights)
+    assert sum(seconds for _, _, seconds in groups) == 147 + 159 + 131 + 200
+
+
+def test_a_weight_over_the_serial_figure_wins(tmp_path):
+    """A refreshed weight that has grown past the recorded serial seconds is the newer figure."""
+    weights = {"tests/test_merge_pr_red_log_453.py": 300.0}
+    root = tmp_path / "checkout"
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    base = _commit(root, {"scripts/ci_shard_weights.json": json.dumps(weights)}, "base")
+    _commit(root, dict.fromkeys(weights, ""), "pr")
+    _, groups = _planner().plan(root, base)
+    assert [seconds for _, _, seconds in groups] == [300.0]
+
+
 @pytest.fixture
 def dispatched_checkout(tmp_path: Path) -> dict[str, str | Path]:
     """merge_pr.sh --github-ci's checkout: main merged into the head, so the first parent is the

@@ -27,44 +27,12 @@ CI = REPO / ".github" / "workflows" / "ci.yaml"
 CONFIG = REPO / "scripts" / "merge_pr" / "config.sh"
 IMAGE_PASS = "/opt/shuffled-pass/shuffled_pass.py"
 BASE, HEAD = "73fb676d40e6", "391c047b3d0c"
-#: The files the step leaves out of the pass: each takes over 1 min alone, serially. A seed gets
-#: 10 min for all the changed files at once, with 8 seeds side by side: on this PR a seed holding
-#: test_merge_pr_local_ci_guard_366.py (356 s) and test_merge_pr_red_log_453.py (121 s) timed out.
-#: test_type_seam.py takes 254 s alone and test_nails_751.py 131 s (#790); with nails in, 8 seeds
-#: of #790's other changed files ran out of the runner's 6g (exit 137).
-#: test_retail_stable_ids_626.py builds the full catalogue five times (185 s alone) and a seed
-#: was killed the same way (#1358). test_retail_scale.py takes 176 s alone and 8 seeds at once
-#: were killed at exit 137 on #1361; it leaves the list once the runner image starts one seed at
-#: a time (#1051). test_catalog_brands_voice.py builds the 100k catalogue and takes over 5 min
-#: alone; one seed peaks at 3.80 GiB and 8 seeds at once were killed at exit 137 twice on #1362
-#: (seed 7251239); it leaves the list on the same terms (#1051). test_flat_projections_125.py
-#: builds the ceiling catalogue in one test and 8 seeds at once were killed at exit 137 on #1362
-#: (seed 3666123); it leaves the list on the same terms (#1051). test_carrot_computer_1376.py
-#: peaks at 875 MB (95 s alone) and a seed was killed at exit 137 on #1378 (seed 3477589); the same
-#: terms (#1051). test_grocery_50k_tier_376.py peaks at 1.38 GB and test_amish_oats_1380.py at
-#: 868 MB, and a seed holding them was killed at exit 137 on #1381 (seed 150378); the same terms.
-#: test_silver_chef_1380.py holds the same ceiling catalogue and index (864 MB, 93 s alone); the
-#: same terms. test_cotton_plant_milk_1380.py holds them too; the same terms.
-#: test_cola_brands_1462.py builds the same ceiling catalogue; the same terms.
+#: The files the step leaves out of the pass: a seed of one alone does not fit the 10 min cap with a
+#: margin, measured one seed at a time in the runner's 4 CPU / 6 GB (docs/ci-sharding.md, #1051).
 OVER_BUDGET = [
     "tests/test_merge_pr.py",
-    "tests/test_merge_pr_github_ci_348.py",
-    "tests/test_merge_pr_local_ci_guard_366.py",
-    "tests/test_merge_pr_red_log_453.py",
     "tests/test_type_seam.py",
-    "tests/test_nails_751.py",
-    "tests/test_retail_stable_ids_626.py",
-    "tests/test_retail_scale.py",
     "tests/test_catalog_brands_voice.py",
-    "tests/test_flat_projections_125.py",
-    "tests/test_carrot_computer_1376.py",
-    "tests/test_grocery_50k_tier_376.py",
-    "tests/test_amish_oats_1380.py",
-    "tests/test_silver_chef_1380.py",
-    "tests/test_cotton_plant_milk_1380.py",
-    "tests/test_cola_brands_1462.py",
-    "tests/test_letter_case_499.py",
-    "tests/test_catalog_titles.py",
 ]
 LEFT_OUT = "shuffled pass: left out (over the seed budget): " + " ".join(OVER_BUDGET)
 PYTEST = "uv run -q --locked pytest -p file_times --file-times-at=540" + "".join(
@@ -280,11 +248,11 @@ def test_the_988_replay_passes_at_the_fix_on_the_same_seeds(tmp_path):
         assert re.search(r"^=+ 17 passed in ", text, re.MULTILINE), seed
 
 
-def test_the_over_budget_merge_script_files_are_deselected_and_the_summary_names_them(tmp_path):
+def test_the_over_budget_files_are_deselected_and_the_summary_names_them(tmp_path):
     """A seed gets 10 min and the cap stays ("Do not raise the timeout to go green",
     elastic/prism#15203) and holds every changed file of the seed at once; the test files that
-    take over 1 min alone (four merge-script files and the type seam file) go to the pass's pytest
-    as deselects until #1035 makes them fit, and the summary and the log say which."""
+    do not fit it alone go to the pass's pytest as deselects, and the summary and the log say
+    which."""
     last = "shuffled pass: success: shuffled 3 test files, 8 seeds 2927495..2927502 ok (40s)"
     status, out, summary, rec = _run(tmp_path, installed=True, last=last, rc=0)
     assert status == 0, out
@@ -293,6 +261,17 @@ def test_the_over_budget_merge_script_files_are_deselected_and_the_summary_names
     assert deselected == OVER_BUDGET
     assert summary.splitlines()[0] == LEFT_OUT
     assert LEFT_OUT in out
+
+
+def test_each_over_budget_file_exists_and_the_docs_give_its_reason():
+    """A listed file's order goes unchecked, so the list holds no stale name and no silent one."""
+    docs = (REPO / "docs" / "ci-sharding.md").read_text()
+    _, heading, rest = docs.partition("#### The files left out\n")
+    assert heading, "docs/ci-sharding.md has no section on the files left out"
+    table = rest.split("\n#### ")[0]
+    rows = re.findall(r"^\| `(tests/[^`]+)` \|", table, re.MULTILINE)
+    assert rows == OVER_BUDGET
+    assert [f for f in OVER_BUDGET if not (REPO / f).is_file()] == []
 
 
 #: The job's legs: a `shard` matrix, as the `tests` job's (agent-ops#3610's follow-up on #1051). The
