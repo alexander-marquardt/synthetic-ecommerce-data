@@ -6,6 +6,7 @@ contract of :mod:`textured_look_families` on the modules that are there.
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -67,6 +68,9 @@ def test_the_shared_module_holds_no_row_of_its_own() -> None:
     text = Path(source).read_text(encoding="utf-8")
     assert textured_looks.LOOKS and textured_looks.BOTTOMS
     assert [look for look in set(textured_looks.LOOKS.values()) if f'"{look}"' in text] == []
+    # nor does it name a family or a kit: the package finds them
+    imported = re.findall(r"^\s*from synthetic_ecommerce_data\S* import .*", text, re.MULTILINE)
+    assert [line.split(" import ")[1] for line in imported] == ["textured_look_families"]
 
 
 def test_a_family_is_drawn_with_no_shared_file_edited(monkeypatch, tmp_path: Path) -> None:
