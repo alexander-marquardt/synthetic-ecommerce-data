@@ -97,3 +97,11 @@ def test_a_pie_shows_its_filling_in_the_record_fill():
     steak = kit.render("pie", kit.Fill("solid", "#7a3a2a"), label="Pie")
     assert apple != steak
     assert 'fill="#7ab648"' in apple and 'class="filling"' in apple
+
+
+def test_no_pie_title_holds_a_cake_word():
+    """A pie takes its own title words: none that only reads true of a cake, sweet or savoury."""
+    titles = [r["title"] for r in _pies(grocery.build())]
+    assert len(titles) == sum(COUNTS.values())
+    cake_words = ("Light & Fluffy", "Extra Moist", "Celebration", "Layered", "Tray Baked")
+    assert not [t for t in titles if any(word in t for word in cake_words)]
