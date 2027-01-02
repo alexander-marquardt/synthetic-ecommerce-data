@@ -29,6 +29,10 @@ from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import 
     COLD_DRINK_INGREDIENTS,
 )
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_INGREDIENTS
+from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import (
+    SNACK_GAP_BASE_ROWS,
+    SNACK_GAP_INGREDIENTS,
+)
 
 #: Families whose products are sold loose or whole, or are wine and cider (no label list), and carry no ingredients list.
 NO_LIST = frozenset({"ORA", "LEM", "APP", "VEG", "LIM", "STR", "WRD", "WWH", "WRS", "WSP", "WCH", "CDR",
@@ -426,6 +430,7 @@ HEAD: dict[tuple[str, str], str] = {
 
 
 HEAD |= LUNCH_INGREDIENTS | COLD_DRINK_INGREDIENTS | BAKERY_CHILLED_INGREDIENTS
+HEAD |= SNACK_GAP_INGREDIENTS
 
 
 def _split(text: str) -> list[str]:
@@ -756,10 +761,10 @@ sage: sage
 
 def _rows() -> dict[str, str]:
     out: dict[str, str] = {}
-    for line in _BASE_ROWS.strip().splitlines():
+    for line in f"{_BASE_ROWS.strip()}{SNACK_GAP_BASE_ROWS.rstrip()}".splitlines():
         base, _, labels = line.partition(": ")
         for label in labels.split("; "):
-            if label in out:
+            if out.get(label, base) != base:
                 raise ValueError(f"label {label!r} has two base rows ({out[label]!r}, {base!r})")
             out[label] = base
     return out
