@@ -2,11 +2,14 @@
 
     uv run python -m synthetic_ecommerce_data.load_publish pack \\
         --flat out/flat.jsonl --archive out/flat.jsonl.gz
+    uv run python -m synthetic_ecommerce_data.load_publish pack \\
+        --flat out/ground_truth.jsonl --archive out/ground_truth.jsonl.gz
     uv run python -m synthetic_ecommerce_data.load_publish publish --assets out --commit <sha>
 
-``.github/workflows/load-release.yaml`` runs both. ``pack`` gzips the flat export and writes
-``<archive>.content-sha256`` beside it: the sha256 and line count of the decompressed file. The
-two image halves come with theirs (``image_release``, ``load_release``): the content digest and
+``.github/workflows/load-release.yaml`` runs them. ``pack`` gzips one file of the flat export,
+the documents or the ``ground_truth.jsonl`` written beside them (what each SKU really is), and
+writes ``<archive>.content-sha256``: the sha256 and line count of the decompressed file. The two
+image halves come with theirs (``image_release``, ``load_release``): the content digest and
 file count of their members.
 
 ``publish`` makes the release ``load-<sha>`` of :data:`ASSETS`, their sidecars and
@@ -35,7 +38,7 @@ from pathlib import Path
 from synthetic_ecommerce_data.core import bundle
 from synthetic_ecommerce_data.load_release import industrial_rows
 
-ASSETS = ("flat.jsonl.gz", "retail.tar.gz", "industrial.tar.gz")
+ASSETS = ("flat.jsonl.gz", "ground_truth.jsonl.gz", "retail.tar.gz", "industrial.tar.gz")
 #: How many published ``load-*`` releases stay; docs/releasing.md states it.
 KEEP = 20
 #: The tags this module may delete: nothing but its own.
@@ -156,7 +159,7 @@ def publish(directory: Path, commit: str) -> list[str]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Pack and publish a load release.")
     commands = parser.add_subparsers(dest="command", required=True)
-    packing = commands.add_parser("pack", help="gzip the flat export and write its sidecar")
+    packing = commands.add_parser("pack", help="gzip a file of the flat export, write its sidecar")
     packing.add_argument("--flat", type=Path, required=True)
     packing.add_argument("--archive", type=Path, required=True)
     publishing = commands.add_parser("publish", help="publish the assets as load-<commit>")

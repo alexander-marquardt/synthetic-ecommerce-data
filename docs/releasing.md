@@ -136,9 +136,10 @@ run's own token. The release holds:
 | asset | what it is |
 |---|---|
 | `flat.jsonl.gz` | the flat export of `domains.retail.scale --skus ceiling --seed 0` |
+| `ground_truth.jsonl.gz` | the `ground_truth.jsonl` that export writes beside it: what each SKU really is |
 | `retail.tar.gz` | the drawings of `domains.retail.image_release --skus ceiling` |
 | `industrial.tar.gz` | the pinned industrial rows, drawn by this commit (next section) |
-| `<asset>.content-sha256`, one for each of the three | `<sha256>  <count>`: for the export, the sha256 and line count of the decompressed file; for an archive, the content digest and file count `image_release` writes |
+| `<asset>.content-sha256`, one for each of the four | `<sha256>  <count>`: for the export and its ground truth, the sha256 and line count of the decompressed file; for an archive, the content digest and file count `image_release` writes |
 | `release.json` | `commit`, this commit; `industrial`, the `commit`, `lines` and `seed` of the industrial rows |
 
 - The release is a draft until its assets have been downloaded again and each matches its
@@ -149,9 +150,12 @@ run's own token. The release holds:
 - The newest 20 stay (`KEEP` in `src/synthetic_ecommerce_data/load_publish.py`). Older ones are
   deleted with their tags after each publication.
 - A commit already published is left as it is. To build it again, delete its release and tag first.
+- A run builds and publishes with its own commit's code, so a release of a commit older than gen#1696
+  has no `ground_truth.jsonl.gz`, and building it again adds none: take a newer commit's release.
 
-The three parts are three jobs, because `image_release` alone needs most of a runner's 6 GB. When a
-part is lost (a preempted runner), "Re-run failed jobs" within a day builds that part alone.
+The export with its ground truth is one job and each archive is another, because `image_release`
+alone needs most of a runner's 6 GB. When a part is lost (a preempted runner), "Re-run failed jobs"
+within a day builds that part alone.
 
 ## The industrial half of a load release
 

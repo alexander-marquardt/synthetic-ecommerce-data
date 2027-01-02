@@ -1,8 +1,9 @@
 name: Load release
 
 # What a catalogue load needs from this repository, built here and not on the agents VM (gen#1575):
-# each built commit of main is published as the release `load-<sha>`, with the flat export, the two
-# image halves, a `.content-sha256` of each and `release.json` (docs/releasing.md, "Load releases").
+# each built commit of main is published as the release `load-<sha>`, with the flat export, its
+# `ground_truth.jsonl`, the two image halves, a `.content-sha256` of each and `release.json`
+# (docs/releasing.md, "Load releases").
 # Not a pull-request check: scripts/local_ci_jobs.py (NOT_A_CHECK) leaves it out of --local-ci.
 
 on:
@@ -38,6 +39,11 @@ jobs:
                 --skus ceiling --seed 0 --flat out/flat.jsonl --report out/report.json
               uv run --locked python -m synthetic_ecommerce_data.load_publish pack \
                 --flat out/flat.jsonl --archive out/flat.jsonl.gz
+              uv run --locked python -m synthetic_ecommerce_data.load_publish pack \
+                --flat out/ground_truth.jsonl --archive out/ground_truth.jsonl.gz
+            also: |  # the export writes ground_truth.jsonl beside --flat
+              out/ground_truth.jsonl.gz
+              out/ground_truth.jsonl.gz.content-sha256
           - part: retail.tar.gz
             run: |
               uv run --locked python -m synthetic_ecommerce_data.domains.retail.image_release \
@@ -64,6 +70,7 @@ jobs:
           path: |
             out/${{ matrix.part }}
             out/${{ matrix.part }}.content-sha256
+            ${{ matrix.also }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
