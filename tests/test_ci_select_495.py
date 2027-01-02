@@ -786,7 +786,7 @@ def test_a_documentation_change_selects_a_small_part_of_the_suite(real: ci_selec
 def test_a_fill_test_is_not_selected_by_a_ci_script_or_its_page(real: Any) -> None:
     """The fill tests import ``picture_fill_1129.py``, which reads no CI script: each new one
     added its seconds to every documentation change until the share above was passed (#1686)."""
-    name = "tests/test_pets_fill_1199.py"
+    name = "tests/test_drinks_fill_1372.py"
     assert name in ci_select.select(["scripts/picture_fill_1129.py"], real, among=[name])[0]
     for changed in ("docs/ci-sharding.md", "scripts/ci_cancel_run.py"):
         assert ci_select.select([changed], real, among=[name])[0] == [], changed
