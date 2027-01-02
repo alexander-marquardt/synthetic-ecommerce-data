@@ -190,27 +190,43 @@ def _coords(d: str) -> list[tuple[float, float]]:
 
 
 _TOKEN = re.compile(r"<g\b[^>]*>|</g>|<(?:path|rect)\b[^>]*/>")
-_XFORM = re.compile(r'transform="translate\((-?[\d.]+)[ ,](-?[\d.]+)\)(?: scale\((-?[\d.]+)\))?"')
-Placed = tuple[float, float, float, str]  # (tx, ty, scale, element)
+_XFORM = re.compile(r' transform="((?:(?:translate|scale)\([^)]*\)\s*)+)"')
+_STEP = re.compile(r"(translate|scale)\(([^)]*)\)")
+Scale = tuple[float, float]  # along x and along y
+Placed = tuple[float, float, Scale, str]  # (tx, ty, scale, element)
+
+
+def _through(at: tuple[float, float, Scale], transform: str) -> tuple[float, float, Scale]:
+    """Where a group's ``translate`` and ``scale`` steps, in any number and order, put what is
+    drawn in it, in a group that sits ``at`` a place itself."""
+    tx, ty, (sx, sy) = at
+    for step, args in _STEP.findall(transform):
+        n = [float(v) for v in re.split(r"[\s,]+", args.strip())]
+        if step == "translate":
+            tx, ty = tx + sx * n[0], ty + sy * (n[1] if len(n) > 1 else 0.0)
+        else:  # one number scales both ways
+            sx, sy = sx * n[0], sy * n[-1]
+    return tx, ty, (sx, sy)
+
+
+def _group(tx: float, ty: float, sc: Scale, el: str) -> str:
+    """``el`` in a group that puts it where the kit's own groups do."""
+    both = f"{sc[0]:g}" if sc[0] == sc[1] else f"{sc[0]:g} {sc[1]:g}"
+    return f'<g transform="translate({tx:g} {ty:g}) scale({both})">{el}</g>'
 
 
 def _flat(drawn: list[str]) -> list[Placed]:
     """The kit's path and rect elements, each with the translate and scale of the groups it sits
-    in (a set draws its pieces in ``<g transform=...>`` groups)."""
+    in (a set draws its pieces in ``<g transform=...>`` groups, and a fitted garment is stretched
+    by one, gen#1203). A turned group is not read: what it draws keeps the place around it."""
     out: list[Placed] = []
-    stack: list[tuple[float, float, float]] = [(0.0, 0.0, 1.0)]
+    stack: list[tuple[float, float, Scale]] = [(0.0, 0.0, (1.0, 1.0))]
     for tok in _TOKEN.findall("".join(drawn)):
         if tok == "</g>":
             stack.pop()
         elif tok.startswith("<g"):
             m = _XFORM.search(tok)
-            ptx, pty, psc = stack[-1]
-            if m:
-                ctx, cty = float(m.group(1)), float(m.group(2))
-                csc = float(m.group(3)) if m.group(3) else 1.0
-                stack.append((ptx + psc * ctx, pty + psc * cty, psc * csc))
-            else:
-                stack.append(stack[-1])
+            stack.append(_through(stack[-1], m.group(1)) if m else stack[-1])
         else:
             out.append((*stack[-1], tok))
     return out
@@ -230,7 +246,8 @@ def _body(drawn: list[str], paint: str, mode: str) -> list[Placed]:
     if mode == "torso" and out:  # the pieces that cross the garment's middle, not its sleeves
         x0, _, x1, _ = _bbox(out) or (0.0, 0.0, 0.0, 0.0)
         mid = (x0 + x1) / 2
-        out = [p for p in out if (b := _bbox([p])) and b[0] <= mid <= b[2]]
+        # a half drawn up to the middle ends on it, but for the rounding of its group's scale
+        out = [p for p in out if (b := _bbox([p])) and b[0] - 0.01 <= mid <= b[2] + 0.01]
     return out
 
 
@@ -246,8 +263,8 @@ def _bbox(els: list[Placed]) -> Box | None:
             g = {k: float(v) for k, v in re.findall(r' (x|y|width|height)="(-?[\d.]+)"', el)}
             if {"x", "y", "width", "height"} <= g.keys():
                 pts = [(g["x"], g["y"]), (g["x"] + g["width"], g["y"] + g["height"])]
-        xs += [tx + sc * x for x, _ in pts]
-        ys += [ty + sc * y for _, y in pts]
+        xs += [tx + sc[0] * x for x, _ in pts]
+        ys += [ty + sc[1] * y for _, y in pts]
     return (min(xs), min(ys), max(xs), max(ys)) if xs else None
 
 
@@ -257,11 +274,7 @@ def _mask_shape(placed: Placed) -> str:
     el = re.sub(r' fill="[^"]*"', ' fill="#ffffff"', el, count=1)
     el = re.sub(r' stroke="[^"]*"', ' stroke="#000000"', el, count=1)
     el = re.sub(r' stroke-opacity="[^"]*"', "", el)
-    return (
-        f'<g transform="translate({tx:g} {ty:g}) scale({sc:g})">{el}</g>'
-        if sc != 1 or tx or ty
-        else el
-    )
+    return _group(tx, ty, sc, el) if sc != (1.0, 1.0) or tx or ty else el
 
 
 def overlay(shape: str, fill: Fill, drawn: list[str], paint: str, uid: str) -> str:
@@ -293,13 +306,13 @@ def overlay(shape: str, fill: Fill, drawn: list[str], paint: str, uid: str) -> s
                 continue
             el = re.sub(r' fill="[^"]*"', f' fill="{color}"', el, count=1)
             el = el.replace(f' class="{spec["cls"]}"', mark)
-            out.append(f'<g transform="translate({tx:g} {ty:g}) scale({sc:g})">{el}</g>')
+            out.append(_group(tx, ty, sc, el))
         if not out:
             raise ValueError(f"{shape!r}: the kit draws no element marked {spec['cls']!r}")
         # the light and the stitching a look draws over its part lie over the color too (gen#1200)
         for tx, ty, sc, el in _flat(drawn):
             if f' class="{spec["cls"]}-over"' in el:
-                out.append(f'<g transform="translate({tx:g} {ty:g}) scale({sc:g})">{el}</g>')
+                out.append(_group(tx, ty, sc, el))
         return "".join(out)
     if spec["kind"] == "sock":
         from synthetic_ecommerce_data.domains.retail import (

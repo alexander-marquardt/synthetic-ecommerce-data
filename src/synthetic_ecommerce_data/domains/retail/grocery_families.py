@@ -7,12 +7,20 @@ from __future__ import annotations
 from dataclasses import replace
 
 from synthetic_ecommerce_data.domains.retail import dark_blues
+from synthetic_ecommerce_data.domains.retail.grocery_bakery_chilled_families import (
+    BAKERY_CHILLED_FAMILIES,
+    BAKERY_GAP_BRANDS,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import (
     COLD_DRINK_BRANDS,
     COLD_DRINK_FAMILIES,
 )
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
+from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import (
+    SNACK_GAP_BRANDS,
+    SNACK_GAP_FAMILIES,
+)
 
 _CHOC = ("Crunchworth", "Pantry Mill", "Hearth & Table", "Barrowby Kitchen")
 _SNACK = ("Crunchworth", "Pantry Mill", "Wheatsheaf Lane", "Crofter's Bakehouse")
@@ -21,10 +29,10 @@ _BAKE = ("Crofter's Bakehouse", "Hearth & Table", "Wheatsheaf Lane")
 _DAIRY = ("Meadowgate Dairy", "Mossgill Dairy", "Pantry Mill")
 _MEAL = ("Barrowby Kitchen", "Hearth & Table", "Pantry Mill")
 _CUP = ("Pantry Mill", "Olivar Grove", "Copper Hill Preserves", "Hearth & Table")
-_DRINK = ("Vine & Valley", "Freshfold", "Pantry Mill")
+_DRINK = ("Verrow & Vale", "Freshfold", "Pantry Mill")
 _FRESH = ("Goldfield Farms", "Freshfold", "Pantry Mill")
 _FD = "Food & Drink"
-_BREW = ("Vine & Valley", "Freshfold", "Pantry Mill")
+_BREW = ("Verrow & Vale", "Freshfold", "Pantry Mill")
 _A, _C, _Z = "ambient", "chilled", "frozen"
 _NUTS = ((3, ""), (4, "T"), (3, "PT"), (1, "PTM"))  # a chocolate factory's traces
 _CEREAL = ((4, ""), (2, "T"), (1, "PT"))
@@ -44,7 +52,7 @@ _WINE = _p("Beer, Wine & Spirits", "Wine")
 _CIDER = _p("Beer, Wine & Spirits", "Cider")
 _SPIRITS = _p("Beer, Wine & Spirits", "Spirits")
 _FORTIFIED = _p("Beer, Wine & Spirits", "Wine", "Fortified Wine")
-_CELLAR = ("Hollowbrook Cellars", "Stonepine Estate", "Vine & Valley")
+_CELLAR = ("Hollowbrook Cellars", "Stonepine Estate", "Verrow & Vale")
 _SKIN_BRANDS = ("Velling Apothecary", "Orrin Skin", "Brightwater Botanics")
 #: A made-up brand whose name holds an ingredient of all it sells (#1380), and its own range words.
 AMISH_OATS = "Amish Oats"
@@ -133,13 +141,15 @@ TIER_BRANDS: dict[tuple[str, ...], tuple[str, ...]] = {
     _SKIN_BRANDS: ("Wyncote Skin",),
     _BODY_BRANDS: ("Ledwick Botanics",),
     _BREAK: ("Oakenshaw Mills",),
-    ("Orchardgate Cider Co.", "Vine & Valley", "Freshfold"): ("Pippinfold Cider Co.",),
+    ("Orchardgate Cider Co.", "Verrow & Vale", "Freshfold"): ("Pippinfold Cider Co.",),
     ("Kettleby Tea Co.", "Pantry Mill", "Hearth & Table"): ("Marrowdale Tea Co.",),
     ("Brewhollow Roasters", "Pantry Mill"): ("Fellbeck Roasters",),
     ("Pantry Mill", "Hearth & Table", "Brewhollow Roasters"): ("Fellbeck Roasters",),
     ("Clearbrook Household", "Soapwell"): ("Larchfield Home Care",),
     ("Hollowbrook Cellars", "Stonepine Estate"): ("Tamsworth Cellars",),
     COLD_DRINK_BRANDS: ("Brindlemere Drinks",),
+    BAKERY_GAP_BRANDS: ("Dunnock Bakehouse",),
+    SNACK_GAP_BRANDS: ("Thistlemoor Snacks",),
 }
 
 
@@ -536,7 +546,7 @@ FAMILIES: tuple[Family, ...] = (
             F("Pear Cider", "#d8d078", "", 4.0, (("cider_style", "Cider style", "Fruit"),)),
             F("Strawberry & Lime Cider", "#e87a7a", "", 4.0, (("cider_style", "Cider style", "Fruit"),)),
             F("Alcohol Free Cider", "#d8b04a", "", 0.0, (("cider_style", "Cider style", "Alcohol Free"),))),
-           ("Orchardgate Cider Co.", "Vine & Valley", "Freshfold"), 0.010, depth=True),
+           ("Orchardgate Cider Co.", "Verrow & Vale", "Freshfold"), 0.010, depth=True),
     Family("HCR", ("Beauty", "Skincare", "Creams", "Hand Creams"), "{line} Hand Cream for {flavor}", "Hand Cream",
            "moisturiser_jar", "Hand Cream", _A, "", 3.5, ("50ml", "100ml", "30ml"),
            (F("Dry Skin", "#f4efe6"), F("Cracked Skin", "#efe4d6"), F("Sensitive Skin", "#eef1ea"),
@@ -621,7 +631,7 @@ FAMILIES: tuple[Family, ...] = (
             F("Medium Perry", "#d8d27a", "", 5.0, (("cider_style", "Cider style", "Medium"),)),
             F("Sparkling Perry", "#e6e29a", "", 5.0, (("cider_style", "Cider style", "Sparkling"),)),
             F("Elderflower Perry", "#e8e4aa", "", 4.0, (("cider_style", "Cider style", "Fruit"),))),
-           ("Orchardgate Cider Co.", "Vine & Valley", "Freshfold"), 0.004, depth=True),
+           ("Orchardgate Cider Co.", "Verrow & Vale", "Freshfold"), 0.004, depth=True),
     Family("MED", _p("Beer, Wine & Spirits", "Mead"), "{line} {flavor}{abv}", "Mead", "bottle", "Mead", _A, "CD", 9.0,
            ("500ml", "750ml", "375ml"),
            (_s("Traditional Mead", "#d8a830", 12.5, "United Kingdom", "Traditional", "h"),
@@ -848,4 +858,6 @@ FAMILIES: tuple[Family, ...] = (
             _pepper("Yellow Peppers", "#f2d51c", "Spain", "Yellow"), _pepper("Yellow Bell Peppers", "#e8b422", "Netherlands", "Yellow"),
             _pepper("Mixed Peppers", "#d9822b", "Spain")),
            _FRESH, 0.0, item_g=160, axis="variety", depth=True, styles=42),
+    *BAKERY_CHILLED_FAMILIES,
+    *SNACK_GAP_FAMILIES,
 )  # fmt: skip
