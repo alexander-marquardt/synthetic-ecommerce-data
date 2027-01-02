@@ -100,7 +100,10 @@ def test_a_row_states_what_its_title_and_its_drawing_show() -> None:
         drawn = {"style": frame.lower(), "lens": coating.lower(), "sport": sport.lower()}
         assert dict(row.params) == drawn, row.code
         assert row.sizes == tuple((size, row.price) for size in ("S", "M", "L")), row.code
-        # The description names the workshop on the pairs rated for it, and on no other.
+        # A derived pair's text is rewritten only where it states a value in the value's own words.
+        for key in ("lens_coating", "frame_style", "racket_sport", "safety_rating"):
+            assert stated[key].lower() in row.description.lower(), (row.code, key)
+        # The description names the work rating on the pairs that hold it, and on no other.
         assert ("ANSI Z87.1" in row.description) == (
             stated["safety_rating"] == racket.SPORT_AND_WORK
         ), row.code

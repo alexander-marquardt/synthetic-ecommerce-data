@@ -25,6 +25,16 @@ PROTECTIVE_EYEWEAR = ("Eyewear", "Protective glasses")
 PROTECTIVE = ("Workshop & safety", "Safety", "Eye protection", "Protective glasses")
 WORK_STANDARD = "ANSI Z87.1"
 SHAPE = "racket_glasses"
+#: Words a description may use only on a pair with the attribute value they describe.
+CLAIMS = {
+    "darken": ("lens_coating", "Photochromic"),
+    "stays clear": ("lens_coating", "Anti-Fog"),
+    "vent": ("lens_coating", "Anti-Fog"),
+    "round to the side": ("frame_style", "Wraparound"),
+    "stay put": ("frame_style", "Strap"),
+    "workshop": ("safety_rating", "ASTM F803 and ANSI Z87.1"),
+    WORK_STANDARD.lower(): ("safety_rating", "ASTM F803 and ANSI Z87.1"),
+}
 
 
 def _paths(doc: dict) -> list[tuple[str, ...]]:
@@ -56,6 +66,27 @@ def test_squash_racquetball_and_pickleball_glasses_are_sold(racket: list[dict]) 
 def test_every_pair_states_its_sport_rating(racket: list[dict]) -> None:
     assert racket
     assert all(_rating(d).startswith("ASTM F803") for d in racket)
+
+
+def test_a_description_agrees_with_the_attributes_of_its_pair() -> None:
+    """A derived pair draws its own coating, frame style, sport and rating: its text follows."""
+    pairs = [r for r in ceiling_build().records if r["product_type"] == "Racket Sports Glasses"]
+    assert len(pairs) >= 50, len(pairs)
+    bad = []
+    for d in pairs:
+        text = d["description"].lower()
+        stated = {e["key"]: str(e["value"]) for e in d["attributes"]}
+        bad += [
+            f"{d['product_id']} leaves out {stated[key]}"
+            for key in ("lens_coating", "frame_style", "racket_sport", "safety_rating")
+            if stated[key].lower() not in text
+        ]
+        bad += [
+            f"{d['product_id']} says {words!r} but is {stated[key]}"
+            for words, (key, value) in CLAIMS.items()
+            if words in text and stated[key] != value
+        ]
+    assert bad == [], f"{len(bad)}, e.g. {bad[:5]}"
 
 
 def test_every_pair_is_filed_under_sports_eyewear_too(racket: list[dict]) -> None:
