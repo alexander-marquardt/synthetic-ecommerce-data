@@ -386,6 +386,10 @@ apart; the flavor band is not seen by the picture gate (`scale.picture_key`).
 The grocery styles are held to the honesty tests of the main catalog and to a
 picture-sharing cap (`GROCERY_PICTURE_SHARING`).
 
+Sleepsuits, bodysuits, puddlesuits, snowsuits, all-in-ones, baby blankets, nappy caddies and nursery
+storage are drawn lit and shaded and fill half the product area
+([baby-fill-1203](retail-prototype/baby-fill-1203.md)).
+
 The grocery styles are also the LAST templates of the main retail build
 (`scale.templates()`, so `scale.py`, `image_release.py --skus N` and the flat export
 carry them: Food & Drink at grocery depth in the one catalog, their drawings in the
