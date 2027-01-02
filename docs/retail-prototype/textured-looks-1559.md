@@ -91,6 +91,9 @@ follows the rib.
 
 Only Plant is drawn by `potted_tree`, so that shape is redrawn itself and needs no look.
 
+A Jumper (`sweatshirt`) has since been redrawn in a look of its own (gen#1193), so its pictures are no
+longer held to their earlier bytes ([textured-surfaces-1193](textured-surfaces-1193.md)).
+
 The smallest T-Shirt and the smallest potted tree are drawn at 86/90 of the largest
 (`textured_looks.BOTTOMS`, `size_ladder.BOTTOMS`), so no size falls under the floor. The smallest
 Sweatshirt is drawn at 86/90 too, and the smallest Socks at 88/90. A Foundation line's sizes
