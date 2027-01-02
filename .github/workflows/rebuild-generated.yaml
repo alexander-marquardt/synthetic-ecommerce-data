@@ -1,0 +1,89 @@
+name: Rebuild generated files
+
+# Rebuilds the generated files (GENERATED in scripts/merge_pr/config.sh) of a side branch on a
+# synth-ci runner and adds the result to that branch as one commit (#1576). v3 pushes a generator
+# job's tree to `wip/rebuild-<job id>`, dispatches this at main and takes the commit from there:
+# docs/merge-pr.md, "The rebuild on a CI runner".
+#
+# The rebuild runs the branch's code, so its job can only read. The job that can write takes the
+# files as an artifact and runs main's scripts/rebuild_commit.py alone, never the branch's code.
+
+run-name: "Rebuild generated files: ${{ inputs.job }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "The side branch to rebuild and commit to: wip/rebuild-<job id>, no other"
+        required: true
+      job:
+        description: "The v3 job id, shown in the run's name"
+        required: true
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ${{ vars.SYNTH_CI_SELF_HOSTED == 'true' && fromJSON('["self-hosted","synth-ci"]') || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.tip.outputs.sha }}
+    steps:
+      - name: Only a wip/rebuild- branch, dispatched at main
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::dispatch this at main, not $GITHUB_REF"; exit 1; }
+          [[ "$BRANCH" =~ ^wip/rebuild-[A-Za-z0-9_-]+$ ]] || { echo "::error::the branch is not wip/rebuild-<job id>"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          path: main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/${{ inputs.branch }}
+          path: tree
+          persist-credentials: false
+      - name: The commit the rebuild is of
+        id: tip
+        run: echo "sha=$(git -C tree rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          # A cache saved here is main's, and the branch's code could have written to it.
+          enable-cache: false
+      # The commands of rebuild_generated in scripts/merge_pr/tree.sh, in its order.
+      - run: uv run --locked ecom-generate build --out golden-catalog
+        working-directory: tree
+      - run: uv run --locked python -m synthetic_ecommerce_data.domains.industrial.measured_builds
+        working-directory: tree
+      - run: uv run --locked python scripts/measure_pins.py
+        working-directory: tree
+      - name: Collect the generated files; any other change fails
+        run: python3 main/scripts/rebuild_commit.py collect tree rebuilt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rebuilt
+          path: rebuilt
+          if-no-files-found: error
+          retention-days: 1
+
+  commit:
+    needs: rebuild
+    # Hosted: the token that can write never reaches the runner the branch's code ran on.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rebuilt
+          path: rebuilt
+      - name: One commit on the branch, unless it moved
+        env:
+          BRANCH: ${{ inputs.branch }}
+          SHA: ${{ needs.rebuild.outputs.sha }}
+        run: python3 scripts/rebuild_commit.py commit rebuilt "$BRANCH" "$SHA"
