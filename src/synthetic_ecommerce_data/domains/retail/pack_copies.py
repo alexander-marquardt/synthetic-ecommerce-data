@@ -143,6 +143,7 @@ SELF_DRAWN_SHAPES = frozenset(
         "hanger",
         "hangers",
         "produce_pile",
+        "protein_bar",
         "side_table",
         "soft_drink",
         "yogurt",
