@@ -1,0 +1,20 @@
+{
+  "source": "elastic/prism",
+  "commit": "f242caf6aeb2aefbd33ee4a4c3aa4528c2604767",
+  "sha256": {
+    "pr-quality/.github/scripts/check_closing_keywords.py": "e060f56d640cae99f81dd30539a8b82510cfd469403d808998d48a6c9c743b3d",
+    "pr-quality/.github/scripts/check_could_break.py": "8392ced4d858fd35abcb15e4df080aa289e6c364a1be535e64f2a572b8638aba",
+    "pr-quality/.github/scripts/check_dependency_allowlist.py": "e31c849991d35a7a8ec94d1b19a739e7112fef719de820357ff6401d87248c56",
+    "pr-quality/.github/scripts/check_dependency_lines.py": "46e3e495176033d6f79c67d3b988e9d7ef1d75581549902461d020db46168f49",
+    "pr-quality/.github/scripts/check_docs_impact.py": "ab6f117d1b09de26d5f64c6808a6468b80ab6a057f975301ea453585be77c54a",
+    "pr-quality/.github/scripts/check_pr_body_length.py": "64d276351ca44c412a7e737902ced0c081d5b32a36147062ee1cce7a89fd148a",
+    "pr-quality/.github/scripts/check_review_verdict.py": "4b7254fab6f1f09e378d17df3741dbebe2e31acdb57f5f7f2b31b46c0d4e9d56",
+    "pr-quality/.github/scripts/ci_commit_range.sh": "fe023a2202e73b223b834f432f2f33f5184c432b8336934b25bfe2c562e82000",
+    "pr-quality/.github/scripts/pr_quality.py": "c593b7724f7ddf301aa1d89c0946a06ebf0d2e3705650faa8d03366e226cf58c",
+    "pr-quality/.github/scripts/retry.sh": "5c69d8c2215776710b2e08e0a11488ef950625f3a67ffaf147d86292bdd4e1bf",
+    "pr-quality/contributing/dependencies.md": "51c0f124da661279e9d7b9635665b8d4c85170b465846163f83de9cfd48282be",
+    "pr-quality/scripts/dockerfile_lines.py": "ae8f205b731b4f2f65f383f3cb7652d10d683f4be334e941780de1af93bb0473",
+    "pr-quality/verify_pin.py": "7d798bfce179842f7858f7a219a28a8208f66c6ca3139bd0f8b770f26c46e88d",
+    "workflows/pr-quality.yaml": "fd3d0ecae5f7a7bf025e68c4032a66113b1b62aabc7d205564b9679cd4da39e5"
+  }
+}

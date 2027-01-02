@@ -7,6 +7,7 @@ this file does not hold it.
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
@@ -21,6 +22,10 @@ from file_size_gate import pinned_files  # noqa: E402  (the path is set up just 
 #: Core's vendored gate is a byte-for-byte copy (vendor/prism/PIN.txt), so a
 #: word in it is respelt in core, never here; each path is exempt by name.
 VENDORED = {f"vendor/prism/{path}" for path in pinned_files()}
+#: The PR-quality checks are a pinned copy of core's too (#1440); their pin
+#: names each file relative to .github/.
+PR_QUALITY_PIN = ROOT / ".github" / "pr-quality" / "PIN.json"
+VENDORED |= {f".github/{path}" for path in json.loads(PR_QUALITY_PIN.read_text())["sha256"]}
 
 
 def test_no_tracked_file_spells_color_the_british_way() -> None:
