@@ -25,7 +25,8 @@ sun_shade             a windshield shade: an accordion of        style (accordio
 ====================  =========================================  ================================
 
 A drawing never prints a vehicle size or a set size: a style's SKUs share one image. Every param
-is a string with a default, so each shape also draws bare.
+is a string with a default, so each shape also draws bare. A Floor Mat and a Trunk Liner are drawn
+by :mod:`kit_car_mats` instead, where a set shows each of its mats (gen#1206).
 """
 
 # ruff: noqa: E501 -- SVG path literals read better whole than wrapped (prototype only).

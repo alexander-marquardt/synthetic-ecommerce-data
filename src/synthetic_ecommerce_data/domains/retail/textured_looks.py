@@ -15,10 +15,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import light_figure_looks, pair_looks, pouch_looks
+from synthetic_ecommerce_data.domains.retail import (
+    light_figure_looks,
+    mat_gift_looks,
+    pair_looks,
+    pouch_looks,
+)
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
+    **mat_gift_looks.LOOKS,
     **pair_looks.LOOKS,
     ("T-Shirt", "tshirt"): "jersey",
     ("Cake", "cake"): "iced",
@@ -138,6 +144,7 @@ def tables() -> tuple[dict[str, Any], ...]:
     )
 
     return (
+        *mat_gift_looks.tables(),
         *pair_looks.tables(),
         kit_textured.DRAWINGS,
         kit_textured_bedding.DRAWINGS,
