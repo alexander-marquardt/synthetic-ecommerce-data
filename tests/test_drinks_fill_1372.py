@@ -169,7 +169,6 @@ KEPT = {
         "bottle",
     ): "791762a79efb459bdd73b758ac2813d1b1cc5f4dff05205f49be2bc9fb28bbf5",
     ("Olive Oil", "tin"): "bacd9f92119c2131f18604e730ebb4fbd0bf988a12e013b5f9b7c864b2910455",
-    ("Sauce", "jar"): "6ac76eee755d59220647e6b127eebb48e4f101431d7189c90224986c1cdbeae5",
     ("Shower Gel", "bottle"): "77c48023a574bf6fe8251c5ea2140e71ef417435db93e20b1cf83c316bcb948c",
     ("Surface Spray", "bottle"): "f999401d5e7f4cce70a0a4f2db41b3fab7a9ee0d754a3285621fc40d046cf46a",
 }

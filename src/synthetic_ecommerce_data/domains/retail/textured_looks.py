@@ -15,7 +15,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import light_figure_looks, pair_looks, pouch_looks
+from synthetic_ecommerce_data.domains.retail import (
+    food_jar_looks,
+    light_figure_looks,
+    pair_looks,
+    pouch_looks,
+)
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -93,17 +98,18 @@ PACK_BOTTOMS = {
     "vinegar": 0.96,
     "vodka": 0.92,
     "whisky": 0.92,
-}
+} | food_jar_looks.PACK_BOTTOMS
 
 
 def look(rec: dict) -> str | None:
     """The textured look ``rec`` is drawn with, if its category has one. A pouch's is its own
     product's (:mod:`pouch_looks`), and so is a night light's, a toy figure's or a toy vehicle's
-    (:mod:`light_figure_looks`)."""
+    (:mod:`light_figure_looks`). So is a food jar's (:mod:`food_jar_looks`)."""
     shape = rec.get("drawing", {}).get("shape", "")
     if shape == "pouch":
         return pouch_looks.look(rec)
-    return LOOKS.get((rec.get("product_type", ""), shape)) or light_figure_looks.look(rec)
+    own = LOOKS.get((rec.get("product_type", ""), shape)) or light_figure_looks.look(rec)
+    return own or (food_jar_looks.look(rec) if shape == "jar" else None)
 
 
 def params(rec: dict) -> dict[str, str]:
@@ -129,6 +135,7 @@ def tables() -> tuple[dict[str, Any], ...]:
     alike, or the later one draws both (``test_no_two_kits_name_a_look_alike``)."""
     # deferred: these draw with the kit, which imports this module
     from synthetic_ecommerce_data.domains.retail import (
+        kit_food_jars,
         kit_spirits_oils,
         kit_textured,
         kit_textured_bedding,
@@ -146,6 +153,7 @@ def tables() -> tuple[dict[str, Any], ...]:
         kit_textured_shoes.DRAWINGS,
         kit_spirits_oils.DRAWINGS,
         *light_figure_looks.tables(),
+        kit_food_jars.DRAWINGS,
         *pouch_looks.tables(),
     )
 

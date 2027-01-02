@@ -8,11 +8,17 @@ image with its colors and words taken out is the picture a line owns.
 from __future__ import annotations
 
 import copy
+import hashlib
 import re
+import sys
+from pathlib import Path
 
 import pytest
 
-from synthetic_ecommerce_data.domains.retail import (
+sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+import picture_fill_1129 as pf  # noqa: E402
+
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
     export,
     image_release,
     kit,
@@ -20,11 +26,13 @@ from synthetic_ecommerce_data.domains.retail import (
     kit_packs,
     lipstick_looks,
     pack_looks,
+    pack_scale,
     scale,
     shades,
     sheet_extent,
+    textured_looks,
 )
-from synthetic_ecommerce_data.domains.retail.line_grammar_families.beauty import LEADS
+from synthetic_ecommerce_data.domains.retail.line_grammar_families.beauty import LEADS  # noqa: E402
 
 TEMPLATES = {
     "Foundation": "BEA-FNDFTH",
@@ -220,3 +228,157 @@ def test_a_jar_of_either_shape_draws_a_jar_under_a_lid() -> None:
     for shape in ("jar", "moisturiser_jar"):
         assert kit_packs.FAMILIES[shape].forms is kit_packs.JARS
         assert kit_packs.FAMILIES[shape].tops is kit_packs.LIDS
+
+
+# THE FOOD JARS OF #1196. Eight food types share the ``jar`` shape, and each product is drawn in
+# the jar it is sold in. The other types of the shape keep the bytes they had until their own slice
+# of #1196 redraws them and takes its line out of KEPT. The parts of a jar are held by
+# tests/test_round_labels_737.py.
+
+#: A food type sold in a jar -> the SKUs its built templates hold at least.
+FOODS = {
+    "Jam": 180, "Honey": 85, "Chutney": 4, "Spread": 170, "Butter & Spreads": 2, "Pickle": 8,
+    "Sauce": 3, "World Food": 170,
+}  # fmt: skip
+#: Another type of the shape -> the digest of its pictures, in the build's order.
+KEPT = {
+    "Air Freshener": "600c80cf6a45ca74b45a39ae602e8291a8dc86a7ab37aa11067a5c106e64b6e7",
+    "Baby Food": "da79f7c730b496a22a18bc8df49a46f472657c05bccf9ba50c0f8d5a0a23cea4",
+    "Bath Salts": "d6321d79735714c5a1eb662726523c69261892eace070a0b173950c5915c273b",
+    "Coffee": "bc1588d2c26477ef123e3bccd1180c146423b1bb42e1ebdc7e92ac5ba73cdd9d",
+    "Scented Candle": "f9cce235ffc27bc963c30c824d62ff249d9681120835d10590e4fbc9f6ace369",
+    "Seasoning": "05e3b69f2245bf0ca925dd49945f84b21d0ab8efaf3db0701e3faee107aa95ba",
+    "Storage Jar": "5b1b4c17b93838c5d8c42342d2c29283cb5477abc91750b29dc2cc0f2092c7ed",
+}
+#: A product -> what its jar holds, which is not what the type's other products hold.
+HELD = {
+    "Blackcurrant Jam Gift Jar": "gift blackcurrant jam",
+    "Seedless Raspberries Jam, 340g": "seedless jam",
+    "Blood Orange Marmalade, 340g": "thin cut marmalade",
+    "Clear Blossom Honey": "clear honey",
+    "Apple and Ale Chutney Gift Jar": "gift apple chutney",
+    "Houmous with Roasted Carrots": "houmous pot",
+    "Olive Oil Spread": "spread tub",
+    "Preserved Lemons, 350g": "preserved lemons",
+    "Caramelised Onions Chutney, 290g": "onion pickle",
+    "Pickled Onions in Malt Vinegar": "pickled onions",
+    "Sweet Gherkin Pickle": "gherkins",
+    "Red Wine Gravy Granules, 170g": "gravy granules",
+    "Pesto with Olive Oil": "pesto",
+    "Roasted Tomatoes Pasta Sauce": "pasta sauce",
+}
+
+
+def _jars(kind: str) -> list[dict]:
+    found = [
+        r
+        for r in RECORDS.values()
+        if (r["product_type"], r["drawing"]["shape"]) == (kind, "jar") and r["skus"]
+    ]
+    assert found, f"no built template is a {kind} in a jar"
+    return found
+
+
+@pytest.mark.parametrize("kind", FOODS)
+def test_every_food_jar_is_textured_fills_half_the_area_and_stays_on_the_sheet(kind: str) -> None:
+    short: list[tuple[str, object]] = []
+    checked = 0
+    for rec in _jars(kind):
+        assert rec["skus"], f"{rec['title']} holds no SKU"
+        for sku in rec["skus"]:
+            svg = image_release.render(rec, sku, styled=False)
+            got = pf.measure(svg, pf.TURN_AREA)
+            checked += 1
+            if got.cover < 0.50 or not got.highlight or not got.shadow or got.flat:
+                short.append((sku["sku"], got))
+            for sheet in (svg, image_release.render(rec, sku, styled=True)):
+                past = sheet_extent.overrun(sheet)
+                if past:
+                    short.append((sku["sku"], past))
+    assert checked >= FOODS[kind], (kind, checked)
+    assert short == [], f"{len(short)} of {checked} {kind} SKUs: {short[:3]}"
+
+
+@pytest.mark.parametrize("kind", KEPT)
+def test_another_type_sold_in_a_jar_keeps_its_pictures(kind: str) -> None:
+    digest = hashlib.sha256()
+    for rec in _jars(kind):
+        for sku in rec["skus"]:
+            digest.update(image_release.render(rec, sku, styled=False))
+    assert digest.hexdigest() == KEPT[kind]
+
+
+def test_no_two_foods_share_a_drawing() -> None:
+    drawn: dict[str, set[str]] = {}
+    for kind in FOODS:
+        for rec in _jars(kind):
+            look = textured_looks.look(rec) or "the flat jar"
+            svg = kit.render(
+                "jar", FILL, "Word", params={"look": look} if "flat" not in look else {}
+            )
+            drawn.setdefault(svg, set()).add(f"{kind}: {look}")
+    assert [names for names in drawn.values() if len(names) > 1] == []
+    assert len(drawn) >= 30
+
+
+@pytest.mark.parametrize("title", HELD)
+def test_a_product_is_drawn_as_what_its_own_title_says(title: str) -> None:
+    rec = next(r for r in RECORDS.values() if r["title"] == title)
+    assert textured_looks.look(rec) == HELD[title]
+
+
+#: A type, and the food a derived style's title can name in place of its template's -> its look.
+SWAPPED = {
+    ("Jam", "Raspberry Jam Gift Jar"): "gift raspberry jam",
+    ("Jam", "Strawberry Jam Gift Jar"): "gift strawberry jam",
+    ("Jam", "Apricot Jam Gift Jar"): "gift apricot jam",
+    ("Jam", "Damson Jam Gift Jar"): "gift damson jam",
+    ("Jam", "Blackcurrant Preserve, Farmhouse Recipe"): "blackcurrant jam",
+    ("Jam", "Raspberry Reduced Sugar Jam"): "raspberry jam",
+    ("Chutney", "Mango Chutney Gift Jar"): "gift mango chutney",
+    ("Chutney", "Caramelised Onion Chutney Gift Jar"): "gift onion chutney",
+    ("Chutney", "Spiced Tomato Chutney Gift Jar"): "gift tomato chutney",
+    ("Chutney", "Apple and Ale Chutney, Large Jar"): "apple chutney",
+    ("Chutney", "Spiced Tomato Chutney with Nigella Seeds"): "tomato chutney",
+    ("Chutney", "Chutney with Nigella Seeds"): "mango chutney",
+}
+
+
+@pytest.mark.parametrize("kind, words", SWAPPED)
+def test_a_derived_style_is_drawn_with_the_food_its_title_names(kind: str, words: str) -> None:
+    rec = _jars(kind)[0] | {"title": f"Pantry Mill Finest Small Batch {words}"}
+    look = textured_looks.look(rec)
+    assert look == SWAPPED[kind, words]
+    svg = image_release.render(rec, rec["skus"][0], styled=False)
+    got = pf.measure(svg, pf.TURN_AREA)
+    assert got.cover >= 0.50 and not got.flat and not sheet_extent.overrun(svg), (look, got)
+
+
+@pytest.mark.parametrize("kind", FOODS)
+def test_a_food_jar_shows_its_color_its_lid_and_its_label(kind: str) -> None:
+    for rec in _jars(kind):
+        drawing = rec["drawing"]
+        svg = image_release.render(rec, rec["skus"][0], styled=False).decode()
+        assert "url(#jar-light)" in svg, rec["title"]
+        assert f'fill="{drawing["base"]}"' in svg, rec["title"]
+        # the two chilled tubs have no lid of the accent: one is clear, the other its spread's color
+        if kind != "Butter & Spreads":
+            assert drawing["accent"] in svg, rec["title"]
+        label = drawing.get("label")
+        assert not label or f">{label}</text>" in svg, rec["title"]
+
+
+@pytest.mark.parametrize("kind", ["Jam", "Honey", "Spread", "World Food"])
+def test_each_size_of_a_food_jar_has_a_scale_of_its_own(kind: str) -> None:
+    ladders = 0
+    for rec in _jars(kind):
+        scales = {
+            sku["net_weight_g"]: pack_scale.factor(rec, sku) or 1.0
+            for sku in rec["skus"]
+            if "net_weight_g" in sku
+        }
+        drawn = [scales[g] for g in sorted(scales)]
+        assert drawn == sorted(set(drawn)), rec["title"]
+        assert min(drawn, default=1.0) >= 0.92, rec["title"]
+        ladders += len(drawn) > 1
+    assert ladders >= 40, kind
