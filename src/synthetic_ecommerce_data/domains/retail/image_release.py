@@ -31,6 +31,9 @@ release side by side.
 - THE GUARD. The release is refused, and nothing written, unless every SKU of
   both halves names exactly one member, no member is named twice, and every
   member is named (:func:`..core.bundle.sku_file_problems`).
+- MEMORY (gen#1575). Each drawing is written to its SKUs' files as it is rendered and then
+  dropped, and the archive is packed from those files, so the command holds the records and no
+  drawing of the retail half.
 - THE PIN is the content digest (:func:`..core.bundle.files_digest`), printed
   and written beside the archive as ``<archive>.content-sha256`` with the file
   count; the archive's own sha256 goes in ``<archive>.sha256``. The archive is
@@ -57,11 +60,13 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import os
 import sys
 from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
+from itertools import chain
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -121,13 +126,11 @@ def drawing_rows(recs: list[dict]) -> list[dict]:
 def write_drawings(rows: list[dict], path: Path) -> None:
     """Write ``rows`` to ``path`` as gzipped JSON lines, sorted by ``image_url``, with no
     timestamp in the gzip header: the same rows write the same bytes."""
-    lines = [
-        json.dumps(row, sort_keys=True, ensure_ascii=False)
-        for row in sorted(rows, key=lambda row: row["image_url"])
-    ]
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as gz:
-        gz.write("".join(f"{line}\n" for line in lines).encode("utf-8"))
+        for row in sorted(rows, key=lambda row: row["image_url"]):
+            line = json.dumps(row, sort_keys=True, ensure_ascii=False)
+            gz.write(f"{line}\n".encode())
 
 
 def read_drawings(path: Path) -> list[dict]:
@@ -147,19 +150,16 @@ def drawing_for(path: Path, key: str) -> list[dict]:
     ]
 
 
-def image_files(recs: list[dict] | None = None, jobs: int = 1) -> list[tuple[str, bytes]]:
-    """``(member path, svg bytes)`` for every SKU's own image file, sorted.
+def image_members(recs: list[dict]) -> tuple[list[_Task], dict[str, list[str]]]:
+    """What to render, and the member paths each ``drawing_id`` is written to: one per SKU.
 
-    Each drawing is rendered once, from its first SKU, and written to the file
-    of every SKU that draws it. Raises ``ValueError`` when a ``drawing_id`` names
-    two different colorway drawings: the id would then show one color's image
-    on another color's SKU. ``jobs`` above 1 renders in a pool of that many
-    worker processes (gen#1375); the files are the same bytes either way.
+    Each drawing is rendered once, from its first SKU. Raises ``ValueError`` when a
+    ``drawing_id`` names two different colorway drawings: the id would then show one color's
+    image on another color's SKU.
     """
-    recs = records() if recs is None else recs
     drawings: dict[str, dict] = {}
     firsts: dict[int, list[int]] = {}
-    keyed: list[tuple[str, str]] = []
+    members: dict[str, list[str]] = {}
     for at, rec in enumerate(recs):
         for index, sku in enumerate(rec["skus"]):
             key = export.drawing_id(rec, sku)
@@ -169,10 +169,27 @@ def image_files(recs: list[dict] | None = None, jobs: int = 1) -> list[tuple[str
                 firsts.setdefault(at, []).append(index)
             elif drawings[key] != drawing:
                 raise ValueError(f"{key} names 2 different drawings ({sku['sku']})")
-            keyed.append((member_path(export.image_id(rec, sku)), key))
-    tasks = [(recs[at], indexes) for at, indexes in firsts.items()]
-    svgs = dict(row for rows in _render_all(tasks, jobs) for row in rows)
-    return sorted((path, svgs[key]) for path, key in keyed)
+            members.setdefault(key, []).append(member_path(export.image_id(rec, sku)))
+    return [(recs[at], indexes) for at, indexes in firsts.items()], members
+
+
+def rendered(
+    tasks: list[_Task], members: dict[str, list[str]], jobs: int
+) -> Iterator[tuple[str, bytes]]:
+    """``(member path, svg bytes)`` of :func:`image_members`'s files, drawing by drawing."""
+    for rows in _render_all(tasks, jobs):
+        for key, svg in rows:
+            for path in members[key]:
+                yield path, svg
+
+
+def image_files(recs: list[dict] | None = None, jobs: int = 1) -> list[tuple[str, bytes]]:
+    """``(member path, svg bytes)`` for every SKU's own image file, sorted.
+
+    ``jobs`` above 1 renders in a pool of that many worker processes (gen#1375); the files are
+    the same bytes either way. The list holds every drawing: :func:`main` does not build it.
+    """
+    return sorted(rendered(*image_members(records() if recs is None else recs), jobs))
 
 
 #: One pool task: a record and the indexes of the SKUs that draw its drawings first.
@@ -257,37 +274,54 @@ def main(argv: list[str] | None = None) -> int:
             print(f"no image row names {args.lookup!r}", file=sys.stderr)
         return 0 if found else 1
     recs = records(args.skus)
-    files = image_files(recs, args.jobs)
+    tasks, members = image_members(recs)
     skus = sku_urls(recs)
-    drawings = drawing_rows(recs)
+    drawn: list[tuple[str, bytes]] = []
     try:
         if args.industrial_catalog is not None:
             drawn, named = industrial(args.industrial_catalog)
-            files, skus = sorted(files + drawn), skus + named
-            drawings += bundle.drawing_rows(args.industrial_catalog)
+            skus += named
     except bundle.BundleMismatchError as exc:
         print(f"image release REFUSED: {exc}", file=sys.stderr)
         return 1
-    problems = bundle.sku_file_problems(skus, [path for path, _ in files])
+    planned = [path for paths in members.values() for path in paths]
+    problems = bundle.sku_file_problems(skus, planned + [path for path, _ in drawn])
     if problems:
         print(f"image release REFUSED: {'; '.join(problems)}", file=sys.stderr)
         return 1
-    bundle.write_files(files, args.out, root=export.IMAGE_ROOT)
-    total = sum(len(data) for _, data in files)
-    print(f"{args.out}  {len(files)} files for {len(skus)} SKUs, {total:,} bytes")
-    write_drawings(drawings, args.out / DRAWINGS_FILE)
-    print(f"{args.out / DRAWINGS_FILE}  {len(drawings)} drawing rows, one per image")
-    content = bundle.files_digest(files)
-    print(f"content digest (pin this) {content}  over {len(files)} files")
+    written: list[tuple[str, str]] = []  # each file's path and sha256
+    total = 0
+
+    def noted() -> Iterator[tuple[str, bytes]]:
+        nonlocal total
+        for path, data in chain(drawn, rendered(tasks, members, args.jobs)):
+            written.append((path, hashlib.sha256(data).hexdigest()))
+            total += len(data)
+            yield path, data
+
+    bundle.write_files(noted(), args.out, root=export.IMAGE_ROOT)
+    drawn.clear()
+    print(f"{args.out}  {len(written)} files for {len(skus)} SKUs, {total:,} bytes")
+    rows = drawing_rows(recs)
+    if args.industrial_catalog is not None:
+        rows += bundle.drawing_rows(args.industrial_catalog)
+    write_drawings(rows, args.out / DRAWINGS_FILE)
+    print(f"{args.out / DRAWINGS_FILE}  {len(rows)} drawing rows, one per image")
     if args.archive is not None:
-        digest = bundle.write_archive(files, args.archive)
+        write_drawings(rows, args.archive.with_name(DRAWINGS_FILE))
+    rows.clear()
+    content = bundle.content_digest(written)
+    print(f"content digest (pin this) {content}  over {len(written)} files")
+    if args.archive is not None:
+        digest = bundle.write_archive(
+            [(path, args.out / path) for path, _ in written], args.archive
+        )
         args.archive.with_name(args.archive.name + ".sha256").write_text(
             f"{digest}  {args.archive.name}\n", encoding="utf-8"
         )
         args.archive.with_name(args.archive.name + ".content-sha256").write_text(
-            f"{content}  {len(files)}\n", encoding="utf-8"
+            f"{content}  {len(written)}\n", encoding="utf-8"
         )
-        write_drawings(drawings, args.archive.with_name(DRAWINGS_FILE))
         print(f"{args.archive}  {args.archive.stat().st_size:,} bytes  archive sha256 {digest}")
     return 0
 
