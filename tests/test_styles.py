@@ -69,6 +69,6 @@ def test_option_lists_are_the_sku_set() -> None:
         assert d.get("size_options", {}) == sizes, d["product_id"]
         sized += bool(sizes)
         assert d["price"] == min(s["price"] for s in skus), d["product_id"]
-    # 66 before the print range (gen#125), plus its 64 sized garments (tees,
-    # sweatshirts, pyjamas, tea dresses).
-    assert sized == 130
+    # 66 before the print range (gen#125), plus its 72 sized garments (tees,
+    # sweatshirts, pyjamas, tea dresses, girls' dresses).
+    assert sized == 138
