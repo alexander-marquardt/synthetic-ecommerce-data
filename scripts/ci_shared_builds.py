@@ -26,12 +26,13 @@ would have before #539: with no cache in its environment it builds what it reads
 
 ``--wait`` polls the run's artifacts with the job's token (stdlib only, ``actions: read``). It
 fails on a leg that ended without success and after ``DEADLINE_S``, so a shard never runs its
-readers without the builds. An artifact is listed while its leg still finalizes the upload, and
-its archive answers 404 until then: that 404 is polled again, not a red shard (#1350). So is
-any transient answer (``TRANSIENT_HTTP``, a 5xx, a timeout, a lost connection) from any of its
-requests, the listings, the redirect or the download (#1349): one blip is not a red shard whose
-tests all passed. The archive URL answers with a redirect to storage that must be fetched without
-the token, so the redirect is followed by hand.
+readers without the builds. The time a leg is queued for a runner does not count (#1599), and
+``WHOLE_WAIT_S`` bounds the wait whatever the legs do. An artifact is listed while its leg still
+finalizes the upload, and its archive answers 404 until then: that 404 is polled again, not a
+red shard (#1350). So is any transient answer (``TRANSIENT_HTTP``, a 5xx, a timeout, a lost
+connection) from any of its requests, the listings, the redirect or the download (#1349): one
+blip is not a red shard whose tests all passed. The archive URL answers with a redirect to
+storage that must be fetched without the token, so the redirect is followed by hand.
 """
 
 from __future__ import annotations
@@ -71,11 +72,23 @@ LEGS = {
     "hundred-k-builds": "ceiling-catalogue (hundred_k)",
 }
 
-#: Seconds ``--wait`` waits for both artifacts: the ceiling leg's build step took 181 s, the
-#: whole job about 3.8 min; past this the leg is stuck, and the shard is better red than idle.
+#: Seconds ``--wait`` waits for an artifact: the ceiling leg's build step took 181 s, the whole
+#: job about 3.8 min; past this the leg is stuck, and the shard is better red than idle. They
+#: count from the last poll that saw the leg ``QUEUED``, or from the start if none did (#1599).
 DEADLINE_S = 900.0
+#: Seconds the whole wait may last, queued legs included. The ``tests`` job is killed at its
+#: ``timeout-minutes: 25`` (1500 s) with no line that says why, so the wait ends while the files
+#: that read a build can still run: a shard asks up to 17 s in, and those files took up to 365 s
+#: (34 shards of three green runs, 2027-01-02), which leaves 38 s for the uploads.
+WHOLE_WAIT_S = 1080.0
+#: The status GitHub gives a job that waits for a runner. Any other, a leg the run does not list
+#: and a listing that failed are not proof of a queue, so that time counts.
+QUEUED = "queued"
 #: Seconds between two polls of the run's artifacts.
 POLL_S = 10.0
+#: Seconds between two polls while every leg still waited for is queued: the token's 1,000
+#: requests an hour are the whole repository's, and a leg that starts takes over two minutes.
+QUEUED_POLL_S = 30.0
 #: The HTTP answers below 500 that mean "not yet", asked again on the next poll: a listed
 #: artifact's archive answers 404 while its upload finalizes (#1350); 408 and 429 ask the client
 #: to come back. Every 5xx is transient too; any other 4xx (a 401 or 403 token) is red at once.
@@ -235,16 +248,21 @@ def wait(
     http: Http,
     *,
     deadline_s: float = DEADLINE_S,
+    whole_wait_s: float = WHOLE_WAIT_S,
     poll_s: float = POLL_S,
+    queued_poll_s: float = QUEUED_POLL_S,
     clock: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], None] = time.sleep,
     say: Callable[[str], None] = print,
 ) -> int:
     """Download each build once its artifact is listed; 0, or 1 with the reason said. A transient
     answer from any request is said and asked again on the next poll, until the deadline; any
-    other error escapes (``main`` says it, exit 1)."""
+    other error escapes (``main`` says it, exit 1). A build's ``deadline_s`` starts again at each
+    poll that sees its leg queued; ``whole_wait_s`` counts from the start of the wait."""
     started = clock()
     pending = list(builds)
+    counts_from = {b.job: started for b in builds}
+    queued: set[str] = set()  # the legs the latest job listing, if it answered, says are queued
     traced = _Traced(http)
     legs: dict[str, tuple[str, str]] = {}
     last = ""  # the request that failed last, its error and when, for the deadline line
@@ -261,6 +279,8 @@ def wait(
 
     while pending:
         for build in list(pending):
+            if build.job in queued:
+                continue  # a leg with no runner has uploaded nothing: save the request
             try:
                 artifact = _newest_artifact(traced, env, build.artifact)
                 if artifact is None:
@@ -278,7 +298,9 @@ def wait(
             return 0
         try:
             legs = _legs(traced, env, {b.job for b in pending})
+            queued = {name for name, (state, _) in legs.items() if state == QUEUED}
         except (OSError, HTTPException) as error:
+            queued = set()
             again("the run's jobs", error)  # the legs this shard saw last poll stand
         red = [
             f"{name}: {end}"
@@ -292,18 +314,28 @@ def wait(
                 "the shard's tests that read it cannot run"
             )
             return 1
-        if clock() - started >= deadline_s:
+        now = clock()
+        counts_from.update(dict.fromkeys(queued, now))
+        late = any(now - counts_from[b.job] >= deadline_s for b in pending)
+        left = started + whole_wait_s - now
+        if late or left <= 0:
             names = ", ".join(b.artifact for b in pending)
             where = "; ".join(f"{name}: {state}" for name, (state, _) in sorted(legs.items()))
             # A request that kept failing is likelier the cause than a stuck leg: name it (#1349)
             failed = f"; last failed: {last}" if last else ""
+            limit = (
+                f"the {deadline_s:.0f} s limit of a leg that is not queued"
+                if late
+                else f"the {whole_wait_s:.0f} s limit of the whole wait"
+            )
             say(
-                f"ci_shared_builds: {names} not uploaded {deadline_s:.0f} s after this shard asked "
-                f"({where or 'no such leg in the run'}{failed}): the leg is queued, stuck or its "
-                "upload failed"
+                f"ci_shared_builds: {names} not uploaded {now - started:.0f} s after this shard "
+                f"asked ({where or 'no such leg in the run'}{failed}), past {limit}: the leg is "
+                "queued, stuck or its upload failed"
             )
             return 1
-        sleep(poll_s)
+        idle = all(b.job in queued for b in pending)
+        sleep(min(queued_poll_s if idle else poll_s, left))
     return 0
 
 

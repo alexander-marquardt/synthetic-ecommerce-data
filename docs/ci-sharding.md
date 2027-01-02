@@ -845,7 +845,8 @@ runs two pytest sessions:
    `Content-Length` is asked again, not opened as a broken zip. Run 47822504152's `tests (2)` lost
    its 2147 passed tests to one 404 so. Each such answer is said with its URL and asked again on the next poll; a
    401, 403 or other 4xx is red at once. The wait is red when a leg ended without success, or
-   after 900 s, and its line names each leg's state and, when a request failed, the URL that
+   900 s after the wait began, and the time a leg is queued for a runner does not count (#1599, "A queued
+   build does not use up a shard's wait" below). Its line names each leg's state and, when a request failed, the URL that
    failed last with its last error (`last failed: <url> answered 503, ...`). Then the files that read a build
    (`--reads`) run with `RETAIL_FIGURES_CACHE` and `SHARED_BUILDS_DIR` set, as before. A red wait
    is a red step, and those files do not run.
@@ -863,6 +864,24 @@ request), the step run and the workflow's shape.
 The `ceiling-catalogue` legs are queued when the run starts, the shards only once `test-plan` has
 ended, so on full self-hosted slots the legs are ahead of the shards. Done-when 2 is measured on
 the push runs after this merges.
+
+### A queued build does not use up a shard's wait (#1599)
+
+On run 52910178174 the `hundred_k` leg waited 13 min 56 s for a runner. `tests (2)` gave up 900 s
+after it asked, with its 1,515 other tests passed and the build two minutes in, and the cancel on
+red ended the run. Now a leg's 900 s (`DEADLINE_S`) count from the last poll that saw it `queued`.
+A listing that fails, leaves the leg out or gives another status is no proof of a queue, so that
+time counts and a broken API ends the wait as before.
+
+The whole wait ends at 1,080 s (`WHOLE_WAIT_S`), queued or not, and not at the job's 25 minutes:
+there the shard is killed with no line that says why. Over the 34 shards with tests to run of runs
+53217946527, 53217975927 and 53218039259 (2027-01-01 and 02), the wait began 7 to 17 s into the job and
+the files that read a build took 65 to 365 s. 17 + 1,080 + 365 = 1,462 s of the 1,500. A leg
+builds in about 3 minutes, so a queue of about 14 minutes still passes; one of 15 or more is red.
+
+The run's token has 1,000 requests an hour for the whole repository. While every leg still waited
+for is queued, a shard makes one request each 30 s and asks for no artifact. 14 minutes queued and
+3 minutes of build are about 90 requests; the 900 s wait made 270 before.
 
 ## A shard checks out one commit (#1035)
 

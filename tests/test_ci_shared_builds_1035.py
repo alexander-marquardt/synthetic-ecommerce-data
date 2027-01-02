@@ -8,6 +8,7 @@ then the files that read one, with ``RETAIL_FIGURES_CACHE`` and ``SHARED_BUILDS_
 
 * the split: a file that names a shared build's helper, module or script reads one;
 * the waiter, on a fake API: both builds arrive late, a leg ends red, the deadline passes, a
+  leg is queued for a runner (that time does not count, up to a limit on the whole wait, #1599), a
   request answers a transient error once (polled again) or a 403 (red at once, #1349); and
   the archive's redirect is followed without the token, on a local server;
 * the Tests step, run: two sessions, the builds only in the second; a red waiter is a red step;
@@ -276,13 +277,14 @@ def test_a_leg_that_ended_red_ends_the_wait_red(tmp_path: Path) -> None:
 
 
 def test_a_build_never_uploaded_ends_the_wait_red_at_the_deadline(tmp_path: Path) -> None:
-    jobs = {**RUNNING, "ceiling-catalogue (hundred_k)": ("queued", None)}
-    api = FakeApi({"ceiling-catalogue": 0.0}, jobs)
+    api = FakeApi({"ceiling-catalogue": 0.0}, RUNNING)
     status, said = _wait(tmp_path, api, deadline_s=120.0, poll_s=10.0)
     assert status == 1
     assert api.now == 120.0
     assert "hundred-k-builds not uploaded 120 s" in said[-1]
-    assert "ceiling-catalogue (hundred_k): queued" in said[-1], "the line does not say where it is"
+    assert "ceiling-catalogue (hundred_k): in_progress" in said[-1], (
+        "the line does not say where it is"
+    )
 
 
 def test_an_artifact_listed_before_its_archive_serves_is_fetched_on_a_later_poll(
@@ -489,6 +491,109 @@ def test_a_queued_leg_is_asked_for_rarely_and_its_artifact_not_at_all(tmp_path: 
     assert set(queued) == {f"{RUN}jobs?per_page=100"}, "it asked for a queued leg's artifact"
     assert len(queued) == 27, "not one request each 30 s"
     assert len(api.asked) < 100, "the 900 s wait before #1599 made 270 requests"
+
+
+def test_a_leg_that_started_and_is_too_slow_has_900_s_from_its_last_queued_poll(
+    tmp_path: Path,
+) -> None:
+    api = QueuedApi(starts=100.0)
+    status, said = _wait(tmp_path, api)
+    assert status == 1, said
+    # polls at 0, 30, 60 and 90 s see it queued; from 120 s on it runs
+    assert api.now == 990.0
+    assert "hundred-k-builds not uploaded 990 s after this shard asked" in said[-1], said
+    assert "ceiling-catalogue (hundred_k): in_progress" in said[-1], said
+    assert "the 900 s limit of a leg that is not queued" in said[-1], said
+
+
+def test_a_leg_that_runs_is_late_though_the_other_one_is_still_queued(tmp_path: Path) -> None:
+    """Each leg has its own count: one that is stuck does not hide behind one with no runner."""
+    jobs = {CEILING: ("in_progress", None), HUNDRED_K: ("queued", None)}
+    api = FakeApi({}, jobs)
+    status, said = _wait(tmp_path, api)
+    assert status == 1, said
+    assert api.now == 900.0
+
+
+def test_a_running_leg_is_polled_each_10_s_though_the_other_one_is_queued(tmp_path: Path) -> None:
+    jobs = {CEILING: ("in_progress", None), HUNDRED_K: ("queued", None)}
+    api = FakeApi({"ceiling-catalogue": 50.0}, jobs)
+    status, said = _wait(tmp_path, api)
+    assert status == 1, said
+    assert any("ceiling-catalogue is in" in line and ", 50 s after" in line for line in said), said
+
+
+@pytest.mark.parametrize("end", ["failure", "cancelled", "timed_out"])
+def test_a_leg_that_ends_red_after_its_queue_ends_the_wait_at_the_next_poll(
+    tmp_path: Path, end: str
+) -> None:
+    api = QueuedApi(starts=300.0, takes=60.0, end=end)
+    status, said = _wait(tmp_path, api)
+    assert status == 1, said
+    assert api.now == 360.0
+    assert f"ceiling-catalogue (hundred_k): {end}" in said[-1], said
+
+
+def test_a_leg_cancelled_in_the_queue_ends_the_wait_at_the_next_poll(tmp_path: Path) -> None:
+    api = QueuedApi(starts=300.0, takes=0.0, end="cancelled")
+    status, said = _wait(tmp_path, api)
+    assert status == 1, said
+    assert api.now == 300.0
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        _http(503),
+        TimeoutError("timed out"),
+        {},
+        {"jobs": []},
+        {"jobs": [{"name": "ceiling-catalogue (hundred_k)", "status": None}]},
+        {"jobs": [{"name": "ceiling-catalogue (hundred_k)", "status": "no such status"}]},
+    ],
+    ids=["503", "timeout", "no-jobs-key", "no-leg", "no-status", "unknown-status"],
+)
+def test_a_job_listing_that_stops_answering_is_no_proof_of_a_queue(
+    tmp_path: Path, answer: Exception | dict
+) -> None:
+    """The last poll that saw the leg queued is at 90 s: the 900 s count from there, not from
+    the last thing the waiter believed, so the wait ends though the listing never recovers."""
+    api = QueuedApi(starts=float("inf"), breaks=(100.0, answer))
+    status, said = _wait(tmp_path, api)
+    assert status == 1, said
+    assert api.now == 990.0
+    assert "the 900 s limit" in said[-1], said
+
+
+def test_a_build_is_still_fetched_when_the_job_listing_breaks_after_a_queued_poll(
+    tmp_path: Path,
+) -> None:
+    api = QueuedApi(starts=200.0, takes=180.0, breaks=(100.0, _http(503)))
+    status, said = _wait(tmp_path, api)
+    assert status == 0, said
+    assert api.now == 380.0
+
+
+def test_a_job_listing_that_never_answers_ends_the_wait_at_900_s(tmp_path: Path) -> None:
+    api = QueuedApi(starts=float("inf"), breaks=(0.0, _http(503)))
+    status, said = _wait(tmp_path, api)
+    assert status == 1, said
+    assert api.now == 900.0
+    assert "answered 503" in said[-1], said
+
+
+def test_the_last_poll_is_at_the_whole_waits_limit_not_past_it(tmp_path: Path) -> None:
+    api = QueuedApi(starts=float("inf"))
+    status, said = _wait(tmp_path, api, whole_wait_s=100.0)
+    assert status == 1, said
+    assert api.now == 100.0
+
+
+def test_the_whole_wait_leaves_the_shard_time_to_run_the_files_that_read_a_build() -> None:
+    """A shard killed at the job's own limit says nothing of why. The longest ``-builds`` session
+    of 34 shards (runs 53217946527, 53217975927 and 53218039259) took 365 s, and the latest wait
+    began 17 s into its job."""
+    assert TESTS["timeout-minutes"] * 60 > 17 + _script().WHOLE_WAIT_S + 365
 
 
 def test_the_command_refuses_to_wait_with_no_run_to_wait_on(tmp_path: Path) -> None:
