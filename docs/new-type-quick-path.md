@@ -228,6 +228,7 @@ names the file that replaces it:
 | `docs/adding-a-type.md` | a section heading for an industrial feature | its own page, `docs/industrial-types/<topic>-<issue>.md` |
 | `tests/test_retail_apparel_decoys_311.py` | a test function, a title in `REAL_COMPOUNDS` | `tests/test_retail_<topic>_decoys_<issue>.py` taking the build from `tests/retail_ceiling.py`; `tests/decoy_real_compounds/<topic>.py` with a `COMPOUNDS` frozenset |
 | `src/synthetic_ecommerce_data/domains/retail/details.py` | a shape's entry in `PARTS` | `details.register_parts(<shape>, {...})` in the type's spec file, beside its `kit.register` |
+| `src/synthetic_ecommerce_data/domains/retail/grocery_ingredients.py`, `grocery_foods/shared_labels.py` | a food's recipe, its family's small print or its no-list code, a label value's base ingredient | `grocery_foods/<family>.py` with `HEAD`, `TAIL`, `NO_LIST` or `BASE_ROWS` (gen#1574); the walk refuses a food two modules hold, a label value with two bases and a module with no rows |
 
 A change that is no feature (a helper module the scaled build needs) puts
 `Registry-Append: <why no new file will do>` on a commit of the branch (a later commit or a merge

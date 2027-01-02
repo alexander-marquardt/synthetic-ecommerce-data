@@ -43,7 +43,7 @@ _ROWS = [
     ),
     Row(
         "colas: a zero sugar cola lists sugar",
-        "grocery_ingredients.py",
+        "grocery_foods/colas.py",
         '("GGC", "Zero Sugar"): "carbonated water, color',
         '("GGC", "Zero Sugar"): "carbonated water, sugar, color',
         f"{_T} -k sugar_free",
@@ -52,7 +52,7 @@ _ROWS = [
     ),
     Row(
         "colas: a cola names a real brand in its ingredients",
-        "grocery_ingredients.py",
+        "grocery_foods/colas.py",
         '"GGC": "natural flavoring, caffeine"',
         '"GGC": "natural coca flavoring, caffeine"',
         f"{_T} -k real_cola_name",

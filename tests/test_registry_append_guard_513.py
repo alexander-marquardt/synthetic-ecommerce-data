@@ -48,6 +48,8 @@ FIGURES = f"{RD}/retail_figures.py"
 REGISTRY = f"{RD}/type_registry.py"
 ORIENT = f"{RD}/orientation.py"
 SPEC_OPTIONS = "tests/test_retail_type_options_413.py"
+FOODS = f"{RD}/grocery_ingredients.py"
+SHARED_LABELS = f"{RD}/grocery_foods/shared_labels.py"
 
 #: (registry file, the line a feature used to append there, a word of the new-file form refusal)
 APPENDS = {
@@ -179,6 +181,17 @@ APPENDS = {
         '    "probe_mat": [Option("probe_mm", "probe", "Probe", "MMT")],',
         "tests/spec_options/<family>.py",
     ),
+    "food-recipe": (FOODS, '    ("PIE", "Apple Pie"): "flour, apples",', "grocery_foods/<family>"),
+    "food-small-print": (FOODS, '    "PIE": "salt, natural flavoring",', "grocery_foods/<family>"),
+    "food-no-list": (FOODS, '                     "FIG", "KIW"})', "grocery_foods/<family>"),
+    "food-merge": (FOODS, "HEAD |= PIE_INGREDIENTS", "grocery_foods/<family>"),
+    "food-import": (
+        FOODS,
+        "from synthetic_ecommerce_data.domains.retail.grocery_pie_families import PIE_INGREDIENTS",
+        "grocery_foods/<family>",
+    ),
+    "food-base-row": (FOODS, "blackberries: blackberry", "grocery_foods/<family>"),
+    "shared-label-row": (SHARED_LABELS, "goat's milk: goat's milk", "grocery_foods/<family>"),
 }
 
 #: The registry files as they stand on main, each with a row an edit may change.
@@ -204,6 +217,8 @@ BASE = {
     FIGURES: "from x import (\n    export,\n)\n",
     REGISTRY: 'BUILD_SOURCES = (\n    "samples",\n    "foo_rows",\n)\n',
     SPEC_OPTIONS: "from spec_options import MOVED\n\n\ndef test_x():\n    assert MOVED\n",
+    FOODS: "HEAD = grocery_foods.merged('HEAD')\n",
+    SHARED_LABELS: 'BASE_ROWS = """\nsalt: salt\n"""\n',
 }
 
 

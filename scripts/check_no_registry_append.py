@@ -62,6 +62,14 @@ _WORD_ROW = (r"^\s+_[a-z]\(\s*\d+,", r"^\s+_[a-z]\($")
 _WORD_KIND = (r"^NEW_KINDS\.update\(", _KIND_ENTRY)
 #: A row module named by hand: an import (plain or in a parenthesised list) or a ``docs()`` call.
 _FAMILY = (r"^import \w+_rows\b", r"^\s+\w+_rows,$", r"\b\w+_rows\.docs\(\)")
+#: A ``base: label; label`` line of the base ingredient table (gen#1574).
+_BASE_ROW = r"^[a-z][a-z' &-]*: [a-z0-9]"
+_FOOD_FORM = (
+    f"add {RD}/grocery_foods/<family>.py with the food's HEAD, TAIL, NO_LIST or BASE_ROWS (a base"
+    " may be named again there with the new label value); the package finds it by walking itself"
+    " and nothing is listed here (gen#1574)"
+)
+_FOOD_FILES = (f"{RD}/grocery_foods/__init__.py", f"{RD}/grocery_foods/sweets.py")
 #: A department's rate back in ``scale.py`` (gen#1044): a ``"<Department>": <rate>`` entry, a rate
 #: written to three or more places (``0.00835``, ``8.35e-3``; a ``DEPARTMENT_SHARE`` entry such as
 #: ``0.20`` is not one), or a line that binds or changes ``DEPARTMENT_RATE`` other than building it
@@ -249,6 +257,26 @@ REGISTRIES: tuple[Registry, ...] = (
         " family's tests/spec_options/<family>.py, or a new family's file; the package finds it"
         " by walking itself and nothing is listed here (gen#1183)",
         ("tests/spec_options/__init__.py",),
+    ),
+    Registry(
+        f"{RD}/grocery_ingredients.py",
+        _shapes(
+            r'^\s+\("[A-Z]{3}", "',
+            r'^\s+"[A-Z]{3}"(?::|,|\})',
+            r"^(?:HEAD|TAIL|NO_LIST|BASE) \|=",
+            r"^from \S+grocery_\w+_families import",
+            _BASE_ROW,
+        ),
+        '    ("PIE", "Apple Pie"): "wheat flour, apples ({30-40}%), butter, sugar, salt",',
+        _FOOD_FORM,
+        _FOOD_FILES,
+    ),
+    Registry(
+        f"{RD}/grocery_foods/shared_labels.py",
+        _shapes(_BASE_ROW),
+        "wheat: naan bread",
+        _FOOD_FORM,
+        _FOOD_FILES,
     ),
 )
 

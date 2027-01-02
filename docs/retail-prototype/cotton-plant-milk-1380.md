@@ -22,7 +22,7 @@ stream. It builds six styles, two of each drink, every title leading with the br
 | `GRC-CTD-0006` | Cotton Quillfield Organic Oat Drink |
 
 - **Never the fabric.** No Cotton product has a `fabric` or `material` attribute, and no ingredient
-  names cotton (`grocery_ingredients.HEAD`, the `CTD` rows).
+  names cotton (`grocery_foods/cotton_drinks.py`).
 - **Nothing else moves.** Against main, `scale.templates()` gains the six `GRC-CTD-*` records and
   changes no other plant milk's title (`tests/fixtures/plant_milk_ids_1380.json`).
 - **Mark.** `cotton_boll`: three round puffs over a husk on a stem, used by no other brand
