@@ -372,6 +372,8 @@ NO_REDRAW = {
     "kit_vehicle_parts": "fills 53% or more",
     "kit_lunch": "gen#1517 draws it new",
     "kit_cold_drinks": "gen#1517 draws it new",
+    "kit_bakery_chilled": "gen#1517 draws it new",
+    "kit_snack_gaps": "gen#1517 draws it new",
     "kit_snacks": "fills 50% or more",
     "kit:trainer": "no template draws it",
     "kit:sandal": "no template draws it",
