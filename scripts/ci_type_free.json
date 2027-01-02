@@ -22,7 +22,6 @@
  "tests/test_chocolate_fill_1125.py",
  "tests/test_chocolate_shapes_1125.py",
  "tests/test_ci_cancel_run_1175.py",
- "tests/test_ci_runs_on_596.py",
  "tests/test_ci_shard_budget_704.py",
  "tests/test_ci_shard_memory_1230.py",
  "tests/test_collision_word_depth_273.py",

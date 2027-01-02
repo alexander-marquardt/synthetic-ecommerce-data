@@ -112,3 +112,24 @@ for that check's `FAILED` line, so it costs seconds rather than two builds (#824
 A planted world's origin in `tests/test_merge_pr.py` holds one parentless commit of this checkout's
 HEAD tree, made once per worker, not the repository's history: the script needs the tree, and copying
 the history cost each case about 50 s of setup (#790).
+
+## The rebuild on a CI runner
+
+`.github/workflows/rebuild-generated.yaml` (#1576) runs step 2's three commands on a `synth-ci`
+runner instead of the machine that merges. It is dispatched at `main` with two inputs: `branch`,
+a side branch named `wip/rebuild-<job id>` that holds the tree to rebuild, and `job`, which the
+run's name shows. It refuses any other branch name, so it cannot write to `main` or to a pull
+request's branch.
+
+- The `rebuild` job runs the branch's code, so its token can only read. It runs the commands and
+  hands the `GENERATED` files over as an artifact.
+- The `commit` job can write. It runs only main's `scripts/rebuild_commit.py`, which adds one
+  commit to the side branch. Its message has a line `Regenerated: <path> by <command>` for every
+  `GENERATED` file. When the rebuild changed nothing, the commit is empty and has the same lines.
+
+The run fails and pushes nothing when a command fails, when the rebuild changed a file outside
+`GENERATED`, or when the branch moved during the run. `GENERATED` is main's list, so a pull
+request that adds a generated file is rebuilt by hand. A push made with `GITHUB_TOKEN` starts no
+CI, so whoever dispatched the run takes the commit from the side branch and pushes it to the pull
+request's branch. `tests/test_ci_runs_on_596.py` keeps the commands equal to those of
+`scripts/merge_pr/tree.sh`.
