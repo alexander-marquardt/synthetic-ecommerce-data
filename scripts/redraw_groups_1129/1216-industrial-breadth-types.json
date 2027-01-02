@@ -1,0 +1,10 @@
+{
+  "issue": 1216,
+  "title": "Industrial breadth types (storage, workwear, hand tools, vises and the rest)",
+  "tier": 3,
+  "place": 29,
+  "kits": [
+    "industrial/breadth_shapes",
+    "industrial/kit_assortment"
+  ]
+}

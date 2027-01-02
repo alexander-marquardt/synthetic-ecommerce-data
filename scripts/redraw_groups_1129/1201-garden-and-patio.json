@@ -1,0 +1,13 @@
+{
+  "issue": 1201,
+  "title": "Garden and patio",
+  "place": 20,
+  "kits": [
+    "kit_garden",
+    "kit_garden_care",
+    "kit_garden_yard",
+    "kit_patio",
+    "kit_outdoor",
+    "kit_flowers"
+  ]
+}

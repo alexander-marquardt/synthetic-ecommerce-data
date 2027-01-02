@@ -1,0 +1,20 @@
+{
+  "issue": 1195,
+  "title": "Grocery packs, cakes and trays",
+  "place": 10,
+  "kits": [
+    "kit:tin",
+    "kit:tub",
+    "kit:carton",
+    "kit:tray",
+    "kit:box",
+    "kit:box_wide",
+    "kit:cake",
+    "kit:crisps_bag",
+    "kit_grocery",
+    "kit_biscuits",
+    "kit_punnet",
+    "kit_baking:brownie_mix",
+    "kit_dairy:yogurt"
+  ]
+}

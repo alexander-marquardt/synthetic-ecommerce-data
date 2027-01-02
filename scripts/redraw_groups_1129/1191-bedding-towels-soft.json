@@ -1,0 +1,10 @@
+{
+  "issue": 1191,
+  "title": "Bedding, towels, soft furnishings, lipstick and eyeliner",
+  "place": 12,
+  "kits": [
+    "kit_home",
+    "kit_softfurn",
+    "kit_bedding_storage"
+  ]
+}

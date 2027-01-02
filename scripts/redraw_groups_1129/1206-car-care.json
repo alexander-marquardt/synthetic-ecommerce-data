@@ -1,0 +1,10 @@
+{
+  "issue": 1206,
+  "title": "Car care and car accessories",
+  "place": 22,
+  "kits": [
+    "kit_automotive",
+    "kit_automotive_electrics",
+    "kit_automotive_interior"
+  ]
+}

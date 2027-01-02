@@ -1,0 +1,12 @@
+{
+  "issue": 1546,
+  "title": "Chests of drawers, drinks cabinets, wall art, tiles and cabinet handles",
+  "place": 31,
+  "kits": [
+    "kit_furniture:chest_of_drawers",
+    "kit_storage_furniture:bar_cabinet",
+    "kit_decor_pieces:wall_art",
+    "kit_bath_kitchen:tile",
+    "kit_bath_kitchen:cabinet_pull"
+  ]
+}

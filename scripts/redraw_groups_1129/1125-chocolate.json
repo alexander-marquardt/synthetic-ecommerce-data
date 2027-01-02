@@ -1,0 +1,9 @@
+{
+  "issue": 1125,
+  "title": "Chocolate",
+  "tier": 1,
+  "place": 2,
+  "kits": [
+    "kit_chocolate"
+  ]
+}

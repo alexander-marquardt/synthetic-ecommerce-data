@@ -1,0 +1,9 @@
+{
+  "issue": 1205,
+  "title": "Lighting and decor",
+  "place": 25,
+  "kits": [
+    "kit_lighting",
+    "kit_decor"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "issue": 1200,
+  "title": "Underwear and swimwear",
+  "place": 4,
+  "kits": [
+    "kit:bra",
+    "kit_underwear",
+    "kit_textured_swimwear"
+  ]
+}

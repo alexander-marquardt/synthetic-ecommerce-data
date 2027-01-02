@@ -1,0 +1,13 @@
+{
+  "issue": 1189,
+  "title": "Dresses, tops, jeans and trousers",
+  "place": 2,
+  "kits": [
+    "kit:tshirt",
+    "kit:dress",
+    "kit:blouse",
+    "kit_garments",
+    "kit_lowerbody",
+    "mens_pants"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "issue": 1210,
+  "title": "Electronics and office",
+  "place": 19,
+  "kits": [
+    "kit_electronics",
+    "kit_audio",
+    "kit_gadgets",
+    "kit_gaming",
+    "kit_printers",
+    "kit_smart_home",
+    "kit_office"
+  ]
+}
