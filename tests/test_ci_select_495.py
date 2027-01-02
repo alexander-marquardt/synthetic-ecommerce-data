@@ -177,6 +177,44 @@ def test_a_module_that_imports_by_computed_name_depends_on_its_whole_directory(
     assert _picked(tree, "src/plug/ext_one.py") == ["tests/test_loader.py"]
 
 
+@pytest.mark.parametrize(
+    ("call", "neighbour"),
+    [
+        ('HERE.glob("kit_*.py")', []),
+        ('HERE.rglob("shapes/kit_*.py")', []),
+        ('HERE.glob("*.py")', ["tests/test_sweep.py"]),
+        ('HERE.glob(f"{KIND}_*.py")', ["tests/test_sweep.py"]),
+        ('HERE.glob(pattern="kit_*.py")', ["tests/test_sweep.py"]),
+    ],
+)
+def test_a_script_that_globs_named_python_files_depends_on_those_and_not_on_its_directory(
+    call: str, neighbour: list[str], tmp_path: Path
+) -> None:
+    """``picture_fill_1129.py`` lists the retail package's ``kit_*.py``. The glob was read as an
+    import of every script beside it, so each fill test was selected by a page that
+    ``ci_shards.py`` names, and main went red at a fifth of the suite (#1686). A glob whose
+    pattern is no plain literal, or is every Python file, is still the whole directory."""
+    tree = _tree(
+        tmp_path,
+        {
+            "scripts/sweep.py": (
+                "from pathlib import Path\nfrom pkg import base\n"
+                'KIND = "kit"\nHERE = Path(base.__file__).parent\n'
+                f"FOUND = sorted({call})\n"
+            ),
+            "scripts/neighbour.py": "N = 1\n",
+            "src/pkg/__init__.py": "",
+            "src/pkg/base.py": "B = 1\n",
+            "src/pkg/shapes/kit_lamp.py": "LAMP = 1\n",
+            "tests/test_sweep.py": "import sweep\n",
+            "tests/test_other.py": "import json\n",
+        },
+    )
+    assert _picked(tree, "scripts/neighbour.py") == neighbour
+    if not neighbour:
+        assert _picked(tree, "src/pkg/shapes/kit_lamp.py") == ["tests/test_sweep.py"]
+
+
 _REGISTRY = {
     "src/core/__init__.py": "",
     "src/core/registry.py": (
@@ -723,6 +761,15 @@ def test_a_documentation_change_selects_a_small_part_of_the_suite(real: ci_selec
     assert share < _DOC_CHANGE_SHARE, (
         f"a document change selects {share:.0%} of the suite's seconds: {chosen}"
     )
+
+
+def test_a_fill_test_is_not_selected_by_a_ci_script_or_its_page(real: ci_select.Tree) -> None:
+    """The fill tests import ``picture_fill_1129.py``, which reads no CI script: each new one
+    added its seconds to every documentation change until the share above was passed (#1686)."""
+    name = "tests/test_pets_fill_1199.py"
+    assert name in ci_select.select(["scripts/picture_fill_1129.py"], real, among=[name])[0]
+    for changed in ("docs/ci-sharding.md", "scripts/ci_cancel_run.py"):
+        assert ci_select.select([changed], real, among=[name])[0] == [], changed
 
 
 @pytest.mark.parametrize(
