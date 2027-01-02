@@ -190,3 +190,22 @@ def test_a_smaller_size_is_still_drawn_smaller_than_the_largest(shape):
     smaller = {s / size_ladder.TOP for s in scales if s is not None and s < size_ladder.TOP}
     assert smaller, f"no {shape} line sells two sizes"
     assert all(0.9 <= f < 1 for f in smaller), sorted(smaller)[:3]
+
+
+#: Where a cuff is open: a patch of its far rim, and one of the far wall's inside below it.
+CUFF_OPENING = {"rim": (186, 36, 214, 60), "wall": (186, 80, 214, 140)}
+
+
+@pytest.mark.parametrize("stone", FORMS["bracelet"]["stone"])
+@pytest.mark.parametrize("part", CUFF_OPENING)
+def test_a_cuff_is_open_through_its_far_rim_and_wall_and_a_bangle_is_not(part, stone):
+    """The opening is cut out of the band, so the sheet shows through it: a patch in the paper's
+    color laid over the rim is a shape too, and measures as painted."""
+    fill = kit.Fill("solid", "#c9a24b", "#7a5f22")
+    draw = cast(Callable[..., list[str]], kit.shapes()["bracelet"])
+    painted = {}
+    for kind in ("bangle", "cuff"):
+        body = "".join(draw(fill.base, fill, None, kind=kind, stone=stone))
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">{body}</svg>'
+        painted[kind] = pf.measure(svg, CUFF_OPENING[part]).cover
+    assert painted == {"bangle": 1.0, "cuff": 0.0}
