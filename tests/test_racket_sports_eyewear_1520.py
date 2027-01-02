@@ -106,6 +106,7 @@ def test_the_pairs_pass_the_standard_and_the_tree_rules(racket: list[dict]) -> N
     assert [e for d in racket for e in standard.check_document(d)] == []
     # The shared industrial node is two levels deep; a retail pair joins it rather than split it.
     found = real_classes.check_category_paths(racket)
+    assert found, "no pair joins the two-level industrial node"
     assert all("Eyewear > Protective glasses has fewer than 3 levels" in f for f in found), found
 
 
