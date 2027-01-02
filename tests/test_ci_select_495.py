@@ -28,6 +28,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -782,7 +783,7 @@ def test_a_documentation_change_selects_a_small_part_of_the_suite(real: ci_selec
     )
 
 
-def test_a_fill_test_is_not_selected_by_a_ci_script_or_its_page(real: ci_select.Tree) -> None:
+def test_a_fill_test_is_not_selected_by_a_ci_script_or_its_page(real: Any) -> None:
     """The fill tests import ``picture_fill_1129.py``, which reads no CI script: each new one
     added its seconds to every documentation change until the share above was passed (#1686)."""
     name = "tests/test_pets_fill_1199.py"
