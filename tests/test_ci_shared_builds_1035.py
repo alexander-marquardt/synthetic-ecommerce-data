@@ -167,6 +167,10 @@ def _zip(files: dict[str, str]) -> bytes:
     return out.getvalue()
 
 
+class EndlessWait(Exception):
+    """The waiter spins, or is still polling long past every limit."""
+
+
 class FakeApi:
     """The run's artifacts and jobs as GitHub lists them, on a clock the waiter's sleep moves."""
 
@@ -225,6 +229,8 @@ class FakeApi:
 
     def sleep(self, seconds: float) -> None:
         self.now += seconds
+        if seconds <= 0 or self.now > 10_000:
+            raise EndlessWait(f"it sleeps {seconds} s at {self.now} s")
 
 
 RUNNING: dict[str, tuple[str, str | None]] = {
@@ -242,8 +248,17 @@ def _wait(tmp_path: Path, api: FakeApi, **options: float) -> tuple[int, list[str
     ]
     try:
         status = module.wait(
-            builds, ENV, api, clock=lambda: api.now, sleep=api.sleep, say=said.append, **options
+            builds,
+            ENV,
+            api,
+            clock=lambda: 5000.0 + api.now,  # a monotonic clock starts anywhere
+            sleep=api.sleep,
+            say=said.append,
+            **options,
         )
+    except EndlessWait as error:
+        said.append(f"the wait has no end: {error}")
+        return -2, said
     except urllib.error.HTTPError as error:
         # a waiter that lets an archive's HTTP error escape ends the shard on a traceback, neither
         # green (0) nor the named red line (1): the status is the HTTP code, so the test says so
@@ -418,6 +433,7 @@ def test_a_deadline_with_no_failed_request_names_none(tmp_path: Path) -> None:
 # --- the waiter, on a leg that queues for a runner (#1599) --------------------------------------
 
 CEILING, HUNDRED_K = RUNNING
+ONE_QUEUED = {**RUNNING, HUNDRED_K: ("queued", None)}
 
 
 class QueuedApi(FakeApi):
@@ -508,16 +524,14 @@ def test_a_leg_that_started_and_is_too_slow_has_900_s_from_its_last_queued_poll(
 
 def test_a_leg_that_runs_is_late_though_the_other_one_is_still_queued(tmp_path: Path) -> None:
     """Each leg has its own count: one that is stuck does not hide behind one with no runner."""
-    jobs = {CEILING: ("in_progress", None), HUNDRED_K: ("queued", None)}
-    api = FakeApi({}, jobs)
+    api = FakeApi({}, ONE_QUEUED)
     status, said = _wait(tmp_path, api)
     assert status == 1, said
     assert api.now == 900.0
 
 
 def test_a_running_leg_is_polled_each_10_s_though_the_other_one_is_queued(tmp_path: Path) -> None:
-    jobs = {CEILING: ("in_progress", None), HUNDRED_K: ("queued", None)}
-    api = FakeApi({"ceiling-catalogue": 50.0}, jobs)
+    api = FakeApi({"ceiling-catalogue": 50.0}, ONE_QUEUED)
     status, said = _wait(tmp_path, api)
     assert status == 1, said
     assert any("ceiling-catalogue is in" in line and ", 50 s after" in line for line in said), said
@@ -582,11 +596,14 @@ def test_a_job_listing_that_never_answers_ends_the_wait_at_900_s(tmp_path: Path)
     assert "answered 503" in said[-1], said
 
 
-def test_the_last_poll_is_at_the_whole_waits_limit_not_past_it(tmp_path: Path) -> None:
+@pytest.mark.parametrize("limit", [100.0, 90.5])
+def test_the_last_poll_is_at_the_whole_waits_limit_not_past_it(
+    tmp_path: Path, limit: float
+) -> None:
     api = QueuedApi(starts=float("inf"))
-    status, said = _wait(tmp_path, api, whole_wait_s=100.0)
+    status, said = _wait(tmp_path, api, whole_wait_s=limit)
     assert status == 1, said
-    assert api.now == 100.0
+    assert api.now == limit
 
 
 def test_the_whole_wait_leaves_the_shard_time_to_run_the_files_that_read_a_build() -> None:
@@ -701,10 +718,16 @@ def test_a_download_cut_partway_is_asked_again_on_the_next_poll(tmp_path: Path) 
         module.Build("ceiling-catalogue", "ceiling-catalogue (ceiling)", tmp_path / "ceiling"),
         module.Build("hundred-k-builds", "ceiling-catalogue (hundred_k)", tmp_path / "hundred_k"),
     ]
+    clock = FakeApi({}, {})  # its clock only: the requests go to the server
     said: list[str] = []
     try:
         status = module.wait(
-            builds, env, module.Http("t"), poll_s=0.0, sleep=lambda _: None, say=said.append
+            builds,
+            env,
+            module.Http("t"),
+            clock=lambda: clock.now,
+            sleep=clock.sleep,
+            say=said.append,
         )
     except Exception as error:  # noqa: BLE001 - an escape is the defect: say it, fail on it
         said.append(f"wait raised {error!r}")
