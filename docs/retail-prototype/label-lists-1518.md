@@ -29,7 +29,7 @@ what its title says:
 - **Nothing else moves.** The pass runs after every style is drawn, so ids, titles, prices and
   pictures are what they were.
 - **A new value needs a row.** An attribute value, or a title and description that no row's words
-  match, stops the build, and a new label needs its base ingredient in `grocery_ingredients.BASE`.
+  match, stops the build, and a new label needs its base ingredient in `grocery_foods/label_lists.py`.
 - **A style of two flavors lists by SKU.** Each SKU lists its own flavor and states that list's
   allergens. The style lists what all its SKUs share, or nothing when they share nothing, and
   contains what any of them does.

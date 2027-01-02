@@ -143,7 +143,7 @@ SNACK_GAP_INGREDIENTS: dict[tuple[str, str], str] = {
     ("PPW", "Vanilla Egg White Protein Powder"): f"dried egg white ({{86-90}}%), vanilla extract, emulsifier (sunflower lecithin), {_SHAKE}",
 }  # fmt: skip
 
-#: The base ingredient rows of the label values above, as ``grocery_ingredients._BASE_ROWS``.
+#: The base ingredient rows of the label values above, as ``grocery_foods`` reads them.
 SNACK_GAP_BASE_ROWS = """
 rosemary: rosemary
 rye: wholemeal rye flour

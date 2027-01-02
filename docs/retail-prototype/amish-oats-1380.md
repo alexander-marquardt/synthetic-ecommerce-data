@@ -24,7 +24,7 @@ appended last to `grocery_families.FAMILIES`:
 - **Titles.** Every title leads with the brand (`Amish Oats Hayloft Organic Honey & Almond Granola`),
   so `amish oats` finds each product on its title. Two styles that differ only by the range word
   would read as one listing (`scale.twin_key`), so the build makes no second.
-- **Ingredients.** `grocery_ingredients.py` gives each flavor a list that opens with oats (`rolled
+- **Ingredients.** `grocery_foods/amish_oats.py` gives each flavor a list that opens with oats (`rolled
   oats (51%)`, or `oats (12%)` in a drink).
 - **Granola's home.** Granola was a pantry type only (`type_specs/granola.py`, gen#964); its spec now
   names `Home("grocery", False)` too, so the grocery rows stay templates, as cereal's do.

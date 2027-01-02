@@ -297,8 +297,8 @@ MUTATIONS: list[Mutation] = [
             ),
             (
                 "a decoy's ingredient has no base row",
-                "grocery_ingredients.py",
-                "lentils: lentil; red lentil\n",
+                "grocery_foods/decoys.py",
+                "lentils: lentil\n",
                 "",
                 "tests/test_grocery_ingredient_base_295.py -k scale_build_with_the_decoys",
                 "every label of the scale build has a base row",

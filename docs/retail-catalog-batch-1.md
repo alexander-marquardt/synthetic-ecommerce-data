@@ -8,8 +8,8 @@ that pins it.
 
 Beside `facets.ingredients` (the label text, kept as it is) the flat grocery file
 carries `facets.ingredient_base`: the head ingredient of each label row, from the
-committed table `src/synthetic_ecommerce_data/domains/retail/grocery_ingredients.py` (`BASE`, written
-as one line per base ingredient). It is never a heuristic. "orange peel" and "orange
+committed table `grocery_ingredients.BASE` (read from the modules of
+`src/synthetic_ecommerce_data/domains/retail/grocery_foods/`, one line per base ingredient in each). It is never a heuristic. "orange peel" and "orange
 juice" are *oranges*, "sea salt" is *salt*, "emulsifier (soya lecithin)" is *soya*,
 "roasted peanut" is *peanuts*.
 
