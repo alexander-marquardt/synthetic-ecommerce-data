@@ -267,7 +267,8 @@ def _tray(paint: str, color: str) -> list[str]:
     floor = rounded(low, 10)
     spots = [(x + (11 if j % 2 else 0), y, j % 2) for j, y in enumerate(range(70, 340, 15)) for x in range(60, 345, 22)]  # fmt: skip
     treads = " ".join(f"M{x},{y} l11,{6 if lean else -6}" for x, y, lean in spots)
-    corners = " ".join(f"M{ax:.0f},{ay:.0f} L{bx:.0f},{by:.0f}" for (ax, ay), (bx, by) in zip(inset(_CARGO, 11), low, strict=True))  # fmt: skip
+    high = inset(_CARGO, 11)
+    corners = " ".join(f"M{high[k][0]:.0f},{high[k][1]:.0f} L{x:.0f},{y:.0f}" for k, (x, y) in enumerate(low))  # fmt: skip
     return [
         _path(rounded([(x, y + 6) for x, y in _CARGO], 20), _shade(color, 0.6), 2),
         *solid(lip, _tint(color, 0.14), "slab", 2.8),
