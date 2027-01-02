@@ -146,6 +146,8 @@ class NoLocalEquivalent(Exception):
 #: the advisory databases and the GitHub API whether each allowlist issue is open, and its
 #: workflow ``env`` and ``setup-uv`` step are core's to keep, so GitHub runs it, never --local-ci.
 #: ``dependency-allowlist.yaml`` (#1106) reads the pull request's labels from the event.
+#: ``load-release.yaml`` (gen#1575) builds and publishes a commit of main. On a pull request that
+#: changes how it builds, it runs the same whole-catalogue builds, which belong on the CI runners.
 #: ``fill-exceptions.yaml`` (#1373) runs on a schedule and asks the GitHub API for issue states.
 NOT_A_CHECK = (
     "release.yaml",
@@ -154,6 +156,7 @@ NOT_A_CHECK = (
     "review-verdict.yml",
     "vuln-gate.yaml",
     "dependency-allowlist.yaml",
+    "load-release.yaml",
     "fill-exceptions.yaml",
 )
 

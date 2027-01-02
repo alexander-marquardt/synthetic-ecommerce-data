@@ -126,6 +126,41 @@ The same test file runs the stress build at 2,600 and 5,200 lines under the same
 ceiling. It also checks that every file the stress build writes is what the whole-list path
 writes, at the golden seed and at 5,200 lines.
 
+## Load releases
+
+`.github/workflows/load-release.yaml` publishes what a catalogue load needs from a commit of `main`
+as the release `load-<full commit sha>` (gen#1575). It runs on each push to `main` and by hand
+(Actions, Load release, Run workflow, on `main`), on the `synth-ci` runners, with no secret but the
+run's own token. The release holds:
+
+| asset | what it is |
+|---|---|
+| `flat.jsonl.gz` | the flat export of `domains.retail.scale --skus ceiling --seed 0` |
+| `retail.tar.gz` | the drawings of `domains.retail.image_release --skus ceiling` |
+| `industrial.tar.gz` | the pinned industrial rows, drawn by this commit (next section) |
+| `<asset>.content-sha256`, one for each of the three | `<sha256>  <count>`: for the export, the sha256 and line count of the decompressed file; for an archive, the content digest and file count `image_release` writes |
+| `release.json` | `commit`, this commit; `industrial`, the `commit`, `lines` and `seed` of the industrial rows |
+
+- The release is a draft until its assets have been downloaded again and each matches its
+  `.content-sha256`. A run that fails publishes nothing, and the next one deletes the draft it left.
+- It is never the repository's latest release.
+- Not every commit gets one. A running build finishes, and of the commits that wait behind it only
+  the newest is built next.
+- The newest 20 stay (`KEEP` in `src/synthetic_ecommerce_data/load_publish.py`). Older ones are
+  deleted with their tags after each publication.
+- A commit already published is left as it is. To build it again, delete its release and tag first.
+
+The three parts are three jobs, so each has a runner's 6 GB to itself. Each job's log and summary
+state what its build used: `peak memory <n> MiB of <limit> MiB` (`scripts/peak_memory.py`). When a
+part is lost (a preempted runner), "Re-run failed jobs" within a day builds that part alone.
+
+`image_release` writes each drawing to disk as it is rendered and packs the archive from those
+files. It used to hold them all, with the tar and the gzip, and was killed at the runner's limit
+(gen#1697). `tests/test_image_release_memory_1575.py` fails if it holds them again.
+
+A pull request that changes one of the files the workflow names under `pull_request` builds the
+three parts on the same runners and publishes nothing.
+
 ## The industrial half of a load release
 
 The catalogue load serves the industrial rows its own repository pins, cut at an older commit of this

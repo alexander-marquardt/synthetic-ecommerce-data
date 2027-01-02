@@ -34,7 +34,8 @@ import hashlib
 import io
 import json
 import tarfile
-from pathlib import Path
+from collections.abc import Iterable
+from pathlib import Path, PurePosixPath
 
 from synthetic_ecommerce_data.core.entry import published
 from synthetic_ecommerce_data.core.letter_case import AUTHORED_NAMES_FILE
@@ -243,11 +244,20 @@ def rebuild(catalog_dir: Path, recorded_bytes: bool = True) -> list[tuple[str, b
     return sorted(built)
 
 
-def write_archive(files: list[tuple[str, bytes]], archive: Path) -> str:
-    """Write a deterministic ``.tar.gz`` of ``files``; return its sha256."""
-    raw = io.BytesIO()
-    with tarfile.open(fileobj=raw, mode="w", format=tarfile.USTAR_FORMAT) as tar:
-        for path, data in sorted(files):
+def write_archive(files: Iterable[tuple[str, bytes | Path]], archive: Path) -> str:
+    """Write a deterministic ``.tar.gz`` of ``files``; return its sha256.
+
+    A file is its bytes, or the path they are read from as the member is written. The archive
+    goes to disk as it is packed, so neither it nor those bytes are held in memory (gen#1575).
+    """
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    with (
+        archive.open("wb") as raw,
+        gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0, compresslevel=9) as gz,
+        tarfile.open(fileobj=gz, mode="w", format=tarfile.USTAR_FORMAT) as tar,
+    ):
+        for path, held in sorted(files, key=lambda file: file[0]):
+            data = held.read_bytes() if isinstance(held, Path) else held
             info = tarfile.TarInfo(name=path)
             info.size = len(data)
             info.mtime = 0
@@ -255,30 +265,32 @@ def write_archive(files: list[tuple[str, bytes]], archive: Path) -> str:
             info.uid = info.gid = 0
             info.uname = info.gname = ""
             tar.addfile(info, io.BytesIO(data))
-    packed = io.BytesIO()
-    with gzip.GzipFile(fileobj=packed, mode="wb", mtime=0, compresslevel=9) as gz:
-        gz.write(raw.getvalue())
-    archive.parent.mkdir(parents=True, exist_ok=True)
-    archive.write_bytes(packed.getvalue())
-    return hashlib.sha256(packed.getvalue()).hexdigest()
+            tar.getmembers().clear()  # the list itself: tarfile keeps every member it wrote
+    with archive.open("rb") as packed:
+        return hashlib.file_digest(packed, "sha256").hexdigest()
 
 
-def write_files(files: list[tuple[str, bytes]], out_dir: Path, root: str | None = None) -> None:
+def write_files(files: Iterable[tuple[str, bytes]], out_dir: Path, root: str | None = None) -> None:
     """Write the drawings under ``out_dir``, replacing any previous set there.
 
     The bundle's own folder (``root``: the industrial :data:`..emit.IMAGE_ROOT`
     unless a domain names its own, as the retail release does) and every other
     top-level folder ``files`` writes into (the combined release's ``industrial/``
-    and ``retail/``, gen#706) are cleared first, so a drawing a regeneration
-    dropped does not linger beside the new set.
+    and ``retail/``, gen#706) are cleared before their first file, so a drawing a
+    regeneration dropped does not linger beside the new set. ``files`` is read once,
+    each file written before the next is asked for.
     """
     import shutil  # noqa: PLC0415
 
     from synthetic_ecommerce_data.core.emit import IMAGE_ROOT  # noqa: PLC0415
 
-    for top in {root or IMAGE_ROOT} | {path.split("/", 1)[0] for path, _ in files}:
-        shutil.rmtree(out_dir / top, ignore_errors=True)
+    cleared = {root or IMAGE_ROOT}
+    shutil.rmtree(out_dir / (root or IMAGE_ROOT), ignore_errors=True)
     for path, data in files:
+        top = PurePosixPath(path).parts[0]
+        if top not in cleared:
+            shutil.rmtree(out_dir / top, ignore_errors=True)
+            cleared.add(top)
         target = out_dir / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)

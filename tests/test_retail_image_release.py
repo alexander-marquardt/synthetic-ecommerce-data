@@ -277,12 +277,14 @@ def test_jobs_above_1_render_in_a_pool_of_that_many_workers(monkeypatch):
 
 def test_the_command_renders_on_every_cpu_unless_jobs_says_otherwise(monkeypatch, tmp_path):
     asked: list[int | None] = []
+    real = image_release._render_all
 
-    def _image_files(recs: list, jobs: int | None = None) -> list:
+    def _render_all(tasks: list, jobs: int):
         asked.append(jobs)
-        return []
+        return real(tasks, 1)
 
-    monkeypatch.setattr(image_release, "image_files", _image_files)
+    monkeypatch.setattr(image_release, "records", lambda skus=None: RECORDS[:1])
+    monkeypatch.setattr(image_release, "_render_all", _render_all)
     image_release.main(["--out", str(tmp_path / "a")])
     image_release.main(["--out", str(tmp_path / "b"), "--jobs", "2"])
     assert asked == [os.cpu_count(), 2]
