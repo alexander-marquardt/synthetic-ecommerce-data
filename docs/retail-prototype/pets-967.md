@@ -24,8 +24,7 @@ of kibble, which takes `animal` (dog, cat): bones for a dog, fish for a cat. `we
 `pack_format` (pouches, trays, tins), which draws a pouch, a peel-lid tray or a ring-pull tin, and
 `animal`. `cat_litter` takes `litter_type`, which draws the granules in the bag's window: clay
 grains, crystals, wood or paper pellets, or corn grains. Each param is the lower-cased attribute
-value, so a derived style that swaps the value is drawn true (gen#512). All three are upright. Each is
-lit, on a ground shadow, over half of the product area ([pets-fill-1199](pets-fill-1199.md)).
+value, so a derived style that swaps the value is drawn true (gen#512). All three are upright.
 
 What the pack says is drawn on it too, so two styles of one leaf and one price read apart on a
 results grid. `pets_rows.row()` adds each style's `life_stage`, `flavor`, `breed_size`,

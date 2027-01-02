@@ -24,11 +24,6 @@ and a litter's ``scent`` as a sprig in the scent's ink (none when it is unscente
 Each param's values are the lower-cased attribute values of the spec rows, so a derived style
 that changes a pack's format or a litter's type draws what it states (gen#512). The drawings are
 original and drawn by code (ruling 2026-11-02, gen#102).
-
-Each pack is lit from the upper left by :mod:`kit_toy_light`'s sheen over its own color, stands on
-a ground shadow and fills at least half of the product area at every size it sells (gen#1199):
-the bags of :func:`bag`, which :mod:`kit_pet_gear` and :mod:`kit_pet_care` share, are drawn at
-0.92 of the largest size or more (``pack_scale_families/pets.py``).
 """
 
 # ruff: noqa: E501 -- SVG paths read better whole than wrapped (prototype only).
@@ -37,12 +32,11 @@ from __future__ import annotations
 
 import zlib
 
-from synthetic_ecommerce_data.domains.retail import ground_shadow
-from synthetic_ecommerce_data.domains.retail import kit_toy_light as light
 from synthetic_ecommerce_data.domains.retail.kit import (
     LW_DETAIL,
     PAPER,
     Fill,
+    _highlight,
     _line,
     _path,
     _shade,
@@ -161,22 +155,6 @@ def _kibble(x: float, y: float, animal: str, k: float = 1.0) -> str:
                  f"{x - 12 * k},{y} Q{x - 13 * k},{y - 8 * k} {x - 8 * k},{y - 4 * k} Z", KIBBLE, LW_DETAIL)  # fmt: skip
 
 
-#: The lit stand-up bag every pet food, treat, litter and supply bag is drawn as: its outline.
-BAG = "M84,60 L316,60 Q326,206 330,350 Q200,360 70,350 Q74,206 84,60 Z"
-
-
-def bag(paint: str, fill: Fill, seal: bool = True) -> list[str]:
-    """A stand-up bag in ``paint`` on its ground shadow, lit from the upper left: its body, the
-    fold of its gusset at the foot and, with ``seal``, a crimped seal across the top."""
-    out = [light.LIGHT, ground_shadow.ellipse(200, 354, 150, 12),
-           _path(BAG, paint), light.wash(BAG, "sheen"),
-           _path("M72,334 Q200,346 328,334 L330,350 Q200,360 70,350 Z", _shade(fill.base, 0.18), LW_DETAIL)]  # fmt: skip
-    if seal:
-        out.append(_rect(80, 40, 240, 30, _shade(fill.base, 0.2), 4))
-        out += [_line(f"M{x},44 L{x},66", LW_DETAIL) for x in range(88, 316, 12)]
-    return out
-
-
 def dry_pet_food(
     paint: str, fill: Fill, label: str | None, animal: str = "dog", life_stage: str = "",
     flavor: str = "", breed_size: str = "", special_need: str = "",
@@ -184,7 +162,11 @@ def dry_pet_food(
     """A stand-up bag of dry food: the body, a crimped top seal, a paw and a bowl of kibble, with
     the life stage's pips, the need's emblem and the flavor's band."""
     k = next((v for w, v in BREED_SCALE.items() if breed_size.startswith(w)), 1.0)
-    out = bag(paint, fill)
+    out = [
+        _path("M112,92 L288,92 L306,352 L94,352 Z", paint),
+        _rect(106, 58, 188, 36, _shade(fill.base, 0.2), 4),
+    ]
+    out += [_line(f"M{x},62 L{x},90", LW_DETAIL) for x in range(116, 290, 12)]
     out.append(_rect(142, 176, 116, 120, PAPER, 10, LW_DETAIL))
     out.append(
         _path("M158,262 L242,262 Q238,286 200,288 Q162,286 158,262 Z", _tint(fill.base, 0.4))
@@ -199,46 +181,33 @@ def dry_pet_food(
     out += _need_emblem(262, 136, special_need, PAPER)
     if flavor:
         out += _flavor_band(110, 308, 180, 22, flavor)
+    out.append(_highlight("M124,110 L112,330", 6, 0.35))
     return _label(out, label)
 
 
-POUCH = "M132,72 L268,72 L274,344 Q200,356 126,344 Z"
-#: A tray's lid, seen from above and in front, and its foil wall below the lid.
-TRAY_LID = "M60,76 Q60,64 72,64 L328,64 Q340,64 340,76 L360,250 L40,250 Z"
-TRAY_WALL = "M40,250 L360,250 L340,334 Q200,342 60,334 Z"
-TIN = "M118,140 L282,140 L282,318 Q200,342 118,318 Z"
-
-
 def _pouch(paint: str, fill: Fill) -> list[str]:
-    return [
-        ground_shadow.ellipse(200, 348, 84, 8),
-        _path(POUCH, paint),
-        light.wash(POUCH, "sheen"),
+    out = [
+        _path("M132,72 L268,72 L274,344 Q200,356 126,344 Z", paint),
         _rect(132, 72, 136, 22, _shade(fill.base, 0.2), 3, LW_DETAIL),
         _path("M262,104 L274,110 L262,116 Z", PAPER, LW_DETAIL),
     ]
+    out.append(_highlight("M144,110 L140,330", 5, 0.4))
+    return out
 
 
 def _tray(paint: str, fill: Fill) -> list[str]:
-    """A peel-lid tray: its film lid in the pack's color over a ridged foil wall, the peel tab at
-    the front right corner."""
     return [
-        ground_shadow.ellipse(200, 338, 150, 10),
-        _path(TRAY_WALL, FOIL),
-        light.wash(TRAY_WALL, "tube"),
-        *[_line(f"M{x},258 L{x + (x - 200) * -0.08:.1f},328", 1) for x in range(72, 340, 32)],
-        _path(TRAY_LID, paint),
-        light.wash(TRAY_LID, "sheen"),
-        _path("M328,250 L360,250 L374,268 L342,270 Z", _shade(fill.base, 0.25), LW_DETAIL),
+        _path("M88,232 L312,232 L292,320 L108,320 Z", FOIL),
+        _line("M98,276 L302,276", LW_DETAIL),
+        _path("M80,218 L320,218 L312,236 L88,236 Z", paint),
+        _path("M300,218 L330,204 L336,214 L314,226 Z", _shade(fill.base, 0.25), LW_DETAIL),
     ]
 
 
 def _tin(paint: str, fill: Fill) -> list[str]:
     return [
-        ground_shadow.ellipse(200, 334, 96, 9),
-        _path(TIN, FOIL),
+        _path("M118,140 L282,140 L282,318 Q200,342 118,318 Z", FOIL),
         _path("M118,170 L282,170 L282,296 Q200,318 118,296 Z", paint),
-        light.wash(TIN, "tube"),
         _ell(200, 140, 82, 20, _tint(FOIL, 0.3)),
         _ell(200, 140, 64, 14, FOIL, LW_DETAIL),
         _ell(176, 138, 16, 7, _shade(FOIL, 0.2), LW_DETAIL),
@@ -249,7 +218,7 @@ def _tin(paint: str, fill: Fill) -> list[str]:
 WET = {"pouches": (_pouch, (200, 220, 26)), "trays": (_tray, (200, 196, 0)),
        "tins": (_tin, (200, 232, 24))}  # fmt: skip
 #: Where each format draws its life stage's pips ``(x, y)`` and its flavor's band ``(x, y, w, h)``.
-WET_MARKS = {"pouches": ((174, 120), (140, 300, 120, 20)), "trays": ((174, 206), (110, 292, 180, 20)),
+WET_MARKS = {"pouches": ((174, 120), (140, 300, 120, 20)), "trays": ((174, 254), (122, 290, 156, 18)),
              "tins": ((174, 184), (130, 274, 140, 16))}  # fmt: skip
 
 
@@ -261,7 +230,7 @@ def wet_pet_food(
     stage's pips and the flavor's band."""
     draw, (cx, cy, s) = WET.get(pack_format, WET["pouches"])
     (px, py), band = WET_MARKS.get(pack_format, WET_MARKS["pouches"])
-    out = [light.LIGHT, *draw(paint, fill)]
+    out = draw(paint, fill)
     if s:
         out.append(_ell(cx, cy, s * 1.6, s * 1.6, PAPER, LW_DETAIL))
         out += _paw(cx, cy + 6, s * 0.8, _shade(fill.base, 0.1))
@@ -296,7 +265,8 @@ def cat_litter(
 ) -> list[str]:
     """A bag of litter: the body, a cut-out carry handle, a window of its granules and its scent's
     sprig: a stem and three leaves in the scent's ink, none when it is unscented."""
-    out = bag(paint, fill, seal=False) + [
+    out = [
+        _rect(100, 62, 200, 290, paint, 14),
         _rect(170, 78, 60, 20, PAPER, 10, LW_DETAIL),
         _rect(132, 196, 136, 124, PAPER, 8, LW_DETAIL),
     ]
@@ -309,6 +279,7 @@ def cat_litter(
             _ell(258 + dx, y, 7, 4, ink, LW_DETAIL)
             for dx, y in ((-7, 168), (7, 156), (-7, 144), (0, 132))
         ]
+    out.append(_highlight("M114,90 L114,330", 6, 0.35))
     return _label(out, label)
 
 
