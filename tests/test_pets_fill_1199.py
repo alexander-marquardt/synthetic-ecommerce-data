@@ -129,6 +129,17 @@ def test_a_smaller_bag_is_still_drawn_smaller_than_the_largest(shape):
     assert all(0.85 <= f < 1 for f in factors), sorted(factors)[:3]
 
 
+def test_only_dry_food_is_closed_by_a_crimped_seal():
+    """A treat or supply bag has a zip strip there and a litter bag its carry handle."""
+    first_crimp = "M88,44 L88,66"
+    lines = [rec for shape in BAGS for rec in _templates(shape)]
+    assert {rec["drawing"]["shape"] for rec in lines} == set(BAGS)
+    for rec in lines:
+        sku = next(s for s in rec["skus"] if pack_scale.factor(rec, s) is None)
+        crimped = first_crimp in image_release.render(rec, sku, styled=False).decode()
+        assert crimped == (rec["drawing"]["shape"] == "dry_pet_food"), rec["title"]
+
+
 def test_no_bed_reaches_under_its_cover_tag():
     """The tag is drawn last, so a part of the bed behind it is hidden (a radiator bed's hook)."""
     paint = "#c8302c"
