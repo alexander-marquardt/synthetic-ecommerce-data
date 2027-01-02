@@ -305,7 +305,8 @@ jobs:
             # The session's own junit report: the last --junitxml given wins.
             if [ -n "$suffix" ] && [ -n "${RUNNER_TEMP:-}" ]; then export PYTEST_ADDOPTS="$PYTEST_ADDOPTS --junitxml=$RUNNER_TEMP/junit-${{ matrix.shard }}$suffix.xml"; fi
             # Three workers, not the runner's two, when no module of the session was measured over
-            # 1500 MB (scripts/ci_module_peaks.json, #790); the line above the run says why.
+            # 1500 MB (scripts/ci_module_peaks.json, #790) and three whole workers fit with what the
+            # modules leave (scripts/ci_module_residue.json, #1318); the line above the run says why.
             if [ -n "${runner_cap+x}" ]; then export PYTEST_XDIST_AUTO_NUM_WORKERS="$runner_cap"; else unset PYTEST_XDIST_AUTO_NUM_WORKERS; fi
             workers=$(python3 scripts/ci_shards.py --workers "${files[@]}") || { echo "the worker count failed"; return 1; }
             if [ -n "$workers" ]; then export PYTEST_XDIST_AUTO_NUM_WORKERS="$workers"; fi

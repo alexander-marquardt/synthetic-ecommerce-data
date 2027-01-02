@@ -71,7 +71,7 @@ def test_main_s_full_run_gives_more_shards_three_workers_and_ends_sooner() -> No
     whole = [f for f in files if f not in ci_shards.SPLIT_FILES]
     # The deal with the heavy modules free to go to any shard: main's before this change.
     spread_out = ci_shards._deal_into(
-        whole, split, count, count, seconds, heavy, peaks, spread | ci_shards.SPLIT_FILES
+        whole, split, count, count, seconds, heavy, peaks, spread | ci_shards.SPLIT_FILES, {}
     )[0]
     light = [shard for shard in dealt if ci_shards.workers(shard, peaks, RUNNER_CAP)[0] == 3]
     assert len(light) > 1, f"{len(light)} of {count} shards run three workers"
