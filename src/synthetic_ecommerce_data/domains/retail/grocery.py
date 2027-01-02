@@ -79,6 +79,10 @@ from synthetic_ecommerce_data.domains.retail.grocery_bakery_chilled_families imp
     BAKERY_CHILLED_STORAGE,
 )
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import COLD_DRINK_STORAGE
+from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import (
+    CUPBOARD_LABELS,
+    CUPBOARD_STORAGE,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_ingredients import (
     NUT_ALLERGENS,
     NUT_BASES,
@@ -115,6 +119,7 @@ from synthetic_ecommerce_data.domains.retail.kit_bakery_chilled import (
     SKU_PARAMS as BAKERY_CHILLED_PARAMS,
 )
 from synthetic_ecommerce_data.domains.retail.kit_cold_drinks import SKU_PARAMS as COLD_DRINK_PARAMS
+from synthetic_ecommerce_data.domains.retail.kit_cupboard import SKU_PARAMS as CUPBOARD_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_dairy import SKU_PARAMS as DAIRY_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_lunch import SKU_PARAMS as LUNCH_PARAMS
 from synthetic_ecommerce_data.domains.retail.kit_produce import sku_pile
@@ -182,6 +187,7 @@ UNIONED = frozenset({"contains", "may_contain"})
 WARNINGS = frozenset({"contains", "may_contain", "dietary"})
 #: A flavor whose pack label differs from its family's: the honey jar reads Honey, not Clear Honey.
 LABELS = {("HON", "Clear Honey"): "Honey", ("HON", "Set Honey"): "Honey"}
+LABELS |= CUPBOARD_LABELS
 LABELS |= SNACK_GAP_LABELS
 #: A flavor whose pack is not its family's: butter is a foil-wrapped block, a spread a tub.
 SHAPES = {
@@ -379,8 +385,10 @@ def _available(packs: list[dict]) -> str:
 
 #: The kinds that filled the gaps against Open Food Facts (gen#1517): their own storage
 #: sentences, and the shapes that draw each SKU's flavor and size.
-OWN_STORAGE = COLD_DRINK_STORAGE | BAKERY_CHILLED_STORAGE | SNACK_GAP_STORAGE
-GAP_PARAMS = LUNCH_PARAMS | COLD_DRINK_PARAMS | BAKERY_CHILLED_PARAMS | SNACK_GAP_PARAMS
+OWN_STORAGE = COLD_DRINK_STORAGE | BAKERY_CHILLED_STORAGE | CUPBOARD_STORAGE | SNACK_GAP_STORAGE
+GAP_PARAMS = (
+    LUNCH_PARAMS | COLD_DRINK_PARAMS | BAKERY_CHILLED_PARAMS | CUPBOARD_PARAMS | SNACK_GAP_PARAMS
+)
 
 
 def _description(fam: Family, flavors: list[F], packs: list[dict], skus: list[dict]) -> str:

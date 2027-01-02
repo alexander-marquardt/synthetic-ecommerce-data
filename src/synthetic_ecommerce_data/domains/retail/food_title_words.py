@@ -16,6 +16,10 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Sequence
 
+from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import (
+    CUPBOARD_SAVORY,
+    CUPBOARD_SWEET,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_ingredients import facet_value
 
 #: The bakes, sweets and spreads, whose labels sell on what goes into them.
@@ -36,6 +40,8 @@ _DRINK = frozenset({
     "Bottled Water", "Coffee", "Energy Drink", "Flavored Milk", "Iced Tea", "Juice", "Kombucha",
     "Plant Milk", "Soft Drink", "Tea",
 })  # fmt: skip
+_SWEET |= CUPBOARD_SWEET
+_SAVORY |= CUPBOARD_SAVORY
 _PACKED = _SWEET | _SAVORY | _DRINK
 
 #: (phrase, the label values that back it, the kinds a shelf label says it on).

@@ -15,6 +15,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import 
     COLD_DRINK_BRANDS,
     COLD_DRINK_FAMILIES,
 )
+from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import CUPBOARD_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_FAMILIES
 from synthetic_ecommerce_data.domains.retail.grocery_model import F, Family
 from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import (
@@ -860,4 +861,5 @@ FAMILIES: tuple[Family, ...] = (
            _FRESH, 0.0, item_g=160, axis="variety", depth=True, styles=42),
     *BAKERY_CHILLED_FAMILIES,
     *SNACK_GAP_FAMILIES,
+    *CUPBOARD_FAMILIES,
 )  # fmt: skip

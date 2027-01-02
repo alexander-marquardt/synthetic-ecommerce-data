@@ -373,6 +373,8 @@ NO_REDRAW = {
     "kit_lunch": "gen#1517 draws it new",
     "kit_cold_drinks": "gen#1517 draws it new",
     "kit_bakery_chilled": "gen#1517 draws it new",
+    "kit_cupboard": "gen#1517 draws it new",
+    "kit_cupboard_chilled": "gen#1517 draws it new",
     "kit_snack_gaps": "gen#1517 draws it new",
     "kit_snacks": "fills 50% or more",
     "kit:trainer": "no template draws it",

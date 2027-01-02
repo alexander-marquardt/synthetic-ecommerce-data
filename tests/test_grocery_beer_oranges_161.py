@@ -194,8 +194,9 @@ def test_beer_battered_fish_contains_gluten_and_is_not_vegetarian() -> None:
 
 
 def test_every_fish_product_contains_fish_and_nothing_else_does() -> None:
-    """Fish is one of the 14 UK/EU allergens: fish, battered fish and tinned tuna state it."""
-    fishy = re.compile(r"haddock|cod\b|salmon|mackerel|tuna", re.I)
+    """Fish is one of the 14 UK/EU allergens: fish, battered fish, tinned tuna and
+    olives stuffed with anchovy state it."""
+    fishy = re.compile(r"haddock|cod\b|salmon|mackerel|tuna|anchovy", re.I)
     # A declared text-match decoy's range is named for a word of its query (#1517), not its food.
     planted = [name for f in grocery.FAMILIES for _query, name, _flavor in f.decoys]
     seen = 0

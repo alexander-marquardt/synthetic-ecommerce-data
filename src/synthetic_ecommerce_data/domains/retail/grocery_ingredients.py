@@ -28,6 +28,10 @@ from synthetic_ecommerce_data.domains.retail.grocery_bakery_chilled_families imp
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import (
     COLD_DRINK_INGREDIENTS,
 )
+from synthetic_ecommerce_data.domains.retail.grocery_cupboard_families import (
+    CUPBOARD_BASE_ROWS,
+    CUPBOARD_INGREDIENTS,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_lunch_families import LUNCH_INGREDIENTS
 from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import (
     SNACK_GAP_BASE_ROWS,
@@ -430,7 +434,7 @@ HEAD: dict[tuple[str, str], str] = {
 
 
 HEAD |= LUNCH_INGREDIENTS | COLD_DRINK_INGREDIENTS | BAKERY_CHILLED_INGREDIENTS
-HEAD |= SNACK_GAP_INGREDIENTS
+HEAD |= CUPBOARD_INGREDIENTS | SNACK_GAP_INGREDIENTS
 
 
 def _split(text: str) -> list[str]:
@@ -761,7 +765,8 @@ sage: sage
 
 def _rows() -> dict[str, str]:
     out: dict[str, str] = {}
-    for line in f"{_BASE_ROWS.strip()}{SNACK_GAP_BASE_ROWS.rstrip()}".splitlines():
+    extra = CUPBOARD_BASE_ROWS.rstrip() + SNACK_GAP_BASE_ROWS.rstrip()
+    for line in f"{_BASE_ROWS.strip()}{extra}".splitlines():
         base, _, labels = line.partition(": ")
         for label in labels.split("; "):
             if out.get(label, base) != base:

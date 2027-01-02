@@ -177,6 +177,9 @@ Bottled water, iced tea, energy drinks, kombucha and flavored milk, the next gro
 Eggs, cream, pastries, bagels, flatbreads, prepared salads and burgers, the third group (#1517):
 [retail-prototype/bakery-chilled-gaps-1517.md](retail-prototype/bakery-chilled-gaps-1517.md).
 
+Syrup, noodles, baking decorations, creamer, barbecue sauce, ready-made pastry, olives and filled pasta
+(#1517): [retail-prototype/cupboard-gaps-1517.md](retail-prototype/cupboard-gaps-1517.md).
+
 Crackers, tortilla chips, dried fruit, jerky, protein bars and protein powder (#1517):
 [retail-prototype/snack-gaps-1517.md](retail-prototype/snack-gaps-1517.md).
 
