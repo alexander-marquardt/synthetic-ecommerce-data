@@ -50,6 +50,15 @@ _ROWS = [
         "a real brand is found where it stands",
         "scripts",
     ),
+    Row(
+        "lunch: the brand check reads no brand of the dump",
+        "off_check.py",
+        "uses.update(held(brands))",
+        "uses.update(())",
+        f"{_T} -k brand_check",
+        "each brand the dump holds is named",
+        "scripts",
+    ),
 ]
 
 
