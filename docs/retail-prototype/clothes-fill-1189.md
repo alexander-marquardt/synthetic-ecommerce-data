@@ -5,7 +5,8 @@ gen#1189 redraws the dresses, tops, jeans and trousers that fill under half of t
 (leggings, joggers, shorts, cycling shorts, tracksuits and skirts) and the men's pants of
 `type_specs/mens_pants.py`. Before it, 4,176 SKUs of the eight types were small and flat on the
 sheet, a skirt as little as 5% of the area, and 135 of them had a highlight. Slice 2, dresses and
-trousers, is [below](#dresses-and-trousers). Tops are slice 3.
+trousers, is [below](#dresses-and-trousers), and so is slice 3, [tops, shirts and
+knitwear](#tops-shirts-and-knitwear), the last one.
 
 **Each garment is drawn laid out, as it is sold**: lit from the left and shaded to the right
 between its own two edges (`garment_light`), so the light follows a flared or tapered leg to the
@@ -74,3 +75,51 @@ The lowest now is a pair of cigarette jeans, at 50.2%. `tests/test_lowerbody_fil
 these three shapes too, and `tests/test_dress_trousers_parts_1189.py` holds where their parts sit.
 
 ![One SKU of each type, before (top) and after (bottom)](../images/dresses-trousers-fill-1189.png)
+
+## Tops, shirts and knitwear
+
+Slice 3 draws Top, Tee, T-Shirt (`top`), Shirt, Blouse, Polo Shirt, Jumper, Cardigan and Knitted
+Top, 13,640 SKUs. They share the shapes `top`, `blouse` and `tshirt`, and each is now drawn as its
+own garment, in the light of the T-shirt and the sweatshirt of
+[gen#1559](textured-looks-1559.md). `top_looks` names the look of each type and reads what the
+record states: its attributes first, and its title only where no attribute says it. The cloth is
+`tops_cloth`: translucent lines over the record's own fill, so a stripe or a check still shows.
+
+- **A tee** is the T-shirt's own drawing, with what its title names on it: a henley's placket,
+  raglan seams, a ringer's contrast edges, tipped cuffs, a chest pocket, Breton stripes, a waffle
+  or a rib.
+- **A top** (`kit_textured_tops`) has one of nine necklines (crew, V, scoop, square, boat, slash,
+  funnel, cowl, halter) or a collar, and one of four sleeves. A cropped top is shorter and a tunic
+  is longer with a curved hem; a camisole hangs on two thin straps. Satin has its gloss, and linen,
+  crepe, rib, cord and sequins their own surface.
+- **A jumper, a cardigan and a knitted top** (`kit_textured_knits`) show their stitches, smaller in
+  cashmere, merino and cotton, with ribbed welts. A cable, a half or a quarter zip, a folded roll
+  neck, a button front, a full zip, a shawl collar, and a cropped or longline body are drawn.
+- **A shirt** (`kit_textured_shirts`) has its placket, yoke seam, cuffs and curved hem, and its own
+  collar: classic, button down, spread, cutaway, camp, grandad or western. Oxford and linen have a
+  chest pocket; denim and flannel have two.
+- **A blouse** has a round collar or a tied bow, gathers or pleats from the yoke, and full sleeves.
+- **A polo** has a knitted collar over a two-button placket. A striped one has a plain collar; a
+  tipped one has a contrast line on its collar and cuffs.
+- **A part a title names** (a collar, a hem, buttons, a pocket) is colored on its own outline.
+- The smallest size is drawn at 86/90 of the largest (`top_looks.BOTTOMS`).
+
+| Type | SKUs | Fill before: smallest, median | Fill now: smallest, median |
+| --- | --- | --- | --- |
+| Blouse | 477 | 20.0%, 34.7% | 62.7%, 69.0% |
+| Cardigan | 1,450 | 19.0%, 35.9% | 62.1%, 72.5% |
+| Jumper | 2,962 | 19.0%, 35.9% | 64.5%, 74.4% |
+| Knitted Top | 966 | 14.4%, 24.7% | 51.5%, 54.7% |
+| Polo Shirt | 455 | 16.8%, 29.1% | 63.1%, 65.5% |
+| Shirt | 1,985 | 20.0%, 34.7% | 62.2%, 74.6% |
+| T-Shirt (`top`) | 39 | 16.7%, 24.5% | 62.0%, 63.6% |
+| Tee | 645 | 17.6%, 31.4% | 62.5%, 64.8% |
+| Top | 4,661 | 14.1%, 30.3% | 50.5%, 63.6% |
+
+The lowest now is a sleeveless boat neck top in its smallest size, at 50.5%. None needs a floor of its own, and none is sold in a pack.
+`tests/test_tops_fill_1189.py` holds every SKU to 50%, a highlight and a shadow, and the T-Shirt's
+pictures to the bytes they had. `tests/test_tops_drawings_1189.py` draws every form without a build
+and pins each in `tests/data/top_forms_1189.json`: a changed drawing fails there until it is looked
+at and the pins are written again.
+
+![24 products, each before (top) and after (bottom), in four blocks](../images/tops-fill-1189.png)

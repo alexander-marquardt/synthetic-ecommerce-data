@@ -318,7 +318,7 @@ crossbody, shoulder, clutch, messenger, laptop and belt bags and card holders, a
 machines, knitting needles and crochet hooks
 ([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), curtains, blinds, duvets,
 pillowcases and beach towels ([textured-linens-1191](retail-prototype/textured-linens-1191.md)), leggings, joggers,
-shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
+shorts, tracksuits, skirts, men's pants, dresses, jeans, trousers, tops, shirts and knitwear
 ([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), swimwear and changing robes
 ([swimwear-1200](retail-prototype/swimwear-1200.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
