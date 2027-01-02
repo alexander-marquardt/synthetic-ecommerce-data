@@ -1,5 +1,7 @@
 # Electronics that fill their picture (gen#1210)
 
+**In short:** headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges, phones, computers, screens, cables, chargers and their accessories fill their picture.
+
 Before gen#1210, the electronics and office products of row 27 of the sweep
 ([picture-fill-1129](picture-fill-1129.md)) were drawn small on the sheet: 37 types painted under
 half of the product area, at a median of 29%. The before table, over every SKU, is on gen#1210.

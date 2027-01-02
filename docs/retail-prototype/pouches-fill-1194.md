@@ -1,5 +1,7 @@
 # Each product sold as a pouch is drawn as itself (gen#1194)
 
+**In short:** each product sold as a pouch fills its picture. A pouch's look is picked by its title too, in `pouch_looks.LOOKS`.
+
 Nine product types shared the `pouch` shape, one flat zipped bag at 40% of the product area. By
 their records the 28 products are different things: the Dish Soap row is a 2 kg bag of dishwasher
 salt, the Foot Cream row is a pair of foot peel socks, and Travel Cases holds a laptop sleeve, a

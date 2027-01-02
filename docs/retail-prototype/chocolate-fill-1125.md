@@ -1,5 +1,7 @@
 # Chocolate bars, boxes and bags that fill their picture (gen#1125)
 
+**In short:** the chocolate bars and multipacks draw a `chocolate_bar` (an opened, glossy bar or a stack of a multipack's bars, its block the chocolate it is made of), the sharing bags a `chocolate_bag` (a stand-up bag, its buttons or bites in a window and spilled in front), hot chocolate a `hot_chocolate` (a lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolate_orange` (a ball of segments in its opened foil).
+
 Before gen#1125 every chocolate bar was the grocery kit's generic `bar`: a flat wrapper in the
 flavour's color covering about a fifth of the product area at 100g, with the chocolate seen
 only in a torn corner. A chocolate box was a closed, shallow box low in the frame (18% of the

@@ -1,5 +1,7 @@
 # Home and storage furniture that fills its picture (gen#1372)
 
+**In short:** bar stools, office chairs, TV units, shoe storage, wall shelves, storage cabinets, faucets, storage canisters, bathroom storage, vanity units, artificial flowers, water features, decorative accessories, garden statues, benches and vanity lights, wine, beer and soft drinks lit and shaded, and cooker hoods, steam irons, vacuum cleaners, microwaves and kitchen islands, house plants, bouquets and plant food, crossbody, shoulder, clutch, messenger, laptop and belt bags and card holders, and pliers, sewing machines, knitting needles and crochet hooks fill their picture.
+
 gen#1372 redraws the 48 retail types that fill under half of the product area and that no
 #1129 redraw issue named. Slice 1 redraws the bar stool, the office chair and the TV unit of
 `kit_home_furniture`, and the shoe storage, the wall shelf and the storage cabinet of

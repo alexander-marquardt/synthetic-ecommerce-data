@@ -1,5 +1,7 @@
 # Pins, needles, embroidery kits and fabric in their own materials (gen#1550)
 
+**In short:** sewing pins, sewing needles, embroidery kits and fabric are lit and drawn in steel, felt, linen, floss and woven cloth.
+
 Before gen#1550 these four categories were flat line drawings, while the fruit, the chocolate and
 the colas beside them were lit and textured. The shapes, their params and what each param draws are
 as they were ([sewing-knitting-1118](sewing-knitting-1118.md)). Now each has a highlight, a shadow

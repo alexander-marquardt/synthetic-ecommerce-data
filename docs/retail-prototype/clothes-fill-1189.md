@@ -1,5 +1,7 @@
 # Clothes that fill their picture (gen#1189)
 
+**In short:** leggings, joggers, shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers fill their picture.
+
 gen#1189 redraws the dresses, tops, jeans and trousers that fill under half of the product area:
 24 types, at a median of 15%. Slice 1 redraws the lower-body garments of `kit_lowerbody`
 (leggings, joggers, shorts, cycling shorts, tracksuits and skirts) and the men's pants of

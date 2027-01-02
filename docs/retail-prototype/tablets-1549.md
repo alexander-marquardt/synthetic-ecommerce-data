@@ -1,5 +1,7 @@
 # Tablets drawn lit and shaded, with a live screen (gen#1549)
 
+**In short:** tablets, drawn with a live screen, fill their picture.
+
 The last slice of gen#1549, after the fridges and dishwashers
 ([large-appliances-1549.md](large-appliances-1549.md)) and the cooking appliances
 ([cooking-appliances-1549.md](cooking-appliances-1549.md)). Every tablet was a flat frame round an

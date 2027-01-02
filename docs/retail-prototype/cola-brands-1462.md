@@ -1,5 +1,7 @@
 # Goga Cola and Schlepsi Cola: two made-up cola brands (#1462)
 
+**In short:** Goga Cola and Schlepsi Cola, two made-up cola brands in the soft drinks (#1462).
+
 The demo maps a shopper's cola words to products with a synonym, and no brand in the catalogue was a
 cola. `Goga Cola` and `Schlepsi Cola` are invented (`grocery_families.GOGA_COLA`, `SCHLEPSI_COLA`),
 and no field of any product holds a real cola's name: the synonym lives in the product repo

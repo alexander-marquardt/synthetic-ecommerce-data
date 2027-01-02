@@ -1,5 +1,7 @@
 # Toys that fill their picture (gen#1209)
 
+**In short:** kites, marble runs, water guns, trading card products, ride-on toys, glue guns, caulking guns, kitchen scales, dolls, wooden toys and remote-control vehicles fill their picture.
+
 Before gen#1209 the toy types of row 26 of the sweep ([picture-fill-1129](picture-fill-1129.md))
 were small on the sheet: 11 (type, shape) pairs over five kits painted under half of the product
 area (`house_styles.TURN_AREA`, by `picture_fill_1129.measure`), at a median of 26%. The issue is

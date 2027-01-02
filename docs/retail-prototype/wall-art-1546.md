@@ -1,5 +1,7 @@
 # Wall art drawn as a painted canvas (gen#1546)
 
+**In short:** wall art, a painted canvas with a shadow on the wall, fills its picture.
+
 Before gen#1546 wall art was flat shapes with an ink outline. It is now drawn as a picture on a
 wall by `kit_decor_pieces.wall_art`, from the parts in `kit_wall_art`.
 

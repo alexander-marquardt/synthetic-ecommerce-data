@@ -1,5 +1,7 @@
 # The pictures the demo shows most, drawn textured (gen#1559)
 
+**In short:** T-shirts, celebration cakes, potted trees, socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags fill their picture.
+
 gen#1559 redraws the ten categories that hold the most top-12 slots in the demo's seed queries.
 Each gets the textured style of the loose fruit and the chocolate: a highlight, a shadow and its
 own materials, over at least half of the product area. Slice 1 is T-Shirt, Cake and Plant. Slice 2
@@ -86,6 +88,9 @@ Trainers and the other `shoe` types and Lip Balm (`lipstick`) keep their drawing
 `kit_textured_bedding` draws eight types, each by its own look in `textured_looks.LOOKS`, and
 `tests/test_textured_bedding_1191.py` holds every SKU to a 50% fill, a highlight and a shadow, with
 nothing painted past the product area.
+
+A mattress topper is drawn at its stated `depth` on its mattress, to one scale, and a mattress
+protector as a fitted cover. Both are textured looks of `kit_textured_bedding`.
 
 A Mattress Topper's thickness is its stated `depth` at 5 px per cm, the scale of the solid white
 mattress under it, and corner straps hold it on. No label states the depth. The drawing of the

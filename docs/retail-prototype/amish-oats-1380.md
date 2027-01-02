@@ -1,5 +1,7 @@
 # Amish Oats: a brand whose name holds an ingredient (#1380, slice 1)
 
+**In short:** Amish Oats, a made-up brand whose name holds an ingredient of all it sells (#1380).
+
 The maintainer, 2026-12-14: "Please add made-up equivalents .. Amish Oats, Silver Chef, we already
 have carrot and grape phones". elastic/prism#18262's word-meanings rules need a catalogue case of a
 brand name that contains an ingredient: `amish oats` is the brand, and `granola without oats` must

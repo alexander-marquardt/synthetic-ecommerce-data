@@ -1,5 +1,7 @@
 # Belts, co-ord sets, outfit sets, hangers and filled gift bags, drawn textured (gen#1194)
 
+**In short:** coiled belts, co-ord sets, outfit sets, packs of hangers and filled gift bags fill their picture.
+
 Five categories of gen#1194's list that `kit_round4` drew small. Each has a textured look
 ([textured-looks-1559](textured-looks-1559.md)) in `kit_textured_outfits`, with a highlight, a
 shadow and its own materials, over at least half of the product area.

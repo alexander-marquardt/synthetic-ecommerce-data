@@ -1,5 +1,7 @@
 # Cotton: a brand that is a fabric and never occurs with it (#1380, slice 3)
 
+**In short:** Cotton, a made-up plant-milk brand that is a fabric value and never holds the fabric (#1380).
+
 The maintainer, 2026-12-14: "we could create a plant milk product called velour or cotton or
 something". elastic/prism#18262's word-meanings rules need a catalogue case where a one-word brand
 is a fabric value and no product holds both: `cotton oat milk` is the brand, `cotton dress` the

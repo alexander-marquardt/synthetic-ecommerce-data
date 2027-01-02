@@ -1,5 +1,7 @@
 # Soups, dips and sandwiches: the largest gaps against Open Food Facts (gen#1517, slice 1)
 
+**In short:** Soups, dips and sandwiches, the three largest gaps against Open Food Facts (#1517).
+
 The maintainer, 2026-12-29: "do a scan of the open food facts inventory ... use those for
 inspiration and ideas of groceries that we might be missing ... not using real names". Open Food
 Facts (OFF) says which kinds a supermarket sells and how common each is. Nothing else of it is here:

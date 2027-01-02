@@ -1,5 +1,7 @@
 # Appliances that fill their picture (gen#1211)
 
+**In short:** desk, pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers, blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers and anti-vibration mats fill their picture.
+
 Before gen#1211 the appliances of row 28 of the sweep
 ([picture-fill-1129](picture-fill-1129.md)) were small on the sheet: 16 types painted under half
 of the product area, at a median of 30%. The worst five were `kit_appliances`' fans, which painted

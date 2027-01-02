@@ -1,5 +1,7 @@
 # Garden machines, barbecues, hoses and herbs that fill their picture (gen#1201)
 
+**In short:** garden hoses, potted herbs, lawn mowers, robot mowers, grass trimmers and barbecues fill their picture.
+
 Before gen#1201 the garden and patio products of row 18 of the sweep
 ([picture-fill-1129](picture-fill-1129.md)) were small on the sheet: 18 types painted under half of
 the product area, at a median of 12%. The issue cuts them into slices by kit. Slice 1 is

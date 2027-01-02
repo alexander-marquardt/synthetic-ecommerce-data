@@ -1,5 +1,7 @@
 # Toilet paper drawn as a soft roll (gen#1547, slice 1)
 
+**In short:** toilet paper is a soft embossed or quilted roll, its last sheet loose.
+
 Before gen#1547 `kit_paper.toilet_roll` was white line art: one solid white over 95% of the
 figure, a gloss line and no shadow. It is now lit from the left by three gradients (round the
 body, over the top face, across the loose sheet) and stands on a `class="ground"` shadow.

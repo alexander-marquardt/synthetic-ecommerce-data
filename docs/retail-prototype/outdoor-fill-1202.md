@@ -1,5 +1,7 @@
 # Outdoor and winter-sports pictures, drawn textured (gen#1202)
 
+**In short:** hiking backpacks, coolers, insulated bottles, bike lights and locks, sleds, snowboards and ski goggles fill their picture.
+
 gen#1202 redraws the Sports & Outdoors types that filled under half of their product area. Each
 gets the textured style: one light from the upper left (`kit_textured._light`), a highlight, a
 shadow on the ground, and its own materials. Slice 2 is the outdoor and winter-sports kit
