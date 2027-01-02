@@ -75,8 +75,9 @@ Sweatshirt is drawn at 86/90 too, and the smallest Socks at 88/90. A Foundation 
 are drawn between 0.92 and 1.0 (`textured_looks.PACK_BOTTOMS`), each at a scale of its own.
 
 `tests/test_textured_looks_1559.py` holds every SKU of the three slices to a highlight, a shadow
-and 50%, and the pictures of Tee, Festive Bake, Jumper, Foot Cream, Skin Tint, Body Lotion,
-Trainers, Loafers and Lip Balm to the bytes they had before. Gift Set was held too, until gen#1194
+and 50%, and the pictures of Tee, Festive Bake, Jumper, Foot Cream,
+Trainers, Loafers and Lip Balm to the bytes they had before.
+Gift Set was held too, until gen#1194
 gave it a drawing of its own ([outfits-fill-1194](outfits-fill-1194.md)); the Gift Bag is held now.
 
 Trainers and the other `shoe` types and Lip Balm (`lipstick`) keep their drawings. The smallest shoe is drawn at 86/90 of the largest and the smallest bag at 84/90.

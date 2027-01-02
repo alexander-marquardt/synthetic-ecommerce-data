@@ -15,7 +15,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import light_figure_looks, pair_looks, pouch_looks
+from synthetic_ecommerce_data.domains.retail import (
+    care_looks,
+    light_figure_looks,
+    pair_looks,
+    pouch_looks,
+)
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -93,17 +98,21 @@ PACK_BOTTOMS = {
     "vinegar": 0.96,
     "vodka": 0.92,
     "whisky": 0.92,
-}
+} | care_looks.PACK_BOTTOMS
 
 
 def look(rec: dict) -> str | None:
     """The textured look ``rec`` is drawn with, if its category has one. A pouch's is its own
     product's (:mod:`pouch_looks`), and so is a night light's, a toy figure's or a toy vehicle's
-    (:mod:`light_figure_looks`)."""
+    (:mod:`light_figure_looks`). So is a body-care or fragrance bottle's (:mod:`care_looks`)."""
     shape = rec.get("drawing", {}).get("shape", "")
     if shape == "pouch":
         return pouch_looks.look(rec)
-    return LOOKS.get((rec.get("product_type", ""), shape)) or light_figure_looks.look(rec)
+    return (
+        LOOKS.get((rec.get("product_type", ""), shape))
+        or light_figure_looks.look(rec)
+        or care_looks.look(rec)
+    )
 
 
 def params(rec: dict) -> dict[str, str]:
@@ -146,6 +155,7 @@ def tables() -> tuple[dict[str, Any], ...]:
         kit_textured_shoes.DRAWINGS,
         kit_spirits_oils.DRAWINGS,
         *light_figure_looks.tables(),
+        care_looks.drawings(),
         *pouch_looks.tables(),
     )
 

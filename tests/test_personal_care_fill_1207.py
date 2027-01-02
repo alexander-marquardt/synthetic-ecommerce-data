@@ -15,10 +15,16 @@ Slice 3 is ``kit_health``, ``kit_health_care`` and ``kit_health_feminine``: supp
 plasters, first-aid kits, thermometers, blood-pressure monitors, eye drops, walking sticks and
 tampons. The pads and panty liners, redrawn as glossy film packs (gen#1547), are held here too, and
 to being textured in every style they may state.
+The body, bath, face and fragrance products sold in a ``bottle`` or a ``fragrance`` shape (gen#1196)
+are held here as well: each has a drawing of its own, whose parts
+``tests/test_retail_pack_looks_748.py`` holds, and the other types of the
+``bottle`` shape keep the bytes they had until their own slice of that issue redraws them and takes
+its line out of :data:`KEPT_BOTTLES`.
 """
 
 from __future__ import annotations
 
+import hashlib
 import itertools
 import re
 import sys
@@ -30,8 +36,25 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import picture_fill_1129 as pf  # noqa: E402
 
-from synthetic_ecommerce_data.domains.retail import image_release, scale  # noqa: E402
+from synthetic_ecommerce_data.domains.retail import (  # noqa: E402
+    export,
+    image_release,
+    pack_scale,
+    scale,
+    sheet_extent,
+)
 
+#: gen#1196: a type sold in a bottle of its own look -> the fewest SKUs the built templates hold.
+BOTTLES = {
+    ("Body Lotion", "bottle"): 35,
+    ("Shower Gel", "bottle"): 260,
+    ("Hand Wash", "bottle"): 260,
+    ("Skin Tint", "bottle"): 3,
+    ("Face Oil", "bottle"): 3,
+    ("Body Oil", "fragrance"): 3,
+    ("Perfume", "fragrance"): 6,
+    ("Eau de Parfum", "fragrance"): 1,
+}
 #: Each (product type, shape) of the issue's list this test holds, and the fewest SKUs the
 #: built templates hold of it, so an emptied type cannot pass unseen.
 TYPES = {
@@ -81,6 +104,7 @@ TYPES = {
     ("Sanitary Pads", "sanitary_pad_pack"): 20,
     ("Panty Liners", "liner_pack"): 19,
     ("Incontinence Pads", "pad_pack"): 16,
+    **BOTTLES,
 }
 #: Every value each drawing param of gen#1547 slice 2 takes, so that a style the scaled build
 #: derives is held as a built one is.
@@ -492,3 +516,127 @@ def test_a_longer_liner_is_drawn_longer_with_more_quilting():
         return found[1].count("M") if found else 0
 
     assert 0 < dimples("regular") < dimples("long") < dimples("extra long")
+
+
+#: Another type of the ``bottle`` shape -> the digest of its pictures, in the build's order.
+KEPT_BOTTLES = {
+    ("Air Freshener", "bottle"): "9733bb63d540e39b006ea2f0169244e38c88a5b1edf5a4dd4f10229a2e2448b8",
+    (
+        "Bathroom Cleaner",
+        "bottle",
+    ): "2172b1faf749861f94db1897e5758a8ee21dc92ea42af1a2e2e53772e4e9973d",
+    ("Car Polish", "bottle"): "07f35db2679b90e142059ec0da3d54ad20ca9e17bf39620c5c9cd5c960c14808",
+    ("Car Shampoo", "bottle"): "e0b8fff2588275aeb2ae03f256db1b510d3b1b51ed624fe6286b30987f09e1a3",
+    ("Car Wax", "bottle"): "66726061236b483515cf72f65d7f5d5022762aedc921f5911de9b76d68cc2922",
+    ("Dish Soap", "bottle"): "1894d77d7210df0037b3772375e7ec5645cab819f47b26d04d8bf7e761ff99fb",
+    ("Floor Cleaner", "bottle"): "2bc3937e7cf0e66ddaa7bb94d25feea07bca6e69c889c1f639f93d529c6c90fc",
+    ("Foundation", "bottle"): "ada0b98e872a00aebb3ec2fac6f83a403d4840cb98892674178a2281394a3324",
+    ("Glass Cleaner", "bottle"): "7486629a98fca340dd9159891e2f7229b7211e2c047dc7e46f8e29a22df3129d",
+    (
+        "Kitchen Cleaner",
+        "bottle",
+    ): "791762a79efb459bdd73b758ac2813d1b1cc5f4dff05205f49be2bc9fb28bbf5",
+    ("Surface Spray", "bottle"): "f999401d5e7f4cce70a0a4f2db41b3fab7a9ee0d754a3285621fc40d046cf46a",
+}
+#: gen#1196: the words of a title -> the look its product is drawn in, and what its label prints.
+CARE_LOOKS = {
+    "Nourishing Body Lotion": ("coconut lotion", "BODY LOTION"),
+    "Daylight Body Lotion SPF 15": ("sun lotion", "SPF 15"),
+    "Wild Strawberries Body Lotion, 200ml": ("strawberry lotion", "BODY LOTION"),
+    "Velling Apothecary Reveal Honey Body Milk": ("body milk", "Body Milk"),
+    "Lemon & Bergamot Shower Gel 250ml": ("shower gel", "Lemon"),
+    "Fig Leaf Hand Wash 300ml": ("wash pump", "Hand Wash"),
+    "Foam Hand Wash": ("wash foamer", "Hand Wash"),
+    "Rose & Geranium Hand Wash 500ml": ("wash in glass", "Hand Wash"),
+    "Sweet Almond Hand Wash Refill 1L": ("wash refill", "Refill"),
+    "Tinted Face Gel": ("skin tint", "SKIN TINT"),
+    "Nourishing Face Oil": ("face oil", "FACE OIL"),
+    "Velvetmere Cream Body Oil Spray": ("body oil", "BODY OIL"),
+    "Midnight Jasmine Eau de Parfum": ("perfume", "PARFUM"),
+    "Citrus Grove Eau de Toilette": ("eau de toilette", "TOILETTE"),
+    "Little Black Dress Parfum": ("black parfum", "EAU DE PARFUM"),
+}
+
+
+def _of(kind: str, shape: str) -> list[dict]:
+    found = [
+        r for r in scale.templates() if (r["product_type"], r["drawing"]["shape"]) == (kind, shape)
+    ]
+    assert found, f"no built template is a {kind} drawn as {shape}"
+    assert all(r["skus"] for r in found), f"a {kind} holds no SKU"
+    return found
+
+
+@pytest.mark.parametrize("pair", KEPT_BOTTLES, ids=lambda p: p[0])
+def test_another_type_of_the_bottle_shape_keeps_its_pictures(pair):
+    digest = hashlib.sha256()
+    for rec in _of(*pair):
+        for sku in rec["skus"]:  # NON-EMPTY-BY: _of asserts every product holds a SKU
+            digest.update(image_release.render(rec, sku, styled=False))
+    assert digest.hexdigest() == KEPT_BOTTLES[pair]
+
+
+@pytest.mark.parametrize("pair", BOTTLES, ids=lambda p: p[0])
+def test_a_bottle_stays_on_its_sheet_and_shows_its_color_its_label_and_its_size(pair):
+    past, ladders = [], 0
+    for rec in _of(*pair):
+        label, base = rec["drawing"].get("label"), rec["drawing"]["base"]
+        scales = {}
+        for sku in rec["skus"]:  # NON-EMPTY-BY: _of asserts every product holds a SKU
+            plain, styled = (
+                image_release.render(rec, sku, styled=s).decode() for s in (False, True)
+            )
+            past += [sku["sku"] for svg in (plain, styled) if sheet_extent.overrun(svg)]
+            assert f'fill="{base}"' in plain, (rec["title"], base)
+            assert not label or f">{label}</text>" in plain, (rec["title"], label)
+            if "net_volume_ml" in sku:
+                scales[float(sku["net_volume_ml"])] = pack_scale.factor(rec, sku) or 1.0
+        drawn = [scales[v] for v in sorted(scales)]
+        assert drawn == sorted(set(drawn)), (rec["title"], scales)
+        ladders += len(drawn) > 1
+    assert past == []
+    assert ladders or pair[0] == "Eau de Parfum", "the type sells no line in two sizes"
+
+
+def _titled(title: str) -> dict:
+    pairs = [r for pair in BOTTLES for r in _of(*pair)]
+    return next(r for r in pairs if r["title"] == title)
+
+
+@pytest.mark.parametrize("title", CARE_LOOKS)
+def test_a_bottle_is_drawn_in_the_pack_its_title_names(title):
+    rec = _titled(title)
+    look, words = CARE_LOOKS[title]
+    assert export.drawing_spec(rec, rec["skus"][0]).get("params", {}).get("look") == look
+    svg = image_release.render(rec, rec["skus"][0], styled=False).decode()
+    assert f">{words}</text>" in svg
+
+
+def test_no_two_care_looks_share_a_drawing():
+    """With one color, one label and no line of its own, each still differs."""
+    drawn: dict[bytes, list[str]] = {}
+    for title in CARE_LOOKS:  # NON-EMPTY-BY: the count of `drawn` below
+        rec = _titled(title)
+        same = {"base": "#808080", "accent": "#ffffff", "label": "X", "params": {}}
+        plain = rec | {"product_id": "ID", "title": title, "drawing": rec["drawing"] | same}
+        svg = image_release.render(plain, plain["skus"][-1], styled=False)
+        drawn.setdefault(re.sub(rb"<title>.*?</title>", b"", svg, flags=re.S), []).append(title)
+    assert [titles for titles in drawn.values() if len(titles) > 1] == []
+    assert len(drawn) == len(CARE_LOOKS)
+
+
+def test_an_eau_de_toilette_is_not_stamped_an_eau_de_parfum():
+    rec = _titled("Citrus Grove Eau de Toilette")
+    svg = image_release.render(rec, rec["skus"][0], styled=False).decode()
+    assert "PARFUM" not in svg
+
+
+@pytest.mark.parametrize("kind", ["Hand Wash", "Shower Gel", "Body Lotion"])
+def test_a_care_label_prints_its_range_and_its_scent_color(kind):
+    recs = [r for r in _of(kind, "bottle") if (r["drawing"].get("params") or {}).get("line")]
+    assert len(recs) >= 15, kind
+    for rec in recs:
+        params = rec["drawing"]["params"]
+        svg = image_release.render(rec, rec["skus"][0], styled=False).decode()
+        assert f">{params['line']}</text>" in svg, rec["title"]
+        assert f'height="7" fill="{params["chips"]}"' in svg, rec["title"]

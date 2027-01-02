@@ -160,17 +160,14 @@ KEPT = {
     ("Car Shampoo", "bottle"): "e0b8fff2588275aeb2ae03f256db1b510d3b1b51ed624fe6286b30987f09e1a3",
     ("Car Wax", "bottle"): "66726061236b483515cf72f65d7f5d5022762aedc921f5911de9b76d68cc2922",
     ("Dish Soap", "bottle"): "1894d77d7210df0037b3772375e7ec5645cab819f47b26d04d8bf7e761ff99fb",
-    ("Face Oil", "bottle"): "b8a5d23b6e9116c2a0a7350952c1d4b49f95cb022350938aa81d932a7cf9af0e",
     ("Floor Cleaner", "bottle"): "2bc3937e7cf0e66ddaa7bb94d25feea07bca6e69c889c1f639f93d529c6c90fc",
     ("Glass Cleaner", "bottle"): "7486629a98fca340dd9159891e2f7229b7211e2c047dc7e46f8e29a22df3129d",
-    ("Hand Wash", "bottle"): "a4fc3fb8679e344b9037ebc710f88922864dc775c67bcd8567ff8e10ce5555ef",
     (
         "Kitchen Cleaner",
         "bottle",
     ): "791762a79efb459bdd73b758ac2813d1b1cc5f4dff05205f49be2bc9fb28bbf5",
     ("Olive Oil", "tin"): "bacd9f92119c2131f18604e730ebb4fbd0bf988a12e013b5f9b7c864b2910455",
     ("Sauce", "jar"): "6ac76eee755d59220647e6b127eebb48e4f101431d7189c90224986c1cdbeae5",
-    ("Shower Gel", "bottle"): "77c48023a574bf6fe8251c5ea2140e71ef417435db93e20b1cf83c316bcb948c",
     ("Surface Spray", "bottle"): "f999401d5e7f4cce70a0a4f2db41b3fab7a9ee0d754a3285621fc40d046cf46a",
 }
 
