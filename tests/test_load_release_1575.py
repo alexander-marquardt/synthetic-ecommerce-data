@@ -17,7 +17,7 @@ import pytest
 import yaml
 
 from synthetic_ecommerce_data import load_publish, load_release
-from synthetic_ecommerce_data.core import bundle
+from synthetic_ecommerce_data.core import bundle, ground_truth
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "golden-catalog"
@@ -220,12 +220,18 @@ def test_the_command_needs_both_paths(tmp_path, monkeypatch, capsys, missing) ->
     assert f"the following arguments are required: {missing}" in refused
 
 
+#: The release's copy of the file the flat export writes beside ``--flat``.
+TRUTH = f"{ground_truth.FILE}.gz"
+
+
 def _assets(directory: Path) -> Path:
-    """The three assets of a load release, small, each with the sidecar its build writes."""
+    """The assets of a load release, small, each with the sidecar its build writes."""
     directory.mkdir()
-    flat = b'{"sku": "a"}\n{"sku": "b"}\n'
-    (directory / "flat.jsonl.gz").write_bytes(gzip.compress(flat))
-    held = {"flat.jsonl.gz": f"{hashlib.sha256(flat).hexdigest()}  2\n"}
+    held = {}
+    for name, fact in (("flat.jsonl.gz", "title"), (TRUTH, "true_color")):
+        lines = "".join(f'{{"sku": "{sku}", "{fact}": "x"}}\n' for sku in "ab").encode()
+        (directory / name).write_bytes(gzip.compress(lines))
+        held[name] = f"{hashlib.sha256(lines).hexdigest()}  2\n"
     for half in ("retail", "industrial"):
         files = [(f"{half}/{name}.svg", f"<svg>{name}</svg>".encode()) for name in "abc"]
         bundle.write_archive(files, directory / f"{half}.tar.gz")
@@ -235,7 +241,7 @@ def _assets(directory: Path) -> Path:
     return directory
 
 
-@pytest.mark.parametrize("name", ["flat.jsonl.gz", "retail.tar.gz", "industrial.tar.gz"])
+@pytest.mark.parametrize("name", ["flat.jsonl.gz", TRUTH, "retail.tar.gz", "industrial.tar.gz"])
 def test_an_asset_that_is_not_its_sidecars_is_named(tmp_path, name) -> None:
     out = _assets(tmp_path / "out")
     assert load_publish.problems(out) == []
@@ -360,6 +366,26 @@ def test_a_wrong_asset_or_a_short_sha_creates_no_release(tmp_path, monkeypatch) 
     assert github.releases == {} and "create" not in github.verbs()
 
 
+def test_the_release_holds_what_each_sku_really_is(tmp_path, monkeypatch) -> None:
+    out, github = _assets(tmp_path / "out"), _GitHub(monkeypatch)
+    assert _publish(out) == 0
+    files = github.releases[f"load-{SHA}"]["files"]
+    for name in ("ground_truth.jsonl.gz", "ground_truth.jsonl.gz.content-sha256"):
+        assert files.get(name) == (out / name).read_bytes(), name
+
+
+@pytest.mark.parametrize("fault", ["missing", "altered", "no sidecar"])
+def test_a_wrong_ground_truth_publishes_nothing(tmp_path, monkeypatch, capsys, fault) -> None:
+    out, github = _assets(tmp_path / "out"), _GitHub(monkeypatch)
+    if fault == "altered":
+        (out / TRUTH).write_bytes(gzip.compress(b'{"sku": "a"}\n{"sku": "c"}\n'))
+    else:
+        (out / (TRUTH if fault == "missing" else f"{TRUTH}.content-sha256")).unlink()
+    assert _publish(out) == 1
+    assert f"NOT PUBLISHED: {TRUTH}: " in capsys.readouterr().err
+    assert github.releases == {} and "create" not in github.verbs()
+
+
 def test_only_the_newest_load_releases_stay_and_no_other_release_is_touched(
     tmp_path, monkeypatch
 ) -> None:
@@ -392,7 +418,6 @@ def test_the_workflow_builds_main_with_the_loads_own_commands_and_one_at_a_time(
     parts = {
         row["part"]: " ".join(row["run"].split()) for row in build["strategy"]["matrix"]["include"]
     }
-    assert set(parts) == set(load_publish.ASSETS)
     assert "retail.scale \\ --skus ceiling --seed 0 --flat" in parts["flat.jsonl.gz"]
     assert "retail.image_release \\ --skus ceiling --out" in parts["retail.tar.gz"]
     assert "synthetic_ecommerce_data.load_release \\ --work" in parts["industrial.tar.gz"]
@@ -402,6 +427,30 @@ def test_the_workflow_builds_main_with_the_loads_own_commands_and_one_at_a_time(
     assert publishing["permissions"] == {"contents": "write"} and "permissions" not in build
     assert "secrets." not in WORKFLOW.read_text("utf-8")
     assert WORKFLOW.name in local_ci_jobs.NOT_A_CHECK
+
+
+def test_the_workflow_packs_the_ground_truth_and_uploads_every_asset() -> None:
+    build = yaml.safe_load(WORKFLOW.read_text("utf-8"))["jobs"]["build"]
+    rows = {row["part"]: row for row in build["strategy"]["matrix"]["include"]}
+    export = " ".join(rows["flat.jsonl.gz"]["run"].replace("\\\n", " ").split())
+    flat, truth = "--flat out/flat.jsonl ", f"--flat out/{ground_truth.FILE} --archive out/{TRUTH}"
+    assert f"load_publish pack {truth}" in export
+    assert export.index(f"retail.scale --skus ceiling --seed 0 {flat}") < export.index(truth)
+    upload = next(s["with"] for s in build["steps"] if "upload-artifact" in s.get("uses", ""))
+    sent = []
+    for part, row in rows.items():
+        path = upload["path"].replace("${{ matrix.part }}", part)
+        sent += path.replace("${{ matrix.also }}", row.get("also", "")).split()
+    assets = [*load_publish.ASSETS, *(f"{name}.content-sha256" for name in load_publish.ASSETS)]
+    assert sorted(sent) == sorted(f"out/{name}" for name in assets)
+
+
+def test_the_asset_table_lists_every_asset() -> None:
+    text = (ROOT / "docs/releasing.md").read_text("utf-8")
+    section = text.split("\n## Load releases\n")[1].split("\n## ")[0]
+    listed = [line.split("`")[1] for line in section.splitlines() if line.startswith("| `")]
+    assert listed == [*load_publish.ASSETS, "<asset>.content-sha256", "release.json"]
+    assert TRUTH in listed
 
 
 def test_the_packed_bytes_hold_no_time_and_are_compressed_at_level_6(tmp_path, capsys) -> None:
