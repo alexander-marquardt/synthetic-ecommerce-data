@@ -39,6 +39,7 @@ PROTO = "docs/retail-prototype.md"
 WORD_DOC = "docs/retail-product-word-decoys.md"
 CLASS8 = "tests/test_retail_product_word_decoys_326.py"
 GRAMMAR = f"{RD}/line_grammar.py"
+LADDER = f"{RD}/size_ladder.py"
 SCALE_TESTS = "tests/test_retail_scale.py"
 TYPE_GUIDE = "docs/adding-a-type.md"
 BATCH_DOC = "docs/retail-catalog-batch-1.md"
@@ -51,6 +52,8 @@ SPEC_OPTIONS = "tests/test_retail_type_options_413.py"
 
 #: (registry file, the line a feature used to append there, a word of the new-file form refusal)
 APPENDS = {
+    "ladder-row": (LADDER, '    "probe": 0.86,', "size_ladder_families/"),
+    "ladder-rows": (LADDER, '    "probe": 0.88, "probe_two": 0.9,', "size_ladder_families/"),
     "harness-import": (HARNESS, "import mutation_rows_probe_513  # noqa: E402", "mutation_rows_"),
     "harness-wrapper": (HARNESS, "    *_wrap(mutation_rows_probe_513.ROWS),", "mutation_rows_"),
     "scale-import": (SCALE, "import probe_rows  # noqa: E402", "type_specs"),
@@ -183,6 +186,7 @@ APPENDS = {
 
 #: The registry files as they stand on main, each with a row an edit may change.
 BASE = {
+    LADDER: "BOTTOMS = size_ladder_families.bottoms()\n",
     HARNESS: "import argparse\n\nMUTATIONS = []\n",
     SCALE: "import json  # noqa: E402\nimport foo_rows  # noqa: E402\n",
     DECOY_ROWS: 'TABLE = (\n    _d("XS01", "sofa", "Sofa", "Desc", "Blue", 1, "red sofa"),\n)\n',
@@ -433,6 +437,7 @@ def test_the_no_derived_files_job_runs_the_registry_guard():
             "docs/new-type-quick-path.md",
             (
                 "line_grammar_families",
+                "size_ladder_families",
                 "retail_ceiling",
                 "register_parts",
                 "decoy_real_compounds",
