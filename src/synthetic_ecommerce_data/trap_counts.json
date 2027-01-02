@@ -1,0 +1,283 @@
+{
+  "measured": "2027-01-01",
+  "commit": "9be0b9d99",
+  "products": {
+    "retail": 50137,
+    "industrial": 54742
+  },
+  "skus": {
+    "retail": 400292,
+    "industrial": 187359
+  },
+  "carrying": {
+    "retail": 8360,
+    "industrial": 52460
+  },
+  "traps": {
+    "a-color-that-belongs-to-a-part": {
+      "retail": 583,
+      "industrial": 0,
+      "skus": 5681
+    },
+    "an-accessory-named-after-the-main-product": {
+      "retail": 383,
+      "industrial": 0,
+      "skus": 857
+    },
+    "an-accessory-titled-with-the-device-it-fits": {
+      "retail": 412,
+      "industrial": 0,
+      "skus": 1011
+    },
+    "a-tool-or-a-spare-named-after-the-part-it-works-on": {
+      "retail": 0,
+      "industrial": 74,
+      "skus": 144
+    },
+    "a-compound-name-that-holds-another-products-name": {
+      "retail": 433,
+      "industrial": 0,
+      "skus": 5453
+    },
+    "a-hammer-named-for-another-kind-of-hammer": {
+      "retail": 0,
+      "industrial": 306,
+      "skus": 471
+    },
+    "a-material-or-feature-that-is-named-but-absent": {
+      "retail": 580,
+      "industrial": 310,
+      "skus": 6219
+    },
+    "a-title-that-names-a-sibling-audience": {
+      "retail": 51,
+      "industrial": 0,
+      "skus": 340
+    },
+    "a-word-used-in-passing": {
+      "retail": 719,
+      "industrial": 256,
+      "skus": 6041
+    },
+    "a-line-named-for-a-fit-it-does-not-have": {
+      "retail": 102,
+      "industrial": 0,
+      "skus": 2850
+    },
+    "a-brand-that-holds-a-color-or-product-word": {
+      "retail": 525,
+      "industrial": 5582,
+      "skus": 29426
+    },
+    "a-product-line-with-a-color-in-its-name": {
+      "retail": 18,
+      "industrial": 0,
+      "skus": 32
+    },
+    "a-name-that-says-without-or-no": {
+      "retail": 18,
+      "industrial": 0,
+      "skus": 90
+    },
+    "a-name-that-is-misspelled-on-purpose": {
+      "retail": 21,
+      "industrial": 0,
+      "skus": 61
+    },
+    "one-film-or-book-name-on-many-kinds-of-product": {
+      "retail": 524,
+      "industrial": 0,
+      "skus": 1483
+    },
+    "one-word-two-departments": {
+      "retail": 765,
+      "industrial": 688,
+      "skus": 4393
+    },
+    "a-video-game-named-after-ordinary-goods": {
+      "retail": 28,
+      "industrial": 0,
+      "skus": 84
+    },
+    "a-color-word-that-is-also-a-product-or-a-shade": {
+      "retail": 47,
+      "industrial": 0,
+      "skus": 85
+    },
+    "a-food-word-that-is-a-scent": {
+      "retail": 734,
+      "industrial": 0,
+      "skus": 1632
+    },
+    "a-food-word-that-is-a-flavor-a-print-or-a-color": {
+      "retail": 17,
+      "industrial": 0,
+      "skus": 39
+    },
+    "a-fresh-food-named-inside-another-product": {
+      "retail": 58,
+      "industrial": 0,
+      "skus": 76
+    },
+    "an-ingredient-phrase-inside-another-food": {
+      "retail": 16,
+      "industrial": 0,
+      "skus": 20
+    },
+    "a-theme-word-on-everything-but-the-toy": {
+      "retail": 3,
+      "industrial": 0,
+      "skus": 16
+    },
+    "a-gift-word-on-a-product-that-is-packed-as-a-gift": {
+      "retail": 10,
+      "industrial": 0,
+      "skus": 16
+    },
+    "a-two-word-color-split-into-words": {
+      "retail": 5,
+      "industrial": 0,
+      "skus": 7
+    },
+    "a-true-match-that-looks-like-a-trap": {
+      "retail": 4,
+      "industrial": 0,
+      "skus": 4
+    },
+    "sibling-types-that-share-a-word": {
+      "retail": 10,
+      "industrial": 0,
+      "skus": 26
+    },
+    "a-related-style-with-better-sales": {
+      "retail": 4,
+      "industrial": 0,
+      "skus": 382
+    },
+    "near-misses-in-neckline-pattern-or-audience": {
+      "retail": 12,
+      "industrial": 0,
+      "skus": 24
+    },
+    "a-size-range-or-a-sale-that-the-words-do-not-state": {
+      "retail": 9,
+      "industrial": 0,
+      "skus": 121
+    },
+    "a-pack-count-written-many-ways": {
+      "retail": 4,
+      "industrial": 0,
+      "skus": 10
+    },
+    "a-size-word-that-is-not-the-products-size": {
+      "retail": 5,
+      "industrial": 0,
+      "skus": 10
+    },
+    "a-kit-that-holds-the-part": {
+      "retail": 0,
+      "industrial": 742,
+      "skus": 742
+    },
+    "a-thread-that-is-nearly-the-right-one": {
+      "retail": 0,
+      "industrial": 2317,
+      "skus": 10651
+    },
+    "a-category-with-very-few-products": {
+      "retail": 1696,
+      "industrial": 0,
+      "skus": 19998
+    },
+    "a-word-that-only-the-description-holds": {
+      "retail": 133,
+      "industrial": 0,
+      "skus": 446
+    },
+    "a-word-that-only-the-ingredients-hold": {
+      "retail": 16,
+      "industrial": 0,
+      "skus": 16
+    },
+    "another-makers-brand-in-the-text": {
+      "retail": 24,
+      "industrial": 0,
+      "skus": 72
+    },
+    "sizes-the-product-does-not-fit": {
+      "retail": 0,
+      "industrial": 8192,
+      "skus": 16014
+    },
+    "sizes-the-product-is-also-sold-in": {
+      "retail": 0,
+      "industrial": 11206,
+      "skus": 30381
+    },
+    "the-same-size-in-the-other-unit": {
+      "retail": 0,
+      "industrial": 9450,
+      "skus": 17436
+    },
+    "the-parts-that-go-with-it": {
+      "retail": 0,
+      "industrial": 15360,
+      "skus": 63505
+    },
+    "materials-the-product-is-not-made-of": {
+      "retail": 0,
+      "industrial": 10536,
+      "skus": 34139
+    },
+    "an-equivalent-standard-or-a-grade-it-is-compared-with": {
+      "retail": 0,
+      "industrial": 1617,
+      "skus": 3884
+    },
+    "an-attribute-that-is-left-out": {
+      "retail": 0,
+      "industrial": 48629,
+      "skus": 172386
+    },
+    "a-size-left-out-of-the-title": {
+      "retail": 0,
+      "industrial": 16404,
+      "skus": 16417
+    },
+    "a-title-that-names-more-than-one-size": {
+      "retail": 0,
+      "industrial": 6040,
+      "skus": 53096
+    },
+    "one-size-in-two-roles": {
+      "retail": 0,
+      "industrial": 2795,
+      "skus": 32390
+    },
+    "inches-and-millimeters-in-one-record": {
+      "retail": 0,
+      "industrial": 2703,
+      "skus": 3018
+    },
+    "units-spelled-differently-by-each-brand": {
+      "retail": 0,
+      "industrial": 10666,
+      "skus": 23208
+    },
+    "a-value-listed-twice": {
+      "retail": 0,
+      "industrial": 211,
+      "skus": 822
+    },
+    "a-shade-code-where-a-color-should-be": {
+      "retail": 55,
+      "industrial": 0,
+      "skus": 735
+    },
+    "a-shade-that-is-nearly-the-color": {
+      "retail": 1473,
+      "industrial": 0,
+      "skus": 12402
+    }
+  }
+}

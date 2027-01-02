@@ -69,6 +69,8 @@ redistributed. The code is MIT-licensed: see [LICENSE](LICENSE).
 
 ## Why this exists
 
+How the catalogue misleads a search engine on purpose, with an example and a count of every kind of trap: [docs/traps.md](docs/traps.md).
+
 Search demos in this vertical need one specific property that is hard to
 fabricate convincingly: **attribute-role ambiguity**. The same dimension token
 legitimately appears in different roles on one product — a `3/8"` that is the
