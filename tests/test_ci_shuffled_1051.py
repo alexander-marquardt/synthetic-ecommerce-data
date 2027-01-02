@@ -172,6 +172,8 @@ def test_a_self_hosted_runner_without_the_pass_fails_and_says_what_to_do(tmp_pat
         assert "sudo vm/ci_runner/install.sh" in text and "rerun this job" in text
         assert "not a fault in the pull request" in text
     assert "::error title=shuffled pass not installed::" in out
+    assert "-- Plan this leg's groups" in out
+    assert "-- The changed test files pass" not in out, "the plan step itself is red"
     assert rec is None and not (tmp_path / "uv.log").exists()
 
 
