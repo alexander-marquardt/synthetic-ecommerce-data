@@ -148,6 +148,7 @@ class NoLocalEquivalent(Exception):
 #: ``dependency-allowlist.yaml`` (#1106) reads the pull request's labels from the event.
 #: ``pr-quality.yaml`` is generated in elastic/prism (#1440): it reads the pull request's body
 #: through the GitHub API.
+#: ``load-release.yaml`` (gen#1575) builds and publishes a commit of main.
 NOT_A_CHECK = (
     "release.yaml",
     "release.yml",
@@ -156,6 +157,7 @@ NOT_A_CHECK = (
     "vuln-gate.yaml",
     "dependency-allowlist.yaml",
     "pr-quality.yaml",
+    "load-release.yaml",
 )
 
 

@@ -15,10 +15,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import light_figure_looks, pouch_looks
+from synthetic_ecommerce_data.domains.retail import light_figure_looks, pair_looks, pouch_looks
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
+    **pair_looks.LOOKS,
     ("T-Shirt", "tshirt"): "jersey",
     ("Cake", "cake"): "iced",
     ("Socks", "socks"): "knit",
@@ -64,6 +65,7 @@ KINDS = {
 }  # fmt: skip
 #: The scale the smallest size of a look is drawn at (:data:`size_ladder.BOTTOMS`, by look).
 BOTTOMS = {
+    **pair_looks.BOTTOMS,
     "jersey": 0.86,
     "fleece": 0.86,
     "knit": 0.88,
@@ -136,6 +138,7 @@ def tables() -> tuple[dict[str, Any], ...]:
     )
 
     return (
+        *pair_looks.tables(),
         kit_textured.DRAWINGS,
         kit_textured_bedding.DRAWINGS,
         kit_textured_gifts.DRAWINGS,

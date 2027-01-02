@@ -7,15 +7,19 @@ kit's ink, and the record's fill (color and pattern) paints the main surface.
 ===============  =============================================  ==========================
 shape            draws                                          params
 ===============  =============================================  ==========================
-chain_lube       a squeeze bottle with a long drip nozzle, or   style (drip, spray)
-                 a spray can with a straw
-bike_bottle      a sports bottle with a push-pull valve, slim   style (squeeze, insulated)
-                 or with an insulated double wall
-bike_saddle      a saddle seen from the side on its rails,      style (road, comfort)
-                 narrow and long or wide and padded
-bike_pedals      two pedals on their spindles, flat platforms   style (flat, clipless)
-                 with pins or small clipless bodies
+chain_lube       a squeeze bottle with a drip nozzle, or a      style (drip, spray)
+                 spray can with its straw
+bike_bottle      a sports bottle with a push-pull valve and a   style (squeeze, insulated)
+                 waist grip, or with an insulated double wall
+bike_saddle      a saddle seen from above: long and narrow on   style (road, comfort)
+                 the slant, or wide and padded
+bike_pedals      a pair of pedals: flat platforms with pins,    style (flat, clipless)
+                 or clipless bodies with their cleat springs
 ===============  =============================================  ==========================
+
+Each is drawn across the product area, lit from the upper left by one gradient over the record's
+fill (``kit_textured._light``), with a ground shadow, so it fills at least half of the product
+area, textured (gen#1202, ``tests/test_sports_fill_1202.py``).
 
 A drawing never prints a volume or a size: a style's SKUs share one image per colorway. Every
 param is a string with a default, so each shape also draws bare.
@@ -26,34 +30,51 @@ param is a string with a default, so each shape also draws bare.
 from __future__ import annotations
 
 from synthetic_ecommerce_data.domains.retail.kit import (
+    LW_DETAIL,
     Fill,
     _highlight,
     _line,
     _path,
     _shade,
+    _tint,
     register,
 )
+from synthetic_ecommerce_data.domains.retail.kit_appliances import _shadow
 from synthetic_ecommerce_data.domains.retail.kit_sports import POLE, _ell, _label, _rect
+from synthetic_ecommerce_data.domains.retail.kit_textured import _light, _shaded
+
+#: The gradient every cycling drawing is lit by.
+LIGHT = "cycling-light"
 
 
 def chain_lube(paint: str, fill: Fill, label: str | None, style: str = "drip") -> list[str]:
     """Chain lube: a ``drip`` squeeze bottle with a long nozzle, or a ``spray`` can and straw."""
     dark = _shade(fill.base, 0.35)
+    band = _tint(fill.base, 0.55)
     if style.lower() == "spray":
         return _label([
-            _rect(150, 130, 100, 230, paint, 14),
-            _rect(166, 96, 68, 36, POLE, 8),
-            _rect(184, 74, 32, 24, dark, 5),
-            _line("M216,84 L300,62", 4),
-            _rect(150, 220, 100, 60, dark, 0),
-            _highlight("M166,150 L166,340", 6, 0.5),
+            _light(LIGHT),
+            _shadow(200, 362, 120),
+            *_shaded("M88,120 Q90,80 200,70 Q310,80 312,120 Z", paint, LIGHT),
+            *_shaded("M88,120 L312,120 L312,346 Q312,362 296,362 L104,362 Q88,362 88,346 Z", paint, LIGHT),
+            *_shaded("M160,72 L160,52 Q160,44 168,44 L232,44 Q240,44 240,52 L240,72 Z", POLE, LIGHT),
+            _rect(176, 30, 48, 18, dark, 5),
+            _line("M224,38 L330,30", 4),
+            _rect(88, 190, 224, 110, band, 0, LW_DETAIL),
+            _path("M88,236 Q200,212 312,236 L312,256 Q200,232 88,256 Z", dark, LW_DETAIL),
+            _line("M90,130 L310,130", LW_DETAIL),
+            _highlight("M110,136 L110,344", 10, 0.45),
         ], label)
     return _label([
-        _path("M146,366 L146,190 Q146,150 182,140 L218,140 Q254,150 254,190 L254,366 Q200,374 146,366 Z", paint),
-        _rect(176, 112, 48, 30, dark, 6),
-        _path("M190,112 L196,40 L204,40 L210,112 Z", POLE),
-        _rect(146, 230, 108, 70, dark, 0),
-        _highlight("M162,196 L162,350", 6, 0.5),
+        _light(LIGHT),
+        _shadow(200, 362, 122),
+        *_shaded("M84,346 L84,170 Q84,116 148,104 L252,104 Q316,116 316,170 L316,346 Q316,362 300,362 L100,362 Q84,362 84,346 Z", paint, LIGHT),
+        *_shaded("M150,106 Q156,80 176,74 L224,74 Q244,80 250,106 Z", dark, LIGHT),
+        *_shaded("M184,76 L190,30 L210,30 L216,76 Z", POLE, LIGHT),
+        _rect(92, 196, 216, 120, band, 0, LW_DETAIL),
+        _path("M92,280 Q150,250 200,276 Q250,302 308,272 L308,296 Q250,326 200,300 Q150,274 92,304 Z", dark, LW_DETAIL),
+        _ell(200, 234, 22, 26, dark, LW_DETAIL),
+        _highlight("M104,180 L104,344", 10, 0.45),
     ], label)
 
 
@@ -61,53 +82,104 @@ def bike_bottle(paint: str, fill: Fill, label: str | None, style: str = "squeeze
     """A bike bottle: a ``squeeze`` bottle with a waist grip, or an ``insulated`` straight wall."""
     dark = _shade(fill.base, 0.35)
     if style.lower() == "insulated":
-        body = "M138,368 L138,140 Q138,118 160,114 L240,114 Q262,118 262,140 L262,368 Q200,378 138,368 Z"
-        bands = [_line("M138,150 L262,150", 3), _line("M138,340 L262,340", 3)]
+        body = "M92,346 L92,140 Q92,104 140,98 L260,98 Q308,104 308,140 L308,346 Q308,362 292,362 L108,362 Q92,362 92,346 Z"
+        wall = [
+            _path("M92,150 L308,150 L308,170 L92,170 Z", _tint(fill.base, 0.5), LW_DETAIL),
+            _path("M92,318 L308,318 L308,338 L92,338 Z", _tint(fill.base, 0.5), LW_DETAIL),
+            # the foil of the double wall, seen as a soft sheen down the bottle
+            _path("M232,176 L268,176 L268,312 L232,312 Z", "#ffffff", 0, ' fill-opacity=".18"'),
+        ]
     else:
-        body = "M140,368 L140,140 Q140,118 162,114 L238,114 Q260,118 260,140 L260,210 Q244,240 260,270 L260,368 Q200,378 140,368 Z"
-        bands = [_line("M142,216 Q200,232 258,216", 3), _line("M142,264 Q200,248 258,264", 3)]
+        body = "M90,346 L90,266 Q108,236 90,206 L90,140 Q90,104 140,98 L260,98 Q310,104 310,140 L310,206 Q292,236 310,266 L310,346 Q310,362 294,362 L106,362 Q90,362 90,346 Z"
+        # the soft grip ribs below the waist
+        wall = [_line(" ".join(f"M{x},292 L{x},332" for x in range(122, 290, 24)), 2.4, ' stroke-opacity=".55"', dark)]
+        wall += [_line("M98,206 Q200,226 302,206", 3), _line("M98,266 Q200,246 302,266", 3)]
     return _label([
-        _path(body, paint),
-        *bands,
-        _rect(158, 82, 84, 34, dark, 8),
-        _rect(186, 52, 28, 32, POLE, 6),
-        _highlight("M156,150 L156,350", 6, 0.5),
+        _light(LIGHT),
+        _shadow(200, 362, 118),
+        *_shaded(body, paint, LIGHT),
+        *wall,
+        *_shaded("M138,100 L138,66 Q138,58 146,58 L254,58 Q262,58 262,66 L262,100 Z", dark, LIGHT),
+        _line(" ".join(f"M{x},62 L{x},96" for x in range(150, 256, 12)), 1.6, ' stroke-opacity=".5"'),
+        *_shaded("M174,58 L176,36 Q178,30 186,30 L214,30 Q222,30 224,36 L226,58 Z", POLE, LIGHT),
+        _highlight("M116,150 L116,340", 10, 0.45),
     ], label)
 
 
 def bike_saddle(paint: str, fill: Fill, label: str | None, style: str = "road") -> list[str]:
-    """A saddle from the side: ``road`` (long and narrow) or ``comfort`` (wide, deep padding)."""
+    """A saddle from above: ``road`` (long and narrow, on the slant, with its relief channel) or
+    ``comfort`` (wide and deeply padded, nose up)."""
     dark = _shade(fill.base, 0.4)
     if style.lower() == "comfort":
-        top = "M70,190 Q80,140 170,150 Q260,160 330,170 Q352,180 340,206 Q300,236 200,232 Q100,232 76,214 Q64,204 70,190 Z"
-        springs = [_line(f"M{x},236 L{x + 6},290", 4) for x in (110, 300)]
-    else:
-        top = "M40,196 Q60,170 150,176 L300,180 Q352,184 364,198 Q356,214 300,214 L120,216 Q52,216 40,196 Z"
-        springs = []
+        top = "M164,40 Q200,30 236,40 Q250,90 262,150 Q350,180 360,260 Q360,346 200,354 Q40,346 40,260 Q50,180 138,150 Q150,90 164,40 Z"
+        side = "M40,260 Q40,346 200,354 Q360,346 360,260 L360,284 Q356,362 200,362 Q44,362 40,284 Z"
+        seams = [
+            _line("M170,56 Q156,150 112,200 Q70,250 82,318", 2.2, ' stroke-dasharray="6 5"', dark),
+            _line("M230,56 Q244,150 288,200 Q330,250 318,318", 2.2, ' stroke-dasharray="6 5"', dark),
+            _path("M200,170 Q236,200 236,260 Q220,300 200,302 Q180,300 164,260 Q164,200 200,170 Z", _shade(fill.base, 0.18), LW_DETAIL),
+        ]
+        return _label([
+            _light(LIGHT),
+            _shadow(200, 362, 160),
+            *_shaded(side, dark, LIGHT),
+            *_shaded(top, paint, LIGHT),
+            *seams,
+            _highlight("M150,90 Q120,190 70,250", 9, 0.4),
+        ], label)
+    # a road saddle is about twice as long as it is wide: it is drawn nose up, its wide back
+    # on the shell that shows under the padding
+    top = "M178,30 Q200,24 222,30 L234,120 Q248,186 300,226 Q334,258 324,318 Q306,354 200,356 Q94,354 76,318 Q66,258 100,226 Q152,186 166,120 Z"
+    shell = "M76,318 Q94,354 200,356 Q306,354 324,318 L322,336 Q304,362 200,362 Q96,362 78,336 Z"
+    channel = "M200,92 Q214,160 222,230 Q224,290 200,316 Q176,290 178,230 Q186,160 200,92 Z"
     return _label([
-        _path(top, paint),
-        _line("M90,226 Q200,262 320,226", 5, stroke=POLE),
-        *springs,
-        _rect(186, 240, 28, 110, POLE, 6),
-        _path("M80,206 Q200,224 330,206", dark, 2.4),
-        _highlight("M90,178 Q180,160 300,176", 5, 0.5),
+        _light(LIGHT),
+        _shadow(200, 362, 130),
+        *_shaded(shell, dark, LIGHT),
+        *_shaded(top, paint, LIGHT),
+        _path(channel, dark, LW_DETAIL),
+        _line("M186,44 L172,124 Q160,196 110,238 Q80,266 88,316", 2.2, ' stroke-dasharray="6 5"', dark),
+        _line("M214,44 L228,124 Q240,196 290,238 Q320,266 312,316", 2.2, ' stroke-dasharray="6 5"', dark),
+        _highlight("M184,50 L174,130 Q164,190 120,230", 8, 0.45),
     ], label)
 
 
+def _flat_pedal(x: float, y: float, paint: str, dark: str) -> list[str]:
+    """One platform pedal from above, its corner at (``x``, ``y``): a body with a window and
+    traction pins, on its spindle."""
+    out = [
+        *_shaded(f"M{x + 20},{y} L{x + 172},{y} Q{x + 192},{y} {x + 192},{y + 20} L{x + 192},{y + 168} Q{x + 192},{y + 188} {x + 172},{y + 188} L{x + 20},{y + 188} Q{x},{y + 188} {x},{y + 168} L{x},{y + 20} Q{x},{y} {x + 20},{y} Z", paint, LIGHT),
+        _path(f"M{x + 34},{y + 30} L{x + 158},{y + 30} L{x + 158},{y + 80} L{x + 34},{y + 80} Z", dark, LW_DETAIL),
+        _path(f"M{x + 34},{y + 108} L{x + 158},{y + 108} L{x + 158},{y + 158} L{x + 34},{y + 158} Z", dark, LW_DETAIL),
+        *_shaded(f"M{x + 20},{y + 84} L{x + 172},{y + 84} L{x + 172},{y + 104} L{x + 20},{y + 104} Z", POLE, LIGHT),
+    ]
+    out += [_ell(x + px, y + py, 5, 5, POLE, 1.4) for px in (14, 178) for py in (24, 66, 122, 164)]
+    out += [_ell(x + px, y + py, 5, 5, POLE, 1.4) for px in (60, 96, 132) for py in (14, 174)]
+    return out
+
+
+def _clipless_pedal(x: float, y: float, paint: str, dark: str) -> list[str]:
+    """One clipless pedal from above, its box's corner at (``x``, ``y``): a rounded body with the
+    cleat's front hook and rear spring, on its spindle."""
+    body = f"M{x + 96},{y} Q{x + 192},{y + 6} {x + 192},{y + 96} Q{x + 192},{y + 196} {x + 96},{y + 196} Q{x},{y + 196} {x},{y + 96} Q{x},{y + 6} {x + 96},{y} Z"
+    return [
+        *_shaded(body, paint, LIGHT),
+        _path(f"M{x + 46},{y + 22} Q{x + 96},{y + 4} {x + 146},{y + 22} L{x + 136},{y + 58} Q{x + 96},{y + 46} {x + 56},{y + 58} Z", POLE, LW_DETAIL),
+        *_shaded(f"M{x + 36},{y + 130} L{x + 156},{y + 130} L{x + 150},{y + 176} Q{x + 96},{y + 190} {x + 42},{y + 176} Z", dark, LIGHT),
+        _line(f"M{x + 60},{y + 150} L{x + 132},{y + 150} M{x + 60},{y + 162} L{x + 132},{y + 162}", 2, ' stroke-opacity=".7"', POLE),
+        *_shaded(f"M{x + 6},{y + 84} L{x + 186},{y + 84} L{x + 186},{y + 108} L{x + 6},{y + 108} Z", POLE, LIGHT),
+        _ell(x + 96, y + 96, 18, 18, dark, LW_DETAIL),
+    ]
+
+
 def bike_pedals(paint: str, fill: Fill, label: str | None, style: str = "flat") -> list[str]:
-    """A pair of pedals: ``flat`` platforms with pins, or small ``clipless`` bodies with a cleat bar."""
+    """A pair of pedals from above, one behind the other: ``flat`` platforms with pins, or
+    ``clipless`` bodies with their cleat springs."""
     dark = _shade(fill.base, 0.35)
-    out: list[str] = []
-    for x in (60, 220):
-        out.append(_rect(x + 46, 196, 60, 14, POLE, 5))
-        if style.lower() == "clipless":
-            out.append(_ell(x + 60, 204, 54, 62, paint))
-            out.append(_rect(x + 30, 194, 60, 20, dark, 6))
-        else:
-            out.append(_rect(x, 120, 120, 170, paint, 14))
-            out.append(_rect(x + 22, 144, 76, 122, dark, 10))
-            out += [_ell(x + px, y, 5, 5, POLE, 1.6) for px in (12, 108) for y in (140, 205, 270)]
-    out.append(_highlight("M76,136 L76,276", 5, 0.5))
+    pedal = _clipless_pedal if style.lower() == "clipless" else _flat_pedal
+    out = [_light(LIGHT), _shadow(200, 362, 160)]
+    out += pedal(30, 32, paint, dark)
+    out += pedal(178, 166, paint, dark)
+    out.append(_highlight("M54,48 L190,48", 7, 0.45))
     return _label(out, label)
 
 
