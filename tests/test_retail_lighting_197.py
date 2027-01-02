@@ -20,6 +20,7 @@ from retail_ceiling import ceiling_build
 from synthetic_ecommerce_data.core.standard import check_catalog
 from synthetic_ecommerce_data.domains.retail import (
     attribute_cleanup,
+    bed_watch_looks,
     chocolate_brands,
     export,
     image_release,
@@ -157,6 +158,8 @@ def test_a_sku_that_carries_no_drawing_param_keeps_its_image_id() -> None:
             if snack_packs.params(t):
                 continue
             if textured_looks.params(t) or linen_looks.params(t):
+                continue
+            if bed_watch_looks.params(t, s):  # words of its own record (gen#1192)
                 continue
             checked += 1
             assert "params" not in export.drawing_spec(t, s), s["sku"]

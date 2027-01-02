@@ -324,7 +324,9 @@ shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
-([textured-looks-1559](retail-prototype/textured-looks-1559.md)), coiled belts, co-ord sets, outfit
+([textured-looks-1559](retail-prototype/textured-looks-1559.md)), beds, mattresses, bodysuits,
+watches, keyrings, key clips, wireless chargers and trophies
+([beds-watches-fill-1192](retail-prototype/beds-watches-fill-1192.md)), coiled belts, co-ord sets, outfit
 sets, packs of hangers and filled gift bags ([outfits-fill-1194](retail-prototype/outfits-fill-1194.md)), spirits, mead, olive oil, vinegar
 and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1196.md)),
 each product sold as a pouch

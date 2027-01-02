@@ -1,0 +1,10 @@
+{
+  "why": "kit_more's shapes that #1192 redraws on a labelled shadow; the catalogue draws them turned.",
+  "shapes": [
+    "bodysuit",
+    "charging_pad",
+    "keyring",
+    "trophy",
+    "watch"
+  ]
+}
