@@ -1,5 +1,7 @@
 # Camping, swimming, yoga and ball-sport pictures, drawn textured (gen#1202, slice 3)
 
+**In short:** yoga mats, kickboards, picnic blankets, camping lanterns, tennis rackets, camping chairs, swim armbands, baseballs, resistance bands and swim caps fill their picture.
+
 gen#1202 redraws the Sports & Outdoors types that filled under half of their product area. Slice
 3 is ten shapes of `kit_sports`. Each gets the textured style: one light from the upper left
 (`kit_textured._light`, the gradient `sports-light`), a highlight, a shadow on the ground, and

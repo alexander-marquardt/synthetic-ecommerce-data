@@ -1,5 +1,7 @@
 # Fitness, team-sport and racket-sport pictures, drawn textured (gen#1202, slice 4)
 
+**In short:** exercise bikes, weight plates, weight benches, basketballs, volleyballs, shin guards, hockey sticks, pickleball paddles and table tennis bats fill their picture.
+
 gen#1202 redraws the Sports & Outdoors types that filled under half of their product area. Slice
 4 is the nine shapes of `kit_fitness_team`. Each gets the textured style: one light from the upper
 left (`kit_fitness_team.LIGHT`), a highlight, a shadow on the ground, and its own materials.

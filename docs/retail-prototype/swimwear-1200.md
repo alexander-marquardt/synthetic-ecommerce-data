@@ -1,5 +1,7 @@
 # Swimwear that fills its picture (gen#1200)
 
+**In short:** swimwear and changing robes fill their picture.
+
 gen#1200 redraws the underwear and the swimwear. This half is the nine swimwear types of
 `swimwear_rows.py`. Each was a small outline in one flat color, or a pair of strokes for a triangle
 bikini top.

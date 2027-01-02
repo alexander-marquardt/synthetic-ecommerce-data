@@ -1,5 +1,7 @@
 # Books and spiral notebooks in the textured style (gen#1548, slice 1)
 
+**In short:** books and spiral notebooks show their page edges, a lit cover and a shaded spine or coil.
+
 Before gen#1548 a book and a spiral notebook were flat line drawings: one color, an outline and a
 gloss line. Each filled half of the product area already, so the shapes, their params and their
 place on the sheet stay, and only the way they are drawn changes.

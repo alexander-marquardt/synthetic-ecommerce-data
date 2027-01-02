@@ -1,5 +1,7 @@
 # Lighting and decor that fill their picture (gen#1205)
 
+**In short:** clocks, artificial flowers, decorative trays, door stops, floor lamps, desk lamps, ceiling lights and wall lights, lit and shaded, fill their picture.
+
 Before gen#1205 the lighting and decor of row 22 of the sweep
 ([picture-fill-1129](picture-fill-1129.md)) were small on the sheet: 12 types painted under half
 of the product area, at a median of 21%, and every one was flat (outlines over one fill). Slice 1

@@ -1,5 +1,7 @@
 # Household goods that fill their picture (gen#1212)
 
+**In short:** hangers, laces, jump leads, hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws fill their picture.
+
 Before gen#1212 the household goods and sewing types of row 29 of the sweep
 ([picture-fill-1129](picture-fill-1129.md)) were small on the sheet: 17 types painted under half
 of the product area, at a median of 35%. The worst seven were `kit_goods`' stroke-drawn shapes:

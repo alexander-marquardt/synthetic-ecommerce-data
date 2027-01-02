@@ -1,5 +1,7 @@
 # Beauty, hair, grooming and health products that fill their picture (gen#1207)
 
+**In short:** toothbrushes, razors, toothpaste, hairbrushes, hair straighteners, hair dryers, shampoo, conditioner, shower gel, shave gel, razor cartridges, mascara, face primers, setting sprays, serums, face masks, body mists, aftershaves, talc, sun creams, cotton buds, facial cleansers, deodorants, nail polish, supplement bottles, plasters, first-aid kits, thermometers, blood-pressure monitors, eye drops, walking sticks and tampons fill their picture.
+
 Before gen#1207 the beauty, hair, grooming and health products of row 25 of the sweep
 ([picture-fill-1129](picture-fill-1129.md)) were small on the sheet: 32 (type, shape) pairs painted
 under half of the product area, at a median of 24%. The issue cuts them into three slices: slice 1

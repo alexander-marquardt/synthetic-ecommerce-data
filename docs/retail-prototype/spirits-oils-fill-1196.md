@@ -1,5 +1,7 @@
 # Spirits, mead, olive oil, vinegar and bottled sauce, each in its own pack (gen#1196)
 
+**In short:** spirits, mead, olive oil, vinegar and bottled sauce fill their picture.
+
 Nine types drew the one `bottle` of `kit_packs`, tinted: Gin, Rum, Vodka, Whisky, Tequila, Mead,
 Olive Oil, Vinegar and Sauce. Each now has a look of its own (`textured_looks.LOOKS`, drawn by
 `kit_spirits_oils`; see [textured-looks-1559](textured-looks-1559.md#a-look-one-category-of-a-shared-shape)).

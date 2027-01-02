@@ -1,5 +1,7 @@
 # Chests of drawers and drinks cabinets drawn as timber (gen#1546)
 
+**In short:** chests of drawers and drinks cabinets are drawn as lit, grained timber.
+
 Before gen#1546 a chest of drawers and a drinks cabinet were flat outlines in one color. Both are
 now drawn as wood in the record's finish by `wood_finish`: grain, rounded edges, light from the
 left and a shadow on the floor.

@@ -1,5 +1,7 @@
 # Curtains, blinds, duvets, pillowcases and beach towels are drawn textured (gen#1191, slice 2)
 
+**In short:** curtains, blinds, duvets, pillowcases and beach towels fill their picture.
+
 `linen_looks.LOOKS` names the look of each (product type, shape), `export.drawing_spec` puts it in the
 drawing's params and `kit.render` draws it. A Duvet Set and a Pillow Protector share the shapes and
 keep the plain drawing. The smallest size of each is drawn at 0.86 of the largest

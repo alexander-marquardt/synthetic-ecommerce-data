@@ -1,5 +1,7 @@
 # Learning toys and craft kits in the textured style (gen#1548, slice 3)
 
+**In short:** learning toys and craft kits fill their picture.
+
 Before gen#1548 a learning toy and a craft kit were flat line drawings, and four of their kinds
 filled under half of the product area: the counting abacus, the activity cube, the knitting kit and
 the painting kit at its smallest. Their params and what each picture says about its product stay;

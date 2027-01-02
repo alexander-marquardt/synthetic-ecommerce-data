@@ -1,5 +1,7 @@
 # Crackers, tortilla chips, dried fruit, jerky, protein bars and protein powder (gen#1517, slice 4)
 
+**In short:** Crackers, tortilla chips, dried fruit, jerky, protein bars and protein powder (#1517).
+
 The snack half of the last group of the gaps against Open Food Facts (OFF).
 [lunch-gaps-1517.md](lunch-gaps-1517.md) says how a gap is found, how many products it gets, how
 decoys are planted and what the check against OFF reads.

@@ -1,5 +1,7 @@
 # Eggs, cream, pastries, bagels, flatbreads, prepared salads and burgers (gen#1517, slice 3)
 
+**In short:** Eggs, cream, pastries, bagels, flatbreads, prepared salads and burgers, the third group (#1517).
+
 The third group of the gaps against Open Food Facts (OFF).
 [lunch-gaps-1517.md](lunch-gaps-1517.md) says how a gap is found, how many products it gets, how
 decoys are planted and what the check against OFF reads.

@@ -1,5 +1,7 @@
 # Furniture that fills its picture (gen#1214)
 
+**In short:** tables, chairs, bookcases, wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture.
+
 Before gen#1214 the seven types of `kit_furniture` were flat front views, small on the sheet:
 87% of their SKUs painted under half of the product area, the smallest size of a ladder
 bookcase 4%. Slice 1 redraws the seven types, slice 2 the sofas, slice 3 the armchair and the

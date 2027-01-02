@@ -1,5 +1,7 @@
 # Fresh peppers by color, in a Peppers category (#1512)
 
+**In short:** Fresh peppers by color, in a Peppers category under Fresh Vegetables (#1512).
+
 A shopper's `green pepper` is answered by the color filter, and before #1512 no food carried a
 color: the filter found green clothing. Fresh peppers now carry the catalog's own color value and
 sit in one category, Food & Drink > Fruit & Vegetables > Fresh Vegetables > Peppers, as Carrots

@@ -1,5 +1,7 @@
 # Fridges and dishwashers drawn lit and shaded (gen#1549)
 
+**In short:** fridges, freezers and dishwashers are drawn lit, in brushed steel or enamel.
+
 Before gen#1549 every fridge, freezer and dishwasher was a flat outline with no shadow, and four
 forms filled well under half of the product area. Each is now drawn as the real product: doors
 that stand proud of a dark carcass, steel bar handles that throw a shadow, dark glass displays, a

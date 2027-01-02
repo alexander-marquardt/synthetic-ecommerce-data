@@ -1,5 +1,7 @@
 # Hobs, built-in ovens and range cookers drawn lit and shaded (gen#1549)
 
+**In short:** hobs, built-in ovens and range cookers are drawn lit too, in brushed steel or enamel.
+
 Slice 2 of gen#1549, after the fridges and dishwashers
 ([large-appliances-1549.md](large-appliances-1549.md)). Every hob and built-in oven and 89 of the
 113 range cooker SKUs were flat outlines with no shadow. `kit_cooking.range_cooker`,

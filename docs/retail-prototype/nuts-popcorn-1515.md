@@ -1,5 +1,7 @@
 # Bags of nuts and popcorn that show what they hold (gen#1515)
 
+**In short:** nuts, popcorn and coconut chips draw a `snack_bag` (a foil bag, its contents in a window and spilled in front).
+
 Before gen#1515 every Nuts & Popcorn product was a flat outline with a label: the grocery kit's
 generic `bag` (one was the `pouch`), under half of the product area, with no nut or kernel in
 sight. Every one is now a **`kit_snacks.snack_bag`**: a foil bag crimped at both ends and lit from

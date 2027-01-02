@@ -1,5 +1,7 @@
 # Costumes, masks, headbands and mustaches in their own materials (gen#1550)
 
+**In short:** costumes, masks, novelty headbands and fake mustaches are lit and drawn in the material each states.
+
 Before gen#1550 these pictures were flat line drawings, while the fruit, the chocolate and the
 colas beside them were lit and textured. The shapes, their params and what each theme or style
 draws are as they were ([costumes-1450](costumes-1450.md)). Now each has a highlight, a shadow and

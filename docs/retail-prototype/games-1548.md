@@ -1,5 +1,7 @@
 # Games, play sets and gift cards in the textured style (gen#1548, slice 2)
 
+**In short:** board games, jigsaws, card games, role play toys and gift cards, which are also lit and shaded, fill their picture.
+
 Before gen#1548 a board game, a jigsaw puzzle, a role play toy, a card game and a gift card were
 flat line drawings. Their params and what each picture says about its product stay; the way they
 are drawn changes.

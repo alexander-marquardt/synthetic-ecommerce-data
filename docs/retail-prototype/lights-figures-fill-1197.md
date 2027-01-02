@@ -1,5 +1,7 @@
 # Night lights, toy figures and toy vehicles (gen#1197)
 
+**In short:** night lights, toy figures and toy vehicles fill their picture. As a pouch's look is picked by its title, so is a night light's, a toy figure's or a toy vehicle's, in `light_figure_looks.LOOKS`.
+
 Three types drew the motifs of `kit_motifs`, so a dinosaur night light, a dinosaur figure and the
 dinosaur printed on a T-shirt were one flat outline. Each product now has a drawing of its own, picked
 by its type, its shape and the words of its title in `light_figure_looks.LOOKS`. `kit_night_lights`,

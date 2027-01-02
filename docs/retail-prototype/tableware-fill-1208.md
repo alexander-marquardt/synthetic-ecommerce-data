@@ -1,5 +1,7 @@
 # Tableware and kitchenware that fill their picture (gen#1208)
 
+**In short:** saucepans, frying pans, casseroles, kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls, cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers, tea cups, espresso cup sets, travel cups, sippy cups, measuring jugs and party cups fill their picture.
+
 Before gen#1208 the tableware and kitchenware of row 24 of the sweep
 ([picture-fill-1129](picture-fill-1129.md)) were small on the sheet: 28 (type, shape) pairs painted
 under half of the product area, at a median of 22%. The issue cuts them into three slices, worst
