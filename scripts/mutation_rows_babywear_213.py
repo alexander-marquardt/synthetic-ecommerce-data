@@ -27,8 +27,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "the snowsuit draws no hood",
         "kit_baby.py",
-        '    out = [_shadow(376, 120)]\n    if hood == "yes":',
-        '    out = [_shadow(376, 120)]\n    if hood == "never":',
+        'if hood == "yes":\n        out += _hood(paint, fill, 86, 62, 52)',
+        'if hood == "never":\n        out += _hood(paint, fill, 86, 62, 52)',
         f'{_T} -k "param_changes_the_drawing and snowsuit"',
         "a snowsuit's hood changes the drawing",
         _R,
@@ -36,8 +36,8 @@ ROWS: list[tuple[str, str, str, str, str, str, str]] = [
     (
         "the all-in-one draws no hood",
         "kit_baby.py",
-        '    out = [_shadow(376, 124)]\n    if hood == "yes":',
-        '    out = [_shadow(376, 124)]\n    if hood == "never":',
+        'if hood == "yes":\n        out += _hood(paint, fill, 72, 70, 50)',
+        'if hood == "never":\n        out += _hood(paint, fill, 72, 70, 50)',
         f'{_T} -k "param_changes_the_drawing and all_in_one"',
         "an all-in-one's hood changes the drawing",
         _R,

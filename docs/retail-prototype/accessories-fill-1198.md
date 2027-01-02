@@ -19,7 +19,7 @@ shadow.
   stone or second and third bands.
 
 A handbag's, an umbrella's, a necklace's, a bracelet's and a ring's smallest size is drawn at
-0.86 / 0.90 = 0.96 of the line's largest (`size_ladder.BOTTOMS`).
+0.86 / 0.90 = 0.96 of the line's largest (`size_ladder_families/accessories.py`).
 
 Some forms keep a named floor under half in `tests/test_accessories_fill_1198.py`. Each is a thin
 product drawn as large as the frame holds:
@@ -47,7 +47,7 @@ Necklace (most common pack: a pendant, 15%) and Umbrella (most common pack: a fu
 | Bracelet | `bracelet` | 0% to 14% | 11% (chain, named floor) to 73% |
 | Ring | `ring` | 3% to 16% | 55% to 83% |
 
-Before, all 282 SKUs of these types were flat. None is now. Both columns are measured on the
+Before, every SKU of these types was flat. None is now. Both columns are measured on the
 plain sheet over every SKU of the built templates, with `picture_fill_1129.measure`.
 
 ![Each form, before (top of each pair) and after (bottom)](../images/accessories-fill-1198.png)

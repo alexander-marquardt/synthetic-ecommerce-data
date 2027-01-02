@@ -55,10 +55,9 @@ a mug or cup draws as a `mug`, and a label is the title's product noun. The labe
 pairs not yet fixed are `LABEL_DEBT` there: it may only shrink. A changed drawing is a
 new image digest, so the retail image bundle is re-released after the merge.
 
-A mattress topper is drawn thin, on a faint mattress outline (#581): its thickness is its stated
-`depth` at 2.5 px per cm, the scale of the 25 cm mattress under it, so a 5 cm topper is a fifth
-of its mattress and a 10 cm one is visibly thicker (`kit_home.py`, `test_mattress_topper.py`).
-The mattress protector still draws its deep mattress, which suits a fitted cover.
+A mattress topper is drawn at its stated `depth` on its mattress, to one scale, and a mattress
+protector as a fitted cover. Both are textured looks of `kit_textured_bedding`
+([textured-looks-1559](retail-prototype/textured-looks-1559.md#bedding-towels-and-eyeliner-gen1191-slice-1)).
 
 | Class | Query → intended | Distractors that outrank without a policy | Fixed by |
 |---|---|---|---|
@@ -88,7 +87,7 @@ unless it collapses on `product_id`.
 
 ### Footwear
 
-`footwear_rows.py` holds fifty-five shoe styles (thirty-three women's, fourteen men's,
+`footwear_rows.py` holds fifty-six shoe styles (thirty-four women's, fourteen men's,
 eight kids'), one document per style with its color x width x size SKUs
 nested. A size is three fields, `size_uk`, `size_eu` and `size_us`, read from
 one chart row of the audience, so they never disagree. The charts are core's
@@ -174,6 +173,15 @@ Fresh peppers by color, in a Peppers category under Fresh Vegetables (#1512):
 
 Bottled water, iced tea, energy drinks, kombucha and flavored milk, the next group (#1517):
 [retail-prototype/drinks-gaps-1517.md](retail-prototype/drinks-gaps-1517.md).
+
+Eggs, cream, pastries, bagels, flatbreads, prepared salads and burgers, the third group (#1517):
+[retail-prototype/bakery-chilled-gaps-1517.md](retail-prototype/bakery-chilled-gaps-1517.md).
+
+Crackers, tortilla chips, dried fruit, jerky, protein bars and protein powder (#1517):
+[retail-prototype/snack-gaps-1517.md](retail-prototype/snack-gaps-1517.md).
+
+Pies beside Cakes, apple pies among them, so `apple pie` names two categories (#1460):
+[retail-prototype/pies-1460.md](retail-prototype/pies-1460.md).
 
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short
@@ -287,14 +295,20 @@ chocolate it is made of), the sharing bags a `chocolate_bag` (a stand-up bag, it
 buttons or bites in a window and spilled in front), hot chocolate a `hot_chocolate` (a
 lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolate_orange` (a
 ball of segments in its opened foil;
-[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); nuts, popcorn and coconut chips
+[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); costumes, masks, novelty
+headbands and fake mustaches are lit and drawn in the material each states
+([costume-texture-1550](retail-prototype/costume-texture-1550.md)); nuts, popcorn and coconut chips
 draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
 [nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); sewing pins, sewing needles,
 embroidery kits and fabric are lit and drawn in steel, felt, linen, floss and woven cloth
 ([sewing-texture-1550](retail-prototype/sewing-texture-1550.md)); books and spiral notebooks show their
 page edges, a lit cover and a shaded spine or coil
 ([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
-quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md)); tables, chairs, bookcases,
+quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md));
+fridges, freezers and dishwashers are drawn lit, in brushed steel or enamel
+([large-appliances-1549](retail-prototype/large-appliances-1549.md)), as are hobs, built-in ovens
+and range cookers ([cooking-appliances-1549](retail-prototype/cooking-appliances-1549.md)); tables,
+chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), chests of drawers and drinks
 cabinets are drawn as lit, grained timber
@@ -305,15 +319,23 @@ statues, benches and vanity lights, wine, beer and soft drinks lit and shaded, a
 steam irons, vacuum cleaners, microwaves and kitchen islands, house plants, bouquets and plant food,
 crossbody, shoulder, clutch, messenger, laptop and belt bags and card holders, and pliers, sewing
 machines, knitting needles and crochet hooks
-([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), leggings, joggers,
+([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), curtains, blinds, duvets,
+pillowcases and beach towels ([textured-linens-1191](retail-prototype/textured-linens-1191.md)), leggings, joggers,
 shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
-([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), and hangers, laces, jump leads,
+([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), swimwear and changing robes
+([swimwear-1200](retail-prototype/swimwear-1200.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
-([textured-looks-1559](retail-prototype/textured-looks-1559.md)), each product sold as a pouch
-([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), wall art, a painted canvas with a
-shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
+([textured-looks-1559](retail-prototype/textured-looks-1559.md)), coiled belts, co-ord sets, outfit
+sets, packs of hangers and filled gift bags ([outfits-fill-1194](retail-prototype/outfits-fill-1194.md)), spirits, mead, olive oil, vinegar
+and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1196.md)),
+each product sold as a pouch
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), night lights, toy figures and toy
+vehicles ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)), wall art, a painted canvas with a
+shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), hiking backpacks,
+coolers, insulated bottles, bike lights and locks, sleds, snowboards and ski goggles
+([outdoor-fill-1202](retail-prototype/outdoor-fill-1202.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
 cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers,
 tea cups, espresso cup sets, travel cups, sippy cups, measuring jugs and party cups
@@ -327,15 +349,27 @@ walking sticks and tampons
 pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers,
 blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers and anti-vibration mats
 ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),
+garden hoses, potted herbs, lawn mowers, robot mowers, grass trimmers and barbecues
+([garden-fill-1201](retail-prototype/garden-fill-1201.md)),
+yoga mats, kickboards, picnic blankets, camping lanterns, tennis rackets, camping chairs, swim
+armbands, baseballs, resistance bands and swim caps
+([camp-swim-fill-1202](retail-prototype/camp-swim-fill-1202.md)),
+exercise bikes, weight plates, weight benches, basketballs, volleyballs, shin guards, hockey
+sticks, pickleball paddles and table tennis bats
+([fitness-fill-1202](retail-prototype/fitness-fill-1202.md)),
 kites, marble runs, water guns, trading card products, ride-on toys, glue guns, caulking guns,
 kitchen scales, dolls, wooden toys and remote-control vehicles
 ([toys-fill-1209](retail-prototype/toys-fill-1209.md)), board games, jigsaws, card games, role play
 toys and gift cards, which are also lit and shaded
-([games-1548](retail-prototype/games-1548.md)), and
+([games-1548](retail-prototype/games-1548.md)), learning toys and craft kits
+([learning-crafts-1548](retail-prototype/learning-crafts-1548.md)), and
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
 devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges,
 phones, computers, screens, cables, chargers and their accessories
-([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)). A type of any kit, a new one
+([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)), tablets, drawn with a live screen
+([tablets-1549](retail-prototype/tablets-1549.md)), and clocks, artificial
+flowers, decorative trays, door stops, floor lamps, desk lamps, ceiling lights and wall lights, lit
+and shaded ([lighting-decor-fill-1205](retail-prototype/lighting-decor-fill-1205.md)). A type of any kit, a new one
 included, fills half its product area or is a listed exception
 ([fill-floor-1373](retail-prototype/fill-floor-1373.md)). The build makes
 one drawing per style, except the pizza: its `flavor` (the toppings) and
@@ -352,6 +386,10 @@ ellipse (on the tin its own `A88,20` rim), and the tub's label leans in with its
 apart; the flavor band is not seen by the picture gate (`scale.picture_key`).
 The grocery styles are held to the honesty tests of the main catalog and to a
 picture-sharing cap (`GROCERY_PICTURE_SHARING`).
+
+Sleepsuits, bodysuits, puddlesuits, snowsuits, all-in-ones, baby blankets, nappy caddies and nursery
+storage are drawn lit and shaded and fill half the product area
+([baby-fill-1203](retail-prototype/baby-fill-1203.md)).
 
 The grocery styles are also the LAST templates of the main retail build
 (`scale.templates()`, so `scale.py`, `image_release.py --skus N` and the flat export
@@ -775,6 +813,14 @@ dress as an occasion across types, so every court shoe, the decoys too, has the 
 second path ends in `Court shoes` because a leaf is never a parent; a filter on
 `Womens/Shoes/Formal shoes` finds them through the union, and `Formal shoes` in their `text` lets
 the query "formal shoes" match them. `tests/test_retail_formal_shoes_606.py` pins it.
+
+The safety boots sit under an industrial department too (gen#1519), as leather gardening gloves do (gen#1521): a retailer
+lists them in its boots section and a trade supplier in its safety section, so every men's and
+women's safety boot, the decoys too, keeps its primary `<Root> > Shoes > Boots > Safety boots` and
+is also filed at `Workshop & safety > Safety > Foot protection > Safety boots`, beside the
+industrial `Eye protection` and `Hand protection`. The women's range and what the search shows are
+in [retail-prototype/safety-boots-two-sections-1519.md](retail-prototype/safety-boots-two-sections-1519.md);
+`tests/test_retail_safety_boot_paths_1519.py` pins it.
 
 **A type sits under its generic category** (gen#283). `Sofas` holds `Corner Sofas`, `Recliner Sofas`,
 `Modular Sofas`, `Chaise Sofas` and `Sofa Beds`, so a filter on `Home/Furniture/Sofas` takes every sofa

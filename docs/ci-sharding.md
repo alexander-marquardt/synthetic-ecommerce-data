@@ -86,6 +86,13 @@ a push to `main` runs every test file, so the whole suite still runs once after 
   strings are the modules a script imports: `golden_pins.py` depends on the test modules
   `tests/pinned.py` lists, not on every script. A retail change went from 363 files (138 min of the
   weights) to 356 (132 min), and a module of `pinned.MODULES` now selects the tests that measure it.
+- A script's glob that names its files (`glob("kit_*.py")`) is an edge to the files of that name,
+  wherever they are, and not to every script beside it (#1686). `picture_fill_1129.py` lists the
+  retail kits that way, so each fill test that imports it was selected by every CI script and by
+  this page: a documentation change crept from 2% of the suite to over the 20% limit, one fill test
+  at a time, until main went red. A `*.py` glob and a computed pattern are still the whole directory.
+- A string `"pkg.mod:function"` is an import of that module (#1686): `core/typespec.py` names the
+  loader of its type files so, and a change to `typefile.py` now selects every test that reads them.
 - A run plans its shards once (#1035). The `test-plan` job, which is all `tests` needs, runs
   `ci_shards.py --plans-out DIR --of 12` and uploads `test-plan-K.txt` for every shard as the
   `test-plans` artifact: a planner that crashes is red there, and each shard finds no plan and is

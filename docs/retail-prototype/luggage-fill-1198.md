@@ -24,8 +24,8 @@ bottom.
   when the pillow has one.
 
 A suitcase's and a holdall's smallest capacity is drawn at 0.86 / 0.90 = 0.96 of the line's
-largest (`size_ladder.BOTTOMS`). Before, it was drawn at 0.61, which put a cabin suitcase at 11% of
-the area.
+largest (`size_ladder_families/luggage.py`). Before, it was drawn at 0.61, which put a cabin
+suitcase at 11% of the area.
 
 | Type | Shape | Fill before | Fill now |
 | --- | --- | --- | --- |

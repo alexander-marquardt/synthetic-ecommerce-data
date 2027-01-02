@@ -87,12 +87,25 @@ CORPUS_FIGURES = {
     "docs/retail-prototype/toys-fill-1209.md": (
         "| Marble Run | marble_run | 3 tiers | 8 | 15.5% |",
     ),
-    # The same painted share (gen#1210): the soundbar's 15.7% rounds to the derivable rate.
+    # The same painted share (gen#1210): the soundbar's 15.7% rounds to the derivable rate, and
+    # the two chargers' 15.7% before to the non-grocery picture-sharing rate.
     "docs/retail-prototype/electronics-fill-1210.md": (
         "| Soundbar | 50 | 15.7% / 23.6% / 23.6% | 34.8% / 56.2% / 72.8% |",
+        "| Charger | 98 | 15.7% / 16.3% / 30.8% | 54.8% / 57.1% / 60.8% |",
+        "| Car Charger | 52 | 15.7% / 17.7% / 19.7% | 54.8% / 58.2% / 61.5% |",
+    ),
+    # The same painted share (gen#1372): champagne's 15.7% rounds to that sharing rate too.
+    "docs/retail-prototype/home-furniture-fill-1372.md": (
+        "| Champagne | 36 | 15.7%, 17.2% | 15.7%, 17.2% |",
     ),
     # A count of the industrial catalogue; the grocery styles that share a picture are four too.
     "docs/retail-prototype/misspelled-words-944.md": ("titles only 4 SKUs with `pliers`",),
+    # A test's floor on the jewellery range, not a build total: Automotive reached exactly 2,300
+    # SKUs with gen#1450's car accessories.
+    "docs/retail-prototype/jewellery-1113.md": ("holds a floor of 2,300 SKUs on the range",),
+    # The party games that hold the word (#1120), not the foods that hold "vanilla", which the snack
+    # kinds of gen#1517 brought to the same count.
+    "docs/retail-prototype/video-games-1120.md": ('(101 and 87 styles hold "party")',),
 }
 
 
@@ -167,9 +180,12 @@ def _quotations(stats: dict) -> dict[str, str]:
             # A signed figure is a slice's delta, not a total: "slice 2b (+1,052)" (a total of
             # 1052 Garden styles collided with it, gen#961).
             # A figure after "#" is a hex color, "#34466e" (a total of 34466 styles collided
-            # with it, gen#1130).
+            # with it, gen#1130). A figure hyphenated to a word ends a name, the issue number of a
+            # doc's "pouches-fill-1194.md" (a total of 1194 Office & School styles collided with
+            # it, #1450).
             plain = (
-                rf"(?<!#)(?<!ISO )(?<!DIN )(?<!ASTM F)(?<!\d:)(?<![\d.,_+A-Za-z]){value}(?![\d,_])"
+                rf"(?<!#)(?<!ISO )(?<!DIN )(?<!ASTM F)(?<!\d:)(?<![\d.,_+A-Za-z])(?<![A-Za-z]-)"
+                rf"{value}(?![\d,_])"
                 r"(?!-\d{2}-\d{2})"
             )
             grouped = rf"(?<![\d.,_+]){value:,}(?!\d)|(?<![\d.,_+]){value:_}(?!\d)"
@@ -245,6 +261,13 @@ def test_an_iso_date_is_not_a_restated_total() -> None:
     assert re.search(pattern, "The ceiling is 2026 styles")
     assert re.search(pattern, "CAPACITY = 2026-")  # a bare figure is still a figure
     assert not re.search(pattern, "the records (`iso2026def.csv`)")  # a name, not a figure
+
+
+def test_a_doc_name_ending_in_its_issue_number_is_not_a_restated_total() -> None:
+    pattern = _quotations({"ceiling": {"styles": 1194}})["ceiling.styles"]
+    assert not re.search(pattern, "([pouches-fill-1194](retail-prototype/pouches-fill-1194.md))")
+    assert re.search(pattern, "Office & School holds 1194 styles")
+    assert re.search(pattern, "styles - 1194")
 
 
 def test_the_guard_catches_a_restated_total(stats: dict) -> None:

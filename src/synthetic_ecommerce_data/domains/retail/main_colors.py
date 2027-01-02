@@ -40,6 +40,7 @@ EXCEPTIONS = {
     "Eyeliner": "cosmetic: a small range of liner shades",
     "Mascara": "cosmetic: black, brown and a few tinted shades",
     "Highlighter": "cosmetic: a glow shade of the pigment",
+    "Highlighter Pen": "fluorescent ink: the color is the ink's own (gen#1450)",
     "Perfume": "cosmetic: the color is the fragrance liquid's tint",
     "Watch": "metal case and strap finish: gold, silver, rose gold",
     "Earrings": "precious metal: the color is the metal",
@@ -69,6 +70,7 @@ EXCEPTIONS = {
     "Pillow": "inner bedding: sold in its natural white cover",
     "Pillow Protector": "inner bedding: sold in its natural white cover",
     "Smart Bulb": "white frosted glass: the light color is set in the app (gen#956)",
+    "Tail Light Repair Tape": "the lens it mends: red, amber, clear or smoked grey (gen#1450)",
 }
 
 

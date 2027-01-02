@@ -15,7 +15,8 @@ one, and the test that checks every family's shape failed depending on test orde
 ![Wine and two spirits, each size, before (the generic bottle shrunk by pack_scale) and after](../images/wine-bottles-1127.png)
 
 The figure draws one product of each family and size on the plain sheet, before and after; the
-whisky and gin keep `bottle`, unchanged.
+whisky and gin keep `bottle`, unchanged. The figure predates the renaming of the
+Verrow & Vale brand (#1566), so its labels show the old name, "Vine & Valley".
 
 **The bottle is the style's own.** `kit_drinks.STYLES` gives each style a form, a glass and a
 foil:

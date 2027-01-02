@@ -36,6 +36,7 @@ KNOWN_REAL: tuple[str, ...] = (
     "Belkin", "JBL", "Bose", "Garmin", "Fitbit", "Kindle", "Amazon Fire", "Razer", "Corsair",
     "Dyson", "Hoover", "Siemens", "Whirlpool", "Miele", "Ikea", "Nestle", "Cadbury", "Heinz",
     "Coca-Cola", "Pepsi", "Tesco", "Asda", "Sainsbury's", "Waitrose",
+    "Vine & Valley",  # in Open Food Facts; the drinks brand was renamed (#1566)
 )  # fmt: skip
 
 #: Real brands that are also a plain word: "Apple" is the fruit in a title, so only the ``brand``

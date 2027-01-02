@@ -16,7 +16,8 @@ from synthetic_ecommerce_data.domains.retail.grocery_model import CERTIFICATION,
 FAMS = {f.code: f for f in grocery_rows.FAMILIES}
 PORK = {
     "Pork Sausages", "Smoked Bacon", "Pepperoni", "Ham & Pineapple",
-    "Chicken & Bacon Sandwich", "Ham & Cheese Sandwich",
+    "Chicken & Bacon Sandwich", "Ham & Cheese Sandwich", "Pork & Apple Burgers",
+    "Maple Bacon Jerky", "Pork Pie",
 }  # fmt: skip
 
 

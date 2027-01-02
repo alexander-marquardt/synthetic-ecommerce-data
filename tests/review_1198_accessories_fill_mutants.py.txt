@@ -9,6 +9,6 @@ MUTANTS = [
     ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "_ring_pts(200, 148 + 20 * i, 124 + 18 * i,", "_ring_pts(200, 148 + 20 * i, 124 + 24 * i,", "layered-wide"),
     ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "\"shoulder\": (32, 138, 368, 352,", "\"shoulder\": (32, 138, 368, 252,", "handbag-short"),
     ("src/synthetic_ecommerce_data/domains/retail/kit_accessories.py", "\"crossbody\": (40, 132, 360, 352,", "\"crossbody\": (4, 132, 360, 352,", "handbag-outside"),
-    ("src/synthetic_ecommerce_data/domains/retail/size_ladder.py", "\"bracelet\": 0.86, \"handbag\": 0.86, \"necklace\": 0.86, \"ring\": 0.86, \"umbrella\": 0.86", "\"bracelet\": 0.86, \"handbag\": 0.86, \"necklace\": 0.86, \"ring\": 0.86, \"umbrella\": 0.8", "umbrella-bottom-low"),
-    ("src/synthetic_ecommerce_data/domains/retail/size_ladder.py", "\"bracelet\": 0.86, \"handbag\": 0.86,", "\"bracelet\": 0.86,", "handbag-bottom-gone"),
+    ("src/synthetic_ecommerce_data/domains/retail/size_ladder_families/accessories.py", "\"umbrella\": 0.86", "\"umbrella\": 0.8", "umbrella-bottom-low"),
+    ("src/synthetic_ecommerce_data/domains/retail/size_ladder_families/accessories.py", "    \"handbag\": 0.86,\n", "", "handbag-bottom-gone"),
 ]
