@@ -48,6 +48,11 @@ _BAKED = (
     "Bakery Style", "Hand Finished", "Light & Fluffy", "Extra Moist", "Home Baked Style",
     "Celebration", "Tray Baked", "Layered",
 )  # fmt: skip
+#: Words that read true of a sweet pie and a savoury one alike (gen#1460).
+_PIE = (
+    "Bakery Style", "Hand Finished", "Home Baked Style", "Traditional", "Deep Filled",
+    "Oven Baked", "Slow Baked", "Hand Crimped",
+)  # fmt: skip
 _BISCUIT = (
     "Hand Baked", "Bakery Style", "Extra Crunchy", "Thin & Crispy", "Melt Away",
     "Twice Baked", "Oven Baked", "Soft Baked", "Slow Baked", "Lightly Baked",
@@ -126,7 +131,7 @@ STYLES = {
         "Extra Creamy", "Easy Spreading", "Home Style",
     ),
     "Cake": _BAKED,
-    "Pie": _BAKED,
+    "Pie": _PIE,
     "Cereal": (
         "Extra Crunchy", "Oven Baked", "Lightly Toasted", "Slow Toasted", "Breakfast Style",
         "Hand Baked",
