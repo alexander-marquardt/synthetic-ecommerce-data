@@ -216,6 +216,7 @@ GROUPS = (
             "kit_fishing_golf",
             "kit_cycling",
             "kit_outdoor_winter",
+            "racket_sports_eyewear",
         ),
         1202,
     ),
