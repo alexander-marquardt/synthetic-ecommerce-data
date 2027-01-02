@@ -108,6 +108,7 @@ def test_every_sku_fills_half_the_product_area_with_a_highlight_and_a_shadow(sha
     assert templates, shape
     for rec in templates:
         floor = _floor(shape, rec["drawing"]["params"])
+        assert rec["skus"], f"a {shape} template sells no SKU"
         for sku in rec["skus"]:
             got = pf.measure(image_release.render(rec, sku, styled=False), pf.TURN_AREA)
             checked += 1
@@ -126,16 +127,20 @@ def _drawn(shape: str, params: dict[str, str]) -> str:
     return image_release.render(rec, sku, styled=False).decode()
 
 
-def _forms(shape: str):
+def _forms(shape: str) -> list[dict[str, str]]:
     names = list(FORMS[shape])
-    for values in itertools.product(*(FORMS[shape][n] for n in names)):
-        yield dict(zip(names, values, strict=True))
+    return [
+        dict(zip(names, values, strict=True))
+        for values in itertools.product(*(FORMS[shape][n] for n in names))
+    ]
 
 
 @pytest.mark.parametrize("shape", TYPES)
 def test_every_form_fills_half_the_product_area_with_a_highlight_and_a_shadow(shape):
     short = []
-    for params in _forms(shape):
+    forms = _forms(shape)
+    assert forms, f"{shape} names no form to draw"
+    for params in forms:
         got = pf.measure(_drawn(shape, params), pf.TURN_AREA)
         if _short(got, _floor(shape, params)):
             short.append((params, got))
@@ -147,7 +152,9 @@ def test_every_form_stays_inside_the_product_area(shape):
     left, top, right, bottom = house_styles.TURN_AREA
     fill = kit.Fill("solid", "#88aacc", "#335577")
     outside = []
-    for params in _forms(shape):
+    forms = _forms(shape)
+    assert forms, f"{shape} names no form to draw"
+    for params in forms:
         draw = cast(Callable[..., list[str]], kit.shapes()[shape])
         body = "".join(draw(fill.base, fill, None, **params))
         box = sheet_extent.reach(f'<svg xmlns="http://www.w3.org/2000/svg">{body}</svg>')
