@@ -316,7 +316,8 @@ statues, benches and vanity lights, wine, beer and soft drinks lit and shaded, a
 steam irons, vacuum cleaners, microwaves and kitchen islands, house plants, bouquets and plant food,
 crossbody, shoulder, clutch, messenger, laptop and belt bags and card holders, and pliers, sewing
 machines, knitting needles and crochet hooks
-([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), leggings, joggers,
+([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), curtains, blinds, duvets,
+pillowcases and beach towels ([textured-linens-1191](retail-prototype/textured-linens-1191.md)), leggings, joggers,
 shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
 ([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), swimwear and changing robes
 ([swimwear-1200](retail-prototype/swimwear-1200.md)), and hangers, laces, jump leads,

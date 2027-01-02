@@ -42,6 +42,7 @@ from synthetic_ecommerce_data.domains.retail import (
     chocolate_brands,
     colorwords,
     facet_leaves,
+    linen_looks,
     lipstick_looks,
     mat_gift_looks,
     multi_path,
@@ -260,7 +261,7 @@ def drawing_spec(rec: dict, sku: dict) -> dict:
     own |= pack_copies.pile_count(rec, sku)
     own |= mat_gift_looks.params(rec, sku)
     own |= lipstick_looks.params(rec) | pack_looks.params(rec) | chocolate_brands.params(rec)
-    own |= snack_packs.params(rec) | textured_looks.params(rec)
+    own |= snack_packs.params(rec) | textured_looks.params(rec) | linen_looks.params(rec)
     if own:
         spec["params"] = own
     shrink = pack_scale.factor(rec, sku)  # the pack's size within its line (gen#543)
