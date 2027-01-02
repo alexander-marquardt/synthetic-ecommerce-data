@@ -40,9 +40,13 @@ sports standard) or `ASTM F803 and ANSI Z87.1` (rated for the workshop too). Eve
 under `Eyewear > Sports eyewear` as well; a pair with both ratings is a pair of protective glasses,
 so it is also filed at both protective places, the Eyewear one and the Workshop & safety one,
 beside the industrial lines. A pair rated for its sport alone stays out of them, so the three
-protective places overlap a lot but not fully. The rating is not in the title, so a derived pair
-keeps its template's: three of the six templates carry both. The drawing (`racket_glasses`) is a
-one-piece lens in a padded frame, with temples (`Wraparound`) or an elastic strap (`Strap`).
+protective places overlap a lot but not fully. The rating is drawn for each derived
+pair, as its other values are: three of the six templates and about half the pairs carry both. A
+derived pair's description is its template's with each changed value swapped for the new one, so
+the templates state the coating, the frame style, the sport and the rating in the values' own words
+and claim nothing that holds for one value alone ("darkens in the sun"). The drawing
+(`racket_glasses`) is a one-piece lens in a padded frame, with temples (`Wraparound`) or an elastic
+strap (`Strap`).
 Its `size` (S to L) is a size axis (`size_axes.AXES`), as the ski goggles' is, so an S pair draws
 smaller than an L.
 
@@ -54,6 +58,7 @@ leaves `FILED_ONLY`.
 path, the primary first; no other retail product gains a path; in the golden catalog only the
 protective glasses are filed twice. `tests/test_racket_sports_eyewear_1520.py` pins the racket
 sports glasses: about 60 pairs, every one under Sports eyewear, the work-rated ones and only they
-at both protective places. `tests/test_racket_sports_eyewear_rules_1520.py` checks the same path
+at both protective places, and every description in agreement with its pair's attributes.
+`tests/test_racket_sports_eyewear_rules_1520.py` checks the same path
 rule, the drawing's marks, the rows and the decoys without a build, so the `mutants` job can run on
 them.
