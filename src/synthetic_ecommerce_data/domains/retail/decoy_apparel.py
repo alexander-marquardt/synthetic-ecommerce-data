@@ -126,11 +126,14 @@ class Spec:
     prefix: str = ""  # what a decoy id of the type starts with after ``PLT-D``
     compounds: tuple[tuple[str, str], ...] = ()  # a registry type's own (word, phrase) pairs
     brand_decoys: int = 0  # class 7 decoys, where more than ``per_class``
+    audience_decoys: int = 0  # class 3 decoys, where more than ``AUDIENCE_DECOYS``
 
     @property
     def classes(self) -> dict[int, int]:
         n = self.per_class
-        audience = AUDIENCE_DECOYS if self.product_type in AUDIENCE_TYPES else 0  # #781
+        audience = 0
+        if self.product_type in AUDIENCE_TYPES:  # #781
+            audience = max(AUDIENCE_DECOYS, self.audience_decoys)
         out = {1: n, 2: n, 3: audience, 4: n, 6: n, 7: min(max(n, self.brand_decoys), len(BRANDS))}
         if self.product_type in FIT_WORDS:
             out[8] = WORD_DECOYS * len(FIT_WORDS[self.product_type])
@@ -204,12 +207,17 @@ _MORE = {"Top": 8, "Dress": 7, "Jumper": 4, "Shirt": 4, "Coat": 4}
 #: Class 7 is the last class, so its extra decoy moves no other decoy to another exemplar; one
 #: more of every class did, and took two Dress decoys into the Girls dresses.
 _BRAND_DECOYS = {"Dress": 8}
+#: The carrot-print dresses (#1511) took Dress to 392 styles: its 40th decoy is a fourth of class 3
+#: (class 7 is at its cap, one a brand). The other 39 keep their titles and paths; one more of
+#: every class moved six of them into the Girls dresses.
+_AUDIENCE_DECOYS = {"Dress": 4}
 BASE_TYPES: tuple[Spec, ...] = tuple(
     replace(
         s,
         prefix=f"A{ti:02d}",
         per_class=_MORE.get(s.product_type, s.per_class),
         brand_decoys=_BRAND_DECOYS.get(s.product_type, 0),
+        audience_decoys=_AUDIENCE_DECOYS.get(s.product_type, 0),
     )
     for ti, s in enumerate(_PLANNED)
 )

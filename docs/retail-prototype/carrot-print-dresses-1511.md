@@ -27,6 +27,11 @@ other kids lines say *Kids'* (`prints._title_head`).
 tea dress line gained three plain styles beside its two prints, and the new girls' line holds three
 plain dresses beside its one.
 
+The Dress type carries one more apparel decoy, a fourth of class 3
+(`decoy_apparel._AUDIENCE_DECOYS`): `PLT-DA08303`, *Red Mini-Me Dress*, under Midi Dresses. Its 40
+decoys stay at a tenth of its 392 styles (`tests/test_retail_apparel_decoys_311.py`), and the other
+39 keep their titles and paths.
+
 In the scaled catalog, a derived tea dress may take either motif of its leaf (lemon or carrot,
 `scale._redraw_motif`), and keeps its template's grounds, so a derived carrot dress is never orange
 either.
