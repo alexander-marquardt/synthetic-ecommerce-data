@@ -26,7 +26,6 @@ from synthetic_ecommerce_data.domains.retail import (
     kit_fitness_team,
     kit_outdoor_winter,
     kit_sports,
-    kit_swim_picnic,
     main_colors,
     scale,
     sports_rows,
@@ -201,7 +200,6 @@ def test_every_style_draws_as_its_own_sports_shape() -> None:
         | kit_fitness_team.SHAPES
         | kit_outdoor_winter.SHAPES
         | kit_basic_clothing.SHAPES
-        | kit_swim_picnic.SHAPES
     )
     assert {r.code: r.shape for r in ROWS if r.shape not in shapes} == {}
     assert len({r.shape for r in ROWS}) == len(KEYS)

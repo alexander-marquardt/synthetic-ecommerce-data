@@ -11,7 +11,6 @@ from __future__ import annotations
 from synthetic_ecommerce_data.core.entry import canonical
 from synthetic_ecommerce_data.domains.retail import (
     kit_sports,  # noqa: F401 -- registers tent, sleeping_bag, camp_chair, yoga_mat, ...
-    kit_swim_picnic,  # noqa: F401 -- registers swim_cap, kickboard, swim_armbands, picnic_blanket
 )
 from synthetic_ecommerce_data.domains.retail.breadth_rows import Row
 from synthetic_ecommerce_data.domains.retail.variants import cw
