@@ -18,13 +18,13 @@ whose range name holds a color word ("Blue Moon Latex Balloons" in yellow). The 
 
 ## The drawings
 
-`kit_party.py` draws two shapes, and each param's values are the lower-cased attribute values,
+`kit_party.py` registers two shapes (drawn by `kit_textured_party.py`, gen#1194), and each param's values are the lower-cased attribute values,
 so a derived style that swaps one draws what it states (gen#512):
 
 - `balloon`: by `style` a latex oval with its knot, a round foil one with a crimped seal, or a
   clear one holding confetti in the color; by `finish` its sheen (none when matte).
-- `bunting`: two swags of flags, every second one a tint of the color; by `flag` pointed, square
-  or round-bottomed flags; by `material` stitching (fabric) or a felt edge.
+- `bunting`: four swags of flags, every second one a tint of the color; by `flag` pointed, square
+  or round-bottomed flags; by `material` a folded head (paper), stitching (fabric) or a felt edge.
 
 A plate's `kind` (dinner, side) and `finish` (a rim band) are the tableware plate's own params.
 Both new shapes are filed as upright in `orientation.py`.
