@@ -145,6 +145,7 @@ def test_no_module_states_a_food_twice() -> None:
 
 def test_a_module_defines_no_public_name_the_walk_would_not_read() -> None:
     """A misspelled ``TAIL`` beside a good ``HEAD`` would leave a food without its small print."""
+    assert MODULES, "the package has families"
     stray = {}
     for name in MODULES:
         tree = ast.parse((PACKAGE / f"{name}.py").read_text(encoding="utf-8"))
