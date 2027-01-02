@@ -173,3 +173,14 @@ def test_a_drawing_gathers_each_group_s_points_once(monkeypatch: pytest.MonkeyPa
     assert first == (20.0, 40.0, 140.0, 160.0) and made > 0
     assert sheet_extent.reach(svg) == first
     assert len(calls) == made, "the second look at one drawing worked its outline out again"
+
+
+def test_a_swap_through_the_kept_pattern_rewrites_the_text() -> None:
+    text = "An Oak & Ash table, oak and ash legs"
+    assert scale_text._swap(text, "Oak & Ash", "Pine") == "A Pine table, pine legs"
+
+
+def test_a_picture_product_s_code_is_eight_characters_of_its_hash() -> None:
+    first = writer.described(shipped.pictures())[0]
+    digest = stable_ids.digest("picture-product", first.image_id).upper()
+    assert writer.ids([first]) == [f"BRD-PC{digest[:8]}"] == [writer.doc(first)["product_id"]]
