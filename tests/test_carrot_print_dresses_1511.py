@@ -63,3 +63,21 @@ def test_no_carrot_dress_is_orange_or_sold_by_a_carrot_brand(carrot_dresses) -> 
 def test_a_dress_range_may_print_carrots_for_women_and_for_girls() -> None:
     assert motifs.allowed("dresses", "women", "core", "carrot")
     assert motifs.allowed("dresses", "kids", "core", "carrot")
+
+
+#: Colors, in order, of the three dresses the group's missing main colors were shared among
+#: before the carrot range came: the range holds some of those colors, and took them.
+COLORS_BEFORE = {
+    "PLT-DRS1": ["Navy", "Red", "Yellow"],
+    "PLT-DRS2": ["Sage", "Blue", "Black"],
+    "PLT-KIDDRS": ["Pink", "Red", "Blue", "Green", "Yellow", "Black", "White"],
+}
+
+
+def test_the_carrot_range_takes_no_color_sale_or_decoy_from_another_style() -> None:
+    by_id = {d["product_id"]: d for d in scale.templates()}
+    colors = {pid: [o["color"] for o in by_id[pid]["color_options"]] for pid in COLORS_BEFORE}
+    assert colors == COLORS_BEFORE
+    assert "was_price" in by_id["BRD-SCHLPL"], "the Kids sale moved off the school skirt"
+    # a decoy copies its source's rating: 4.0 is the dress it was cloned from before the range
+    assert by_id["PLT-DA20600"]["rating"] == 4.0, "the Dress decoys clone other dresses"
