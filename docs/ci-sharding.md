@@ -349,48 +349,13 @@ uv sync --locked
 python3 /opt/shuffled-pass/shuffled_pass.py --base <the base it prints> --key <head sha> --pytest "uv run -q --locked pytest --deselect <over_budget...> --deselect <the other groups' files...>"
 ```
 
-With one group, the usual case, there is one run of the pass and no other group to deselect:
-`--pytest "uv run -q --locked pytest --deselect tests/test_merge_pr.py --deselect tests/test_merge_pr_github_ci_348.py --deselect tests/test_merge_pr_local_ci_guard_366.py --deselect tests/test_merge_pr_red_log_453.py --deselect tests/test_type_seam.py --deselect tests/test_nails_751.py"`.
-
-The `--deselect`s come from `over_budget`, the job's `SHUFFLED_OVER_BUDGET` list: the test files that take
-over 1 minute alone, serially. A seed gets 10 minutes (`SEED_TIMEOUT_S` in agent-ops
-`vm/shuffled_pass.py`) for every changed test file at once, and the runner runs up to 8 seeds
-side by side, so one file alone is the wrong measure: on #1288 a seed holding
-`tests/test_merge_pr_local_ci_guard_366.py` (356 s alone) and `tests/test_merge_pr_red_log_453.py`
-(121 s) timed out. The cap is not raised to go green ("Do not raise the timeout to go green",
-elastic/prism#15203). Today the list holds four of the eight merge-script test files
-(`tests/test_merge_pr*.py`): `tests/test_merge_pr.py` and `tests/test_merge_pr_github_ci_348.py`
-(each over 5 minutes) and the two above. The other four stay in the pass (`_shape_539` 47 s,
-`_step_log_912` 26 s, `_product_pins_1035` 3 s, `_wording_700` under 1 s). The list also holds
-`tests/test_type_seam.py` (254 s alone) and `tests/test_nails_751.py` (131 s alone), which #790
-changed with 47 other test files. The pass starts no new round after 60 s, so such a set gets one
-round of 8 seeds, and what binds is that round against the 10 minute seed timeout and the runner
-container's `--cpus 4 --memory 6g`. With the nails file in, a seed peaked at 0.8 to 1 GB and the
-container killed one (`pytest exited 137`); without the two, the round took 484 s a seed in those
-caps (measured in a cgroup of the same limits). `tests/test_retail_stable_ids_626.py` (five full catalogue builds, 185 s alone and 327 s on a runner) is on it too: its seed was killed (`pytest exited 137`) on #1358, which changed it for a test that costs nothing. `tests/test_retail_scale.py` (176 s alone) is on it too: 8 seeds at once were killed at exit 137 on #1361; it leaves the list once the runner image starts one seed at a time (#1051). `tests/test_catalog_brands_voice.py` (the 100k catalogue, over 5 min alone, one seed peaking at 3.80 GiB) is on it too: 8 seeds at once were killed at exit 137 twice on #1362 (seed 7251239); it leaves the list on the same terms. `tests/test_flat_projections_125.py` (one test builds the ceiling catalogue, over 2 min alone) is on it too: 8 seeds at once were killed at exit 137 on #1362 (seed 3666123); same terms. Order dependence in the
-listed files goes unchecked until #1035 makes them fit (or deletes them with
-`scripts/merge_pr.sh`); a file leaves the list when it does. The step writes the list to the
-summary and the log first:
-
-`tests/test_carrot_computer_1376.py` is on the list for memory: it holds the ceiling catalogue and a
-baseline index over it (95 s alone, 875 MB peak), and a seed was killed (`pytest exited 137`) on
-#1378. It leaves the list once the runner image starts one seed at a time (#1051).
-
-`tests/test_grocery_50k_tier_376.py` (1.38 GB peak) and `tests/test_amish_oats_1380.py` (868 MB)
-are on it for memory too: with `tests/test_food_titles_729.py` (690 MB), 8 seeds at once were killed
-on #1381, on a runner (seed 150378) and again under a 6 GB, 4 CPU cgroup. Without the two, the same
-8 seeds passed there, peaking at 5.57 GiB. Same terms.
-
-`tests/test_silver_chef_1380.py` (#1380, slice 2) holds the same ceiling catalogue and baseline
-index (93 s alone, 864 MB peak), so it joins them before a seed holding it is killed. Same terms.
-`tests/test_cotton_plant_milk_1380.py` (#1380, slice 3) holds them too, on the same terms.
-`tests/test_cola_brands_1462.py` (#1462) builds the same ceiling catalogue, on the same terms.
-`tests/test_letter_case_499.py` (303 MB peak alone) and `tests/test_catalog_titles.py` (130 s on a
-runner, 914 MB peak with its seed's neighbours) build the catalogue too; a seed holding each was
-killed at exit 137 on #1414 (seeds 886800 and 7540630). Same terms.
+With one group, the usual case, there is one run of the pass and no other group to deselect. The
+first `--deselect`s are `over_budget`, the job's `SHUFFLED_OVER_BUDGET` list
+([The files left out](#the-files-left-out)). The step writes that list to the summary and the log
+first:
 
 ```
-shuffled pass: left out (over the seed budget): tests/test_merge_pr.py tests/test_merge_pr_github_ci_348.py tests/test_merge_pr_local_ci_guard_366.py tests/test_merge_pr_red_log_453.py tests/test_type_seam.py tests/test_nails_751.py
+shuffled pass: left out (over the seed budget): tests/test_merge_pr.py tests/test_type_seam.py tests/test_catalog_brands_voice.py
 ```
 
 A seed that runs out of time is red with no order dependence at all: the pass prints `shuffled
@@ -407,7 +372,7 @@ of weights took 484 s a seed in the runner's caps (0.78 s a weight second), so a
 group would take about 350 s a seed, inside the 10 minutes. A group fits by the weights, not by a
 measured seed: #790's rate did not hold on #1289, whose 356 s group took 722 s for one serial seed
 and timed out with 8 side by side, the fixture rebuilds below (agent-ops#3586). A file over the budget alone gets a group of its own;
-the list above is for the files that do not fit even that way. On #1289's merge the 42 files come
+the left-out list is for the files that do not fit even that way. On #1289's merge the 42 files come
 out as 4 groups of 356 to 357 s. With more than one group, the summary has a line for each group
 above that group's pass line:
 
@@ -476,6 +441,59 @@ required check (`REQUIRED_CI`; the check that waits for `shuffled`
 reads every `shuffled (N)` leg, as for `tests`), runs on a pull request and on
 `merge_pr.sh --github-ci`'s dispatched run, and has its cancel-on-red job (below).
 `tests/test_ci_shuffled_1051.py` runs its step with a planted pass.
+
+#### The files left out
+
+A seed gets 10 minutes (`SEED_TIMEOUT_S` in agent-ops `vm/shuffled_pass.py`), and the cap is not
+raised to go green ("Do not raise the timeout to go green", elastic/prism#15203). A test file goes
+on `SHUFFLED_OVER_BUDGET` only when a seed of it alone does not fit that cap, or the runner's 6 GB,
+with a margin. Its order then goes unchecked.
+
+Until 2026-12-21 the runner ran up to 8 seeds side by side in the 6 GB, and 15 more files were on
+the list, most of them because a seed was killed for memory (exit 137). The rebuilt image runs one
+seed at a time (agent-ops#3610). So on 2027-01-02 each listed file ran again, one seed at a time,
+in a cgroup of the runner's limits (4 CPU, 6 GB, no swap, a 600 s cap), with the ceiling and 100K
+builds the job downloads. The machine had no copy of the pass, so the orders came from
+`pytest --order-seed`, seeds from 2927495 on, two or three a file. Other work ran on the
+machine at the same time, so the times are on the high side. Three files stay:
+
+| File | A seed of it alone | Peak memory | Why it stays |
+| --- | --- | --- | --- |
+| `tests/test_merge_pr.py` | killed at 600 s | 352 MB | Each case clones the repository and runs `scripts/merge_pr.sh` |
+| `tests/test_type_seam.py` | 475 s | 303 MB | 125 s under the cap, which one slower runner uses up |
+| `tests/test_catalog_brands_voice.py` | 544 s | 2,582 MB | 56 s under the cap |
+
+The other 15 left the list. Each passed in every order tried, in the time and memory below (the
+highest of its seeds):
+
+| File | Seconds | Peak memory |
+| --- | --- | --- |
+| `tests/test_retail_scale.py` | 196 | 1,349 MB |
+| `tests/test_merge_pr_local_ci_guard_366.py` | 185 | 1,523 MB |
+| `tests/test_merge_pr_github_ci_348.py` | 173 | 315 MB |
+| `tests/test_merge_pr_red_log_453.py` | 131 | 322 MB |
+| `tests/test_letter_case_499.py` | 91 | 1,063 MB |
+| `tests/test_retail_stable_ids_626.py` | 85 | 632 MB |
+| `tests/test_catalog_titles.py` | 68 | 682 MB |
+| `tests/test_grocery_50k_tier_376.py` | 42 | 661 MB |
+| `tests/test_cotton_plant_milk_1380.py` | 34 | 874 MB |
+| `tests/test_amish_oats_1380.py` | 34 | 806 MB |
+| `tests/test_nails_751.py` | 32 | 645 MB |
+| `tests/test_silver_chef_1380.py` | 30 | 879 MB |
+| `tests/test_carrot_computer_1376.py` | 28 | 947 MB |
+| `tests/test_flat_projections_125.py` | 15 | 1,022 MB |
+| `tests/test_cola_brands_1462.py` | 14 | 490 MB |
+
+The memory is the cgroup's anonymous memory. The merge-script tests also fill it with page cache,
+which the kernel takes back.
+
+The weights understate five of them, because a shard's worker replays builds that earlier files
+left and a seed's one process starts with none: the three merge-script files weigh 231 s and take
+489 s. So `SERIAL_SECONDS` in `scripts/shuffled_groups.py` holds their measured seconds, and the
+deal counts the higher of that and the weight. With it, a change to all 15 files deals into 3
+groups. Three such groups, dealt by the first seed's figures (334 to 344 s each), took 511, 440 and
+341 s, with a peak of 2,382 MB, while other work kept more than 16 processes busy on the machine's
+16 cores.
 
 #### A runner without the pass
 

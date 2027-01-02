@@ -65,8 +65,8 @@ WEIGHTS = "scripts/ci_shard_weights.json"
 #: Measured one seed at a time in 4 CPU / 6 GB (docs/ci-sharding.md, "The files left out").
 SERIAL_SECONDS = {
     "tests/test_catalog_titles.py": 68.0,
-    "tests/test_merge_pr_github_ci_348.py": 147.0,
-    "tests/test_merge_pr_local_ci_guard_366.py": 159.0,
+    "tests/test_merge_pr_github_ci_348.py": 173.0,
+    "tests/test_merge_pr_local_ci_guard_366.py": 185.0,
     "tests/test_merge_pr_red_log_453.py": 131.0,
     "tests/test_retail_scale.py": 196.0,
 }

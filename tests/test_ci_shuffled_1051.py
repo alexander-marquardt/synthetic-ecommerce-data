@@ -269,7 +269,8 @@ def test_each_over_budget_file_exists_and_the_docs_give_its_reason():
     _, heading, rest = docs.partition("#### The files left out\n")
     assert heading, "docs/ci-sharding.md has no section on the files left out"
     table = rest.split("\n#### ")[0]
-    rows = re.findall(r"^\| `(tests/[^`]+)` \|", table, re.MULTILINE)
+    # The four-column table, each row ending in its reason; the other lists the files taken off.
+    rows = re.findall(r"^\| `(tests/[^`]+)`(?: \| [^|\n]+){3} \|$", table, re.MULTILINE)
     assert rows == OVER_BUDGET
     assert [f for f in OVER_BUDGET if not (REPO / f).is_file()] == []
 

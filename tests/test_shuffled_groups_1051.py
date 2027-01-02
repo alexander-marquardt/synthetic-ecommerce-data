@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -248,8 +249,8 @@ def test_the_step_runs_the_pass_once_a_group_from_the_first_parent_and_names_eac
 
 def test_a_file_the_weights_understate_counts_its_serial_seconds(tmp_path):
     """A shard's worker replays a build an earlier file left, and a seed's one process does not:
-    the three merge-script files weigh 231 s and take 437 s in a seed. With a 200 s file beside
-    them the weights alone make one group, 637 s in one seed, past the 600 s cap."""
+    the three merge-script files weigh 231 s and take 489 s in a seed. With a 200 s file beside
+    them the weights alone make one group, 689 s in one seed, past the 600 s cap."""
     weights = {
         "tests/test_merge_pr_github_ci_348.py": 79.0,
         "tests/test_merge_pr_local_ci_guard_366.py": 84.1,
@@ -264,7 +265,19 @@ def test_a_file_the_weights_understate_counts_its_serial_seconds(tmp_path):
     _, groups = _planner().plan(root, base)
     assert len(groups) == 2
     assert sorted(f for files, _, _ in groups for f in files) == sorted(weights)
-    assert sum(seconds for _, _, seconds in groups) == 147 + 159 + 131 + 200
+    assert sum(seconds for _, _, seconds in groups) == 173 + 185 + 131 + 200
+
+
+def test_each_serial_figure_is_the_measured_one_in_the_docs_and_over_the_weight():
+    """A figure the weights have caught up with holds nothing: drop it."""
+    docs = (REPO / "docs" / "ci-sharding.md").read_text()
+    measured = {
+        f: float(s) for f, s in re.findall(r"^\| `(tests/[^`]+)` \| (\d+) \|", docs, re.MULTILINE)
+    }
+    serial = _planner().SERIAL_SECONDS
+    assert serial == {f: measured.get(f) for f in serial}
+    weights = json.loads((REPO / "scripts/ci_shard_weights.json").read_text())
+    assert [f for f, s in serial.items() if s <= weights[f]] == []
 
 
 def test_a_weight_over_the_serial_figure_wins(tmp_path):
