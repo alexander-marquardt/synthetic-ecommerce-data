@@ -171,7 +171,9 @@ def test_every_product_is_picked_by_one_family_at_most() -> None:
     known to clash with another on the products themselves. Nor may two set the same param."""
     used: Counter[str] = Counter()
     clashes = []
-    for rec in scale.templates():
+    templates = scale.templates()
+    assert templates, "no built template to pick"
+    for rec in templates:
         category = (rec["product_type"], rec["drawing"]["shape"])
         picked, keys = [], Counter[str]()
         for family in textured_looks.FAMILIES:
