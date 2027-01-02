@@ -59,7 +59,7 @@ HERE = Path(__file__).resolve().parent
 
 #: One product per style: the whole round 4 corpus, the print range (gen#125),
 #: footwear and every class record.
-SAMPLES = 353
+SAMPLES = 361
 
 
 def samples() -> dict[str, list[dict]]:
