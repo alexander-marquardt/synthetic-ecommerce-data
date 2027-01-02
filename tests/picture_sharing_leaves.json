@@ -76,7 +76,6 @@
   "Faucets": {"cap": 1.0, "fix": "a", "reason": "one drawing per type and brand; the products differ in item_height, item_depth, item_width, which it does not show"},
   "First Aid Kits": {"cap": 0.46, "fix": "b", "reason": "not drawn: piece_count, kit_type"},
   "Fishing Rods": {"cap": 0.66, "fix": "a", "reason": "not drawn: pieces, material, rod_power, length_cm"},
-  "Floor Mats": {"cap": 0.72, "fix": "a", "reason": "not drawn: material, floor_mat_type"},
   "Food Storage": {"cap": 0.31, "fix": "b", "reason": "not drawn: lid_type, piece_count"},
   "Formal Shirts": {"cap": 0.7, "fix": "a", "reason": "not drawn: fit, material, collar, sleeve_length"},
   "Foundation": {"cap": 0.33, "fix": "b", "reason": "not drawn: formula"},

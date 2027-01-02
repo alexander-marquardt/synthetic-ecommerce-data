@@ -44,6 +44,7 @@ from synthetic_ecommerce_data.domains.retail import (
     facet_leaves,
     linen_looks,
     lipstick_looks,
+    mat_gift_looks,
     multi_path,
     pack_copies,
     pack_looks,
@@ -258,6 +259,7 @@ def drawing_spec(rec: dict, sku: dict) -> dict:
     spec = {"drawing": rec["drawing"], "swatch": swatch}
     own = {k: str(sku[k]) for k in rec["drawing"].get("params") or {} if k in sku}
     own |= pack_copies.pile_count(rec, sku)
+    own |= mat_gift_looks.params(rec, sku)
     own |= lipstick_looks.params(rec) | pack_looks.params(rec) | chocolate_brands.params(rec)
     own |= snack_packs.params(rec) | textured_looks.params(rec) | linen_looks.params(rec)
     if own:
