@@ -20,11 +20,13 @@ from synthetic_ecommerce_data.domains.retail import (
     attribute_cleanup,
     export,
     kit,
+    kit_basic_clothing,
     kit_cycling,
     kit_fishing_golf,
     kit_fitness_team,
     kit_outdoor_winter,
     kit_sports,
+    kit_swim_picnic,
     main_colors,
     scale,
     sports_rows,
@@ -102,6 +104,8 @@ KEYS = {
     "Sled": {"sled_build", "sled_riders", "sled_type", "item_length", "color"},
     "Snowboard": {"riding_style", "board_shape", "board_profile", "item_length", "color"},
     "Ski Goggles": {"lens_coating", "lens_shape", "goggle_fit", "size", "color"},
+    # gen#1450: the basic clothing group's winter sports trousers, drawn by kit_basic_clothing
+    "Snow Trousers": {"style", "material", "season", "color"},
 }
 
 #: The SKU axis of a type that has one, the export key it becomes and its unit code.
@@ -196,6 +200,8 @@ def test_every_style_draws_as_its_own_sports_shape() -> None:
         | kit_fishing_golf.SHAPES
         | kit_fitness_team.SHAPES
         | kit_outdoor_winter.SHAPES
+        | kit_basic_clothing.SHAPES
+        | kit_swim_picnic.SHAPES
     )
     assert {r.code: r.shape for r in ROWS if r.shape not in shapes} == {}
     assert len({r.shape for r in ROWS}) == len(KEYS)

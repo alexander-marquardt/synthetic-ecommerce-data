@@ -48,7 +48,7 @@ BRANDS = (
 LINES = ("Red Cask", "Black Cask", "Blue Cask", "Black Cherry", "Belgian White")
 
 #: The brands these rows sell and who makes them, read by ``brand_owners.table()`` (gen#1039).
-OWNED = tuple((b, "third_party") for b in (*BRANDS, "Stonepine Estate", "Vine & Valley"))
+OWNED = tuple((b, "third_party") for b in (*BRANDS, "Stonepine Estate", "Verrow & Vale"))
 
 #: The docs' buckets, in table order.
 BUCKETS = ("food", "drink", "home", "garden", "tools")
@@ -287,7 +287,7 @@ ROWS = (
     CRow(
         "CW11",
         "Black Cherry Sparkling Water",
-        "Vine & Valley",
+        "Verrow & Vale",
         _FD,
         _WATER,
         "Soft Drink",
@@ -307,7 +307,7 @@ ROWS = (
     CRow(
         "CW12",
         "Belgian White Wheat Beer",
-        "Vine & Valley",
+        "Verrow & Vale",
         _FD,
         _BEER,
         "Beer",

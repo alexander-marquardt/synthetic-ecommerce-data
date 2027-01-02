@@ -131,5 +131,5 @@ The run fails and pushes nothing when a command fails, when the rebuild changed 
 `GENERATED`, or when the branch moved during the run. `GENERATED` is main's list, so a pull
 request that adds a generated file is rebuilt by hand. A push made with `GITHUB_TOKEN` starts no
 CI, so whoever dispatched the run takes the commit from the side branch and pushes it to the pull
-request's branch. `tests/test_rebuild_generated_1576.py` keeps the commands equal to those of
+request's branch. `tests/test_ci_runs_on_596.py` keeps the commands equal to those of
 `scripts/merge_pr/tree.sh`.

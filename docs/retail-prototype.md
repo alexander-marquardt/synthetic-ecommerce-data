@@ -55,10 +55,9 @@ a mug or cup draws as a `mug`, and a label is the title's product noun. The labe
 pairs not yet fixed are `LABEL_DEBT` there: it may only shrink. A changed drawing is a
 new image digest, so the retail image bundle is re-released after the merge.
 
-A mattress topper is drawn thin, on a faint mattress outline (#581): its thickness is its stated
-`depth` at 2.5 px per cm, the scale of the 25 cm mattress under it, so a 5 cm topper is a fifth
-of its mattress and a 10 cm one is visibly thicker (`kit_home.py`, `test_mattress_topper.py`).
-The mattress protector still draws its deep mattress, which suits a fitted cover.
+A mattress topper is drawn at its stated `depth` on its mattress, to one scale, and a mattress
+protector as a fitted cover. Both are textured looks of `kit_textured_bedding`
+([textured-looks-1559](retail-prototype/textured-looks-1559.md#bedding-towels-and-eyeliner-gen1191-slice-1)).
 
 | Class | Query → intended | Distractors that outrank without a policy | Fixed by |
 |---|---|---|---|
@@ -88,7 +87,7 @@ unless it collapses on `product_id`.
 
 ### Footwear
 
-`footwear_rows.py` holds fifty-five shoe styles (thirty-three women's, fourteen men's,
+`footwear_rows.py` holds fifty-six shoe styles (thirty-four women's, fourteen men's,
 eight kids'), one document per style with its color x width x size SKUs
 nested. A size is three fields, `size_uk`, `size_eu` and `size_us`, read from
 one chart row of the audience, so they never disagree. The charts are core's
@@ -174,6 +173,12 @@ Fresh peppers by color, in a Peppers category under Fresh Vegetables (#1512):
 
 Bottled water, iced tea, energy drinks, kombucha and flavored milk, the next group (#1517):
 [retail-prototype/drinks-gaps-1517.md](retail-prototype/drinks-gaps-1517.md).
+
+Eggs, cream, pastries, bagels, flatbreads, prepared salads and burgers, the third group (#1517):
+[retail-prototype/bakery-chilled-gaps-1517.md](retail-prototype/bakery-chilled-gaps-1517.md).
+
+Crackers, tortilla chips, dried fruit, jerky, protein bars and protein powder (#1517):
+[retail-prototype/snack-gaps-1517.md](retail-prototype/snack-gaps-1517.md).
 
 The 50K tier (gen#376): a build of more than the 10K target is the tier, `python3 -m synthetic_ecommerce_data.domains.retail.grocery --skus 50000 --out DIR`. A title is a range name plus a
 flavor, so the 10K build's range names ran out for a family at this size and it stopped short
@@ -287,7 +292,9 @@ chocolate it is made of), the sharing bags a `chocolate_bag` (a stand-up bag, it
 buttons or bites in a window and spilled in front), hot chocolate a `hot_chocolate` (a
 lidded tub, a mug of glossy cocoa in front) and the chocolate orange a `chocolate_orange` (a
 ball of segments in its opened foil;
-[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); nuts, popcorn and coconut chips
+[chocolate-fill-1125](retail-prototype/chocolate-fill-1125.md)); costumes, masks, novelty
+headbands and fake mustaches are lit and drawn in the material each states
+([costume-texture-1550](retail-prototype/costume-texture-1550.md)); nuts, popcorn and coconut chips
 draw a `snack_bag` (a foil bag, its contents in a window and spilled in front;
 [nuts-popcorn-1515](retail-prototype/nuts-popcorn-1515.md)); sewing pins, sewing needles,
 embroidery kits and fabric are lit and drawn in steel, felt, linen, floss and woven cloth
@@ -296,7 +303,9 @@ page edges, a lit cover and a shaded spine or coil
 ([paper-goods-1548](retail-prototype/paper-goods-1548.md)); toilet paper is a soft embossed or
 quilted roll, its last sheet loose ([toilet-paper-1547](retail-prototype/toilet-paper-1547.md));
 fridges, freezers and dishwashers are drawn lit, in brushed steel or enamel
-([large-appliances-1549](retail-prototype/large-appliances-1549.md)); tables, chairs, bookcases,
+([large-appliances-1549](retail-prototype/large-appliances-1549.md)), as are hobs, built-in ovens
+and range cookers ([cooking-appliances-1549](retail-prototype/cooking-appliances-1549.md)); tables,
+chairs, bookcases,
 wardrobes, mirrors, sofas, armchairs, footstools and sideboards fill their picture too
 ([furniture-fill-1214](retail-prototype/furniture-fill-1214.md)), chests of drawers and drinks
 cabinets are drawn as lit, grained timber
@@ -307,17 +316,23 @@ statues, benches and vanity lights, wine, beer and soft drinks lit and shaded, a
 steam irons, vacuum cleaners, microwaves and kitchen islands, house plants, bouquets and plant food,
 crossbody, shoulder, clutch, messenger, laptop and belt bags and card holders, and pliers, sewing
 machines, knitting needles and crochet hooks
-([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), leggings, joggers,
+([home-furniture-fill-1372](retail-prototype/home-furniture-fill-1372.md)), curtains, blinds, duvets,
+pillowcases and beach towels ([textured-linens-1191](retail-prototype/textured-linens-1191.md)), leggings, joggers,
 shorts, tracksuits, skirts, men's pants, dresses, jeans and trousers
-([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), and hangers, laces, jump leads,
+([clothes-fill-1189](retail-prototype/clothes-fill-1189.md)), swimwear and changing robes
+([swimwear-1200](retail-prototype/swimwear-1200.md)), and hangers, laces, jump leads,
 hook rails, pumps, coat stands, wash bags, cable grips, sofa covers, garment bags and throws
 ([goods-fill-1212](retail-prototype/goods-fill-1212.md)), T-shirts, celebration cakes, potted trees,
 socks, sweatshirts, foundations, brogues, running shoes, lipsticks and gift bags
 ([textured-looks-1559](retail-prototype/textured-looks-1559.md)), coiled belts, co-ord sets, outfit
-sets, packs of hangers and filled gift bags ([outfits-fill-1194](retail-prototype/outfits-fill-1194.md)),
+sets, packs of hangers and filled gift bags ([outfits-fill-1194](retail-prototype/outfits-fill-1194.md)), spirits, mead, olive oil, vinegar
+and bottled sauce ([spirits-oils-fill-1196](retail-prototype/spirits-oils-fill-1196.md)),
 each product sold as a pouch
-([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), wall art, a painted canvas with a
-shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), saucepans, frying pans, casseroles,
+([pouches-fill-1194](retail-prototype/pouches-fill-1194.md)), night lights, toy figures and toy
+vehicles ([lights-figures-fill-1197](retail-prototype/lights-figures-fill-1197.md)), wall art, a painted canvas with a
+shadow on the wall ([wall-art-1546](retail-prototype/wall-art-1546.md)), hiking backpacks,
+coolers, insulated bottles, bike lights and locks, sleds, snowboards and ski goggles
+([outdoor-fill-1202](retail-prototype/outdoor-fill-1202.md)), saucepans, frying pans, casseroles,
 kitchen bins, storage boxes and baskets, laundry baskets, mops, clothes airers, plates, bowls,
 cutlery, kitchen knives and utensils, glasses, chopping boards, colanders, brownie tins, tumblers,
 tea cups, espresso cup sets, travel cups, sippy cups, measuring jugs and party cups
@@ -331,15 +346,29 @@ walking sticks and tampons
 pedestal, tower, ceiling and handheld fans, kettles, heaters, toasters, air fryers, coffee makers,
 blenders, washing machines, tumble dryers, washer-dryers, fridge thermometers and anti-vibration mats
 ([appliance-fill-1211](retail-prototype/appliance-fill-1211.md)),
+garden hoses, potted herbs, lawn mowers, robot mowers, grass trimmers and barbecues
+([garden-fill-1201](retail-prototype/garden-fill-1201.md)),
+yoga mats, kickboards, picnic blankets, camping lanterns, tennis rackets, camping chairs, swim
+armbands, baseballs, resistance bands and swim caps
+([camp-swim-fill-1202](retail-prototype/camp-swim-fill-1202.md)),
+exercise bikes, weight plates, weight benches, basketballs, volleyballs, shin guards, hockey
+sticks, pickleball paddles and table tennis bats
+([fitness-fill-1202](retail-prototype/fitness-fill-1202.md)),
 kites, marble runs, water guns, trading card products, ride-on toys, glue guns, caulking guns,
 kitchen scales, dolls, wooden toys and remote-control vehicles
 ([toys-fill-1209](retail-prototype/toys-fill-1209.md)), board games, jigsaws, card games, role play
 toys and gift cards, which are also lit and shaded
-([games-1548](retail-prototype/games-1548.md)), and
+([games-1548](retail-prototype/games-1548.md)), bicycles, skateboards, baseball bats, kick
+scooters, dumbbells, kayaks, yoga straps, kettlebells, bike pumps and roll mats
+([wheels-weights-fill-1202](retail-prototype/wheels-weights-fill-1202.md)), learning toys and craft kits
+([learning-crafts-1548](retail-prototype/learning-crafts-1548.md)), and
 headphones, speakers, soundbars, gaming gear, power banks, webcams, smartwatches, smart home
 devices, pens, pencils, calculators, school backpacks, desk organizers, printers, ink cartridges,
 phones, computers, screens, cables, chargers and their accessories
-([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)). A type of any kit, a new one
+([electronics-fill-1210](retail-prototype/electronics-fill-1210.md)), tablets, drawn with a live screen
+([tablets-1549](retail-prototype/tablets-1549.md)), and clocks, artificial
+flowers, decorative trays, door stops, floor lamps, desk lamps, ceiling lights and wall lights, lit
+and shaded ([lighting-decor-fill-1205](retail-prototype/lighting-decor-fill-1205.md)). A type of any kit, a new one
 included, fills half its product area or is a listed exception
 ([fill-floor-1373](retail-prototype/fill-floor-1373.md)). The build makes
 one drawing per style, except the pizza: its `flavor` (the toppings) and
@@ -356,6 +385,10 @@ ellipse (on the tin its own `A88,20` rim), and the tub's label leans in with its
 apart; the flavor band is not seen by the picture gate (`scale.picture_key`).
 The grocery styles are held to the honesty tests of the main catalog and to a
 picture-sharing cap (`GROCERY_PICTURE_SHARING`).
+
+Sleepsuits, bodysuits, puddlesuits, snowsuits, all-in-ones, baby blankets, nappy caddies and nursery
+storage are drawn lit and shaded and fill half the product area
+([baby-fill-1203](retail-prototype/baby-fill-1203.md)).
 
 The grocery styles are also the LAST templates of the main retail build
 (`scale.templates()`, so `scale.py`, `image_release.py --skus N` and the flat export
@@ -780,6 +813,14 @@ second path ends in `Court shoes` because a leaf is never a parent; a filter on
 `Womens/Shoes/Formal shoes` finds them through the union, and `Formal shoes` in their `text` lets
 the query "formal shoes" match them. `tests/test_retail_formal_shoes_606.py` pins it.
 
+The safety boots sit under an industrial department too (gen#1519), as leather gardening gloves do (gen#1521): a retailer
+lists them in its boots section and a trade supplier in its safety section, so every men's and
+women's safety boot, the decoys too, keeps its primary `<Root> > Shoes > Boots > Safety boots` and
+is also filed at `Workshop & safety > Safety > Foot protection > Safety boots`, beside the
+industrial `Eye protection` and `Hand protection`. The women's range and what the search shows are
+in [retail-prototype/safety-boots-two-sections-1519.md](retail-prototype/safety-boots-two-sections-1519.md);
+`tests/test_retail_safety_boot_paths_1519.py` pins it.
+
 **A type sits under its generic category** (gen#283). `Sofas` holds `Corner Sofas`, `Recliner Sofas`,
 `Modular Sofas`, `Chaise Sofas` and `Sofa Beds`, so a filter on `Home/Furniture/Sofas` takes every sofa
 and "corner sofa" can still narrow to its own child. The same holds for `Tables` (coffee, dining, side),
@@ -877,7 +918,7 @@ drawn by `kit_underwear.py`; none is derived), then the swimwear (nine specs und
 table, desk, ceiling and wall lights and lampshades under `Home/Lighting` (`Lamps`, `Lights`), each typed by
 its name; a SKU is a color times a finish, a shade color or a diameter, and its image draws
 that SKU's own value; a light's color temperature is a kelvin count with unit code `KEL` under the one key `color_temperature`, never `3000K` in the value, gen#232; a tunable desk lamp holds its two ends as two entries under that same key, 2700 and 6500, and no minimum or maximum key exists, gen#498; only a light whose source comes with it states one, a bulb or a lamp with an `Integrated LED` fitting, and a fitting that takes a replaceable bulb (E27, E14, GU10, B22) states none; `Home/Lighting/Light Bulbs` (`type_specs/light_bulb.py`, gen#498) holds 32 LED bulbs, a GLS, candle or spotlight in each of the four fittings, two wattages each, a listing for each of 2700K Warm White, 3000K Soft White, 4000K Cool White and 6500K Daylight, with the box name and the kelvin in the title, drawn by `kit_lighting.light_bulb` in the glow of its temperature, and 12 text-match decoys (paints, scented candles, towels, face cloths, a cushion, a shirt and skin creams), `tests/test_retail_light_bulbs_498.py`), then the bags, umbrellas and jewelry (`accessory_rows.py`,
-gen#207; likewise copied by no derived style), then the Sports & Outdoors styles (`sports_rows.py`, gen#265 and gen#368: camping, yoga & fitness, cycling pumps, baseball, swimming, team and racket sports, drawn by `kit_sports.py`, copied by no derived style; leaves, filters and types not built in [docs/retail-sports-tree.md](retail-sports-tree.md), `tests/test_retail_sports_265.py`), then the school uniform styles (`school_rows.py`, gen#205, first increment: school trousers, skirts, pinafores and shirts under `Kids/School Uniform`; drawn by `kit_school.py`, school-age sizes `3-4 Yrs` to `15-16 Yrs`, fit, adjustable waist, style, sleeve and pack as structured attributes, decoys from `decoy_apparel.py`, copied by no derived style, `tests/test_retail_school_205.py`), then the garden machines (`garden_rows.py`, gen#203, first increment: lawn mowers, robot mowers, grass trimmers and barbecues under `Garden`, drawn by `kit_garden.py`, with text-match decoys, [docs/retail-garden.md](retail-garden.md); copied by no derived style), then the garden hoses (`type_specs/garden_hose.py`, gen#292: a reinforced and an expandable hose under `Garden/Watering/Garden Hoses`, drawn by `kit_garden.py`, a SKU axis in metres (`item_length`) and the six main colors, with 15 text-match decoys in `garden_rows.py`, copied by no derived style, `tests/test_retail_garden_292.py`), then the gifts (`gifts_rows.py` and `type_specs/gift_mug.py`, `greeting_card.py`, `notebook.py`, `money_box.py`, `gift_hamper.py`, gen#425: 26 styles (SKU count 180) of mugs, greeting cards, notebooks, money boxes and pamper hampers under `Gifts`, each drawn by its own shape in `kit_gifts.py`, the six main colors, ten text-match decoys in `decoy_product_words.py` ([docs/retail-product-word-decoys.md](retail-product-word-decoys.md)), copied by no derived style, `tests/test_retail_gifts_425.py`), then the home accessories and decor (`type_specs/clock.py`, `ornament.py`, `artificial_flowers.py`, `decorative_tray.py`, `door_stop.py`, `wallpaper.py`, `diary.py` and `picnic_blanket.py`, gen#217: clocks (wall, mantel and alarm), ornaments, artificial flowers and stems (loose or in a vase), decorative and trinket trays, door stops, wallpaper, diaries and picnic blankets under `Home`, `Gifts` and `Sports & Outdoors`, each drawn by its own shape in `kit_decor.py` (the picnic blanket in `kit_sports.py`, with the Sports & Outdoors types, its two decoys in `decoy_product_words.py`) with the variant axis as a drawing param, a SKU axis in centimetres or metres (`export.OPTIONS` gains `roll_length_m`) and the six main colors, with 18 text-match decoys of other departments in `decor_rows.py` and a digital watch that names an alarm clock in `type_specs/digital_watch.py`; greeting cards are gen#425's; copied by no derived style, `tests/test_retail_decor_217.py`), then jewellery and watches (`type_specs/hoop_earrings.py`, `drop_earrings.py`, `analog_watch.py`, `digital_watch.py`, `fitness_band.py`, gen#423: five new types beside the legacy `Earrings` and `Watch`, drawn by `kit_jewellery.py`; earrings vary by metal, a watch or band by strap color times a case diameter in millimetres (`case_diameter`), with a strap, water resistance in metres and an audience as attributes, and two text-match decoys per type; copied by no derived style, `tests/test_retail_jewellery_watches_423.py`), then the near-white apparel and main-color bras (`colorgroup_rows.py`, gen#302, [docs/retail-color-group.md](retail-color-group.md); copied by no derived style), then the grocery styles (below, `grocery.py`, gen#154). Further styles are
+gen#207; likewise copied by no derived style), then the Sports & Outdoors styles (`sports_rows.py`, gen#265 and gen#368: camping, yoga & fitness, cycling pumps, baseball, swimming, team and racket sports, drawn by `kit_sports.py` and, for three swim shapes, `kit_swim_picnic.py`, copied by no derived style; leaves, filters and types not built in [docs/retail-sports-tree.md](retail-sports-tree.md), `tests/test_retail_sports_265.py`), then the school uniform styles (`school_rows.py`, gen#205, first increment: school trousers, skirts, pinafores and shirts under `Kids/School Uniform`; drawn by `kit_school.py`, school-age sizes `3-4 Yrs` to `15-16 Yrs`, fit, adjustable waist, style, sleeve and pack as structured attributes, decoys from `decoy_apparel.py`, copied by no derived style, `tests/test_retail_school_205.py`), then the garden machines (`garden_rows.py`, gen#203, first increment: lawn mowers, robot mowers, grass trimmers and barbecues under `Garden`, drawn by `kit_garden.py`, with text-match decoys, [docs/retail-garden.md](retail-garden.md); copied by no derived style), then the garden hoses (`type_specs/garden_hose.py`, gen#292: a reinforced and an expandable hose under `Garden/Watering/Garden Hoses`, drawn by `kit_garden.py`, a SKU axis in metres (`item_length`) and the six main colors, with 15 text-match decoys in `garden_rows.py`, copied by no derived style, `tests/test_retail_garden_292.py`), then the gifts (`gifts_rows.py` and `type_specs/gift_mug.py`, `greeting_card.py`, `notebook.py`, `money_box.py`, `gift_hamper.py`, gen#425: 26 styles (SKU count 180) of mugs, greeting cards, notebooks, money boxes and pamper hampers under `Gifts`, each drawn by its own shape in `kit_gifts.py`, the six main colors, ten text-match decoys in `decoy_product_words.py` ([docs/retail-product-word-decoys.md](retail-product-word-decoys.md)), copied by no derived style, `tests/test_retail_gifts_425.py`), then the home accessories and decor (`type_specs/clock.py`, `ornament.py`, `artificial_flowers.py`, `decorative_tray.py`, `door_stop.py`, `wallpaper.py`, `diary.py` and `picnic_blanket.py`, gen#217: clocks (wall, mantel and alarm), ornaments, artificial flowers and stems (loose or in a vase), decorative and trinket trays, door stops, wallpaper, diaries and picnic blankets under `Home`, `Gifts` and `Sports & Outdoors`, each drawn by its own shape in `kit_decor.py` (the picnic blanket in `kit_swim_picnic.py`, with the Sports & Outdoors types, its two decoys in `decoy_product_words.py`) with the variant axis as a drawing param, a SKU axis in centimetres or metres (`export.OPTIONS` gains `roll_length_m`) and the six main colors, with 18 text-match decoys of other departments in `decor_rows.py` and a digital watch that names an alarm clock in `type_specs/digital_watch.py`; greeting cards are gen#425's; copied by no derived style, `tests/test_retail_decor_217.py`), then jewellery and watches (`type_specs/hoop_earrings.py`, `drop_earrings.py`, `analog_watch.py`, `digital_watch.py`, `fitness_band.py`, gen#423: five new types beside the legacy `Earrings` and `Watch`, drawn by `kit_jewellery.py`; earrings vary by metal, a watch or band by strap color times a case diameter in millimetres (`case_diameter`), with a strap, water resistance in metres and an audience as attributes, and two text-match decoys per type; copied by no derived style, `tests/test_retail_jewellery_watches_423.py`), then the near-white apparel and main-color bras (`colorgroup_rows.py`, gen#302, [docs/retail-color-group.md](retail-color-group.md); copied by no derived style), then the grocery styles (below, `grocery.py`, gen#154). Further styles are
 derived from them, deterministically by `--seed`, and a smaller build is a prefix of a larger one.
 The ten beauty depth types (mascara to sun cream, gen#214) are specs under `type_specs/` and are not derived from; see [retail-beauty-depth.md](retail-beauty-depth.md). The false nails (`type_specs/false_nails.py`, gen#751) are a spec on the same page.
 Lingerie and swimwear that name their cups in the plural (`cups_plural_rows.py` and `swimwear_rows.py`, gen#508): thirteen bras (bralettes, sports bras, T-shirt bras) titled "... with Removable Cups", "Padded Cups" or "Moulded Cups", and four swimsuits and four bikini tops "with Padded Cups", so a bare *cups* with the policy off meets lingerie as well as drinkware (class 15). Each title is true to its record (`padding` for a bra, `padded` Yes for swimwear), none names drinkware, and none is copied by a derived style; `tests/test_retail_plural_cups_508.py`. The eight swimwear rows are in type specs; the thirteen bras are not, because `Bra` is one product type whose rows sit in `class_rows.py`, `variants.py` and the lingerie rows, and `test_a_spec_type_has_no_row_outside_its_spec_file` refuses a spec for a type with a row outside it: a spec for the thirteen alone fails, and moving every bra into one spec is a migration of its own.

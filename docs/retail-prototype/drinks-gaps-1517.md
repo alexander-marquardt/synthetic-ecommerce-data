@@ -40,9 +40,10 @@ own color, with what flavors it at the glass's foot. Each size has its own drawi
 
 ## The check against Open Food Facts
 
-`scripts/off_check.py` on the dump of 2026-12-30 first found two things. "Vine & Valley", which sells
-the store's soft drinks, is a brand in OFF, so these kinds are sold by Freshfold and Pantry Mill, and
-by Brindlemere Drinks in the 50K build. The stock sentence "Store in a cool, dry place." stands in OFF,
+`scripts/off_check.py` on the dump of 2026-12-30 first found two things. "Vine & Valley", the
+former brand of the store's soft drinks, is a brand in OFF, so these kinds are sold by Freshfold and
+Pantry Mill, and by Brindlemere Drinks in the 50K build. The soft drinks now sell under
+"Verrow & Vale" (#1566). The stock sentence "Store in a cool, dry place." stands in OFF,
 so the three kinds kept in a cupboard have storage sentences of their own. The check then found nothing
 in the 274 products of the two build sizes.
 
