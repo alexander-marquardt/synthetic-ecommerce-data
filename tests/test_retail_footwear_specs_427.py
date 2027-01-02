@@ -18,11 +18,12 @@ from pathlib import Path
 
 import pytest
 
-from synthetic_ecommerce_data.domains.retail import footwear_rows as fw
 from synthetic_ecommerce_data.domains.retail import (
+    decoy_apparel,
     scale,
     type_registry,
 )
+from synthetic_ecommerce_data.domains.retail import footwear_rows as fw
 from synthetic_ecommerce_data.domains.retail.breadth_rows import Row
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -100,7 +101,7 @@ def test_the_spec_rows_build_the_documents_footwear_rows_built() -> None:
         if d["product_id"].startswith("FTW-")
     }
     assert got == wanted
-    assert len(got) == len(fw.FOOTWEAR) == 55
+    assert len(got) == len(fw.FOOTWEAR) == 56
 
 
 def test_the_docs_are_the_callers_own_copies() -> None:
@@ -125,4 +126,5 @@ def test_the_footwear_ids_are_built_once_and_stay_derivable() -> None:
     assert not ids & type_registry.left_out_ids()
     tpls = scale.templates(baseline=False)
     type_registry.check_unique_ids(tpls)
-    assert ids <= {r["product_id"] for r in scale.derivable(tpls)}
+    # the women's safety boot is a template of its own only (gen#1519, decoy_apparel.NOT_EXEMPLARS)
+    assert ids - decoy_apparel.NOT_EXEMPLARS <= {r["product_id"] for r in scale.derivable(tpls)}

@@ -25,6 +25,7 @@ import collections
 import pytest
 
 from retail_ceiling import ceiling_build
+from retail_golden import check_golden
 from synthetic_ecommerce_data.domains.retail import kit, scale, type_registry
 
 ROOT = "Electronics"
@@ -150,4 +151,4 @@ GOLDEN: dict[str, list[tuple]] = {  # fmt: skip
 
 @pytest.mark.parametrize("ptype", TYPES)
 def test_each_type_golden_slice(electronics, ptype) -> None:
-    assert _golden(electronics, ptype) == GOLDEN[ptype]
+    check_golden(_golden(electronics, ptype), GOLDEN[ptype])

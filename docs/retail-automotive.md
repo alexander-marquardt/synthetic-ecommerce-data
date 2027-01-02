@@ -10,6 +10,9 @@ electrics, and slice 3 adds the interior and moves Jump Leads and Car Boot Organ
 
 The department's tires, car wheels, car parts and trailer parts came later, with gen#1450:
 [their page](retail-prototype/vehicle-parts-1450.md).
+Its seat organizers, cup holder coasters, car stickers, tail light repair tape, dent repair kits,
+windshield water repellents and motorcycle covers came with the same issue:
+[their page](retail-prototype/car-accessories-1450.md).
 
 | Type | Path | Style axis | SKU axis | Key attributes |
 |---|---|---|---|---|

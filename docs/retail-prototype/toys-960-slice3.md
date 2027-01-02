@@ -20,7 +20,8 @@ grammar (`line_grammar_families/toys.py`).
 **Drawings.** `kit_toys_learning.py` draws three shapes. `craft_tub` opens the kit's box: the
 craft's beads, tiles, gems or pom-poms in four trays. `rc_vehicle` draws the car, truck, boat or
 helicopter in the body's color with its handset. `learning_toy` draws the cube, sorter, tablet or
-abacus in the toy's color. Each prints the theme on a name panel, as the title shows it, so two
+abacus in the toy's color. The tub and the learning toys are lit and shaded
+([learning-crafts-1548](learning-crafts-1548.md)). Each prints the theme on a name panel, as the title shows it, so two
 derived styles of one kind never share a results tile, and a derived style that swaps the value is
 drawn true (gen#512). No drawing prints a number: a kit's piece counts share one image.
 
