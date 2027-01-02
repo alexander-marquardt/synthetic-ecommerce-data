@@ -15,7 +15,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import light_figure_looks, pair_looks, pouch_looks
+from synthetic_ecommerce_data.domains.retail import (
+    boxed_looks,
+    light_figure_looks,
+    pair_looks,
+    pouch_looks,
+)
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -93,7 +98,7 @@ PACK_BOTTOMS = {
     "vinegar": 0.96,
     "vodka": 0.92,
     "whisky": 0.92,
-}
+} | boxed_looks.PACK_BOTTOMS
 
 
 def look(rec: dict) -> str | None:
@@ -103,6 +108,8 @@ def look(rec: dict) -> str | None:
     shape = rec.get("drawing", {}).get("shape", "")
     if shape == "pouch":
         return pouch_looks.look(rec)
+    if (rec.get("product_type", ""), shape) in boxed_looks.LOOKS:
+        return boxed_looks.look(rec)
     return LOOKS.get((rec.get("product_type", ""), shape)) or light_figure_looks.look(rec)
 
 
@@ -146,6 +153,7 @@ def tables() -> tuple[dict[str, Any], ...]:
         kit_textured_shoes.DRAWINGS,
         kit_spirits_oils.DRAWINGS,
         *light_figure_looks.tables(),
+        boxed_looks.drawings(),
         *pouch_looks.tables(),
     )
 

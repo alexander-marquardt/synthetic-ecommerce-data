@@ -52,7 +52,13 @@ def test_a_count_above_24_is_printed_or_boxed(rows):
     Metric: rows above :data:`pack_copies.MOST_DRAWN` drawn neither printed nor as the outer box."""
     big = [r for r in rows if r.title_n > pack_copies.MOST_DRAWN]
     assert big
-    assert [(r.title, r.how) for r in big if r.how not in ("printed", "outer box")] == []
+    unread = [r for r in big if r.how not in ("printed", "outer box")]
+    assert [(r.title, r.how) for r in unread if r.product_type not in PRINTS_ITS_OWN] == []
+
+
+#: A box of coffee pods prints its count on its own front, so it needs no tag (gen#1195,
+#: ``tests/test_other_boxes_fill_1195.py`` reads the count off the picture).
+PRINTS_ITS_OWN = {"Coffee"}
 
 
 #: The types whose count is printed, the table's named mismatches (Done-when 3): their drawing

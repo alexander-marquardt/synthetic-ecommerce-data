@@ -107,7 +107,7 @@ reading, made by `uv run python -m synthetic_ecommerce_data.domains.retail.pack_
 | Clothes Hangers | 4 | 4 | printed | White Skirt Hangers, 4 Pack |
 | Clothes Hangers | 6 | 6 | printed | Black Coat Hangers, 6 Pack |
 | Clothes Hangers | 10 | 10 | printed | Velvet Hangers, Pack of 10 |
-| Coffee | 30 | 30 | outer box | Brazilian Coffee Pods, Pack of 30 |
+| Coffee | 30 | 30 | own drawing | Brazilian Coffee Pods, Pack of 30 |
 | Coffee Table | 2 | 2 | own drawing | Round Oak Nesting Coffee Tables, Set of 2 |
 | Cushion | 2 | 2 | copies | Red Sofa Cushion Cover, Set of 2 |
 | Cutlery | 4 | 4 | own drawing | Steak Knife Set of 4 with Wooden Handles |
