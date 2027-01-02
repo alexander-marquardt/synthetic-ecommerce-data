@@ -297,10 +297,13 @@ at 97aafbac, by the weights, 2 of the 12 shards run three workers before and aft
 shard holds 481 s of seconds over workers after and 480 s before. With the rule and not the deal it is
 600 s.
 
-The residue table and the peaks came from the artifacts of those 12 runs: 696 files have a residue.
-114 files had no peak and got one; a module recorded at 1,500 MB or less took the runs' figure where
-that is higher. The heavier ones kept theirs: with `test_catalog_brands_voice` at its new 3,584 MB, no
-deal to 12 shards keeps the bound below. `tests/test_ci_three_whole_workers_1318.py` replays the killed
+The residue table came from the artifacts of those 12 runs and has 696 files. The 114 files with no
+recorded peak got one from the same artifacts; a recorded peak was left as it was. A whole rewrite
+read 11 recorded modules at 1,501 to 2,217 MB for the first time, but each of them run alone peaks at
+236 to 1,265 MB: the rest is leftovers, which the residue now counts. One thing neither table sees is
+what a worker holds once it has collected a long shard's files: `test_type_seam` peaks at 306 MB alone
+and read 922 MB or more in its shard.
+`tests/test_ci_three_whole_workers_1318.py` replays the killed
 plan and holds the rule and the deal.
 
 ### What a shard's modules may peak at together (#1230)
