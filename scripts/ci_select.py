@@ -22,7 +22,8 @@ The selection is built to over-select, never to drop. A test file is selected wh
   the dotted module names it mentions, the console scripts of ``pyproject.toml`` it names
   (``ecom-generate`` runs ``generate_cli``), and, for a module that imports by computed
   name (``import_module``, ``walk_packages``, a ``*.py`` glob), every Python file under its
-  own directory;
+  own directory; a script's glob that names its files (``glob("kit_*.py")``) is an edge to
+  the files of that name, wherever they are, and to no other (#1686);
 * a changed file that is not Python (a data file, a golden file, a document) is named in the
   text of any file of its closure: by the shortest unique tail of its path, by its stem, or
   by its directory (a quoted name or a path prefix), so a test that composes
@@ -30,7 +31,8 @@ The selection is built to over-select, never to drop. A test file is selected wh
   file under ``src/`` is reached by any test whose closure holds a module of the package that
   owns it (it is read from ``__file__``, which no text names);
 * a package-walk registry (``typespec.discover``) pulls in every module of the package its
-  file names by dotted string, and ``resources.files("pkg.data")`` imports that package;
+  file names by dotted string, ``resources.files("pkg.data")`` imports that package, and a
+  string ``"pkg.mod:function"`` imports that module (#1686);
 * it scans the tree (a glob, a walk, ``ls-files``, in itself or a ``tests/`` helper it
   imports) and a changed path can be read by that scan: the scan's literal pattern
   (``rglob("*.py")``) matches a part of the path, or ``SCAN_SCOPES`` places the scan over it.
@@ -275,7 +277,8 @@ _EXEC_CALLEES = frozenset(
 #: it names is executed, and its imports are followed.
 _LOADERS = frozenset({"spec_from_file_location", "run_path", "exec_module"})
 _DOTTED = re.compile(r"\b[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+\b")
-_ENTRY_POINT = re.compile(r"([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+):[A-Za-z_]\w*")
+#: ``core/typespec.py`` names the loader of its type files so: core imports no domain.
+_LOADER_NAME = re.compile(r"([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+):[A-Za-z_]\w*")
 #: A Python file's text is searched for names only up to this size (a data table is not code).
 _TEXT_LIMIT = 2_000_000
 
@@ -291,13 +294,21 @@ def _callee(node: ast.Call) -> str:
 IMPORTS_NAMED_BY: dict[str, str] = {"scripts/golden_pins.py": "tests/pinned.py"}
 
 
-#: A script whose ``.py`` glob lists module names and imports nothing by them, so the directory
-#: rule does not apply: it gave each picture test every script, and so each page a script names.
-GLOBS_NAMES_ONLY = frozenset({"scripts/picture_fill_1129.py"})
+def _named_glob(node: ast.Call) -> str | None:
+    """The file-name pattern of a glob that names the Python files it finds (``"kit_*.py"``);
+    none when the pattern is no plain literal or is every Python file."""
+    match node:
+        case ast.Call(args=[ast.Constant(value=str(pattern))], keywords=[]) if (
+            _callee(node) in _GLOBS
+        ):
+            name = Path(pattern).name
+            return name if name.endswith(".py") and name.strip("*") != ".py" else None
+    return None
 
 
 def _imports_by_name(nodes: list[ast.AST], strings: list[str]) -> bool:
-    """Whether a script imports by a computed name, or globs Python files (``_DYNAMIC_NAMES``)."""
+    """Whether a script imports by a computed name, or globs Python files it does not name
+    (``_DYNAMIC_NAMES``, ``_named_glob``)."""
     for node in nodes:
         if isinstance(node, ast.Name):
             named = node.id
@@ -306,6 +317,8 @@ def _imports_by_name(nodes: list[ast.AST], strings: list[str]) -> bool:
         elif isinstance(node, ast.alias):
             named = node.name
         elif isinstance(node, ast.Call) and _callee(node) in _GLOBS:
+            if _named_glob(node) is not None:
+                continue
             for arg in [*node.args, *(k.value for k in node.keywords)]:
                 for inner in ast.walk(arg):
                     if isinstance(inner, ast.Constant) and _PY_GLOB.search(str(inner.value)):
@@ -595,10 +608,9 @@ class Tree:
                 edges |= {
                     i for i in self.by_name.get(value.strip(), ()) if i.endswith("/__init__.py")
                 }
-        # So is a loader a file names as ``pkg.module:function`` (``typespec.TYPE_FILE_LOADER``).
-        for value in strings:
-            if entry := _ENTRY_POINT.fullmatch(value):
-                edges |= self._resolve_import(entry.group(1))
+            # ``"pkg.mod:function"`` is a loader named for an import at run time (#1686).
+            if loader := _LOADER_NAME.fullmatch(value):
+                edges |= self._resolve(loader.group(1))
         # What a file names in a string is a dependency of the file that names it; its prose
         # (comments, docstrings) is not. Product code under src/ takes its dependencies by import.
         if not path.startswith("src/"):
@@ -620,13 +632,19 @@ class Tree:
                         edges |= targets
         if path.startswith("scripts/") and module is not None:
             dynamic = _imports_by_name(nodes, strings)
+            # The glob's directory is not read, so a file of that name counts anywhere (#1686).
+            for node in nodes:
+                if isinstance(node, ast.Call) and (pattern := _named_glob(node)) is not None:
+                    for name, found in self.by_basename.items():
+                        if fnmatch.fnmatchcase(name, pattern):
+                            edges |= {p for p in found if not is_test_file(p)}
         else:
             dynamic = _DYNAMIC.search(text) is not None
         if dynamic and path in IMPORTS_NAMED_BY:
             named_by = self.trees.get(IMPORTS_NAMED_BY[path])
             for value in self._strings(list(ast.walk(named_by))) if named_by else []:
                 edges |= self.by_name.get(value, set())
-        elif dynamic and not path.startswith("tests/") and path not in GLOBS_NAMES_ONLY:
+        elif dynamic and not path.startswith("tests/"):
             prefix = str(here) + "/"
             edges |= {p for p in self.py if p.startswith(prefix)}
             # A package-walk registry (``typespec.discover``) loads every module of the package
