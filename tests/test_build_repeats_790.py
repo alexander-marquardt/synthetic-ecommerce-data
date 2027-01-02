@@ -119,6 +119,7 @@ def test_a_drawing_s_signature_is_read_once(monkeypatch: pytest.MonkeyPatch) -> 
         return real(draw)
 
     monkeypatch.setattr(writer.inspect, "signature", signature)
+    assert book.TYPES, "the book describes no type"
     for type_ in book.TYPES:
         own = real(kit._draw(type_)).parameters
         want = {part: own[part].default for part in picture_manifest.TYPES[type_]}

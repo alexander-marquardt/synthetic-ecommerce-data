@@ -159,7 +159,9 @@ def test_a_tree_that_holds_its_own_field_map_is_a_hit_and_gets_the_build_s(tmp_p
     for tree, text in zip(trees[:2], ("fields: old", "a hand edit"), strict=True):
         (tree / field_map).parent.mkdir(parents=True)
         (tree / field_map).write_text(text)
-    for tree in trees[:2]:
+    with_map = trees[:2]
+    assert with_map, "no tree holds a field map"
+    for tree in with_map:
         assert _build(store, real, tree).returncode == 0
         assert (tree / field_map).read_text() == "fields: abc"
     assert _runs(real) == 1, "a tree that differs only in the field map ran the real build"
@@ -193,6 +195,7 @@ def test_two_workers_that_need_one_build_make_it_once(tmp_path: Path) -> None:
         done = list(pool.map(lambda tree: _build(store, real, tree), trees))
     assert [d.returncode for d in done] == [0, 0], [d.stderr for d in done]
     assert _runs(real) == 1, "each worker ran the real build"
+    assert trees, "no tree was built"
     for tree in trees:
         assert (tree / "golden-catalog" / "flat.jsonl").read_text() == "ABC"
 
