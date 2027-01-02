@@ -21,6 +21,31 @@ from synthetic_ecommerce_data.domains.retail import (
     textured_look_families,
     textured_looks,
 )
+from synthetic_ecommerce_data.domains.retail.textured_look_families import (
+    bedding,
+    clothes_cakes,
+    gifts,
+    lights_figures,
+    outfits,
+    pouches,
+    shoe_pairs,
+    shoes,
+    spirits_oils,
+)
+
+#: The families that were rows of ``textured_looks.py``: one product of each, and its look. A new
+#: family needs no row here.
+MOVED = (
+    (bedding, "Throws", "draped_throw", "Knitted Throw", "draped"),
+    (clothes_cakes, "Cake", "cake", "Birthday Cake", "iced"),
+    (gifts, "Lipstick", "lipstick", "Lipstick", "satin"),
+    (lights_figures, "Toy Vehicle", "car", "Racing Car", "racing car"),
+    (outfits, "Belt", "belt", "Leather Belt", "coil"),
+    (pouches, "Wash Bag", "pouch", "Waffle Wash Bag", "waffle"),
+    (shoe_pairs, "Clogs", "shoe", "Clogs", "clog"),
+    (shoes, "Brogues", "shoe", "Brogues", "leather"),
+    (spirits_oils, "Gin", "bottle", "London Dry Gin", "gin"),
+)
 
 PROBE = """
 LOOKS = {("Zz Ball", "zz_ball"): "zz-felt"}
@@ -202,6 +227,30 @@ def test_a_family_draws_every_look_it_names(family) -> None:
     for table in ("KINDS", "BOTTOMS", "PACK_BOTTOMS"):
         named |= set(getattr(family, table, {}))
     assert sorted(named - drawn) == []
+
+
+@pytest.mark.parametrize(
+    ("family", "ptype", "shape", "title", "look"), MOVED, ids=[row[-1] for row in MOVED]
+)
+def test_a_moved_family_picks_and_draws_its_own_product(family, ptype, shape, title, look) -> None:
+    tables = family.tables()
+    assert isinstance(tables, tuple) and len(tables) >= 1
+    rec = _rec(ptype, shape, title)
+    assert textured_looks.look(rec) == look
+    assert look in _names(family)
+    assert textured_looks.drawing({"look": look}) in [table.get(look) for table in tables]
+
+
+def test_a_type_sold_as_a_pouch_has_no_pouch_look_in_another_shape() -> None:
+    assert pouches.look(_rec("Wash Bag", "pouch", "Waffle Wash Bag")) == "waffle"
+    assert pouches.look(_rec("Wash Bag", "tote", "Waffle Wash Bag")) is None
+
+
+def test_a_pack_of_hangers_draws_each_of_them() -> None:
+    pack = _rec("Hanger", "hanger", "Velvet Hangers, Pack of 10") | {"description": ""}
+    shown = outfits.params(pack)
+    assert shown is not None and list(shown) == ["nested"]
+    assert outfits.params(_rec("Belt", "belt", "Leather Belt")) == {}
 
 
 def test_the_looks_load_without_the_kit() -> None:
