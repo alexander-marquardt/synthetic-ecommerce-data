@@ -15,7 +15,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from synthetic_ecommerce_data.domains.retail import light_figure_looks, pair_looks, pouch_looks
+from synthetic_ecommerce_data.domains.retail import (
+    jar_goods_looks,
+    light_figure_looks,
+    pair_looks,
+    pouch_looks,
+)
 
 #: (product type, shape) -> the look it is drawn with.
 LOOKS = {
@@ -80,6 +85,7 @@ BOTTOMS = {
     "plump": 0.86,
     "folded_sheets": 0.86,
     "draped": 0.86,
+    **jar_goods_looks.BOTTOMS,
 }
 #: The scale the smallest pack of a look is drawn at (:func:`pack_scale.factor`, by look).
 PACK_BOTTOMS = {
@@ -93,17 +99,19 @@ PACK_BOTTOMS = {
     "vinegar": 0.96,
     "vodka": 0.92,
     "whisky": 0.92,
-}
+} | jar_goods_looks.PACK_BOTTOMS
 
 
 def look(rec: dict) -> str | None:
     """The textured look ``rec`` is drawn with, if its category has one. A pouch's is its own
     product's (:mod:`pouch_looks`), and so is a night light's, a toy figure's or a toy vehicle's
-    (:mod:`light_figure_looks`)."""
+    (:mod:`light_figure_looks`). So is a coffee's, a candle's or another jar's
+    (:mod:`jar_goods_looks`)."""
     shape = rec.get("drawing", {}).get("shape", "")
     if shape == "pouch":
         return pouch_looks.look(rec)
-    return LOOKS.get((rec.get("product_type", ""), shape)) or light_figure_looks.look(rec)
+    own = jar_goods_looks.look(rec) if shape == "jar" else None
+    return own or LOOKS.get((rec.get("product_type", ""), shape)) or light_figure_looks.look(rec)
 
 
 def params(rec: dict) -> dict[str, str]:
@@ -111,6 +119,8 @@ def params(rec: dict) -> dict[str, str]:
     pack that draws each of its items (hangers), and a night light's power or a toy's material
     (:mod:`light_figure_looks`); nothing for any other category."""
     own = look(rec)
+    if rec.get("drawing", {}).get("shape") == "jar" and own in jar_goods_looks.LEVEL:
+        return {"look": own} | jar_goods_looks.params(rec)
     if not own:
         return {}
     out = {"look": own}
@@ -146,6 +156,7 @@ def tables() -> tuple[dict[str, Any], ...]:
         kit_textured_shoes.DRAWINGS,
         kit_spirits_oils.DRAWINGS,
         *light_figure_looks.tables(),
+        jar_goods_looks.drawings(),
         *pouch_looks.tables(),
     )
 

@@ -39,6 +39,8 @@ in a category of :data:`NEVER_TILT` (furniture, large appliances, bikes, kick sc
 ride-ons) is drawn level, and so is a product whose stated height or length is over
 :data:`MAX_TILT_CM` (:func:`stated_cm`). The shape alone used to decide: a shape nobody was sure
 of went to ``upright``, so every fridge and washing machine was turned by up to 36 degrees.
+So is a jar drawn lit or open (:data:`jar_goods_looks.LEVEL`, #1196): a candle's flame, a reed
+diffuser's oil.
 """
 
 from __future__ import annotations
@@ -49,7 +51,12 @@ import re
 from typing import Any
 
 from synthetic_ecommerce_data.core.drawing import product_look
-from synthetic_ecommerce_data.domains.retail import light_figure_looks, orientations, pack_copies
+from synthetic_ecommerce_data.domains.retail import (
+    jar_goods_looks,
+    light_figure_looks,
+    orientations,
+    pack_copies,
+)
 
 _SETS: tuple[str, ...] = ("ANY", "SLIGHT", "UPRIGHT", "LEVEL")
 
@@ -159,7 +166,8 @@ def level_because(rec: dict[str, Any]) -> str | None:
     its SKUs is a pack of several items (#884), ``"category"`` when its category is under
     :data:`NEVER_TILT`, ``"size"`` when it states a height or length over :data:`MAX_TILT_CM`
     (#1101), ``"stands"`` when it is a night light, a toy figure or a toy vehicle, drawn on its
-    base, its feet or its wheels (:mod:`light_figure_looks`, #1197)."""
+    base, its feet or its wheels (:mod:`light_figure_looks`, #1197), ``"open"`` when it is drawn
+    lit or open (:data:`jar_goods_looks.LEVEL`)."""
     if any(pack_copies.count(rec, sku) > 1 for sku in rec.get("skus", ())):
         return "pack"
     path = tuple(rec.get("category_path", ()))
@@ -170,6 +178,8 @@ def level_because(rec: dict[str, Any]) -> str | None:
         return "size"
     if light_figure_looks.look(rec) is not None:
         return "stands"
+    if rec["drawing"]["shape"] == "jar" and jar_goods_looks.look(rec) in jar_goods_looks.LEVEL:
+        return "open"
     return None
 
 
