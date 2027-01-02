@@ -2,7 +2,7 @@
 
 Before gen#1550 the pictures of Drill Bit Set (`kit_drills.drill_bit_set`), Cable Ties
 (`kit_goods.cable_ties`) and Fridge Magnets (`kit_large_appliances.fridge_magnet`) were flat line
-drawings: 13 products, 19 SKUs. Each now has a highlight, a shadow and its own materials:
+drawings, across 13 products. Each now has a highlight, a shadow and its own materials:
 
 | Shape | Drawn as |
 |---|---|
