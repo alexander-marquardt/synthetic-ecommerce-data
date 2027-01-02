@@ -373,12 +373,11 @@ def test_a_derivable_spec_leaves_only_its_decoys_out_of_the_derivation(
 
 
 def _census():
-    """The gen#311 census tests, loaded by path: their functions are called on a patched build."""
-    path = ROOT / "tests" / "test_retail_apparel_decoys_311.py"
-    mod_spec = importlib.util.spec_from_file_location("census_311", path)
-    mod = importlib.util.module_from_spec(mod_spec)
-    mod_spec.loader.exec_module(mod)
-    return mod
+    """The gen#311 census tests: their functions are called on a patched build. An import, not a
+    load by path, so that ``ci_select.py`` follows what the census imports (#1686)."""
+    import test_retail_apparel_decoys_311 as census  # noqa: PLC0415
+
+    return census
 
 
 def _real_types(tmp_path: Path) -> dict[str, type_registry.TypeSpec]:
