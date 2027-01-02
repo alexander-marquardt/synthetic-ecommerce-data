@@ -160,7 +160,8 @@ def test_a_module_defines_no_public_name_the_walk_would_not_read() -> None:
 def test_grocery_ingredients_names_no_food() -> None:
     """A row there is the line two open PRs conflict on."""
     tree = ast.parse(Path(grocery_ingredients.__file__).read_text(encoding="utf-8"))
-    words = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant)}
+    constants = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant)]
+    words = {value for value in constants if isinstance(value, str)}
     assert sorted(words & CODES) == [], "move these rows to grocery_foods/<family>.py"
     assert grocery_foods.base_rows() == grocery_ingredients.BASE
     assert grocery_foods.merged("HEAD") == grocery_ingredients.HEAD
