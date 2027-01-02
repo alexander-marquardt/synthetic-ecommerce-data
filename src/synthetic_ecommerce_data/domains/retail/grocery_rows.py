@@ -32,6 +32,9 @@ may-contain codes: the factory's traces.
 
 from __future__ import annotations
 
+from synthetic_ecommerce_data.domains.retail.grocery_bakery_chilled_families import (
+    BAKERY_CHILLED_INTRO,
+)
 from synthetic_ecommerce_data.domains.retail.grocery_cold_drink_families import COLD_DRINK_INTRO
 from synthetic_ecommerce_data.domains.retail.grocery_families import (
     FAMILIES,
@@ -45,6 +48,7 @@ from synthetic_ecommerce_data.domains.retail.grocery_model import (
     F,  # noqa: F401 -- read through this module
     Family,  # noqa: F401 -- read through this module
 )
+from synthetic_ecommerce_data.domains.retail.grocery_snack_gap_families import SNACK_GAP_INTRO
 
 OWNERS = {
     "Pantry Mill": "own", "Hearth & Table": "own", "Barrowby Kitchen": "own",
@@ -178,6 +182,8 @@ INTRO = {
     "Cheese": "{name}, a cheese to slice, grate or serve on a board.",
     **LUNCH_INTRO,
     **COLD_DRINK_INTRO,
+    **BAKERY_CHILLED_INTRO,
+    **SNACK_GAP_INTRO,
     "Ready Meal": "{name}, a ready meal to heat through and serve.",
     "Pizza": "{name} pizza, ready to bake for lunch or supper.",
     "Ice Cream": "{name}, a frozen dessert to scoop from the tub.",
